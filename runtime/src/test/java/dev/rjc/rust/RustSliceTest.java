@@ -51,7 +51,7 @@ import org.junit.jupiter.api.Test;
  * with rustc.
  */
 class RustSliceTest {
-    static final int FUNCTIONS = 863;
+    static final int FUNCTIONS = 875;
 
     @Test void everyGeneratedSliceFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -108,6 +108,13 @@ class RustSliceTest {
 
     /** The parts an iterator yields from the front ("fwd"), the back ("back") or each in turn ("alt"). */
     private static String walk(Iterator<?, ?> it, String mode) {
+        if (mode.equals("hint")) {
+            String before = SizeHint.debug(it.sizeHint());
+            it.next();
+            String after = SizeHint.debug(it.sizeHint());
+            it.next();
+            return before + " " + after + " " + SizeHint.debug(it.sizeHint());
+        }
         var parts = new java.util.ArrayList<String>();
         boolean back = mode.equals("back");
         while (true) {
@@ -220,6 +227,7 @@ class RustSliceTest {
             case "Iter<i8>::any" -> guard(() -> { var it = SliceI8.of(elementsI8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == (byte) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<i8>::position" -> guard(() -> { var it = SliceI8.of(elementsI8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == (byte) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<i8>::len" -> guard(() -> { var it = SliceI8.of(elementsI8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<i8>::size_hint" -> guard(() -> { var it = SliceI8.of(elementsI8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<i8>::next_back" -> guard(() -> { var it = SliceI8.of(elementsI8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<i8>::nth_back" -> guard(() -> { var it = SliceI8.of(elementsI8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -315,6 +323,7 @@ class RustSliceTest {
             case "Iter<i16>::any" -> guard(() -> { var it = SliceI16.of(elementsI16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == (short) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<i16>::position" -> guard(() -> { var it = SliceI16.of(elementsI16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == (short) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<i16>::len" -> guard(() -> { var it = SliceI16.of(elementsI16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<i16>::size_hint" -> guard(() -> { var it = SliceI16.of(elementsI16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<i16>::next_back" -> guard(() -> { var it = SliceI16.of(elementsI16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<i16>::nth_back" -> guard(() -> { var it = SliceI16.of(elementsI16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -410,6 +419,7 @@ class RustSliceTest {
             case "Iter<i32>::any" -> guard(() -> { var it = SliceI32.of(elementsI32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == (int) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<i32>::position" -> guard(() -> { var it = SliceI32.of(elementsI32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == (int) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<i32>::len" -> guard(() -> { var it = SliceI32.of(elementsI32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<i32>::size_hint" -> guard(() -> { var it = SliceI32.of(elementsI32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<i32>::next_back" -> guard(() -> { var it = SliceI32.of(elementsI32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<i32>::nth_back" -> guard(() -> { var it = SliceI32.of(elementsI32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -505,6 +515,7 @@ class RustSliceTest {
             case "Iter<i64>::any" -> guard(() -> { var it = SliceI64.of(elementsI64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<i64>::position" -> guard(() -> { var it = SliceI64.of(elementsI64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<i64>::len" -> guard(() -> { var it = SliceI64.of(elementsI64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<i64>::size_hint" -> guard(() -> { var it = SliceI64.of(elementsI64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<i64>::next_back" -> guard(() -> { var it = SliceI64.of(elementsI64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<i64>::nth_back" -> guard(() -> { var it = SliceI64.of(elementsI64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -600,6 +611,7 @@ class RustSliceTest {
             case "Iter<isize>::any" -> guard(() -> { var it = SliceISize.of(elementsISize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<isize>::position" -> guard(() -> { var it = SliceISize.of(elementsISize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<isize>::len" -> guard(() -> { var it = SliceISize.of(elementsISize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<isize>::size_hint" -> guard(() -> { var it = SliceISize.of(elementsISize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<isize>::next_back" -> guard(() -> { var it = SliceISize.of(elementsISize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<isize>::nth_back" -> guard(() -> { var it = SliceISize.of(elementsISize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -702,6 +714,7 @@ class RustSliceTest {
             case "Iter<u8>::any" -> guard(() -> { var it = SliceU8.of(elementsU8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == (byte) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<u8>::position" -> guard(() -> { var it = SliceU8.of(elementsU8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == (byte) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<u8>::len" -> guard(() -> { var it = SliceU8.of(elementsU8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<u8>::size_hint" -> guard(() -> { var it = SliceU8.of(elementsU8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<u8>::next_back" -> guard(() -> { var it = SliceU8.of(elementsU8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<u8>::nth_back" -> guard(() -> { var it = SliceU8.of(elementsU8(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -797,6 +810,7 @@ class RustSliceTest {
             case "Iter<u16>::any" -> guard(() -> { var it = SliceU16.of(elementsU16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == (char) Integer.parseInt(a[2])); return show(r) + "~" + it; });
             case "Iter<u16>::position" -> guard(() -> { var it = SliceU16.of(elementsU16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == (char) Integer.parseInt(a[2])); return show(r) + "~" + it; });
             case "Iter<u16>::len" -> guard(() -> { var it = SliceU16.of(elementsU16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<u16>::size_hint" -> guard(() -> { var it = SliceU16.of(elementsU16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<u16>::next_back" -> guard(() -> { var it = SliceU16.of(elementsU16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<u16>::nth_back" -> guard(() -> { var it = SliceU16.of(elementsU16(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -892,6 +906,7 @@ class RustSliceTest {
             case "Iter<u32>::any" -> guard(() -> { var it = SliceU32.of(elementsU32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == (int) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<u32>::position" -> guard(() -> { var it = SliceU32.of(elementsU32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == (int) Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<u32>::len" -> guard(() -> { var it = SliceU32.of(elementsU32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<u32>::size_hint" -> guard(() -> { var it = SliceU32.of(elementsU32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<u32>::next_back" -> guard(() -> { var it = SliceU32.of(elementsU32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<u32>::nth_back" -> guard(() -> { var it = SliceU32.of(elementsU32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -987,6 +1002,7 @@ class RustSliceTest {
             case "Iter<u64>::any" -> guard(() -> { var it = SliceU64.of(elementsU64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<u64>::position" -> guard(() -> { var it = SliceU64.of(elementsU64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<u64>::len" -> guard(() -> { var it = SliceU64.of(elementsU64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<u64>::size_hint" -> guard(() -> { var it = SliceU64.of(elementsU64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<u64>::next_back" -> guard(() -> { var it = SliceU64.of(elementsU64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<u64>::nth_back" -> guard(() -> { var it = SliceU64.of(elementsU64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -1082,6 +1098,7 @@ class RustSliceTest {
             case "Iter<usize>::any" -> guard(() -> { var it = SliceUSize.of(elementsUSize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<usize>::position" -> guard(() -> { var it = SliceUSize.of(elementsUSize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == Long.parseLong(a[2])); return show(r) + "~" + it; });
             case "Iter<usize>::len" -> guard(() -> { var it = SliceUSize.of(elementsUSize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<usize>::size_hint" -> guard(() -> { var it = SliceUSize.of(elementsUSize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<usize>::next_back" -> guard(() -> { var it = SliceUSize.of(elementsUSize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<usize>::nth_back" -> guard(() -> { var it = SliceUSize.of(elementsUSize(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -1173,6 +1190,7 @@ class RustSliceTest {
             case "Iter<f32>::any" -> guard(() -> { var it = SliceF32.of(elementsF32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == Float.parseFloat(a[2])); return show(r) + "~" + it; });
             case "Iter<f32>::position" -> guard(() -> { var it = SliceF32.of(elementsF32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == Float.parseFloat(a[2])); return show(r) + "~" + it; });
             case "Iter<f32>::len" -> guard(() -> { var it = SliceF32.of(elementsF32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<f32>::size_hint" -> guard(() -> { var it = SliceF32.of(elementsF32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<f32>::next_back" -> guard(() -> { var it = SliceF32.of(elementsF32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<f32>::nth_back" -> guard(() -> { var it = SliceF32.of(elementsF32(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);
@@ -1264,6 +1282,7 @@ class RustSliceTest {
             case "Iter<f64>::any" -> guard(() -> { var it = SliceF64.of(elementsF64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.any(value -> value == Double.parseDouble(a[2])); return show(r) + "~" + it; });
             case "Iter<f64>::position" -> guard(() -> { var it = SliceF64.of(elementsF64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.position(value -> value == Double.parseDouble(a[2])); return show(r) + "~" + it; });
             case "Iter<f64>::len" -> guard(() -> { var it = SliceF64.of(elementsF64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.len(); return show(r) + "~" + it; });
+            case "Iter<f64>::size_hint" -> guard(() -> { var it = SliceF64.of(elementsF64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.sizeHint(); return show(r) + "~" + it; });
             case "Iter<f64>::next_back" -> guard(() -> { var it = SliceF64.of(elementsF64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nextBack(); return show(r) + "~" + it; });
             case "Iter<f64>::nth_back" -> guard(() -> { var it = SliceF64.of(elementsF64(a[0])).iter(); for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); var r = it.nthBack(Long.parseLong(a[2])); return show(r) + "~" + it; });
             default -> throw new AssertionError("no generated function for " + function);

@@ -156,6 +156,14 @@ class RustVecMoreTest {
         return String.join(";", out);
     }
 
+    /** size_hint, the first item and size_hint after it, as the Rust program shows them. */
+    private static String hintedFirst(Iterator<?, ?> items) {
+        String before = SizeHint.debug(items.sizeHint());
+        Option<?> first = items.next();
+        String shown = first.isNone() ? "" : show(first.unwrap());
+        return before + " " + SizeHint.debug(items.sizeHint()) + "#" + shown + "#";
+    }
+
     private static String walkFront(Iterator<?, ?> items) {
         var out = new java.util.ArrayList<String>();
         for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
@@ -247,8 +255,8 @@ class RustVecMoreTest {
             case "Vec<i8>::try_reserve" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<i8>::try_reserve_exact" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<i8>::extend_from_within" -> guard(() -> { VecI8 v = makeI8(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<i8>::drain" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<i8>::extract_if" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI8(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<i8>::drain" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<i8>::extract_if" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI8(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<i8>::extract_if.first" -> guard(() -> { VecI8 v = makeI8(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutI8(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -321,8 +329,8 @@ class RustVecMoreTest {
             case "Vec<i16>::try_reserve" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<i16>::try_reserve_exact" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<i16>::extend_from_within" -> guard(() -> { VecI16 v = makeI16(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<i16>::drain" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<i16>::extract_if" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI16(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<i16>::drain" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<i16>::extract_if" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI16(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<i16>::extract_if.first" -> guard(() -> { VecI16 v = makeI16(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutI16(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -395,8 +403,8 @@ class RustVecMoreTest {
             case "Vec<i32>::try_reserve" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<i32>::try_reserve_exact" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<i32>::extend_from_within" -> guard(() -> { VecI32 v = makeI32(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<i32>::drain" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<i32>::extract_if" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI32(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<i32>::drain" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<i32>::extract_if" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI32(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<i32>::extract_if.first" -> guard(() -> { VecI32 v = makeI32(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutI32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -469,8 +477,8 @@ class RustVecMoreTest {
             case "Vec<i64>::try_reserve" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<i64>::try_reserve_exact" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<i64>::extend_from_within" -> guard(() -> { VecI64 v = makeI64(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<i64>::drain" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<i64>::extract_if" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI64(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<i64>::drain" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<i64>::extract_if" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI64(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<i64>::extract_if.first" -> guard(() -> { VecI64 v = makeI64(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutI64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -543,8 +551,8 @@ class RustVecMoreTest {
             case "Vec<isize>::try_reserve" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<isize>::try_reserve_exact" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<isize>::extend_from_within" -> guard(() -> { VecISize v = makeISize(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<isize>::drain" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<isize>::extract_if" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutISize(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<isize>::drain" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<isize>::extract_if" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutISize(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<isize>::extract_if.first" -> guard(() -> { VecISize v = makeISize(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutISize(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -617,8 +625,8 @@ class RustVecMoreTest {
             case "Vec<u8>::try_reserve" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<u8>::try_reserve_exact" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<u8>::extend_from_within" -> guard(() -> { VecU8 v = makeU8(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<u8>::drain" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<u8>::extract_if" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU8(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<u8>::drain" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<u8>::extract_if" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU8(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<u8>::extract_if.first" -> guard(() -> { VecU8 v = makeU8(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutU8(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -691,8 +699,8 @@ class RustVecMoreTest {
             case "Vec<u16>::try_reserve" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<u16>::try_reserve_exact" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<u16>::extend_from_within" -> guard(() -> { VecU16 v = makeU16(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<u16>::drain" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<u16>::extract_if" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU16(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<u16>::drain" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<u16>::extract_if" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU16(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<u16>::extract_if.first" -> guard(() -> { VecU16 v = makeU16(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutU16(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -765,8 +773,8 @@ class RustVecMoreTest {
             case "Vec<u32>::try_reserve" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<u32>::try_reserve_exact" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<u32>::extend_from_within" -> guard(() -> { VecU32 v = makeU32(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<u32>::drain" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<u32>::extract_if" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU32(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<u32>::drain" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<u32>::extract_if" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU32(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<u32>::extract_if.first" -> guard(() -> { VecU32 v = makeU32(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutU32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -839,8 +847,8 @@ class RustVecMoreTest {
             case "Vec<u64>::try_reserve" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<u64>::try_reserve_exact" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<u64>::extend_from_within" -> guard(() -> { VecU64 v = makeU64(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<u64>::drain" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<u64>::extract_if" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU64(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<u64>::drain" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<u64>::extract_if" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU64(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<u64>::extract_if.first" -> guard(() -> { VecU64 v = makeU64(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutU64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -913,8 +921,8 @@ class RustVecMoreTest {
             case "Vec<usize>::try_reserve" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<usize>::try_reserve_exact" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<usize>::extend_from_within" -> guard(() -> { VecUSize v = makeUSize(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<usize>::drain" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<usize>::extract_if" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutUSize(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<usize>::drain" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<usize>::extract_if" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutUSize(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<usize>::extract_if.first" -> guard(() -> { VecUSize v = makeUSize(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutUSize(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -987,8 +995,8 @@ class RustVecMoreTest {
             case "Vec<f32>::try_reserve" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<f32>::try_reserve_exact" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<f32>::extend_from_within" -> guard(() -> { VecF32 v = makeF32(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<f32>::drain" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<f32>::extract_if" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutF32(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<f32>::drain" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<f32>::extract_if" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutF32(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<f32>::extract_if.first" -> guard(() -> { VecF32 v = makeF32(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutF32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1061,8 +1069,8 @@ class RustVecMoreTest {
             case "Vec<f64>::try_reserve" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<f64>::try_reserve_exact" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "Vec<f64>::extend_from_within" -> guard(() -> { VecF64 v = makeF64(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
-            case "Vec<f64>::drain" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "Vec<f64>::extract_if" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutF64(a[2])); return String.join("~", (walkFront(r)), state(v)); });
+            case "Vec<f64>::drain" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "Vec<f64>::extract_if" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutF64(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
             case "Vec<f64>::extract_if.first" -> guard(() -> { VecF64 v = makeF64(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutF64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };

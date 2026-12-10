@@ -2,10 +2,12 @@
 package dev.rjc.rust.core.ops;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.U32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -177,6 +179,14 @@ public final class RangeInclusiveU32 implements DoubleEndedIterator<Integer, Ran
     @Rust(value = "core::ops::RangeBounds::contains", part = "RangeInclusive<u32>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
     public boolean contains(int item) {
         return Long.compare((start & 0xffffffffL), (item & 0xffffffffL)) <= 0 && (exhausted ? Long.compare((item & 0xffffffffL), (end & 0xffffffffL)) < 0 : Long.compare((item & 0xffffffffL), (end & 0xffffffffL)) <= 0);
+    }
+
+    /**
+     * {@code core::iter::Iterator::size_hint} for {@code RangeInclusive<u32>}.
+     */
+    @Rust(value = "core::iter::Iterator::size_hint", part = "RangeInclusive<u32>")
+    @Override public Tuple2<Long, Option<Long>> sizeHint() {
+        return exhausted || Long.compare((start & 0xffffffffL), (end & 0xffffffffL)) > 0 ? SizeHint.exact(0) : SizeHint.of(SizeHint.saturatingAdd(((end & 0xffffffffL) - (start & 0xffffffffL)), 1), SizeHint.checkedAdd(((end & 0xffffffffL) - (start & 0xffffffffL)), 1));
     }
 
     /**

@@ -256,7 +256,12 @@ public final class HashSetI16 implements IntoIterator<Short, HashSetIntoIter<Sho
      */
     @Rust(value = "#extract_if", part = "HashSet<i16>", adapted = "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type")
     public HashSetExtractIf<Short> extractIf(Predicate<Short> pred) {
-        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));
+        long total = set.size();
+        long[] visited = {0};
+        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, value -> {
+            visited[0]++;
+            return pred.test(value);
+        }, value -> value, () -> growthLeft++)), () -> total - visited[0]);
     }
 
     /**

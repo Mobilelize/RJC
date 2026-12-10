@@ -494,6 +494,40 @@ Implemented 2026-12-09, in `tools/generate_vec_more.py` (the error class), `tool
   Java class generic in V does not know V's size. Also not done: native forms of the new functions
   (no native TryReserveError or range yet).
 
+### D-2026-12-09-23 — size_hint on every iterator class, by Rust's rule for its type
+
+Implemented 2026-12-09, in `tools/generate_iter.py` (the interface default, adapters, sources,
+`SizeHint`), `tools/generate_slice.py` (slice `Iter` and the 21 part iterators),
+`tools/generate_sources.py` (ranges, Vec `IntoIter`) and `tools/generate_walks.py` (collection
+iterators).
+
+- **One value, one helper:** `size_hint` returns `Tuple2<Long, Option<Long>>`, Rust's
+  `(usize, Option<usize>)`, with `usize::MAX` as -1. The generated `SizeHint` class (not a Rust item)
+  holds Rust's unsigned `saturating_add`, `saturating_sub`, `checked_add` and `min`, and the Debug
+  text the tests compare.
+- **Default and overrides:** `Iterator.sizeHint()` is Rust's default `(0, None)`. Each class whose
+  Rust type has its own `size_hint` overrides it with Rust's rule (file and line in the generator):
+  the 18 adapters, `Rev`, 7 sources (`from_fn` has none), slice `Iter`, the part iterators,
+  `Range`/`RangeInclusive` (Step::steps_between: exact, inclusive saturating and checked), Vec
+  `IntoIter`, and the collection iterators.
+- **Collection iterators:** each `Walk` names its kind. `exact` gives the length left. `given` is
+  Rust's `ExtractIf` rule, `(0, upper)`, where the collection gives the constructor its upper
+  bound: Vec `end - idx`, LinkedList `old_len - idx`, BTree the whole length, hash the items the raw
+  table iterator has not visited. `rust-default` is BTree `Range`/`RangeMut`, which have none in
+  Rust. `pending` is the eight set operations: Rust computes their hints from inner iterators (BTree
+  Stitch/Search/Answer, hash `Chain` of `Difference`) that the Java classes do not keep. They have
+  the default, which differs from Rust, and the class documentation and the tests say so.
+- **Two bugs found and fixed:**
+  - `FlatMap` called its outer iterator again after it gave None. Rust fuses it (flatten.rs:
+    `FlattenCompat` holds `Fuse<Map<I, F>>`), so a `from_fn` source could restart.
+  - The mapped `Ends.meeting` (BTreeMap `range_mut`) read both ends at construction. A walk from
+    the front only lost the last entry, which the back end had taken. Both ends now read only when
+    Rust's `next` would.
+- **Tests:** every iterator pipeline, slice part iterator, range, `IntoIter` and collection walk
+  shows `size_hint` before and after stepping. Hash walks show only the first hint, because the
+  order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
+  (a tuple result has none).
+
 ### D-2026-12-09-21 — LinkedList, extract_if, Vec functions with closures and ranges
 
 Implemented 2026-12-09, in `tools/generate_linked.py`, `tools/generate_vec_more.py`, the BTree and

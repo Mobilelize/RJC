@@ -32,7 +32,7 @@ VALUE = "Java has no associated type: the item is the boxed element type"
 # and in native code, so that capacity() answers the same in both.
 CAPACITY = "the capacity grows as by push: Rust does not specify the capacity this leaves"
 USED = ("core::iter::Iterator::sum", "core::iter::Iterator::product", "core::clone::Clone::clone", "core::cmp::PartialEq::eq", "core::cmp::PartialEq::ne", "core::ops::RangeBounds::contains",
-        "core::iter::ExactSizeIterator::len", "core::default::Default::default", f"{RANGE}::is_empty", f"{INCLUSIVE}::new", f"{INCLUSIVE}::is_empty", f"{ITERATOR}::next", f"{ITERATOR}::nth", f"{ITERATOR}::count", f"{ITERATOR}::last",
+        "core::iter::ExactSizeIterator::len", "core::default::Default::default", f"{RANGE}::is_empty", f"{INCLUSIVE}::new", f"{INCLUSIVE}::is_empty", f"{ITERATOR}::next", f"{ITERATOR}::nth", f"{ITERATOR}::count", f"{ITERATOR}::last", f"{ITERATOR}::size_hint",
         f"{ITERATOR}::max", f"{ITERATOR}::min", f"{DOUBLE_ENDED}::next_back", f"{DOUBLE_ENDED}::nth_back", INTO, FROM, EXTEND,
         *(f"{ITERATOR}::{name}" for name in ("partial_cmp", "cmp", "lt", "le", "gt", "ge", "is_sorted")))
 
@@ -100,6 +100,12 @@ def trait_members(t, inclusive):
         member(f"{BOUNDS}::contains", part, f"public boolean contains({t.carrier} item)",
                f"return {t.compare('start', 'item')} <= 0 && {upper};", ITEM_ARGUMENT),
     ]
+    # core/src/iter/range.rs 861-867 and 1264-1271: Step::steps_between, which for these integer
+    # types is the exact count (one more for an inclusive range, saturating and checked).
+    steps = f"{empty} ? SizeHint.exact(0) : "
+    members.append(member(f"{ITERATOR}::size_hint", part, "@Override public Tuple2<Long, Option<Long>> sizeHint()",
+                          f"return {steps}SizeHint.of(SizeHint.saturatingAdd({length}, 1), SizeHint.checkedAdd({length}, 1));" if inclusive
+                          else f"return {steps}SizeHint.exact({length});"))
     if t.rust in EXACT[inclusive]:
         members.append(member(f"{EXACT_SIZE}::len", part, "public long len()",
                               f"return {empty} ? 0 : {length}{' + 1' if inclusive else ''};"))
@@ -364,6 +370,9 @@ def into_file(t):
                "return start == end ? Option.none() : Option.some(data[start++]);"),
         member(f"{DOUBLE_ENDED}::next_back", part, f"@Override public Option<{w}> nextBack()",
                "return start == end ? Option.none() : Option.some(data[--end]);"),
+        # alloc/src/vec/into_iter.rs: the elements left, exactly.
+        member(f"{ITERATOR}::size_hint", part, "@Override public Tuple2<Long, Option<Long>> sizeHint()",
+               "return SizeHint.exact(end - start);"),
     ] + ([] if families.is_float(t) else [        # a float has no total order: no max and min
         member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", best.replace("{TEST}", f"{t.compare('value', 'best')} >= 0"), MOVED),
         member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", best.replace("{TEST}", f"{t.compare('value', 'best')} < 0"), MOVED),
@@ -623,6 +632,8 @@ TRAIT_OPS = [
      'boolean a = r.contains(start), b = r.contains(end), c = r.contains(({c}) 0); r.nextBack(); boolean d = r.contains(end); '
      'r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end);'),
 ]
+HINT_OP = ("hint", '{ let a = r.size_hint(); r.next(); r.next_back(); format!("{:?} {:?}", a, r.size_hint()) }',
+           'String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint());')
 LEN_OP = ("len", '{ let a = r.len(); r.next(); r.next_back(); format!("{} {}", a, r.len()) }',
           'long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len());')
 DEFAULT_OP = ("default", '{ r = Default::default(); format!("{:?}", r) }', "RANGE.default_().toString()")
@@ -630,7 +641,7 @@ DEFAULT_OP = ("default", '{ r = Default::default(); format!("{:?}", r) }', "RANG
 
 def range_ops(t, inclusive):
     """The operations tested on the ranges of one integer type, as start..end or as start..=end."""
-    return (RANGE_OPS + TRAIT_OPS + ([LEN_OP] if t.rust in EXACT[inclusive] else []) + ([] if inclusive else [DEFAULT_OP]))
+    return (RANGE_OPS + TRAIT_OPS + [HINT_OP] + ([LEN_OP] if t.rust in EXACT[inclusive] else []) + ([] if inclusive else [DEFAULT_OP]))
 
 
 SMALL_OPS = [
@@ -653,6 +664,8 @@ DATA_OPS = [
     ("intomin", DEBUG.replace("PIPE", "v.into_iter().min()"), "SHOW(v.intoIter().min())"),
     ("intomid", '{ let mut it = v.into_iter(); let a = it.next(); let b = it.next_back(); format!("{:?} {:?} {:?}", a, b, it.count()) }',
      "mid(v.intoIter())"),
+    ("intohint", '{ let mut it = v.into_iter(); let a = it.size_hint(); it.next(); it.next_back(); format!("{:?} {:?}", a, it.size_hint()) }',
+     'var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint());'),
     ("slicesum", 'format!("{:?}", d.iter().sum::<TYPE>())', "TEXT(SLICE.of(d).iter().sum())"),
     ("sliceproduct", 'format!("{:?}", d.iter().product::<TYPE>())', "TEXT(SLICE.of(d).iter().product())"),
     ("intosum", 'format!("{:?}", v.into_iter().sum::<TYPE>())', "TEXT(v.intoIter().sum())"),
@@ -885,6 +898,8 @@ class Generated:
         self.count += len(families.FLOATS) * (2 + 7 + 1 + 4)
         # ... and the order functions on the same four classes (two for a float type, without cmp).
         self.count += len(families.INTEGERS) * 4 * len(ORDER_FUNCTIONS) + len(families.FLOATS) * 2 * (len(ORDER_FUNCTIONS) - 1)
+        # ... and size_hint: of both ranges of each integer type and of every IntoIter.
+        self.count += len(families.INTEGERS) * 2 + len(families.INTEGERS) + len(families.FLOATS)
         self.classes = len(self.rust_types)
         self.rows, self.types = native_rows(), native_types()
 

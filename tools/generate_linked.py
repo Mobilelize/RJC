@@ -110,14 +110,18 @@ RULES = {
     "iter_mut": "return new LinkedListIterMut<>(Ends.counted(Ends.mapped(forward(head), {L}::place), Ends.mapped(backward(tail), {L}::place), length));",
     # Rust's ExtractIf::next: the next node is read before the filter runs, and a matching node is
     # unlinked at once. Ends calls hasNext only where Rust calls next, so the walk is as lazy.
-    "extract_if": """return new LinkedListExtractIf<>(Ends.forward(new java.util.Iterator<{W}>() {
+    # size_hint is (0, Some(old_len - idx)), the nodes not yet visited (linked_list.rs 1988).
+    "extract_if": """long oldLength = length;
+        var walk = new java.util.Iterator<{W}>() {
             private Node it = head;
             private Node found;
+            private long visited;
 
             @Override public boolean hasNext() {
                 while (found == null && it != null) {
                     Node node = it;
                     it = node.next;
+                    visited++;
                     if (filter.test(place(node))) {
                         unlink(node);
                         found = node;
@@ -132,7 +136,8 @@ RULES = {
                 found = null;
                 return node.value;
             }
-        }));""",
+        };
+        return new LinkedListExtractIf<>(Ends.forward(walk), () -> oldLength - walk.visited);""",
 }
 ADAPTED = {
     "split_off": "the allocator is the global one, so the A: Clone bound has nothing to clone",

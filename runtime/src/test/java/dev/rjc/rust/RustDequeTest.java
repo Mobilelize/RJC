@@ -168,6 +168,14 @@ class RustDequeTest {
         return String.join(";", out);
     }
 
+    /** size_hint, the first item and size_hint after it, as the Rust program shows them. */
+    private static String hintedFirst(Iterator<?, ?> items) {
+        String before = SizeHint.debug(items.sizeHint());
+        Option<?> first = items.next();
+        String shown = first.isNone() ? "" : show(first.unwrap());
+        return before + " " + SizeHint.debug(items.sizeHint()) + "#" + shown + "#";
+    }
+
     private static String walkFront(Iterator<?, ?> items) {
         var out = new java.util.ArrayList<String>();
         for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
@@ -271,8 +279,8 @@ class RustDequeTest {
             case "VecDeque<i8>::get_mut" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::front_mut" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::back_mut" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i8>::iter_mut" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i8>::range_mut" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i8>::iter_mut" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i8>::range_mut" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<i8>::swap" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<i8>::contains" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.contains((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::insert" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); v.insert(Long.parseUnsignedLong(a[1]), (byte) Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -298,14 +306,14 @@ class RustDequeTest {
             case "VecDeque<i8>::split_off" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::binary_search_by" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.binarySearchBy(orderI8(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::binary_search_by_key" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.binarySearchByKey(a[1], keyI8(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i8>::iter" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i8>::range" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i8>::drain" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i8>::iter" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i8>::range" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i8>::drain" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<i8>::partition_point" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.partitionPoint(predI8(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::try_reserve" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::try_reserve_exact" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::binary_search" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.binarySearch((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i8>::into_iter" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<i8>::into_iter" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -389,8 +397,8 @@ class RustDequeTest {
             case "VecDeque<i16>::get_mut" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::front_mut" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::back_mut" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i16>::iter_mut" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i16>::range_mut" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i16>::iter_mut" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i16>::range_mut" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<i16>::swap" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<i16>::contains" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.contains((short) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::insert" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); v.insert(Long.parseUnsignedLong(a[1]), (short) Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -416,14 +424,14 @@ class RustDequeTest {
             case "VecDeque<i16>::split_off" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::binary_search_by" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.binarySearchBy(orderI16(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::binary_search_by_key" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.binarySearchByKey(a[1], keyI16(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i16>::iter" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i16>::range" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i16>::drain" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i16>::iter" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i16>::range" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i16>::drain" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<i16>::partition_point" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.partitionPoint(predI16(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::try_reserve" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::try_reserve_exact" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::binary_search" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.binarySearch((short) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i16>::into_iter" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<i16>::into_iter" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -507,8 +515,8 @@ class RustDequeTest {
             case "VecDeque<i32>::get_mut" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::front_mut" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::back_mut" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i32>::iter_mut" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i32>::range_mut" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i32>::iter_mut" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i32>::range_mut" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<i32>::swap" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<i32>::contains" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.contains((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::insert" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); v.insert(Long.parseUnsignedLong(a[1]), (int) Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -534,14 +542,14 @@ class RustDequeTest {
             case "VecDeque<i32>::split_off" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::binary_search_by" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.binarySearchBy(orderI32(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::binary_search_by_key" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.binarySearchByKey(a[1], keyI32(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i32>::iter" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i32>::range" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i32>::drain" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i32>::iter" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i32>::range" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i32>::drain" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<i32>::partition_point" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.partitionPoint(predI32(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::try_reserve" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::try_reserve_exact" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::binary_search" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.binarySearch((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i32>::into_iter" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<i32>::into_iter" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -625,8 +633,8 @@ class RustDequeTest {
             case "VecDeque<i64>::get_mut" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::front_mut" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::back_mut" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i64>::iter_mut" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i64>::range_mut" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i64>::iter_mut" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i64>::range_mut" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<i64>::swap" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<i64>::contains" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::insert" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); v.insert(Long.parseUnsignedLong(a[1]), Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -652,14 +660,14 @@ class RustDequeTest {
             case "VecDeque<i64>::split_off" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::binary_search_by" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.binarySearchBy(orderI64(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::binary_search_by_key" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.binarySearchByKey(a[1], keyI64(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i64>::iter" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i64>::range" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<i64>::drain" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i64>::iter" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i64>::range" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<i64>::drain" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<i64>::partition_point" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.partitionPoint(predI64(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::try_reserve" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::try_reserve_exact" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::binary_search" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.binarySearch(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<i64>::into_iter" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<i64>::into_iter" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -743,8 +751,8 @@ class RustDequeTest {
             case "VecDeque<isize>::get_mut" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::front_mut" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::back_mut" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<isize>::iter_mut" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<isize>::range_mut" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<isize>::iter_mut" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<isize>::range_mut" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<isize>::swap" -> guard(() -> { VecDequeISize v = makeISize(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<isize>::contains" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::insert" -> guard(() -> { VecDequeISize v = makeISize(a[0]); v.insert(Long.parseUnsignedLong(a[1]), Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -770,14 +778,14 @@ class RustDequeTest {
             case "VecDeque<isize>::split_off" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::binary_search_by" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.binarySearchBy(orderISize(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::binary_search_by_key" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.binarySearchByKey(a[1], keyISize(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<isize>::iter" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<isize>::range" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<isize>::drain" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<isize>::iter" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<isize>::range" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<isize>::drain" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<isize>::partition_point" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.partitionPoint(predISize(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::try_reserve" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::try_reserve_exact" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::binary_search" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.binarySearch(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<isize>::into_iter" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<isize>::into_iter" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -861,8 +869,8 @@ class RustDequeTest {
             case "VecDeque<u8>::get_mut" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::front_mut" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::back_mut" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u8>::iter_mut" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u8>::range_mut" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u8>::iter_mut" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u8>::range_mut" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<u8>::swap" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<u8>::contains" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.contains((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::insert" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); v.insert(Long.parseUnsignedLong(a[1]), (byte) Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -888,14 +896,14 @@ class RustDequeTest {
             case "VecDeque<u8>::split_off" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::binary_search_by" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.binarySearchBy(orderU8(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::binary_search_by_key" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.binarySearchByKey(a[1], keyU8(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u8>::iter" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u8>::range" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u8>::drain" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u8>::iter" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u8>::range" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u8>::drain" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<u8>::partition_point" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.partitionPoint(predU8(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::try_reserve" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::try_reserve_exact" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::binary_search" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.binarySearch((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u8>::into_iter" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<u8>::into_iter" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -979,8 +987,8 @@ class RustDequeTest {
             case "VecDeque<u16>::get_mut" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::front_mut" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::back_mut" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u16>::iter_mut" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u16>::range_mut" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u16>::iter_mut" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u16>::range_mut" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<u16>::swap" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<u16>::contains" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.contains((char) Integer.parseInt(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::insert" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); v.insert(Long.parseUnsignedLong(a[1]), (char) Integer.parseInt(a[2])); return String.join("~", state(v)); });
@@ -1006,14 +1014,14 @@ class RustDequeTest {
             case "VecDeque<u16>::split_off" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::binary_search_by" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.binarySearchBy(orderU16(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::binary_search_by_key" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.binarySearchByKey(a[1], keyU16(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u16>::iter" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u16>::range" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u16>::drain" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u16>::iter" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u16>::range" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u16>::drain" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<u16>::partition_point" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.partitionPoint(predU16(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::try_reserve" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::try_reserve_exact" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::binary_search" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.binarySearch((char) Integer.parseInt(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u16>::into_iter" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<u16>::into_iter" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1097,8 +1105,8 @@ class RustDequeTest {
             case "VecDeque<u32>::get_mut" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::front_mut" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::back_mut" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u32>::iter_mut" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u32>::range_mut" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u32>::iter_mut" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u32>::range_mut" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<u32>::swap" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<u32>::contains" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.contains((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::insert" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); v.insert(Long.parseUnsignedLong(a[1]), (int) Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -1124,14 +1132,14 @@ class RustDequeTest {
             case "VecDeque<u32>::split_off" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::binary_search_by" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.binarySearchBy(orderU32(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::binary_search_by_key" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.binarySearchByKey(a[1], keyU32(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u32>::iter" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u32>::range" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u32>::drain" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u32>::iter" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u32>::range" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u32>::drain" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<u32>::partition_point" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.partitionPoint(predU32(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::try_reserve" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::try_reserve_exact" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::binary_search" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.binarySearch((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u32>::into_iter" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<u32>::into_iter" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1215,8 +1223,8 @@ class RustDequeTest {
             case "VecDeque<u64>::get_mut" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::front_mut" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::back_mut" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u64>::iter_mut" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u64>::range_mut" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u64>::iter_mut" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u64>::range_mut" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<u64>::swap" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<u64>::contains" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::insert" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); v.insert(Long.parseUnsignedLong(a[1]), Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -1242,14 +1250,14 @@ class RustDequeTest {
             case "VecDeque<u64>::split_off" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::binary_search_by" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.binarySearchBy(orderU64(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::binary_search_by_key" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.binarySearchByKey(a[1], keyU64(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u64>::iter" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u64>::range" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<u64>::drain" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u64>::iter" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u64>::range" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<u64>::drain" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<u64>::partition_point" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.partitionPoint(predU64(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::try_reserve" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::try_reserve_exact" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::binary_search" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.binarySearch(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<u64>::into_iter" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<u64>::into_iter" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1333,8 +1341,8 @@ class RustDequeTest {
             case "VecDeque<usize>::get_mut" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::front_mut" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::back_mut" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<usize>::iter_mut" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<usize>::range_mut" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<usize>::iter_mut" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<usize>::range_mut" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<usize>::swap" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<usize>::contains" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::insert" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); v.insert(Long.parseUnsignedLong(a[1]), Long.parseLong(a[2])); return String.join("~", state(v)); });
@@ -1360,14 +1368,14 @@ class RustDequeTest {
             case "VecDeque<usize>::split_off" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::binary_search_by" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.binarySearchBy(orderUSize(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::binary_search_by_key" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.binarySearchByKey(a[1], keyUSize(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<usize>::iter" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<usize>::range" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<usize>::drain" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<usize>::iter" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<usize>::range" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<usize>::drain" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<usize>::partition_point" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.partitionPoint(predUSize(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::try_reserve" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::try_reserve_exact" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::binary_search" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.binarySearch(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<usize>::into_iter" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<usize>::into_iter" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1451,8 +1459,8 @@ class RustDequeTest {
             case "VecDeque<f32>::get_mut" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f32>::front_mut" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<f32>::back_mut" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<f32>::iter_mut" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<f32>::range_mut" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f32>::iter_mut" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f32>::range_mut" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<f32>::swap" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<f32>::contains" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.contains(Float.parseFloat(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f32>::insert" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); v.insert(Long.parseUnsignedLong(a[1]), Float.parseFloat(a[2])); return String.join("~", state(v)); });
@@ -1478,13 +1486,13 @@ class RustDequeTest {
             case "VecDeque<f32>::split_off" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f32>::binary_search_by" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.binarySearchBy(orderF32(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f32>::binary_search_by_key" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.binarySearchByKey(a[1], keyF32(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<f32>::iter" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<f32>::range" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<f32>::drain" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f32>::iter" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f32>::range" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f32>::drain" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<f32>::partition_point" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.partitionPoint(predF32(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f32>::try_reserve" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f32>::try_reserve_exact" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<f32>::into_iter" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<f32>::into_iter" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1568,8 +1576,8 @@ class RustDequeTest {
             case "VecDeque<f64>::get_mut" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.getMut(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f64>::front_mut" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.frontMut(); return String.join("~", show(r), state(v)); });
             case "VecDeque<f64>::back_mut" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.backMut(); return String.join("~", show(r), state(v)); });
-            case "VecDeque<f64>::iter_mut" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<f64>::range_mut" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f64>::iter_mut" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f64>::range_mut" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.rangeMut(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<f64>::swap" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); v.swap(Long.parseUnsignedLong(a[1]), Long.parseUnsignedLong(a[2])); return String.join("~", state(v)); });
             case "VecDeque<f64>::contains" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.contains(Double.parseDouble(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f64>::insert" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); v.insert(Long.parseUnsignedLong(a[1]), Double.parseDouble(a[2])); return String.join("~", state(v)); });
@@ -1595,13 +1603,13 @@ class RustDequeTest {
             case "VecDeque<f64>::split_off" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f64>::binary_search_by" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.binarySearchBy(orderF64(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f64>::binary_search_by_key" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.binarySearchByKey(a[1], keyF64(a[2])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<f64>::iter" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<f64>::range" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "VecDeque<f64>::drain" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f64>::iter" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f64>::range" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.range(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "VecDeque<f64>::drain" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "VecDeque<f64>::partition_point" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.partitionPoint(predF64(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f64>::try_reserve" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "VecDeque<f64>::try_reserve_exact" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "VecDeque<f64>::into_iter" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "VecDeque<f64>::into_iter" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

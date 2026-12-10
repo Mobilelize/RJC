@@ -256,7 +256,12 @@ public final class HashSetI8 implements IntoIterator<Byte, HashSetIntoIter<Byte>
      */
     @Rust(value = "#extract_if", part = "HashSet<i8>", adapted = "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type")
     public HashSetExtractIf<Byte> extractIf(Predicate<Byte> pred) {
-        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));
+        long total = set.size();
+        long[] visited = {0};
+        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, value -> {
+            visited[0]++;
+            return pred.test(value);
+        }, value -> value, () -> growthLeft++)), () -> total - visited[0]);
     }
 
     /**

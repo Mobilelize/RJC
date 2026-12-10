@@ -233,7 +233,7 @@ public final class BTreeMapI64<V> implements IntoIterator<Tuple2<Long, V>, BTree
         var from = Bound.endpoint(range._0());
         var view = from == null ? map : map.tailMap(from, range._0() instanceof Bound.Included);
         return new BTreeMapExtractIf<>(Ends.forward(Ends.extracting(view.entrySet().iterator(), entry -> Bound.past(range._1(), entry.getKey(), map.comparator()),
-            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), BTreeMapI64::entry, () -> { })));
+            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), BTreeMapI64::entry, () -> { })), () -> (long) map.size());
     }
 
     /**

@@ -303,14 +303,17 @@ public final class LinkedListU8 implements IntoIterator<Byte, LinkedListIntoIter
      */
     @Rust(value = "#extract_if", part = "LinkedList<u8>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
     public LinkedListExtractIf<Byte> extractIf(Predicate<Place<Byte>> filter) {
-        return new LinkedListExtractIf<>(Ends.forward(new java.util.Iterator<Byte>() {
+        long oldLength = length;
+        var walk = new java.util.Iterator<Byte>() {
             private Node it = head;
             private Node found;
+            private long visited;
 
             @Override public boolean hasNext() {
                 while (found == null && it != null) {
                     Node node = it;
                     it = node.next;
+                    visited++;
                     if (filter.test(place(node))) {
                         unlink(node);
                         found = node;
@@ -325,7 +328,8 @@ public final class LinkedListU8 implements IntoIterator<Byte, LinkedListIntoIter
                 found = null;
                 return node.value;
             }
-        }));
+        };
+        return new LinkedListExtractIf<>(Ends.forward(walk), () -> oldLength - walk.visited);
     }
 
     /**

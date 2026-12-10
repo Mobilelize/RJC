@@ -2,6 +2,8 @@
 package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
@@ -38,5 +40,17 @@ public final class StepBy<T, I extends Iterator<T, I>> implements Iterator<T, St
             return iter.next();
         }
         return iter.nth(step - 1);
+    }
+
+    /**
+     * {@code core::iter::Iterator::size_hint} for {@code core::iter::StepBy}.
+     */
+    @Rust(value = "core::iter::Iterator::size_hint", part = "StepBy")
+    @Override public Tuple2<Long, Option<Long>> sizeHint() {
+        var hint = iter.sizeHint();
+        java.util.function.LongUnaryOperator size = first
+            ? count -> count == 0 ? 0 : 1 + Long.divideUnsigned(count - 1, step)
+            : count -> Long.divideUnsigned(count, step);
+        return SizeHint.of(size.applyAsLong(hint._0()), hint._1().map(size::applyAsLong));
     }
 }

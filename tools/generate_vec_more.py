@@ -76,7 +76,7 @@ RULES = {
         length -= to - from;
         return new VecDrain<>(Ends.of(drained));""",
     "extract_if": f"""long[] span = Bound.sliceRange(range._0(), range._1(), length);
-        return new VecExtractIf<>(Ends.forward(new java.util.Iterator<{{W}}>() {{
+        var walk = new java.util.Iterator<{{W}}>() {{
             private int index = (int) span[0];
             private int end = (int) span[1];
             private boolean found;
@@ -103,7 +103,9 @@ RULES = {
                 found = false;
                 return taken;
             }}
-        }}));""",
+        }};
+        // size_hint is (0, Some(end - idx)), the elements of the range not yet visited (vec/extract_if.rs 101-103).
+        return new VecExtractIf<>(Ends.forward(walk), () -> (long) (walk.end - walk.index));""",
 }
 RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
 ADAPTED = {

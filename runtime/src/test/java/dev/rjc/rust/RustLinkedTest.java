@@ -168,6 +168,14 @@ class RustLinkedTest {
         return String.join(";", out);
     }
 
+    /** size_hint, the first item and size_hint after it, as the Rust program shows them. */
+    private static String hintedFirst(Iterator<?, ?> items) {
+        String before = SizeHint.debug(items.sizeHint());
+        Option<?> first = items.next();
+        String shown = first.isNone() ? "" : show(first.unwrap());
+        return before + " " + SizeHint.debug(items.sizeHint()) + "#" + shown + "#";
+    }
+
     private static String walkFront(Iterator<?, ?> items) {
         var out = new java.util.ArrayList<String>();
         for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
@@ -266,10 +274,10 @@ class RustLinkedTest {
             case "LinkedList<i8>::contains" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.contains((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i8>::append" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); LinkedListI8 a0 = makeI8(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<i8>::split_off" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<i8>::iter" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<i8>::iter_mut" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<i8>::extract_if" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.extractIf(pred_mutI8(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<i8>::into_iter" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<i8>::iter" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<i8>::iter_mut" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<i8>::extract_if" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.extractIf(pred_mutI8(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<i8>::into_iter" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<i8>::extract_if.first" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var x = v.extractIf(pred_mutI8(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -349,10 +357,10 @@ class RustLinkedTest {
             case "LinkedList<i16>::contains" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.contains((short) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i16>::append" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); LinkedListI16 a0 = makeI16(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<i16>::split_off" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<i16>::iter" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<i16>::iter_mut" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<i16>::extract_if" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.extractIf(pred_mutI16(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<i16>::into_iter" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<i16>::iter" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<i16>::iter_mut" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<i16>::extract_if" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.extractIf(pred_mutI16(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<i16>::into_iter" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<i16>::extract_if.first" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var x = v.extractIf(pred_mutI16(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -432,10 +440,10 @@ class RustLinkedTest {
             case "LinkedList<i32>::contains" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.contains((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i32>::append" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); LinkedListI32 a0 = makeI32(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<i32>::split_off" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<i32>::iter" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<i32>::iter_mut" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<i32>::extract_if" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.extractIf(pred_mutI32(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<i32>::into_iter" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<i32>::iter" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<i32>::iter_mut" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<i32>::extract_if" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.extractIf(pred_mutI32(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<i32>::into_iter" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<i32>::extract_if.first" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var x = v.extractIf(pred_mutI32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -515,10 +523,10 @@ class RustLinkedTest {
             case "LinkedList<i64>::contains" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i64>::append" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); LinkedListI64 a0 = makeI64(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<i64>::split_off" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<i64>::iter" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<i64>::iter_mut" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<i64>::extract_if" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.extractIf(pred_mutI64(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<i64>::into_iter" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<i64>::iter" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<i64>::iter_mut" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<i64>::extract_if" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.extractIf(pred_mutI64(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<i64>::into_iter" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<i64>::extract_if.first" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var x = v.extractIf(pred_mutI64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -598,10 +606,10 @@ class RustLinkedTest {
             case "LinkedList<isize>::contains" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<isize>::append" -> guard(() -> { LinkedListISize v = makeISize(a[0]); LinkedListISize a0 = makeISize(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<isize>::split_off" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<isize>::iter" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<isize>::iter_mut" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<isize>::extract_if" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.extractIf(pred_mutISize(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<isize>::into_iter" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<isize>::iter" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<isize>::iter_mut" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<isize>::extract_if" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.extractIf(pred_mutISize(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<isize>::into_iter" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<isize>::extract_if.first" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var x = v.extractIf(pred_mutISize(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -681,10 +689,10 @@ class RustLinkedTest {
             case "LinkedList<u8>::contains" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.contains((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u8>::append" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); LinkedListU8 a0 = makeU8(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<u8>::split_off" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<u8>::iter" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<u8>::iter_mut" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<u8>::extract_if" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.extractIf(pred_mutU8(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<u8>::into_iter" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<u8>::iter" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<u8>::iter_mut" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<u8>::extract_if" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.extractIf(pred_mutU8(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<u8>::into_iter" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<u8>::extract_if.first" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var x = v.extractIf(pred_mutU8(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -764,10 +772,10 @@ class RustLinkedTest {
             case "LinkedList<u16>::contains" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.contains((char) Integer.parseInt(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u16>::append" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); LinkedListU16 a0 = makeU16(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<u16>::split_off" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<u16>::iter" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<u16>::iter_mut" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<u16>::extract_if" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.extractIf(pred_mutU16(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<u16>::into_iter" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<u16>::iter" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<u16>::iter_mut" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<u16>::extract_if" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.extractIf(pred_mutU16(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<u16>::into_iter" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<u16>::extract_if.first" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var x = v.extractIf(pred_mutU16(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -847,10 +855,10 @@ class RustLinkedTest {
             case "LinkedList<u32>::contains" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.contains((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u32>::append" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); LinkedListU32 a0 = makeU32(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<u32>::split_off" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<u32>::iter" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<u32>::iter_mut" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<u32>::extract_if" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.extractIf(pred_mutU32(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<u32>::into_iter" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<u32>::iter" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<u32>::iter_mut" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<u32>::extract_if" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.extractIf(pred_mutU32(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<u32>::into_iter" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<u32>::extract_if.first" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var x = v.extractIf(pred_mutU32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -930,10 +938,10 @@ class RustLinkedTest {
             case "LinkedList<u64>::contains" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u64>::append" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); LinkedListU64 a0 = makeU64(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<u64>::split_off" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<u64>::iter" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<u64>::iter_mut" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<u64>::extract_if" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.extractIf(pred_mutU64(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<u64>::into_iter" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<u64>::iter" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<u64>::iter_mut" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<u64>::extract_if" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.extractIf(pred_mutU64(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<u64>::into_iter" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<u64>::extract_if.first" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var x = v.extractIf(pred_mutU64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1013,10 +1021,10 @@ class RustLinkedTest {
             case "LinkedList<usize>::contains" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<usize>::append" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); LinkedListUSize a0 = makeUSize(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<usize>::split_off" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<usize>::iter" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<usize>::iter_mut" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<usize>::extract_if" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.extractIf(pred_mutUSize(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<usize>::into_iter" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<usize>::iter" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<usize>::iter_mut" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<usize>::extract_if" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.extractIf(pred_mutUSize(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<usize>::into_iter" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<usize>::extract_if.first" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var x = v.extractIf(pred_mutUSize(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1096,10 +1104,10 @@ class RustLinkedTest {
             case "LinkedList<f32>::contains" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.contains(Float.parseFloat(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<f32>::append" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); LinkedListF32 a0 = makeF32(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<f32>::split_off" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<f32>::iter" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<f32>::iter_mut" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<f32>::extract_if" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.extractIf(pred_mutF32(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<f32>::into_iter" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<f32>::iter" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<f32>::iter_mut" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<f32>::extract_if" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.extractIf(pred_mutF32(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<f32>::into_iter" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<f32>::extract_if.first" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var x = v.extractIf(pred_mutF32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1179,10 +1187,10 @@ class RustLinkedTest {
             case "LinkedList<f64>::contains" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.contains(Double.parseDouble(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<f64>::append" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); LinkedListF64 a0 = makeF64(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
             case "LinkedList<f64>::split_off" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
-            case "LinkedList<f64>::iter" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<f64>::iter_mut" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
-            case "LinkedList<f64>::extract_if" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.extractIf(pred_mutF64(a[1])); return String.join("~", (walkFront(r)), state(v)); });
-            case "LinkedList<f64>::into_iter" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "LinkedList<f64>::iter" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<f64>::iter_mut" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.iterMut(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
+            case "LinkedList<f64>::extract_if" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.extractIf(pred_mutF64(a[1])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "LinkedList<f64>::into_iter" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             case "LinkedList<f64>::extract_if.first" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var x = v.extractIf(pred_mutF64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };

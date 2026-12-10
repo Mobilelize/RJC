@@ -59,7 +59,7 @@ class RustIterTest {
             }
         }
         assertEquals(PIPELINES, seen.size(), "every generated chain needs cases");
-        assertEquals(37405, cases);
+        assertEquals(39095, cases);
     }
 
     private static String run(String pipeline, String end, int[] data) {
@@ -472,6 +472,15 @@ class RustIterTest {
         return first + " " + iterator.count();
     }
 
+    /** size_hint before any item, after next(), and after nth(1). */
+    private static <T, S extends Iterator<T, S>> String hints(Iterator<T, S> iterator) {
+        String before = SizeHint.debug(iterator.sizeHint());
+        iterator.next();
+        String after = SizeHint.debug(iterator.sizeHint());
+        iterator.nth(1L);
+        return before + " " + after + " " + SizeHint.debug(iterator.sizeHint());
+    }
+
     /** 2, 4, 6, ...: the closure of the Rust program's repeat_with. */
     private static java.util.function.Supplier<Integer> counter() {
         int[] n = {0};
@@ -512,6 +521,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(0L));
             case "is_sorted_by" -> show(source(data).skip(0L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(0L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(0L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -540,6 +550,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L));
             case "is_sorted_by" -> show(source(data).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -568,6 +579,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(0L));
             case "is_sorted_by" -> show(source(data).take(0L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(0L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(0L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -596,6 +608,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L));
             case "is_sorted_by" -> show(source(data).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -624,6 +637,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(9L));
             case "is_sorted_by" -> show(source(data).take(9L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(9L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(9L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -652,6 +666,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(1L));
             case "is_sorted_by" -> show(source(data).stepBy(1L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(1L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(1L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -680,6 +695,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L));
             case "is_sorted_by" -> show(source(data).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -708,6 +724,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(0L));
             case "is_sorted_by" -> show(source(data).stepBy(0L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(0L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(0L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -736,6 +753,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()));
             case "is_sorted_by" -> show(source(data).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -764,6 +782,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()));
             case "is_sorted_by" -> show(source(data).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -792,6 +811,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate());
             case "is_sorted_by" -> show(source(data).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -820,6 +840,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -848,6 +869,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -876,6 +898,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev());
             case "is_sorted_by" -> show(source(data).rev().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev());
             case "rfind" -> show(source(data).rev().rfind(v -> val(v) < 3));
             case "rfold" -> show(source(data).rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -906,6 +929,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).copied());
             case "is_sorted_by" -> show(source(data).copied().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).copied().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).copied());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -934,6 +958,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -962,6 +987,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -990,6 +1016,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)));
             case "is_sorted_by" -> show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1018,6 +1045,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1046,6 +1074,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).fuse());
             case "is_sorted_by" -> show(source(data).fuse().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).fuse().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).fuse());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1074,6 +1103,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).inspect(v -> seen = seen * 7 + val(v)));
             case "is_sorted_by" -> show(source(data).inspect(v -> seen = seen * 7 + val(v)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).inspect(v -> seen = seen * 7 + val(v)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).inspect(v -> seen = seen * 7 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1102,6 +1132,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable());
             case "is_sorted_by" -> show(source(data).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable());
             case "peek" -> peeked(source(data).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -1131,6 +1162,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).cloned());
             case "is_sorted_by" -> show(source(data).cloned().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).cloned().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).cloned());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1159,6 +1191,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1187,6 +1220,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).skip(2L));
             case "is_sorted_by" -> show(source(data).skip(2L).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1215,6 +1249,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).take(2L));
             case "is_sorted_by" -> show(source(data).skip(2L).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1243,6 +1278,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).stepBy(2L));
             case "is_sorted_by" -> show(source(data).skip(2L).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1271,6 +1307,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).chain(other()));
             case "is_sorted_by" -> show(source(data).skip(2L).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1299,6 +1336,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).zip(other()));
             case "is_sorted_by" -> show(source(data).skip(2L).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1327,6 +1365,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).enumerate());
             case "is_sorted_by" -> show(source(data).skip(2L).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1355,6 +1394,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).skip(2L).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1383,6 +1423,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1411,6 +1452,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1439,6 +1481,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1467,6 +1510,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1495,6 +1539,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).peekable());
             case "is_sorted_by" -> show(source(data).skip(2L).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).peekable());
             case "peek" -> peeked(source(data).skip(2L).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -1524,6 +1569,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1552,6 +1598,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).skip(2L));
             case "is_sorted_by" -> show(source(data).take(2L).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1580,6 +1627,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).take(2L));
             case "is_sorted_by" -> show(source(data).take(2L).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1608,6 +1656,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).stepBy(2L));
             case "is_sorted_by" -> show(source(data).take(2L).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1636,6 +1685,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).chain(other()));
             case "is_sorted_by" -> show(source(data).take(2L).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1664,6 +1714,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).zip(other()));
             case "is_sorted_by" -> show(source(data).take(2L).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1692,6 +1743,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).enumerate());
             case "is_sorted_by" -> show(source(data).take(2L).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1720,6 +1772,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).take(2L).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1748,6 +1801,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1776,6 +1830,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1804,6 +1859,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1832,6 +1888,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1860,6 +1917,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).peekable());
             case "is_sorted_by" -> show(source(data).take(2L).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).peekable());
             case "peek" -> peeked(source(data).take(2L).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -1889,6 +1947,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1917,6 +1976,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).skip(2L));
             case "is_sorted_by" -> show(source(data).stepBy(2L).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1945,6 +2005,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).take(2L));
             case "is_sorted_by" -> show(source(data).stepBy(2L).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -1973,6 +2034,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).stepBy(2L));
             case "is_sorted_by" -> show(source(data).stepBy(2L).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2001,6 +2063,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).chain(other()));
             case "is_sorted_by" -> show(source(data).stepBy(2L).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2029,6 +2092,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).zip(other()));
             case "is_sorted_by" -> show(source(data).stepBy(2L).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2057,6 +2121,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).enumerate());
             case "is_sorted_by" -> show(source(data).stepBy(2L).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2085,6 +2150,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2113,6 +2179,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2141,6 +2208,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2169,6 +2237,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2197,6 +2266,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2225,6 +2295,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).peekable());
             case "is_sorted_by" -> show(source(data).stepBy(2L).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).peekable());
             case "peek" -> peeked(source(data).stepBy(2L).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -2254,6 +2325,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2282,6 +2354,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).skip(2L));
             case "is_sorted_by" -> show(source(data).chain(other()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2310,6 +2383,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).take(2L));
             case "is_sorted_by" -> show(source(data).chain(other()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2338,6 +2412,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).stepBy(2L));
             case "is_sorted_by" -> show(source(data).chain(other()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2366,6 +2441,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).chain(other()));
             case "is_sorted_by" -> show(source(data).chain(other()).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2394,6 +2470,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).zip(other()));
             case "is_sorted_by" -> show(source(data).chain(other()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2422,6 +2499,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).enumerate());
             case "is_sorted_by" -> show(source(data).chain(other()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2450,6 +2528,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).chain(other()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2478,6 +2557,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2506,6 +2586,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2534,6 +2615,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2562,6 +2644,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2590,6 +2673,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).peekable());
             case "is_sorted_by" -> show(source(data).chain(other()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).peekable());
             case "peek" -> peeked(source(data).chain(other()).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -2619,6 +2703,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2647,6 +2732,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).skip(2L));
             case "is_sorted_by" -> show(source(data).zip(other()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2675,6 +2761,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).take(2L));
             case "is_sorted_by" -> show(source(data).zip(other()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2703,6 +2790,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).stepBy(2L));
             case "is_sorted_by" -> show(source(data).zip(other()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2731,6 +2819,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).zip(other()));
             case "is_sorted_by" -> show(source(data).zip(other()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2759,6 +2848,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).enumerate());
             case "is_sorted_by" -> show(source(data).zip(other()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2787,6 +2877,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).zip(other()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2815,6 +2906,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2843,6 +2935,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2871,6 +2964,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2899,6 +2993,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2927,6 +3022,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).peekable());
             case "is_sorted_by" -> show(source(data).zip(other()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).peekable());
             case "peek" -> peeked(source(data).zip(other()).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -2956,6 +3052,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -2984,6 +3081,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().skip(2L));
             case "is_sorted_by" -> show(source(data).enumerate().skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3012,6 +3110,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().take(2L));
             case "is_sorted_by" -> show(source(data).enumerate().take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3040,6 +3139,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().stepBy(2L));
             case "is_sorted_by" -> show(source(data).enumerate().stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3068,6 +3168,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().zip(other()));
             case "is_sorted_by" -> show(source(data).enumerate().zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3096,6 +3197,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().enumerate());
             case "is_sorted_by" -> show(source(data).enumerate().enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3124,6 +3226,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).enumerate().map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3152,6 +3255,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3180,6 +3284,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3208,6 +3313,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3236,6 +3342,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3264,6 +3371,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().peekable());
             case "is_sorted_by" -> show(source(data).enumerate().peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().peekable());
             case "peek" -> peeked(source(data).enumerate().peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -3293,6 +3401,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3321,6 +3430,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).skip(2L));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3349,6 +3459,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).take(2L));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3377,6 +3488,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).stepBy(2L));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3405,6 +3517,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).zip(other()));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3433,6 +3546,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).enumerate());
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3461,6 +3575,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3489,6 +3604,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3517,6 +3633,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3545,6 +3662,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3573,6 +3691,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3601,6 +3720,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).peekable());
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).peekable());
             case "peek" -> peeked(source(data).map(v -> val(v) * 2).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -3630,6 +3750,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3658,6 +3779,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).skip(2L));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3686,6 +3808,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).take(2L));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3714,6 +3837,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3742,6 +3866,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).chain(other()));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3770,6 +3895,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).zip(other()));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3798,6 +3924,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).enumerate());
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3826,6 +3953,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3854,6 +3982,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3882,6 +4011,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3910,6 +4040,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3938,6 +4069,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -3966,6 +4098,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).peekable());
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).peekable());
             case "peek" -> peeked(source(data).filter(v -> val(v) % 2 != 0).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -3995,6 +4128,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4023,6 +4157,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().skip(2L));
             case "is_sorted_by" -> show(source(data).rev().skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4051,6 +4186,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().take(2L));
             case "is_sorted_by" -> show(source(data).rev().take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4079,6 +4215,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().stepBy(2L));
             case "is_sorted_by" -> show(source(data).rev().stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4107,6 +4244,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().chain(other()));
             case "is_sorted_by" -> show(source(data).rev().chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4135,6 +4273,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().zip(other()));
             case "is_sorted_by" -> show(source(data).rev().zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4163,6 +4302,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().enumerate());
             case "is_sorted_by" -> show(source(data).rev().enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4191,6 +4331,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).rev().map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4219,6 +4360,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4247,6 +4389,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().rev());
             case "is_sorted_by" -> show(source(data).rev().rev().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().rev().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().rev());
             case "rfind" -> show(source(data).rev().rev().rfind(v -> val(v) < 3));
             case "rfold" -> show(source(data).rev().rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -4277,6 +4420,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).rev().takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4305,6 +4449,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).rev().skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4333,6 +4478,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4361,6 +4507,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().peekable());
             case "is_sorted_by" -> show(source(data).rev().peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().peekable());
             case "peek" -> peeked(source(data).rev().peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -4390,6 +4537,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4418,6 +4566,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).skip(2L));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4446,6 +4595,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).take(2L));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4474,6 +4624,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).stepBy(2L));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4502,6 +4653,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).chain(other()));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4530,6 +4682,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).zip(other()));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4558,6 +4711,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).enumerate());
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4586,6 +4740,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4614,6 +4769,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4642,6 +4798,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4670,6 +4827,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4698,6 +4856,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4726,6 +4885,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).peekable());
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).peekable());
             case "peek" -> peeked(source(data).takeWhile(v -> val(v) < 7).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -4755,6 +4915,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4783,6 +4944,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).skip(2L));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4811,6 +4973,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).take(2L));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4839,6 +5002,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).stepBy(2L));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4867,6 +5031,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).chain(other()));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4895,6 +5060,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).zip(other()));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4923,6 +5089,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).enumerate());
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4951,6 +5118,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -4979,6 +5147,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5007,6 +5176,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5035,6 +5205,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5063,6 +5234,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5091,6 +5263,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).peekable());
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).peekable());
             case "peek" -> peeked(source(data).skipWhile(v -> val(v) < 3).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -5120,6 +5293,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5148,6 +5322,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5176,6 +5351,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5204,6 +5380,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5232,6 +5409,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5260,6 +5438,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate());
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5288,6 +5467,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5316,6 +5496,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5344,6 +5525,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5372,6 +5554,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5400,6 +5583,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5428,6 +5612,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable());
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable());
             case "peek" -> peeked(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -5457,6 +5642,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5485,6 +5671,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().skip(2L));
             case "is_sorted_by" -> show(source(data).peekable().skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5513,6 +5700,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().take(2L));
             case "is_sorted_by" -> show(source(data).peekable().take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5541,6 +5729,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().stepBy(2L));
             case "is_sorted_by" -> show(source(data).peekable().stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5569,6 +5758,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().chain(other()));
             case "is_sorted_by" -> show(source(data).peekable().chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5597,6 +5787,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().zip(other()));
             case "is_sorted_by" -> show(source(data).peekable().zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5625,6 +5816,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().enumerate());
             case "is_sorted_by" -> show(source(data).peekable().enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5653,6 +5845,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).peekable().map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5681,6 +5874,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5709,6 +5903,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5737,6 +5932,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5765,6 +5961,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5793,6 +5990,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().peekable());
             case "is_sorted_by" -> show(source(data).peekable().peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().peekable());
             case "peek" -> peeked(source(data).peekable().peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -5822,6 +6020,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5850,6 +6049,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5878,6 +6078,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5906,6 +6107,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5934,6 +6136,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5962,6 +6165,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -5990,6 +6194,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate());
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6018,6 +6223,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6046,6 +6252,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6074,6 +6281,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6102,6 +6310,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6130,6 +6339,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6158,6 +6368,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable());
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable());
             case "peek" -> peeked(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -6187,6 +6398,7 @@ class RustIterTest {
             case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6215,6 +6427,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty());
             case "is_sorted_by" -> show(Empty.<Integer>empty().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty());
             case "rfind" -> show(Empty.<Integer>empty().rfind(v -> val(v) < 3));
             case "rfold" -> show(Empty.<Integer>empty().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -6245,6 +6458,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length));
             case "is_sorted_by" -> show(Once.once(data.length).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length));
             case "rfind" -> show(Once.once(data.length).rfind(v -> val(v) < 3));
             case "rfold" -> show(Once.once(data.length).rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -6275,6 +6489,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2));
             case "rfind" -> show(OnceWith.onceWith(() -> data.length * 2).rfind(v -> val(v) < 3));
             case "rfold" -> show(OnceWith.onceWith(() -> data.length * 2).rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -6305,6 +6520,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6333,6 +6549,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length));
             case "rfind" -> show(RepeatN.repeatN(5, (long) data.length).rfind(v -> val(v) < 3));
             case "rfold" -> show(RepeatN.repeatN(5, (long) data.length).rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -6363,6 +6580,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6391,6 +6609,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6419,6 +6638,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6447,6 +6667,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6475,6 +6696,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6503,6 +6725,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().skip(2L));
             case "is_sorted_by" -> show(Empty.<Integer>empty().skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6531,6 +6754,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().take(2L));
             case "is_sorted_by" -> show(Empty.<Integer>empty().take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6559,6 +6783,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().stepBy(2L));
             case "is_sorted_by" -> show(Empty.<Integer>empty().stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6587,6 +6812,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().zip(other()));
             case "is_sorted_by" -> show(Empty.<Integer>empty().zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6615,6 +6841,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().enumerate());
             case "is_sorted_by" -> show(Empty.<Integer>empty().enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6643,6 +6870,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().map(v -> val(v) * 2));
             case "is_sorted_by" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6671,6 +6899,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6699,6 +6928,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().rev());
             case "is_sorted_by" -> show(Empty.<Integer>empty().rev().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().rev().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().rev());
             case "rfind" -> show(Empty.<Integer>empty().rev().rfind(v -> val(v) < 3));
             case "rfold" -> show(Empty.<Integer>empty().rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -6729,6 +6959,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6757,6 +6988,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6785,6 +7017,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6813,6 +7046,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().peekable());
             case "is_sorted_by" -> show(Empty.<Integer>empty().peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().peekable());
             case "peek" -> peeked(Empty.<Integer>empty().peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -6842,6 +7076,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6870,6 +7105,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).skip(2L));
             case "is_sorted_by" -> show(Once.once(data.length).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6898,6 +7134,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).take(2L));
             case "is_sorted_by" -> show(Once.once(data.length).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6926,6 +7163,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).stepBy(2L));
             case "is_sorted_by" -> show(Once.once(data.length).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6954,6 +7192,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).zip(other()));
             case "is_sorted_by" -> show(Once.once(data.length).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -6982,6 +7221,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).enumerate());
             case "is_sorted_by" -> show(Once.once(data.length).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7010,6 +7250,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(Once.once(data.length).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7038,6 +7279,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7066,6 +7308,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).rev());
             case "is_sorted_by" -> show(Once.once(data.length).rev().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).rev().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).rev());
             case "rfind" -> show(Once.once(data.length).rev().rfind(v -> val(v) < 3));
             case "rfold" -> show(Once.once(data.length).rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -7096,6 +7339,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7124,6 +7368,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7152,6 +7397,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7180,6 +7426,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).peekable());
             case "is_sorted_by" -> show(Once.once(data.length).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).peekable());
             case "peek" -> peeked(Once.once(data.length).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -7209,6 +7456,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7237,6 +7485,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).skip(2L));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7265,6 +7514,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).take(2L));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7293,6 +7543,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).stepBy(2L));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7321,6 +7572,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).zip(other()));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7349,6 +7601,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).enumerate());
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7377,6 +7630,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7405,6 +7659,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7433,6 +7688,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).rev());
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).rev().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).rev().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).rev());
             case "rfind" -> show(OnceWith.onceWith(() -> data.length * 2).rev().rfind(v -> val(v) < 3));
             case "rfold" -> show(OnceWith.onceWith(() -> data.length * 2).rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -7463,6 +7719,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7491,6 +7748,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7519,6 +7777,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7547,6 +7806,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).peekable());
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).peekable());
             case "peek" -> peeked(OnceWith.onceWith(() -> data.length * 2).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -7576,6 +7836,7 @@ class RustIterTest {
             case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7604,6 +7865,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).skip(2L));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7632,6 +7894,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).take(2L));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7660,6 +7923,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).stepBy(2L));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7688,6 +7952,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).zip(other()));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7716,6 +7981,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).enumerate());
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7744,6 +8010,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7772,6 +8039,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7800,6 +8068,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7828,6 +8097,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7856,6 +8126,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7884,6 +8155,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).peekable());
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).peekable());
             case "peek" -> peeked(Repeat.repeat(data.length).take(3L).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -7913,6 +8185,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7941,6 +8214,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).skip(2L));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7969,6 +8243,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).take(2L));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -7997,6 +8272,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).stepBy(2L));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8025,6 +8301,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).zip(other()));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8053,6 +8330,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).enumerate());
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8081,6 +8359,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8109,6 +8388,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8137,6 +8417,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).rev());
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).rev().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).rev().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).rev());
             case "rfind" -> show(RepeatN.repeatN(5, (long) data.length).rev().rfind(v -> val(v) < 3));
             case "rfold" -> show(RepeatN.repeatN(5, (long) data.length).rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -8167,6 +8448,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8195,6 +8477,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8223,6 +8506,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8251,6 +8535,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).peekable());
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).peekable());
             case "peek" -> peeked(RepeatN.repeatN(5, (long) data.length).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -8280,6 +8565,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8308,6 +8594,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8336,6 +8623,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8364,6 +8652,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8392,6 +8681,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8420,6 +8710,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate());
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8448,6 +8739,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8476,6 +8768,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8504,6 +8797,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8532,6 +8826,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8560,6 +8855,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8588,6 +8884,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).peekable());
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).peekable());
             case "peek" -> peeked(RepeatWith.repeatWith(counter()).take((long) data.length).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -8617,6 +8914,7 @@ class RustIterTest {
             case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8645,6 +8943,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).skip(2L));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8673,6 +8972,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).take(2L));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8701,6 +9001,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).stepBy(2L));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8729,6 +9030,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).zip(other()));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8757,6 +9059,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).enumerate());
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8785,6 +9088,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8813,6 +9117,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8841,6 +9146,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8869,6 +9175,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8897,6 +9204,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8925,6 +9233,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).peekable());
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).peekable());
             case "peek" -> peeked(FromFn.fromFn(doubled(data)).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -8954,6 +9263,7 @@ class RustIterTest {
             case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -8982,6 +9292,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9010,6 +9321,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9038,6 +9350,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9066,6 +9379,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9094,6 +9408,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate());
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9122,6 +9437,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9150,6 +9466,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9178,6 +9495,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9206,6 +9524,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9234,6 +9553,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9262,6 +9582,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable());
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable());
             case "peek" -> peeked(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -9291,6 +9612,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9319,6 +9641,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).skip(2L));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9347,6 +9670,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).take(2L));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9375,6 +9699,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).stepBy(2L));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9403,6 +9728,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).chain(other()));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).chain(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).chain(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9431,6 +9757,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).zip(other()));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9459,6 +9786,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).enumerate());
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9487,6 +9815,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9515,6 +9844,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9543,6 +9873,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9571,6 +9902,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9599,6 +9931,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9627,6 +9960,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).peekable());
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).peekable());
             case "peek" -> peeked(Chain.chain(source(data), other()).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -9656,6 +9990,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9684,6 +10019,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).skip(2L));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).skip(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).skip(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9712,6 +10048,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).take(2L));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).take(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).take(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9740,6 +10077,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).stepBy(2L));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).stepBy(2L));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9768,6 +10106,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).zip(other()));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).zip(other()).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).zip(other()));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9796,6 +10135,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).enumerate());
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).enumerate().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).enumerate());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9824,6 +10164,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).map(v -> val(v) * 2));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).map(v -> val(v) * 2));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9852,6 +10193,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9880,6 +10222,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9908,6 +10251,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9936,6 +10280,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -9964,6 +10309,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).peekable());
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).peekable().isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).peekable());
             case "peek" -> peeked(Zip.zip(source(data), other()).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
@@ -9993,6 +10339,7 @@ class RustIterTest {
             case "by_ref" -> byRef(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             case "is_sorted_by" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
             case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            case "size_hint" -> hints(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
             default -> throw new AssertionError("no generated end " + end);
         };
     }

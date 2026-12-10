@@ -303,14 +303,17 @@ public final class LinkedListU32 implements IntoIterator<Integer, LinkedListInto
      */
     @Rust(value = "#extract_if", part = "LinkedList<u32>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
     public LinkedListExtractIf<Integer> extractIf(Predicate<Place<Integer>> filter) {
-        return new LinkedListExtractIf<>(Ends.forward(new java.util.Iterator<Integer>() {
+        long oldLength = length;
+        var walk = new java.util.Iterator<Integer>() {
             private Node it = head;
             private Node found;
+            private long visited;
 
             @Override public boolean hasNext() {
                 while (found == null && it != null) {
                     Node node = it;
                     it = node.next;
+                    visited++;
                     if (filter.test(place(node))) {
                         unlink(node);
                         found = node;
@@ -325,7 +328,8 @@ public final class LinkedListU32 implements IntoIterator<Integer, LinkedListInto
                 found = null;
                 return node.value;
             }
-        }));
+        };
+        return new LinkedListExtractIf<>(Ends.forward(walk), () -> oldLength - walk.visited);
     }
 
     /**

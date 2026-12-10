@@ -245,7 +245,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
         var from = Bound.endpoint(range._0());
         var view = from == null ? map : map.tailMap(from, range._0() instanceof Bound.Included);
         return new BTreeMapExtractIf<>(Ends.forward(Ends.extracting(view.entrySet().iterator(), entry -> Bound.past(range._1(), entry.getKey(), map.comparator()),
-            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), BTreeMapU8::entry, () -> { })));
+            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), BTreeMapU8::entry, () -> { })), () -> (long) map.size());
     }
 
     /**

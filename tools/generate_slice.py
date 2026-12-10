@@ -719,6 +719,8 @@ ITER_RULES = {
         }
         return Option.none();""", "it.position(|value| *value == a1)", ""),
     "core::iter::ExactSizeIterator::len": ("return end - start;", "it.len()", None),
+    # core/src/slice/iter/macros.rs: the length left, exactly.
+    f"{ITERATOR}::size_hint": ("return SizeHint.exact(end - start);", "it.size_hint()", ""),
     "core::iter::DoubleEndedIterator::next_back": ("return start == end ? Option.none() : Option.some(data[--end]);",
                                                    "it.next_back()", ""),
     "core::iter::DoubleEndedIterator::nth_back": ("""if (Long.compareUnsigned(n, end - start) >= 0) {
@@ -776,6 +778,7 @@ class IterMember:
             "Option<Self::Item>": f"match r {{ Some(value) => {families.rust_shown(self.integer, '*value')}, {none} }}",
             "Option<usize>": f"match r {{ Some(value) => (value as i64).to_string(), {none} }}",
             "usize": "(r as i64).to_string()", "bool": "r.to_string()", "&'a [T]": 'format!("{:?}", r)',
+            "(usize, Option<usize>)": f'format!("{{}}|{{}}", r.0 as i64, match r.1 {{ Some(value) => (value as i64).to_string(), {none} }})',
         }[self.result]
 
     def rust_cases(self):
@@ -815,6 +818,8 @@ class IterMember:
                 f"var r = it.{self.translation.name}({', '.join(arguments)}); return show(r) + \"~\" + it; }});\n")
 
     def native_reason(self):
+        if self.result.startswith("("):
+            return "a tuple result has no native form yet"
         return "a closure has no native form yet" if any(kind == "predicate" for kind, _ in self.inputs) else None
 
     def row(self):
@@ -1036,6 +1041,24 @@ SHAPES = {
 }
 
 
+# Rust's size_hint of each kind (core/src/slice/iter.rs, 1.94.1): Chunks 1517, ChunksMut 1694,
+# RChunks 2350, RChunksMut 2510, ChunksExact 1904, RChunksExact 2717, Windows 1367, Split 482,
+# SplitInclusive 622, RSplit 985 (its inner Split), GenericSplitN 1129, ChunkBy 3051. The slice
+# left is start..end here.
+SPLIT_HINT = "finished ? SizeHint.exact(0) : SizeHint.of(1, Option.some((long) (end - start) + 1))"
+PART_HINTS = {
+    "chunks": "return start == end ? SizeHint.exact(0) : SizeHint.exact((end - start) / size + ((end - start) % size != 0 ? 1 : 0));",
+    "exact": "return SizeHint.exact((end - start) / size);",
+    "windows": "return size > end - start ? SizeHint.exact(0) : SizeHint.exact(end - start - size + 1);",
+    "split": f"return {SPLIT_HINT};",
+    "inclusive": "return finished ? SizeHint.exact(0) : SizeHint.of(1, Option.some((long) Math.max(1, end - start)));",
+    "splitn": f"""var hint = {SPLIT_HINT};
+        return SizeHint.of(SizeHint.min(count, hint._0()), Option.some(SizeHint.min(count, hint._1().unwrap())));""",
+    "chunkby": "return start == end ? SizeHint.exact(0) : SizeHint.of(1, Option.some((long) (end - start)));",
+}
+PART_HINTS.update(rchunks=PART_HINTS["chunks"], rexact=PART_HINTS["exact"], rsplit=PART_HINTS["split"], rsplitn=PART_HINTS["splitn"])
+
+
 @dataclass(frozen=True)
 class PartIterator:
     """A Rust iterator over parts of a slice, and the slice function that makes it."""
@@ -1163,6 +1186,12 @@ public final class {part.name}<S> implements {interface}<S, {part.name}<S>> {{
     @Override public Option<S> next() {{
         {forward}
     }}
+
+    /** {{@code core::iter::Iterator::size_hint}} for {{@code core::slice::{part.name}}}. */
+    @Rust(value = "core::iter::Iterator::size_hint", part = "{part.name}")
+    @Override public Tuple2<Long, Option<Long>> sizeHint() {{
+        {PART_HINTS[part.kind]}
+    }}
 {back}{extra}}}
 """
 
@@ -1177,6 +1206,8 @@ def part_walks(part):
         walks.append(("alt", f"{{ let mut it = r; let mut parts: Vec<String> = Vec::new(); let mut back = false; loop {{ "
                              f"let part = if back {{ it.next_back() }} else {{ it.next() }}; match part {{ Some(part) => {push}, None => break }} "
                              f"back = !back; }} parts.join(\"/\"){remainder} }}"))
+    walks.append(("hint", "{ let mut it = r; let a = it.size_hint(); it.next(); let b = it.size_hint(); it.next(); "
+                          f"format!(\"{{:?}} {{:?}} {{:?}}\", a, b, it.size_hint()){remainder} }}"))
     return walks
 
 
@@ -1267,6 +1298,13 @@ class RustSliceTest {{
 
     /** The parts an iterator yields from the front ("fwd"), the back ("back") or each in turn ("alt"). */
     private static String walk(Iterator<?, ?> it, String mode) {{
+        if (mode.equals("hint")) {{
+            String before = SizeHint.debug(it.sizeHint());
+            it.next();
+            String after = SizeHint.debug(it.sizeHint());
+            it.next();
+            return before + " " + after + " " + SizeHint.debug(it.sizeHint());
+        }}
         var parts = new java.util.ArrayList<String>();
         boolean back = mode.equals("back");
         while (true) {{
@@ -1347,7 +1385,7 @@ class Generated:
             self.rust_types.update({shared_class(integer): SLICE, mut_class(integer): SLICE, iter_class(integer): ITER})
         self.rust_types.update({part.name: f"core::slice::{part.name}" for part in PART_ITERATORS})
         self.types = tuple(types)
-        self.count = sum(len(shared) + len(mutable) + len(iterator) for shared, mutable, iterator in self.groups.values())             + sum(1 + part.double + bool(part.remainder) for part in PART_ITERATORS)
+        self.count = sum(len(shared) + len(mutable) + len(iterator) for shared, mutable, iterator in self.groups.values())             + sum(2 + part.double + bool(part.remainder) for part in PART_ITERATORS)
 
     def rust_program(self):
         return rust_program(self.groups)

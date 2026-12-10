@@ -208,7 +208,7 @@ public final class BTreeSetUSize implements IntoIterator<Long, BTreeSetIntoIter<
         var from = Bound.endpoint(range._0());
         var view = from == null ? set : set.tailSet(from, range._0() instanceof Bound.Included);
         return new BTreeSetExtractIf<>(Ends.forward(Ends.extracting(view.iterator(), value -> Bound.past(range._1(), value, set.comparator()),
-            pred, value -> value, () -> { })));
+            pred, value -> value, () -> { })), () -> (long) set.size());
     }
 
     /**

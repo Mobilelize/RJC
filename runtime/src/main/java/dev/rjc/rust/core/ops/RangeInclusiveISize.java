@@ -2,11 +2,13 @@
 package dev.rjc.rust.core.ops;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.ISize;
+import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -177,6 +179,14 @@ public final class RangeInclusiveISize implements DoubleEndedIterator<Long, Rang
     @Rust(value = "core::ops::RangeBounds::contains", part = "RangeInclusive<isize>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
     public boolean contains(long item) {
         return Long.compare(start, item) <= 0 && (exhausted ? Long.compare(item, end) < 0 : Long.compare(item, end) <= 0);
+    }
+
+    /**
+     * {@code core::iter::Iterator::size_hint} for {@code RangeInclusive<isize>}.
+     */
+    @Rust(value = "core::iter::Iterator::size_hint", part = "RangeInclusive<isize>")
+    @Override public Tuple2<Long, Option<Long>> sizeHint() {
+        return exhausted || Long.compare(start, end) > 0 ? SizeHint.exact(0) : SizeHint.of(SizeHint.saturatingAdd((end - start), 1), SizeHint.checkedAdd((end - start), 1));
     }
 
     /**

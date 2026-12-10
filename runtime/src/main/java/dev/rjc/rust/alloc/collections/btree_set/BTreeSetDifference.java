@@ -11,6 +11,9 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code alloc::collections::btree_set::Difference}: an iterator whose items are Rust's
  * {@code &T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
+ *
+ * <p>Rust's {@code size_hint} for this type is computed from the inner iterators of the set
+ * operation, which this class does not keep yet: it has Iterator's default, {@code (0, None)}.
  */
 @Rust(value = "alloc::collections::btree_set::Difference", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class BTreeSetDifference<T> implements Iterator<T, BTreeSetDifference<T>> {

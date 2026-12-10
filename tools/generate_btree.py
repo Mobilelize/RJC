@@ -52,11 +52,12 @@ RULES = {
         return value == null ? Option.none() : Option.some(value);""",
     "retain": "set.removeIf(value -> !f.test(value));",
     # Rust starts at the lower bound of the range's start and tests the end on each element
-    # (btree/map.rs 1476-1504, 2039-2075): no pair of bounds panics, unlike range.
+    # (btree/map.rs 1476-1504, 2039-2075): no pair of bounds panics, unlike range. size_hint is
+    # (0, Some(the set's length)), visited elements included (map.rs 2077-2084).
     "extract_if": """var from = Bound.endpoint(range._0());
         var view = from == null ? set : set.tailSet(from, range._0() instanceof Bound.Included);
         return new BTreeSetExtractIf<>(Ends.forward(Ends.extracting(view.iterator(), value -> Bound.past(range._1(), value, set.comparator()),
-            pred, value -> value, () -> { })));""",
+            pred, value -> value, () -> { })), () -> (long) set.size());""",
     "append": """if (other == this) throw new IllegalArgumentException("a set cannot be appended to itself");
         set.addAll(other.set);
         other.set.clear();""",
@@ -280,7 +281,7 @@ MAP_RULES = {
     "extract_if": """var from = Bound.endpoint(range._0());
         var view = from == null ? map : map.tailMap(from, range._0() instanceof Bound.Included);
         return new BTreeMapExtractIf<>(Ends.forward(Ends.extracting(view.entrySet().iterator(), entry -> Bound.past(range._1(), entry.getKey(), map.comparator()),
-            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), {B}::entry, () -> { })));""",
+            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), {B}::entry, () -> { })), () -> (long) map.size());""",
     "get_mut": "return map.containsKey(key) ? Option.some(Place.of(() -> map.get(key), value -> map.put(key, value))) : Option.none();",
     "iter_mut": "return new BTreeMapIterMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {B}::placed), Ends.mapped(map.descendingMap().entrySet().iterator(), {B}::placed), map.size()));",
     "values_mut": "return new BTreeMapValuesMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {B}::place), Ends.mapped(map.descendingMap().entrySet().iterator(), {B}::place), map.size()));",

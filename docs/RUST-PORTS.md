@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2872 | provided | has a Java counterpart (@Rust) |
+| 2873 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2856 | open | stable, safe, on every target, no Java counterpart yet |
+| 2855 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -89,7 +89,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::Fuse` | 0 of 0 | 0 of 0 |
 | `core::iter::Inspect` | 0 of 0 | 0 of 0 |
 | `core::iter::IntoIterator` | 1 of 3 | 1 of 3 |
-| `core::iter::Iterator` | 51 of 62 | 51 of 77 |
+| `core::iter::Iterator` | 52 of 62 | 52 of 77 |
 | `core::iter::Map` | 0 of 0 | 0 of 0 |
 | `core::iter::MapWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Once` | 0 of 0 | 0 of 0 |
@@ -4488,6 +4488,137 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::product` | `dev.rjc.rust.core.slice.IterUSize.product` | part: core::slice::Iter<usize>; adapted: Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::reduce` | `dev.rjc.rust.core.iter.Iterator.reduce` |  |
 | `core::iter::Iterator::rev` | `dev.rjc.rust.core.iter.DoubleEndedIterator.T` |  |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Iterator.Long` |  |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Chain.Long` | part: Chain |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunkBy.Long` | part: ChunkBy |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunkByMut.Long` | part: ChunkByMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.Chunks.Long` | part: Chunks |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunksExact.Long` | part: ChunksExact |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunksExactMut.Long` | part: ChunksExactMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunksMut.Long` | part: ChunksMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Cloned.Long` | part: Cloned |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Copied.Long` | part: Copied |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Empty.Long` | part: Empty |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Enumerate.Long` | part: Enumerate |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Filter.Long` | part: Filter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.FilterMap.Long` | part: FilterMap |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.FlatMap.Long` | part: FlatMap |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Fuse.Long` | part: Fuse |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Inspect.Long` | part: Inspect |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterF32.Long` | part: IntoIter<f32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterF64.Long` | part: IntoIter<f64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterI16.Long` | part: IntoIter<i16> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterI32.Long` | part: IntoIter<i32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterI64.Long` | part: IntoIter<i64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterI8.Long` | part: IntoIter<i8> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterISize.Long` | part: IntoIter<isize> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterU16.Long` | part: IntoIter<u16> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterU32.Long` | part: IntoIter<u32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterU64.Long` | part: IntoIter<u64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterU8.Long` | part: IntoIter<u8> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterUSize.Long` | part: IntoIter<usize> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Map.Long` | part: Map |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.MapWhile.Long` | part: MapWhile |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Once.Long` | part: Once |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.OnceWith.Long` | part: OnceWith |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Peekable.Long` | part: Peekable |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.RChunks.Long` | part: RChunks |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.RChunksExact.Long` | part: RChunksExact |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.RChunksExactMut.Long` | part: RChunksExactMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.RChunksMut.Long` | part: RChunksMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.RSplit.Long` | part: RSplit |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.RSplitMut.Long` | part: RSplitMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.RSplitN.Long` | part: RSplitN |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.RSplitNMut.Long` | part: RSplitNMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeI16.Long` | part: Range<i16> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeI32.Long` | part: Range<i32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeI64.Long` | part: Range<i64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeI8.Long` | part: Range<i8> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeISize.Long` | part: Range<isize> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeU16.Long` | part: Range<u16> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeU32.Long` | part: Range<u32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeU64.Long` | part: Range<u64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeU8.Long` | part: Range<u8> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeUSize.Long` | part: Range<usize> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveI16.Long` | part: RangeInclusive<i16> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveI32.Long` | part: RangeInclusive<i32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveI64.Long` | part: RangeInclusive<i64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveI8.Long` | part: RangeInclusive<i8> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveISize.Long` | part: RangeInclusive<isize> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveU16.Long` | part: RangeInclusive<u16> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveU32.Long` | part: RangeInclusive<u32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveU64.Long` | part: RangeInclusive<u64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveU8.Long` | part: RangeInclusive<u8> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.Long` | part: RangeInclusive<usize> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Repeat.Long` | part: Repeat |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.RepeatN.Long` | part: RepeatN |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.RepeatWith.Long` | part: RepeatWith |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Rev.Long` | part: Rev |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Skip.Long` | part: Skip |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.SkipWhile.Long` | part: SkipWhile |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.Split.Long` | part: Split |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.SplitInclusive.Long` | part: SplitInclusive |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.SplitInclusiveMut.Long` | part: SplitInclusiveMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.SplitMut.Long` | part: SplitMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.SplitN.Long` | part: SplitN |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.SplitNMut.Long` | part: SplitNMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.StepBy.Long` | part: StepBy |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Successors.Long` | part: Successors |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Take.Long` | part: Take |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.TakeWhile.Long` | part: TakeWhile |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.Windows.Long` | part: Windows |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Zip.Long` | part: Zip |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.Long` | part: binary_heap::Drain |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.Long` | part: binary_heap::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.Long` | part: binary_heap::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapExtractIf.Long` | part: btree_map::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter.Long` | part: btree_map::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys.Long` | part: btree_map::IntoKeys |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues.Long` | part: btree_map::IntoValues |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter.Long` | part: btree_map::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIterMut.Long` | part: btree_map::IterMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys.Long` | part: btree_map::Keys |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.Long` | part: btree_map::Values |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.Long` | part: btree_map::ValuesMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf.Long` | part: btree_set::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.Long` | part: btree_set::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.Long` | part: btree_set::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterF32.Long` | part: core::slice::Iter<f32>; adapted: the item is a &f32, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterF64.Long` | part: core::slice::Iter<f64>; adapted: the item is a &f64, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterI16.Long` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterI32.Long` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterI64.Long` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterI8.Long` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterISize.Long` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU16.Long` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU32.Long` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU64.Long` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU8.Long` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterUSize.Long` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.Long` | part: hash_map::Drain |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf.Long` | part: hash_map::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter.Long` | part: hash_map::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys.Long` | part: hash_map::IntoKeys |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoValues.Long` | part: hash_map::IntoValues |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapIter.Long` | part: hash_map::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapIterMut.Long` | part: hash_map::IterMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys.Long` | part: hash_map::Keys |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapValues.Long` | part: hash_map::Values |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut.Long` | part: hash_map::ValuesMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain.Long` | part: hash_set::Drain |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf.Long` | part: hash_set::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter.Long` | part: hash_set::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.Long` | part: hash_set::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf.Long` | part: linked_list::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.Long` | part: linked_list::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.Long` | part: linked_list::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.Long` | part: linked_list::IterMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecDrain.Long` | part: vec::Drain |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecExtractIf.Long` | part: vec::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.Long` | part: vec_deque::Drain |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.Long` | part: vec_deque::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.Long` | part: vec_deque::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.Long` | part: vec_deque::IterMut |
 | `core::iter::Iterator::skip` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::skip_while` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::step_by` | `dev.rjc.rust.core.iter.Iterator.T` |  |

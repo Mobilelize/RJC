@@ -283,8 +283,12 @@ public final class HashMapUSize<V> implements IntoIterator<Tuple2<Long, V>, Hash
      */
     @Rust(value = "#extract_if", part = "HashMap<usize>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
     public HashMapExtractIf<Long, V> extractIf(BiPredicate<Long, Place<V>> pred) {
-        return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false,
-            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), HashMapUSize::entry, () -> growthLeft++)));
+        long total = map.size();
+        long[] visited = {0};
+        return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false, entry -> {
+            visited[0]++;
+            return pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue));
+        }, HashMapUSize::entry, () -> growthLeft++)), () -> total - visited[0]);
     }
 
     /**

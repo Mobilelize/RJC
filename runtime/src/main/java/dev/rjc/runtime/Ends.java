@@ -27,6 +27,8 @@ import java.util.function.Predicate;
 public final class Ends<T> {
     /** What {@link #front} and {@link #back} return when the sequence is exhausted. */
     public static final Object NOTHING = new Object();
+    /** An end that has not read its next item yet: items are read only when Rust's next would read them. */
+    private static final Object UNREAD = new Object();
 
     private final Iterator<? extends T> front;
     private final Iterator<? extends T> back;
@@ -58,29 +60,33 @@ public final class Ends<T> {
     public static <F, T> Ends<T> meeting(Iterator<? extends F> front, Iterator<? extends F> back, Function<? super F, ? extends T> f) {
         Ends<F> raw = meeting(front, back);
         return new Ends<>(new Iterator<T>() {
-            private Object next = raw.front();
+            private Object next = UNREAD;
 
             @Override public boolean hasNext() {
+                if (next == UNREAD) next = raw.front();
                 return next != NOTHING;
             }
 
             @SuppressWarnings("unchecked")
             @Override public T next() {
+                if (!hasNext()) throw new java.util.NoSuchElementException();
                 T item = f.apply((F) next);
-                next = raw.front();
+                next = UNREAD;
                 return item;
             }
         }, new Iterator<T>() {
-            private Object next = raw.back();
+            private Object next = UNREAD;
 
             @Override public boolean hasNext() {
+                if (next == UNREAD) next = raw.back();
                 return next != NOTHING;
             }
 
             @SuppressWarnings("unchecked")
             @Override public T next() {
+                if (!hasNext()) throw new java.util.NoSuchElementException();
                 T item = f.apply((F) next);
-                next = raw.back();
+                next = UNREAD;
                 return item;
             }
         }, -1);

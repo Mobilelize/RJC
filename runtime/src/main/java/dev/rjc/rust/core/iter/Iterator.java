@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
@@ -35,6 +36,15 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
      */
     @Rust("core::iter::Iterator::next")
     Option<T> next();
+
+    /**
+     * {@code core::iter::Iterator::size_hint}: {@code fn(&self) -> (usize, Option<usize>)}. Rust's default,
+     * which every class whose Rust type gives a better one replaces.
+     */
+    @Rust("core::iter::Iterator::size_hint")
+    default Tuple2<Long, Option<Long>> sizeHint() {
+        return new Tuple2<>(0L, Option.none());
+    }
 
     /** This iterator as its own type. Not a Rust function. */
     @SuppressWarnings("unchecked")

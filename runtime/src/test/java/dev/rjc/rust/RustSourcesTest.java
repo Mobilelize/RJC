@@ -111,7 +111,7 @@ class RustSourcesTest {
                 cases++;
             }
         }
-        assertEquals(28506, cases);
+        assertEquals(29916, cases);
     }
 
     /** An Option of an Ordering as Rust's Debug prints it. */
@@ -139,6 +139,7 @@ class RustSourcesTest {
             case "empty" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((byte) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "len" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "default" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield RangeI8.default_().toString(); }
             case "to_ends" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.next()) + " " + showI8(r.nextBack()) + " " + showI8(r.next()) + " " + r; }
@@ -155,6 +156,7 @@ class RustSourcesTest {
             case "to_empty" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((byte) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "to_len" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "drain" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield drainI8(r); }
             case "rev" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield drainI8(r.rev()); }
@@ -175,6 +177,7 @@ class RustSourcesTest {
             case "intomax" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield showI8(v.intoIter().max()); }
             case "intomin" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield showI8(v.intoIter().min()); }
             case "intomid" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield midI8(v.intoIter()); }
+            case "intohint" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield textI8(SliceI8.of(d).iter().sum()); }
             case "sliceproduct" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield textI8(SliceI8.of(d).iter().product()); }
             case "intosum" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield textI8(v.intoIter().sum()); }
@@ -259,6 +262,7 @@ class RustSourcesTest {
             case "empty" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((short) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "len" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "default" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield RangeI16.default_().toString(); }
             case "to_ends" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.next()) + " " + showI16(r.nextBack()) + " " + showI16(r.next()) + " " + r; }
@@ -275,6 +279,7 @@ class RustSourcesTest {
             case "to_empty" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((short) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "to_len" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "drain" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield drainI16(r); }
             case "rev" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield drainI16(r.rev()); }
@@ -295,6 +300,7 @@ class RustSourcesTest {
             case "intomax" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield showI16(v.intoIter().max()); }
             case "intomin" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield showI16(v.intoIter().min()); }
             case "intomid" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield midI16(v.intoIter()); }
+            case "intohint" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield textI16(SliceI16.of(d).iter().sum()); }
             case "sliceproduct" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield textI16(SliceI16.of(d).iter().product()); }
             case "intosum" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield textI16(v.intoIter().sum()); }
@@ -379,6 +385,7 @@ class RustSourcesTest {
             case "empty" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((int) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "len" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "default" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield RangeI32.default_().toString(); }
             case "to_ends" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.next()) + " " + showI32(r.nextBack()) + " " + showI32(r.next()) + " " + r; }
@@ -395,6 +402,7 @@ class RustSourcesTest {
             case "to_empty" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((int) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "drain" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r); }
             case "rev" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r.rev()); }
             case "steps" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r.skip(1L).stepBy(2L)); }
@@ -414,6 +422,7 @@ class RustSourcesTest {
             case "intomax" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield showI32(v.intoIter().max()); }
             case "intomin" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield showI32(v.intoIter().min()); }
             case "intomid" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield midI32(v.intoIter()); }
+            case "intohint" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield textI32(SliceI32.of(d).iter().sum()); }
             case "sliceproduct" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield textI32(SliceI32.of(d).iter().product()); }
             case "intosum" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield textI32(v.intoIter().sum()); }
@@ -498,6 +507,7 @@ class RustSourcesTest {
             case "empty" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "default" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield RangeI64.default_().toString(); }
             case "to_ends" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.next()) + " " + showI64(r.nextBack()) + " " + showI64(r.next()) + " " + r; }
             case "to_nth0" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.nth(0L)) + " " + r; }
@@ -513,6 +523,7 @@ class RustSourcesTest {
             case "to_empty" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "drain" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r); }
             case "rev" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r.rev()); }
             case "steps" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r.skip(1L).stepBy(2L)); }
@@ -532,6 +543,7 @@ class RustSourcesTest {
             case "intomax" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield showI64(v.intoIter().max()); }
             case "intomin" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield showI64(v.intoIter().min()); }
             case "intomid" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield midI64(v.intoIter()); }
+            case "intohint" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield textI64(SliceI64.of(d).iter().sum()); }
             case "sliceproduct" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield textI64(SliceI64.of(d).iter().product()); }
             case "intosum" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield textI64(v.intoIter().sum()); }
@@ -616,6 +628,7 @@ class RustSourcesTest {
             case "empty" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "len" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "default" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield RangeISize.default_().toString(); }
             case "to_ends" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.next()) + " " + showISize(r.nextBack()) + " " + showISize(r.next()) + " " + r; }
@@ -632,6 +645,7 @@ class RustSourcesTest {
             case "to_empty" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "drain" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r); }
             case "rev" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r.rev()); }
             case "steps" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r.skip(1L).stepBy(2L)); }
@@ -651,6 +665,7 @@ class RustSourcesTest {
             case "intomax" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield showISize(v.intoIter().max()); }
             case "intomin" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield showISize(v.intoIter().min()); }
             case "intomid" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield midISize(v.intoIter()); }
+            case "intohint" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield textISize(SliceISize.of(d).iter().sum()); }
             case "sliceproduct" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield textISize(SliceISize.of(d).iter().product()); }
             case "intosum" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield textISize(v.intoIter().sum()); }
@@ -735,6 +750,7 @@ class RustSourcesTest {
             case "empty" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((byte) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "len" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "default" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield RangeU8.default_().toString(); }
             case "to_ends" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.next()) + " " + showU8(r.nextBack()) + " " + showU8(r.next()) + " " + r; }
@@ -751,6 +767,7 @@ class RustSourcesTest {
             case "to_empty" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((byte) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "to_len" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "drain" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield drainU8(r); }
             case "rev" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield drainU8(r.rev()); }
@@ -771,6 +788,7 @@ class RustSourcesTest {
             case "intomax" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield showU8(v.intoIter().max()); }
             case "intomin" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield showU8(v.intoIter().min()); }
             case "intomid" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield midU8(v.intoIter()); }
+            case "intohint" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield textU8(SliceU8.of(d).iter().sum()); }
             case "sliceproduct" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield textU8(SliceU8.of(d).iter().product()); }
             case "intosum" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield textU8(v.intoIter().sum()); }
@@ -855,6 +873,7 @@ class RustSourcesTest {
             case "empty" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((char) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "len" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "default" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield RangeU16.default_().toString(); }
             case "to_ends" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.next()) + " " + showU16(r.nextBack()) + " " + showU16(r.next()) + " " + r; }
@@ -871,6 +890,7 @@ class RustSourcesTest {
             case "to_empty" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((char) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "to_len" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "drain" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield drainU16(r); }
             case "rev" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield drainU16(r.rev()); }
@@ -891,6 +911,7 @@ class RustSourcesTest {
             case "intomax" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield showU16(v.intoIter().max()); }
             case "intomin" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield showU16(v.intoIter().min()); }
             case "intomid" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield midU16(v.intoIter()); }
+            case "intohint" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield textU16(SliceU16.of(d).iter().sum()); }
             case "sliceproduct" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield textU16(SliceU16.of(d).iter().product()); }
             case "intosum" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield textU16(v.intoIter().sum()); }
@@ -975,6 +996,7 @@ class RustSourcesTest {
             case "empty" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((int) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "len" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "default" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield RangeU32.default_().toString(); }
             case "to_ends" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.next()) + " " + showU32(r.nextBack()) + " " + showU32(r.next()) + " " + r; }
@@ -991,6 +1013,7 @@ class RustSourcesTest {
             case "to_empty" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((int) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "drain" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r); }
             case "rev" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r.rev()); }
             case "steps" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r.skip(1L).stepBy(2L)); }
@@ -1010,6 +1033,7 @@ class RustSourcesTest {
             case "intomax" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield showU32(v.intoIter().max()); }
             case "intomin" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield showU32(v.intoIter().min()); }
             case "intomid" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield midU32(v.intoIter()); }
+            case "intohint" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield textU32(SliceU32.of(d).iter().sum()); }
             case "sliceproduct" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield textU32(SliceU32.of(d).iter().product()); }
             case "intosum" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield textU32(v.intoIter().sum()); }
@@ -1094,6 +1118,7 @@ class RustSourcesTest {
             case "empty" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "default" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield RangeU64.default_().toString(); }
             case "to_ends" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.next()) + " " + showU64(r.nextBack()) + " " + showU64(r.next()) + " " + r; }
             case "to_nth0" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.nth(0L)) + " " + r; }
@@ -1109,6 +1134,7 @@ class RustSourcesTest {
             case "to_empty" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "drain" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r); }
             case "rev" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r.rev()); }
             case "steps" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r.skip(1L).stepBy(2L)); }
@@ -1128,6 +1154,7 @@ class RustSourcesTest {
             case "intomax" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield showU64(v.intoIter().max()); }
             case "intomin" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield showU64(v.intoIter().min()); }
             case "intomid" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield midU64(v.intoIter()); }
+            case "intohint" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield textU64(SliceU64.of(d).iter().sum()); }
             case "sliceproduct" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield textU64(SliceU64.of(d).iter().product()); }
             case "intosum" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield textU64(v.intoIter().sum()); }
@@ -1212,6 +1239,7 @@ class RustSourcesTest {
             case "empty" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield String.valueOf(r.isEmpty()); }
             case "clone" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "contains" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "hint" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "len" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
             case "default" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield RangeUSize.default_().toString(); }
             case "to_ends" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.next()) + " " + showUSize(r.nextBack()) + " " + showUSize(r.next()) + " " + r; }
@@ -1228,6 +1256,7 @@ class RustSourcesTest {
             case "to_empty" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield String.valueOf(r.isEmpty()); }
             case "to_clone" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
             case "to_contains" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_hint" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); String a = SizeHint.debug(r.sizeHint()); r.next(); r.nextBack(); yield a + " " + SizeHint.debug(r.sizeHint()); }
             case "drain" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r); }
             case "rev" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r.rev()); }
             case "steps" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r.skip(1L).stepBy(2L)); }
@@ -1247,6 +1276,7 @@ class RustSourcesTest {
             case "intomax" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield showUSize(v.intoIter().max()); }
             case "intomin" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield showUSize(v.intoIter().min()); }
             case "intomid" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield midUSize(v.intoIter()); }
+            case "intohint" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield textUSize(SliceUSize.of(d).iter().sum()); }
             case "sliceproduct" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield textUSize(SliceUSize.of(d).iter().product()); }
             case "intosum" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield textUSize(v.intoIter().sum()); }
@@ -1320,6 +1350,7 @@ class RustSourcesTest {
             case "into" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield drainF32(v.intoIter()); }
             case "intorev" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield drainF32(v.intoIter().rev()); }
             case "intomid" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield midF32(v.intoIter()); }
+            case "intohint" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield textF32(SliceF32.of(d).iter().sum()); }
             case "sliceproduct" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield textF32(SliceF32.of(d).iter().product()); }
             case "intosum" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield textF32(v.intoIter().sum()); }
@@ -1389,6 +1420,7 @@ class RustSourcesTest {
             case "into" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield drainF64(v.intoIter()); }
             case "intorev" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield drainF64(v.intoIter().rev()); }
             case "intomid" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield midF64(v.intoIter()); }
+            case "intohint" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); var it = v.intoIter(); String a = SizeHint.debug(it.sizeHint()); it.next(); it.nextBack(); yield a + " " + SizeHint.debug(it.sizeHint()); }
             case "slicesum" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield textF64(SliceF64.of(d).iter().sum()); }
             case "sliceproduct" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield textF64(SliceF64.of(d).iter().product()); }
             case "intosum" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield textF64(v.intoIter().sum()); }

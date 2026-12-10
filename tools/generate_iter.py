@@ -231,11 +231,13 @@ ADAPTERS = [
     Adapter("cloned", "Cloned", "I extends Iterator<T, I>", "Cloned<T, S> cloned()", "new Cloned<>(self())",
             "private final I iter;", "Cloned(I iter) {\n        this.iter = iter;\n    }", "return iter.next();",
             "Java has no Clone: the item is the same Java value"),
-    # Rust keeps the iterator of the current item until it ends, then takes the next item.
+    # Rust keeps the iterator of the current item until it ends, then takes the next item. The outer
+    # iterator is fused (flatten.rs: FlattenCompat holds Fuse<Map<I, F>>): once it gives None it is
+    # not called again.
     Adapter("flat_map", "FlatMap", "U, J extends Iterator<U, J>, I extends Iterator<T, I>",
             "<U, J extends Iterator<U, J>> FlatMap<T, U, J, S> flatMap(Function<T, ? extends IntoIterator<U, J>> f)",
             "new FlatMap<>(self(), f)",
-            "private final I iter;\n    private final Function<T, ? extends IntoIterator<U, J>> f;\n    private J current;",
+            "private final I iter;\n    private final Function<T, ? extends IntoIterator<U, J>> f;\n    private J current;\n    private boolean outerDone;",
             "FlatMap(I iter, Function<T, ? extends IntoIterator<U, J>> f) {\n        this.iter = iter;\n        this.f = f;\n    }",
             """while (true) {
             if (current != null) {
@@ -243,8 +245,12 @@ ADAPTERS = [
                 if (item.isSome()) return item;
                 current = null;
             }
+            if (outerDone) return Option.none();
             Option<T> outer = iter.next();
-            if (outer.isNone()) return Option.none();
+            if (outer.isNone()) {
+                outerDone = true;
+                return Option.none();
+            }
             current = f.apply(outer.unwrap()).intoIter();
         }"""),
     Adapter("take_while", "TakeWhile", "I extends Iterator<T, I>", "TakeWhile<T, S> takeWhile(Predicate<T> predicate)",
@@ -319,6 +325,128 @@ ADAPTERS = [
     }
 """),
 ]
+# Rust's size_hint of each adapter (core/src/iter/adapters/<name>.rs, 1.94.1): skip.rs 91, take.rs
+# 60, step_by.rs 230-249, chain.rs 182-201 (Rust clears only `a`), enumerate.rs 87, zip.rs 220-234,
+# map.rs 111, filter.rs 118, copied.rs 64, cloned.rs, flatten.rs 531-549 (the outer iterator is
+# fused there; this class has no back iterator), take_while.rs 59, skip_while.rs 65, map_while.rs 49,
+# filter_map.rs 126, fuse.rs 75, inspect.rs 83, peekable.rs 76-89. usize::MAX is -1 in a long.
+HINT = "Tuple2<Long, Option<Long>>"
+UPPER = "Option<Long> upper = iter.sizeHint()._1();\n        return SizeHint.of(0, upper);"
+HINTS = {
+    "Skip": """var hint = iter.sizeHint();
+        return SizeHint.of(SizeHint.saturatingSub(hint._0(), n), hint._1().map(upper -> SizeHint.saturatingSub(upper, n)));""",
+    "Take": """if (n == 0) return SizeHint.exact(0);
+        var hint = iter.sizeHint();
+        Option<Long> upper = hint._1();
+        return SizeHint.of(SizeHint.min(hint._0(), n), Option.some(upper.isSome() && Long.compareUnsigned(upper.unwrap(), n) < 0 ? upper.unwrap() : n));""",
+    "StepBy": """var hint = iter.sizeHint();
+        java.util.function.LongUnaryOperator size = first
+            ? count -> count == 0 ? 0 : 1 + Long.divideUnsigned(count - 1, step)
+            : count -> Long.divideUnsigned(count, step);
+        return SizeHint.of(size.applyAsLong(hint._0()), hint._1().map(size::applyAsLong));""",
+    "Chain": """if (a == null) return b.sizeHint();
+        var left = a.sizeHint();
+        var right = b.sizeHint();
+        Option<Long> upper = left._1().isSome() && right._1().isSome() ? SizeHint.checkedAdd(left._1().unwrap(), right._1().unwrap()) : Option.none();
+        return SizeHint.of(SizeHint.saturatingAdd(left._0(), right._0()), upper);""",
+    "Enumerate": "return iter.sizeHint();",
+    "Zip": """var left = a.sizeHint();
+        var right = b.sizeHint();
+        Option<Long> upper = left._1().isSome() && right._1().isSome() ? Option.some(SizeHint.min(left._1().unwrap(), right._1().unwrap()))
+            : left._1().isSome() ? left._1() : right._1();
+        return SizeHint.of(SizeHint.min(left._0(), right._0()), upper);""",
+    "Map": "return iter.sizeHint();",
+    "Filter": UPPER,
+    "Copied": "return iter.sizeHint();",
+    "Cloned": "return iter.sizeHint();",
+    "FlatMap": """var front = current == null ? SizeHint.exact(0) : current.sizeHint();
+        var outer = outerDone ? SizeHint.exact(0) : iter.sizeHint();
+        boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
+        return SizeHint.of(front._0(), empty && front._1().isSome() ? front._1() : Option.none());""",
+    "TakeWhile": "if (done) return SizeHint.exact(0);\n        " + UPPER,
+    "SkipWhile": UPPER,
+    "MapWhile": UPPER,
+    "FilterMap": UPPER,
+    "Fuse": "return done ? SizeHint.exact(0) : iter.sizeHint();",
+    "Inspect": "return iter.sizeHint();",
+    "Peekable": """if (peeked == null) return iter.sizeHint();
+        if (peeked.isNone()) return SizeHint.exact(0);
+        var hint = iter.sizeHint();
+        return SizeHint.of(SizeHint.saturatingAdd(hint._0(), 1), hint._1().isSome() ? SizeHint.checkedAdd(hint._1().unwrap(), 1) : Option.none());""",
+}
+# The sources (core/src/iter/sources/*.rs): from_fn has no size_hint of its own.
+SOURCE_HINTS = {
+    "Empty": "return SizeHint.exact(0);",
+    "Once": "return SizeHint.exact(value.isSome() ? 1 : 0);",
+    "OnceWith": "return SizeHint.exact(make != null ? 1 : 0);",
+    "Repeat": "return SizeHint.of(-1L, Option.none());",
+    "RepeatN": "return SizeHint.exact(count);",
+    "RepeatWith": "return SizeHint.of(-1L, Option.none());",
+    "Successors": "return following.isSome() ? SizeHint.of(1, Option.none()) : SizeHint.exact(0);",
+}
+
+
+def hint_method(rust_type, body):
+    """Rust's size_hint for one iterator type, as a method of its class."""
+    return (f"\n    /**\n     * {{@code {ITERATOR}::size_hint}} for {{@code {rust_type}}}.\n     */\n"
+            f'    @Rust(value = "{ITERATOR}::size_hint", part = "{rust_type.rsplit("::", 1)[-1]}")\n'
+            f"    @Override public {HINT} sizeHint() {{\n        {body}\n    }}\n")
+
+
+SIZE_HINT_CLASS = f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+
+/**
+ * The value of Rust's {{@code Iterator::size_hint}}, {{@code (usize, Option<usize>)}}, and the unsigned
+ * arithmetic Rust's adapters do on it. A {{@code usize}} is carried in a {{@code long}}, so
+ * {{@code usize::MAX}} is -1. Not a Rust item.
+ */
+public final class SizeHint {{
+    private SizeHint() {{
+    }}
+
+    /** {{@code (lower, upper)}}. */
+    public static {HINT} of(long lower, Option<Long> upper) {{
+        return new Tuple2<>(lower, upper);
+    }}
+
+    /** {{@code (n, Some(n))}}. */
+    public static {HINT} exact(long n) {{
+        return new Tuple2<>(n, Option.some(n));
+    }}
+
+    /** {{@code usize::saturating_add}}. */
+    public static long saturatingAdd(long a, long b) {{
+        long sum = a + b;
+        return Long.compareUnsigned(sum, a) < 0 ? -1L : sum;
+    }}
+
+    /** {{@code usize::saturating_sub}}. */
+    public static long saturatingSub(long a, long b) {{
+        return Long.compareUnsigned(a, b) <= 0 ? 0 : a - b;
+    }}
+
+    /** {{@code usize::checked_add}}. */
+    public static Option<Long> checkedAdd(long a, long b) {{
+        long sum = a + b;
+        return Long.compareUnsigned(sum, a) < 0 ? Option.none() : Option.some(sum);
+    }}
+
+    /** {{@code cmp::min}} of two usize. */
+    public static long min(long a, long b) {{
+        return Long.compareUnsigned(a, b) <= 0 ? a : b;
+    }}
+
+    /** The text of Rust's {{@code Debug}} of the pair. */
+    public static String debug({HINT} hint) {{
+        return "(" + Long.toUnsignedString(hint._0()) + ", "
+            + (hint._1().isSome() ? "Some(" + Long.toUnsignedString(hint._1().unwrap()) + ")" : "None") + ")";
+    }}
+}}
+"""
+
+
 # The item of an adapter, where it is not T.
 ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B", "FlatMap": "U"}
 IMPORTS = """import dev.rjc.runtime.Option;
@@ -424,7 +552,7 @@ public final class {source.name}<T> implements {interface}<T, {source.name}<T>> 
     @Override public Option<T> next() {{
         {source.next_body}
     }}
-{back}}}
+{hint_method(source.rust, SOURCE_HINTS[source.name]) if source.name in SOURCE_HINTS else ""}{back}}}
 """
 
 
@@ -468,6 +596,15 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
      */
     @Rust("{ITERATOR}::next")
     Option<T> next();
+
+    /**
+     * {{@code {ITERATOR}::size_hint}}: {{@code {items[ITERATOR + '::size_hint']['signature']}}}. Rust's default,
+     * which every class whose Rust type gives a better one replaces.
+     */
+    @Rust("{ITERATOR}::size_hint")
+    default Tuple2<Long, Option<Long>> sizeHint() {{
+        return new Tuple2<>(0L, Option.none());
+    }}
 
     /** This iterator as its own type. Not a Rust function. */
     @SuppressWarnings("unchecked")
@@ -563,7 +700,7 @@ public final class {adapter.name}<T, {adapter.parameters}> implements Iterator<{
     @Override public Option<{item}> next() {{
         {adapter.next_body}
     }}
-{adapter.extra}}}
+{hint_method(adapter.rust, HINTS[adapter.name])}{adapter.extra}}}
 """
 
 
@@ -597,7 +734,7 @@ public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements Double
     @Override public Option<T> nextBack() {{
         return iter.next();
     }}
-}}
+{hint_method("core::iter::Rev", "return iter.sizeHint();")}}}
 """
 
 
@@ -686,6 +823,9 @@ ENDS = [
                "format!(\"{:?} {:?}\", first, it.count()) }", "byRef(PIPE)"),
     ("is_sorted_by", "format!(\"{:?}\", PIPE.is_sorted_by(|a, b| a.val() <= b.val()))", "show(PIPE.isSortedBy((a, b) -> val(a) <= val(b)))"),
     ("is_sorted_by_key", "format!(\"{:?}\", PIPE.is_sorted_by_key(|v| v.val() % 4))", "show(PIPE.isSortedByKey(v -> val(v) % 4))"),
+    # size_hint before any item, after one, and after two more.
+    ("size_hint", "{ let mut it = PIPE; let a = it.size_hint(); it.next(); let b = it.size_hint(); let _ = it.nth(1); "
+                  "format!(\"{:?} {:?} {:?}\", a, b, it.size_hint()) }", "hints(PIPE)"),
 ]
 # Ends that need something of the chain: (name, Rust, Java, "ends" or the last step's name).
 SPECIAL_ENDS = [
@@ -893,6 +1033,15 @@ class RustIterTest {{
         var first = new ArrayList<Long>();
         iterator.byRef().take(2L).forEach(item -> first.add(val(item)));
         return first + " " + iterator.count();
+    }}
+
+    /** size_hint before any item, after next(), and after nth(1). */
+    private static <T, S extends Iterator<T, S>> String hints(Iterator<T, S> iterator) {{
+        String before = SizeHint.debug(iterator.sizeHint());
+        iterator.next();
+        String after = SizeHint.debug(iterator.sizeHint());
+        iterator.nth(1L);
+        return before + " " + after + " " + SizeHint.debug(iterator.sizeHint());
     }}
 
     /** 2, 4, 6, ...: the closure of the Rust program's repeat_with. */
@@ -1104,9 +1253,9 @@ class Generated:
     def __init__(self, items, slice_iterators=()):
         self.files = {JAVA / "Iterator.java": iterator_interface(items), JAVA / "DoubleEndedIterator.java": double_ended_interface(items),
                       JAVA / "IntoIterator.java": INTO_ITERATOR,
-                      JAVA / "Rev.java": REV, TEST: test_class()}
+                      JAVA / "Rev.java": REV, TEST: test_class(), JAVA / "SizeHint.java": SIZE_HINT_CLASS}
         self.rust_types = {"Iterator": ITERATOR, "DoubleEndedIterator": DOUBLE_ENDED, "Rev": "core::iter::Rev",
-                           "IntoIterator": "core::iter::IntoIterator"}
+                           "IntoIterator": "core::iter::IntoIterator", "SizeHint": ""}
         for adapter in ADAPTERS:
             if items.get(adapter.rust, {}).get("kind") != "struct":
                 raise ValueError(f"{adapter.rust} is not a struct of the snapshot")
@@ -1131,7 +1280,8 @@ class Generated:
             self.rust_types[source.name] = source.rust
         sourced = sum(2 + source.back for source in SOURCES_ITER)
         # ... and into_iter, of the trait and of every iterator.
-        self.rules = len(CONSUMERS) + len(ADAPTERS) + 5 + len(ADAPTERS) + 2 + own + 2 + sourced
+        # ... and size_hint: the default, each adapter's, Rev's and the sources'.
+        self.rules = len(CONSUMERS) + len(ADAPTERS) + 5 + len(ADAPTERS) + 2 + own + 2 + sourced + 1 + len(HINTS) + 1 + len(SOURCE_HINTS)
         self.count = self.rules + 1         # next of Iterator itself
         self.classes = len(self.rust_types)
         self.rows, self.types = native_rows(slice_iterators), native_types()

@@ -34,4 +34,12 @@ public final class Enumerate<T, I extends Iterator<T, I>> implements Iterator<Tu
         if (item.isNone()) return Option.none();
         return Option.some(new Tuple2<>(count++, item.unwrap()));
     }
+
+    /**
+     * {@code core::iter::Iterator::size_hint} for {@code core::iter::Enumerate}.
+     */
+    @Rust(value = "core::iter::Iterator::size_hint", part = "Enumerate")
+    @Override public Tuple2<Long, Option<Long>> sizeHint() {
+        return iter.sizeHint();
+    }
 }

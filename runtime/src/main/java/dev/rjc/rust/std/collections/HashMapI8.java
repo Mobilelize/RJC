@@ -275,8 +275,12 @@ public final class HashMapI8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
      */
     @Rust(value = "#extract_if", part = "HashMap<i8>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
     public HashMapExtractIf<Byte, V> extractIf(BiPredicate<Byte, Place<V>> pred) {
-        return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false,
-            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), HashMapI8::entry, () -> growthLeft++)));
+        long total = map.size();
+        long[] visited = {0};
+        return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false, entry -> {
+            visited[0]++;
+            return pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue));
+        }, HashMapI8::entry, () -> growthLeft++)), () -> total - visited[0]);
     }
 
     /**

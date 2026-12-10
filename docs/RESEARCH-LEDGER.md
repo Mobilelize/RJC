@@ -2673,6 +2673,46 @@ is MIT OR Apache-2.0; no implementation was copied.
 - **Hypothesis:** the AllocError cases are the same on Linux and macOS, because 2^58 bytes exceeds
   every 64-bit target's address space. This was run on Windows only.
 
+### size_hint (2026-12-09)
+
+- **Verified from rust-src 1.94.1:**
+  - Adapters, core/src/iter/adapters: skip.rs 91-101, take.rs 60-75, step_by.rs 230-249
+    (`first_take`), chain.rs 182-201, zip.rs 220-234 (the general impl; the TrustedRandomAccess one
+    gives the same numbers for these pipelines), flatten.rs 531-549 (outer iterator fused), filter.rs
+    118, filter_map.rs 126, take_while.rs 59, skip_while.rs 65, map_while.rs 49, fuse.rs 75,
+    peekable.rs 76-89. Map, Enumerate, Copied, Cloned, Inspect and Rev forward the inner hint.
+  - Sources: empty.rs 47, once.rs 78, once_with.rs 98, repeat.rs 87 (`(usize::MAX, None)`),
+    repeat_n.rs 125, repeat_with.rs 97, successors.rs 61. from_fn.rs has no size_hint.
+  - Slices, core/src/slice/iter.rs: Split 482, SplitInclusive 622, RSplit 985, GenericSplitN
+    1129-1135, Windows 1367, Chunks 1517, ChunksMut 1694, ChunksExact 1904, RChunks 2350, RChunksMut
+    2510, RChunksExact 2717, ChunkBy 3051.
+  - Ranges, core/src/iter/range.rs 861-867 and 1264-1271.
+  - Collections: btree/map.rs 2077-2084 (ExtractIf: the map length), set.rs 1978-1987 (Difference),
+    2077-2080 (Intersection), 2107-2111 (Union); vec/extract_if.rs 101-103; linked_list.rs 1988;
+    hash/set.rs 1851-1854 (ExtractIf). BTree Range and RangeMut have no size_hint.
+- **Verified by differential tests:** about 11,500 new cases, all equal.
+- **Found by the new tests:** `FlatMap` did not fuse its outer iterator, and `Ends.meeting` read
+  ahead (decision D-2026-12-09-23).
+- **Researched for Vec::splice and extend (not implemented):**
+  - vec/splice.rs Drop: fill the gap, `move_tail(size_hint lower)` and fill again, then collect the
+    rest and `move_tail(collected.len())`. With no tail it calls `extend`.
+  - vec/spec_extend.rs: TrustedLen iterators use `extend_trusted` (mod.rs 3924-3953: one
+    `reserve(upper)`, and a panic "capacity overflow" without an upper bound). Others use
+    `extend_desugared` (3897-3919: `reserve(lower + 1)` when full). `vec::IntoIter` and `slice::Iter`
+    append the slice.
+  - TrustedLen (unstable trait): slice Iter, Windows, Chunks, ChunksMut, ChunksExact(Mut),
+    RChunks(Mut), RChunksExact(Mut); vec IntoIter and Drain; VecDeque Iter, IterMut, IntoIter;
+    BTreeMap Iter, IterMut, IntoIter, Keys, Values, ValuesMut, IntoKeys, IntoValues; BTreeSet Iter,
+    IntoIter; ranges of TrustedStep types; Empty, Once, OnceWith, Repeat, RepeatN, RepeatWith; Chain
+    and Zip of two, Rev, Map, Copied, Cloned, Enumerate, Fuse, Peekable and Take of one; Skip and
+    StepBy of a TrustedRandomAccess iterator.
+  - TrustedRandomAccess: slice Iter, the chunk and window iterators, VecDeque Iter and IterMut,
+    `Range` of all ten integer types on 64-bit targets (range.rs 947-961); Copied, Cloned,
+    Enumerate, Fuse, Map, Skip and Zip of such. Vec IntoIter has only the NoCoerce form, so
+    `Skip<vec::IntoIter>` is not TrustedLen.
+  - **Proposal:** an internal `trustedLen()` and `trustedRandomAccess()` test on Iterator, carried by
+    each adapter as Rust's bounds say, so that Vec `extend` reserves as Rust does. Then splice.
+
 ### Research for the next batch (2026-12-09, rust-src 1.94.1, hashbrown 0.16.1)
 
 Verified from source unless marked as a proposal. Line numbers are for the pinned checkouts.

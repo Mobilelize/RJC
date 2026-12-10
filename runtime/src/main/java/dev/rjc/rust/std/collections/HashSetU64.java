@@ -264,7 +264,12 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
      */
     @Rust(value = "#extract_if", part = "HashSet<u64>", adapted = "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type")
     public HashSetExtractIf<Long> extractIf(Predicate<Long> pred) {
-        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));
+        long total = set.size();
+        long[] visited = {0};
+        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, value -> {
+            visited[0]++;
+            return pred.test(value);
+        }, value -> value, () -> growthLeft++)), () -> total - visited[0]);
     }
 
     /**

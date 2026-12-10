@@ -149,7 +149,13 @@ SET_RULES = {
         set.removeIf(value -> !f.test(value));
         growthLeft += before - set.size();""",
     # hashbrown's ExtractIf removes an element when next reaches it and has no Drop.
-    "extract_if": "return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));",
+    # size_hint is (0, the items the raw table iterator has not visited) (hash/set.rs 1851-1854).
+    "extract_if": """long total = set.size();
+        long[] visited = {0};
+        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, value -> {
+            visited[0]++;
+            return pred.test(value);
+        }, value -> value, () -> growthLeft++)), () -> total - visited[0]);""",
     # hashbrown's try_reserve and reserve_rehash with Fallibility::Fallible (raw/mod.rs 975-987, 999,
     # 2781), capacity_to_buckets 105-165 and TableLayout::calculate_layout_for 218-237, for an entry of
     # {Z} bytes and 16-byte control groups. A table a Java array cannot index (more than 2^28 buckets)
@@ -212,8 +218,12 @@ MAP_RULES = {
     "retain": """int before = map.size();
         map.entrySet().removeIf(entry -> !f.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)));
         growthLeft += before - map.size();""",
-    "extract_if": """return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false,
-            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), {X}::entry, () -> growthLeft++)));""",
+    "extract_if": """long total = map.size();
+        long[] visited = {0};
+        return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false, entry -> {
+            visited[0]++;
+            return pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue));
+        }, {X}::entry, () -> growthLeft++)), () -> total - visited[0]);""",
     "iter": "return new HashMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {X}::entry), null, map.size()));",
     "keys": "return new HashMapKeys<>(Ends.counted(map.keySet().iterator(), null, map.size()));",
     "get_mut": "return map.containsKey(k) ? Option.some(Place.of(() -> map.get(k), value -> map.put(k, value))) : Option.none();",

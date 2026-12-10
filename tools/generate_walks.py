@@ -37,6 +37,19 @@ class Walk:
     item: str           # Rust's item: T, &T, K, &K, V, &V, (&K, &V), (K, V)
     double_ended: bool
     exact: bool
+    # Rust's size_hint for the type: "exact" (the length left), "given" (0 and an upper bound the
+    # collection supplies, as Rust's ExtractIf types do), "rust-default" (Rust has none of its own,
+    # so (0, None)), or "pending" (Rust computes it from the inner iterators of a set operation,
+    # which the Java class does not keep yet; the class has Rust's default and the tests skip it).
+    hint: str = ""
+
+    @property
+    def hint_kind(self):
+        if self.hint:
+            return self.hint
+        if not self.exact:
+            raise ValueError(f"{self.path}: an iterator of unknown length needs a size_hint kind")
+        return "exact"
 
     @property
     def path(self):
@@ -77,23 +90,23 @@ WALKS = [
     Walk(DEQUE, "IterMut", "VecDequeIterMut", "&mut T", True, True),
     Walk(BMAP, "IterMut", "BTreeMapIterMut", "(&K, &mut V)", True, True),
     Walk(BMAP, "ValuesMut", "BTreeMapValuesMut", "&mut V", True, True),
-    Walk(BMAP, "RangeMut", "BTreeMapRangeMut", "(&K, &mut V)", True, False),
+    Walk(BMAP, "RangeMut", "BTreeMapRangeMut", "(&K, &mut V)", True, False, "rust-default"),
     Walk(HMAP, "IterMut", "HashMapIterMut", "(&K, &mut V)", False, True),
     Walk(HMAP, "ValuesMut", "HashMapValuesMut", "&mut V", False, True),
     Walk(HEAP, "Iter", "BinaryHeapIter", "&T", True, True),
     Walk(HEAP, "Drain", "BinaryHeapDrain", "T", True, True),
     Walk(BSET, "Iter", "BTreeSetIter", "&T", True, True),
-    Walk(BSET, "Range", "BTreeSetRange", "&T", True, False),
-    *(Walk(BSET, name, "BTreeSet" + name, "&T", False, False) for name in ("Union", "Intersection", "Difference", "SymmetricDifference")),
+    Walk(BSET, "Range", "BTreeSetRange", "&T", True, False, "rust-default"),
+    *(Walk(BSET, name, "BTreeSet" + name, "&T", False, False, "pending") for name in ("Union", "Intersection", "Difference", "SymmetricDifference")),
     Walk(BMAP, "Iter", "BTreeMapIter", "(&K, &V)", True, True),
     Walk(BMAP, "Keys", "BTreeMapKeys", "&K", True, True),
     Walk(BMAP, "Values", "BTreeMapValues", "&V", True, True),
     Walk(BMAP, "IntoKeys", "BTreeMapIntoKeys", "K", True, True),
     Walk(BMAP, "IntoValues", "BTreeMapIntoValues", "V", True, True),
-    Walk(BMAP, "Range", "BTreeMapRange", "(&K, &V)", True, False),
+    Walk(BMAP, "Range", "BTreeMapRange", "(&K, &V)", True, False, "rust-default"),
     Walk(HSET, "Iter", "HashSetIter", "&T", False, True),
     Walk(HSET, "Drain", "HashSetDrain", "T", False, True),
-    *(Walk(HSET, name, "HashSet" + name, "&T", False, False) for name in ("Union", "Intersection", "Difference", "SymmetricDifference")),
+    *(Walk(HSET, name, "HashSet" + name, "&T", False, False, "pending") for name in ("Union", "Intersection", "Difference", "SymmetricDifference")),
     Walk(HMAP, "Iter", "HashMapIter", "(&K, &V)", False, True),
     Walk(HMAP, "Keys", "HashMapKeys", "&K", False, True),
     Walk(HMAP, "Values", "HashMapValues", "&V", False, True),
@@ -102,13 +115,13 @@ WALKS = [
     Walk(HMAP, "Drain", "HashMapDrain", "(K, V)", False, True),
     Walk(LIST, "Iter", "LinkedListIter", "&T", True, True),
     Walk(LIST, "IterMut", "LinkedListIterMut", "&mut T", True, True),
-    Walk(LIST, "ExtractIf", "LinkedListExtractIf", "T", False, False),
-    Walk(BSET, "ExtractIf", "BTreeSetExtractIf", "T", False, False),
+    Walk(LIST, "ExtractIf", "LinkedListExtractIf", "T", False, False, "given"),
+    Walk(BSET, "ExtractIf", "BTreeSetExtractIf", "T", False, False, "given"),
     Walk(VEC, "Drain", "VecDrain", "T", True, True),
-    Walk(VEC, "ExtractIf", "VecExtractIf", "T", False, False),
-    Walk(BMAP, "ExtractIf", "BTreeMapExtractIf", "(K, V)", False, False),
-    Walk(HSET, "ExtractIf", "HashSetExtractIf", "T", False, False),
-    Walk(HMAP, "ExtractIf", "HashMapExtractIf", "(K, V)", False, False),
+    Walk(VEC, "ExtractIf", "VecExtractIf", "T", False, False, "given"),
+    Walk(BMAP, "ExtractIf", "BTreeMapExtractIf", "(K, V)", False, False, "given"),
+    Walk(HSET, "ExtractIf", "HashSetExtractIf", "T", False, False, "given"),
+    Walk(HMAP, "ExtractIf", "HashMapExtractIf", "(K, V)", False, False, "given"),
 ]
 INTO_WALKS = {
     "VecDeque": Walk(DEQUE, "IntoIter", "VecDequeIntoIter", "T", True, True),
@@ -229,6 +242,19 @@ def iterator_class(walk):
         methods.append(method(f"{DOUBLE_ENDED}::next_back", f'@SuppressWarnings("unchecked")\n    @Override public Option<{item}> nextBack()', take("back")))
     if walk.exact:
         methods.append(method(f"{EXACT}::len", "public long len()", "return ends.remaining();"))
+    hint = walk.hint_kind
+    if hint == "exact":
+        methods.append(method(f"{ITERATOR}::size_hint", "@Override public Tuple2<Long, Option<Long>> sizeHint()",
+                              "return SizeHint.exact(ends.remaining());"))
+    if hint == "given":
+        methods.append(method(f"{ITERATOR}::size_hint", "@Override public Tuple2<Long, Option<Long>> sizeHint()",
+                              "return SizeHint.of(0, Option.some(upper.getAsLong()));"))
+    given = hint == "given"
+    field = "\n    private final java.util.function.LongSupplier upper;" if given else ""
+    parameter = ", java.util.function.LongSupplier upper" if given else ""
+    statement = "\n        this.upper = upper;" if given else ""
+    pending = ("\n *\n * <p>Rust's {@code size_hint} for this type is computed from the inner iterators of the set\n"
+               " * operation, which this class does not keep yet: it has Iterator's default, {@code (0, None)}.") if hint == "pending" else ""
     kinds = (["double-ended"] if walk.double_ended else []) + (["of known length"] if walk.exact else [])
     return f"""{families.HEADER}package dev.rjc.rust;
 
@@ -240,15 +266,15 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {{@code {walk.path}}}: an iterator{' ' + ' and '.join(kinds) if kinds else ''} whose items are Rust's
  * {{@code {walk.item}}}, here {{@code {item}}}. The collection function that returns it is in the
- * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
+ * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.{pending}
  */
 @Rust(value = "{walk.path}", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class {own} implements {interface}<{item}, {own}> {{
-    private final Ends<{item}> ends;
+    private final Ends<{item}> ends;{field}
 
-    /** The iterator over the given ends. Not a Rust function. */
-    public {walk.java}(Ends<{item}> ends) {{
-        this.ends = ends;
+    /** The iterator over the given ends{" and the upper bound of size_hint" if given else ""}. Not a Rust function. */
+    public {walk.java}(Ends<{item}> ends{parameter}) {{
+        this.ends = ends;{statement}
     }}
 
 {chr(10).join(methods)}}}
@@ -319,13 +345,26 @@ def rust_format(walk, t):
     }[bare]
     how = "walk_sorted" if walk.sorted else "walk_both" if walk.double_ended else "walk_front"
     if walk.exact:
-        return f"{{ let n = r.len(); format!(\"{{}}:{{}}\", n, {how}(r, {closure})) }}"
-    return f"{how}(r, {closure})"
+        rest = f"{{ let n = r.len(); format!(\"{{}}:{{}}\", n, {how}(r, f)) }}"
+    else:
+        rest = f"{how}(r, f)"
+    # size_hint first; where the order of items is known, also the first item and size_hint after it.
+    if walk.hint_kind == "pending":
+        return f"{{ let f = {closure}; {rest} }}"
+    if walk.sorted:
+        return f"{{ let f = {closure}; let h0 = r.size_hint(); format!(\"{{:?}}#{{}}\", h0, {rest}) }}"
+    return (f"{{ let f = {closure}; let mut r = r; let h0 = r.size_hint(); let first = r.next().map(f).unwrap_or_default(); "
+            f"let h1 = r.size_hint(); format!(\"{{:?}} {{:?}}#{{}}#{{}}\", h0, h1, first, {rest}) }}")
 
 
 def java_format(walk):
     how = "walkSorted" if walk.sorted else "walkBoth" if walk.double_ended else "walkFront"
-    return f'r.len() + ":" + {how}(r)' if walk.exact else f"{how}(r)"
+    rest = f'r.len() + ":" + {how}(r)' if walk.exact else f"{how}(r)"
+    if walk.hint_kind == "pending":
+        return rest
+    if walk.sorted:
+        return f'SizeHint.debug(r.sizeHint()) + "#" + {rest}'
+    return f"hintedFirst(r) + {rest}"
 
 
 JAVA_HELPERS = """
@@ -349,6 +388,14 @@ JAVA_HELPERS = """
             out.add(show(item.unwrap()));
         }
         return String.join(";", out);
+    }
+
+    /** size_hint, the first item and size_hint after it, as the Rust program shows them. */
+    private static String hintedFirst(Iterator<?, ?> items) {
+        String before = SizeHint.debug(items.sizeHint());
+        Option<?> first = items.next();
+        String shown = first.isNone() ? "" : show(first.unwrap());
+        return before + " " + SizeHint.debug(items.sizeHint()) + "#" + shown + "#";
     }
 
     private static String walkFront(Iterator<?, ?> items) {
@@ -599,7 +646,8 @@ class Generated:
         self.files[BOUND_TEST] = bound_test()
         self.rust_types = {walk.java: walk.path for walk in WALKS}
         self.rust_types["Bound"] = BOUND
-        self.count = sum(1 + walk.double_ended + walk.exact for walk in WALKS) + 3
+        # next, next_back, len, and size_hint where the class has Rust's own.
+        self.count = sum(1 + walk.double_ended + walk.exact + (walk.hint_kind in ("exact", "given")) for walk in WALKS) + 3
         self.rules = len(WALKS) + 1
         self.classes = len(WALKS) + 1
         self.rows, self.types = [], ()

@@ -502,7 +502,7 @@ public final class VecI16 implements IntoIterator<Short, IntoIterI16> {
     @Rust(value = "#extract_if", part = "Vec<i16>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
     public VecExtractIf<Short> extractIf(Tuple2<Bound<Long>, Bound<Long>> range, Predicate<Place<Short>> filter) {
         long[] span = Bound.sliceRange(range._0(), range._1(), length);
-        return new VecExtractIf<>(Ends.forward(new java.util.Iterator<Short>() {
+        var walk = new java.util.Iterator<Short>() {
             private int index = (int) span[0];
             private int end = (int) span[1];
             private boolean found;
@@ -529,6 +529,8 @@ public final class VecI16 implements IntoIterator<Short, IntoIterI16> {
                 found = false;
                 return taken;
             }
-        }));
+        };
+        // size_hint is (0, Some(end - idx)), the elements of the range not yet visited (vec/extract_if.rs 101-103).
+        return new VecExtractIf<>(Ends.forward(walk), () -> (long) (walk.end - walk.index));
     }
 }
