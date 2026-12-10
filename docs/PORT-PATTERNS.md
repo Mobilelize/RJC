@@ -63,7 +63,7 @@ A signal says which recipe to read first. A port is done when its rustc comparis
 
 - **Signal:** the result is an Iter, Keys, Values or Range with a borrowed lifetime.
 - **Recipe:** A walk class: an entry in NATIVE_WALKS (tools/generate_walks.py) with initial Default::default(); rows next, nextBack when DoubleEndedIterator, len when ExactSizeIterator, from the impl rows. ITERATOR_RESULT (tools/generate_vec.py) maps the result to the std type.
-- **Example:** Collection iterators (D-2026-12-10-20); ranges (D-2026-12-10-21).
+- **Example:** Collection iterators (D-2026-12-10-20); ranges (D-2026-12-10-21); slice chunks and windows, typed `core::slice::Chunks<'_, _>` and unassigned (D-2026-12-10-29).
 - **Pitfalls:** The iterator borrows its collection: the collection is not changed while it lives (rustc E0502).
 
 ### P08 — Drain: an iterator that holds &mut
@@ -149,4 +149,7 @@ A signal says which recipe to read first. A port is done when its rustc comparis
 | An empty test label breaks the Java case table | Use "-" for the empty input in BYTES/UNITS-style case lists. |
 | Backslashes in a Bash heredoc break Java strings | Write the patch script with the Write tool and assert each match is unique. |
 | A NameError at generator import: a constant used before its definition | Use the literal or move the definition up. |
+| rustc "expected named lifetime parameter" in a generated wrapper | Two borrowed inputs and a borrowed result: name the receiver's lifetime on it (generate_slice row). |
+| RustIntrinsic fails to load: "duplicate element: <class>" | A row's Java class must use the package the other rows of that class use before layout (dev.rjc.runtime.Option, not dev.rjc.rust.Option). |
+| A ported function has Java but no native row and no reason | Give it a native form, or record why in its generator's native_reason() or NOT_NATIVE (D-2026-12-10-30). |
 | A helper or entry with a library value is refused | Entries keep boundary types; helpers take values and lend owned ones (D-2026-12-10-28). |

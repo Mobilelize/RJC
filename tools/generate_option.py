@@ -318,6 +318,38 @@ def cases():
 TABLE =generate_cases.Table(TEST, VECTORS, cases(), "Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py).")
 
 
+# Native forms: Rust's own function on the value, which native code holds as Rust's Option or
+# Result (Copy when its payload is). Each takes its argument by value, as Rust does.
+# (Java class, Java method, receiver, generics, parameter, result, body)
+NATIVE = (
+    ("Option", "flatten", False, "T", "Option<Option<T>>", "Option<T>", "a0.flatten()"),
+    ("Option", "transpose", False, "T, E", "Option<core::result::Result<T, E>>", "core::result::Result<Option<T>, E>", "a0.transpose()"),
+    ("Option", "unzip", False, "T, U", "Option<(T, U)>", "(Option<T>, Option<U>)", "a0.unzip()"),
+    # Option<&T> is Option<T> in Java: native code holds the value, which copied returns as it is.
+    ("Option", "copied", True, "T: Copy", "Option<T>", "Option<T>", "a0"),
+    ("Result", "transpose", False, "T, E", "core::result::Result<Option<T>, E>", "Option<core::result::Result<T, E>>", "a0.transpose()"),
+    ("Result", "flatten", False, "T, E", "core::result::Result<core::result::Result<T, E>, E>", "core::result::Result<T, E>", "a0.flatten()"),
+    ("Result", "copied", True, "T: Copy, E", "core::result::Result<T, E>", "core::result::Result<T, E>", "a0"),
+)
+# Functions without a native form, and why (definitions/native-exclusions.tsv).
+NOT_NATIVE = {
+    **{f"{OPTION}::{name}": "takes the Place of an Option (&mut self), which has no native form"
+       for name in ("take", "replace", "insert", "get_or_insert", "as_mut", "iter_mut")},
+    **{f"{RESULT}::{name}": "takes the Place of a Result (&mut self), which has no native form" for name in ("as_mut", "iter_mut")},
+    f"{OPTION}::iter": "returns OptionIter, which has no native type yet",
+    f"{RESULT}::iter": "returns ResultIter, which has no native type yet",
+}
+
+
+def native_rows():
+    rows = []
+    for java_class, java_name, receiver, generics, parameter, result, body in NATIVE:
+        name = f"__rjc_{java_class.lower()}_{java_name.lower()}_value"
+        source = f"#[inline]\nfn {name}<{generics}>(a0: {parameter}) -> {result} {{\n    {body}\n}}\n"
+        rows.append(families.Row(f"dev.rjc.runtime.{java_class}", java_name, 0 if receiver else 1, receiver, False, name, source, True))
+    return rows
+
+
 class Generated:
     """What tools/generate_families.py needs: the test, the count and the Rust program."""
 
@@ -329,6 +361,7 @@ class Generated:
         self.rust_types = {"GenericShunt": "core::iter::GenericShunt"}
         self.count = sum(len(member.ids) for member in everything)
         self.rules = len(everything)
+        self.rows = native_rows()
 
     def rust_program(self):
         return TABLE.rust_programs()

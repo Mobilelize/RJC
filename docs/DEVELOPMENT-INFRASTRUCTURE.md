@@ -1037,6 +1037,9 @@ Columns, each from a tool that already owned the fact:
 - `java`, `java_rule`, `java_signature`: the signature translator and
   `rust_ports.reach_rule`; `native_missing`: the `NOT_NATIVE` patterns;
   `native_row`: whether `rust-intrinsics.tsv` has a row for the Java method;
+  `native_reason`: why it has none, from `definitions/native-exclusions.tsv`,
+  which `generate_families.py` writes from every generator's
+  `native_reason()` and module-level reasons (D-2026-12-10-30);
 - `owner_traits`: Default, Copy, Clone, ... from the snapshot's impl rows;
 - `plan`: `java class: <type>`, `java rule: <rule>`, `port, generic bound:
   <trait>`, `port Java; native needs <type>`, `port: <owner>`, or

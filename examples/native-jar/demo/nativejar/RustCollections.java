@@ -44,6 +44,11 @@ import dev.rjc.rust.std.collections.HashSetU64;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.primitive.SliceI32;
+import dev.rjc.rust.core.slice.Chunks;
+import dev.rjc.rust.core.slice.ChunksExact;
+import dev.rjc.rust.core.slice.RChunks;
+import dev.rjc.rust.core.slice.RChunksExact;
+import dev.rjc.rust.core.slice.Windows;
 import dev.rjc.rust.primitive.SliceMutI32;
 
 /**
@@ -906,5 +911,116 @@ public final class RustCollections {
         long first = head(values).unwrapOr(-1000);
         long sum = drainBack(values);
         return sum * 1000 + length * 100 + first + values.len() * 7 + values.capacity();
+    }
+
+    /**
+     * Slice functions whose results borrow the slice: binary_search (an Ok index or the Err place),
+     * strip_prefix and strip_suffix (the rest, or none), split_first and split_last (an element and
+     * the rest). The vector is sorted so that binary_search has Rust's meaning.
+     */
+    public static long sliceParts(int count, int probe, int cut) {
+        VecI32 values = VecI32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            values.push(index * 3 - 4);
+        }
+        VecI32 edge = VecI32.withCapacity(0);
+        for (int index = 0; index < cut; index++) {
+            edge.push(index * 3 - 4);
+        }
+        SliceI32 slice = values.asSlice();
+        SliceI32 head = edge.asSlice();
+        Result<Long, Long> found = slice.binarySearch(probe);
+        long sum = found.isOk() ? found.unwrap() : -1000 - found.unwrapErr();
+        Option<SliceI32> rest = slice.stripPrefix(head);
+        sum = sum * 31 + (rest.isSome() ? rest.unwrap().len() * 7 + rest.unwrap().first().unwrapOr(-9) : -5);
+        Option<SliceI32> front = slice.stripSuffix(head);
+        sum = sum * 31 + (front.isSome() ? front.unwrap().len() * 7 + front.unwrap().last().unwrapOr(-9) : -5);
+        Option<Tuple2<Integer, SliceI32>> first = slice.splitFirst();
+        sum = sum * 37 + (first.isSome() ? first.unwrap()._0() * 100 + first.unwrap()._1().len() : -7);
+        Option<Tuple2<Integer, SliceI32>> last = slice.splitLast();
+        sum = sum * 37 + (last.isSome() ? last.unwrap()._0() * 100 + last.unwrap()._1().len() : -7);
+        return sum;
+    }
+
+    /** A fold of a slice's parts: their lengths and first elements, in order. */
+    private static long parts(long sum, SliceI32 part) {
+        return sum * 7 + part.len() * 3 + part.first().unwrapOr(-11);
+    }
+
+    /**
+     * Rust's iterators over parts of a slice: chunks and windows from the front, rchunks from the
+     * back, the exact forms with their remainder, and next_back. A size of 0 panics, as in Rust.
+     */
+    public static long sliceChunks(int count, int size, int which) {
+        VecI32 values = VecI32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 % 13 - 6);
+        }
+        SliceI32 slice = values.asSlice();
+        long sum = 1;
+        if (which == 0) {
+            Chunks<SliceI32> chunks = slice.chunks(size);
+            Option<SliceI32> part = chunks.next();
+            while (part.isSome()) {
+                sum = parts(sum, part.unwrap());
+                part = chunks.next();
+            }
+        } else if (which == 1) {
+            Windows<SliceI32> windows = slice.windows(size);
+            Option<SliceI32> part = windows.nextBack();
+            while (part.isSome()) {
+                sum = parts(sum, part.unwrap());
+                part = windows.nextBack();
+            }
+        } else if (which == 2) {
+            RChunks<SliceI32> chunks = slice.rchunks(size);
+            Option<SliceI32> part = chunks.next();
+            while (part.isSome()) {
+                sum = parts(sum, part.unwrap());
+                part = chunks.nextBack();
+            }
+        } else if (which == 3) {
+            ChunksExact<SliceI32> chunks = slice.chunksExact(size);
+            Option<SliceI32> part = chunks.next();
+            while (part.isSome()) {
+                sum = parts(sum, part.unwrap());
+                part = chunks.next();
+            }
+            sum = parts(sum, chunks.remainder());
+        } else {
+            RChunksExact<SliceI32> chunks = slice.rchunksExact(size);
+            Option<SliceI32> part = chunks.nextBack();
+            while (part.isSome()) {
+                sum = parts(sum, part.unwrap());
+                part = chunks.nextBack();
+            }
+            sum = parts(sum, chunks.remainder());
+        }
+        return sum;
+    }
+
+    /**
+     * Option and Result of values: flatten, transpose both ways, unzip and copied, which are
+     * Rust's own on Rust's values in native code.
+     */
+    public static long optionShapes(int a, int b) {
+        Option<Integer> first = Option.none();
+        if (a > 0) {
+            first = Option.some(a * 3);
+        }
+        Result<Integer, Long> checked = Result.err((long) b);
+        if (b >= 0) {
+            checked = Result.ok(b + 1);
+        }
+        Option<Integer> flat = Option.flatten(Option.some(first));
+        Result<Option<Integer>, Long> turned = Option.transpose(Option.some(checked));
+        Option<Result<Integer, Long>> back = Result.transpose(turned);
+        Result<Integer, Long> merged = Result.flatten(Result.ok(checked));
+        Tuple2<Option<Integer>, Option<Long>> parts = Option.unzip(first.zip(Option.some((long) b)));
+        long sum = flat.unwrapOr(-1) * 7L + (turned.isOk() ? turned.unwrap().unwrapOr(-2) : turned.unwrapErr() * 11);
+        sum = sum * 13 + (back.isSome() ? (back.unwrap().isOk() ? 1 : 2) : 3);
+        sum = sum * 17 + (merged.isOk() ? merged.unwrap() : merged.unwrapErr() * 5);
+        sum = sum * 19 + parts._0().unwrapOr(-4) + parts._1().unwrapOr(-5L) * 3;
+        return sum * 23 + first.copied().unwrapOr(-6) + checked.copied().unwrapOr(-7);
     }
 }

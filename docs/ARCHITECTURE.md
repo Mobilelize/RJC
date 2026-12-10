@@ -531,6 +531,60 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-30 — every missing native form has a recorded reason; Option and Result value functions native
+
+Implemented 2026-12-10: `generate_families.native_exclusions` writes
+`definitions/native-exclusions.tsv`; `tools/rust_inventory.py` reads it (column `native_reason`);
+`generate_option.NATIVE`, `NOT_NATIVE` and `native_rows`.
+
+- **Decision:** the reason a ported function has no native form is collected from the generators
+  into one generated table, not kept in each generator only:
+  - every generator member with `native_reason()` gives its reason, under the snapshot id;
+  - a whole module without a native form gives one row for its id prefix (the atomics:
+    `generate_atomic.JVM_ONLY`);
+  - single functions give one row each (`generate_option.NOT_NATIVE`).
+  The inventory then tells deliberate JVM-only functions from work not done. Of the 334 Rust
+  functions provided in Java without a native row at the start, 60 are left with no recorded reason after this batch.
+- **Native, picked from that list:**
+  - `Option::flatten`, `Option::transpose`, `Option::unzip`, `Option<&T>::copied`;
+  - `Result::transpose`, `Result::flatten`, `Result<&T, E>::copied`.
+  Each is Rust's own function on the value. Native code holds `Option<&T>` as the value, which
+  `copied` returns.
+- **Recorded as without a native form:** the `&mut self` functions (`take`, `replace`, `insert`,
+  `get_or_insert`, `as_mut`, `iter_mut`), which take the Place of an Option; and `iter`, whose
+  OptionIter/ResultIter has no native type yet.
+- **Verified by execution:** `RustCollections.optionShapes` over Some/None and Ok/Err of three
+  values each; native equals plain Java over FFM and JNI on Java 8, 11, 17 and 21. Native
+  members: 7,040.
+
+### D-2026-12-10-29 — slice results that borrow the slice, and the part iterators, in native code
+
+Implemented 2026-12-10 in `tools/generate_slice.py` (`NATIVE_RESULTS`, `NATIVE_PARTS`,
+`part_types`, `part_rows`) and `tools/generate_iter.py` (`RjcItem` for `&[T]`). Picked from the
+port inventory: these were provided in Java without a native row.
+
+- **Decision:** native code calls Rust's own slice functions whose result borrows the slice, on
+  every element type and on shared and mutable slices:
+  - `binary_search` gives `Result<usize, usize>`, as `Result<i64, i64>`;
+  - `strip_prefix`/`strip_suffix` give `Option<&[T]>`;
+  - `split_first`/`split_last` give `Option<(T, &[T])>`, the element copied out.
+  A wrapper with two borrowed inputs names the receiver's lifetime on its result, which
+  elision cannot pick.
+- **The part iterators** `Chunks`, `ChunksExact`, `RChunks`, `RChunksExact` and `Windows` are
+  Rust's own in native code:
+  - `next`, `next_back` and the exact forms' `remainder`;
+  - their items are `&[T]`, which `RjcItem` passes to Java as the slice;
+  - a local of one has the type `core::slice::X<'_, _>` (element inferred) and starts unassigned
+    (they have no `Default`).
+  A size of 0 panics inside Rust (`chunk size must be non-zero`), which is a Java fault, as on
+  the JVM.
+- **Not yet:** the closure forms (`split`, `chunk_by`, `rsplitn`, ...) and the `&mut` part
+  iterators (items as places).
+- **Verified by execution:** `RustCollections.sliceParts` (counts 0 to 9, probes on and between
+  elements, prefixes and suffixes that match and do not) and `sliceChunks` (5 iterators × sizes
+  0, 1, 2, 3, 7 × counts 0 to 9, both ends). Native equals plain Java over FFM and JNI on Java
+  8, 11, 17 and 21. Native members: 6,785 → 7,033.
+
 ### D-2026-12-10-28 — native helper methods take and return Rust library values
 
 Implemented 2026-12-10: `RustKernelEmitter.helperValue`, `helperCall` and the signature checks of

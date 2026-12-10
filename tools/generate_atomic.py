@@ -409,6 +409,11 @@ class RustAtomicTest {{
 """
 
 
+# Why no atomic has a native form yet, for every function of the module (native-exclusions.tsv).
+JVM_ONLY = ("core::sync::atomic::", "Rust's own atomics are a later native form; these classes run on the JVM "
+            "(a native atomic must be shared with JVM threads, which a native local is not)")
+
+
 class Generated:
     """Everything these rules produce, for tools/generate_families.py."""
 

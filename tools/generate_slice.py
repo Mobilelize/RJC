@@ -563,16 +563,56 @@ class Member:
             "(&[T], &[T])": (f"(&[{t}], &[{t}])", call),
             "Option<(&[T], &[T])>": (f"Option<(&[{t}], &[{t}])>", call),
             "&[u8]": (f"&[{t}]", call),
+            "core::result::Result<usize, usize>": ("core::result::Result<i64, i64>",
+                                                   f"{call}.map(|found| found as i64).map_err(|place| place as i64)"),
+            "Option<&[T]>": (f"Option<&[{t}]>", call),
+            "Option<(&T, &[T])>": (f"Option<({carrier}, &[{t}])>",
+                                   f"{call}.map(|(item, rest)| (*item as {carrier}, rest))"),
+            **{f"{part}<'_, T>": (f"core::slice::{part}<'_, {t}>", call) for part in NATIVE_PARTS},
         }
         result, body = results[kind]
-        source = (f"#[inline]\nfn {rust_name}({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
+        lifetime = ""
+        if "&" in result and sum("&" in parameter for parameter in parameters) > 1:
+            # Two borrowed inputs: the result borrows the receiver, which elision cannot tell.
+            lifetime, parameters[0] = "<'a>", parameters[0].replace("&", "&'a ", 1)
+            result = result.replace("&", "&'a ")
+        source = (f"#[inline]\nfn {rust_name}{lifetime}({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
                   f"    __rjc_catch(move || {body})\n}}\n")
         return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters),
                             True, True, rust_name, source)
 
 
 # Result types of slice functions that native code has a value for.
-NATIVE_RESULTS = {None, "usize", "bool", "&T", f"{ITER}<'_, T>", "Option<&T>", "(&[T], &[T])", "Option<(&[T], &[T])>", "&[u8]"}
+# Iterators over parts of a slice that native code has: Rust's own, over shared parts and without a
+# closure. Their items are &[T], which RjcItem gives Java as the slice (generate_iter.py).
+NATIVE_PARTS = ("Chunks", "ChunksExact", "RChunks", "RChunksExact", "Windows")
+NATIVE_RESULTS = {None, "usize", "bool", "&T", f"{ITER}<'_, T>", "Option<&T>", "(&[T], &[T])", "Option<(&[T], &[T])>", "&[u8]",
+                  "core::result::Result<usize, usize>", "Option<&[T]>", "Option<(&T, &[T])>",
+                  *(f"{part}<'_, T>" for part in NATIVE_PARTS)}
+
+
+def part_types():
+    """A local of a part iterator: Rust's type, its element inferred; it starts unassigned (no Default)."""
+    return tuple((f"dev.rjc.rust.{part}", (f"core::slice::{part}<'_, _>", "<assigned before use>", "owned"))
+                 for part in NATIVE_PARTS)
+
+
+def part_rows():
+    """next and next_back of each native part iterator, and remainder of the exact ones."""
+    import generate_iter
+    rows = []
+    rules = {"next": generate_iter.NATIVE_ITERATOR["next"], "nextBack": generate_iter.NATIVE_DOUBLE_ENDED["nextBack"]}
+    for part in NATIVE_PARTS:
+        for java_name, (parameters, moves, generics, inputs, result, body) in rules.items():
+            name = f"__rjc_{part.lower()}_{java_name.lower()}"
+            rows.append(families.Row(f"dev.rjc.rust.{part}", java_name, parameters, True, True, name,
+                                     families.wrapper(name, generics, inputs, result, body, True), moves))
+        if PART_BY_NAME[part].remainder == "remainder":
+            name = f"__rjc_{part.lower()}_remainder"
+            rows.append(families.Row(f"dev.rjc.rust.{part}", "remainder", 0, True, False, name,
+                                     f"#[inline]\nfn {name}<'a, T>(a0: &mut core::slice::{part}<'a, T>) -> &'a [T] {{\n"
+                                     f"    a0.remainder()\n}}\n"))
+    return rows
 
 
 def translator(items):
@@ -1389,7 +1429,8 @@ class Generated:
             integer = families.ELEMENT[rust]
             self.rust_types.update({shared_class(integer): SLICE, mut_class(integer): SLICE, iter_class(integer): ITER})
         self.rust_types.update({part.name: f"core::slice::{part.name}" for part in PART_ITERATORS})
-        self.types = tuple(types)
+        self.rows += part_rows()
+        self.types = tuple(types) + part_types()
         self.count = sum(len(shared) + len(mutable) + len(iterator) for shared, mutable, iterator in self.groups.values())             + sum(2 + part.double + bool(part.remainder) for part in PART_ITERATORS)
 
     def rust_program(self):

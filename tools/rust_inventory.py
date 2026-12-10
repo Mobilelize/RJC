@@ -33,6 +33,7 @@ import rust_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "build" / "rust-inventory" / "inventory.tsv"
+EXCLUSIONS = ROOT / "definitions/native-exclusions.tsv"
 NATIVE_TABLE = ROOT / "compiler/src/main/resources/dev/rjc/compiler/nativebridge/rust-intrinsics.tsv"
 FUNCTION_KINDS = {"fn", "method", "assoc fn", "required trait method", "provided trait method",
                   "required trait assoc fn", "provided trait assoc fn"}
@@ -287,6 +288,21 @@ def native_methods():
     return pairs
 
 
+def native_exclusions():
+    """(Rust id -> reasons, [(id prefix, reason)]) from the generators' table (generate_families.py)."""
+    reasons, prefixes = defaultdict(set), []
+    if EXCLUSIONS.is_file():
+        for line in EXCLUSIONS.read_text(encoding="utf-8").splitlines():
+            if line.startswith("#") or not line.strip():
+                continue
+            identifier, java_class, _, reason = line.split("\t", 3)
+            if java_class == "*":
+                prefixes.append((identifier, reason))
+            else:
+                reasons[identifier].add(reason)
+    return reasons, prefixes
+
+
 def bound_names(signature):
     """The traits named by the function's own generic bounds and where clauses."""
     names = set()
@@ -303,8 +319,14 @@ def bound_names(signature):
 def plan_family(row):
     """The group a function is planned in: the one rule or step it waits for."""
     if row["status"] == "provided":
-        return "done: native" if row["native_row"] == "yes" else (
-            "done: Java; native needs " + row["native_missing"] if row["native_missing"] else "done: Java; native row not generated")
+        if row["native_row"] == "yes":
+            return "done: native"
+        if row["native_reason"]:
+            # The generator's own reason, its type names cut so that one reason is one group.
+            reason = re.sub(r"(of type) .*", r"\1 ...", row["native_reason"].split(" | ")[0])
+            return "done: Java; JVM-only: " + reason[:90]
+        return ("done: Java; native needs " + row["native_missing"] if row["native_missing"]
+                else "done: Java; native row not generated, no reason recorded")
     if row["status"] != "open":
         return "out of scope: " + row["status"]
     if row["java"] == "none":
@@ -326,6 +348,7 @@ def inventory(rustc, scan_source=True):
             provided[port.item].append(port)
     rules = rust_ports.translator(ports, items)
     natives = native_methods()
+    excluded, excluded_prefixes = native_exclusions()
     traits = owner_traits(items)
     family_sizes = Counter()
     for identifier, item in items.items():
@@ -365,6 +388,9 @@ def inventory(rustc, scan_source=True):
             "native_row": "yes" if any(tuple(port.java.rsplit(".", 1)) in natives for port in provided.get(identifier, ())) else "no",
             "java_counterpart": ", ".join(port.java for port in provided.get(identifier, ())),
             "owner_traits": ", ".join(sorted(traits.get(owner, ()))),
+            "native_reason": " | ".join(sorted(excluded.get(identifier, ()))
+                                        or [reason for prefix, reason in excluded_prefixes
+                                            if identifier == prefix or prefix.endswith("::") and identifier.startswith(prefix)]),
             "allocates": "", "panics": "", "unsafe": "", "loops": "", "delegates_to": "", "body_lines": "",
             "body_at": "", "calls": "", "callee_allocates": "", "callee_panics": "",
         }
@@ -391,7 +417,7 @@ def inventory(rustc, scan_source=True):
 
 
 COLUMNS = ("id", "status", "plan", "patterns", "kind", "crate", "owner", "name", "receiver", "parameters", "result", "bounds",
-           "family_size", "java", "java_rule", "java_signature", "native_missing", "native_row", "java_counterpart",
+           "family_size", "java", "java_rule", "java_signature", "native_missing", "native_row", "native_reason", "java_counterpart",
            "owner_traits", "allocates", "panics", "unsafe", "loops", "callee_allocates", "callee_panics", "calls", "delegates_to", "body_lines", "body_at", "source",
            "stability", "java_reason")
 
@@ -429,7 +455,9 @@ def summary(header, rows, limit, prefix=""):
     print("Patterns of the open functions and of those still without a native row (docs/PORT-PATTERNS.md):")
     print("  " + ", ".join(f"{pattern.id} {pattern.name} {counts[pattern.id]}" for pattern in port_patterns.PATTERNS))
     done = Counter(plan for plan in plans if plan.startswith("done"))
-    print("Provided: " + ", ".join(f"{plan[6:]} {len(plans[plan])}" for plan in sorted(done)))
+    print("Provided:")
+    for plan in sorted(done, key=lambda plan: -len(plans[plan])):
+        print(f"  {len(plans[plan]):5}  {plan[6:]}")
 
 
 def run(arguments):

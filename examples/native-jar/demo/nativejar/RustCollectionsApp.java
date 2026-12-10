@@ -48,6 +48,26 @@ public final class RustCollectionsApp {
             text.append('\n');
         }
         text.append(RustCollections.orderedBytes((byte) -1, (byte) 2)).append('\n');
+        for (int a : new int[] {-3, 0, 4}) {
+            for (int b : new int[] {-2, 0, 5}) {
+                text.append(RustCollections.optionShapes(a, b)).append(' ');
+            }
+        }
+        text.append('\n');
+        for (int count : new int[] {0, 1, 2, 5, 9}) {
+            for (int probe : new int[] {-10, -4, -3, 2, 5, 20}) {
+                for (int cut : new int[] {0, 1, 3, 9}) {
+                    text.append(RustCollections.sliceParts(count, probe, cut)).append(' ');
+                }
+            }
+            for (int size : new int[] {0, 1, 2, 3, 7}) {
+                for (int which = 0; which < 5; which++) {
+                    final int chosen = which;
+                    text.append(guard(() -> RustCollections.sliceChunks(count, size, chosen))).append(' ');
+                }
+            }
+            text.append('\n');
+        }
         for (int count : new int[] {0, 1, 3, 4, 7, 8, 14, 15, 29, 60}) {
             for (long reserve : new long[] {0, 3, 14, 15, 100}) {
                 text.append(RustCollections.map(count, reserve)).append(' ');
