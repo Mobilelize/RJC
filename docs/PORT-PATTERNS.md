@@ -136,6 +136,13 @@ A signal says which recipe to read first. A port is done when its rustc comparis
 - **Example:** Vec::first via slices; String::as_str.
 - **Pitfalls:** A Java caller keeps the reference beyond the Rust lifetime: it is a copy or a view, say which.
 
+### P18 — Order of unsigned values
+
+- **Signal:** an order function (cmp, partial_cmp, lt, le, gt, ge, max, min, clamp, is_sorted, sort).
+- **Recipe:** Compare by the Rust type's own order: in Java by the element type's compare (t.compare in generate_families.py), in native code on the Rust values, never on the Java carriers.
+- **Example:** Iterator::cmp and friends (D-2026-12-10-31): Java bodies per element type, native rows on Rust items.
+- **Pitfalls:** An unsigned value is carried by a signed Java value: u32::MAX is -1 in Java. Equality is safe on the carrier; order is not. Test with the type's MAX.
+
 ## Failures met before
 
 | Failure | Fix |
@@ -152,4 +159,5 @@ A signal says which recipe to read first. A port is done when its rustc comparis
 | rustc "expected named lifetime parameter" in a generated wrapper | Two borrowed inputs and a borrowed result: name the receiver's lifetime on it (generate_slice row). |
 | RustIntrinsic fails to load: "duplicate element: <class>" | A row's Java class must use the package the other rows of that class use before layout (dev.rjc.runtime.Option, not dev.rjc.rust.Option). |
 | A ported function has Java but no native row and no reason | Give it a native form, or record why in its generator's native_reason() or NOT_NATIVE (D-2026-12-10-30). |
+| Native order differs from plain Java on unsigned items | Compare Rust values, not RjcItem's Java values (P18). |
 | A helper or entry with a library value is refused | Entries keep boundary types; helpers take values and lend owned ones (D-2026-12-10-28). |

@@ -531,6 +531,28 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-31 — iterator order functions native, by Rust's order of the items; Bound::as_ref and cloned
+
+Implemented 2026-12-10: `generate_iter.NATIVE_ITERATOR` (cmp, partialCmp, lt, le, gt, ge,
+isSorted), `generate_sources.order_rows`, Bound rows in `generate_families.extra_rows`. Picked from
+the inventory's list of functions without a recorded reason.
+
+- **Decision:** `Iterator::cmp`, `partial_cmp`, `lt`, `le`, `gt`, `ge` and `is_sorted` call
+  Rust's own functions on the Rust items:
+  - the classes that declare them in Java (IntoIter, Range, RangeInclusive and the slice Iter of
+    each element type; floats without `cmp`) name the shared wrappers;
+  - both iterators are moved, as in Rust.
+- **Rejected on the way:** comparing by the Java values, as `eq` does. A `u32` item is carried by
+  a signed `int`, so `u32::MAX` would compare below 1. Equality does not depend on the sign;
+  order does. The Java bodies already compare by the element type's Rust order, which is why they
+  are declared per class.
+- **Bound:** `as_ref` and `cloned` give back the value native code holds; `Bound<&T>` is
+  `Bound<T>` in Java.
+- **Verified by execution:** `RustIterators.compared` (vectors that differ at a chosen place or in
+  length, and a `u32` pair with `u32::MAX`) and `RustCollections.helpers` (Bounds through `asRef`
+  and `cloned`). Native equals plain Java over FFM and JNI on Java 8, 11, 17 and 21. Native
+  members: 7,353.
+
 ### D-2026-12-10-30 — every missing native form has a recorded reason; Option and Result value functions native
 
 Implemented 2026-12-10: `generate_families.native_exclusions` writes

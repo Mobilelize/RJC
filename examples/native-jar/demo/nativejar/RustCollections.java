@@ -906,7 +906,7 @@ public final class RustCollections {
     public static long helpers(int count, int startKind, long start, int endKind, long end) {
         VecI32 values = VecI32.withCapacity(0);
         fill(values, count);
-        values.extendFromWithin(new Tuple2<>(bound(startKind, start), bound(endKind, end)));
+        values.extendFromWithin(new Tuple2<>(bound(startKind, start).asRef(), bound(endKind, end).cloned()));
         long length = values.len();
         long first = head(values).unwrapOr(-1000);
         long sum = drainBack(values);

@@ -2,6 +2,7 @@ package demo.nativejar;
 
 import dev.rjc.rust.alloc.vec.IntoIterI32;
 import dev.rjc.rust.alloc.vec.VecI32;
+import dev.rjc.rust.alloc.vec.VecU32;
 import dev.rjc.rust.alloc.vec.VecF64;
 import dev.rjc.rust.primitive.SliceF64;
 import dev.rjc.rust.alloc.vec.VecI64;
@@ -355,5 +356,39 @@ public final class RustIterators {
         twin.push(n * 0.5);
         double product = twin.intoIter().product();
         return (long) (total * 8.0) + (long) (doubled * 16.0) * 1000 + (found ? 7 : 0) + (long) product + (same ? 100000000L : 0);
+    }
+
+    /**
+     * Lexicographic comparison of iterators, as Rust's: cmp, partial_cmp, lt/le/gt/ge, and
+     * is_sorted, on vectors that differ at a chosen place or in length.
+     */
+    public static long compared(int count, long n) {
+        VecI32 left = VecI32.withCapacity(0);
+        VecI32 right = VecI32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            left.push(index * 2);
+            right.push(index == n ? index * 2 + 1 : index * 2);
+        }
+        if (n < 0) {
+            right.push(7);
+        }
+        Ordering order = left.clone().intoIter().cmp(right.clone().intoIter());
+        long sum = (order.isLt() ? 1 : 0) + (order.isGt() ? 2 : 0);
+        Option<Ordering> partial = left.clone().intoIter().partialCmp(right.clone().intoIter());
+        sum = sum * 5 + (partial.isSome() && partial.unwrap().isEq() ? 1 : 0);
+        sum = sum * 2 + (left.clone().intoIter().lt(right.clone().intoIter()) ? 1 : 0);
+        sum = sum * 2 + (left.clone().intoIter().le(right.clone().intoIter()) ? 1 : 0);
+        sum = sum * 2 + (left.clone().intoIter().gt(right.clone().intoIter()) ? 1 : 0);
+        sum = sum * 2 + (left.clone().intoIter().ge(right.clone().intoIter()) ? 1 : 0);
+        sum = sum * 2 + (right.intoIter().isSorted() ? 1 : 0);
+        // u32: -1 is u32::MAX, greater than every other value in Rust's order.
+        VecU32 high = VecU32.withCapacity(0);
+        VecU32 low = VecU32.withCapacity(0);
+        high.push((int) n);
+        low.push(count);
+        sum = sum * 2 + (high.clone().intoIter().gt(low.clone().intoIter()) ? 1 : 0);
+        Ordering unsigned = high.clone().intoIter().cmp(low.intoIter());
+        sum = sum * 3 + (unsigned.isGt() ? 2 : unsigned.isLt() ? 1 : 0);
+        return sum * 2 + (high.intoIter().isSorted() ? 1 : 0);
     }
 }

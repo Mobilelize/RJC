@@ -184,6 +184,18 @@ PATTERNS = (
             "A Java caller keeps the reference beyond the Rust lifetime: it is a copy or a view, say which."),
 )
 
+PATTERNS += (
+    Pattern("P18", "Order of unsigned values",
+            "an order function (cmp, partial_cmp, lt, le, gt, ge, max, min, clamp, is_sorted, sort)",
+            lambda row: row.get("name", "").split("#")[0] in ("cmp", "partial_cmp", "lt", "le", "gt", "ge", "max", "min",
+                                                               "clamp", "is_sorted", "sort", "sort_unstable"),
+            "Compare by the Rust type's own order: in Java by the element type's compare (t.compare in "
+            "generate_families.py), in native code on the Rust values, never on the Java carriers.",
+            "Iterator::cmp and friends (D-2026-12-10-31): Java bodies per element type, native rows on Rust items.",
+            "An unsigned value is carried by a signed Java value: u32::MAX is -1 in Java. Equality is safe "
+            "on the carrier; order is not. Test with the type's MAX."),
+)
+
 CHECKLIST = (
     "Find the row: `python tools/rjc_dev.py inventory --prefix <path>`, and its plan group and patterns "
     "in build/rust-inventory/inventory.tsv.",
@@ -225,6 +237,8 @@ FAILURES = (
      "(dev.rjc.runtime.Option, not dev.rjc.rust.Option)."),
     ("A ported function has Java but no native row and no reason",
      "Give it a native form, or record why in its generator's native_reason() or NOT_NATIVE (D-2026-12-10-30)."),
+    ("Native order differs from plain Java on unsigned items",
+     "Compare Rust values, not RjcItem's Java values (P18)."),
     ("A helper or entry with a library value is refused",
      "Entries keep boundary types; helpers take values and lend owned ones (D-2026-12-10-28)."),
 )

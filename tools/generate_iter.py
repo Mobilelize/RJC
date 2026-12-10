@@ -1276,6 +1276,19 @@ NATIVE_ITERATOR.update({
                       "a0.is_sorted_by_key(|item| a1(RjcItem::java(item)))"),
     "cloned": (0, True, ["'a", "T: Clone + 'a", "I: Iterator<Item = &'a T>"], ["a0: I"], "core::iter::Cloned<I>", "a0.cloned()"),
 })
+# Lexicographic comparison by Rust's own order of the items (core/src/iter/traits/iterator.rs
+# cmp, partial_cmp, lt/le/gt/ge, is_sorted). Not by the Java values: an unsigned item is carried
+# by a signed Java value, whose order differs. The classes that declare these in Java
+# (generate_sources.ORDER_FUNCTIONS) name these wrappers; items rustc cannot order fail the build.
+ORDERED_BY = "I: Iterator<Item: PartialOrd<<U as IntoIterator>::Item>>"
+NATIVE_ITERATOR.update({
+    "cmp": (1, True, ["I: Iterator<Item: Ord>", "U: IntoIterator<Item = I::Item>"], ["a0: I", "a1: U"],
+            "core::cmp::Ordering", "a0.cmp(a1)"),
+    **{name: (1, True, [ORDERED_BY, "U: IntoIterator"], ["a0: I", "a1: U"], result, f"a0.{rust}(a1)")
+       for name, rust, result in (("partialCmp", "partial_cmp", "Option<core::cmp::Ordering>"), ("lt", "lt", "bool"),
+                                  ("le", "le", "bool"), ("gt", "gt", "bool"), ("ge", "ge", "bool"))},
+    "isSorted": (0, True, ["I: Iterator<Item: PartialOrd>"], ["a0: I"], "bool", "a0.is_sorted()"),
+})
 # The functions an adapter class has of its own.
 NATIVE_OWN = {
     "Peekable": {

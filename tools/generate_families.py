@@ -3644,6 +3644,11 @@ def extra_rows(items):
         rows.append(Row("dev.rjc.rust.Bound", java_name, fields, False, False, rust,
                         wrapper(rust, ["T"], ["a0: T"] if fields else [], "core::ops::Bound<T>",
                                 f"core::ops::Bound::{name}" + ("(a0)" if fields else ""), False)))
+    # Bound<&T> is Bound<T> in Java, and native code holds the value: as_ref and cloned give it back.
+    for java_name in ("asRef", "cloned"):
+        rust = f"__rjc_bound_{java_name.lower()}"
+        rows.append(Row("dev.rjc.rust.Bound", java_name, 0, True, False, rust,
+                        wrapper(rust, ["T: Copy"], ["a0: core::ops::Bound<T>"], "core::ops::Bound<T>", "a0", False)))
     for length in TUPLES:
         letters = [chr(ord("A") + index) for index in range(length)]
         # The tuple expression, which Java writes as the record's constructor.

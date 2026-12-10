@@ -661,6 +661,14 @@ RANGE_NATIVE = {"next": (0, False, "__rjc_iterator_next"), "nth": (1, False, "__
                 "nextBack": (0, False, "__rjc_doubleendediterator_nextback"), "nthBack": (1, False, "__rjc_doubleendediterator_nthback"),
                 "max": (0, True, "__rjc_iterator_max"), "min": (0, True, "__rjc_iterator_min")}
 INTO_NATIVE = {name: RANGE_NATIVE[name] for name in ("next", "nextBack", "max", "min")}
+# Iterator's order functions, which these classes declare for their element type: Rust's own,
+# by the items' Rust order (generate_iter.NATIVE_ITERATOR); both iterators are moved, as in Rust.
+ORDER_NATIVE = {"partialCmp": 1, "cmp": 1, "lt": 1, "le": 1, "gt": 1, "ge": 1, "isSorted": 0}
+
+
+def order_rows(owner, floating):
+    return [families.Row(owner, name, parameters, True, True, f"__rjc_iterator_{name.lower()}", "", True)
+            for name, parameters in ORDER_NATIVE.items() if not (floating and name == "cmp")]
 
 
 def trait_rows(t, inclusive):
@@ -703,6 +711,9 @@ def native_rows():
             rows += trait_rows(t, True)
             for name, (parameters, moves, function) in RANGE_NATIVE.items():
                 rows.append(families.Row(owner, name, parameters, True, True, function, "", moves))
+            rows += order_rows(f"dev.rjc.rust.{range_class(t)}", False) + order_rows(owner, False)
+        rows += order_rows(f"dev.rjc.rust.{into_class(t)}", families.is_float(t))
+        rows += order_rows(f"dev.rjc.rust.Iter{t.java_class}", families.is_float(t))
         # A shared slice as an IntoIterator: the function of iter().
         rows.append(families.Row(f"dev.rjc.rust.Slice{t.java_class}", "intoIter", 0, True, True,
                                  f"__rjc_slice{t.java_class.lower()}_iter", ""))
