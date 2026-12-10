@@ -1016,6 +1016,62 @@ differences. Not built yet, in order:
 4. Third-party crates: the same snapshot route through `cargo rustdoc`.
 5. Snapshot diff between Rust releases.
 
+### Port inventory: `rjc_dev.py inventory` (tools/rust_inventory.py)
+
+Owner request (2026-12-10): research every remaining item up front, in a
+table, so that ports go by family instead of one discovery at a time.
+`python tools/rjc_dev.py inventory` writes
+`build/rust-inventory/inventory.tsv` (generated, not checked in; opens in a
+spreadsheet), one row per function of the snapshot (19,885 at Rust 1.94.1),
+and prints the port plan: open functions grouped by the one rule or step
+each waits for (`--prefix alloc::` narrows the summary, `--limit` the
+groups shown).
+
+Columns, each from a tool that already owned the fact:
+
+- `status` (provided, open, unstable, unsafe, target-specific, ...):
+  `rust_ports.bucket`;
+- `receiver`, `parameters`, `result`, `bounds`: `rust_signature.parse`;
+  `family_size`: members with the same name and signature shape across
+  types (`rust_ports.shape`);
+- `java`, `java_rule`, `java_signature`: the signature translator and
+  `rust_ports.reach_rule`; `native_missing`: the `NOT_NATIVE` patterns;
+  `native_row`: whether `rust-intrinsics.tsv` has a row for the Java method;
+- `owner_traits`: Default, Copy, Clone, ... from the snapshot's impl rows;
+- `plan`: `java class: <type>`, `java rule: <rule>`, `port, generic bound:
+  <trait>`, `port Java; native needs <type>`, `port: <owner>`, or
+  `done: ...` for provided functions.
+
+Source leads, new: the body of each open or provided function in the
+pinned rust-src, found from the snapshot's `source` line. A function a
+macro generates (`int_impl!`, `atomic_int!`, `nonzero_integer!`) points at
+the macro call; its body is then looked up in the indexed `macro_rules!`
+definitions (the called macro first, then the same file, then the same
+folder). 3,962 of the 4,343 open or provided functions get a body; most of
+the rest are required trait methods and `#[rustc_intrinsic]` declarations,
+which have none (`body_at` says so). Each lead is a list of line numbers:
+
+- `allocates` (reserve, with_capacity, push, insert, splice, collect,
+  `vec!`, `format!`, ...), `panics` (`assert!`, `panic!`, unwrap, expect,
+  range indexing, `slice::range`, ...), `unsafe` blocks, `loops`;
+- `callee_allocates`, `callee_panics`: the same leads in functions the
+  body calls, two calls deep, when the call resolves to a snapshot function
+  of the caller's own type (`self.f(`, `Self::f(`) or of the one type a path
+  names (`Vec::f(`); `calls` lists every call, resolved or not;
+- `delegates_to`: the callee of a body that is one call.
+
+Limits, checked rather than assumed: the leads are a text scan, not
+analysis. A trait or generic call (`Iterator::next`, `RangeBounds`) does
+not resolve; a hit can be dead code; `insert` may be a map's insert. A
+lead says where to read, with the line; the evidence of a port is still
+its rustc comparison. Spot checks: `String::replace_range` shows its
+asserts (2082, 2086), `slice::range` (2080) and `splice` (2091);
+`String::from_utf16` shows `with_capacity` and `push` (719, 724) and, among
+its callees, `String::reserve`. Tests: `tools/test_rust_inventory.py`
+(bodies with array types in the signature, braces in strings, no body,
+macro-generated functions). Not covered yet: trait implementations, which
+`ports --reach` counts per implementation, are not rows of their own.
+
 ## Javelin reference audit
 
 Javelin was inspected read-only at `C:/Users/Lize/Documents/Coding/Javelin`.

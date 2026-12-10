@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+import rust_inventory
 import rust_ports
 
 
@@ -244,6 +245,9 @@ def main():
     generate.add_argument("--check", action="store_true", help="check the output without writing")
     rust_ports.add_arguments(commands.add_parser(
         "ports", help="what RJC provides of the Rust libraries, from @Rust annotations and the snapshot"))
+    rust_inventory.add_arguments(commands.add_parser(
+        "inventory", help="one row per Rust function (status, shape, Java and native blockers, source leads) "
+                          "and the port plan grouped by the rule each group waits for"))
     quick = commands.add_parser(
         "quick", help="the inner loop of a port: regenerate the families (cached rustc) and run only the named test classes")
     quick.add_argument("tests", nargs="*", help="runtime test classes, for example RustOptionTest; none runs only the generator")
@@ -251,6 +255,8 @@ def main():
     args = parser.parse_args()
     if args.command == "ports":
         return rust_ports.run(args)
+    if args.command == "inventory":
+        return rust_inventory.run(args)
     if args.command == "quick":
         return run_quick(args)
 
