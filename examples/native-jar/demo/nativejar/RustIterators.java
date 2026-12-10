@@ -13,6 +13,11 @@ import dev.rjc.rust.core.ops.RangeInclusiveI64;
 import dev.rjc.rust.core.ops.RangeI64;
 import dev.rjc.rust.core.ops.RangeU8;
 import dev.rjc.rust.core.iter.Chain;
+import dev.rjc.rust.core.ops.RangeInclusiveU32;
+import dev.rjc.rust.core.iter.RepeatN;
+import dev.rjc.rust.core.iter.Repeat;
+import dev.rjc.rust.core.iter.Empty;
+import dev.rjc.rust.core.iter.Once;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.Enumerate;
 import dev.rjc.rust.core.iter.FilterMap;
@@ -390,5 +395,41 @@ public final class RustIterators {
         Ordering unsigned = high.clone().intoIter().cmp(low.intoIter());
         sum = sum * 3 + (unsigned.isGt() ? 2 : unsigned.isLt() ? 1 : 0);
         return sum * 2 + (high.intoIter().isSorted() ? 1 : 0);
+    }
+
+    /**
+     * The sources of core::iter (once, empty, repeat, repeat_n) from both ends, RangeInclusive's
+     * start, end and into_inner as it is consumed (u32 bounds above i32::MAX too), and the slice an
+     * IntoIter has left.
+     */
+    public static long sourcesAndBounds(int count, long n) {
+        Once<Integer> one = Once.once(count);
+        long sum = one.next().unwrapOr(-1) + (one.next().isNone() ? 10 : 0);
+        Empty<Long> none = Empty.empty();
+        sum = sum * 3 + (none.nextBack().isNone() ? 1 : 0);
+        Repeat<Integer> same = Repeat.repeat(count * 2);
+        sum = sum * 5 + same.next().unwrapOr(-2) + same.nextBack().unwrapOr(-3);
+        RepeatN<Long> some = RepeatN.repeatN(n, count);
+        long taken = 0;
+        Option<Long> item = some.next();
+        while (item.isSome()) {
+            taken = taken * 7 + item.unwrap();
+            item = some.nextBack();
+        }
+        sum = sum * 11 + taken;
+        RangeInclusiveU32 range = new RangeInclusiveU32(count, (int) n);
+        range.next();
+        sum = sum * 13 + range.start() + range.end() * 3L;
+        Tuple2<Integer, Integer> inner = range.intoInner();
+        sum = sum * 13 + inner._0() + inner._1();
+        VecI32 values = VecI32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            values.push(index * 3);
+        }
+        IntoIterI32 rest = values.intoIter();
+        rest.next();
+        SliceI32 left = rest.asSlice();
+        sum = sum * 17 + left.len() + left.last().unwrapOr(-4);
+        return sum;
     }
 }

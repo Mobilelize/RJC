@@ -531,6 +531,22 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-33 — iterator sources, RangeInclusive bounds and IntoIter views in native code
+
+Implemented 2026-12-10: `generate_iter.NATIVE_TYPES` (Empty, Once, Repeat, RepeatN) and
+`NATIVE_SOURCES`; `generate_sources.BOUND_ROWS`/`VIEW_ROWS`; `rust_inventory.native_key`. Picked
+from the inventory's functions without a recorded reason.
+
+- **Decision:** `core::iter::{empty, once, repeat, repeat_n}` make Rust's own source types in
+  native code; their `next`/`next_back` are the shared iterator rows. `RangeInclusive`'s `start`,
+  `end` and `into_inner` and `vec::IntoIter`'s `as_slice`/`as_mut_slice` call Rust's functions; a
+  bound crosses by RjcItem, so a u32 bound above i32::MAX is the Java carrier of the same bits.
+- **Inventory fix:** a constructor (Java `Class.Class`) is the table's `<init>`; `Vec::new`,
+  `LinkedList::new` and `RangeInclusive::new` were reported as having no native row.
+- **Verified by execution:** `RustIterators.sourcesAndBounds` over the example's counts and n
+  values (repeat_n from both ends, a range consumed once before reading its bounds, an IntoIter
+  advanced once). Native equals plain Java. Native members: 7,499.
+
 ### D-2026-12-10-32 — map entries and Place in native code: Rust's own Entry and &mut V
 
 Implemented 2026-12-10: `generate_entries.NATIVE_ENTRY`, `native_types`, `native_rows`; map

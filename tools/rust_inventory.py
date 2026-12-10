@@ -276,6 +276,12 @@ def owner_traits(items):
     return traits
 
 
+def native_key(java):
+    """(Java class, table name) of a ported member; a constructor (Class.Class) is the table's <init>."""
+    owner, member = java.rsplit(".", 1)
+    return (owner, "<init>") if owner.rsplit(".", 1)[-1] == member else (owner, member)
+
+
 def native_methods():
     """(Java class, Java method) pairs the native table has a row for."""
     if not NATIVE_TABLE.is_file():
@@ -385,7 +391,7 @@ def inventory(rustc, scan_source=True):
             "java_reason": "; ".join(translation.reasons)[:200],
             "java_signature": java_text,
             "native_missing": ", ".join(missing),
-            "native_row": "yes" if any(tuple(port.java.rsplit(".", 1)) in natives for port in provided.get(identifier, ())) else "no",
+            "native_row": "yes" if any(native_key(port.java) in natives for port in provided.get(identifier, ())) else "no",
             "java_counterpart": ", ".join(port.java for port in provided.get(identifier, ())),
             "owner_traits": ", ".join(sorted(traits.get(owner, ()))),
             "native_reason": " | ".join(sorted(excluded.get(identifier, ()))

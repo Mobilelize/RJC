@@ -666,6 +666,34 @@ INTO_NATIVE = {name: RANGE_NATIVE[name] for name in ("next", "nextBack", "max", 
 ORDER_NATIVE = {"partialCmp": 1, "cmp": 1, "lt": 1, "le": 1, "gt": 1, "ge": 1, "isSorted": 0}
 
 
+# RangeInclusive's bounds (core/src/ops/range.rs) and IntoIter's view of what it has left
+# (alloc/src/vec/into_iter.rs): Rust's own, the bound crossing as its Java carrier.
+BOUND_ROWS = {
+    "start": (0, False, "__rjc_rangeinclusive_start", ["T: RjcItem + Copy"], ["a0: &mut core::ops::RangeInclusive<T>"],
+              "T::Java", "RjcItem::java(*a0.start())"),
+    "end": (0, False, "__rjc_rangeinclusive_end", ["T: RjcItem + Copy"], ["a0: &mut core::ops::RangeInclusive<T>"],
+            "T::Java", "RjcItem::java(*a0.end())"),
+    "intoInner": (0, True, "__rjc_rangeinclusive_into_inner", ["T: RjcItem"], ["a0: core::ops::RangeInclusive<T>"],
+                  "(T::Java, T::Java)", "{ let (start, end) = a0.into_inner(); (RjcItem::java(start), RjcItem::java(end)) }"),
+}
+VIEW_ROWS = {
+    "asSlice": ("__rjc_vec_into_iter_as_slice", "&[T]", "a0.as_slice()"),
+    "asMutSlice": ("__rjc_vec_into_iter_as_mut_slice", "&mut [T]", "a0.as_mut_slice()"),
+}
+
+
+def bound_rows(owner, first):
+    return [families.Row(owner, name, parameters, True, False, rust,
+                         families.wrapper(rust, generics, inputs, result, body, False) if first else "", moves)
+            for name, (parameters, moves, rust, generics, inputs, result, body) in BOUND_ROWS.items()]
+
+
+def view_rows(owner, first):
+    return [families.Row(owner, name, 0, True, False, rust,
+                         families.wrapper(rust, ["T"], ["a0: &mut std::vec::IntoIter<T>"], result, body, False) if first else "")
+            for name, (rust, result, body) in VIEW_ROWS.items()]
+
+
 def order_rows(owner, floating):
     return [families.Row(owner, name, parameters, True, True, f"__rjc_iterator_{name.lower()}", "", True)
             for name, parameters in ORDER_NATIVE.items() if not (floating and name == "cmp")]
@@ -712,7 +740,9 @@ def native_rows():
             for name, (parameters, moves, function) in RANGE_NATIVE.items():
                 rows.append(families.Row(owner, name, parameters, True, True, function, "", moves))
             rows += order_rows(f"dev.rjc.rust.{range_class(t)}", False) + order_rows(owner, False)
+            rows += bound_rows(owner, not any(row.rust_name == "__rjc_rangeinclusive_start" for row in rows))
         rows += order_rows(f"dev.rjc.rust.{into_class(t)}", families.is_float(t))
+        rows += view_rows(f"dev.rjc.rust.{into_class(t)}", not any(row.rust_name == "__rjc_vec_into_iter_as_slice" for row in rows))
         rows += order_rows(f"dev.rjc.rust.Iter{t.java_class}", families.is_float(t))
         # A shared slice as an IntoIterator: the function of iter().
         rows.append(families.Row(f"dev.rjc.rust.Slice{t.java_class}", "intoIter", 0, True, True,

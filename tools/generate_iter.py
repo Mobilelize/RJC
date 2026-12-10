@@ -1196,6 +1196,18 @@ NATIVE_TYPES = {
     "Zip": ("core::iter::Zip<{2}, {3}>", "Iterator::zip({2}, {3})"),
     "Rev": ("core::iter::Rev<{1}>", "Iterator::rev({1})"),
     "Copied": ("core::iter::Copied<{1}>", "Iterator::copied({1})"),
+    # The sources of core::iter (core/src/iter/sources), generic in their item only.
+    "Empty": ("core::iter::Empty<{0}>", "core::iter::empty()"),
+    "Once": ("core::iter::Once<{0}>", "core::iter::once({0})"),
+    "Repeat": ("core::iter::Repeat<{0}>", "core::iter::repeat({0})"),
+    "RepeatN": ("core::iter::RepeatN<{0}>", "core::iter::repeat_n({0}, 0)"),
+}
+# The functions that make a source: Java class -> (Java name, Java parameters, generics, Rust parameters, result, body).
+NATIVE_SOURCES = {
+    "Empty": ("empty", 0, ["T"], [], "core::iter::Empty<T>", "core::iter::empty()"),
+    "Once": ("once", 1, ["T"], ["a0: T"], "core::iter::Once<T>", "core::iter::once(a0)"),
+    "Repeat": ("repeat", 1, ["T: Clone"], ["a0: T"], "core::iter::Repeat<T>", "core::iter::repeat(a0)"),
+    "RepeatN": ("repeatN", 2, ["T: Clone"], ["a0: T", "a1: i64"], "core::iter::RepeatN<T>", "core::iter::repeat_n(a0, a1 as usize)"),
 }
 # Function of the Java interface -> (Java parameter count, moves, generics, Rust parameters, result, body).
 NATIVE_ITERATOR = {
@@ -1346,6 +1358,12 @@ def native_rows(slice_iterators):
     for name in NATIVE_TYPES:
         add(name, "next", NATIVE_ITERATOR["next"])
     add("Rev", "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
+    for name, (java_name, parameters, generics, inputs, result, body) in NATIVE_SOURCES.items():
+        # A source class declares next_back too; it is made by a static function of its class.
+        add(name, "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
+        rust = f"__rjc_{name.lower()}_{java_name.lower()}"
+        rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, False, False, rust,
+                                 families.wrapper(rust, generics, inputs, result, body, False)))
     for owner, rules in NATIVE_OWN.items():
         for java_name, rule in rules.items():
             add(owner, java_name, rule)

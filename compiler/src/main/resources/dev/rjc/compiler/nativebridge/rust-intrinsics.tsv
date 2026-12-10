@@ -6464,6 +6464,9 @@ dev.rjc.rust.core.ops.RangeInclusiveI8	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveI8	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveI8	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveI8	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveI8	start	0	true	false	NONE	__rjc_rangeinclusive_start	#[inline]\nfn __rjc_rangeinclusive_start<T: RjcItem + Copy>(a0: &mut core::ops::RangeInclusive<T>) -> T::Java {\n    RjcItem::java(*a0.start())\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveI8	end	0	true	false	NONE	__rjc_rangeinclusive_end	#[inline]\nfn __rjc_rangeinclusive_end<T: RjcItem + Copy>(a0: &mut core::ops::RangeInclusive<T>) -> T::Java {\n    RjcItem::java(*a0.end())\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveI8	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	#[inline]\nfn __rjc_rangeinclusive_into_inner<T: RjcItem>(a0: core::ops::RangeInclusive<T>) -> (T::Java, T::Java) {\n    { let (start, end) = a0.into_inner(); (RjcItem::java(start), RjcItem::java(end)) }\n}\n
 dev.rjc.rust.alloc.vec.IntoIterI8	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterI8	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterI8	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6471,6 +6474,8 @@ dev.rjc.rust.alloc.vec.IntoIterI8	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterI8	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterI8	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterI8	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterI8	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	#[inline]\nfn __rjc_vec_into_iter_as_slice<T>(a0: &mut std::vec::IntoIter<T>) -> &[T] {\n    a0.as_slice()\n}\n
+dev.rjc.rust.alloc.vec.IntoIterI8	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	#[inline]\nfn __rjc_vec_into_iter_as_mut_slice<T>(a0: &mut std::vec::IntoIter<T>) -> &mut [T] {\n    a0.as_mut_slice()\n}\n
 dev.rjc.rust.core.slice.IterI8	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterI8	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterI8	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6535,6 +6540,9 @@ dev.rjc.rust.core.ops.RangeInclusiveI16	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveI16	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveI16	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveI16	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveI16	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveI16	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveI16	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterI16	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterI16	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterI16	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6542,6 +6550,8 @@ dev.rjc.rust.alloc.vec.IntoIterI16	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterI16	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterI16	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterI16	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterI16	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterI16	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterI16	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterI16	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterI16	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6605,6 +6615,9 @@ dev.rjc.rust.core.ops.RangeInclusiveI32	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveI32	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveI32	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveI32	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveI32	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveI32	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveI32	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterI32	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterI32	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterI32	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6612,6 +6625,8 @@ dev.rjc.rust.alloc.vec.IntoIterI32	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterI32	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterI32	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterI32	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterI32	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterI32	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterI32	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterI32	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterI32	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6674,6 +6689,9 @@ dev.rjc.rust.core.ops.RangeInclusiveI64	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveI64	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveI64	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveI64	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveI64	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveI64	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveI64	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterI64	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterI64	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterI64	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6681,6 +6699,8 @@ dev.rjc.rust.alloc.vec.IntoIterI64	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterI64	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterI64	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterI64	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterI64	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterI64	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterI64	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterI64	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterI64	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6744,6 +6764,9 @@ dev.rjc.rust.core.ops.RangeInclusiveISize	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveISize	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveISize	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveISize	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveISize	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveISize	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveISize	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterISize	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterISize	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterISize	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6751,6 +6774,8 @@ dev.rjc.rust.alloc.vec.IntoIterISize	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterISize	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterISize	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterISize	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterISize	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterISize	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterISize	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterISize	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterISize	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6815,6 +6840,9 @@ dev.rjc.rust.core.ops.RangeInclusiveU8	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveU8	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveU8	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveU8	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveU8	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveU8	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveU8	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterU8	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterU8	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterU8	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6822,6 +6850,8 @@ dev.rjc.rust.alloc.vec.IntoIterU8	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterU8	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterU8	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterU8	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterU8	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterU8	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterU8	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterU8	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterU8	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6886,6 +6916,9 @@ dev.rjc.rust.core.ops.RangeInclusiveU16	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveU16	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveU16	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveU16	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveU16	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveU16	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveU16	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterU16	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterU16	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterU16	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6893,6 +6926,8 @@ dev.rjc.rust.alloc.vec.IntoIterU16	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterU16	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterU16	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterU16	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterU16	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterU16	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterU16	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterU16	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterU16	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6956,6 +6991,9 @@ dev.rjc.rust.core.ops.RangeInclusiveU32	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveU32	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveU32	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveU32	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveU32	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveU32	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveU32	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterU32	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterU32	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterU32	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -6963,6 +7001,8 @@ dev.rjc.rust.alloc.vec.IntoIterU32	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterU32	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterU32	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterU32	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterU32	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterU32	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterU32	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterU32	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterU32	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -7025,6 +7065,9 @@ dev.rjc.rust.core.ops.RangeInclusiveU64	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveU64	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveU64	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveU64	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveU64	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveU64	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveU64	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterU64	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterU64	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterU64	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -7032,6 +7075,8 @@ dev.rjc.rust.alloc.vec.IntoIterU64	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterU64	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterU64	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterU64	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterU64	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterU64	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterU64	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterU64	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterU64	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -7095,6 +7140,9 @@ dev.rjc.rust.core.ops.RangeInclusiveUSize	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.core.ops.RangeInclusiveUSize	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.core.ops.RangeInclusiveUSize	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.core.ops.RangeInclusiveUSize	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	start	0	true	false	NONE	__rjc_rangeinclusive_start	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	end	0	true	false	NONE	__rjc_rangeinclusive_end	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	intoInner	0	true	false	ALL	__rjc_rangeinclusive_into_inner	
 dev.rjc.rust.alloc.vec.IntoIterUSize	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.alloc.vec.IntoIterUSize	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.alloc.vec.IntoIterUSize	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -7102,6 +7150,8 @@ dev.rjc.rust.alloc.vec.IntoIterUSize	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterUSize	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterUSize	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterUSize	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterUSize	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterUSize	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterUSize	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterUSize	cmp	1	true	true	ALL	__rjc_iterator_cmp	
 dev.rjc.rust.core.slice.IterUSize	lt	1	true	true	ALL	__rjc_iterator_lt	
@@ -7127,6 +7177,8 @@ dev.rjc.rust.alloc.vec.IntoIterF32	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterF32	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterF32	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterF32	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterF32	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterF32	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterF32	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterF32	lt	1	true	true	ALL	__rjc_iterator_lt	
 dev.rjc.rust.core.slice.IterF32	le	1	true	true	ALL	__rjc_iterator_le	
@@ -7149,6 +7201,8 @@ dev.rjc.rust.alloc.vec.IntoIterF64	le	1	true	true	ALL	__rjc_iterator_le
 dev.rjc.rust.alloc.vec.IntoIterF64	gt	1	true	true	ALL	__rjc_iterator_gt	
 dev.rjc.rust.alloc.vec.IntoIterF64	ge	1	true	true	ALL	__rjc_iterator_ge	
 dev.rjc.rust.alloc.vec.IntoIterF64	isSorted	0	true	true	ALL	__rjc_iterator_issorted	
+dev.rjc.rust.alloc.vec.IntoIterF64	asSlice	0	true	false	NONE	__rjc_vec_into_iter_as_slice	
+dev.rjc.rust.alloc.vec.IntoIterF64	asMutSlice	0	true	false	NONE	__rjc_vec_into_iter_as_mut_slice	
 dev.rjc.rust.core.slice.IterF64	partialCmp	1	true	true	ALL	__rjc_iterator_partialcmp	
 dev.rjc.rust.core.slice.IterF64	lt	1	true	true	ALL	__rjc_iterator_lt	
 dev.rjc.rust.core.slice.IterF64	le	1	true	true	ALL	__rjc_iterator_le	
@@ -7374,6 +7428,10 @@ dev.rjc.rust.core.iter.Enumerate	next	0	true	true	NONE	__rjc_enumerate_next	#[in
 dev.rjc.rust.core.iter.Zip	next	0	true	true	NONE	__rjc_zip_next	#[inline]\nfn __rjc_zip_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Rev	next	0	true	true	NONE	__rjc_rev_next	#[inline]\nfn __rjc_rev_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Copied	next	0	true	true	NONE	__rjc_copied_next	#[inline]\nfn __rjc_copied_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Empty	next	0	true	true	NONE	__rjc_empty_next	#[inline]\nfn __rjc_empty_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Once	next	0	true	true	NONE	__rjc_once_next	#[inline]\nfn __rjc_once_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Repeat	next	0	true	true	NONE	__rjc_repeat_next	#[inline]\nfn __rjc_repeat_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.RepeatN	next	0	true	true	NONE	__rjc_repeatn_next	#[inline]\nfn __rjc_repeatn_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Fuse	next	0	true	true	NONE	__rjc_fuse_next	#[inline]\nfn __rjc_fuse_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Peekable	next	0	true	true	NONE	__rjc_peekable_next	#[inline]\nfn __rjc_peekable_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Cloned	next	0	true	true	NONE	__rjc_cloned_next	#[inline]\nfn __rjc_cloned_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
@@ -7385,6 +7443,14 @@ dev.rjc.rust.core.iter.FilterMap	next	0	true	true	NONE	__rjc_filtermap_next	#[in
 dev.rjc.rust.core.iter.Map	next	0	true	true	NONE	__rjc_map_next	#[inline]\nfn __rjc_map_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Filter	next	0	true	true	NONE	__rjc_filter_next	#[inline]\nfn __rjc_filter_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Rev	nextBack	0	true	true	NONE	__rjc_rev_nextback	#[inline]\nfn __rjc_rev_nextback<I: DoubleEndedIterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next_back().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Empty	nextBack	0	true	true	NONE	__rjc_empty_nextback	#[inline]\nfn __rjc_empty_nextback<I: DoubleEndedIterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next_back().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Empty	empty	0	false	false	NONE	__rjc_empty_empty	#[inline]\nfn __rjc_empty_empty<T>() -> core::iter::Empty<T> {\n    core::iter::empty()\n}\n
+dev.rjc.rust.core.iter.Once	nextBack	0	true	true	NONE	__rjc_once_nextback	#[inline]\nfn __rjc_once_nextback<I: DoubleEndedIterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next_back().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Once	once	1	false	false	NONE	__rjc_once_once	#[inline]\nfn __rjc_once_once<T>(a0: T) -> core::iter::Once<T> {\n    core::iter::once(a0)\n}\n
+dev.rjc.rust.core.iter.Repeat	nextBack	0	true	true	NONE	__rjc_repeat_nextback	#[inline]\nfn __rjc_repeat_nextback<I: DoubleEndedIterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next_back().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Repeat	repeat	1	false	false	NONE	__rjc_repeat_repeat	#[inline]\nfn __rjc_repeat_repeat<T: Clone>(a0: T) -> core::iter::Repeat<T> {\n    core::iter::repeat(a0)\n}\n
+dev.rjc.rust.core.iter.RepeatN	nextBack	0	true	true	NONE	__rjc_repeatn_nextback	#[inline]\nfn __rjc_repeatn_nextback<I: DoubleEndedIterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next_back().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.RepeatN	repeatN	2	false	false	NONE	__rjc_repeatn_repeatn	#[inline]\nfn __rjc_repeatn_repeatn<T: Clone>(a0: T, a1: i64) -> core::iter::RepeatN<T> {\n    core::iter::repeat_n(a0, a1 as usize)\n}\n
 dev.rjc.rust.core.iter.Peekable	peek	0	true	true	NONE	__rjc_peekable_peek	#[inline]\nfn __rjc_peekable_peek<I: Iterator<Item: RjcItem + Copy>>(a0: &mut core::iter::Peekable<I>) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.peek().map(|item| RjcItem::java(*item)))\n}\n
 dev.rjc.rust.core.iter.Peekable	nextIf	1	true	true	NONE	__rjc_peekable_nextif	#[inline]\nfn __rjc_peekable_nextif<I: Iterator<Item: RjcItem + Copy>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: &mut core::iter::Peekable<I>, mut a1: F) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next_if(|item| a1(RjcItem::java(*item))).map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.slice.IterF32	all	1	true	true	NONE	__rjc_iterator_all	
