@@ -237,6 +237,14 @@ def translator(items):
 ELEMENTS = [t for t in families.ELEMENTS if not families.is_float(t)]
 
 
+# The native form of BTreeSet (tools/generate_deque.py NativeForm).
+# Its nodes are allocated inside std with no fallible form, so an allocation failure aborts the
+# process, as in Rust (owner decision 2026-12-10, D-2026-12-10-15): no reservation is made first.
+deque.NATIVE_FORMS[SET] = deque.NativeForm(
+    "std::collections::BTreeSet", {}, {}, {}, deque.NATIVE_RESULTS + ("BTreeSet<T>",),
+    ("T", "&Q", "&mut Self", "&BTreeSet<T, A>"))
+
+
 class Generated:
     """Everything these rules produce, for tools/generate_families.py."""
 
@@ -253,7 +261,8 @@ class Generated:
         self.count = sum(len(group) for group in self.groups.values())
         self.rules = len(RULES)
         self.classes = len(self.groups)
-        self.rows, self.types = [], ()
+        self.rows = deque.native_rows(self.groups)
+        self.types = deque.native_types(self.groups, class_name, deque.NATIVE_FORMS[SET])
 
     def rust_program(self):
         return deque.rust_program(self.groups, SPEC)

@@ -4354,7 +4354,7 @@ def main():
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
-        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + deques.rows + heaps.rows + slices.rows + sources.rows + iterators.rows
+        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + lists.rows + slices.rows + sources.rows + iterators.rows
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})
@@ -4423,7 +4423,7 @@ def main():
         types.update(disjoint.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
-        expected[TABLE] = table(rows, classes, vec.types + deques.types + heaps.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))
+        expected[TABLE] = table(rows, classes, vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + lists.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))
         expected[TEST] = test_class(groups, items)
         expected[EXAMPLE] = example(probed)
         expected[EXAMPLE_APP] = example_app(probed)

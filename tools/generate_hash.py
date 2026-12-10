@@ -522,6 +522,30 @@ def translator(items):
     return walks.add_instances(rules)
 
 
+# The native form of HashSet (tools/generate_deque.py NativeForm). hashbrown (0.16.1 src/raw/mod.rs
+# insert: find, then `reserve(1)` when the slot found is EMPTY and growth_left is 0) allocates
+# inside std, so the wrapper calls try_reserve(1) first when the value is absent: with growth left,
+# that is a no-op, as in Rust; without, it is the reserve Rust makes. One difference: after removals
+# Rust may put the value in a DELETED slot without reserving, where try_reserve(1) may resize. The
+# capacity Rust leaves there is unspecified, and the JVM class already gives a slot back
+# (CONTENTS_ONLY). with_capacity allocates inside std: here it is an empty set and try_reserve,
+# which reaches the same bucket count (capacity_to_buckets of the same number). BTreeSet and
+# LinkedList have no native form: their nodes are allocated inside std with no fallible form, and
+# stable Rust cannot turn that failure into an error (set_alloc_error_hook and -Zoom=panic are unstable).
+_SET_INSERT = ("let value = a1 as {{T}};\n"
+               "    if !a0.contains(&value) {{ __rjc_reserved::<{{T}}>(a0.len(), 1, a0.try_reserve(1))?; }}\n"
+               "    __rjc_catch(move || a0.{call})")
+deque.NATIVE_FORMS[SET] = deque.NativeForm(
+    "std::collections::HashSet",
+    {"reserve": ("a1 as usize", False)},
+    {"with_capacity": "let mut set = std::collections::HashSet::new();\n"
+                      "    __rjc_reserved::<{T}>(0, a0 as usize, set.try_reserve(a0 as usize))?;\n    Ok(set)",
+     "insert": _SET_INSERT.format(call="insert(value)"),
+     "replace": _SET_INSERT.format(call="replace(value).map(|old| old as {C})")},
+    deque.NOT_NATIVE, deque.NATIVE_RESULTS + ("std::collections::HashSet<T, RandomState>",),
+    ("usize", "T", "&Q", "&std::collections::HashSet<T, S, A>"))
+
+
 class Generated:
     """Everything the HashSet or HashMap rules produce, for tools/generate_families.py."""
 
@@ -545,7 +569,8 @@ class Generated:
         self.count = sum(len(group) for group in self.groups.values())
         self.rules = len(table_rules)
         self.classes = len(self.groups)
-        self.rows, self.types = [], ()
+        self.rows = deque.native_rows(self.groups)
+        self.types = deque.native_types(self.groups, naming, deque.NATIVE_FORMS[SET]) if kind == "set" else ()
 
     def rust_program(self):
         return deque.rust_program(self.groups, self.spec)

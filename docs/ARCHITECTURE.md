@@ -531,6 +531,78 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-16 — compile-time constant fields are constants in native code
+
+Implemented 2026-12-10 in `RustKernelEmitter.scalar`.
+
+- **Rule:** a field read (`Double.NaN`, `Integer.MAX_VALUE`, `Thread.MAX_PRIORITY`, a String
+  constant) whose element is a static final field with a compile-time constant value (JLS 4.12.4,
+  13.1; `VariableElement.getConstantValue()` from javac's attribution) is the IR `Constant` of the
+  field's type, or `Text` for a String. javac itself folds such a read into the reading class, so no
+  class is initialized and no Java code runs; native code doing the same keeps Java's meaning.
+  Floats keep their bits (`f64::from_bits`), so NaN and -0.0 are exact.
+- **Still refused:** a static final field without a constant value (`java.io.File.separatorChar`,
+  set when its class initializes), and any other field read; native kernel classes still declare
+  no fields of their own.
+- **Tests:** `RustKernelEmitterTest.foldsCompileTimeConstantFieldsAndRejectsOtherFields`;
+  `RustCollections.list` reads `Double.NaN` natively (FFM and JNI, Java 8 to 21).
+
+### D-2026-12-10-15 — BTreeSet and LinkedList native; their node allocation may abort, as in Rust
+
+Owner decision 2026-12-10, answering D-2026-12-10-14: native forms of BTreeSet, BTreeMap and
+LinkedList may abort the process when an allocation fails, as plain Rust does. This is an
+exception to D-2026-12-07 ("an allocation failure must not abort the JVM") for collections whose
+node allocation inside std has no fallible form; every collection that has `try_reserve` still
+reserves first. Implemented in `tools/generate_btree.py` and `tools/generate_linked.py` (one
+`NativeForm` each, no reservation).
+
+- **Native:** `BTreeSetI32` is `std::collections::BTreeSet<i32>` (19 functions per key type:
+  `new`, `len`, `is_empty`, `clear`, `insert`, `replace`, `contains`, `get`, `remove`, `take`,
+  `first`, `last`, `pop_first`, `pop_last`, `append`, `split_off`, `is_disjoint`, `is_subset`,
+  `is_superset`); `LinkedListF64` is `std::collections::LinkedList<f64>` (13 per element type:
+  `new`, `len`, `is_empty`, `clear`, `front`, `back`, `push_front`, `push_back`, `pop_front`,
+  `pop_back`, `contains`, `append`, `split_off`). 346 wrappers; 6,035 in all.
+- **On the JVM** the same failure stays `OutOfMemoryError`: JVM code keeps Java's outcome.
+- **Not native:** BTreeMap (its V needs a native value type), closures, iterators, Places.
+- **Verified by execution:** `RustCollections.ordered` (i32 keys: insert with repeats, first/last,
+  split_off at a key, subset/disjoint, append, pops, take, replace, remove), `orderedBytes` (u8
+  order) and `list` (f64: NaN never contained, -0.0 equals 0.0, split_off past the end panics,
+  append, pops); native equals plain Java over FFM and JNI on Java 8, 11, 17 and 21. The JVM
+  classes equal rustc in `RustBTreeSetTest` and `RustLinkedTest`.
+- **Gap found:** the native compiler refused `Double.NaN` ("unsupported primitive expression"): a
+  JDK compile-time constant field, which javac folds, had no native form. **Fixed** in
+  D-2026-12-10-16.
+
+### D-2026-12-10-14 — HashSet of primitives native; BTree and LinkedList blocked by node allocation
+
+Implemented 2026-12-10, `tools/generate_hash.py` (a `NativeForm` for `std::collections::HashSet`);
+`native_row` takes `&Q` and a shared borrow of another collection of the same type.
+
+- **Decision:** inside native code `HashSetI64` is `std::collections::HashSet<i64>` with
+  `RandomState`, owned as a Vec is. 16 functions per key type (160 in all): `new`,
+  `with_capacity`, `capacity`, `len`, `is_empty`, `clear`, `reserve`, `insert`, `replace`,
+  `contains`, `get`, `remove`, `take`, `is_disjoint`, `is_subset`, `is_superset`. Another set
+  passed as `&HashSet` is lent from its `&mut` local as `&*`.
+- **Allocation (hashbrown 0.16.1 src/raw/mod.rs, insert):** hashbrown reserves one slot inside
+  std when the slot found is EMPTY and `growth_left` is 0. The wrapper calls `try_reserve(1)`
+  before an insert or replace of an absent value: with growth left that is a no-op, without it is
+  the same `reserve_rehash(1)` Rust makes. One stated difference: after removals Rust may reuse a
+  DELETED slot without reserving, where `try_reserve(1)` may resize; Rust leaves that capacity
+  unspecified and the JVM class already differs there (`CONTENTS_ONLY`). `with_capacity` is an
+  empty set and `try_reserve(n)`, which reaches the same bucket count.
+- **Blocked, exactly:** BTreeSet, BTreeMap and LinkedList allocate a node inside std on insert
+  and push, with no fallible form (no `try_insert`, `try_push_back`), and stable Rust cannot turn an
+  allocation failure into an error: `std::alloc::set_alloc_error_hook` (`alloc_error_hook`) and
+  `-Zoom=panic` are unstable. D-2026-12-07's rule (an allocation failure must not abort the JVM)
+  therefore leaves them JVM-only. Unblocked by: a stable alloc-error hook, a fallible node API, or
+  an owner decision to accept the abort for these types (**taken 2026-12-10, D-2026-12-10-15**).
+  HashMap waits for a native value type V.
+- **Verified by execution:** the example (renamed `RustCollections`, it now holds the VecDeque,
+  BinaryHeap and HashSet methods) inserts with repeats under several `with_capacity` values,
+  `reserve` and capacity overflow, compares capacities before any removal, then `remove`, `take`,
+  `get`, `replace` and the three comparisons for `i64` and `u64` keys; native equals plain Java.
+  The JVM class equals rustc in `RustHashSetTest`. 5,689 native wrappers (was 5,529).
+
 ### D-2026-12-10-13 — VecDeque and BinaryHeap of primitives are Rust's own in native code
 
 Implemented 2026-12-10: `NativeForm` in `tools/generate_deque.py` (one per collection path, used by
@@ -557,7 +629,7 @@ every collection generator that subclasses its Member), `native_row` and `native
   `front_mut`), `as_slices` (a tuple of slices), `binary_search` (`Result<usize, usize>`), and
   BinaryHeap `into_vec`/`into_sorted_vec` (they consume the heap; the JVM class keeps its
   storage, which `mem::take` would not).
-- **Verified by execution:** `RustDeques` (example, hand-written) runs pushes at both ends with
+- **Verified by execution:** `RustCollections` (example, hand-written; renamed `RustCollections` in D-2026-12-10-14) runs pushes at both ends with
   wrap-around, insert/remove/swap_remove, rotate, make_contiguous and sort, split_off/append,
   reserve with capacity overflow, `u8` and `u16` elements, heap order through `as_slice`, pop
   order and `append` capacities; the native run equals the plain Java run over FFM and JNI on

@@ -2852,11 +2852,17 @@ is MIT OR Apache-2.0; no implementation was copied.
   938-946) swaps when `self.len() < other.len()`, then appends to the longer heap, so a reservation
   made on `self` beforehand would change `other`'s capacity after the swap: the wrapper reserves
   on the longer one.
-- **Verified by execution:** the native `RustDeques` example equals plain Java on FFM and JNI
+- **Verified by execution:** the native `RustCollections` example equals plain Java on FFM and JNI
   (Java 8, 11, 17, 21), including capacities and capacity-overflow panics.
-- **Pending:** BTree, hash and LinkedList native forms. HashMap/BTreeMap are generic in a Java
-  value V, which has no native type yet; BTreeSet/HashSet of primitives could follow the same
-  `NativeForm` (their capacity rule for HashSet is hashbrown's, observed through `capacity`).
+- **HashSet (done, D-2026-12-10-14):** hashbrown 0.16.1 raw/mod.rs `insert` reserves one slot only
+  when the slot found is EMPTY and growth_left is 0, so `try_reserve(1)` before an absent insert
+  equals it except after removals (a DELETED slot reused); verified by the native example.
+- **Blocked (verified from source):** BTreeMap/BTreeSet `insert` (btree/map/entry.rs 411, VacantEntry::insert
+  -> `insert_recursing`; btree/node.rs 87 and 121 allocate leaf and internal nodes with `Box::new_uninit_in`) and
+  LinkedList `push_back`/`push_front` (`Box::new_in(Node)`) have no fallible form;
+  `set_alloc_error_hook` is unstable (feature `alloc_error_hook`), as is `-Zoom=panic`. So an
+  allocation failure there aborts, which D-2026-12-07 forbids for native code.
+  *Owner decision 2026-12-10: accepted for these types (D-2026-12-10-15); BTreeSet and LinkedList are native.*
 
 ### Research for the next batch (2026-12-09, rust-src 1.94.1, hashbrown 0.16.1)
 

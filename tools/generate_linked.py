@@ -342,6 +342,13 @@ def translator(items):
     return walks.add_instances(rules)
 
 
+# The native form of LinkedList (tools/generate_deque.py NativeForm).
+# Its nodes are allocated inside std with no fallible form, so an allocation failure aborts the
+# process, as in Rust (owner decision 2026-12-10, D-2026-12-10-15): no reservation is made first.
+deque.NATIVE_FORMS[LIST] = deque.NativeForm(
+    "std::collections::LinkedList", {}, {}, {}, deque.NATIVE_RESULTS + ("LinkedList<T, A>",))
+
+
 class Generated:
     """Everything these rules produce, for tools/generate_families.py."""
 
@@ -359,7 +366,8 @@ class Generated:
         self.count = sum(1 for group in self.groups.values() for member in group if member.java())
         self.rules = len(RULES) + 1
         self.classes = len(self.groups)
-        self.rows, self.types = [], ()
+        self.rows = deque.native_rows(self.groups)
+        self.types = deque.native_types(self.groups, class_name, deque.NATIVE_FORMS[LIST])
 
     def rust_program(self):
         return deque.rust_program(self.groups, SPEC)

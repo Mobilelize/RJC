@@ -922,7 +922,7 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   functions natively on the host and compares the output with the same
   rustc values. Results that are not primitives are reduced inside native
   code (`isSome` and `unwrapOr`, tuple components, `isLt` and `isGt`).
-  `RustValues`, `RustVectors`, `RustDeques` and `RustIterators` are written by hand and compare the
+  `RustValues`, `RustVectors`, `RustCollections` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
 - `generate_families.py --rustc` compiles all 3,919 native Rust functions

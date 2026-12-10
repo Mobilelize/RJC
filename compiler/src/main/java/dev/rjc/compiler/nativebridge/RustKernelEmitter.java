@@ -47,6 +47,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.lang.model.element.Element;
+import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.RecordComponentElement;
@@ -1274,6 +1275,21 @@ public final class RustKernelEmitter {
                             + "call its methods, but do not copy, return or compare it");
                 }
                 if (local != null && (local.type() instanceof Primitive || local.type() instanceof RustValue)) return new Read(local);
+            }
+            // A compile-time constant field of any class (JLS 4.12.4, 13.1: javac folds it into the
+            // reader, so no class is loaded and nothing runs): Double.NaN, Integer.MAX_VALUE, a
+            // String constant. javac's attribution gives the value, typed as the field.
+            if ((expression instanceof IdentifierTree || expression instanceof MemberSelectTree)
+                    && element(expression) instanceof VariableElement field && field.getKind() == ElementKind.FIELD
+                    && field.getModifiers().contains(Modifier.STATIC) && field.getModifiers().contains(Modifier.FINAL)
+                    && field.getConstantValue() != null) {
+                var type = Primitive.from(field.asType().getKind());
+                try {
+                    if (type != null) return new Constant(type, field.getConstantValue());
+                    if (field.getConstantValue() instanceof String text) return new Text(text);
+                } catch (InvalidIr invalid) {
+                    throw unsupported(expression, invalid.getMessage());
+                }
             }
             var library = rustLibrary(expression, names, callees);
             if (library != null) return library;

@@ -283,6 +283,7 @@ class NativeForm:
     bodies: dict
     not_native: dict
     results: tuple
+    parameters: tuple = ("usize", "T", "&T", "&mut Self")
 
     def reserving(self, additional, exact):
         """Reserves on the receiver a0 by try_reserve, so a refusal is a Java error, not an abort."""
@@ -293,7 +294,6 @@ class NativeForm:
 NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std",
               "try_reserve": "returns a TryReserveError, which has no native form yet",
               "try_reserve_exact": "returns a TryReserveError, which has no native form yet"}
-NATIVE_PARAMETERS = ("usize", "T", "&T", "&mut Self")
 NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]")
 # Rust path -> its native form; a collection without one is JVM-only. rust-src 1.94.1
 # alloc/src/collections/vec_deque/mod.rs: grow, reserve, reserve_exact, resize -> extend, append ->
@@ -475,7 +475,7 @@ class Member:
         form = NATIVE_FORMS.get(self.PATH)
         if form is None:
             return f"{self.SHORT} has no native form yet"
-        reason = generate_vec.native_reason(self, form.not_native, NATIVE_PARAMETERS)
+        reason = generate_vec.native_reason(self, form.not_native, form.parameters)
         result = self.signature.result.text if self.signature.result else None
         return reason or (None if result in form.results else f"result of type {result}")
 

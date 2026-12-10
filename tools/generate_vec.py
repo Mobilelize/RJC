@@ -140,9 +140,10 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
     A function that would allocate inside std, where a failed allocation aborts the process,
     first reserves by the growth rule the function uses (`reserve`: name -> (additional, exact);
     `reserving(additional, exact)` gives the Rust statement), or has a body of its own (`bodies`).
-    {T} in either is the element type.
+    {T} in either is the element type; {C} in a body is the type that carries an element across.
     """
-    element, collection = t.rust, f"{rust_type}<{t.rust}>"
+    element, collection, short = t.rust, f"{rust_type}<{t.rust}>", rust_type.rsplit("::", 1)[-1]
+    own = lambda text: re.sub(r"^&('\w+ )?", "", text).rsplit("::", 1)[-1].startswith(f"{short}<") or text in ("Self", "&Self")
     carrier = families.CARRIER[t.carrier][0]
     rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
     parameters, arguments = [], []
@@ -158,7 +159,7 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
         elif kind.text == "T":
             parameters.append(f"{name}: {carrier}")
             arguments.append(value)
-        elif kind.text == "&T":
+        elif kind.text in ("&T", "&Q"):
             parameters.append(f"{name}: {carrier}")
             arguments.append(f"&({value})")
         elif kind.text == "&[T]":
@@ -167,6 +168,10 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
         elif kind.text == "&mut Self":
             parameters.append(f"{name}: &mut {collection}")
             arguments.append(name)
+        elif kind.text.startswith("&") and own(kind.text):
+            # Another collection of the same type, borrowed shared: native code lends its locals as &mut.
+            parameters.append(f"{name}: &mut {collection}")
+            arguments.append(f"&*{name}")
         else:
             raise ValueError(f"{member.identifier}: no native parameter of type {kind.text}")
     result = member.signature.result
@@ -174,7 +179,7 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
     widen = "" if carrier == element else f".map(|value| value as {carrier})"
     if result is None:
         kind = "()"
-    elif result.text in ("Self", f"{rust_type.rsplit('::', 1)[-1]}<T>"):
+    elif own(result.text):
         kind = collection
     elif result.text == "T":
         kind, call = carrier, call if carrier == element else f"{call} as {carrier}"
@@ -191,7 +196,7 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
     else:
         raise ValueError(f"{member.identifier}: no native result of type {result.text}")
     if member.name in bodies:
-        body = bodies[member.name].replace("{T}", element)
+        body = bodies[member.name].replace("{T}", element).replace("{C}", carrier)
     else:
         grows = reserve.get(member.name)
         body = (f"{reserving(grows[0], str(grows[1]).lower()).replace('{T}', element)}\n    " if grows else "") \

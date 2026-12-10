@@ -39,6 +39,27 @@ class RustKernelEmitterTest {
                 emit("class Kernels { static synchronized int add(int a,int b) {return a+b;} }"));
     }
 
+    @Test void foldsCompileTimeConstantFieldsAndRejectsOtherFields() throws Exception {
+        String rust = emit("""
+                final class Kernels {
+                    public static double nan(double x) { return x + Double.NaN; }
+                    public static int largest(int x) { return x + Integer.MAX_VALUE + Thread.MAX_PRIORITY; }
+                    public static long bits(long x) { return x + Long.MIN_VALUE + Character.MAX_VALUE; }
+                }
+                """);
+        assertTrue(rust.contains("f64::from_bits(0x7ff8000000000000)"), rust);
+        assertTrue(rust.contains("2147483647_i32"), rust);
+        assertTrue(rust.contains("10_i32"), rust);
+        assertTrue(rust.contains("65535_u16"), rust);
+        // A static final field that is not a compile-time constant is initialized when its class
+        // is: reading it runs Java code, so it has no native form.
+        assertThrows(IllegalArgumentException.class, () -> emit("""
+                final class Kernels {
+                    public static int read(int x) { return x + java.io.File.separatorChar; }
+                }
+                """));
+    }
+
     @Test void rejectsASimilarLoopThatChangesTheAccumulatorSemantics() {
         assertThrows(IllegalArgumentException.class, () -> emit("""
                 class Kernels {
