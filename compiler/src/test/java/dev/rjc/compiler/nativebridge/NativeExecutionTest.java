@@ -347,6 +347,17 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
     }
 
+    /** A vector changed while its ExtractIf, which borrows it and holds the function, still lives is rustc's error. */
+    @org.junit.jupiter.api.Test
+    void anExtractIfUsedAfterItsVectorChangesFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                dev.rjc.rust.alloc.vec.VecExtractIf<Integer> taken = values.extractIf(new dev.rjc.rust.primitive.Tuple2<>(
+                        dev.rjc.rust.core.ops.Bound.unbounded(), dev.rjc.rust.core.ops.Bound.unbounded()), p -> p.get() > 0);
+                values.push(3);
+                return taken.next().unwrapOr(0) + values.len();""");
+        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
     /** A function held in a variable has no native form: native code has no function values. */
     @org.junit.jupiter.api.Test
     void aFunctionHeldInAVariableFailsTheBuild(@TempDir Path directory) {

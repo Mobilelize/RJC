@@ -53,6 +53,8 @@ public final class RustCollectionsApp {
                 text.append(guard(() -> RustCollections.entries(count, seed))).append(' ');
                 text.append(guard(() -> RustCollections.sliceClosures(count, seed))).append(' ');
                 text.append(guard(() -> RustCollections.entryClosures(count, seed))).append(' ');
+                text.append(guard(() -> RustCollections.collectionClosures(count, seed))).append(' ');
+                text.append(guard(() -> RustCollections.extractClosures(count, seed))).append(' ');
             }
         }
         text.append('\n');
@@ -73,6 +75,12 @@ public final class RustCollectionsApp {
                 for (int which = 0; which < 5; which++) {
                     final int chosen = which;
                     text.append(guard(() -> RustCollections.sliceChunks(count, size, chosen))).append(' ');
+                }
+            }
+            for (int seed : new int[] {1, 2, 3}) {
+                for (int which = 0; which < 7; which++) {
+                    final int chosen = which;
+                    text.append(guard(() -> RustCollections.sliceSplits(count, seed, chosen))).append(' ');
                 }
             }
             text.append('\n');

@@ -131,15 +131,84 @@ ITERATOR_RESULT = re.compile(r"(?:alloc|std)::collections::(vec_deque|binary_hea
 TRY_RESERVE_RESULT = "core::result::Result<(), alloc::collections::TryReserveError>"
 
 
+# extract_if's result, an iterator that holds the closure: Rust module -> the generic parameters
+# between the element and the closure ({V} a map's value, {R} the range's type).
+EXTRACT_RESULT = re.compile(r"(?:alloc|std)::(vec|collections::(?:linked_list|hash_set|hash_map|btree_set|btree_map))::ExtractIf<'_, .*>")
+EXTRACT_MIDDLE = {"vec": "", "collections::linked_list": "", "collections::hash_set": "",
+                  "collections::hash_map": ", V", "collections::btree_set": ", {R}", "collections::btree_map": ", V, {R}"}
+CLOSURE_BOUND = re.compile(r"(FnMut|FnOnce|Fn)\((.*)\)(?: -> (.+))?")
+# A closure parameter of Rust's closure -> the Java function's parameter (`{C}` the element's carrier).
+CLOSURE_INPUTS = {"&T": "{C}", "&K": "{C}", "&mut T": "&mut {C}", "&mut V": "&mut V"}
+CLOSURE_RESULTS = ("bool", "T", "core::cmp::Ordering")
+
+
+def closure_shape(member, kind):
+    """(trait, Rust parameters, result, more generic bounds) of a closure parameter whose every
+    parameter and result has a native form, or None. Lifetimes are dropped: Rust infers them."""
+    if kind.kind == "impl":
+        bounds = kind.arguments
+    elif kind.kind == "generic":
+        bounds = member.signature.generics.get(kind.name, [])
+    else:
+        return None
+    found = next((CLOSURE_BOUND.fullmatch(bound) for bound in bounds if CLOSURE_BOUND.fullmatch(bound)), None)
+    if found is None:
+        return None
+    inputs = [re.sub(r"&'\w+ ", "&", part.strip()) for part in found.group(2).split(",") if part.strip()]
+    result, more = found.group(3) or "()", []
+    if result not in CLOSURE_RESULTS:
+        # A generic result of the function's own, such as dedup_by_key's K: PartialEq.
+        if result not in member.signature.generics:
+            return None
+        more.append(f"{result}: {' + '.join(member.signature.generics[result])}")
+    if any(entry not in CLOSURE_INPUTS for entry in inputs):
+        return None
+    return found.group(1), inputs, result, more
+
+
 def native_reason(member, not_native, parameters):
     """Why native code cannot call a collection function, or None: a reason given, or a parameter
-    whose type has no native form here."""
+    whose type has no native form here. A closure has one when each of its parameters and its
+    result have (closure_shape)."""
     if member.name in not_native:
         return not_native[member.name]
     for _, kind in member.signature.parameters:
-        if kind.text not in parameters:
+        if kind.text not in parameters and closure_shape(member, kind) is None:
             return f"parameter of type {kind.text}"
     return None
+
+
+def closure_type(shape, element):
+    """The Rust closure's own type as an impl, which a wrapper returning an iterator that holds it names."""
+    trait, inputs, result, _ = shape
+    given = [entry.replace("T", element).replace("K", element) for entry in inputs]
+    return f"impl {trait}({', '.join(given)})" + ("" if result == "()" else f" -> {result.replace('T', element)}") + " + 'a"
+
+
+def closure_argument(name, shape, element, carrier, held=False):
+    """The Rust closure a wrapper passes to the std function, around the Java function `name`, and
+    the bound of the Java function. Rust's closure gets &T or &mut T; Java's function gets the
+    element's carrier, or a &mut of it (a Place), which goes back into the element afterwards."""
+    trait, inputs, result, _ = shape
+    given = [CLOSURE_INPUTS[entry].replace("{C}", carrier) for entry in inputs]
+    produced = {"T": carrier}.get(result, result)
+    bound = f"{trait}({', '.join(given)})" + ("" if result == "()" else f" -> {produced}")
+    names, arguments, before, after = [], [], [], []
+    for index, entry in enumerate(inputs):
+        item = f"item{index}"
+        names.append(item)
+        if entry in ("&T", "&K"):
+            arguments.append(f"*{item}" if carrier == element else f"*{item} as {carrier}")
+        elif entry == "&mut T" and carrier != element:
+            before.append(f"let mut held{index} = *{item} as {carrier};")
+            arguments.append(f"&mut held{index}")
+            after.append(f"*{item} = held{index} as {element};")
+        else:
+            arguments.append(item)
+    call = f"{name}({', '.join(arguments)})" + (f" as {element}" if result == "T" and carrier != element else "")
+    if before:
+        call = "{ " + " ".join(before) + f" let given = {call}; " + " ".join(after) + " given }"
+    return f"{'move ' if held else ''}|{', '.join(names)}| {call}", bound + (" + 'a" if held else "")
 
 
 def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
@@ -161,14 +230,28 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
     own = lambda text: re.sub(r"^&('\w+ )?", "", text).rsplit("::", 1)[-1].startswith(f"{short}<") or text in ("Self", "&Self")
     carrier = families.CARRIER[t.carrier][0]
     rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
-    parameters, arguments = [], []
+    parameters, arguments, generics = [], [], ["V: Copy"] if valued else []
     if member.signature.receiver:
         parameters.append(f"a0: &mut {collection}")
         arguments.append("a0")
+    result = member.signature.result
+    extracting = result is not None and EXTRACT_RESULT.fullmatch(result.text)
+    if extracting:
+        # The iterator borrows the collection and holds the closure for 'a.
+        generics.insert(0, "'a")
+        parameters[0] = parameters[0].replace("&mut", "&'a mut", 1)
+    held, ranged = None, ""
     for _, kind in member.signature.parameters:
         name = f"a{len(parameters)}"
         value = name if carrier == element else f"{name} as {element}"
-        if kind.text == "usize":
+        shape = closure_shape(member, kind) if kind.kind in ("generic", "impl") else None
+        if shape is not None:
+            closure, bound = closure_argument(name, shape, element, carrier, bool(extracting))
+            held = closure_type(shape, element)
+            generics += [f"F{name}: {bound}", *shape[3]]
+            parameters.append(f"{'mut ' if shape[0] == 'FnMut' else ''}{name}: F{name}")
+            arguments.append(closure)
+        elif kind.text == "usize":
             parameters.append(f"{name}: i64")
             arguments.append(f"{name} as usize")
         elif kind.text in ("T", "K"):
@@ -194,6 +277,7 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
             # A range of keys (BTreeSet::range, BTreeMap::range): a pair of Bounds of the element,
             # which rustc infers is the K that the element borrows as.
             parameters.append(f"{name}: (core::ops::Bound<{carrier}>, core::ops::Bound<{carrier}>)")
+            ranged = f"(core::ops::Bound<{element}>, core::ops::Bound<{element}>)"
             arguments.append(f"({name}.0.map(|v| v as {element}), {name}.1.map(|v| v as {element}))" if carrier != element else name)
         elif kind.text.startswith("&") and own(kind.text):
             # Another collection of the same type, borrowed shared: native code lends its locals as &mut.
@@ -201,7 +285,6 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
             arguments.append(f"&*{name}")
         else:
             raise ValueError(f"{member.identifier}: no native parameter of type {kind.text}")
-    result = member.signature.result
     call = f"{rust_type}::<{element}{', V' if valued else ''}>::{member.name}({', '.join(arguments)})"
     key = "k" if carrier == element else f"k as {carrier}"
     widen = "" if carrier == element else f".map(|value| value as {carrier})"
@@ -234,6 +317,12 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         kind = f"Option<std::collections::btree_map::OccupiedEntry<'_, {element}, V>>"
     elif result.text in ("&[T]", "&mut [T]"):
         kind = result.text.replace("T", element)
+    elif result.text == "core::result::Result<usize, usize>":
+        # binary_search: where the value is, or where it would go, as Java's long.
+        kind, call = "core::result::Result<i64, i64>", f"{call}.map(|found| found as i64).map_err(|place| place as i64)"
+    elif extracting:
+        middle = EXTRACT_MIDDLE[extracting.group(1)].replace("{R}", ranged)
+        kind = f"std::{extracting.group(1)}::ExtractIf<'a, {element}{middle}, {held}>"
     elif result.text == TRY_RESERVE_RESULT:
         kind = "Result<(), std::collections::TryReserveError>"
     elif ITERATOR_RESULT.fullmatch(result.text):
@@ -252,7 +341,7 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         grows = reserve.get(member.name)
         body = (f"{reserving(grows[0], str(grows[1]).lower()).replace('{T}', element)}\n    " if grows else "") \
             + f"__rjc_catch(move || {call})"
-    source = (f"#[inline]\nfn {rust_name}{'<V: Copy>' if valued else ''}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
+    source = (f"#[inline]\nfn {rust_name}{'<' + ', '.join(generics) + '>' if generics else ''}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
               f"    {body}\n}}\n")
     java_name = "<init>" if member.translation.constructor else member.translation.name
     return families.Row(f"dev.rjc.rust.{member.java_class}", java_name, len(member.translation.parameters),

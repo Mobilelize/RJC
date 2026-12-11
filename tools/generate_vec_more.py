@@ -272,15 +272,15 @@ STATES = [(0, 0, []), (1, 0, [5]), (3, 0, [1, 2, 3]), (8, 0, [7, 7, 9]), (6, 0, 
 FLOAT_STATES = [(6, 0, ["NaN", "NaN", -0.0, 0.0, 1.5])]
 
 
-# The native form of these Vec members (tools/generate_deque.py NativeForm): they are the fallible
-# ones, so nothing is reserved first.
-# extend_from_within reserves the range's length after slice::range (vec/mod.rs 3466-3478).
+# The native form of these Vec members (tools/generate_deque.py NativeForm).
+# extend_from_within reserves the range's length after slice::range (vec/mod.rs 3466-3478);
+# resize_with extends by extend_trusted, which reserves the missing elements once (3051-3061).
 deque.NATIVE_FORMS[VEC] = deque.NativeForm(
-    "Vec", {},
+    "Vec", {"resize_with": ("(a1 as usize).saturating_sub(a0.len())", False)},
     {"extend_from_within": "let range = (a1.0.map(|v| v as usize), a1.1.map(|v| v as usize));\n"
                            "    if let Some((start, end)) = __rjc_range(range, a0.len()) { __rjc_reserve(a0, end - start, false)?; }\n"
                            "    __rjc_catch(move || a0.extend_from_within(range))"},
-    {}, (None, generate_vec.TRY_RESERVE_RESULT), ("usize", "R"))
+    {}, (None, "Option<T>", generate_vec.TRY_RESERVE_RESULT), ("usize", "R"))
 
 
 class VecMember(deque.Member):

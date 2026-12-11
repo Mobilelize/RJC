@@ -11,6 +11,13 @@ import dev.rjc.rust.alloc.collections.BTreeSetI32;
 import dev.rjc.rust.alloc.collections.BTreeSetU8;
 import dev.rjc.rust.alloc.collections.BinaryHeapI32;
 import dev.rjc.rust.alloc.collections.LinkedListF64;
+import dev.rjc.rust.alloc.collections.LinkedListU8;
+import dev.rjc.rust.alloc.vec.VecExtractIf;
+import dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf;
+import dev.rjc.rust.std.collections.hash_set.HashSetExtractIf;
+import dev.rjc.rust.std.collections.hash_map.HashMapExtractIf;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapExtractIf;
 import dev.rjc.rust.alloc.collections.BinaryHeapU16;
 import dev.rjc.rust.alloc.collections.VecDequeI32;
 import dev.rjc.rust.alloc.collections.VecDequeU8;
@@ -40,7 +47,9 @@ import dev.rjc.rust.alloc.string.StringDrain;
 import dev.rjc.rust.alloc.vec.VecDrain;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.primitive.SliceMutU32;
+import dev.rjc.rust.primitive.SliceU32;
 import dev.rjc.rust.primitive.U32;
+import dev.rjc.rust.primitive.U8;
 import dev.rjc.rust.alloc.vec.VecU32;
 import dev.rjc.rust.alloc.vec.VecU16;
 import dev.rjc.rust.alloc.vec.VecU8;
@@ -58,6 +67,12 @@ import dev.rjc.rust.core.slice.ChunksExact;
 import dev.rjc.rust.core.slice.RChunks;
 import dev.rjc.rust.core.slice.RChunksExact;
 import dev.rjc.rust.core.slice.Windows;
+import dev.rjc.rust.core.slice.Split;
+import dev.rjc.rust.core.slice.RSplit;
+import dev.rjc.rust.core.slice.SplitN;
+import dev.rjc.rust.core.slice.RSplitN;
+import dev.rjc.rust.core.slice.SplitInclusive;
+import dev.rjc.rust.core.slice.ChunkBy;
 import dev.rjc.rust.primitive.SliceMutI32;
 
 /**
@@ -957,6 +972,182 @@ public final class RustCollections {
     }
 
     /**
+     * extract_if on a Vec of u32 (a range from 1, which panics for an empty vector; elements
+     * written through the Place), a LinkedList of u8 (stopped after two, the rest stays), a HashSet,
+     * a HashMap (writing its values), a BTreeSet and a BTreeMap over key ranges. The list's
+     * function divides by seed - 2, a fault while iterating.
+     */
+    public static long extractClosures(int count, int seed) {
+        VecU32 values = VecU32.withCapacity(0);
+        LinkedListU8 list = new LinkedListU8();
+        HashSetI64 hashed = HashSetI64.new_();
+        HashMapI64<Integer> counted = HashMapI64.new_();
+        BTreeSetI32 ordered = BTreeSetI32.new_();
+        BTreeMapU32<Long> keyed = BTreeMapU32.new_();
+        for (int index = 0; index < count; index++) {
+            values.push(index * seed * 0x2800_0001);
+            list.pushBack((byte) (index * seed * 43));
+            hashed.insert((long) index * seed - 7);
+            counted.insert((long) index * 5, index * seed);
+            ordered.insert(index * seed - 6);
+            keyed.insert(index * 0x3000_0001, (long) index * seed);
+        }
+        long sum = 1;
+        {
+            VecExtractIf<Integer> taken = values.extractIf(new Tuple2<>(Bound.included(1L), Bound.unbounded()), p -> {
+                p.set(p.get() + 3);
+                return U32.cmp(p.get(), 0x8000_0000).isGe();
+            });
+            Option<Integer> item = taken.next();
+            while (item.isSome()) {
+                int value = item.unwrap();
+                sum = sum * 31 + ((long) value & 0xFFFF_FFFFL);
+                item = taken.next();
+            }
+        }
+        sum = sum * 7 + values.len();
+        for (long index = 0; index < values.len(); index++) {
+            int value = values.asSlice().get(index).unwrapOr(0);
+            sum = sum * 31 + ((long) value & 0xFFFF_FFFFL);
+        }
+        {
+            LinkedListExtractIf<Byte> taken = list.extractIf(p -> {
+                p.set((byte) (p.get() + 1));
+                return (p.get() & 0xFF) / (seed - 2) % 2 == 0;
+            });
+            Option<Byte> item = taken.next();
+            if (item.isSome()) {
+                sum = sum * 31 + (item.unwrap() & 0xFF);
+                item = taken.next();
+                if (item.isSome()) sum = sum * 31 + (item.unwrap() & 0xFF);
+            }
+        }
+        sum = sum * 7 + list.len();
+        Option<Byte> rest = list.popFront();
+        while (rest.isSome()) {
+            sum = sum * 31 + (rest.unwrap() & 0xFF);
+            rest = list.popFront();
+        }
+        {
+            HashSetExtractIf<Long> taken = hashed.extractIf(v -> v % 2 == 0);
+            Option<Long> item = taken.next();
+            while (item.isSome()) {
+                sum = sum + item.unwrap() * item.unwrap();
+                item = taken.next();
+            }
+        }
+        {
+            HashMapExtractIf<Long, Integer> taken = counted.extractIf((k, p) -> {
+                p.set(p.get() + 1);
+                return k % 3 == 0;
+            });
+            Option<Tuple2<Long, Integer>> item = taken.next();
+            while (item.isSome()) {
+                sum = sum + item.unwrap()._0() * 1000 + item.unwrap()._1();
+                item = taken.next();
+            }
+        }
+        {
+            BTreeSetExtractIf<Integer> taken = ordered.extractIf(new Tuple2<>(Bound.excluded(-3), Bound.unbounded()), v -> v % 2 != 0);
+            Option<Integer> item = taken.next();
+            while (item.isSome()) {
+                sum = sum * 31 + item.unwrap();
+                item = taken.next();
+            }
+        }
+        {
+            BTreeMapExtractIf<Integer, Long> taken = keyed.extractIf(new Tuple2<>(Bound.unbounded(), Bound.included(0x9000_0003)),
+                    (k, p) -> {
+                        p.set(p.get() * 3);
+                        return p.get() % 2 == 1;
+                    });
+            Option<Tuple2<Integer, Long>> item = taken.next();
+            while (item.isSome()) {
+                int key = item.unwrap()._0();
+                sum = sum * 31 + ((long) key & 0xFFFF_FFFFL) + item.unwrap()._1();
+                item = taken.next();
+            }
+        }
+        sum = sum * 7 + hashed.len() * 100 + counted.len() * 10 + ordered.len();
+        for (int index = 0; index < count; index++) {
+            sum = sum * 3 + (hashed.contains((long) index * seed - 7) ? 1 : 0) + (ordered.contains(index * seed - 6) ? 2 : 0);
+            sum = sum * 31 + counted.get((long) index * 5).unwrapOr(-1) + keyed.get(index * 0x3000_0001).unwrapOr(-1L);
+        }
+        return sum;
+    }
+
+    /** A fold of a u32 slice's parts: their lengths and first elements, unsigned, in order. */
+    private static long splitParts(long sum, SliceU32 part) {
+        int first = part.first().unwrapOr(11);
+        return sum * 7 + part.len() * 3 + ((long) first & 0xFFFF_FFFFL);
+    }
+
+    /**
+     * Rust's iterators over parts of a slice that hold the function: split, rsplit, splitn,
+     * rsplitn, split_inclusive and chunk_by, over u32 elements above i32::MAX, from the front and
+     * the back. In the last form the function divides by seed - 2, a fault while iterating.
+     */
+    public static long sliceSplits(int count, int seed, int which) {
+        VecU32 values = VecU32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            values.push((index * seed) % 5 * 0x4000_0001);
+        }
+        SliceU32 slice = values.asSlice();
+        long sum = 1;
+        if (which == 0) {
+            Split<SliceU32> parts = slice.split(v -> U32.cmp(v, 0x8000_0000).isGt());
+            Option<SliceU32> part = parts.next();
+            while (part.isSome()) {
+                sum = splitParts(sum, part.unwrap());
+                part = parts.nextBack();
+            }
+        } else if (which == 1) {
+            RSplit<SliceU32> parts = slice.rsplit(v -> v == 0);
+            Option<SliceU32> part = parts.next();
+            while (part.isSome()) {
+                sum = splitParts(sum, part.unwrap());
+                part = parts.next();
+            }
+        } else if (which == 2) {
+            SplitN<SliceU32> parts = slice.splitn(seed, v -> (v & 1) == 1);
+            Option<SliceU32> part = parts.next();
+            while (part.isSome()) {
+                sum = splitParts(sum, part.unwrap());
+                part = parts.next();
+            }
+        } else if (which == 3) {
+            RSplitN<SliceU32> parts = slice.rsplitn(2, v -> v != 0x4000_0001);
+            Option<SliceU32> part = parts.next();
+            while (part.isSome()) {
+                sum = splitParts(sum, part.unwrap());
+                part = parts.next();
+            }
+        } else if (which == 4) {
+            SplitInclusive<SliceU32> parts = slice.splitInclusive(v -> U32.cmp(v, 0x8000_0002).isLt());
+            Option<SliceU32> part = parts.nextBack();
+            while (part.isSome()) {
+                sum = splitParts(sum, part.unwrap());
+                part = parts.nextBack();
+            }
+        } else if (which == 5) {
+            ChunkBy<SliceU32> parts = slice.chunkBy((a, b) -> U32.cmp(a, b).isLe());
+            Option<SliceU32> part = parts.next();
+            while (part.isSome()) {
+                sum = splitParts(sum, part.unwrap());
+                part = parts.nextBack();
+            }
+        } else {
+            Split<SliceU32> parts = slice.split(v -> v / (seed - 2) == 1);
+            Option<SliceU32> part = parts.next();
+            while (part.isSome()) {
+                sum = splitParts(sum, part.unwrap());
+                part = parts.next();
+            }
+        }
+        return sum;
+    }
+
+    /**
      * Rust's iterators over parts of a slice: chunks and windows from the front, rchunks from the
      * back, the exact forms with their remainder, and next_back. A size of 0 panics, as in Rust.
      */
@@ -1099,6 +1290,98 @@ public final class RustCollections {
         SliceMutI32 target = filled.asMutSlice();
         target.fillWith(() -> seed * 100 / (count - 3));
         return sum * 7 + total + target.last().unwrapOr(-5);
+    }
+
+    /**
+     * Collection functions that take a function: retain, retain_mut, dedup_by, dedup_by_key,
+     * resize_with and pop_if on a Vec of u32 above i32::MAX; retain, retain_mut, resize_with,
+     * pop_front_if, pop_back_if, partition_point and binary_search(_by) on a VecDeque of u8; retain
+     * on a HashSet, a BTreeSet, a HashMap (writing its values), a BTreeMap and a BinaryHeap. A fault
+     * in resize_with's function ends the call with it.
+     */
+    public static long collectionClosures(int count, int seed) {
+        VecU32 values = VecU32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            values.push((index * seed) % 7 * 0x3000_0001 + seed);
+        }
+        values.retain(v -> U32.cmp(v, 0x9000_0003).isLe() || v % 2 == 0);
+        values.retainMut(p -> {
+            p.set(p.get() + 1);
+            return (p.get() & 4) == 0;
+        });
+        values.dedupBy((a, b) -> (a.get() ^ b.get()) >>> 28 == 0);
+        values.dedupByKey(p -> p.get() >>> 30);
+        values.resizeWith(values.len() + 2, () -> seed * 3);
+        Option<Integer> popped = values.popIf(p -> {
+            p.set(p.get() * 5);
+            return p.get() % 3 == 0;
+        });
+        long sum = values.len() * 7 + popped.unwrapOr(-1);
+        for (long index = 0; index < values.len(); index++) {
+            int value = values.asSlice().get(index).unwrapOr(0);
+            sum = sum * 31 + ((long) value & 0xFFFF_FFFFL);
+        }
+        VecDequeU8 deque = VecDequeU8.new_();
+        for (int index = 0; index < count; index++) {
+            deque.pushBack((byte) (index * seed * 37));
+            deque.pushFront((byte) (index + seed * 50));
+        }
+        deque.retain(v -> (v & 1) == 0 || (v & 0xFF) > 200);
+        deque.retainMut(p -> {
+            p.set((byte) (p.get() + 100));
+            return (p.get() & 0xFF) != 104;
+        });
+        deque.resizeWith(deque.len() + 3, () -> (byte) (seed * 41));
+        byte front = deque.popFrontIf(p -> {
+            p.set((byte) (p.get() ^ 0x55));
+            return (p.get() & 0xFF) >= 128;
+        }).unwrapOr((byte) 1);
+        byte back = deque.popBackIf(p -> p.get() < 0).unwrapOr((byte) 2);
+        sum = sum * 7 + deque.len() * 1000 + front * 3 + back;
+        for (long index = 0; index < deque.len(); index++) {
+            sum = sum * 31 + (deque.get(index).unwrapOr((byte) 0) & 0xFF);
+        }
+        VecDequeU8 sorted = VecDequeU8.withCapacity(4);
+        for (int index = 0; index < count; index++) {
+            sorted.pushBack((byte) (index * 6 + seed * 9));
+            if (index % 3 == 1) sorted.popFront();
+        }
+        sum = sum * 7 + sorted.partitionPoint(v -> (v & 0xFF) < 130);
+        Result<Long, Long> found = sorted.binarySearchBy(v -> U8.cmp(v, (byte) (seed * 15)));
+        sum = sum * 5 + (found.isOk() ? found.unwrap() : -found.unwrapErr() - 1);
+        Result<Long, Long> exact = sorted.binarySearch((byte) 141);
+        sum = sum * 5 + (exact.isOk() ? exact.unwrap() : -exact.unwrapErr() - 1);
+        HashSetI64 hashed = HashSetI64.new_();
+        BTreeSetU8 ordered = BTreeSetU8.new_();
+        HashMapI64<Integer> counted = HashMapI64.new_();
+        BTreeMapU32<Long> keyed = BTreeMapU32.new_();
+        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        for (int index = 0; index < count; index++) {
+            hashed.insert((long) index * seed - 9);
+            ordered.insert((byte) (index * seed * 29));
+            counted.insert((long) index * 3, index * seed);
+            keyed.insert(index * seed * 0x2000_0003, (long) index);
+            heap.push(index * seed % 11 - 4);
+        }
+        hashed.retain(v -> v % 3 != 0);
+        ordered.retain(v -> (v & 0xFF) >= 64);
+        counted.retain((k, p) -> {
+            p.set(p.get() * 2 + 1);
+            return k % 2 == 0;
+        });
+        keyed.retain((k, p) -> U32.cmp(k, 0x8000_0000).isLt() || p.get() % 2 == 1);
+        heap.retain(v -> v != 0);
+        sum = sum * 7 + hashed.len() * 100 + ordered.len() * 10 + keyed.len();
+        for (int index = 0; index < count; index++) {
+            sum = sum * 3 + (hashed.contains((long) index * seed - 9) ? 1 : 0)
+                    + (ordered.contains((byte) (index * seed * 29)) ? 2 : 0);
+            sum = sum * 31 + counted.get((long) index * 3).unwrapOr(-1);
+        }
+        while (heap.len() > 0) {
+            sum = sum * 13 + heap.pop().unwrapOr(99);
+        }
+        values.resizeWith(values.len() + 1, () -> seed * 100 / (count - 3));
+        return sum + values.len();
     }
 
     /**

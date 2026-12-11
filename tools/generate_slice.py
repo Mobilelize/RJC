@@ -556,12 +556,14 @@ class Member:
                 # Rust's closure returns; a produced element goes back from the carrier.
                 items, value, bound = NATIVE_CLOSURES[self.name]
                 given = ", ".join(f"{carrier}" for _ in items)
-                generics += [f"F: FnMut({given}) -> {value.replace('T', carrier)}", *bound]
+                # A part iterator holds the closure for as long as it borrows the slice ('a).
+                held = " + 'a" if self.name in CLOSURE_PARTS else ""
+                generics += [f"F: FnMut({given}) -> {value.replace('T', carrier)}{held}", *bound]
                 parameters.append(f"mut {name}: F")
                 names = [f"item{index}" for index in range(len(items))]
                 call_items = ", ".join(f"*{item} as {carrier}" for item in names)
                 produced = f"{name}({call_items})" + (f" as {t}" if value == "T" else "")
-                arguments.append(f"|{', '.join(names)}| {produced}")
+                arguments.append(f"{'move ' if held else ''}|{', '.join(names)}| {produced}")
             elif kind == "size":
                 parameters.append(f"{name}: i64")
                 arguments.append(f"{name} as usize")
@@ -587,9 +589,16 @@ class Member:
                                    f"{call}.map(|(item, rest)| (*item as {carrier}, rest))"),
             **{f"{part}<'_, T>": (f"core::slice::{part}<'_, {t}>", call) for part in NATIVE_PARTS},
         }
+        if self.name in CLOSURE_PARTS:
+            # The iterator's closure type is the wrapper's own closure, which only an impl names.
+            part = CLOSURE_PARTS[self.name]
+            items = ", ".join(f"&{t}" for _ in NATIVE_CLOSURES[self.name][0])
+            results[kind] = (f"core::slice::{part}<'a, {t}, impl FnMut({items}) -> bool + 'a>", call)
+            parameters[0] = parameters[0].replace("&", "&'a ", 1)
+            generics.insert(0, "'a")
         result, body = results[kind]
         lifetime = ""
-        if "&" in result and sum("&" in parameter for parameter in parameters) > 1:
+        if "&" in result and sum("&" in parameter for parameter in parameters) > 1 and self.name not in CLOSURE_PARTS:
             # Two borrowed inputs: the result borrows the receiver, which elision cannot tell.
             lifetime, parameters[0] = "<'a>", parameters[0].replace("&", "&'a ", 1)
             result = result.replace("&", "&'a ")
@@ -603,9 +612,11 @@ class Member:
 
 # Slice functions with a closure that native code calls as Rust's own: Rust name -> (the closure's
 # element parameters, its result with T the element's carrier, more generic bounds). The closure
-# receives &T in Rust; Java's function receives the element's carrier by value. Functions with an
-# iterator result over a closure (split, chunk_by) are not here: their iterator holds the closure.
+# receives &T in Rust; Java's function receives the element's carrier by value. A function whose
+# iterator holds the closure (CLOSURE_PARTS) returns Rust's iterator over the wrapper's closure.
 NATIVE_CLOSURES = {
+    "split": (["&T"], "bool", []), "rsplit": (["&T"], "bool", []), "splitn": (["&T"], "bool", []),
+    "rsplitn": (["&T"], "bool", []), "split_inclusive": (["&T"], "bool", []), "chunk_by": (["&T", "&T"], "bool", []),
     "binary_search_by": (["&T"], "core::cmp::Ordering", []),
     "partition_point": (["&T"], "bool", []),
     "is_sorted_by": (["&T", "&T"], "bool", []),
@@ -618,15 +629,23 @@ NATIVE_CLOSURES = {
 # Iterators over parts of a slice that native code has: Rust's own, over shared parts and without a
 # closure. Their items are &[T], which RjcItem gives Java as the slice (generate_iter.py).
 NATIVE_PARTS = ("Chunks", "ChunksExact", "RChunks", "RChunksExact", "Windows")
+# Iterators over shared parts that hold the slice function's closure: Rust name -> iterator. Their
+# local's type leaves the closure to rustc (`_`); SplitN and RSplitN are not double-ended.
+CLOSURE_PARTS = {"split": "Split", "rsplit": "RSplit", "splitn": "SplitN", "rsplitn": "RSplitN",
+                 "split_inclusive": "SplitInclusive", "chunk_by": "ChunkBy"}
+SINGLE_ENDED = ("SplitN", "RSplitN")
 NATIVE_RESULTS = {None, "usize", "bool", "&T", f"{ITER}<'_, T>", "Option<&T>", "(&[T], &[T])", "Option<(&[T], &[T])>", "&[u8]",
                   "core::result::Result<usize, usize>", "Option<&[T]>", "Option<(&T, &[T])>",
-                  *(f"{part}<'_, T>" for part in NATIVE_PARTS)}
+                  *(f"{part}<'_, T>" for part in NATIVE_PARTS),
+                  *(f"{prefix}{part}<'_, T, F>" for part in CLOSURE_PARTS.values() for prefix in ("", "core::slice::"))}
 
 
 def part_types():
     """A local of a part iterator: Rust's type, its element inferred; it starts unassigned (no Default)."""
     return tuple((f"dev.rjc.rust.{part}", (f"core::slice::{part}<'_, _>", "<assigned before use>", "owned"))
-                 for part in NATIVE_PARTS)
+                 for part in NATIVE_PARTS) \
+        + tuple((f"dev.rjc.rust.{part}", (f"core::slice::{part}<'_, _, _>", "<assigned before use>", "owned"))
+                for part in CLOSURE_PARTS.values())
 
 
 def part_rows():
@@ -634,8 +653,10 @@ def part_rows():
     import generate_iter
     rows = []
     rules = {"next": generate_iter.NATIVE_ITERATOR["next"], "nextBack": generate_iter.NATIVE_DOUBLE_ENDED["nextBack"]}
-    for part in NATIVE_PARTS:
+    for part in NATIVE_PARTS + tuple(CLOSURE_PARTS.values()):
         for java_name, (parameters, moves, generics, inputs, result, body) in rules.items():
+            if java_name == "nextBack" and part in SINGLE_ENDED:
+                continue
             name = f"__rjc_{part.lower()}_{java_name.lower()}"
             rows.append(families.Row(f"dev.rjc.rust.{part}", java_name, parameters, True, True, name,
                                      families.wrapper(name, generics, inputs, result, body, True), moves))

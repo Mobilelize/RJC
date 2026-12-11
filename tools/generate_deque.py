@@ -294,7 +294,8 @@ class NativeForm:
 
 NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std"}
 # try_reserve and try_reserve_exact give Rust's Result; native code holds its TryReserveError.
-NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]", generate_vec.TRY_RESERVE_RESULT)
+NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]", generate_vec.TRY_RESERVE_RESULT,
+                  "core::result::Result<usize, usize>")
 MAP_RESULTS = (None, "Self", "usize", "bool", "Option<V>", "Option<&V>", "Option<(K, V)>", "Option<(&K, &V)>",
                generate_vec.TRY_RESERVE_RESULT, "Option<&mut V>",
                "Option<alloc::collections::btree_map::OccupiedEntry<'_, K, V, A>>")
@@ -308,7 +309,9 @@ NATIVE_FORMS = {
         "std::collections::VecDeque",
         {"push_back": ("1", False), "push_front": ("1", False), "insert": ("1", False),
          "reserve": ("a1 as usize", False), "reserve_exact": ("a1 as usize", True),
-         "resize": ("(a1 as usize).saturating_sub(a0.len())", False), "append": ("a1.len()", False)},
+         "resize": ("(a1 as usize).saturating_sub(a0.len())", False), "append": ("a1.len()", False),
+         # resize_with extends from repeat_with(..).take(n), whose size hint reserves n, as resize does.
+         "resize_with": ("(a1 as usize).saturating_sub(a0.len())", False)},
         {"with_capacity": "let mut deque = std::collections::VecDeque::new();\n"
                           "    __rjc_reserved::<{T}>(0, a0 as usize, deque.try_reserve_exact(a0 as usize))?;\n    Ok(deque)",
          "split_off": "let mut tail = std::collections::VecDeque::new();\n    let length = a0.len().saturating_sub(a1 as usize);\n"
@@ -480,7 +483,8 @@ class Member:
             return f"{self.SHORT} has no native form yet"
         reason = generate_vec.native_reason(self, form.not_native, form.parameters)
         result = self.signature.result.text if self.signature.result else None
-        return reason or (None if result in form.results or result and generate_vec.ITERATOR_RESULT.fullmatch(result)
+        return reason or (None if result in form.results or result and (generate_vec.ITERATOR_RESULT.fullmatch(result)
+                                                                        or generate_vec.EXTRACT_RESULT.fullmatch(result))
                           else f"result of type {result}")
 
     def row(self):

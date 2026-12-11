@@ -531,6 +531,80 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-40 — extract_if native on every collection that has it
+
+Implemented 2026-12-10: `generate_vec.EXTRACT_RESULT`, `EXTRACT_MIDDLE`, `closure_type` and the
+`held` form of `closure_argument`; `generate_walks.NATIVE_EXTRACTS`.
+
+- **Decision:** `extract_if` of Vec, LinkedList, HashSet, HashMap, BTreeSet and BTreeMap returns
+  Rust's own ExtractIf, by the rule of D-2026-12-10-39: the wrapper names the closure as an `impl`
+  (`std::vec::ExtractIf<'a, u32, impl FnMut(&mut u32) -> bool + 'a>`), the collection is borrowed
+  `&'a mut`, and a BTree range's type is the pair of Bounds of the element. A local of an ExtractIf
+  class infers every type argument (`std::vec::ExtractIf<'_, _, _>`) and starts unassigned. `next`
+  of each class is native; a fault in the function ends that `next`.
+- **Drop:** Rust's ExtractIf is dropped at the end of the local's scope, where Vec's moves the
+  unvisited elements back and the BTree and hash forms stop; the JVM forms keep the collection whole
+  after every `next`. Both leave the same elements. Natively the collection stays borrowed until the
+  scope ends, so a program uses it after a closing brace (as the example does), as with a Drain.
+- **Fails the build:** `NativeExecutionTest#anExtractIfUsedAfterItsVectorChangesFailsTheBuild`
+  (rustc's E0499).
+- **Verified by execution:** `RustCollections.extractClosures` (each collection; a Vec range that
+  panics for an empty vector; u32 and u8 elements written through Places; a LinkedList stopped after
+  two items; a fault inside `next`) over 5 counts × 3 seeds. Native equals plain Java. Native
+  members: 8,101.
+
+### D-2026-12-10-39 — slice iterators that hold the closure, native
+
+Implemented 2026-12-10: `generate_slice.CLOSURE_PARTS`, the closure-part branch of
+`SliceFunction.row`, `part_types` and `part_rows`.
+
+- **Decision:** `split`, `rsplit`, `splitn`, `rsplitn`, `split_inclusive` and `chunk_by` on every
+  shared and mutable slice class return Rust's own iterator. Its closure type is the wrapper's
+  closure around the Java function, which Rust names only as an `impl`: the wrapper returns
+  `core::slice::Split<'a, u32, impl FnMut(&u32) -> bool + 'a>` and the Java function must outlive
+  the borrow (`F: ... + 'a`). A local of the iterator has type `core::slice::Split<'_, _, _>`,
+  rustc infers the element and the closure. `next` of all six and `next_back` of the four that are
+  double-ended (not SplitN, RSplitN) are the shared iterator rows. A fault in the Java function
+  ends the `next` that called it, which is fallible.
+- **Borrow:** the iterator borrows the slice for as long as it lives, as in Rust; rustc refuses a
+  change to the vector meanwhile.
+- **Not here:** the `_mut` forms (items are `&mut [T]`, as for `chunks_mut`), `binary_search_by_key`
+  (`&B`).
+- **Verified by execution:** `RustCollections.sliceSplits` (each function, from the front and the
+  back, u32 elements above i32::MAX, a fault inside `next`) over 5 counts × 3 seeds. Native equals
+  plain Java. Native members: 8,031.
+
+### D-2026-12-10-38 — collection functions that take a closure, native
+
+Implemented 2026-12-10: `generate_vec.closure_shape`, `closure_argument` and the closure branch of
+`native_row`; `generate_deque.NATIVE_RESULTS` adds `Result<usize, usize>`; `resize_with` reserves
+first in the Vec and VecDeque native forms. Picked from the inventory: `parameter of type F` was
+the largest group of recorded reasons.
+
+- **Decision:** one rule for every owned collection: a closure parameter is native when its Rust
+  bound (`FnMut(&T) -> bool`, `FnOnce(&mut T) -> bool`, `FnMut(&K, &mut V) -> bool`,
+  `FnMut() -> T`, `FnMut(&T) -> Ordering`, `FnMut(&mut T) -> K`) has a native form for each
+  parameter and its result. The shape is read from the snapshot's signature, not listed by name.
+  Rust's `&T` reaches the Java function as the element's carrier; `&mut T` as a `Place` of the
+  carrier (`&mut i32` for a u32), copied in and written back after the call when the carrier is
+  not the element type; a map's `&mut V` is passed as it is. Now native: Vec `retain`,
+  `retain_mut`, `dedup_by`, `dedup_by_key`, `resize_with`, `pop_if`; VecDeque `retain`,
+  `retain_mut`, `resize_with`, `pop_front_if`, `pop_back_if`, `partition_point`,
+  `binary_search_by` and (by the new result) `binary_search`; `retain` of HashSet, BTreeSet,
+  BinaryHeap, HashMap and BTreeMap. 216 members.
+- **Allocation:** `resize_with` reserves the missing elements with `try_reserve` first, the
+  amount Vec's `extend_trusted` and VecDeque's TrustedLen `spec_extend` reserve (rust-src 1.94.1
+  vec/mod.rs 3051-3061, vec_deque/mod.rs 2763-2771), so a refusal is a Java error.
+- **Differences from the JVM form, Rust's outcome natively:** `dedup_by_key` compares keys with
+  Rust's `PartialEq` natively and `Objects.equals` on the JVM (a float key: NaN, ±0.0 differ).
+  HashSet and HashMap `retain` visit elements in hashbrown's order, so a closure with effects
+  sees another order than on the JVM. Neither occurs in the example.
+- **Not here:** `extract_if` (its iterator holds the closure; native since D-2026-12-10-40), String `retain`
+  (`FnMut(char)`), `binary_search_by_key` (`&B`), `splice` (`I`).
+- **Verified by execution:** `RustCollections.collectionClosures` (u32 above i32::MAX through
+  Places, u8 deque wrapped, a fault in `resize_with`'s function) over 5 counts × 3 seeds. Native
+  equals plain Java. Native members: 7,877.
+
 ### D-2026-12-10-37 — map entry functions that take a closure, native
 
 Implemented 2026-12-10: `generate_entries.NATIVE_ENTRY_CLOSURES`.
