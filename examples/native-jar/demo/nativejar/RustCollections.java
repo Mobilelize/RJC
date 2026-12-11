@@ -39,6 +39,9 @@ import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.alloc.string.StringDrain;
 import dev.rjc.rust.alloc.vec.VecDrain;
 import dev.rjc.rust.alloc.vec.VecI32;
+import dev.rjc.rust.primitive.SliceMutU32;
+import dev.rjc.rust.primitive.U32;
+import dev.rjc.rust.alloc.vec.VecU32;
 import dev.rjc.rust.alloc.vec.VecU16;
 import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.core.result.Result;
@@ -1061,6 +1064,65 @@ public final class RustCollections {
         sum = sum * 5 + checked.mapOrElse(e -> e * 11, v -> (long) v);
         sum = sum * 5 + checked.inspect(v -> seen.push((long) v)).inspectErr(e -> seen.push(e)).unwrapOr(-3);
         sum = sum * 7 + seen.len() + first.map(v -> v / (b + 2)).unwrapOr(0);
+        return sum;
+    }
+
+    /**
+     * Slice functions that take a function, as Rust's own with a Rust closure: sort_unstable_by and
+     * its key form, binary_search_by, partition_point, is_sorted_by and its key form, fill_with. The
+     * u32 comparison is unsigned (U32.cmp); each comparator ties only on equal values, so the order of
+     * an unstable sort is the one any sort gives.
+     */
+    public static long sliceClosures(int count, int seed) {
+        VecU32 values = VecU32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            values.push(index * seed * 0x2F0F_1234 + seed);
+        }
+        SliceMutU32 view = values.asMutSlice();
+        view.sortUnstableBy((a, b) -> U32.cmp(b, a));
+        long sum = view.isSortedBy((a, b) -> U32.cmp(a, b).isLe()) ? 1 : 0;
+        sum = sum * 3 + view.first().unwrapOr(-1) + view.partitionPoint(v -> U32.cmp(v, 0x8000_0000).isGe());
+        view.sortUnstableByKey(v -> (long) v & 0xFFFF_FFFFL);
+        sum = sum * 3 + (view.isSortedByKey(v -> (long) v & 0xFFFF_FFFFL) ? 1 : 0);
+        Result<Long, Long> found = view.binarySearchBy(v -> U32.cmp(v, seed));
+        sum = sum * 5 + (found.isOk() ? found.unwrap() : -found.unwrapErr() - 1);
+        Result<Long, Long> missing = view.binarySearchBy(v -> U32.cmp(v, 7));
+        sum = sum * 5 + (missing.isOk() ? missing.unwrap() : -missing.unwrapErr() - 1);
+        long total = 0;
+        for (int index = 0; index < view.len(); index++) {
+            total = total * 31 + view.get(index).unwrapOr(0);
+        }
+        VecI32 filled = VecI32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            filled.push(index);
+        }
+        SliceMutI32 target = filled.asMutSlice();
+        target.fillWith(() -> seed * 100 / (count - 3));
+        return sum * 7 + total + target.last().unwrapOr(-5);
+    }
+
+    /**
+     * Entry functions that take a function: and_modify then or_insert_with (the counting idiom),
+     * or_insert_with_key, on a HashMap and a BTreeMap of u32 keys above i32::MAX.
+     */
+    public static long entryClosures(int count, int seed) {
+        HashMapI32<Long> counts = HashMapI32.new_();
+        BTreeMapU32<Long> ordered = BTreeMapU32.new_();
+        for (int index = 0; index < count; index++) {
+            int key = (index * seed) % 5 - 2;
+            {
+                Place<Long> slot = counts.entry(key).andModify(p -> p.set(p.get() + 1)).orInsertWith(() -> 1L);
+                slot.set(slot.get() * 2);
+            }
+            {
+                Place<Long> slot = ordered.entry(key).orInsertWithKey(k -> (long) k & 0xFFFF_FFFFL);
+                slot.set(slot.get() + index);
+            }
+        }
+        long sum = counts.len() * 1000 + ordered.len();
+        for (int key = -2; key <= 2; key++) {
+            sum = sum * 31 + counts.get(key).unwrapOr(-1L) + ordered.get(key).unwrapOr(-1L) % 1_000_003;
+        }
         return sum;
     }
 

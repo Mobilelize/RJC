@@ -51,6 +51,8 @@ public final class RustCollectionsApp {
         for (int count : new int[] {0, 1, 3, 8, 20}) {
             for (int seed : new int[] {1, 2, 5}) {
                 text.append(guard(() -> RustCollections.entries(count, seed))).append(' ');
+                text.append(guard(() -> RustCollections.sliceClosures(count, seed))).append(' ');
+                text.append(guard(() -> RustCollections.entryClosures(count, seed))).append(' ');
             }
         }
         text.append('\n');

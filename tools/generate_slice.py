@@ -533,7 +533,7 @@ class Member:
     # -- native form --
 
     def native_reason(self):
-        if any(entry[0] == "closure" for entry in self.inputs()):
+        if any(entry[0] == "closure" for entry in self.inputs()) and self.name not in NATIVE_CLOSURES:
             return "a closure argument of a slice function has no native form yet"
         kind = self.result_kind()
         if kind is not None and "&mut" in kind:
@@ -548,9 +548,21 @@ class Member:
         rust_name = f"__rjc_{self.java_class.lower()}_{self.name}"
         parameters = [f"a0: {self.reference}"]
         arguments = []
+        generics = []
         for entry in self.inputs():
             kind, name = entry[0], entry[1]
-            if kind == "size":
+            if kind == "closure":
+                # The Java function gets each element as its Java carrier and gives back a value
+                # Rust's closure returns; a produced element goes back from the carrier.
+                items, value, bound = NATIVE_CLOSURES[self.name]
+                given = ", ".join(f"{carrier}" for _ in items)
+                generics += [f"F: FnMut({given}) -> {value.replace('T', carrier)}", *bound]
+                parameters.append(f"mut {name}: F")
+                names = [f"item{index}" for index in range(len(items))]
+                call_items = ", ".join(f"*{item} as {carrier}" for item in names)
+                produced = f"{name}({call_items})" + (f" as {t}" if value == "T" else "")
+                arguments.append(f"|{', '.join(names)}| {produced}")
+            elif kind == "size":
                 parameters.append(f"{name}: i64")
                 arguments.append(f"{name} as usize")
             elif kind == "element":
@@ -581,12 +593,27 @@ class Member:
             # Two borrowed inputs: the result borrows the receiver, which elision cannot tell.
             lifetime, parameters[0] = "<'a>", parameters[0].replace("&", "&'a ", 1)
             result = result.replace("&", "&'a ")
+        if generics:
+            lifetime = f"<{', '.join(([lifetime[1:-1]] if lifetime else []) + generics)}>"
         source = (f"#[inline]\nfn {rust_name}{lifetime}({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
                   f"    __rjc_catch(move || {body})\n}}\n")
         return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters),
                             True, True, rust_name, source)
 
 
+# Slice functions with a closure that native code calls as Rust's own: Rust name -> (the closure's
+# element parameters, its result with T the element's carrier, more generic bounds). The closure
+# receives &T in Rust; Java's function receives the element's carrier by value. Functions with an
+# iterator result over a closure (split, chunk_by) are not here: their iterator holds the closure.
+NATIVE_CLOSURES = {
+    "binary_search_by": (["&T"], "core::cmp::Ordering", []),
+    "partition_point": (["&T"], "bool", []),
+    "is_sorted_by": (["&T", "&T"], "bool", []),
+    "is_sorted_by_key": (["&T"], "K", ["K: PartialOrd"]),
+    "sort_unstable_by": (["&T", "&T"], "core::cmp::Ordering", []),
+    "sort_unstable_by_key": (["&T"], "K", ["K: Ord"]),
+    "fill_with": ([], "T", []),
+}
 # Result types of slice functions that native code has a value for.
 # Iterators over parts of a slice that native code has: Rust's own, over shared parts and without a
 # closure. Their items are &[T], which RjcItem gives Java as the slice (generate_iter.py).

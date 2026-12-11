@@ -531,6 +531,40 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-37 — map entry functions that take a closure, native
+
+Implemented 2026-12-10: `generate_entries.NATIVE_ENTRY_CLOSURES`.
+
+- **Decision:** `Entry::or_insert_with`, `or_insert_with_key` and `and_modify` of HashMap and
+  BTreeMap are Rust's own in native code. `or_insert_with_key`'s closure gets `&K` in Rust and the
+  key's carrier in Java; `and_modify`'s Java function gets `Place<V>`, which is Rust's `&mut V`
+  itself (D-2026-12-10-32), so `andModify(p -> p.set(p.get() + 1))` is Rust's closure over the
+  value. Every row is fallible: a fault in the closure ends the call with it.
+- **Allocation:** unchanged from D-2026-12-10-32: HashMap's `entry` reserved the place first.
+- **Verified by execution:** `RustCollections.entryClosures` (and_modify then or_insert_with, the
+  counting idiom; or_insert_with_key on u32 keys above i32::MAX) over 5 counts × 3 seeds. Native
+  equals plain Java. Native members: 7,661.
+
+### D-2026-12-10-36 — slice functions that take a closure, native
+
+Implemented 2026-12-10: `generate_slice.NATIVE_CLOSURES` and the closure parameters of
+`SliceFunction.row`; `RustKernelEmitter.FUNCTIONS` adds `BiPredicate`.
+
+- **Decision:** `sort_unstable_by`, `sort_unstable_by_key`, `binary_search_by`, `partition_point`,
+  `is_sorted_by`, `is_sorted_by_key` and `fill_with` on every slice class are Rust's own in native
+  code. Rust's closure gets `&T`; the wrapper gives the Java function the element's carrier
+  (`*item as i32` for a u32), and `fill_with` turns the produced carrier back into the element.
+- **Unstable sort:** the JVM form sorts stably (`Arrays.sort` of boxed values); Rust's
+  `sort_unstable_by` leaves the order of elements the comparator calls equal unspecified, and may
+  call the comparator a different number of times. Both meet Rust's contract. Native output equals
+  the JVM's whenever the comparator ties only equal values; a program that observes the order of
+  distinct tied elements or counts comparator calls sees Rust's outcome natively. A comparator
+  that is not a total order may panic in Rust (1.81+) where Java's sort may throw or not.
+- **Not here:** split, rsplit, splitn, split_inclusive and chunk_by (their iterator holds the
+  closure) and binary_search_by_key (its `&B` parameter) keep their recorded reason.
+- **Verified by execution:** `RustCollections.sliceClosures` over 5 counts × 3 seeds (u32 order
+  above i32::MAX, a fault in `fill_with`'s closure). Native equals plain Java. Native members: 7,655.
+
 ### D-2026-12-10-35 — Option and Result functions that take a closure, native
 
 Implemented 2026-12-10: `generate_option.NATIVE_CLOSURES`; `RustKernelEmitter.FUNCTIONS` adds

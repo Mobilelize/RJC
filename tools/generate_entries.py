@@ -327,6 +327,18 @@ NATIVE_ENTRY = {
 }
 
 
+# Entry functions that take a closure (Java parameters 1, the entry moves): Java name -> (the
+# closure's bound, result, body). A fault in the closure ends the call with that fault.
+NATIVE_ENTRY_CLOSURES = {
+    "orInsertWith": ("F: FnOnce() -> V", "&'a mut V", "a0.or_insert_with(a1)"),
+    # Rust's closure gets &K; Java's function gets the key's carrier.
+    "orInsertWithKey": ("F: FnOnce(<K as RjcItem>::Java) -> V", "&'a mut V",
+                        "a0.or_insert_with_key(|key| a1(RjcItem::java(*key)))"),
+    # Java's function gets the Place of the value, Rust's closure the &mut V itself.
+    "andModify": ("F: FnOnce(&mut V)", "{P}::Entry<'a, K, V>", "a0.and_modify(a1)"),
+}
+
+
 def native_types():
     types = tuple((f"dev.rjc.rust.{prefix}{name}", (f"{path}::{name}<'_, _, _>", "<assigned before use>", "owned"))
                   for prefix, path in NATIVE_PATHS.items() for name in NATIVE_ENTRY)
@@ -353,6 +365,13 @@ def native_rows():
                           f"    {body}\n}}\n")
                 rows.append(families.Row(f"dev.rjc.rust.{prefix}{name}", java_name, parameters, True, False, rust, source,
                                          True if moves else False))
+        for java_name, (closure, result, body) in NATIVE_ENTRY_CLOSURES.items():
+            rust = f"__rjc_{prefix.lower()}entry_{java_name.lower()}"
+            bound = key_bound + (" + RjcItem" if "RjcItem::java(" in body else "")
+            rows.append(families.Row(f"dev.rjc.rust.{prefix}Entry", java_name, 1, True, True, rust,
+                                     families.wrapper(rust, ["'a", bound, "V: Copy", closure],
+                                                      [f"a0: {path}::Entry<'a, K, V>", "a1: F"],
+                                                      result.replace("{P}", path), body, True), True))
     rows.append(families.Row("dev.rjc.runtime.Place", "get", 0, True, False, "__rjc_place_get",
                              "#[inline]\nfn __rjc_place_get<T: Copy>(a0: &mut T) -> T {\n    *a0\n}\n"))
     rows.append(families.Row("dev.rjc.runtime.Place", "set", 1, True, False, "__rjc_place_set",
