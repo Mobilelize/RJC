@@ -484,11 +484,15 @@ class Member:
         reason = generate_vec.native_reason(self, form.not_native, form.parameters)
         result = self.signature.result.text if self.signature.result else None
         return reason or (None if result in form.results or result and (generate_vec.ITERATOR_RESULT.fullmatch(result)
-                                                                        or generate_vec.EXTRACT_RESULT.fullmatch(result))
+                                                                        or generate_vec.EXTRACT_RESULT.fullmatch(result)
+                                                                        or result in walks.MAP_PROJECTIONS)
                           else f"result of type {result}")
 
     def row(self):
         form = NATIVE_FORMS[self.PATH]
+        projection = walks.MAP_PROJECTIONS.get(self.signature.result.text) if self.signature.result else None
+        if projection is not None:
+            return walks.map_projection_row(self, form.path, projection)
         return generate_vec.native_row(self, self.t, form.path, form.reserving, form.reserve, form.bodies, form.valued)
 
     def java(self):

@@ -744,6 +744,25 @@ NATIVE_EXTRACTS = {"VecExtractIf": "std::vec::ExtractIf<'_, _, _>",
 # A collection's IntoIter, which owns the collection's elements; its local starts unassigned too.
 NATIVE_INTO = {walk.java: f"std::collections::{walk.path.split('::')[-2]}::IntoIter<{{0}}{', {1}' if walk.item == '(K, V)' else ''}>"
                for walk in INTO_WALKS.values()}
+# Map projections are owned walks. Rust infers the key type from the moved map, because Java's
+# generic key names only its carrier. The shared iterator rows convert items at the point of use.
+MAP_PROJECTIONS = {f"{walk.path}<K, V, A>": (walk, f"std::collections::{walk.module.rsplit('::', 1)[-1]}::{walk.name}")
+                   for walk in WALKS if walk.name in ("IntoKeys", "IntoValues")}
+NATIVE_INTO.update({walk.java: f"{path}<_, {{1}}>"
+                    for walk, path in MAP_PROJECTIONS.values()})
+
+
+def map_projection_row(member, map_type, projection):
+    """Move the map into std's own IntoKeys or IntoValues. The Java value type remains Copy."""
+    _, iterator = projection
+    element = member.t.rust
+    rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
+    source = families.wrapper(rust_name, ["V: Copy"], [f"a0: {map_type}<{element}, V>"],
+                              f"{iterator}<{element}, V>", f"a0.{member.name}()", False)
+    return families.Row(f"dev.rjc.rust.{member.java_class}", member.translation.name, 0, True, False,
+                        rust_name, source, True)
+
+
 # The collections whose intoIter() native code calls: Rust's IntoIterator::into_iter, which moves
 # the collection, as Vec's does (generate_sources.py).
 INTO_COLLECTIONS = re.compile(r"std::collections::(VecDeque|BinaryHeap|BTreeSet|HashSet|LinkedList|BTreeMap|HashMap)<")

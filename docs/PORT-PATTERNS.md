@@ -141,7 +141,7 @@ A signal says which recipe to read first. A port is done when its rustc comparis
 - **Signal:** an order function (cmp, partial_cmp, lt, le, gt, ge, max, min, clamp, is_sorted, sort).
 - **Recipe:** Compare by the Rust type's own order: in Java by the element type's compare (t.compare in generate_families.py), in native code on the Rust values, never on the Java carriers.
 - **Example:** Iterator::cmp and friends (D-2026-12-10-31): Java bodies per element type, native rows on Rust items.
-- **Pitfalls:** An unsigned value is carried by a signed Java value: u32::MAX is -1 in Java. Equality is safe on the carrier; order is not. Test with the type's MAX.
+- **Pitfalls:** An unsigned value is carried by a signed Java value: u32::MAX is -1 in Java. Keep the Rust item type inside an iterator and use RjcItem::java when yielding to Java code. Test with the type's MAX.
 
 ### P19 — A &mut into a collection (Place)
 

@@ -333,6 +333,31 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-11-01 — native String retain and into_bytes
+
+Generate `retain` through the shared closure adapter. A Rust `char` becomes
+the predicate's Java `int` code point. Native code uses `String::retain` and
+unwinds through its drop guard if the predicate faults. The generated JVM
+body commits the kept UTF-8 prefix in `finally` and propagates the exception.
+Native `intoBytes` moves the String and returns its backing Vec directly. The
+JVM preserves the existing behavior of copying the bytes and leaving the
+receiver empty. `RustVecTest` uses rustc to check retained text and capacity,
+including faults after rejecting or moving multibyte scalars. `RustVectors`
+exercises both native operations and predicate faults, and `NativeExecutionTest`
+requires rustc E0382 for using the moved String.
+
+### D-2026-12-11-02 — native map key and value projections
+
+`generate_walks` registers the owned projection iterator types and emits
+moving wrappers for BTreeMap and HashMap `intoKeys` and `intoValues`. Native
+code uses Rust's collection and iterator directly. Both projections infer
+the key type from the moved map. The shared iterator wrappers convert items
+to their Java carriers as they are yielded, so an unsigned tree still
+traverses its keys in Rust's unsigned order.
+`RustCollections` exercises bidirectional tree iteration, exact lengths, and
+order-independent checks for hash projections. `NativeExecutionTest` requires
+rustc E0382 for using the moved map.
+
 ### D-2026-12-07-05 — facts are derived, rules are the only hand-written part
 
 For the generated library, a person writes one rule per pattern.

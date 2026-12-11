@@ -10,26 +10,6 @@ alloc::collections::BTreeMap::get_mut	BTreeMapU32	getMut	returns a Place, which 
 alloc::collections::BTreeMap::get_mut	BTreeMapU64	getMut	returns a Place, which has no native form
 alloc::collections::BTreeMap::get_mut	BTreeMapU8	getMut	returns a Place, which has no native form
 alloc::collections::BTreeMap::get_mut	BTreeMapUSize	getMut	returns a Place, which has no native form
-alloc::collections::BTreeMap::into_keys	BTreeMapI16	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapI32	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapI64	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapI8	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapISize	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapU16	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapU32	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapU64	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapU8	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_keys	BTreeMapUSize	intoKeys	result of type alloc::collections::btree_map::IntoKeys<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapI16	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapI32	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapI64	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapI8	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapISize	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapU16	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapU32	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapU64	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapU8	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
-alloc::collections::BTreeMap::into_values	BTreeMapUSize	intoValues	result of type alloc::collections::btree_map::IntoValues<K, V, A>
 alloc::collections::BTreeMap::iter_mut	BTreeMapI16	iterMut	result of type alloc::collections::btree_map::IterMut<'_, K, V>
 alloc::collections::BTreeMap::iter_mut	BTreeMapI32	iterMut	result of type alloc::collections::btree_map::IterMut<'_, K, V>
 alloc::collections::BTreeMap::iter_mut	BTreeMapI64	iterMut	result of type alloc::collections::btree_map::IterMut<'_, K, V>
@@ -309,8 +289,6 @@ alloc::collections::VecDeque::shrink_to_fit	VecDequeUSize	shrinkToFit	reallocate
 alloc::collections::binary_heap::PeekMut::pop	*	*	a PeekMut comes only from peek_mut, which has no native form
 alloc::string::String::from_utf16	RustString	fromUtf16	Rust makes its error only inside from_utf16, which allocates inside std first
 alloc::string::String::from_utf8_lossy	RustString	fromUtf8Lossy	returns a Cow, borrowed or owned, which has no native form
-alloc::string::String::into_bytes	RustString	intoBytes	consumes the receiver
-alloc::string::String::retain	RustString	retain	takes a closure
 alloc::string::String::shrink_to	RustString	shrinkTo	reallocates inside std
 alloc::string::String::shrink_to_fit	RustString	shrinkToFit	reallocates inside std
 alloc::vec::Vec::shrink_to	VecF32	shrinkTo	reallocates inside std
@@ -599,26 +577,6 @@ slice::splitn_mut	SliceMutU64	splitnMut	a closure argument of a slice function h
 slice::splitn_mut	SliceMutU8	splitnMut	a closure argument of a slice function has no native form yet
 slice::splitn_mut	SliceMutUSize	splitnMut	a closure argument of a slice function has no native form yet
 std::collections::HashMap::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
-std::collections::HashMap::into_keys	HashMapI16	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapI32	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapI64	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapI8	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapISize	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapU16	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapU32	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapU64	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapU8	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_keys	HashMapUSize	intoKeys	result of type std::collections::hash_map::IntoKeys<K, V, A>
-std::collections::HashMap::into_values	HashMapI16	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapI32	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapI64	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapI8	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapISize	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapU16	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapU32	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapU64	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapU8	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
-std::collections::HashMap::into_values	HashMapUSize	intoValues	result of type std::collections::hash_map::IntoValues<K, V, A>
 std::collections::HashMap::iter_mut	HashMapI16	iterMut	result of type std::collections::hash_map::IterMut<'_, K, V>
 std::collections::HashMap::iter_mut	HashMapI32	iterMut	result of type std::collections::hash_map::IterMut<'_, K, V>
 std::collections::HashMap::iter_mut	HashMapI64	iterMut	result of type std::collections::hash_map::IterMut<'_, K, V>

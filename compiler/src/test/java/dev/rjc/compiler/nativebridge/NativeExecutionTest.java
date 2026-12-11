@@ -393,6 +393,26 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
     }
 
+    @org.junit.jupiter.api.Test
+    void aStringUsedAfterIntoBytesTookItFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                var text = dev.rjc.rust.alloc.string.RustString.new_();
+                text.push(x);
+                var bytes = text.intoBytes();
+                return bytes.len() + text.len();""");
+        assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
+    }
+
+    @org.junit.jupiter.api.Test
+    void aMapUsedAfterIntoValuesTookItFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                var map = dev.rjc.rust.std.collections.HashMapU32.<Long>new_();
+                map.insert(x, 4L);
+                var items = map.intoValues();
+                return items.len() + map.len();""");
+        assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
+    }
+
     /**
      * A slice iterator yields references and a range yields values. Java sees Integer for both;
      * Rust does not chain them, so the native build fails. copied() makes the items values.

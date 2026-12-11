@@ -277,15 +277,18 @@ public final class RustString {
     @Rust("#retain")
     public void retain(Predicate<Integer> f) {
         int kept = 0;
-        for (int at = 0; at < length; ) {
-            int width = width(at);
-            if (f.test(codePoint(at))) {
-                System.arraycopy(data, at, data, kept, width);
-                kept += width;
+        try {
+            for (int at = 0; at < length; ) {
+                int width = width(at);
+                if (f.test(codePoint(at))) {
+                    System.arraycopy(data, at, data, kept, width);
+                    kept += width;
+                }
+                at += width;
             }
-            at += width;
+        } finally {
+            length = kept;
         }
-        length = kept;
     }
 
     /**

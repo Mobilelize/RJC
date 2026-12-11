@@ -6,6 +6,7 @@ import dev.rjc.rust.alloc.collections.btree_map.BTreeMapOccupiedEntry;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.std.collections.HashMapI32;
+import dev.rjc.rust.std.collections.HashMapU32;
 import dev.rjc.rust.alloc.collections.BTreeMapU32;
 import dev.rjc.rust.alloc.collections.BTreeSetI32;
 import dev.rjc.rust.alloc.collections.BTreeSetU8;
@@ -728,6 +729,50 @@ public final class RustCollections {
             entry = fromMap.next();
         }
         return sum * 31 + heapSum * 1009 + hashedSum * 17 + mapSum * 13 + (long) (listSum * 1024);
+    }
+
+    /** Move each map into a key or value iterator, keeping Rust's order for the tree. */
+    public static long consumeMapProjections(int count) {
+        BTreeMapU32<Long> sortedKeys = BTreeMapU32.new_();
+        BTreeMapU32<Long> sortedValues = BTreeMapU32.new_();
+        HashMapU32<Long> hashedKeys = HashMapU32.new_();
+        HashMapU32<Long> hashedValues = HashMapU32.new_();
+        for (int index = 0; index < count; index++) {
+            int signedKey = index * 7 % 11 - 4;
+            int unsignedKey = index % 2 == 0 ? signedKey : index;
+            long value = index * 3L - 10;
+            sortedKeys.insert(unsignedKey, value);
+            sortedValues.insert(unsignedKey, value);
+            hashedKeys.insert(unsignedKey, value);
+            hashedValues.insert(unsignedKey, value);
+        }
+
+        var keys = sortedKeys.intoKeys();
+        long ordered = keys.len();
+        ordered = ordered * 31 + keys.nextBack().unwrapOr(-20);
+        ordered = ordered * 31 + keys.next().unwrapOr(-21);
+        for (Option<Integer> key = keys.nextBack(); key.isSome(); key = keys.nextBack()) {
+            ordered = ordered * 31 + key.unwrap();
+        }
+
+        var values = sortedValues.intoValues();
+        ordered = ordered * 31 + values.len();
+        ordered = ordered * 31 + values.nextBack().unwrapOr(-20L);
+        for (Option<Long> value = values.next(); value.isSome(); value = values.next()) {
+            ordered = ordered * 31 + value.unwrap();
+        }
+
+        var unorderedKeys = hashedKeys.intoKeys();
+        long unordered = unorderedKeys.len();
+        for (Option<Integer> key = unorderedKeys.next(); key.isSome(); key = unorderedKeys.next()) {
+            unordered += key.unwrap() * 17L;
+        }
+        var unorderedValues = hashedValues.intoValues();
+        unordered += unorderedValues.len() * 31;
+        for (Option<Long> value = unorderedValues.next(); value.isSome(); value = unorderedValues.next()) {
+            unordered += value.unwrap() * 13;
+        }
+        return ordered * 31 + unordered;
     }
 
     /**

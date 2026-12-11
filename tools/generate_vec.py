@@ -138,7 +138,7 @@ EXTRACT_MIDDLE = {"vec": "", "collections::linked_list": "", "collections::hash_
                   "collections::hash_map": ", V", "collections::btree_set": ", {R}", "collections::btree_map": ", V, {R}"}
 CLOSURE_BOUND = re.compile(r"(FnMut|FnOnce|Fn)\((.*)\)(?: -> (.+))?")
 # A closure parameter of Rust's closure -> the Java function's parameter (`{C}` the element's carrier).
-CLOSURE_INPUTS = {"&T": "{C}", "&K": "{C}", "&mut T": "&mut {C}", "&mut V": "&mut V"}
+CLOSURE_INPUTS = {"&T": "{C}", "&K": "{C}", "&mut T": "&mut {C}", "&mut V": "&mut V", "char": "i32"}
 CLOSURE_RESULTS = ("bool", "T", "core::cmp::Ordering")
 
 
@@ -203,6 +203,8 @@ def closure_argument(name, shape, element, carrier, held=False):
             before.append(f"let mut held{index} = *{item} as {carrier};")
             arguments.append(f"&mut held{index}")
             after.append(f"*{item} = held{index} as {element};")
+        elif entry == "char":
+            arguments.append(f"{item} as i32")
         else:
             arguments.append(item)
     call = f"{name}({', '.join(arguments)})" + (f" as {element}" if result == "T" and carrier != element else "")
@@ -811,16 +813,20 @@ STRING_RULES = {
         System.arraycopy(data, (int) at, tail.data, 0, tail.length);
         length = (int) at;
         return tail;""",
+    # The drop guard in Rust's String::retain sets len to the kept prefix even on unwind.
     "retain": """int kept = 0;
-        for (int at = 0; at < length; ) {
-            int width = width(at);
-            if (f.test(codePoint(at))) {
-                System.arraycopy(data, at, data, kept, width);
-                kept += width;
+        try {
+            for (int at = 0; at < length; ) {
+                int width = width(at);
+                if (f.test(codePoint(at))) {
+                    System.arraycopy(data, at, data, kept, width);
+                    kept += width;
+                }
+                at += width;
             }
-            at += width;
-        }
-        length = kept;""",
+        } finally {
+            length = kept;
+        }""",
     # The bytes of a String are a Vec<u8>, so its reservation is Vec<u8>'s (string.rs 1304, 1345).
     "try_reserve": "TRY_RESERVE_AMORTIZED",
     "try_reserve_exact": "TRY_RESERVE_EXACT",
@@ -909,7 +915,7 @@ STRING_NATIVE_BODIES = {
                   "    __rjc_catch(move || { tail.push_str(&a0[a1 as usize..]); a0.truncate(a1 as usize); tail })"),
 }
 STRING_NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std",
-                     "retain": "takes a closure", "into_bytes": "consumes the receiver", **generate_utf.NOT_NATIVE}
+                     **generate_utf.NOT_NATIVE}
 STRING_NATIVE_BODIES.update(generate_utf.NATIVE_BODIES)
 STRING_RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
 STRING_ADAPTED = {"try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError",
@@ -922,7 +928,15 @@ STRING_ADAPTED = {"try_reserve": "a capacity a Java array cannot have is refused
 STRING_STATES = [("0:", 0, ""), ("1:a", 1, "a"), ("6:héllo", 6, "héllo"), ("12:a\U0001F600b", 12, "a\U0001F600b")]
 STRING_CHARS = [0x61, 0xE9, 0x1F600]
 STRING_TEXTS = ["", "x", "é\U0001F600"]
-STRING_PREDICATES = {"ascii": ("c.is_ascii()", "c < 128"), "nota": ("c != 'a'", "c != 97")}
+STRING_PREDICATES = {
+    "ascii": ("c.is_ascii()", "return c < 128;"),
+    "nota": ("c != 'a'", "return c != 97;"),
+    "none": ("false", "return false;"),
+    "failEmoji": ("{ assert_ne!(c, '\\u{1f600}'); c != 'a' }",
+                  'if (c == 0x1F600) throw new Panic("predicate failed"); return c != 97;'),
+    "failB": ("{ assert_ne!(c, 'b'); c != 'a' }",
+              'if (c == 98) throw new Panic("predicate failed"); return c != 97;'),
+}
 
 
 OWNED_STRING = ("an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the "
@@ -956,15 +970,22 @@ class StringMember:
         return STRING_NOT_NATIVE.get(self.name)
 
     def row(self):
-        """The table entry and the Rust function native code calls. Every String is passed as &mut."""
+        """The table entry and Rust wrapper for an owned String operation."""
         rust_name = f"__rjc_rust_string_{self.name}"
-        parameters, arguments, chars = [], [], []
+        parameters, arguments, chars, generics = [], [], [], []
+        consumes = self.signature.receiver == "self"
         if self.signature.receiver:
-            parameters.append("a0: &mut String")
+            parameters.append("a0: String" if consumes else "a0: &mut String")
             arguments.append("a0")
         for _, kind in self.signature.parameters:
             name = f"a{len(parameters)}"
-            if kind.text == "usize":
+            shape = closure_shape(self, kind)
+            if shape is not None:
+                closure, bound = closure_argument(name, shape, "char", "i32")
+                generics += [f"F{name}: {bound}", *shape[3]]
+                parameters.append(f"{'mut ' if shape[0] == 'FnMut' else ''}{name}: F{name}")
+                arguments.append(closure)
+            elif kind.text == "usize":
                 parameters.append(f"{name}: i64")
                 arguments.append(f"{name} as usize")
             elif kind.text == "char":
@@ -1001,7 +1022,7 @@ class StringMember:
             kind, call = "i64", f"{call} as i64"
         elif result.text == "bool":
             kind = "bool"
-        elif result.text in ("&[u8]", "&str"):
+        elif result.text in ("&[u8]", "&str", "Vec<u8>"):
             kind = result.text
         elif result.text == TRY_RESERVE_RESULT:
             kind = "Result<(), std::collections::TryReserveError>"
@@ -1011,6 +1032,10 @@ class StringMember:
             kind = generate_utf.NATIVE_RESULTS[result.text]
         else:
             raise ValueError(f"{self.identifier}: no native result of type {result.text}")
+        if self.name == "into_bytes":
+            source = families.wrapper(rust_name, generics, parameters, kind, call, False)
+            return families.Row(f"dev.rjc.rust.{STRING_CLASS}", self.translation.name, 0, True, False,
+                                rust_name, source, consumes)
         if self.name in STRING_NATIVE_BODIES:
             body = STRING_NATIVE_BODIES[self.name]
         else:
@@ -1021,9 +1046,10 @@ class StringMember:
                 reserving = f"__rjc_reserve_string(a0, {additional}, {str(exact).lower()})?;"
                 reserving = (f"if {condition} {{ {reserving} }}" if condition else reserving) + "\n    "
             body = "".join(chars) + reserving + f"__rjc_catch(move || {call})"
-        source = (f"#[inline]\nfn {rust_name}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
+        type_parameters = f"<{', '.join(generics)}>" if generics else ""
+        source = (f"#[inline]\nfn {rust_name}{type_parameters}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
                   f"    {body}\n}}\n")
-        moves = any(kind.text == "Vec<u8>" for _, kind in self.signature.parameters)
+        moves = consumes or any(kind.text == "Vec<u8>" for _, kind in self.signature.parameters)
         return families.Row(f"dev.rjc.rust.{STRING_CLASS}", self.translation.name, len(self.translation.parameters),
                             bool(self.signature.receiver), True, rust_name, source, moves)
 
@@ -1058,8 +1084,11 @@ class StringMember:
         for kind, name in self.inputs():
             texts.append(f"t_{name}")
             if kind == "state":
+                states = STRING_STATES
+                if self.name == "retain":
+                    states = [*states, ("12:aé😀b", 12, "aé😀b")]
                 rows = ", ".join(f'("{text}", {capacity}usize, "{families.rust_string(value)[1:-1]}")'
-                                 for text, capacity, value in STRING_STATES)
+                                 for text, capacity, value in states)
                 code += f"    for &(t_{name}, c_{name}, i_{name}) in &[{rows}] {{\n"
                 setup += f"            let mut {name} = make_string(c_{name}, i_{name});\n"
             elif kind == "size":
@@ -1091,12 +1120,16 @@ class StringMember:
                 arguments.append(name)
         call = f"s.{self.name}({', '.join(arguments)})" if self.signature.receiver else f"String::{self.name}({', '.join(arguments)})"
         parts = []
+        assignment = f"let r = {call};"
+        if self.name == "retain":
+            assignment = f"let r = catch_unwind(AssertUnwindSafe(|| {call}));"
+            parts.append('String::from(if r.is_ok() { "ok" } else { "panic" })')
         if self.signature.result is not None:
             parts.append(self.rust_result(self.signature.result))
         if self.signature.receiver and self.signature.receiver != "self":     # a moved receiver has no state
             parts.append("string_state(&s)")
         code += (f"        let out = catch_unwind(AssertUnwindSafe(|| {{\n{setup}"
-                 f"            let r = {call};\n            [{', '.join(parts)}].join(\"~\")\n"
+                 f"            {assignment}\n            [{', '.join(parts)}].join(\"~\")\n"
                  f"        }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
                  f"        println!(\"{self.identifier}\\t{{}}\\t{{}}\", [{', '.join(texts) or 'String::new().as_str()'}].join(\",\"), out);\n")
         return code + "    }\n" * len(self.inputs())
@@ -1157,7 +1190,10 @@ class StringMember:
         else:
             call = f"s.{self.translation.name}({', '.join(arguments)})"
         parts = ["state(s)"] if self.signature.receiver and self.signature.receiver != "self" else []
-        if self.signature.result is not None:
+        if self.name == "retain":
+            statements += f'String status = "ok"; try {{ {call}; }} catch (Panic panic) {{ status = "panic"; }} '
+            parts.insert(0, "status")
+        elif self.signature.result is not None:
             statements += f"var r = {call}; "
             result = self.signature.result.text
             parts.insert(0, "fromUtf8(r)" if result == generate_utf.FROM_UTF8_RESULT else "fromUtf16(r)" if result == generate_utf.FROM_UTF16_RESULT
@@ -1338,7 +1374,7 @@ STRING_TEST_METHODS = f"""
 
     private static Predicate<Integer> predicateString(String name) {{
         return switch (name) {{
-{"".join(f'            case "{text}" -> c -> {java};{chr(10)}' for text, (_, java) in STRING_PREDICATES.items())}            default -> throw new AssertionError(name);
+{"".join(f'            case "{text}" -> c -> {{ {java} }};{chr(10)}' for text, (_, java) in STRING_PREDICATES.items())}            default -> throw new AssertionError(name);
         }};
     }}
 

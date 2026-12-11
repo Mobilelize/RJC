@@ -793,8 +793,11 @@ class RustVecTest {
 
     private static Predicate<Integer> predicateString(String name) {
         return switch (name) {
-            case "ascii" -> c -> c < 128;
-            case "nota" -> c -> c != 97;
+            case "ascii" -> c -> { return c < 128; };
+            case "nota" -> c -> { return c != 97; };
+            case "none" -> c -> { return false; };
+            case "failEmoji" -> c -> { if (c == 0x1F600) throw new Panic("predicate failed"); return c != 97; };
+            case "failB" -> c -> { if (c == 98) throw new Panic("predicate failed"); return c != 97; };
             default -> throw new AssertionError(name);
         };
     }
@@ -872,7 +875,7 @@ class RustVecTest {
             case "String::remove" -> guard(() -> { RustString s = makeString(a[0]); var r = s.remove(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(s)); });
             case "String::truncate" -> guard(() -> { RustString s = makeString(a[0]); s.truncate(Long.parseUnsignedLong(a[1])); return String.join("~", state(s)); });
             case "String::split_off" -> guard(() -> { RustString s = makeString(a[0]); var r = s.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", state(r), state(s)); });
-            case "String::retain" -> guard(() -> { RustString s = makeString(a[0]); s.retain(predicateString(a[1])); return String.join("~", state(s)); });
+            case "String::retain" -> guard(() -> { RustString s = makeString(a[0]); String status = "ok"; try { s.retain(predicateString(a[1])); } catch (Panic panic) { status = "panic"; } return String.join("~", status, state(s)); });
             case "String::try_reserve" -> guard(() -> { RustString s = makeString(a[0]); var r = s.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(s)); });
             case "String::try_reserve_exact" -> guard(() -> { RustString s = makeString(a[0]); var r = s.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(s)); });
             case "String::extend_from_within" -> guard(() -> { RustString s = makeString(a[0]); s.extendFromWithin(sizes(a[1])); return String.join("~", state(s)); });

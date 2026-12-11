@@ -4,6 +4,21 @@ Updated: 2026-12-06
 
 ## Current checkpoint
 
+### Owned String and map projections (2026-12-11)
+
+Native `RustString.retain` accepts a Unicode scalar predicate, and `intoBytes`
+moves the native String into a `Vec<u8>`. On the JVM, `retain` commits the
+retained prefix even when the predicate throws. Native BTreeMap and HashMap
+`intoKeys` and `intoValues` move the map for every supported key class. An
+unsigned key keeps its Rust type in the iterator and is converted to its Java
+carrier when yielded.
+
+The generator records 8,153 native members and 619,569 Rust comparison cases,
+including 25 `String::retain` cases. On Windows x86-64, `rjcVerifyLocal`
+passed with 380 JUnit and 42 Python tool tests. The native examples matched
+plain Java through FFM on Java 22 and JNI on Java 8, 11, 17 and 21. The
+separate Stage 2 borrow comparison passed with rustc 1.94.1.
+
 ### Stable Rust toolchain and execution plan
 
 - [The execution plan](EXECUTION-PLAN.md) records the current native IR

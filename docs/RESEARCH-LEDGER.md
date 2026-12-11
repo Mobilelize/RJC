@@ -1,5 +1,26 @@
 # Research ledger
 
+## 2026-12-11 — owned String and map projections
+
+Source used for both families is the installed rust-src 1.94.1 at
+`e408947bfd200af42db322daf0fadfe7e26d3bd1` (Rust library, Apache-2.0 OR MIT).
+RJC delegates to the public operations in native code and copies no upstream source.
+
+- `alloc/src/string.rs:1030–1036` implements `String::into_bytes` by moving its
+  backing `Vec<u8>`. `String::retain` at `1644–1694` tests each decoded `char` in
+  order, advances the read index after the predicate returns, and uses
+  `SetLenOnDrop` to fix the length to the kept prefix during unwinding. It does
+  not grow the buffer. `alloctests/tests/string.rs:477–510` exercises a throwing
+  predicate after both a deletion and a kept multibyte scalar.
+- `alloc/src/collections/btree/map.rs:1524–1548` and
+  `std/src/collections/hash/map.rs:514–516,609–611` move the map into `IntoIter`
+  inside `IntoKeys` or `IntoValues`. Their iterator implementations in
+  `btree/map.rs:2203–2305` and `hash/map.rs:2309–2383` project and discard the
+  other field at each step. Both report the exact remaining length. Only the
+  BTreeMap projections are double-ended. `std/src/collections/hash/map/tests.rs:463–485`
+  sorts the projected items before checking them because hash iteration order
+  is unspecified.
+
 ## 2026-12-06 — stable borrowed array provenance
 
 Rust `f8297e351a40c1439a467bbbb6879088047f50b3`,

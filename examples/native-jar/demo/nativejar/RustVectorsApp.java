@@ -28,6 +28,18 @@ public final class RustVectorsApp {
         }
         text.append(RustVectors.repeat(3, "é")).append('|').append(RustVectors.pick(1)).append('|')
                 .append(RustVectors.pick(0)).append('|').append(RustVectors.echo("😀")).append('\n');
+        for (String piece : new String[] {"", "aa", "aé😀b", "中😀😀é"}) {
+            for (int rejected : new int[] {0x61, 0xE9, 0x1F600}) {
+                text.append(RustVectors.retainBytes(piece, rejected, 1)).append(' ');
+            }
+            text.append('\n');
+        }
+        try {
+            RustVectors.retainBytes("aé😀", 'a', 0);
+            throw new AssertionError("retain predicate should throw");
+        } catch (ArithmeticException fault) {
+            text.append(fault.getMessage()).append('\n');
+        }
         for (int count : new int[] {0, 1, 2, 5}) {
             for (long at : new long[] {0, 1, 2, 3, 4, 7, 40, -1}) {
                 for (String piece : new String[] {"", "xy", "é", "😀"}) {

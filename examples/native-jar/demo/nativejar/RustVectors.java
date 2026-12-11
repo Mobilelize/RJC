@@ -149,6 +149,19 @@ public final class RustVectors {
                 + tail.capacity() * 7 + (empty ? 1 : 0);
     }
 
+    /** Keep Unicode scalar values, then consume the String and read the UTF-8 bytes as a Vec. */
+    public static long retainBytes(String piece, int rejected, int divisor) {
+        RustString text = RustString.withCapacity(32);
+        text.pushStr(piece);
+        text.retain(codePoint -> codePoint != rejected && (codePoint % divisor >= 0));
+        VecU8 bytes = text.intoBytes();
+        long result = bytes.capacity();
+        for (long index = 0; index < bytes.len(); index++) {
+            result = result * 31 + (bytes.asSlice().index(index) & 255);
+        }
+        return result;
+    }
+
     /**
      * A String result: native code builds a Rust String and returns a view of it; the Java caller
      * gets a java.lang.String with the same text.

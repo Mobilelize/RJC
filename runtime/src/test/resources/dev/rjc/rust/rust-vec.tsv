@@ -5385,14 +5385,31 @@ String::split_off	12:a😀b,2	panic
 String::split_off	12:a😀b,3	panic
 String::split_off	12:a😀b,5	1~b~12~a😀
 String::split_off	12:a😀b,9	panic
-String::retain	0:,ascii	0~
-String::retain	0:,nota	0~
-String::retain	1:a,ascii	1~a
-String::retain	1:a,nota	1~
-String::retain	6:héllo,ascii	6~hllo
-String::retain	6:héllo,nota	6~héllo
-String::retain	12:a😀b,ascii	12~ab
-String::retain	12:a😀b,nota	12~😀b
+String::retain	0:,ascii	ok~0~
+String::retain	0:,nota	ok~0~
+String::retain	0:,none	ok~0~
+String::retain	0:,failEmoji	ok~0~
+String::retain	0:,failB	ok~0~
+String::retain	1:a,ascii	ok~1~a
+String::retain	1:a,nota	ok~1~
+String::retain	1:a,none	ok~1~
+String::retain	1:a,failEmoji	ok~1~
+String::retain	1:a,failB	ok~1~
+String::retain	6:héllo,ascii	ok~6~hllo
+String::retain	6:héllo,nota	ok~6~héllo
+String::retain	6:héllo,none	ok~6~
+String::retain	6:héllo,failEmoji	ok~6~héllo
+String::retain	6:héllo,failB	ok~6~héllo
+String::retain	12:a😀b,ascii	ok~12~ab
+String::retain	12:a😀b,nota	ok~12~😀b
+String::retain	12:a😀b,none	ok~12~
+String::retain	12:a😀b,failEmoji	panic~12~
+String::retain	12:a😀b,failB	panic~12~😀
+String::retain	12:aé😀b,ascii	ok~12~ab
+String::retain	12:aé😀b,nota	ok~12~é😀b
+String::retain	12:aé😀b,none	ok~12~
+String::retain	12:aé😀b,failEmoji	panic~12~é
+String::retain	12:aé😀b,failB	panic~12~é😀
 String::try_reserve	0:,0	ok ()~0~
 String::try_reserve	0:,1	ok ()~8~
 String::try_reserve	0:,2	ok ()~8~

@@ -11,6 +11,7 @@ public final class RustCollectionsApp {
         var text = new StringBuilder();
         for (int count : new int[] {0, 1, 2, 3, 4, 5, 9, 100}) {
             text.append(RustCollections.pushAndPop(count, 7)).append('\n');
+            text.append(RustCollections.consumeMapProjections(count)).append('\n');
             for (long at : new long[] {0, 1, 2, 4, 9, 101, -1}) {
                 text.append(guard(() -> RustCollections.edit(count, at))).append(' ')
                         .append(guard(() -> RustCollections.rotate(count, at))).append(' ')
