@@ -1409,7 +1409,7 @@ def size_hint_rows(files, rows):
     body = "{ let (lower, upper) = a0.size_hint(); (lower as i64, upper.map(|size| size as i64)) }"
     source = families.wrapper(wrapper, ["I: Iterator"], ["a0: &mut I"], result, body, True)
     interface = "dev.rjc.rust.Iterator"
-    hint = re.compile(r"(?m)^\s*(?:@Override\s+)?public Tuple2<Long, Option<Long>> sizeHint\(\)")
+    hint = re.compile(r"\bpublic\s+(?:final\s+)?Tuple2<\s*Long\s*,\s*Option<\s*Long\s*>\s*>\s+sizeHint\s*\(\s*\)")
     owners = sorted({row.java_class for row in rows if row.receiver and row.java_name == "next"} - {interface})
     aliases = [families.Row(owner, "sizeHint", 0, True, True, wrapper, "") for owner in owners
                if hint.search(files.get(JAVA / f"{owner.rsplit('.', 1)[-1]}.java", ""))]

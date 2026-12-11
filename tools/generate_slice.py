@@ -912,6 +912,8 @@ class IterMember:
     def native_reason(self):
         if self.name == "size_hint":
             return "the generic iterator pass registers size_hint"
+        if self.result.startswith("("):
+            return "a tuple result has no native form yet"
         return "a closure has no native form yet" if any(kind == "predicate" for kind, _ in self.inputs) else None
 
     def row(self):

@@ -348,6 +348,13 @@ Iterator `eq` and `ne` require Copy Java carriers in native code. Java view
 objects use identity equality. Rust references compare slice contents, so
 native compilation rejects equality on the newly admitted mutable views.
 
+Known divergence (review 2026-12-11): this bound is a stopgap, not the target.
+Rust's result is content equality, and shared `&[T]` views are Copy, so
+`Chunks`/`Windows`/`Split` items still compare by content natively and by
+identity on the JVM. The fix is to port `impl PartialEq for [T]` to the
+generated slice views (content `equals`/`hashCode`, or a view case in
+`RustItems.equal`) with rustc comparisons, then drop the Copy bound.
+
 ### D-2026-12-11-04 — native iterator size_hint
 
 Use one generic wrapper for the trait method and generated overrides on
