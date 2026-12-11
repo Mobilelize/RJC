@@ -4476,6 +4476,7 @@ def main():
         expected.update(entries.files)
         expected.update(options.files)
         expected.update(disjoint.files)
+        rows += generate_iter.size_hint_rows(expected, rows)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types["Char"] = CHAR

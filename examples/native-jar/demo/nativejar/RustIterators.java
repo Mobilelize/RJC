@@ -42,6 +42,25 @@ import dev.rjc.rust.primitive.Tuple2;
 public final class RustIterators {
     private RustIterators() {}
 
+    /** Exact, filtered and unbounded hints, plus a size hint that exceeds Java's signed long. */
+    public static long sizeHints(int count, long limit) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) values.push(index);
+        var exact = values.asSlice().iter();
+        long result = exact.sizeHint()._0();
+        exact.next();
+        result = result * 31 + exact.sizeHint()._1().unwrapOr(-1L);
+        var filtered = exact.filter(value -> value > limit);
+        result = result * 31 + filtered.sizeHint()._0();
+        filtered.next();
+        result = result * 31 + filtered.sizeHint()._1().unwrapOr(-1L);
+        var repeat = Repeat.repeat(count);
+        result = result * 31 + repeat.sizeHint()._0() + (repeat.sizeHint()._1().isNone() ? 2 : 0);
+        var wide = new RangeInclusiveI64(Long.MIN_VALUE, limit);
+        result = result * 31 + wide.sizeHint()._0();
+        return result * 31 + wide.sizeHint()._1().unwrapOr(-3L);
+    }
+
     /** Chains written as one expression: every adapter takes the iterator before it. */
     public static long consumed(int count, long n) {
         VecI32 values = new VecI32();

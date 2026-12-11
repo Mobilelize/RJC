@@ -1,5 +1,25 @@
 # Research ledger
 
+## 2026-12-11 — mutable slice parts and native iterator size hints
+
+Source evidence is from installed rust-src 1.94.1 at
+`e408947bfd200af42db322daf0fadfe7e26d3bd1` (Apache-2.0 OR MIT). RJC calls the
+public Rust APIs through generated wrappers.
+
+- `core/src/slice/mod.rs:1199–1202,1290–1293,1730–1733,1824–1827,1906–1911,2266–2504`
+  supplies the chunk and predicate-based iterator constructors. `core/src/slice/iter.rs:720–785`
+  scans the active remainder before splitting it into a yielded `&mut [T]` and the remaining
+  disjoint interval. The chunk implementation at `1676–1701` likewise advances its remaining
+  slice before yielding. `ChunksExactMut::into_remainder` and its reversed counterpart
+  consume `self` and return the saved remainder at `2041–2042,2857–2858`.
+  `coretests/tests/slice.rs:425–465,601–606` exercises simultaneous slice loans and remainders.
+- `core/src/iter/traits/iterator.rs:143–189` defines `size_hint(&self)` and its `(0, None)`
+  default. The filter implementation forwards the upper bound and sets the lower bound to
+  zero (`core/src/iter/adapters/filter.rs:118–121`). Repeat gives `(usize::MAX, None)`
+  (`core/src/iter/sources/repeat.rs:87–89`). Inclusive ranges check whether the inclusive
+  count fits into `usize` (`core/src/iter/range.rs:1264–1275`). See Rust's examples in
+  `coretests/tests/iter/sources.rs:7–25` and `coretests/tests/iter/range.rs:14–28`.
+
 ## 2026-12-11 — owned String and map projections
 
 Source used for both families is the installed rust-src 1.94.1 at

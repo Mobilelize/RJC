@@ -1244,6 +1244,58 @@ public final class RustCollections {
         return sum;
     }
 
+    /** Edit the part yielded by each mutable slice iterator and the exact chunks' remainders. */
+    public static long mutableSliceParts(int count, int size, int which) {
+        VecU32 values = VecU32.withCapacity(0);
+        for (int index = 0; index < count; index++) values.push(index % 5 * 0x4000_0001);
+        SliceMutU32 slice = values.asMutSlice();
+        Option<SliceMutU32> part;
+        if (which == 0) {
+            part = slice.chunksMut(size).nextBack();
+        } else if (which == 1) {
+            part = slice.rchunksMut(size).next();
+        } else if (which == 2) {
+            var chunks = slice.chunksExactMut(size);
+            part = chunks.next();
+            chunks.intoRemainder().fill(17);
+        } else if (which == 3) {
+            var chunks = slice.rchunksExactMut(size);
+            part = chunks.nextBack();
+            chunks.intoRemainder().fill(19);
+        } else if (which == 4) {
+            part = slice.splitMut(v -> U32.cmp(v, 0x8000_0000).isGt()).nextBack();
+        } else if (which == 5) {
+            part = slice.rsplitMut(v -> v == 0).next();
+        } else if (which == 6) {
+            part = slice.splitInclusiveMut(v -> (v & 1) != 0).nextBack();
+        } else if (which == 7) {
+            part = slice.splitnMut(size, v -> v != 0).next();
+        } else if (which == 8) {
+            part = slice.rsplitnMut(size, v -> v == 0).next();
+        } else if (which == 9) {
+            part = slice.chunkByMut((a, b) -> U32.cmp(a, b).isLe()).nextBack();
+        } else {
+            part = slice.splitMut(v -> v / (size - 2) == 0).next();
+        }
+        if (part.isSome()) part.unwrap().fill(71);
+        return values.asSlice().iter().fold(0L, (sum, value) -> sum * 31 + value);
+    }
+
+    /** Retain two disjoint mutable chunks while the iterator advances, then edit both. */
+    public static long disjointMutableChunks() {
+        VecI32 values = new VecI32();
+        values.resize(5, 0);
+        var chunks = values.asMutSlice().chunksExactMut(2);
+        SliceMutI32 first = chunks.next().unwrap();
+        long remaining = chunks.sizeHint()._0();
+        SliceMutI32 last = chunks.nextBack().unwrap();
+        SliceMutI32 remainder = chunks.intoRemainder();
+        first.fill(2);
+        last.fill(3);
+        remainder.fill(5);
+        return remaining * 100000 + values.asSlice().iter().fold(0L, (sum, value) -> sum * 10 + value);
+    }
+
     /**
      * Option and Result of values: flatten, transpose both ways, unzip and copied, which are
      * Rust's own on Rust's values in native code.

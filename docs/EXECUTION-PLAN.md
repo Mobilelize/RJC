@@ -284,6 +284,7 @@ No `unsafe` to satisfy the borrow checker.
 |---|---|---|---|
 | 2026-12-06 | Plan | Written | |
 | 2026-12-11 | Phase 5 library families | Implemented | Owned String retain and intoBytes, and BTreeMap and HashMap consuming projections with Rust key types retained inside the iterator. See decisions D-2026-12-11-01 and -02. |
+| 2026-12-11 | Phase 4 and 5 mutable slice parts and size hints | Implemented | Native chunk and split iterators preserve exclusive part borrows and move on `intoRemainder`. Native `sizeHint` delegates to Rust. See decisions D-2026-12-11-03 and -04. |
 | 2026-12-06 | 0.1 Baseline | Done | `rjcVerifyLocal` passed at `714b43a`: 342 JUnit, 5 Python tool tests. |
 | 2026-12-06 | 0.2 Toolchain rule | Done | `definitions/toolchain.json`, `tools/rust_toolchain.py`, `RustToolchain.java`; 345 JUnit. CI workflow edited, not run. |
 | 2026-12-06 | 0.3 Comparisons on 1.94.1 | Done | Stage 2 borrow fixtures (10) and Vec mapping witnesses passed; primitive native JAR packaged and ran on Java 25. Other JARs, Java 22 and benchmarks not rerun. |

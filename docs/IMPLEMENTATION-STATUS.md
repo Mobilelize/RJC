@@ -4,6 +4,21 @@ Updated: 2026-12-06
 
 ## Current checkpoint
 
+### Mutable slice parts and native size hints (2026-12-11)
+
+All ten generated mutable slice part iterators have native constructors and
+stepping methods. Both exact iterator variants expose their consuming
+`intoRemainder` as a mutable borrow. Rust checks whether yielded views can
+coexist with other borrows or mutations. Native `sizeHint` exposes the Rust
+iterator's current bounds to Java code using `Tuple2<Long, Option<Long>>`.
+
+This adds 140 mutable slice registrations and 122 size hint registrations
+for 8,415 native members overall. On Windows x86-64, `rjcVerifyLocal`
+passed with 383 JUnit tests and 42 Python tool tests. The affected packaged
+examples matched plain Java through FFM on Java 22 and JNI on Java 8, 11,
+17 and 21. The Stage 2 borrow comparison passed and a fresh rustc 1.94.1
+run reproduced all 619,569 library comparison cases.
+
 ### Owned String and map projections (2026-12-11)
 
 Native `RustString.retain` accepts a Unicode scalar predicate, and `intoBytes`

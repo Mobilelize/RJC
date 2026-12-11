@@ -413,6 +413,35 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
     }
 
+    @org.junit.jupiter.api.Test
+    void aMutableChunkUsedAfterItsVectorChangesFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                var chunks = values.asMutSlice().chunksMut(1);
+                var chunk = chunks.next().unwrap();
+                values.push(3);
+                chunk.set(0, x);
+                return values.len();""");
+        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
+    @org.junit.jupiter.api.Test
+    void anExactChunkIteratorUsedAfterIntoRemainderFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                var chunks = values.asMutSlice().rchunksExactMut(1);
+                var remainder = chunks.intoRemainder();
+                return chunks.count() + remainder.len();""");
+        assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
+    }
+
+    @org.junit.jupiter.api.Test
+    void iteratorEqualityOnMutableViewsFailsTheNativeBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                VecI32 other = new VecI32();
+                other.push(x);
+                return values.asMutSlice().chunksMut(1).eq(other.asMutSlice().chunksMut(1)) ? 1 : 0;""");
+        assertTrue(failure.getMessage().contains("E0277") && failure.getMessage().contains("Copy"), failure::getMessage);
+    }
+
     /**
      * A slice iterator yields references and a range yields values. Java sees Integer for both;
      * Rust does not chain them, so the native build fails. copied() makes the items values.

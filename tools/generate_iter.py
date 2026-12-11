@@ -1181,6 +1181,7 @@ trait RjcItem { type Java; fn java(self) -> Self::Java; }
                                  ("i64", "i64"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"), ("f32", "f32"),
                                  ("f64", "f64"), ("bool", "bool"), ("char", "i32"))) + """impl<T: RjcItem + Copy> RjcItem for &T { type Java = T::Java; #[inline] fn java(self) -> T::Java { RjcItem::java(*self) } }
 impl<'a, T> RjcItem for &'a [T] { type Java = &'a [T]; #[inline] fn java(self) -> &'a [T] { self } }
+impl<'a, T> RjcItem for &'a mut [T] { type Java = &'a mut [T]; #[inline] fn java(self) -> &'a mut [T] { self } }
 impl<A: RjcItem, B: RjcItem> RjcItem for (A, B) { type Java = (A::Java, B::Java); #[inline] fn java(self) -> Self::Java { (RjcItem::java(self.0), RjcItem::java(self.1)) } }
 """
 ITEMS_OF = "Iterator<Item: RjcItem>"
@@ -1289,8 +1290,9 @@ NATIVE_ITERATOR.update({
     "fuse": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Fuse<I>", "a0.fuse()"),
     "peekable": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Peekable<I>", "a0.peekable()"),
 })
-# Items compare by their Java values, as RustItems compares them on the JVM.
-JAVA_EQ = "Iterator<Item: RjcItem<Java: PartialEq>>"
+# RustItems uses Java object equality for mutable views. Require Copy carriers here so Rust
+# cannot silently substitute content equality for that JVM behavior on mutable slice items.
+JAVA_EQ = "Iterator<Item: RjcItem<Java: Copy + PartialEq>>"
 NATIVE_ITERATOR.update({
     "eq": (1, True, [f"I: {JAVA_EQ}", f"U: IntoIterator<Item: RjcItem<Java = {JAVA_ITEM}>>"], ["a0: I", "a1: U"], "bool",
            "a0.map(|item| RjcItem::java(item)).eq(a1.into_iter().map(|item| RjcItem::java(item)))"),
@@ -1398,6 +1400,20 @@ def native_rows(slice_iterators):
 
 def native_types():
     return tuple((f"dev.rjc.rust.{name}", (rust, initial, "owned")) for name, (rust, initial) in NATIVE_TYPES.items())
+
+
+def size_hint_rows(files, rows):
+    """Give sizeHint one Rust wrapper. Alias Java overrides on iterators that already lower next."""
+    wrapper = "__rjc_iterator_sizehint"
+    result = "(i64, Option<i64>)"
+    body = "{ let (lower, upper) = a0.size_hint(); (lower as i64, upper.map(|size| size as i64)) }"
+    source = families.wrapper(wrapper, ["I: Iterator"], ["a0: &mut I"], result, body, True)
+    interface = "dev.rjc.rust.Iterator"
+    hint = re.compile(r"(?m)^\s*(?:@Override\s+)?public Tuple2<Long, Option<Long>> sizeHint\(\)")
+    owners = sorted({row.java_class for row in rows if row.receiver and row.java_name == "next"} - {interface})
+    aliases = [families.Row(owner, "sizeHint", 0, True, True, wrapper, "") for owner in owners
+               if hint.search(files.get(JAVA / f"{owner.rsplit('.', 1)[-1]}.java", ""))]
+    return [families.Row(interface, "sizeHint", 0, True, True, wrapper, source), *aliases]
 
 
 class Generated:

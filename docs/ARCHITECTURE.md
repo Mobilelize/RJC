@@ -333,6 +333,30 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-11-03 — preserve mutable slice loans in iterator items
+
+The existing part iterator definitions also drive native chunk and split
+wrappers, including the predicates held by the mutable variants. The shared
+iterator item adapter returns an `&mut [T]` with its original lifetime. An
+`Option` holding that slice is owned, so extracting the slice moves it out.
+Both `intoRemainder` methods move their exact-chunk iterator. Rust owns the
+disjointness proof. Native fixtures exercise all ten mutable constructors,
+two live chunks and their remainder, predicate faults, and compile-time
+rejection of an invalidated borrow or a moved iterator.
+
+Iterator `eq` and `ne` require Copy Java carriers in native code. Java view
+objects use identity equality. Rust references compare slice contents, so
+native compilation rejects equality on the newly admitted mutable views.
+
+### D-2026-12-11-04 — native iterator size_hint
+
+Use one generic wrapper for the trait method and generated overrides on
+iterators whose `next` already has a native form. The wrapper asks the Rust
+iterator for its current bounds without advancing it and converts the two
+`usize` fields to Java's existing `long` carriers. The upper bound stays
+optional. Fixtures exercise the hint after advancing a mutable chunk
+iterator, a filtered iterator, an infinite source, and a wide range.
+
 ### D-2026-12-11-01 — native String retain and into_bytes
 
 Generate `retain` through the shared closure adapter. A Rust `char` becomes

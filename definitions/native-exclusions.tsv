@@ -330,18 +330,6 @@ alloc::vec::Vec::splice	VecUSize	splice	parameter of type I
 core::cmp::Ordering::then_with	Ordering	thenWith	takes a closure
 core::iter::Iterator::by_ref	*	*	returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet
 core::iter::Iterator::flat_map	*	*	FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet
-core::iter::Iterator::size_hint	IterF32	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterF64	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterI16	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterI32	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterI64	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterI8	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterISize	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterU16	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterU32	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterU64	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterU8	sizeHint	a tuple result has no native form yet
-core::iter::Iterator::size_hint	IterUSize	sizeHint	a tuple result has no native form yet
 core::iter::Product::product	*	*	the Java form takes the function Rust picks by the result type, a closure over GenericShunt
 core::iter::Sum::sum	*	*	the Java form takes the function Rust picks by the result type, a closure over GenericShunt
 core::option::Option::as_mut	*	*	takes the Place of an Option (&mut self), which has no native form
@@ -431,91 +419,7 @@ slice::binary_search_by_key	SliceU32	binarySearchByKey	a closure argument of a s
 slice::binary_search_by_key	SliceU64	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceU8	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceUSize	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutF32	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutF64	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutI16	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutI32	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutI64	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutI8	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutISize	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutU16	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutU32	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutU64	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutU8	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunk_by_mut	SliceMutUSize	chunkByMut	a closure argument of a slice function has no native form yet
-slice::chunks_exact_mut	SliceMutF32	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutF64	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutI16	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutI32	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutI64	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutI8	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutISize	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutU16	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutU32	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutU64	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutU8	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_exact_mut	SliceMutUSize	chunksExactMut	a result of type ChunksExactMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutF32	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutF64	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutI16	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutI32	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutI64	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutI8	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutISize	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutU16	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutU32	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutU64	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutU8	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
-slice::chunks_mut	SliceMutUSize	chunksMut	a result of type ChunksMut<'_, T> has no native form yet
 slice::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
-slice::rchunks_exact_mut	SliceMutF32	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutF64	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutI16	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutI32	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutI64	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutI8	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutISize	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutU16	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutU32	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutU64	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutU8	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_exact_mut	SliceMutUSize	rchunksExactMut	a result of type RChunksExactMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutF32	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutF64	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutI16	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutI32	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutI64	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutI8	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutISize	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutU16	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutU32	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutU64	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutU8	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rchunks_mut	SliceMutUSize	rchunksMut	a result of type RChunksMut<'_, T> has no native form yet
-slice::rsplit_mut	SliceMutF32	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutF64	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutI16	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutI32	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutI64	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutI8	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutISize	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutU16	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutU32	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutU64	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutU8	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplit_mut	SliceMutUSize	rsplitMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutF32	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutF64	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutI16	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutI32	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutI64	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutI8	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutISize	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutU16	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutU32	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutU64	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutU8	rsplitnMut	a closure argument of a slice function has no native form yet
-slice::rsplitn_mut	SliceMutUSize	rsplitnMut	a closure argument of a slice function has no native form yet
 slice::split_at_mut	SliceMutF32	splitAtMut	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut	SliceMutF64	splitAtMut	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut	SliceMutI16	splitAtMut	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
@@ -540,42 +444,6 @@ slice::split_at_mut_checked	SliceMutU32	splitAtMutChecked	the result holds two m
 slice::split_at_mut_checked	SliceMutU64	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut_checked	SliceMutU8	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut_checked	SliceMutUSize	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
-slice::split_inclusive_mut	SliceMutF32	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutF64	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutI16	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutI32	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutI64	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutI8	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutISize	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutU16	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutU32	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutU64	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutU8	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_inclusive_mut	SliceMutUSize	splitInclusiveMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutF32	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutF64	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutI16	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutI32	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutI64	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutI8	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutISize	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutU16	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutU32	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutU64	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutU8	splitMut	a closure argument of a slice function has no native form yet
-slice::split_mut	SliceMutUSize	splitMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutF32	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutF64	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutI16	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutI32	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutI64	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutI8	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutISize	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutU16	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutU32	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutU64	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutU8	splitnMut	a closure argument of a slice function has no native form yet
-slice::splitn_mut	SliceMutUSize	splitnMut	a closure argument of a slice function has no native form yet
 std::collections::HashMap::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
 std::collections::HashMap::iter_mut	HashMapI16	iterMut	result of type std::collections::hash_map::IterMut<'_, K, V>
 std::collections::HashMap::iter_mut	HashMapI32	iterMut	result of type std::collections::hash_map::IterMut<'_, K, V>

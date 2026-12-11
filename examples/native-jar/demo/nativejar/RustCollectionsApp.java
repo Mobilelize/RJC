@@ -49,6 +49,16 @@ public final class RustCollectionsApp {
             text.append('\n');
         }
         text.append(RustCollections.orderedBytes((byte) -1, (byte) 2)).append('\n');
+        text.append(RustCollections.disjointMutableChunks()).append('\n');
+        for (int count : new int[] {0, 1, 2, 5, 11}) {
+            for (int size : new int[] {0, 1, 2, 3}) {
+                for (int which = 0; which < 11; which++) {
+                    int kind = which;
+                    text.append(guard(() -> RustCollections.mutableSliceParts(count, size, kind))).append(' ');
+                }
+                text.append('\n');
+            }
+        }
         for (int count : new int[] {0, 1, 3, 8, 20}) {
             for (int seed : new int[] {1, 2, 5}) {
                 text.append(guard(() -> RustCollections.entries(count, seed))).append(' ');
