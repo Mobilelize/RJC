@@ -1202,6 +1202,20 @@ NATIVE_TYPES = {
     "Repeat": ("core::iter::Repeat<{0}>", "core::iter::repeat({0})"),
     "RepeatN": ("core::iter::RepeatN<{0}>", "core::iter::repeat_n({0}, 0)"),
 }
+# core::iter functions without a native form, and why (definitions/native-exclusions.tsv).
+NOT_NATIVE = {
+    "core::iter::Iterator::by_ref": "returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet",
+    "core::iter::Iterator::flat_map": "FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet",
+    "core::iter::Sum::sum": "the Java form takes the function Rust picks by the result type, a closure over GenericShunt",
+    "core::iter::Product::product": "the Java form takes the function Rust picks by the result type, a closure over GenericShunt",
+}
+# The free functions core::iter::{chain, zip} (core/src/iter/adapters): Java class -> row as NATIVE_SOURCES.
+NATIVE_FREE = {
+    "Chain": ("chain", 2, ["A: IntoIterator", "B: IntoIterator<Item = A::Item>"], ["a0: A", "a1: B"],
+              "core::iter::Chain<A::IntoIter, B::IntoIter>", "core::iter::chain(a0, a1)"),
+    "Zip": ("zip", 2, ["A: IntoIterator", "B: IntoIterator"], ["a0: A", "a1: B"],
+            "core::iter::Zip<A::IntoIter, B::IntoIter>", "core::iter::zip(a0, a1)"),
+}
 # The functions that make a source: Java class -> (Java name, Java parameters, generics, Rust parameters, result, body).
 NATIVE_SOURCES = {
     "Empty": ("empty", 0, ["T"], [], "core::iter::Empty<T>", "core::iter::empty()"),
@@ -1364,6 +1378,11 @@ def native_rows(slice_iterators):
         rust = f"__rjc_{name.lower()}_{java_name.lower()}"
         rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, False, False, rust,
                                  families.wrapper(rust, generics, inputs, result, body, False)))
+    for name, (java_name, parameters, generics, inputs, result, body) in NATIVE_FREE.items():
+        # Both arguments move; IntoIterator::into_iter may panic, and no proof says it does not.
+        rust = f"__rjc_{name.lower()}_{java_name.lower()}_free"
+        rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, False, True, rust,
+                                 families.wrapper(rust, generics, inputs, result, body, True), True))
     for owner, rules in NATIVE_OWN.items():
         for java_name, rule in rules.items():
             add(owner, java_name, rule)

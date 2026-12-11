@@ -432,4 +432,26 @@ public final class RustIterators {
         sum = sum * 17 + left.len() + left.last().unwrapOr(-4);
         return sum;
     }
+
+    /** core::iter::chain and core::iter::zip as free functions, over a vector and ranges they move. */
+    public static long chainedAndZipped(int count, long n) {
+        VecI32 values = VecI32.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 - 2);
+        }
+        Chain<Integer, IntoIterI32, RangeI32> both = Chain.chain(values, new RangeI32(-1, count));
+        long sum = 0;
+        Option<Integer> item = both.next();
+        while (item.isSome()) {
+            sum = sum * 3 + item.unwrap();
+            item = both.next();
+        }
+        Zip<Integer, Long, RangeI32, RangeI64> pairs = Zip.zip(new RangeI32(0, count), new RangeI64(n, n + 4));
+        Option<Tuple2<Integer, Long>> pair = pairs.next();
+        while (pair.isSome()) {
+            sum = sum * 7 + pair.unwrap()._0() * pair.unwrap()._1();
+            pair = pairs.next();
+        }
+        return sum;
+    }
 }

@@ -531,6 +531,43 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-35 — Option and Result functions that take a closure, native
+
+Implemented 2026-12-10: `generate_option.NATIVE_CLOSURES`; `RustKernelEmitter.FUNCTIONS` adds
+`Supplier` (a function of no parameters); `generate_families.native_exclusions` leaves out a member
+that has a native row of its class and name.
+
+- **Decision:** in native code, `map`, `map_or`, `map_or_else`, `and_then`, `filter`,
+  `unwrap_or_else`, `is_some_and`, `is_none_or`, `ok_or_else`, `or_else` and `inspect` of Option,
+  and `map`, `map_err`, `and_then`, `or_else`, `unwrap_or_else`, `is_ok_and`, `is_err_and`,
+  `map_or`, `map_or_else`, `inspect` and `inspect_err` of Result, are Rust's own functions with
+  the Java lambda as a Rust closure (`FnOnce` over the payload's native value). Where Rust's closure
+  receives `&T` (filter, inspect, inspect_err) the payload must be Copy and is passed by value.
+- **Ownership:** these consume the receiver in Rust; a Copy Option or Result is copied, an owned
+  one moves, and using it again is rustc's error (fail closed, not a JVM fallback).
+- **Faults:** every row is fallible: a fault in the closure (Java's `/ by zero`) ends the call with
+  that fault, as the Java exception would.
+- **Verified by execution:** `RustCollections.optionClosures` over 9 (a, b) pairs, one of them
+  dividing by zero inside `map`. Native equals plain Java, including the fault. Native members: 7,523.
+
+### D-2026-12-10-34 — free chain/zip native; every Java-ported function without a native row has a reason
+
+Implemented 2026-12-10: `generate_iter.NATIVE_FREE` and `NOT_NATIVE`; `NOT_NATIVE` in
+`generate_heap.py`, `generate_slice.py` and `generate_disjoint.py`, written to
+`definitions/native-exclusions.tsv` by `generate_families.native_exclusions`.
+
+- **Decision:** `core::iter::chain` and `core::iter::zip` (the free functions) are Rust's own in
+  native code; both arguments move and give the same Chain/Zip types as the methods.
+- **Recorded, not native yet:** `Iterator::by_ref` (a reborrowed iterator local),
+  `Iterator::flat_map` (FlatMap holds the closure's IntoIterator), `Sum::sum`/`Product::product` on
+  Option and Result (the Java form takes the closure Rust picks by result type), `PeekMut::pop`
+  (`peek_mut` has no native form), `into_remainder` of the `&mut` exact-chunk iterators,
+  `get_disjoint_mut` on slices and HashMap (`[&mut T; N]`, N a const generic).
+- **Result:** the inventory's "native row not generated, no reason recorded" group is empty: every
+  function with Java is native or names why not.
+- **Verified by execution:** `RustIterators.chainedAndZipped` (a vector chained with a range, two
+  ranges zipped). Native equals plain Java. Native members: 7,501.
+
 ### D-2026-12-10-33 — iterator sources, RangeInclusive bounds and IntoIter views in native code
 
 Implemented 2026-12-10: `generate_iter.NATIVE_TYPES` (Empty, Once, Repeat, RepeatN) and

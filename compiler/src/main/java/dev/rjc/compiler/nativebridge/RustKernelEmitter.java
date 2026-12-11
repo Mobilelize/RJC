@@ -1764,7 +1764,7 @@ public final class RustKernelEmitter {
         /** Java's function types a Rust library function takes: the type arguments that are parameters, then the result. */
         private static final Map<String, int[]> FUNCTIONS = Map.of("java.util.function.Predicate", new int[] {0, -1},
                 "java.util.function.Function", new int[] {0, 1}, "java.util.function.BiFunction", new int[] {0, 1, 2},
-                "java.util.function.Consumer", new int[] {0, -2});
+                "java.util.function.Consumer", new int[] {0, -2}, "java.util.function.Supplier", new int[] {0});
 
         /**
          * A lambda or method reference passed to a Rust library function, as a Rust closure. Null

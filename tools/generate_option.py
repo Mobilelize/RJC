@@ -331,6 +331,35 @@ NATIVE = (
     ("Result", "flatten", False, "T, E", "core::result::Result<core::result::Result<T, E>, E>", "core::result::Result<T, E>", "a0.flatten()"),
     ("Result", "copied", True, "T: Copy, E", "core::result::Result<T, E>", "core::result::Result<T, E>", "a0"),
 )
+R = "core::result::Result"
+# Functions that take a closure: (class, Java name, Java parameters, generics, Rust parameters after
+# a0, result, body). The Java function is a Rust closure over the payload's native value (the Java
+# carrier, as the Option or Result holds it). Where Rust's closure gets &T, the payload is copied.
+NATIVE_CLOSURES = (
+    ("Option", "map", 1, "T, U, F: FnOnce(T) -> U", ["a1: F"], "Option<U>", "a0.map(a1)"),
+    ("Option", "mapOr", 2, "T, U, F: FnOnce(T) -> U", ["a1: U", "a2: F"], "U", "a0.map_or(a1, a2)"),
+    ("Option", "mapOrElse", 2, "T, U, D: FnOnce() -> U, F: FnOnce(T) -> U", ["a1: D", "a2: F"], "U", "a0.map_or_else(a1, a2)"),
+    ("Option", "andThen", 1, "T, U, F: FnOnce(T) -> Option<U>", ["a1: F"], "Option<U>", "a0.and_then(a1)"),
+    ("Option", "filter", 1, "T: Copy, P: FnOnce(T) -> bool", ["a1: P"], "Option<T>", "a0.filter(|value| a1(*value))"),
+    ("Option", "unwrapOrElse", 1, "T, F: FnOnce() -> T", ["a1: F"], "T", "a0.unwrap_or_else(a1)"),
+    ("Option", "isSomeAnd", 1, "T, F: FnOnce(T) -> bool", ["a1: F"], "bool", "a0.is_some_and(a1)"),
+    ("Option", "isNoneOr", 1, "T, F: FnOnce(T) -> bool", ["a1: F"], "bool", "a0.is_none_or(a1)"),
+    ("Option", "okOrElse", 1, "T, E, F: FnOnce() -> E", ["a1: F"], f"{R}<T, E>", "a0.ok_or_else(a1)"),
+    ("Option", "orElse", 1, "T, F: FnOnce() -> Option<T>", ["a1: F"], "Option<T>", "a0.or_else(a1)"),
+    ("Option", "inspect", 1, "T: Copy, F: FnOnce(T)", ["a1: F"], "Option<T>", "a0.inspect(|value| a1(*value))"),
+    ("Result", "map", 1, "T, E, U, F: FnOnce(T) -> U", ["a1: F"], f"{R}<U, E>", "a0.map(a1)"),
+    ("Result", "mapErr", 1, "T, E, O, F: FnOnce(E) -> O", ["a1: F"], f"{R}<T, O>", "a0.map_err(a1)"),
+    ("Result", "andThen", 1, "T, E, U, F: FnOnce(T) -> {R}<U, E>", ["a1: F"], f"{R}<U, E>", "a0.and_then(a1)"),
+    ("Result", "orElse", 1, "T, E, O, F: FnOnce(E) -> {R}<T, O>", ["a1: F"], f"{R}<T, O>", "a0.or_else(a1)"),
+    ("Result", "unwrapOrElse", 1, "T, E, F: FnOnce(E) -> T", ["a1: F"], "T", "a0.unwrap_or_else(a1)"),
+    ("Result", "isOkAnd", 1, "T, E, F: FnOnce(T) -> bool", ["a1: F"], "bool", "a0.is_ok_and(a1)"),
+    ("Result", "isErrAnd", 1, "T, E, F: FnOnce(E) -> bool", ["a1: F"], "bool", "a0.is_err_and(a1)"),
+    ("Result", "mapOr", 2, "T, E, U, F: FnOnce(T) -> U", ["a1: U", "a2: F"], "U", "a0.map_or(a1, a2)"),
+    ("Result", "mapOrElse", 2, "T, E, U, D: FnOnce(E) -> U, F: FnOnce(T) -> U", ["a1: D", "a2: F"], "U",
+     "a0.map_or_else(a1, a2)"),
+    ("Result", "inspect", 1, "T: Copy, E, F: FnOnce(T)", ["a1: F"], f"{R}<T, E>", "a0.inspect(|value| a1(*value))"),
+    ("Result", "inspectErr", 1, "T, E: Copy, F: FnOnce(E)", ["a1: F"], f"{R}<T, E>", "a0.inspect_err(|error| a1(*error))"),
+)
 # Functions without a native form, and why (definitions/native-exclusions.tsv).
 NOT_NATIVE = {
     **{f"{OPTION}::{name}": "takes the Place of an Option (&mut self), which has no native form"
@@ -341,12 +370,33 @@ NOT_NATIVE = {
 }
 
 
+def split_generics(text):
+    """The generic parameters of a list, split at the commas outside angle brackets."""
+    parts, depth, current = [], 0, ""
+    for character in text:
+        depth += character == "<"
+        depth -= character == ">" and current[-1:] != "-"
+        if character == "," and depth == 0:
+            parts.append(current)
+            current = ""
+        else:
+            current += character
+    return parts + [current]
+
+
 def native_rows():
     rows = []
     for java_class, java_name, receiver, generics, parameter, result, body in NATIVE:
         name = f"__rjc_{java_class.lower()}_{java_name.lower()}_value"
         source = f"#[inline]\nfn {name}<{generics}>(a0: {parameter}) -> {result} {{\n    {body}\n}}\n"
         rows.append(families.Row(f"dev.rjc.runtime.{java_class}", java_name, 0 if receiver else 1, receiver, False, name, source, True))
+    for java_class, java_name, parameters, generics, inputs, result, body in NATIVE_CLOSURES:
+        # A fault in the closure ends the call with that fault: every one is fallible.
+        name = f"__rjc_{java_class.lower()}_{java_name.lower()}_closure"
+        own = f"Option<T>" if java_class == "Option" else f"{R}<T, E>"
+        rows.append(families.Row(f"dev.rjc.runtime.{java_class}", java_name, parameters, True, True, name,
+                                 families.wrapper(name, [g.strip() for g in split_generics(generics.replace("{R}", R))],
+                                                  [f"a0: {own}"] + inputs, result, body.replace("{R}", R), True), True))
     return rows
 
 

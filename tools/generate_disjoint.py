@@ -24,6 +24,11 @@ import generate_cases
 from generate_cases import Case
 import generate_families as families
 
+NOT_NATIVE = {
+    **{name: "the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form"
+       for name in ("slice::get_disjoint_mut", "std::collections::HashMap::get_disjoint_mut")},
+}
+
 TEST = families.TEST.with_name("RustDisjointTest.java")
 VECTORS = families.VECTORS.with_name("rust-disjoint.tsv")
 SLICE_ITEM = "slice::get_disjoint_mut"

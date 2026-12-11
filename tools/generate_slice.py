@@ -19,6 +19,11 @@ import generate_sources
 import generate_vec
 import rust_signature
 
+NOT_NATIVE = {
+    **{f"core::slice::{name}::into_remainder": "the &mut chunk iterators have no native type yet"
+       for name in ("ChunksExactMut", "RChunksExactMut")},
+}
+
 JAVA = families.JAVA
 TEST = families.TEST.with_name("RustSliceTest.java")
 VECTORS = families.VECTORS.with_name("rust-slice.tsv")

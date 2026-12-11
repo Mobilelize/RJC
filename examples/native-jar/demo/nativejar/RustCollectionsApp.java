@@ -57,6 +57,7 @@ public final class RustCollectionsApp {
         for (int a : new int[] {-3, 0, 4}) {
             for (int b : new int[] {-2, 0, 5}) {
                 text.append(RustCollections.optionShapes(a, b)).append(' ');
+                text.append(guard(() -> RustCollections.optionClosures(a, b))).append(' ');
             }
         }
         text.append('\n');
@@ -145,6 +146,8 @@ public final class RustCollectionsApp {
             return String.valueOf(body.getAsLong());
         } catch (Panic panic) {
             return "panic";
+        } catch (ArithmeticException fault) {
+            return "fault:" + fault.getMessage();
         }
     }
 }

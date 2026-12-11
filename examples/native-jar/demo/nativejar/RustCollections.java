@@ -1,6 +1,7 @@
 package demo.nativejar;
 
 import dev.rjc.rust.alloc.collections.BTreeMapI32;
+import dev.rjc.rust.alloc.vec.VecI64;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapOccupiedEntry;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
 import dev.rjc.runtime.Place;
@@ -1027,6 +1028,40 @@ public final class RustCollections {
         sum = sum * 17 + (merged.isOk() ? merged.unwrap() : merged.unwrapErr() * 5);
         sum = sum * 19 + parts._0().unwrapOr(-4) + parts._1().unwrapOr(-5L) * 3;
         return sum * 23 + first.copied().unwrapOr(-6) + checked.copied().unwrapOr(-7);
+    }
+
+    /**
+     * Option and Result functions that take a function, as Rust's own with a Rust closure: map,
+     * and_then, filter, the or_else and unwrap_or_else forms, is_some_and, inspect. A closure that
+     * divides by zero ends the method with that fault, as on the JVM.
+     */
+    public static long optionClosures(int a, int b) {
+        Option<Integer> first = Option.none();
+        if (a > 0) {
+            first = Option.some(a * 3);
+        }
+        Result<Integer, Long> checked = Result.err((long) b);
+        if (b >= 0) {
+            checked = Result.ok(b + 1);
+        }
+        VecI64 seen = VecI64.withCapacity(0);
+        long sum = first.map(v -> (long) v * 5).unwrapOr(-1L);
+        sum = sum * 3 + first.andThen(v -> v > 6 ? Option.some(v - 6) : Option.<Integer>none()).unwrapOrElse(() -> b * 2);
+        sum = sum * 3 + first.filter(v -> v % 2 == 0).mapOr(-3, v -> v + 1);
+        sum = sum * 3 + first.mapOrElse(() -> b - 1, v -> v * v);
+        sum = sum * 3 + (first.isSomeAnd(v -> v > b) ? 1 : 0) + (first.isNoneOr(v -> v < b) ? 2 : 0);
+        sum = sum * 3 + first.okOrElse(() -> (long) b).unwrapOr(-9);
+        sum = sum * 3 + first.orElse(() -> Option.some(b)).unwrapOr(-8);
+        sum = sum * 3 + first.inspect(v -> seen.push((long) v)).unwrapOr(-7);
+        sum = sum * 5 + checked.map(v -> (long) v * 2).unwrapOr(-6L);
+        sum = sum * 5 + checked.mapErr(e -> (int) (e * 3)).unwrapOrElse(e -> e + 100);
+        sum = sum * 5 + checked.andThen(v -> v > 3 ? Result.<Integer, Long>ok(v * 2) : Result.<Integer, Long>err(-1L)).mapOr(-5, v -> v);
+        sum = sum * 5 + checked.orElse(e -> Result.<Integer, Integer>ok((int) (e * 7))).unwrapOr(-4);
+        sum = sum * 5 + (checked.isOkAnd(v -> v > 2) ? 1 : 0) + (checked.isErrAnd(e -> e < -3) ? 2 : 0);
+        sum = sum * 5 + checked.mapOrElse(e -> e * 11, v -> (long) v);
+        sum = sum * 5 + checked.inspect(v -> seen.push((long) v)).inspectErr(e -> seen.push(e)).unwrapOr(-3);
+        sum = sum * 7 + seen.len() + first.map(v -> v / (b + 2)).unwrapOr(0);
+        return sum;
     }
 
     /**

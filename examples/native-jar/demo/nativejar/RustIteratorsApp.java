@@ -28,6 +28,7 @@ public final class RustIteratorsApp {
                         .append(guard(() -> RustIterators.cloned(count, n))).append(' ')
                         .append(guard(() -> RustIterators.compared(count, n))).append(' ')
                         .append(guard(() -> RustIterators.sourcesAndBounds(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.chainedAndZipped(count, n))).append(' ')
                         .append(guard(() -> RustIterators.floats(count, n))).append('\n');
             }
         }

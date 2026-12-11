@@ -20,6 +20,8 @@ import generate_slice
 import generate_walks as walks
 import generate_vec
 
+NOT_NATIVE = {"alloc::collections::binary_heap::PeekMut::pop": "a PeekMut comes only from peek_mut, which has no native form"}
+
 JAVA = families.JAVA
 TEST = families.TEST.with_name("RustHeapTest.java")
 VECTORS = families.VECTORS.with_name("rust-heap.tsv")

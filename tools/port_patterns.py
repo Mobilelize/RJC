@@ -164,8 +164,10 @@ PATTERNS = (
             "a generic bound is a closure (Fn, FnMut, FnOnce)",
             lambda row: "closure" in row.get("bounds", ""),
             "Java takes the java.util.function type the translator picks; native closures follow "
-            "'Closures in native code' (docs/DEVELOPMENT-INFRASTRUCTURE.md).",
-            "Option::map and friends (D-2026-12-10-05); Vec::retain.",
+            "'Closures in native code' (docs/DEVELOPMENT-INFRASTRUCTURE.md). The native row is a wrapper "
+            "generic in F: FnOnce/FnMut over the payload's native value (RustKernelEmitter.FUNCTIONS gives "
+            "each java.util.function shape); where Rust's closure gets &T, require T: Copy and pass *value.",
+            "Option::map and friends (D-2026-12-10-05; native D-2026-12-10-35); Iterator::fold; Vec::retain.",
             "A closure may panic or call back into the collection; the JVM form must not observe a "
             "half-changed collection where Rust would not."),
     Pattern("P16", "Node collection allocation",
