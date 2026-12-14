@@ -630,12 +630,13 @@ public final class RustKernelEmitter {
 
         /**
          * The elements of a SharedArray parameter, as {@code &mut [T]}; null for another type, and
-         * for an array of something other than a record of the native scope.
+         * for an array of something other than a primitive or a record of the native scope.
          */
         private Slice sharedElements(TypeMirror mirror) {
             if (!(mirror instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)
                     || !type.getQualifiedName().contentEquals(SHARED_ARRAY) || trees.getPath(type) != null
                     || declared.getTypeArguments().size() != 1) return null;
+            if (valueType(declared.getTypeArguments().getFirst()) instanceof Primitive primitive) return new Slice(primitive, true, true);
             var element = record(declared.getTypeArguments().getFirst());
             if (element == null) return null;
             var symbol = (TypeElement) ((DeclaredType) declared.getTypeArguments().getFirst()).asElement();
@@ -1223,7 +1224,7 @@ public final class RustKernelEmitter {
                     && (exported || helperType(p.asType(), true) == null))) {
                 throw unsupported(method, exported
                         ? "a native method takes primitives and slices of primitives (such as SliceI32, SliceMutF64), and a SharedArray"
-                                + " of a record whose source is in the native scope"
+                                + " of a primitive or of a record whose source is in the native scope"
                         : "a native helper takes primitives, slices, records, shared arrays and Rust library values");
             }
             if (exported && parameters.size() > NativeSignature.MAX_SCALAR_PARAMETERS) {
@@ -1605,6 +1606,9 @@ public final class RustKernelEmitter {
                 }
                 return new ArrayLength(array);
             }
+            // An element of a primitive array: javac types it as the box, but it is never null.
+            var shared = sharedElement(expression, names, callees);
+            if (shared != null && shared.type() instanceof Primitive) return new Read(shared);
             var library = rustLibrary(expression, names, callees);
             if (library != null) return library;
             var helper = helperCall(expression, names, callees);

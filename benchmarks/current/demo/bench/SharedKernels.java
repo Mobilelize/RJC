@@ -2,6 +2,7 @@ package demo.bench;
 
 import dev.rjc.runtime.SharedArray;
 import dev.rjc.rust.primitive.SliceMutF32;
+import dev.rjc.rust.primitive.SliceMutI32;
 
 /** One step over records of four floats' size: in shared memory, and over a Java array that the boundary lends or copies. */
 public final class SharedKernels {
@@ -18,6 +19,14 @@ public final class SharedKernels {
         float sum = 0;
         for (int i = 0; i < particles.length(); i++) sum += particles.get(i).x();
         return sum;
+    }
+
+    public static void numbers(SharedArray<Integer> values) {
+        for (int i = 0; i < values.length(); i++) values.set(i, values.get(i) * 31 + 1);
+    }
+
+    public static void numbersSlice(SliceMutI32 values) {
+        for (long i = 0; i < values.len(); i++) values.set(i, values.index(i) * 31 + 1);
     }
 
     public static void stepSlice(SliceMutF32 values, float time) {

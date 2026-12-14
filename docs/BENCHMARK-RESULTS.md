@@ -24,7 +24,21 @@ every 16-byte record. ns per record, best of two processes each. Windows x86-64,
 - Summing one field in order is 0.55 to 0.60 ns for both sides: the float additions depend
   on each other.
 
-Raw output: `shared-java25.txt`, `shared-jni-java21.txt` in [results](../benchmarks/results/2026-12-14/).
+Plain numbers, `x = x * 31 + 1` on `int`, ns per element, same setup:
+
+| Elements | Native, shared | Native, `int[]` slice | Java on the shared array | Java, `int[]` |
+|---:|---:|---:|---:|---:|
+| 16 | 1.00 | 0.80 | 0.83 | 0.31 |
+| 1,000 | 0.045 | 0.048 | 0.50 | 0.032 |
+| 16,384 | 0.043 | 0.139 | 0.64 | 0.030 |
+| 1,000,000 | 0.035 | 0.311 | 0.59 | 0.031 |
+
+- **Negative results:** Java's own loop over an `int[]` is as fast as native code here, and
+  Java over a shared array is about 19 times slower than over an `int[]` (each access checks
+  thread and index, and the JIT does not vectorize it). Java fills and reads a shared
+  array; loops over it belong in native code.
+
+Raw output: `shared-java25.txt`, `shared-numbers-java25.txt`, `shared-jni-java21.txt` in [results](../benchmarks/results/2026-12-14/).
 
 ## Both boundaries on one JVM (2026-12-08)
 

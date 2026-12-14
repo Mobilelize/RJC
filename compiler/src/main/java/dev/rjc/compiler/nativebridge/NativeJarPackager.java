@@ -644,7 +644,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SharedArray.class, dev.rjc.runtime.SharedMemory.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SharedArray.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.RustEq.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class));
@@ -660,6 +660,10 @@ public final class NativeJarPackager {
             var cleaner = Class.forName("dev.rjc.runtime.NativeCleaner");
             classes.add(cleaner);
             classes.addAll(List.of(cleaner.getDeclaredClasses()));
+            var primitives = Class.forName("dev.rjc.runtime.SharedPrimitives");
+            classes.add(primitives);
+            classes.add(Class.forName("dev.rjc.runtime.SharedMemory"));
+            classes.addAll(List.of(primitives.getDeclaredClasses()));
             for (String name : RustIntrinsic.RUNTIME_CLASSES) {
                 var generated = Class.forName(name);
                 classes.add(generated);

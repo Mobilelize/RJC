@@ -2,6 +2,7 @@ package demo.bench;
 
 import dev.rjc.runtime.SharedArray;
 import dev.rjc.rust.primitive.SliceMutF32;
+import dev.rjc.rust.primitive.SliceMutI32;
 
 /** Times one case per process: {@code <records> <case>}. */
 public final class SharedKernelsApp {
@@ -31,6 +32,14 @@ public final class SharedKernelsApp {
         for (int i = 0; i < values.length; i += 4) values[i] += values[i + 1] * time;
     }
 
+    private static void javaNumbers(SharedArray<Integer> values) {
+        for (int i = 0; i < values.length(); i++) values.set(i, values.get(i) * 31 + 1);
+    }
+
+    private static void javaArray(int[] values) {
+        for (int i = 0; i < values.length; i++) values[i] = values[i] * 31 + 1;
+    }
+
     private static void time(String name, int count, Runnable work) {
         int calls = Math.max(1, 10_000_000 / count);
         double best = Double.MAX_VALUE;
@@ -48,6 +57,8 @@ public final class SharedKernelsApp {
         var shared = SharedArray.of(Particle.class, count);
         var objects = new Particle[count];
         var floats = new float[4 * count];
+        var numbers = SharedArray.of(int.class, count);
+        var array = new int[count];
         for (int i = 0; i < count; i++) {
             objects[i] = new Particle(i, 1, 2, i);
             shared.set(i, objects[i]);
@@ -62,6 +73,10 @@ public final class SharedKernelsApp {
             case "java-shared-sum" -> time(args[1], count, () -> javaSum(shared));
             case "java-floats" -> time(args[1], count, () -> javaFloats(floats, 0.1f));
             case "java-objects" -> time(args[1], count, () -> javaObjects(objects, 0.1f));
+            case "numbers-native-shared" -> time(args[1], count, () -> SharedKernels.numbers(numbers));
+            case "numbers-native-slice" -> time(args[1], count, () -> SharedKernels.numbersSlice(new SliceMutI32(array, 0, count)));
+            case "numbers-java-shared" -> time(args[1], count, () -> javaNumbers(numbers));
+            case "numbers-java-array" -> time(args[1], count, () -> javaArray(array));
             default -> throw new IllegalArgumentException(args[1]);
         }
     }

@@ -68,7 +68,9 @@ class SharedArrayTest {
     void whatNativeCodeCannotDoWithASharedArrayFailsTheBuild() {
         String record = "record Item(int x) {}";
         var cases = Map.of(
-                "public static int run(SharedArray<Integer> items) { return items.length(); }", "SharedArray of a record whose source is in the native scope",
+                "public static int run(SharedArray<String> items) { return items.length(); }", "SharedArray of a primitive or of a record",
+                "public static boolean run(SharedArray<Integer> items) { return items.get(0) == items.get(1); }", "native operators require primitive operands",
+                "public static int run(SharedArray<Integer> items) { items.release(); return 0; }", "with get, length and the statement set",
                 "public static int run(SharedArray<Item> items) { items.close(); return 0; }", "with get, length and the statement set",
                 "public static int run(int n) { SharedArray<Item> items = SharedArray.of(Item.class, n); return items.length(); }", "native locals require",
                 "public static SharedArray<Item> run(SharedArray<Item> items) { return items; }", "supported signature",
@@ -94,6 +96,59 @@ class SharedArrayTest {
         }
         assertThrows(IllegalArgumentException.class, () -> SharedArray.of(String.class, 1));
         assertThrows(NegativeArraySizeException.class, () -> SharedArray.of(Pair.class, -1));
+    }
+
+    @Test
+    void numbersAreSharedWithoutARecord() throws Exception {
+        String rust = translate("public static void add(SharedArray<Integer> items, int by) {"
+                + " for (int i = 0; i < items.length(); i++) items.set(i, items.get(i) + by); }").rust();
+        assertTrue(rust.contains("fn rjc_add(arg0: &mut [i32], arg1: i32)"), rust);
+        try (var items = SharedArray.of(int.class, 2)) {
+            items.set(1, 5);
+            assertEquals(5, items.get(1) + items.get(0));
+            assertThrows(NullPointerException.class, () -> items.set(0, null));
+            assertThrows(ArrayIndexOutOfBoundsException.class, () -> items.set(2, 1));
+            assertThrows(ClassCastException.class, () -> SharedArray.lend(items, Float.class, 4));
+        }
+    }
+
+    @Test
+    void oneThreadAtATimeHoldsAnArray() throws Exception {
+        var items = SharedArray.of(long.class, 1);
+        assertThrows(IllegalStateException.class, items::claim);
+        assertEquals("WrongThreadException", inThread(() -> items.get(0)));
+        assertEquals("WrongThreadException", inThread(items::release));
+        assertEquals("WrongThreadException", inThread(items::close));
+        items.set(0, 7L);
+        items.release();
+        assertThrows(RuntimeException.class, () -> items.get(0));
+        assertThrows(RuntimeException.class, () -> SharedArray.lend(items, Long.class, 8));
+        assertEquals("", inThread(() -> {
+            items.claim();
+            items.set(0, items.get(0) + 1);
+            items.release();
+        }));
+        items.claim();
+        assertEquals(8L, items.get(0));
+        // Whoever closes a released array takes it first.
+        items.release();
+        assertEquals("", inThread(items::close));
+        assertThrows(IllegalStateException.class, items::claim);
+        items.close();
+    }
+
+    private static String inThread(Runnable action) throws InterruptedException {
+        var failure = new String[] {""};
+        var thread = new Thread(() -> {
+            try {
+                action.run();
+            } catch (RuntimeException thrown) {
+                failure[0] = thrown.getClass().getSimpleName();
+            }
+        });
+        thread.start();
+        thread.join();
+        return failure[0];
     }
 
     @Test

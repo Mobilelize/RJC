@@ -5,6 +5,7 @@ import java.lang.reflect.Modifier;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 
 /**
  * An array of records in memory that Java and native code share. Java reads and writes an element
@@ -21,13 +22,17 @@ import java.util.Objects;
  * }
  * }</pre>
  *
+ * <p>An array of plain numbers works the same way: {@code SharedArray.of(float.class, 100_000)} is a
+ * {@code SharedArray<Float>}, a Rust {@code &mut [f32]}. The second argument is the number of elements.
+ *
  * <p>The record is the one declaration of the layout. Its components are primitives or other such
  * records, its source is part of the native scope, and it has no code of its own. Every element
  * starts with zeros. An element is a value: {@code get} returns a new record each time, and
  * {@code ==} on two of them means nothing.
  *
- * <p>The thread that created an array is the only one that may use it, because Rust requires that
- * nothing else touches the memory during a native call. One array cannot be passed twice to a call.
+ * <p>One thread at a time uses an array, at first the one that created it, because Rust requires that
+ * nothing else touches the memory during a native call. To hand it to another thread, the first one
+ * calls {@link #release} and the other one {@link #claim}. One array cannot be passed twice to a call.
  * {@link #close()} frees the memory; an array that is never closed is freed some time after it
  * became unreachable. The memory counts against {@code rjc.native.memoryBudgetBytes}, and one array
  * holds at most 2 GiB.
@@ -42,7 +47,12 @@ public abstract class SharedArray<T> implements AutoCloseable {
     private final Class<T> type;
     private final int length;
     private final int elementBytes;
-    private final Thread owner = Thread.currentThread();
+    /** Read without synchronization: a thread finds itself here only if it was the last to claim the array. */
+    private Thread owner = Thread.currentThread();
+    /** 1 between release and claim. The atomic exchange also makes all earlier writes visible to the next owner. */
+    private volatile int released;
+    private static final AtomicIntegerFieldUpdater<SharedArray> RELEASED =
+            AtomicIntegerFieldUpdater.newUpdater(SharedArray.class, "released");
     private final SharedMemory shared;
     private final NativeCleaner.Registration registration;
     /** For the generated layout class: the elements, in the byte order of the machine. */
@@ -66,6 +76,9 @@ public abstract class SharedArray<T> implements AutoCloseable {
 
     /** A new array whose elements hold zeros. */
     public static <T> SharedArray<T> of(Class<T> type, int length) {
+        @SuppressWarnings("unchecked")
+        var primitives = (SharedArray<T>) SharedPrimitives.of(type, length);
+        if (primitives != null) return primitives;
         Class<?> layout;
         try {
             layout = Class.forName(type.getName() + LAYOUT_SUFFIX, true, type.getClassLoader());
@@ -89,17 +102,33 @@ public abstract class SharedArray<T> implements AutoCloseable {
         return length;
     }
 
-    /** The element at the index, as a new record. */
+    /** A copy of the element at the index. */
     public abstract T get(int index);
 
     /** Replaces the element at the index. */
     public abstract void set(int index, T value);
 
+    /** Gives the array up, for another thread to {@link #claim}. Until then no thread can use it. */
+    public final void release() {
+        if (closed || Thread.currentThread() != owner) throw unusable();
+        owner = null;
+        released = 1;
+    }
+
+    /** Takes an array that was released. This thread then sees everything the earlier owners wrote. */
+    public final void claim() {
+        if (!RELEASED.compareAndSet(this, 1, 0)) {
+            throw new IllegalStateException("the shared array was not released by the thread that uses it");
+        }
+        owner = Thread.currentThread();
+    }
+
     /** Frees the memory. A second call does nothing; any other use of the array then fails. */
     @Override
     public final void close() {
         if (closed) return;
-        requireOwner();
+        if (released == 1) claim();
+        if (Thread.currentThread() != owner) throw unusable();
         closed = true;
         if (shared != null) registration.clean(shared::free);
     }
@@ -116,12 +145,10 @@ public abstract class SharedArray<T> implements AutoCloseable {
         Java8.keep(this);
     }
 
-    private void requireOwner() {
-        if (Thread.currentThread() != owner) throw Java8.wrongThread("a shared array is used only by the thread that created it");
-    }
-
     private RuntimeException unusable() {
-        requireOwner();
+        if (Thread.currentThread() != owner) {
+            return Java8.wrongThread("another thread holds this shared array: it calls release(), then this one claim()");
+        }
         return new IllegalStateException("the shared array is closed");
     }
 

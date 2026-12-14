@@ -333,6 +333,19 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-08 — shared arrays of numbers, and handing an array to another thread
+
+- `SharedArray.of(float.class, n)` is a `SharedArray<Float>` and a Rust `&mut [f32]`, for
+  all eight primitives. No class per primitive: the JIT removes the box if `set` unboxes
+  before it checks the index. After the check an `int` write costs 1.9 instead of 0.33 ns,
+  because of `Integer.valueOf`'s cache.
+- `release()` gives an array up and `claim()` takes it, so one thread at a time holds it,
+  as Rust's `Send` moves a value. Each access compares a plain field with the current
+  thread; the atomic step happens only at the hand-over and makes the earlier writes
+  visible. Between the two no thread can use the array. `close()` on a released array
+  takes it first; on one that another thread holds it fails.
+- Comparing two elements with `==` is refused in native code: Java compares two boxes there.
+
 ### D-2026-12-14-07 — a native object outlives every call on it
 
 The JVM may treat an object as unreachable while one of its own methods still runs (JLS
@@ -368,8 +381,7 @@ bytes on the JVM. rustc asserts the size and every offset that class uses.
   method was compiled for.
 - **Limits.** Elements are records of primitives and such records; 2 GiB per array; the
   memory counts against `rjc.native.memoryBudgetBytes` (64 MB unless set). Not yet:
-  arrays of plain primitives, read-only sharing of one array by two parameters, moving
-  an array to another thread, shared arrays in native objects, `Vec` functions such as
+  read-only sharing of one array by two parameters or threads, shared arrays in native objects, `Vec` functions such as
   sorting on shared elements, layouts of several fields each in its own column.
 
 ### D-2026-12-14-05 — short methods are critical calls by proof, without an annotation

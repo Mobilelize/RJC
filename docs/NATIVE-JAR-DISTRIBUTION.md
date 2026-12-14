@@ -164,7 +164,19 @@ try (var bodies = SharedArray.of(Body.class, 100_000)) {
 }
 ```
 
-One thread uses an array, and one call takes it once. `close` frees the memory. For more
+The second argument of `of` is the number of elements, not bytes: 100,000 bodies of 12 bytes
+each. Plain numbers need no record: `SharedArray.of(float.class, 100_000)` is a `SharedArray<Float>`.
+
+**Where code runs.** A class in the native scope (`-PrjcNativeSource`, here `Physics`) runs as Rust,
+except methods marked `@Jvm`. Everything else runs on the JVM, including the second block above.
+A native method that RJC cannot compile fails the build; it never becomes Java silently. The
+element record is used by both sides.
+
+**For speed:** Java fills the array, calls native code once for the whole array, and reads what it
+needs. Do not call native code per element, and do not loop over a large shared array in Java.
+
+One thread holds an array, and one call takes it once. To pass it on, call `release()`, give the
+array to the other thread, for example through a queue, and call `claim()` there. `close` frees the memory. For more
 than 64 MB in total, start Java with `-Drjc.native.memoryBudgetBytes=<bytes>`. Keep the loop
 in native code: a call costs more than a short piece of Java
 ([numbers](BENCHMARK-RESULTS.md#shared-arrays-2026-12-14)).

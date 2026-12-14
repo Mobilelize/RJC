@@ -14,7 +14,7 @@ import java.nio.ByteOrder;
  * direct buffer. Both are reached by reflection, once per array, because this class is compiled
  * for Java 17 and rewritten for Java 8.
  */
-public final class SharedMemory implements Runnable {
+final class SharedMemory implements Runnable {
     private static final boolean ARENA = arenas();
 
     final ByteBuffer buffer;

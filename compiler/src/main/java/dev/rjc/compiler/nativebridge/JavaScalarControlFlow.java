@@ -204,7 +204,7 @@ final class JavaScalarControlFlow {
                     var index = PrimitiveSemantics.convert(expression(call.getArguments().get(0)), Primitive.I32);
                     var place = new Place(array).project(new Index(index));
                     var value = expression(call.getArguments().get(1));
-                    if (!place.type().equals(value.type())) throw diagnostic.apply(statement, "the value disagrees with the array's record");
+                    if (!place.type().equals(value.type())) throw diagnostic.apply(statement, "the value disagrees with the array's element type");
                     output.add(new WriteElement(place, null, value));
                 } else if (operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call) {
                     // A call for its effect, such as Vec::push: the result goes to a local nothing reads.
