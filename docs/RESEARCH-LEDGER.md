@@ -29,6 +29,17 @@ boundaries, shared ABI, borrowed heap arrays, native objects, no fallback. First
 in this order: Clang's function effect analysis (inference across calls), Nalim and ART
 `CriticalNative` (call cost below critical FFM), linker-plugin LTO.
 
+## 2026-12-14 — memory shared with native code
+
+OpenJDK 25+36 source, pinned as in [UPSTREAM-SOURCES.md](UPSTREAM-SOURCES.md).
+
+- An object may become unreachable while its method runs (`java/lang/ref/Reference.java:553-595`,
+  JLS 12.6.1); `reachabilityFence` (line 663, since Java 9) prevents it. Consequence: D-2026-12-14-07.
+- `Arena.ofShared` (`java/lang/foreign/Arena.java:267`) is closed by any thread, which the
+  cleaner needs; `MemorySegment.asByteBuffer` (`MemorySegment.java:1137`) keeps its checks.
+- `Unsafe.invokeCleaner` is deprecated for removal since Java 23 (`sun/misc/Unsafe.java:1738`).
+  RJC uses it only before Java 22; calling `Unsafe.objectFieldOffset` on Java 25 printed a warning.
+
 ## 2026-12-11 — mutable slice parts and native iterator size hints
 
 Source evidence is from installed rust-src 1.94.1 at

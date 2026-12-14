@@ -29,6 +29,8 @@ public final class Java8 {
     private static final MethodHandle EQUALS_CHARS = laterEquals(char[].class);
     private static final MethodHandle EQUALS_INTS = laterEquals(int[].class);
     private static final MethodHandle EQUALS_LONGS = laterEquals(long[].class);
+    private static final MethodHandle KEEP = later(java.lang.ref.Reference.class, "reachabilityFence", "keepPortable",
+            MethodType.methodType(void.class, Object.class));
     /** The constructor of java.lang.WrongThreadException (Java 19), or of IllegalStateException before it. */
     private static final java.lang.reflect.Constructor<? extends RuntimeException> WRONG_THREAD = wrongThreadConstructor();
 
@@ -58,6 +60,20 @@ public final class Java8 {
         if (failure instanceof Error) throw (Error) failure;
         return new IllegalStateException(failure);
     }
+
+    /**
+     * Keeps the object reachable until here: Reference.reachabilityFence of Java 9. Java 8 has no
+     * such method and this does nothing there; a caller must not rely on it on Java 8.
+     */
+    public static void keep(Object object) {
+        try {
+            KEEP.invokeExact(object);
+        } catch (Throwable failure) {
+            throw failed(failure);
+        }
+    }
+
+    private static void keepPortable(Object object) {}
 
     /** The upper 64 bits of the signed 128-bit product: Math.multiplyHigh of Java 9. */
     public static long multiplyHigh(long left, long right) {

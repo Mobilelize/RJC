@@ -333,6 +333,45 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-07 — a native object outlives every call on it
+
+The JVM may treat an object as unreachable while one of its own methods still runs (JLS
+12.6.1). The cleaner then freed the Rust value during the call: a loop of short-lived
+native objects under garbage collection crashed the JVM (reproduced on Java 25). The
+cleaner now watches the `NativeHandle`, which only the object refers to, and generated
+code calls `NativeHandle.done()` in a `finally` after each call, for the receiver and
+for every native object it was given. `done()` is a reachability fence and a store;
+the store is for Java 8, which has no fence. Test:
+`SharedArrayTest#aNativeObjectIsNotFreedDuringItsOwnCall`.
+
+### D-2026-12-14-06 — shared layouts: one record, one memory, no copy
+
+A record of the native scope is the one declaration of a layout: a `#[repr(C)]` struct
+in native code, and a class generated beside the record that reads and writes the same
+bytes on the JVM. rustc asserts the size and every offset that class uses.
+`SharedArray.of(Body.class, n)` makes the memory; a native method takes
+`SharedArray<Body>` and sees `&mut [Body]`.
+
+- **Values, not views.** `get` returns a record and `set` replaces one, so source code
+  stays ordinary Java, nothing can point into freed memory, and the JIT removes the
+  record. A view object with setters was not chosen: it can outlive the array.
+- **A `ByteBuffer` on every Java version.** Measured: as fast as a `MemorySegment` for
+  reads and twice as fast for writing back a record (0.62 against 1.15 ns), and Java 8
+  has it. From Java 22 the memory is an arena's; before, a direct buffer. JVMs differ in
+  nothing else.
+- **The address and the length cross as two numbers**, so both boundaries and the
+  existing bindings carry a shared array without a new signature.
+- **Safety.** One thread uses an array; an array is lent to one parameter at a time; a
+  closed array refuses every use; the memory outlives every call (D-2026-12-14-07);
+  indexes are checked on both sides with the message of a Java array. The address is
+  given out only after the record class and its size are compared with what the native
+  method was compiled for.
+- **Limits.** Elements are records of primitives and such records; 2 GiB per array; the
+  memory counts against `rjc.native.memoryBudgetBytes` (64 MB unless set). Not yet:
+  arrays of plain primitives, read-only sharing of one array by two parameters, moving
+  an array to another thread, shared arrays in native objects, `Vec` functions such as
+  sorting on shared elements, layouts of several fields each in its own column.
+
 ### D-2026-12-14-05 — short methods are critical calls by proof, without an annotation
 
 A method of primitives that is proven to have the properties of `NATIVE_CRITICAL` in

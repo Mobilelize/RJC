@@ -14,6 +14,7 @@ final class NativeCleaner {
     private static final ReferenceQueue<Object> QUEUE = new ReferenceQueue<>();
     /** Keeps the references themselves reachable until they are cleaned. */
     private static final Set<Registration> LIVE = ConcurrentHashMap.newKeySet();
+    private static volatile boolean stopped;
 
     static {
         var thread = new Thread(NativeCleaner::drain, "rjc-native-cleaner");
@@ -34,6 +35,11 @@ final class NativeCleaner {
 
         /** Runs the action unless it has run. */
         void clean() {
+            clean(action);
+        }
+
+        /** Runs another action in place of the registered one, for a holder that is closed while it is in use. */
+        void clean(Runnable action) {
             if (LIVE.remove(this)) {
                 // Before Java 9 a phantom reference keeps its referent until it is cleared.
                 clear();
@@ -49,14 +55,19 @@ final class NativeCleaner {
         return registration;
     }
 
+    /** The JVM ends and the native library is unloaded: what is still held goes back to the system with the process. */
+    static void stop() {
+        stopped = true;
+    }
+
     private static void drain() {
-        while (true) {
+        while (!stopped) {
             try {
                 ((Registration) QUEUE.remove()).clean();
             } catch (InterruptedException ignored) {
                 // The thread has nothing else to do; it goes on waiting.
             } catch (RuntimeException | Error failure) {
-                System.err.println("RJC could not free a native object: " + failure);
+                if (!stopped) System.err.println("RJC could not free a native object: " + failure);
             }
         }
     }

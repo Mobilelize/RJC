@@ -284,6 +284,15 @@ final class RustRegionSource {
         return signature.result() instanceof Primitive primitive ? toBits(primitive, value) : "{ let () = " + value + "; 0 }";
     }
 
+    /** A parameter that is a dev.rjc.runtime.SharedArray: its elements, which native code may write. */
+    static boolean shared(Type type) {
+        return type instanceof NativeIr.Slice slice && slice.mutable();
+    }
+
+    static boolean hasShared(Signature signature) {
+        return signature.parameters().stream().anyMatch(RustRegionSource::shared);
+    }
+
     static boolean hasSlices(Signature signature) {
         return signature.parameters().stream().anyMatch(type -> SliceParameter.of(type) != null);
     }
@@ -310,6 +319,17 @@ final class RustRegionSource {
                 arguments.add("handle: i64");
                 slices.append("    let this = unsafe { &mut *(handle as *mut ").append(object).append(") };\n");
                 passed.add("this");
+                continue;
+            }
+            if (shared(type)) {
+                // The address crosses as a number: the binding passes it and the length as two primitives.
+                String element = type(((NativeIr.Slice) type).element());
+                arguments.add("bits" + index + ": i64");
+                arguments.add("len" + index + ": i64");
+                slices.append("    let slice").append(index).append(": &mut [").append(element).append("] = if len").append(index)
+                        .append(" == 0 { &mut [] } else { unsafe { core::slice::from_raw_parts_mut(bits").append(index)
+                        .append(" as *mut ").append(element).append(", len").append(index).append(" as usize) } };\n");
+                passed.add("slice" + index);
                 continue;
             }
             if (slice == null) {
@@ -433,7 +453,7 @@ final class RustRegionSource {
         return switch (type) {
             case Primitive primitive -> primitive.rustType;
             case ValueRecord record -> record.name();
-            case Slice slice -> "&[" + type(slice.element()) + "]";
+            case Slice slice -> (slice.mutable() ? "&mut [" : "&[") + type(slice.element()) + "]";
             case OwnedArray array -> "Vec<" + type(array.element()) + ">";
             case RustValue value -> value.rust();
         };
@@ -489,8 +509,8 @@ final class RustRegionSource {
 
     /** An argument that borrows a value for the call: an owned value, or a mutable reference that is reborrowed. */
     private static boolean borrowsOwned(Expr expression) {
-        return expression instanceof Read read && read.place().base().type() instanceof RustValue value
-                && value.access() != RustValue.Access.COPY;
+        return expression instanceof Read read && (read.place().base().type() instanceof RustValue value
+                && value.access() != RustValue.Access.COPY || read.place().projections().isEmpty() && shared(read.type()));
     }
 
     /** The native object of a method (`this`) or one of its fields (`this.f0`): not a parameter of its own. */
@@ -544,7 +564,7 @@ final class RustRegionSource {
         }
         var rust = new StringBuilder(place.base().name());
         int fieldStart = 0;
-        if (place.indexedPrimitiveRead()) {
+        if (place.indexedRead()) {
             if (checkedCalls == null) throw new InvalidIr("indexed reads require a checked region");
             String array = place.base().name();
             rust.setLength(0);
@@ -646,7 +666,8 @@ final class RustRegionSource {
         var code = new StringBuilder(declaration).append(" {\n");
         for (var parameter : graph.parameters()) {
             // A field of a native object is a place behind `this`, not a value the function owns.
-            if (assigned.contains(parameter) && !member(parameter)) {
+            // Writing an element of a shared array goes through its reference, which stays the same.
+            if (assigned.contains(parameter) && !member(parameter) && !shared(parameter.type())) {
                 code.append("    let mut ").append(parameter.name()).append(" = ").append(parameter.name()).append(";\n");
             }
         }
@@ -730,12 +751,15 @@ final class RustRegionSource {
     }
 
     static String record(ValueRecord record) {
-        var fields = new StringBuilder("\n#[repr(C)]\nstruct ").append(record.name()).append(" {\n");
+        var fields = new StringBuilder("\n#[repr(C)]\n#[derive(Clone, Copy)]\nstruct ").append(record.name()).append(" {\n");
         for (int index = 0; index < record.fields().size(); index++) {
             fields.append("    field").append(index).append(": ").append(type(record.fields().get(index))).append(",\n");
         }
+        // rustc confirms the layout that the JVM side of a shared array uses.
         return fields.append("}\nconst _: () = assert!(core::mem::size_of::<").append(record.name())
-                .append(">() == ").append(record.bytes()).append(");\n").toString();
+                .append(">() == ").append(record.bytes()).append(IntStream.range(0, record.fields().size())
+                        .mapToObj(index -> " && core::mem::offset_of!(" + record.name() + ", field" + index + ") == "
+                                + NativeIr.offset(record, index)).collect(Collectors.joining())).append(");\n").toString();
     }
 
     static String reduce(String name, boolean packaged, Reduction loop) {
@@ -817,6 +841,8 @@ final class RustRegionSource {
         return switch (type) {
             case Primitive primitive -> zero(primitive);
             case RustValue value -> value.initial();
+            case ValueRecord record -> record.name() + " { " + IntStream.range(0, record.fields().size())
+                    .mapToObj(index -> "field" + index + ": " + initial(record.fields().get(index))).collect(Collectors.joining(", ")) + " }";
             default -> throw new InvalidIr("a local requires a primitive or a Rust value");
         };
     }

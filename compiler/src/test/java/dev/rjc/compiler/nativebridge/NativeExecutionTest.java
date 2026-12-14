@@ -58,6 +58,8 @@ class NativeExecutionTest {
                         List.of("GuaranteesApp.java"), false),
                 new Example(RUST_SLICES, "demo.nativejar.RustSlicesApp", List.of(),
                         List.of("RustSlicesApp.java"), false),
+                new Example("SharedBodies.java", "demo.nativejar.SharedBodiesApp", List.of("Body.java", "Position.java", "Mixed.java"),
+                        List.of("SharedBodiesApp.java"), true),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),
                         List.of("ParticlesApp.java"), false));
     }

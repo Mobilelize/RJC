@@ -1,0 +1,68 @@
+package demo.bench;
+
+import dev.rjc.runtime.SharedArray;
+import dev.rjc.rust.primitive.SliceMutF32;
+
+/** Times one case per process: {@code <records> <case>}. */
+public final class SharedKernelsApp {
+    private SharedKernelsApp() {}
+
+    private static void javaShared(SharedArray<Particle> particles, float time) {
+        for (int i = 0; i < particles.length(); i++) {
+            Particle p = particles.get(i);
+            particles.set(i, new Particle(p.x() + p.y() * time, p.y(), p.z(), p.id()));
+        }
+    }
+
+    private static float javaSum(SharedArray<Particle> particles) {
+        float sum = 0;
+        for (int i = 0; i < particles.length(); i++) sum += particles.get(i).x();
+        return sum;
+    }
+
+    private static void javaObjects(Particle[] particles, float time) {
+        for (int i = 0; i < particles.length; i++) {
+            Particle p = particles[i];
+            particles[i] = new Particle(p.x() + p.y() * time, p.y(), p.z(), p.id());
+        }
+    }
+
+    private static void javaFloats(float[] values, float time) {
+        for (int i = 0; i < values.length; i += 4) values[i] += values[i + 1] * time;
+    }
+
+    private static void time(String name, int count, Runnable work) {
+        int calls = Math.max(1, 10_000_000 / count);
+        double best = Double.MAX_VALUE;
+        for (int round = 0; round < 20; round++) {
+            long start = System.nanoTime();
+            for (int call = 0; call < calls; call++) work.run();
+            double ns = (System.nanoTime() - start) / (double) calls / count;
+            if (round > 6) best = Math.min(best, ns);
+        }
+        System.out.printf("%d %s %.3f ns/record%n", count, name, best);
+    }
+
+    public static void main(String[] args) {
+        int count = Integer.parseInt(args[0]);
+        var shared = SharedArray.of(Particle.class, count);
+        var objects = new Particle[count];
+        var floats = new float[4 * count];
+        for (int i = 0; i < count; i++) {
+            objects[i] = new Particle(i, 1, 2, i);
+            shared.set(i, objects[i]);
+            floats[4 * i] = i;
+            floats[4 * i + 1] = 1;
+        }
+        switch (args[1]) {
+            case "native-shared" -> time(args[1], count, () -> SharedKernels.step(shared, 0.1f));
+            case "native-shared-sum" -> time(args[1], count, () -> SharedKernels.sum(shared));
+            case "native-slice" -> time(args[1], count, () -> SharedKernels.stepSlice(new SliceMutF32(floats, 0, floats.length), 0.1f));
+            case "java-shared" -> time(args[1], count, () -> javaShared(shared, 0.1f));
+            case "java-shared-sum" -> time(args[1], count, () -> javaSum(shared));
+            case "java-floats" -> time(args[1], count, () -> javaFloats(floats, 0.1f));
+            case "java-objects" -> time(args[1], count, () -> javaObjects(objects, 0.1f));
+            default -> throw new IllegalArgumentException(args[1]);
+        }
+    }
+}

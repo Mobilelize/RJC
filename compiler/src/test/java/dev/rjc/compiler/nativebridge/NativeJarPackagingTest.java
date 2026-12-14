@@ -323,7 +323,8 @@ class NativeJarPackagingTest {
         assertTrue(lent.rust().contains("let object0 = unsafe { &mut *(bits0 as *mut RjcObject1) };"), lent::rust);
         assertTrue(lent.rust().contains("(&mut this.f0, &mut *arg0)"), lent::rust);
         assertTrue(NativeJarPackager.facade(lent, "__RjcNative_Outer").contains(
-                "{ dev.rjc.runtime.NativeHandle.distinct(__rjc, other.__rjc); return __RjcNative_Outer.call_take(__rjc.use(), other.__rjc.use(), x); }"),
+                "{ dev.rjc.runtime.NativeHandle.distinct(__rjc, other.__rjc); try { return __RjcNative_Outer.call_take(__rjc.use(), other.__rjc.use(), x); } "
+                        + "finally { __rjc.done(); other.__rjc.done(); } }"),
                 NativeJarPackager.facade(lent, "__RjcNative_Outer"));
         var holding = new java.util.LinkedHashMap<String, String>();
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public long read() { Box other = box; return other.get(); }",
@@ -362,7 +363,7 @@ class NativeJarPackagingTest {
         String facade = NativeJarPackager.facade(translation, "__RjcNative_Box");
         assertTrue(facade.contains(" final dev.rjc.runtime.NativeHandle __rjc;"));
         assertFalse(facade.contains("VecI32 values;"));
-        assertTrue(facade.contains("{ __RjcNative_Box.call_add(__rjc.use(), x); }"), facade);
+        assertTrue(facade.contains("{ try { __RjcNative_Box.call_add(__rjc.use(), x); } finally { __rjc.done(); } }"), facade);
     }
 
     @Test void rejectsUnsupportedExportsBeforeGeneratingBindings() throws Exception {

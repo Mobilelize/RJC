@@ -98,9 +98,23 @@ final class NativeIr {
     private static int align(int bytes, int alignment) {
         return (bytes + alignment - 1) & -alignment;
     }
-    record Slice(Type element, boolean stableStorage) implements Type {
+    /** The byte offset of a field, by the rule of repr(C) that {@link ValueRecord#bytes()} follows. */
+    static int offset(ValueRecord record, int field) {
+        int bytes = 0;
+        for (int index = 0; ; index++) {
+            bytes = align(bytes, alignment(record.fields().get(index)));
+            if (index == field) return bytes;
+            bytes += size(record.fields().get(index));
+        }
+    }
+    /** {@code &[T]}, or {@code &mut [T]} when mutable: the elements of a dev.rjc.runtime.SharedArray. */
+    record Slice(Type element, boolean stableStorage, boolean mutable) implements Type {
         Slice(Type element) { this(element, false); }
-        Slice { requireValue(element); }
+        Slice(Type element, boolean stableStorage) { this(element, stableStorage, false); }
+        Slice {
+            requireValue(element);
+            if (mutable && !stableStorage) throw new InvalidIr("a writable slice requires stable storage");
+        }
     }
     record OwnedArray(Type element) implements Type { OwnedArray { requireValue(element); } }
     record Local(String name, Type type) {
@@ -213,10 +227,17 @@ final class NativeIr {
                     && projections.size() == 1 && projections.getFirst() instanceof Index;
         }
 
-        boolean indexedPrimitiveRead() {
+        /** An element that can be replaced: a primitive of an owned array, or any value of a writable slice. */
+        boolean writableElement() {
+            return ownedPrimitiveElement() || base.type() instanceof Slice slice && slice.mutable()
+                    && projections.size() == 1 && projections.getFirst() instanceof Index;
+        }
+
+        /** A read of an element or a part of it, which is copied: a primitive, or a record of a writable slice. */
+        boolean indexedRead() {
             return (base.type() instanceof OwnedArray || base.type() instanceof Slice slice && slice.stableStorage())
                     && !projections.isEmpty() && projections.getFirst() instanceof Index
-                    && type() instanceof Primitive;
+                    && (type() instanceof Primitive || base.type() instanceof Slice shared && shared.mutable());
         }
 
         private static Type projectedType(Local base, List<Projection> path) {
@@ -236,7 +257,7 @@ final class NativeIr {
     record Read(Place place) implements Expr {
         Read(Local local) { this(new Place(local)); }
         Read {
-            if (place.projections().stream().anyMatch(Index.class::isInstance) && !place.indexedPrimitiveRead()) {
+            if (place.projections().stream().anyMatch(Index.class::isInstance) && !place.indexedRead()) {
                 throw new InvalidIr("indexed reads require an owned array or a verified stable borrow");
             }
         }
@@ -425,7 +446,7 @@ final class NativeIr {
                 case Constant ignored -> false;
                 case Text ignored -> false;
                 case ArrayLength ignored -> false;
-                case Read read -> read.place().indexedPrimitiveRead();
+                case Read read -> read.place().indexedRead();
             };
         }
     }

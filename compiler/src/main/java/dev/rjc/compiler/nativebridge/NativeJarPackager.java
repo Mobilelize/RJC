@@ -227,6 +227,10 @@ public final class NativeJarPackager {
                             .filter(method -> method.owner().equals(unit.className())).toList(),
                             unit.nativeBodies(), binding, unit.edits())));
         }
+        Path layouts = Files.createDirectory(generated.resolve("layouts"));
+        for (var layout : translation.shared()) {
+            application.add(Files.writeString(layouts.resolve(layout.className() + ".java"), layout.java()));
+        }
         application.addAll(additional);
         compileJava(primary, helper, application, classes, support, jni ? Math.max(release, JniBoundary.COMPILED_RELEASE) : FFM_RELEASE);
         Path versioned = null;
@@ -305,13 +309,14 @@ public final class NativeJarPackager {
             String call = binding + ".call_" + method.name() + "(";
             String passed = String.join(", ", method.arguments());
             edits.add(new Edit(method.insertionOffset() - 1, method.bodyEnd(), switch (method.role()) {
-                // The object is the holder: when it is unreachable and not closed, the Rust value is freed.
-                case "new" -> "{ this.__rjc = dev.rjc.runtime.NativeHandle.open(this, " + call + passed + "), "
+                // Only the object holds the handle: when both are unreachable and not closed, the Rust value is freed.
+                case "new" -> "{ this.__rjc = dev.rjc.runtime.NativeHandle.open(" + call + passed + "), "
                         + binding + "::call_" + method.name().substring(0, method.name().length() - 3) + "close); }";
-                case "method" -> "{ " + distinct(method.arguments())
+                case "method" -> "{ " + distinct(method.arguments()) + "try { "
                         + (method.scalar().result() instanceof Primitive ? "return " : "") + call + "__rjc.use()"
-                        + (passed.isEmpty() ? "" : ", " + passed) + "); }";
-                default -> "{ return " + call + passed + "); }";
+                        + (passed.isEmpty() ? "" : ", " + passed) + "); } finally { " + handles(method.arguments()).stream()
+                                .map(handle -> handle + ".done(); ").collect(Collectors.joining()) + "} }";
+                default -> entry(method, call + passed + ")");
             }));
         }
         for (var body : nativeBodies) {
@@ -330,6 +335,19 @@ public final class NativeJarPackager {
             source.replace(edit.start(), edit.end(), edit.text() + "\n".repeat((int) lines));
         }
         return source.toString();
+    }
+
+    /** Starts the argument that lends a shared array to a native call; its name follows. */
+    static final String LEND = "dev.rjc.runtime.SharedArray.lend(";
+
+    /** The body of an entry method: the call, and after it the return of every shared array that was lent. */
+    private static String entry(RustKernelEmitter.Binding method, String call) {
+        boolean returns = method.scalar() == null || method.scalar().result() instanceof Primitive || RustRegionSource.textResult(method.scalar());
+        String statement = (returns ? "return " : "") + call + "; ";
+        String after = method.arguments().stream().filter(argument -> argument.startsWith(LEND))
+                .map(argument -> "dev.rjc.runtime.SharedArray.returned(" + argument.substring(LEND.length(), argument.indexOf(',')) + "); ")
+                .collect(Collectors.joining());
+        return after.isEmpty() ? "{ " + statement + "}" : "{ try { " + statement + "} finally { " + after + "} }";
     }
 
     /** critical names the exports that are proven short enough to be called without a thread transition. */
@@ -363,7 +381,7 @@ public final class NativeJarPackager {
             code.append(");\n");
             String result = switch (method.signature()) {
                 case SCALAR, CHECKED_SCALAR -> RustRegionSource.textResult(method.scalar()) ? "java.lang.String"
-                        : ((Primitive) method.scalar().result()).javaType;
+                        : method.scalar().result() instanceof Primitive primitive ? primitive.javaType : "void";
                 default -> "int";
             };
             code.append("  static ").append(result).append(" call_").append(method.name());
@@ -384,11 +402,7 @@ public final class NativeJarPackager {
     /** The binding of a constructor or a method of a native object; a method receives the address first. */
     /** Checks, before a call that receives native objects, that the receiver and they are different objects. */
     private static String distinct(List<String> arguments) {
-        String suffix = ".__rjc.use()";
-        var handles = new ArrayList<String>(List.of("__rjc"));
-        for (String argument : arguments) {
-            if (argument.endsWith(suffix)) handles.add(argument.substring(0, argument.length() - ".use()".length()));
-        }
+        var handles = handles(arguments);
         var checks = new StringBuilder();
         for (int first = 0; first < handles.size(); first++) {
             for (int second = first + 1; second < handles.size(); second++) {
@@ -397,6 +411,16 @@ public final class NativeJarPackager {
             }
         }
         return checks.toString();
+    }
+
+    /** The handles of a call of a native object's method: its own, then those of the objects it receives. */
+    private static List<String> handles(List<String> arguments) {
+        String suffix = ".__rjc.use()";
+        var handles = new ArrayList<String>(List.of("__rjc"));
+        for (String argument : arguments) {
+            if (argument.endsWith(suffix)) handles.add(argument.substring(0, argument.length() - ".use()".length()));
+        }
+        return handles;
     }
 
     private static void objectBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime) {
@@ -557,15 +581,17 @@ public final class NativeJarPackager {
         code.append("(").append(args).append(") {\n");
         String invoke = "handle_" + method.name() + ".invokeExact";
         if (method.signature() == NativeSignature.CHECKED_SCALAR) {
-            code.append("    try (var arena = java.lang.foreign.Arena.ofConfined()) {\n")
+            // The memory for the result structure is the thread's own; an arena per call cost 30 ns.
+            code.append("    try (var scratch = ").append(dev.rjc.runtime.NativeSlices.class.getCanonicalName()).append(".scratch(16L)) {\n")
                     .append("      var result = (java.lang.foreign.MemorySegment) ").append(invoke)
-                    .append("((java.lang.foreign.SegmentAllocator) arena")
+                    .append("((java.lang.foreign.SegmentAllocator) scratch")
                     .append(carriers.isEmpty() ? "" : ", " + carriers).append(");\n")
                     .append("      long bits = ").append(runtime).append(".result(result);\n");
         } else {
             code.append("    try {\n      long bits = (long) ").append(invoke).append("(").append(carriers).append(");\n");
         }
-        code.append("      return ").append(resultFromBits(method.scalar())).append(";\n")
+        boolean returns = method.scalar().result() instanceof Primitive || RustRegionSource.textResult(method.scalar());
+        code.append(returns ? "      return " + resultFromBits(method.scalar()) + ";\n" : "")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
                 .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC scalar downcall failed\", failure); }\n")
                 .append("  }\n");
@@ -618,7 +644,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SharedArray.class, dev.rjc.runtime.SharedMemory.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.RustEq.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class));

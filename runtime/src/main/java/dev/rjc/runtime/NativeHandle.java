@@ -10,8 +10,9 @@ public final class NativeHandle {
     private final Thread owner = Thread.currentThread();
     private final State state;
     private final NativeCleaner.Registration cleanable;
+    private int calls;
 
-    /** Does not refer to the holder, so that the holder can become unreachable. */
+    /** Does not refer to the handle, so that the handle can become unreachable. */
     private static final class State implements Runnable {
         private long address;
         private final LongConsumer free;
@@ -29,18 +30,19 @@ public final class NativeHandle {
         }
     }
 
-    private NativeHandle(Object holder, long address, LongConsumer free) {
+    private NativeHandle(long address, LongConsumer free) {
         state = new State(address, free);
-        cleanable = NativeCleaner.register(holder, state);
+        // Only the Java object refers to its handle, and generated code uses the handle after each
+        // call (done), so the value is never freed while a call still works on it.
+        cleanable = NativeCleaner.register(this, state);
     }
 
-    /** The holder is the Java object; when it is unreachable and was not closed, the value is freed. */
-    public static NativeHandle open(Object holder, long address, LongConsumer free) {
+    /** When the Java object that holds the handle is unreachable and was not closed, the value is freed. */
+    public static NativeHandle open(long address, LongConsumer free) {
         if (address == 0) throw new IllegalStateException("native code returned no object");
-        return new NativeHandle(holder, address, free);
+        return new NativeHandle(address, free);
     }
 
-    /** The address for one call. Rust requires that nothing else uses the value during it. */
     /**
      * Rust gives a method one exclusive reference to each object it receives, so one object
      * cannot be the receiver and an argument, or two arguments, of one native call.
@@ -49,6 +51,7 @@ public final class NativeHandle {
         if (first == second) throw new IllegalArgumentException("a native object is passed twice to one native call");
     }
 
+    /** The address for one call, which ends with {@link #done()}. Rust requires that nothing else uses the value during it. */
     public long use() {
         if (Thread.currentThread() != owner) {
             throw Java8.wrongThread("a native object is used only by the thread that created it");
@@ -56,6 +59,16 @@ public final class NativeHandle {
         long address = state.address;
         if (address == 0) throw new IllegalStateException("the native object is closed");
         return address;
+    }
+
+    /**
+     * The call is over. The JVM may free an object as soon as no later code needs it, also while one
+     * of its own methods runs; this is the later code. The store serves Java 8, which has no
+     * reachability fence.
+     */
+    public void done() {
+        calls++;
+        Java8.keep(this);
     }
 
     /** Frees the value. A second call does nothing. */

@@ -127,6 +127,7 @@ public final class PackagedNative {
     }
 
     private static void unload(Arena scope, Path library, Path directory) {
+        NativeCleaner.stop();
         // A downcall racing with normal shutdown may still hold the library scope.
         long start = System.nanoTime();
         while (scope.scope().isAlive()) {

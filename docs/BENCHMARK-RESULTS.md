@@ -1,5 +1,30 @@
 # Exploratory benchmark results
 
+## Shared arrays (2026-12-14)
+
+[`SharedKernels`](../benchmarks/current/demo/bench/SharedKernels.java): `x += y * t` for
+every 16-byte record. ns per record, best of two processes each. Windows x86-64, Temurin
+25.0.3, foreign-function boundary, x86-64-v3 library, hand-written loop (not JMH).
+
+| Records | Native, shared | Native, `float[]` slice | Java on the shared array | Java, flat `float[]` | Java, record objects |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 12.4 | 13.0 | 3.4 | 2.3 | 4.4 |
+| 16 | 0.88 | 0.81 | 0.94 | 0.35 | 2.6 |
+| 1,000 | 0.22 | 0.26 | 0.69 | 0.20 | 2.8 |
+| 16,384 | 0.21 | 0.66 | 0.92 | 0.21 | 2.7 |
+| 262,144 | 0.22 | 1.18 | 0.97 | 0.25 | 3.0 |
+
+- The time no longer grows with the array: past the lending limit a Java array is copied,
+  a shared one never is (0.22 against 1.18 ns).
+- Over JNI on Java 21: 10.0 ns for one record, 0.21 ns per record for 262,144 (the slice: 2.41).
+- **Not faster than flat Java:** where the program already keeps its fields in one
+  `float[]`, the JIT does this loop equally well. The gain is over objects and over copying.
+- **Negative result:** one record per call costs about four times what Java takes. The
+  loop belongs in native code.
+- Summing one field in order is 0.55 to 0.60 ns for both sides: the float additions depend
+  on each other.
+
+Raw output: `shared-java25.txt`, `shared-jni-java21.txt` in [results](../benchmarks/results/2026-12-14/).
 
 ## Both boundaries on one JVM (2026-12-08)
 

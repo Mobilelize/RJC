@@ -193,7 +193,20 @@ final class JavaScalarControlFlow {
                 }
             }
             case ExpressionStatementTree operation -> {
-                if (operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call) {
+                if (operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call
+                        && RustKernelEmitter.sharedArray(element.apply(call), "set")) {
+                    // Java evaluates the index and the value and then checks the index, as a simple array store does.
+                    var array = call.getMethodSelect() instanceof com.sun.source.tree.MemberSelectTree select
+                            && select.getExpression() instanceof IdentifierTree ? names.get(element.apply(select.getExpression())) : null;
+                    if (array == null || !RustRegionSource.shared(array.type())) {
+                        throw diagnostic.apply(statement, "a shared array is used through the parameter that received it");
+                    }
+                    var index = PrimitiveSemantics.convert(expression(call.getArguments().get(0)), Primitive.I32);
+                    var place = new Place(array).project(new Index(index));
+                    var value = expression(call.getArguments().get(1));
+                    if (!place.type().equals(value.type())) throw diagnostic.apply(statement, "the value disagrees with the array's record");
+                    output.add(new WriteElement(place, null, value));
+                } else if (operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call) {
                     // A call for its effect, such as Vec::push: the result goes to a local nothing reads.
                     var value = expression(call);
                     if (!(value instanceof StaticCall)) throw diagnostic.apply(statement, "expected a native call");
@@ -314,7 +327,7 @@ final class JavaScalarControlFlow {
         }
         var local = names.get(element.apply(expression));
         if (!(expression instanceof IdentifierTree || thisField(expression)) || local == null
-                || !(local.type() instanceof Primitive || local.type() instanceof RustValue)) {
+                || !(local.type() instanceof Primitive || local.type() instanceof RustValue || local.type() instanceof ValueRecord)) {
             throw diagnostic.apply(expression, "assignment target must be a primitive or Rust value local or an owned array element");
         }
         return new Place(local);
@@ -329,8 +342,8 @@ final class JavaScalarControlFlow {
     }
 
     private Statement store(Place place, Local previous, Expr value) {
-        if (place.type() instanceof RustValue) {
-            if (!place.type().equals(value.type())) throw new InvalidIr("Rust value store requires the same type");
+        if (place.type() instanceof RustValue || place.type() instanceof ValueRecord) {
+            if (!place.type().equals(value.type())) throw new InvalidIr("a value store requires the same type");
             return new Store(place.base(), value);
         }
         var converted = PrimitiveSemantics.convert(value, (Primitive) place.type());

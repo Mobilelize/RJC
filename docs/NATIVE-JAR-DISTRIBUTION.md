@@ -115,7 +115,7 @@ region and use the same construction and projection as local records.
 
 `-Drjc.native.memoryBudgetBytes=<bytes>` controls total in-flight payload
 admission for compiler-placed arrays in the loaded runtime. The default
-is 64 MiB. A denied request uses the authored Java body. The budget covers
+is 64 MiB. A denied request throws `OutOfMemoryError`. The budget covers
 requested payload bytes and is scoped to the defining runtime class loader.
 Allocator overhead, other native allocations and process RSS are outside
 this counter. `NativeMemoryBudget.snapshot()` reports current and peak
@@ -138,6 +138,36 @@ the manifest opts the unnamed module into restricted native access. When
 loading it as a classpath dependency, the launcher's native-access configuration
 is the application's responsibility. Minecraft loaders and transformations are
 outside this experiment.
+
+### Share memory with native code
+
+Declare the element as a record, and add its source to the native scope as a helper:
+
+```java
+public record Body(float x, float y, float speed) {}
+
+public final class Physics {
+    public static void step(SharedArray<Body> bodies, float time) {
+        for (int i = 0; i < bodies.length(); i++) {
+            Body b = bodies.get(i);
+            bodies.set(i, new Body(b.x() + b.speed() * time, b.y(), b.speed()));
+        }
+    }
+}
+```
+
+```java
+try (var bodies = SharedArray.of(Body.class, 100_000)) {
+    bodies.set(0, new Body(1, 2, 3));   // Java writes the memory; no native call
+    Physics.step(bodies, 0.1f);         // Rust works on the same memory; no copy
+    float x = bodies.get(0).x();
+}
+```
+
+One thread uses an array, and one call takes it once. `close` frees the memory. For more
+than 64 MB in total, start Java with `-Drjc.native.memoryBudgetBytes=<bytes>`. Keep the loop
+in native code: a call costs more than a short piece of Java
+([numbers](BENCHMARK-RESULTS.md#shared-arrays-2026-12-14)).
 
 ## Platform matrix
 

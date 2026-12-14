@@ -17,28 +17,30 @@ final class ScalarFlow {
     sealed interface Statement permits Store, WriteElement, If, Loop, Scope, Break, Return {}
 
     @IrOperation(kind = "statement",
-            invariant = "Stores a matching primitive or Copy Rust value in an attributed local",
+            invariant = "Stores a matching primitive, value record or Copy Rust value in an attributed local",
             checks = {
             "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
     record Store(Local destination, Expr value) implements Statement {
         Store {
             if (!destination.type().equals(value.type())
-                    || !(destination.type() instanceof Primitive || destination.type() instanceof RustValue)) {
-                throw new InvalidIr("scalar store requires a matching primitive or Rust value local");
+                    || !(destination.type() instanceof Primitive || destination.type() instanceof RustValue
+                            || destination.type() instanceof ValueRecord)) {
+                throw new InvalidIr("scalar store requires a matching primitive, record or Rust value local");
             }
         }
     }
 
     /** The optional previous-value local is scoped to evaluation of the compound assignment. */
     @IrOperation(kind = "statement",
-            invariant = "Checks an owned element before a compound right operand and after a simple right operand",
+            invariant = "Checks an element of owned or writable shared storage before a compound right operand and after a simple one",
             checks = {
+            "SharedArrayTest#nativeCodeReadsAndWritesSharedRecordsInPlace",
             "NativeSemanticCoverageTest#checksOwnedArrayReadsAndPreservesStoreEvaluationOrder"})
     record WriteElement(Place target, Local previous, Expr value) implements Statement {
         WriteElement {
-            if (!target.ownedPrimitiveElement() || target.type() != value.type()
-                    || previous != null && previous.type() != target.type()) {
-                throw new InvalidIr("element write requires a matching primitive element in owned storage");
+            if (!target.writableElement() || !target.type().equals(value.type())
+                    || previous != null && !previous.type().equals(target.type())) {
+                throw new InvalidIr("element write requires a matching element in owned or writable storage");
             }
         }
     }

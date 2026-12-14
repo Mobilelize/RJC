@@ -4,6 +4,15 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Memory shared by Java and native code (2026-12-14)
+
+A `SharedArray<T>` over a record of the native scope is the same memory on both sides
+([use](NATIVE-JAR-DISTRIBUTION.md#share-memory-with-native-code),
+[decision and limits](ARCHITECTURE.md)). The example `SharedBodies` equals a plain Java
+run on Java 8, 11, 17, 21 and 22 or later (Windows x86-64). A crash of the JVM when a
+native object was collected during its own call is fixed, with a test on both boundaries.
+`rjcVerifyLocal` passed with 429 JUnit tests and 42 Python tool tests.
+
 ### Critical calls without an annotation (2026-12-14)
 
 On Java 22 and later a method of primitives with at most 64 instructions is called
