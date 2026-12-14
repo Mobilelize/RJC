@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import dev.rjc.runtime.NativeTarget;
 import dev.rjc.runtime.SharedArray;
+import dev.rjc.runtime.SharedView;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -123,6 +124,71 @@ class SharedArrayTest {
         var copy = assertThrows(IllegalArgumentException.class, () -> translate("public static int run(Few few) { Few other = few; return 0; }",
                 "record Few(dev.rjc.runtime.SharedArray<Integer> counts) {}"));
         assertTrue(copy.getMessage().contains("native locals require"), copy.getMessage());
+    }
+
+    @Test
+    void aViewIsASharedBorrow() throws Exception {
+        var translation = translate("""
+                public static int sum(dev.rjc.runtime.SharedView<Integer> a, dev.rjc.runtime.SharedView<Item> b, SharedArray<Integer> out) {
+                    int sum = 0;
+                    for (int i = 0; i < a.length(); i++) { Item item = b.get(i); sum += a.get(i) + item.x(); out.set(i, sum); }
+                    return sum;
+                }
+                """, "record Item(int x) {}");
+        assertTrue(translation.rust().contains("fn rjc_sum(arg0: &[i32], arg1: &[RjcRecord0], arg2: &mut [i32])"), translation.rust());
+        assertTrue(translation.rust().contains("core::slice::from_raw_parts(bits0 as *const i32"), translation.rust());
+        String facade = NativeJarPackager.facade(translation, "Binding");
+        assertTrue(facade.contains("{ long __rjc_view0 = dev.rjc.runtime.SharedView.lend(a, java.lang.Integer.class, 4); try "
+                + "{ long __rjc_view1 = dev.rjc.runtime.SharedView.lend(b, Item.class, 4); try "
+                + "{ try { return Binding.call_sum(__rjc_view0, a.length(), __rjc_view1, b.length(), "
+                + "dev.rjc.runtime.SharedArray.lend(out, java.lang.Integer.class, 4), out.length()); } "
+                + "finally { dev.rjc.runtime.SharedArray.returned(out); } } "
+                + "finally { dev.rjc.runtime.SharedView.returned(b); } } "
+                + "finally { dev.rjc.runtime.SharedView.returned(a); } }"), facade);
+    }
+
+    @Test
+    void nobodyWritesWhileAViewIsOpen() throws Exception {
+        var array = SharedArray.of(int.class, 3);
+        array.set(2, 7);
+        var view = array.view();
+        assertEquals("", inThread(() -> assertEquals(7, view.get(2))));
+        assertThrows(IllegalStateException.class, () -> array.set(0, 1));
+        assertThrows(IllegalStateException.class, () -> array.split(2));
+        assertThrows(IllegalStateException.class, array::release);
+        assertThrows(IllegalStateException.class, array::claim);
+        assertThrows(IllegalStateException.class, () -> SharedArray.lend(array, Integer.class, 4));
+        // A running native call keeps the view open; several may run.
+        long address = SharedView.lend(view, Integer.class, 4);
+        assertEquals(address, SharedView.lend(view, Integer.class, 4));
+        assertThrows(ClassCastException.class, () -> SharedView.lend(view, Float.class, 4));
+        SharedView.returned(view);
+        assertThrows(IllegalStateException.class, view::close);
+        SharedView.returned(view);
+        view.close();
+        assertThrows(IllegalStateException.class, () -> SharedView.lend(view, Integer.class, 4));
+        assertThrows(IllegalStateException.class, () -> view.get(0));
+        assertEquals(address, SharedArray.lend(array, Integer.class, 4));
+        // Another thread's failed call does not end this loan.
+        assertEquals("WrongThreadException", inThread(() -> {
+            try {
+                SharedArray.lend(array, Integer.class, 4);
+            } finally {
+                SharedArray.returned(array);
+            }
+        }));
+        assertThrows(IllegalArgumentException.class, () -> SharedArray.lend(array, Integer.class, 4));
+        SharedArray.returned(array);
+        // A part has views too.
+        var parts = array.split(2);
+        parts.get(1).claim();
+        try (var part = parts.get(1).view()) {
+            assertEquals(7, part.get(part.length() - 1));
+            assertThrows(IllegalStateException.class, () -> parts.get(1).close());
+        }
+        for (var part : parts) part.close();
+        array.claim();
+        array.close();
     }
 
     @Test

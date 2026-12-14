@@ -186,6 +186,22 @@ takes one thread longer than about 50 microseconds; below that the threads cost 
 save. With threads of your own, call `split(n)`; each thread calls `claim()` and `close()` on its
 part, and `bodies.claim()` takes the whole array back.
 
+**Many threads read the same array.** A view is the read-only side of an array. A native method
+takes it as `SharedView<Body>`. Read the old state, write the new one into a second array:
+
+```java
+try (var all = bodies.view()) {
+    next.parallel(8, part -> Physics.step(all, part, part.start(), 0.1f));
+}
+```
+
+Nobody can change `bodies` until the view is closed, so close it after the readers are done.
+
+**Classes.** A class of static methods becomes Rust functions. A class with fields that implements
+`NativeObject` becomes a Rust struct with its methods; Rust owns it, and Java calls its methods. A
+record is a struct whose values Java and Rust both read directly. Any other class with fields in
+the native scope fails the build, and classes outside the scope stay on the JVM.
+
 **Whole records.** A native method also takes a record, like a struct in Rust. The record may hold
 numbers, other records and shared arrays; its source is a native helper like the element's:
 

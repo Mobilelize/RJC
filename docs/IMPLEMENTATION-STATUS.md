@@ -15,7 +15,10 @@ An array moves between threads with `release` and `claim`. The example `SharedNu
 printed the same on ten installed JVMs from Java 8 to 26. `split` and `parallel` let several
 threads work on parts of one array, and a native method takes whole records, also ones that hold
 shared arrays; the example `SharedWorld` printed the same five times on each of nine JVMs.
-`rjcVerifyLocal` passed with 436 JUnit tests and 42 Python tool tests.
+With `view` many threads read one array; the example `SharedReading` did the same. Closing the view
+and freeing the array while four threads read, 2,000 to 4,000 times on each of Java 8, 17, 21 and
+25, gave only the documented exceptions.
+`rjcVerifyLocal` passed with 439 JUnit tests and 42 Python tool tests.
 
 ### Critical calls without an annotation (2026-12-14)
 

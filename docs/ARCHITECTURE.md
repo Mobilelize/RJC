@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-10 — many readers of one shared array
+
+`array.view()` gives a `SharedView<T>`, a Rust `&[T]`. Every thread may read it, and the array
+refuses every use until the view is closed: Rust's rule of many readers or one writer, checked
+when the program runs.
+
+- A separate type, because the parameter's type says in Java what the native method may do: a
+  view has no `set`, and javac refuses the attempt.
+- A native call counts itself as a reader for its duration, once per parameter, and `close()`
+  fails while the count is not zero. The count costs nothing measurable beside the call.
+- `get` on the JVM is not counted, as that would cost more than the read. A thread that reads while
+  another one closes the view gets the exception or a value that a new writer is changing. It
+  never reads freed memory: from Java 22 the arena refuses, and before that an array that had a
+  view is freed by the JVM, which waits for the last reader. Checking a volatile field in each
+  `get` made loops five times slower and closed that gap only in part, so it was removed.
+- The thread that made the view holds the array again after `close()`.
+- Found here: a refused call from a thread that does not hold an array ended the loan of the
+  thread that does, so that one could have passed the array twice. Only the holder ends it now.
+
 ### D-2026-12-14-09 — parts of one array for several threads, and whole records as parameters
 
 - `split(n)` gives n views that do not overlap, as Rust's `split_at_mut` does. While one is open
@@ -347,7 +366,7 @@ equivalent enough to support performance claims.
   arrays is taken apart by the compiler: each component is a Rust parameter, so several
   `&mut [T]` from one record live side by side and no struct of pointers is built per call.
   Such a record is passed on as it is; native code does not create or store one.
-- Not yet: a record as the result of a native method, and one array that several threads only read.
+- Not yet: a record as the result of a native method.
 
 ### D-2026-12-14-08 — shared arrays of numbers, and handing an array to another thread
 

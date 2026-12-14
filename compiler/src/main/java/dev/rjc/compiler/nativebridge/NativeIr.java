@@ -107,7 +107,7 @@ final class NativeIr {
             bytes += size(record.fields().get(index));
         }
     }
-    /** {@code &[T]}, or {@code &mut [T]} when mutable: the elements of a dev.rjc.runtime.SharedArray. */
+    /** {@code &[T]}, or {@code &mut [T]} when mutable: the elements of an int[], a SharedView or a SharedArray. */
     record Slice(Type element, boolean stableStorage, boolean mutable) implements Type {
         Slice(Type element) { this(element, false); }
         Slice(Type element, boolean stableStorage) { this(element, stableStorage, false); }
@@ -259,11 +259,11 @@ final class NativeIr {
                     && projections.size() == 1 && projections.getFirst() instanceof Index;
         }
 
-        /** A read of an element or a part of it, which is copied: a primitive, or a record of a writable slice. */
+        /** A read of an element or a part of it, which is copied: a primitive, or a record of a slice. */
         boolean indexedRead() {
             return (base.type() instanceof OwnedArray || base.type() instanceof Slice slice && slice.stableStorage())
                     && !projections.isEmpty() && projections.getFirst() instanceof Index
-                    && (type() instanceof Primitive || base.type() instanceof Slice shared && shared.mutable());
+                    && (type() instanceof Primitive || base.type() instanceof Slice);
         }
 
         private static Type projectedType(Local base, List<Projection> path) {

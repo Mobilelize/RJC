@@ -289,9 +289,9 @@ final class RustRegionSource {
         return type instanceof NativeIr.Slice slice && slice.mutable();
     }
 
-    /** Whether the binding carries a parameter as several values: a shared array or a record. */
+    /** Whether the binding carries a parameter as several values: a shared array, a view of one or a record. */
     static boolean carriesParts(Signature signature) {
-        return signature.parameters().stream().anyMatch(type -> shared(type) || type instanceof ValueRecord);
+        return signature.parameters().stream().anyMatch(type -> type instanceof NativeIr.Slice || type instanceof ValueRecord);
     }
 
     /** A record that arrives as one i64 for each primitive in it. */
@@ -337,14 +337,17 @@ final class RustRegionSource {
                 passed.add("this");
                 continue;
             }
-            if (shared(type)) {
+            if (type instanceof NativeIr.Slice elements) {
                 // The address crosses as a number: the binding passes it and the length as two primitives.
-                String element = type(((NativeIr.Slice) type).element());
+                String element = type(elements.element());
+                String access = elements.mutable() ? "mut" : "const";
+                String borrow = elements.mutable() ? "&mut " : "&";
                 arguments.add("bits" + index + ": i64");
                 arguments.add("len" + index + ": i64");
-                slices.append("    let slice").append(index).append(": &mut [").append(element).append("] = if len").append(index)
-                        .append(" == 0 { &mut [] } else { unsafe { core::slice::from_raw_parts_mut(bits").append(index)
-                        .append(" as *mut ").append(element).append(", len").append(index).append(" as usize) } };\n");
+                slices.append("    let slice").append(index).append(": ").append(borrow).append("[").append(element).append("] = if len").append(index)
+                        .append(" == 0 { ").append(borrow).append("[] } else { unsafe { core::slice::from_raw_parts")
+                        .append(elements.mutable() ? "_mut" : "").append("(bits").append(index)
+                        .append(" as *").append(access).append(" ").append(element).append(", len").append(index).append(" as usize) } };\n");
                 passed.add("slice" + index);
                 continue;
             }

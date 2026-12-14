@@ -1,6 +1,7 @@
 package demo.bench;
 
 import dev.rjc.runtime.SharedArray;
+import dev.rjc.runtime.SharedView;
 import dev.rjc.rust.primitive.SliceMutF32;
 import dev.rjc.rust.primitive.SliceMutI32;
 
@@ -28,6 +29,23 @@ public final class SharedKernels {
             }
             particles.set(i, new Particle(x, y, p.z(), p.id()));
         }
+    }
+
+    /** Every record looks at all records: the part is written, the view is read by all threads. */
+    public static void neighbours(SharedView<Particle> all, SharedArray<Particle> part, int start) {
+        for (int i = 0; i < part.length(); i++) {
+            Particle p = all.get(start + i);
+            float pull = 0;
+            for (int j = 0; j < all.length(); j++) {
+                float away = all.get(j).x() - p.x();
+                pull += away / (1 + away * away);
+            }
+            part.set(i, new Particle(p.x(), pull, p.z(), p.id()));
+        }
+    }
+
+    public static int touch(SharedView<Particle> all) {
+        return all.length();
     }
 
     public static float sum(SharedArray<Particle> particles) {

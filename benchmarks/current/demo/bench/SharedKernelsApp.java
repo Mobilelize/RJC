@@ -1,6 +1,7 @@
 package demo.bench;
 
 import dev.rjc.runtime.SharedArray;
+import dev.rjc.runtime.SharedView;
 import dev.rjc.rust.primitive.SliceMutF32;
 import dev.rjc.rust.primitive.SliceMutI32;
 
@@ -26,6 +27,30 @@ public final class SharedKernelsApp {
                 x = next;
             }
             particles.set(i, new Particle(x, y, p.z(), p.id()));
+        }
+    }
+
+    private static void javaNeighbours(SharedView<Particle> all, SharedArray<Particle> part, int start) {
+        for (int i = 0; i < part.length(); i++) {
+            Particle p = all.get(start + i);
+            float pull = 0;
+            for (int j = 0; j < all.length(); j++) {
+                float away = all.get(j).x() - p.x();
+                pull += away / (1 + away * away);
+            }
+            part.set(i, new Particle(p.x(), pull, p.z(), p.id()));
+        }
+    }
+
+    private static void javaNeighbours(Particle[] all, Particle[] next) {
+        for (int i = 0; i < next.length; i++) {
+            Particle p = all[i];
+            float pull = 0;
+            for (Particle other : all) {
+                float away = other.x() - p.x();
+                pull += away / (1 + away * away);
+            }
+            next[i] = new Particle(p.x(), pull, p.z(), p.id());
         }
     }
 
@@ -55,7 +80,7 @@ public final class SharedKernelsApp {
     }
 
     private static void time(String name, int count, Runnable work) {
-        int calls = Math.max(1, 10_000_000 / count);
+        int calls = Math.max(1, (name.startsWith("neighbours") ? 10_000_000 / count : 10_000_000) / count);
         double best = Double.MAX_VALUE;
         for (int round = 0; round < 20; round++) {
             long start = System.nanoTime();
@@ -87,6 +112,24 @@ public final class SharedKernelsApp {
             case "java-shared-sum" -> time(args[1], count, () -> javaSum(shared));
             case "java-floats" -> time(args[1], count, () -> javaFloats(floats, 0.1f));
             case "java-objects" -> time(args[1], count, () -> javaObjects(objects, 0.1f));
+            case "neighbours-java-objects" -> {
+                var next = new Particle[count];
+                time(args[1], count, () -> javaNeighbours(objects, next));
+            }
+            case "neighbours-java-view", "neighbours-native", "view-call" -> {
+                int threads = args.length > 2 ? Integer.parseInt(args[2]) : 1;
+                var next = SharedArray.of(Particle.class, count);
+                var all = shared.view();
+                if (args[1].equals("view-call")) {
+                    time(args[1], count, () -> SharedKernels.touch(all));
+                } else if (args[1].equals("neighbours-java-view")) {
+                    time(args[1], count, () -> javaNeighbours(all, next, 0));
+                } else if (threads == 1) {
+                    time(args[1], count, () -> SharedKernels.neighbours(all, next, 0));
+                } else {
+                    time(args[1] + "-" + threads, count, () -> next.parallel(threads, part -> SharedKernels.neighbours(all, part, part.start())));
+                }
+            }
             case "heavy-native" -> time(args[1], count, () -> SharedKernels.heavy(shared, 0.001f));
             case "heavy-java" -> time(args[1], count, () -> javaHeavy(shared, 0.001f));
             case "heavy-native-parallel" -> {

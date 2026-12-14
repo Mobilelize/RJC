@@ -337,7 +337,7 @@ final class JavaScalarControlFlow {
 
     /** The shared array that an expression names. */
     private Local sharedArray(ExpressionTree expression) {
-        if (expression(expression) instanceof Read read && read.place().projections().isEmpty() && RustRegionSource.shared(read.type())) {
+        if (expression(expression) instanceof Read read && read.place().projections().isEmpty() && read.type() instanceof Slice) {
             return read.place().base();
         }
         throw diagnostic.apply(expression, "a shared array is used through the parameter that received it");

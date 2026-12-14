@@ -55,7 +55,23 @@ of float arithmetic for each record, "step" is the loop of the first table. 16 l
 - The best of two processes; the 16-part runs differed by up to a third (0.46 and 0.63).
 - The light loop gains little past 4 parts: memory is then the limit.
 
-Raw output: `shared-parallel-java25.txt`, `shared-java25.txt`, `shared-numbers-java25.txt`, `shared-jni-java21.txt` in [results](../benchmarks/results/2026-12-14/).
+Every record reads all records through one `SharedView` and writes its own (`neighbours`), time for
+the whole array, best of two processes:
+
+| Records | Java, objects | Java, view | Native | 4 threads | 8 threads | 16 threads |
+|---:|---:|---:|---:|---:|---:|---:|
+| 200 | 0.024 ms | 0.027 ms | 0.025 ms | 0.022 ms | 0.021 ms | 0.023 ms |
+| 2,000 | 2.37 ms | 2.40 ms | 2.36 ms | 0.71 ms | 0.63 ms | 0.51 ms |
+| 10,000 | 58.5 ms | 59.0 ms | 59.2 ms | 15.9 ms | 8.5 ms | 8.3 ms |
+
+- **Negative result:** on one thread native code is no faster than Java here. The loop adds floats
+  in order, each addition waits for the one before, and Java may not change that order either. The
+  gain is the threads, which Java could also use.
+- A native call that takes a view costs 8.3 ns.
+- A volatile check in each `get` made the Java loop over the view take 30.1 instead of 5.9
+  microseconds per record; it was removed.
+
+Raw output: `shared-reading-java25.txt`, `shared-parallel-java25.txt`, `shared-java25.txt`, `shared-numbers-java25.txt`, `shared-jni-java21.txt` in [results](../benchmarks/results/2026-12-14/).
 
 ## Both boundaries on one JVM (2026-12-08)
 

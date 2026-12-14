@@ -139,6 +139,7 @@ public final class RustKernelEmitter {
     }
 
     static final String SHARED_ARRAY = "dev.rjc.runtime.SharedArray";
+    static final String SHARED_VIEW = "dev.rjc.runtime.SharedView";
 
     /** Whether a record has a SharedArray among its components or theirs. */
     private static boolean holdsShared(Element element, Set<Element> seen) {
@@ -147,15 +148,19 @@ public final class RustKernelEmitter {
                         || component.asType() instanceof DeclaredType nested && holdsShared(nested.asElement(), seen));
     }
 
+    /** Whether the type is SharedArray or SharedView. */
     static boolean sharedArray(TypeMirror mirror) {
-        return mirror instanceof DeclaredType declared && declared.asElement() instanceof TypeElement type
-                && type.getQualifiedName().contentEquals(SHARED_ARRAY);
+        return mirror instanceof DeclaredType declared && declared.asElement() instanceof TypeElement type && sharedClass(type);
     }
 
-    /** Whether the element is the method of SharedArray with this name; any of its methods for a null name. */
+    private static boolean sharedClass(TypeElement type) {
+        return type.getQualifiedName().contentEquals(SHARED_ARRAY) || type.getQualifiedName().contentEquals(SHARED_VIEW);
+    }
+
+    /** Whether the element is the method of SharedArray or SharedView with this name; any of their methods for a null name. */
     static boolean sharedArray(Element element, String method) {
         return element instanceof ExecutableElement && element.getEnclosingElement() instanceof TypeElement type
-                && type.getQualifiedName().contentEquals(SHARED_ARRAY) && (method == null || element.getSimpleName().contentEquals(method));
+                && sharedClass(type) && (method == null || element.getSimpleName().contentEquals(method));
     }
 
     static final String JVM = "dev.rjc.runtime.Jvm";
@@ -589,7 +594,8 @@ public final class RustKernelEmitter {
             return type;
         }
         throw new UnsupportedJava(unit.getSourceFile().getName()
-                + ": native kernels require a class without fields or initializers, or an enrolled record with only default members");
+                + ": native kernels require a class without fields or initializers, or an enrolled record with only default members."
+                + " A class with fields becomes a Rust struct when it implements dev.rjc.runtime.NativeObject");
     }
 
     /** Execution policy annotations are the only annotations a native declaration may carry. */
@@ -611,7 +617,7 @@ public final class RustKernelEmitter {
         // Policy annotations and the generated Rust library classes, which are packaged with every JAR.
         String name = imported.getQualifiedIdentifier().toString();
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
-        return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, SHARED_ARRAY, "dev.rjc.runtime.NativeObject").contains(name)
+        return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, SHARED_ARRAY, SHARED_VIEW, "dev.rjc.runtime.NativeObject").contains(name)
                 || RustIntrinsic.OWNERS.contains(name));
     }
 
@@ -644,19 +650,20 @@ public final class RustKernelEmitter {
         }
 
         /**
-         * The elements of a SharedArray parameter, as {@code &mut [T]}; null for another type, and
+         * The elements of a SharedArray parameter, as {@code &mut [T]}, or of a SharedView, as {@code &[T]}; null for another type, and
          * for an array of something other than a primitive or a record of the native scope.
          */
         private Slice sharedElements(TypeMirror mirror) {
             if (!(mirror instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)
-                    || !type.getQualifiedName().contentEquals(SHARED_ARRAY) || trees.getPath(type) != null
+                    || !sharedClass(type) || trees.getPath(type) != null
                     || declared.getTypeArguments().size() != 1) return null;
-            if (valueType(declared.getTypeArguments().getFirst()) instanceof Primitive primitive) return new Slice(primitive, true, true);
+            boolean writable = type.getQualifiedName().contentEquals(SHARED_ARRAY);
+            if (valueType(declared.getTypeArguments().getFirst()) instanceof Primitive primitive) return new Slice(primitive, true, writable);
             var element = record(declared.getTypeArguments().getFirst());
             if (element == null) return null;
             var symbol = (TypeElement) ((DeclaredType) declared.getTypeArguments().getFirst()).asElement();
             layouts.computeIfAbsent(symbol, ignored -> sharedLayout(symbol, element));
-            return new Slice(element.layout(), true, true);
+            return new Slice(element.layout(), true, writable);
         }
 
         /** The type of a parameter that the binding carries as several values: a shared array or a record; else null. */
@@ -670,7 +677,7 @@ public final class RustKernelEmitter {
         private void carry(String value, TypeMirror mirror, List<String> passed, List<Type> carried, List<String> types) {
             var shared = sharedElements(mirror);
             if (shared != null) {
-                passed.add(NativeJarPackager.LEND + value + ", " + ((DeclaredType) mirror).getTypeArguments().getFirst() + ".class, "
+                passed.add((shared.mutable() ? NativeJarPackager.LEND : NativeJarPackager.READ) + value + ", " + ((DeclaredType) mirror).getTypeArguments().getFirst() + ".class, "
                         + size(shared.element()) + ")");
                 passed.add(value + ".length()");
                 carried.addAll(List.of(Primitive.I64, Primitive.I64));
@@ -804,7 +811,7 @@ public final class RustKernelEmitter {
         /** The shared array an expression names. */
         private Local sharedLocal(ExpressionTree expression, Map<Element, Local> names) {
             var local = component(expression, names);
-            return local != null && RustRegionSource.shared(local.type()) ? local : null;
+            return local != null && sharedArray(typeOf(expression)) ? local : null;
         }
 
         /** {@code array.get(index)}, as a place that is checked when it is read; null for any other expression. */
@@ -1301,7 +1308,7 @@ public final class RustKernelEmitter {
                     && RustRegionSource.SliceParameter.of(valueType(p.asType())) == null
                     && (exported ? carriedType(p.asType()) : helperType(p.asType(), true)) == null)) {
                 throw unsupported(method, exported
-                        ? "a native method takes primitives and slices of primitives (such as SliceI32, SliceMutF64), a SharedArray"
+                        ? "a native method takes primitives and slices of primitives (such as SliceI32, SliceMutF64), a SharedView or SharedArray"
                                 + " of a primitive or of a record, and records of these, all with their source in the native scope"
                         : "a native helper takes primitives, slices, records, shared arrays and Rust library values");
             }
@@ -1668,7 +1675,7 @@ public final class RustKernelEmitter {
                             + "call its methods, but do not copy, return or compare it");
                 }
                 if (local != null && (local.type() instanceof Primitive || local.type() instanceof RustValue
-                        || RustRegionSource.shared(local.type()))) return new Read(local);
+                        || sharedArray(typeOf(expression)))) return new Read(local);
             }
             // A compile-time constant field of any class (JLS 4.12.4, 13.1: javac folds it into the
             // reader, so no class is loaded and nothing runs): Double.NaN, Integer.MAX_VALUE, a
@@ -1687,7 +1694,7 @@ public final class RustKernelEmitter {
             }
             if (expression instanceof MethodInvocationTree) {
                 var component = component(expression, names);
-                if (component != null && (component.type() instanceof Primitive || RustRegionSource.shared(component.type()))) return new Read(component);
+                if (component != null && (component.type() instanceof Primitive || component.type() instanceof Slice)) return new Read(component);
             }
             if (expression instanceof MethodInvocationTree call && sharedArray(element(call), null) && !sharedArray(element(call), "get")) {
                 var array = call.getMethodSelect() instanceof MemberSelectTree select ? sharedLocal(select.getExpression(), names) : null;

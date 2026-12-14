@@ -340,14 +340,31 @@ public final class NativeJarPackager {
     /** Starts the argument that lends a shared array to a native call; its name follows. */
     static final String LEND = "dev.rjc.runtime.SharedArray.lend(";
 
-    /** The body of an entry method: the call, and after it the return of every shared array that was lent. */
+    /** The same for a view of a shared array. */
+    static final String READ = "dev.rjc.runtime.SharedView.lend(";
+
+    /**
+     * The body of an entry method: the call, and after it the return of every shared array that was
+     * lent. A view counts its readers, so it is returned only if it was lent, whatever else failed.
+     */
     private static String entry(RustKernelEmitter.Binding method, String call) {
         boolean returns = method.scalar() == null || method.scalar().result() instanceof Primitive || RustRegionSource.textResult(method.scalar());
+        var views = method.arguments().stream().filter(argument -> argument.startsWith(READ)).toList();
+        for (int index = 0; index < views.size(); index++) {
+            int at = call.indexOf(views.get(index));
+            call = call.substring(0, at) + "__rjc_view" + index + call.substring(at + views.get(index).length());
+        }
         String statement = (returns ? "return " : "") + call + "; ";
         String after = method.arguments().stream().filter(argument -> argument.startsWith(LEND))
                 .map(argument -> "dev.rjc.runtime.SharedArray.returned(" + argument.substring(LEND.length(), argument.indexOf(',')) + "); ")
                 .collect(Collectors.joining());
-        return after.isEmpty() ? "{ " + statement + "}" : "{ try { " + statement + "} finally { " + after + "} }";
+        String body = after.isEmpty() ? "{ " + statement + "}" : "{ try { " + statement + "} finally { " + after + "} }";
+        for (int index = views.size() - 1; index >= 0; index--) {
+            String lend = views.get(index);
+            body = "{ long __rjc_view" + index + " = " + lend + "; try " + body + " finally { dev.rjc.runtime.SharedView.returned("
+                    + lend.substring(READ.length(), lend.indexOf(',')) + "); } }";
+        }
+        return body;
     }
 
     /** critical names the exports that are proven short enough to be called without a thread transition. */
@@ -644,7 +661,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SharedArray.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SharedArray.class, dev.rjc.runtime.SharedView.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.RustEq.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class));

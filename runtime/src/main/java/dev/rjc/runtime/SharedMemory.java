@@ -21,6 +21,7 @@ final class SharedMemory implements Runnable {
     final long address;
     private final long admitted;
     private AutoCloseable arena;
+    private boolean read;
 
     private SharedMemory(ByteBuffer buffer, long address, long admitted, AutoCloseable arena) {
         this.buffer = buffer.order(ByteOrder.nativeOrder());
@@ -81,11 +82,19 @@ final class SharedMemory implements Runnable {
     }
 
     /**
+     * A view of the memory exists, which a thread may still read when the array is closed. An arena
+     * refuses such a read. A direct buffer does not, so the JVM frees it when no thread can reach it.
+     */
+    void keepForReaders() {
+        read = true;
+    }
+
+    /**
      * Frees the memory now. The array has closed itself before and no longer uses the buffer, or it
      * is unreachable.
      */
     void free() {
-        if (arena == null) {
+        if (arena == null && !read) {
             try {
                 freeDirect();
             } catch (ReflectiveOperationException | RuntimeException unavailable) {

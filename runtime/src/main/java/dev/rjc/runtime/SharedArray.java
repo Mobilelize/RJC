@@ -42,7 +42,8 @@ import java.util.function.Consumer;
  *
  * <p>Several threads work on one array at the same time when each has its own part of it:
  * {@link #parallel} splits the array, runs the parts and puts the array together again, and
- * {@link #split} does the first step alone, for threads of your own.
+ * {@link #split} does the first step alone, for threads of your own. With {@link #view} many threads
+ * read the same elements at once.
  *
  * <p>{@link #close()} frees the memory; an array that is never closed is freed some time after it
  * became unreachable. The memory counts against {@code rjc.native.memoryBudgetBytes}, and one array
@@ -67,9 +68,12 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** The array this one is a part of, which then also owns the memory; else null. */
     private final SharedArray<T> whole;
     private final int start;
-    /** How many parts of this array are not closed yet. Meanwhile no thread holds the array. */
+    /** How many parts of this array are not closed yet, or VIEWED. Meanwhile no thread holds the array. */
     private volatile int open;
     private static final AtomicIntegerFieldUpdater<SharedArray> OPEN = AtomicIntegerFieldUpdater.newUpdater(SharedArray.class, "open");
+    private static final int VIEWED = -1;
+    /** Whether these are the elements of a SharedView, which every thread may read. */
+    private boolean readable;
     private final long address;
     private final SharedMemory shared;
     private final NativeCleaner.Registration registration;
@@ -179,6 +183,31 @@ public abstract class SharedArray<T> implements AutoCloseable {
         return views;
     }
 
+    /**
+     * Lets any number of threads read the array at the same time. Nothing is copied, and nobody can
+     * write the array until the view is closed.
+     */
+    public final SharedView<T> view() {
+        if (closed || Thread.currentThread() != owner) throw unusable();
+        var elements = part(0, length);
+        elements.readable = true;
+        var view = new SharedView<>(this, elements);
+        if (shared != null) shared.keepForReaders();
+        open = VIEWED;
+        owner = null;
+        return view;
+    }
+
+    /** The view was closed: the thread that made it holds the array again, or else the next one to claim it. */
+    final void viewed(Thread maker) {
+        open = 0;
+        if (Thread.currentThread() == maker) {
+            owner = maker;
+        } else {
+            released = 1;
+        }
+    }
+
     /** {@link #parallel(int, Consumer)} with a part for each processor. */
     public final void parallel(Consumer<? super SharedArray<T>> work) {
         parallel(Runtime.getRuntime().availableProcessors(), work);
@@ -251,7 +280,7 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** Takes an array that was released. This thread then sees everything the earlier owners wrote. */
     public final void claim() {
         if (!RELEASED.compareAndSet(this, 1, 0)) {
-            if (open > 0) throw unusable();
+            if (open != 0) throw unusable();
             throw new IllegalStateException("the shared array was not released by the thread that uses it");
         }
         owner = Thread.currentThread();
@@ -277,7 +306,7 @@ public abstract class SharedArray<T> implements AutoCloseable {
 
     /** The byte offset of an element, after the checks every access makes. */
     protected final int offset(int index) {
-        if (closed || Thread.currentThread() != owner) throw unusable();
+        if (closed || Thread.currentThread() != owner && !readable) throw unusable();
         if (index < 0 || index >= length) throw JvmFaults.index(index, length);
         return index * elementBytes;
     }
@@ -287,8 +316,15 @@ public abstract class SharedArray<T> implements AutoCloseable {
         Java8.keep(this);
     }
 
+    /** For the elements of a view that ends: the reads that see this fail. */
+    final void endReading() {
+        closed = true;
+    }
+
     private RuntimeException unusable() {
+        if (readable) return new IllegalStateException("the shared view is closed");
         int parts = open;
+        if (parts == VIEWED) return new IllegalStateException("the shared array is being read: its view is not closed");
         if (parts > 0) return new IllegalStateException("the shared array is split and " + parts + " of its parts are not closed");
         if (Thread.currentThread() != owner) {
             return Java8.wrongThread("another thread holds this shared array: it calls release(), then this one claim()");
@@ -304,18 +340,25 @@ public abstract class SharedArray<T> implements AutoCloseable {
     public static long lend(SharedArray<?> array, Class<?> type, int elementBytes) {
         Objects.requireNonNull(array, "shared array argument");
         if (array.closed || Thread.currentThread() != array.owner) throw array.unusable();
-        if (array.type != type) throw new ClassCastException("a shared array of " + array.type.getName() + " is passed for one of " + type.getName());
-        if (array.memory == null || array.elementBytes != elementBytes) {
-            throw new IllegalStateException(type.getName() + " does not have the native layout of this JAR");
-        }
+        long address = array.address(type, elementBytes);
         if (array.lent) throw new IllegalArgumentException("a shared array is passed twice to one native call");
         array.lent = true;
-        return array.address;
+        return address;
+    }
+
+    /** Where the elements are, if they are what the native code was compiled for. */
+    final long address(Class<?> type, int elementBytes) {
+        if (this.type != type) throw new ClassCastException("a shared array of " + this.type.getName() + " is passed for one of " + type.getName());
+        if (memory == null || this.elementBytes != elementBytes) {
+            throw new IllegalStateException(type.getName() + " does not have the native layout of this JAR");
+        }
+        return address;
     }
 
     /** For generated code: the native call is over. Also keeps the array reachable until here. */
     public static void returned(SharedArray<?> array) {
-        if (array == null) return;
+        // A call that failed because another thread holds the array must not end that thread's loan.
+        if (array == null || Thread.currentThread() != array.owner) return;
         array.lent = false;
         Java8.keep(array);
     }
