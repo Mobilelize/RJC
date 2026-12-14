@@ -283,7 +283,9 @@ No `unsafe` to satisfy the borrow checker.
 | Date | Step | State | Notes |
 |---|---|---|---|
 | 2026-12-06 | Plan | Written | |
-| 2026-12-14 | Effects and `@Guarantee`, phases 1 and 2 of the owner's brief | Done for native code, limits listed | `Guarantee`, `CompiledEffects`, `GuaranteeCheck`, `[guarantees]` in `rjc.toml`, report in the JAR, critical calls for proven short methods. See [GUARANTEES.md](GUARANTEES.md) and D-2026-12-14-01. Next: loop bounds, then the `GENERATED` stage, then inference of critical calls without an annotation. |
+| 2026-12-14 | Effects and `@Guarantee`, phases 1 and 2 of the owner's brief | Done for native code, limits listed | `Guarantee`, `CompiledEffects`, `GuaranteeCheck`, `[guarantees]` in `rjc.toml`, report in the JAR, critical calls for proven short methods. See [GUARANTEES.md](GUARANTEES.md) and D-2026-12-14-01. Next: the `GENERATED` stage, then limits such as `maxAllocations`. |
+| 2026-12-14 | Critical calls without an annotation | Done | `GuaranteeCheck.candidate`, `execution.critical_calls`, limit of 64 instructions by measurement, D-2026-12-14-05. |
+| 2026-12-14 | Loop bounds for `@Guarantee`, package guarantees | Done | LLVM trip counts through `-C passes`, nested counts, bounded loops in critical calls, D-2026-12-14-04. No native code that RJC accepts has an atomic operation yet, so `NO_ATOMICS` is tested on LLVM IR text only. |
 | 2026-12-14 | Review of the `chat-gpt` branch | Done | Its three commits are kept. Corrected: equality of slice views (D-2026-12-14-02). |
 | 2026-12-11 | Phase 5 library families | Implemented | Owned String retain and intoBytes, and BTreeMap and HashMap consuming projections with Rust key types retained inside the iterator. See decisions D-2026-12-11-01 and -02. |
 | 2026-12-11 | Phase 4 and 5 mutable slice parts and size hints | Implemented | Native chunk and split iterators preserve exclusive part borrows and move on `intoRemainder`. Native `sizeHint` delegates to Rust. See decisions D-2026-12-11-03 and -04. |

@@ -1,5 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
+import java.math.BigInteger;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -24,12 +25,19 @@ final class CompiledEffects {
     enum Effect { ALLOCATE, FREE, RECURSION, EXCEPTION, ATOMIC, INDIRECT, LOOP, BULK, UNKNOWN }
 
     /** A call: the function's symbol, or null for an effect of the instruction itself. */
-    private record Site(String target, Effect effect, String text) {}
+    private record Site(String target, Effect effect, String text, long times) {
+        Site(String target, Effect effect, String text) { this(target, effect, text, 1); }
+
+        /** The same call in a block that runs this many times. */
+        Site repeated(long count) { return new Site(target, effect, text, count); }
+    }
 
     /** The straight-line code under one label. */
     private static final class Block {
         final List<Site> sites = new ArrayList<>();
         int instructions;
+        /** How often the block runs at most in one call of the function. */
+        long times = 1;
     }
 
     private static final class Function {
@@ -38,7 +46,8 @@ final class CompiledEffects {
         final boolean defined;
         final boolean noReturn;
         final List<Site> sites = new ArrayList<>();
-        int instructions;
+        /** The most instructions that one call runs, without those of the functions it calls. */
+        long instructions;
 
         Function(String symbol, String name, boolean defined, boolean noReturn) {
             this.symbol = symbol;
@@ -68,6 +77,12 @@ final class CompiledEffects {
             "acosf", "asinf", "atanf", "atan2f", "cbrtf", "coshf", "expm1f", "fdimf", "hypotf", "log1pf", "sinhf", "tanf", "tanhf",
             "fmod", "fmodf", "tgamma", "tgammaf", "erf", "erff", "erfc", "erfcf");
     private static final Set<String> MEMORY = Set.of("memcmp", "bcmp", "memcpy", "memmove", "memset", "strlen");
+    /**
+     * Where a function that must not unwind sends a panic of a function it calls. They run only after
+     * that panic, which is an effect itself, so alone they are no exception. rustc puts them around
+     * every call in an extern "C" function whose callee it did not inline.
+     */
+    private static final Set<String> AFTERMATH = Set.of("core::panicking::panic_cannot_unwind", "core::panicking::panic_in_cleanup");
     private static final Map<String, List<Effect>> ALLOCATOR = Map.of(
             "__rustc::__rust_alloc", List.of(Effect.ALLOCATE),
             "__rustc::__rust_alloc_zeroed", List.of(Effect.ALLOCATE),
@@ -81,10 +96,63 @@ final class CompiledEffects {
     private final Map<String, Long> bounds = new HashMap<>();
 
     static CompiledEffects read(String llvmIr) {
+        return read(llvmIr, "");
+    }
+
+    /**
+     * The LLVM passes for {@link #read(String, String)}: they inline calls, turn variables into
+     * values and give loops one shape, and then print what LLVM's scalar evolution knows about each
+     * loop. No pass here removes a loop or replaces it by a formula (indvars, loop-deletion and
+     * loop-idiom do), because the library that is shipped need not have had that done to it.
+     */
+    static final String LOOP_PASSES = "cgscc(inline),function(sroa,early-cse,instcombine<no-verify-fixpoint>,simplifycfg,"
+            + "loop-simplify,loop(loop-rotate),instcombine<no-verify-fixpoint>,simplifycfg,loop-simplify,lcssa),"
+            + "function(print<scalar-evolution>)";
+
+    private static final Pattern ANALYZED = Pattern.compile("^Printing analysis 'Scalar Evolution Analysis' for function '(.*)':$");
+    private static final Pattern COUNTED = Pattern.compile(
+            "^Loop %(\"[^\"]*\"|[\\w.$-]+): (constant|symbolic) max backedge-taken count is (?:i(\\d+) (true|false|-?\\d+)$)?.*");
+
+    /**
+     * Reads a module that went through {@link #LOOP_PASSES}, with what they printed. A loop is an
+     * effect only when LLVM has no count for it. A count may depend on an argument, such as the length
+     * of a slice; what matters is that it is known when the loop starts.
+     */
+    static CompiledEffects read(String llvmIr, String analysis) {
         var module = new CompiledEffects();
+        Map<String, BigInteger> most = Map.of();
+        var symbolic = new HashSet<String>();
+        String function = null;
+        for (String line : (Iterable<String>) analysis.lines()::iterator) {
+            var analyzed = ANALYZED.matcher(line);
+            if (analyzed.matches()) {
+                function = analyzed.group(1);
+                most = module.repetitions.computeIfAbsent(function, ignored -> new HashMap<>());
+                continue;
+            }
+            var counted = COUNTED.matcher(line);
+            if (function == null || !counted.matches()) continue;
+            String loop = unquote(counted.group(1));
+            if (counted.group(2).equals("symbolic")) {
+                symbolic.add(function + " " + loop);
+            } else if (counted.group(3) != null) {
+                // LLVM prints an unsigned count as a signed number, and one bit as true or false.
+                var count = switch (counted.group(4)) {
+                    case "true" -> BigInteger.ONE;
+                    case "false" -> BigInteger.ZERO;
+                    default -> new BigInteger(counted.group(4));
+                };
+                if (count.signum() < 0) count = count.add(BigInteger.ONE.shiftLeft(Integer.parseInt(counted.group(3))));
+                most.put(loop, count.add(BigInteger.ONE));
+            }
+        }
+        module.repetitions.forEach((name, loops) -> loops.keySet().removeIf(loop -> !symbolic.contains(name + " " + loop)));
         module.parse(llvmIr);
         return module;
     }
+
+    /** Function symbol -> the first block of each counted loop -> how often it runs at most per entry of the loop. */
+    private final Map<String, Map<String, BigInteger>> repetitions = new HashMap<>();
 
     private void parse(String text) {
         String name = null;
@@ -127,12 +195,12 @@ final class CompiledEffects {
                 // the size of a type. No branch leads to them, so they cannot run.
                 var reachable = reachable(edges);
                 blocks.keySet().retainAll(reachable);
-                for (var part : blocks.values()) {
-                    current.sites.addAll(part.sites);
-                    current.instructions += part.instructions;
+                if (!weigh(reachable, edges, ENTRY, 1, blocks, repetitions.getOrDefault(current.symbol, Map.of()))) {
+                    current.sites.add(new Site(null, Effect.LOOP, "a loop whose number of steps is not known when it starts"));
                 }
-                if (cycle(List.of(ENTRY), node -> edges.getOrDefault(node, List.of())) != null) {
-                    current.sites.add(new Site(null, Effect.LOOP, "a loop"));
+                for (var part : blocks.values()) {
+                    for (var site : part.sites) current.sites.add(site.repeated(part.times));
+                    current.instructions = sum(current.instructions, product(part.instructions, part.times));
                 }
                 current = null;
                 continue;
@@ -198,6 +266,93 @@ final class CompiledEffects {
             for (String next : edges.getOrDefault(pending.poll(), List.of())) if (found.add(next)) pending.add(next);
         }
         return found;
+    }
+
+    /**
+     * Sets how often each block of a part of a function runs, and says whether every cycle in it is
+     * a counted loop. Each cycle must be entered at one block only, the first of a loop that LLVM
+     * counted; without the edges back to that block the rest of the cycle is examined the same way.
+     */
+    private static boolean weigh(Set<String> part, Map<String, List<String>> edges, String entry, long times,
+                                 Map<String, Block> blocks, Map<String, BigInteger> counts) {
+        boolean counted = true;
+        for (var cycle : cycles(part, edges)) {
+            var entries = new HashSet<String>();
+            if (cycle.contains(entry)) entries.add(entry);
+            for (String from : part) {
+                if (cycle.contains(from)) continue;
+                for (String to : edges.getOrDefault(from, List.of())) if (cycle.contains(to)) entries.add(to);
+            }
+            String first = entries.size() == 1 ? entries.iterator().next() : null;
+            var count = first == null ? null : counts.get(first);
+            if (count == null) {
+                counted = false;
+                continue;
+            }
+            long inner = product(times, count.bitLength() < Long.SIZE ? count.longValue() : UNBOUNDED);
+            for (String block : cycle) if (blocks.containsKey(block)) blocks.get(block).times = inner;
+            var rest = new HashMap<String, List<String>>();
+            for (String from : cycle) {
+                rest.put(from, edges.getOrDefault(from, List.of()).stream().filter(to -> !to.equals(first)).toList());
+            }
+            counted &= weigh(cycle, rest, first, inner, blocks, counts);
+        }
+        return counted;
+    }
+
+    /** The strongly connected parts of the graph that have a cycle, by Kosaraju's algorithm without recursion. */
+    private static List<Set<String>> cycles(Set<String> part, Map<String, List<String>> edges) {
+        var finished = new ArrayList<String>();
+        var seen = new HashSet<String>();
+        var back = new HashMap<String, List<String>>();
+        for (String from : part) {
+            for (String to : edges.getOrDefault(from, List.of())) {
+                if (part.contains(to)) back.computeIfAbsent(to, ignored -> new ArrayList<>()).add(from);
+            }
+        }
+        for (String root : part) {
+            if (!seen.add(root)) continue;
+            var stack = new ArrayDeque<Map.Entry<String, java.util.Iterator<String>>>();
+            stack.push(Map.entry(root, edges.getOrDefault(root, List.of()).iterator()));
+            while (!stack.isEmpty()) {
+                var node = stack.peek();
+                if (!node.getValue().hasNext()) {
+                    finished.add(stack.pop().getKey());
+                    continue;
+                }
+                String next = node.getValue().next();
+                if (part.contains(next) && seen.add(next)) {
+                    stack.push(Map.entry(next, edges.getOrDefault(next, List.of()).iterator()));
+                }
+            }
+        }
+        var result = new ArrayList<Set<String>>();
+        var placed = new HashSet<String>();
+        for (String root : finished.reversed()) {
+            if (!placed.add(root)) continue;
+            var found = new HashSet<>(Set.of(root));
+            var pending = new ArrayDeque<>(found);
+            while (!pending.isEmpty()) {
+                for (String from : back.getOrDefault(pending.poll(), List.of())) {
+                    if (placed.add(from)) {
+                        found.add(from);
+                        pending.add(from);
+                    }
+                }
+            }
+            if (found.size() > 1 || edges.getOrDefault(root, List.of()).contains(root)) result.add(found);
+        }
+        return result;
+    }
+
+    /** Arithmetic on counts; a result that is too large is UNBOUNDED. */
+    private static long product(long left, long right) {
+        if (left == 0 || right == 0) return 0;
+        return left > UNBOUNDED / right ? UNBOUNDED : left * right;
+    }
+
+    private static long sum(long left, long right) {
+        return left > UNBOUNDED - right ? UNBOUNDED : left + right;
     }
 
     /**
@@ -271,7 +426,7 @@ final class CompiledEffects {
                 if (callee == null) {
                     paths.putIfAbsent(Effect.UNKNOWN, extended(route, site.target()));
                 } else if (raises(callee)) {
-                    paths.putIfAbsent(Effect.EXCEPTION, extended(route, callee.name));
+                    if (!AFTERMATH.contains(callee.name)) paths.putIfAbsent(Effect.EXCEPTION, extended(route, callee.name));
                 } else if (callee.defined) {
                     if (routes.putIfAbsent(callee.symbol, extended(route, callee.name)) == null) pending.add(callee);
                 } else if (ALLOCATOR.containsKey(callee.name)) {
@@ -310,14 +465,14 @@ final class CompiledEffects {
         return result;
     }
 
-    /** The instructions of the function and of every call in it. Without loops and cycles this bounds one call. */
+    /** The most instructions of one call with the calls in it. Only for code without a call cycle or an uncounted loop. */
     private long instructions(Function function) {
         Long known = bounds.get(function.symbol);
         if (known != null) return known;
         long total = function.instructions;
-        for (String callee : callees(function.symbol)) {
-            long added = total + instructions(functions.get(callee));
-            total = added < 0 ? UNBOUNDED : added;
+        for (var site : function.sites) {
+            var callee = site.target() == null ? null : functions.get(site.target());
+            if (callee != null && callee.defined && !raises(callee)) total = sum(total, product(site.times(), instructions(callee)));
         }
         bounds.put(function.symbol, total);
         return total;

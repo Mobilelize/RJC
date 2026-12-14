@@ -4,6 +4,19 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Critical calls without an annotation (2026-12-14)
+
+On Java 22 and later a method of primitives with at most 64 instructions is called
+without a thread transition when the compiler proves that it may be
+([measurements](GUARANTEES.md#used-for-speed)). On Windows x86-64 with Java 25.0.3,
+`rjcVerifyLocal` passed with 423 JUnit tests and 42 Python tool tests.
+
+### Counted loops in guarantees (2026-12-14)
+
+`NO_UNBOUNDED_LOOPS` accepts loops whose steps LLVM can count, and a critical call may
+have a short loop. Guarantees in `package-info.java` are read. On Windows x86-64 with
+Java 25.0.3, `rjcVerifyLocal` passed with 420 JUnit tests and 42 Python tool tests.
+
 ### Proven properties of native code, equality of slice views (2026-12-14)
 
 `@Guarantee` makes ten properties of native code a condition of the build

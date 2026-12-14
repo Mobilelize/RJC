@@ -4,6 +4,8 @@
 default = "native"
 fallback = false
 explicit_jvm_boundaries = true
+# "declared" keeps ordinary native calls for methods without @Guarantee(profile = NATIVE_CRITICAL).
+critical_calls = "auto"
 
 [safety]
 ownership = "required"

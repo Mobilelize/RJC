@@ -145,8 +145,13 @@ public final class RustKernelEmitter {
 
     /** Everything the declaration and those around it require. Nothing is relaxed. */
     private static GuaranteeCheck.Requirement requirement(Element element) {
+        return requirement(element, true);
+    }
+
+    private static GuaranteeCheck.Requirement requirement(Element element, boolean ofPackage) {
         var result = GuaranteeCheck.Requirement.NONE;
         for (Element current = element; current != null; current = current.getEnclosingElement()) {
+            if (!ofPackage && current.getKind() == ElementKind.PACKAGE) continue;
             for (var mirror : current.getAnnotationMirrors()) {
                 if (!((TypeElement) mirror.getAnnotationType().asElement()).getQualifiedName().contentEquals(GUARANTEE)) continue;
                 var properties = new HashSet<dev.rjc.runtime.Guarantee.Property>();
@@ -236,6 +241,19 @@ public final class RustKernelEmitter {
     }
 
     /**
+     * Each package-info.java beside a native source that names a guarantee. It belongs to the build
+     * without being listed, because leaving it out would drop the requirement without a word.
+     */
+    private static Set<Path> packagePolicies(List<Path> nativeSources) throws IOException {
+        var result = new java.util.LinkedHashSet<Path>();
+        for (Path source : nativeSources) {
+            Path file = source.resolveSibling("package-info.java");
+            if (java.nio.file.Files.isRegularFile(file) && java.nio.file.Files.readString(file).contains("Guarantee")) result.add(file);
+        }
+        return result;
+    }
+
+    /**
      * Compiles the native scope: the primary source and its helpers. Every method in the scope is
      * native unless {@code @Jvm} applies to it, and a native method that cannot be lowered fails
      * the translation. JVM sources are attributed with the scope so that calls across the boundary
@@ -259,6 +277,7 @@ public final class RustKernelEmitter {
             if (new HashSet<>(sources).size() != sources.size()) {
                 throw new IllegalArgumentException("duplicate source in native packaging inputs");
             }
+            for (Path file : packagePolicies(sources.subList(0, nativeUnits))) if (!sources.contains(file)) sources.add(file);
             var task = (JavacTask) compiler.getTask(null, files, diagnostics,
                     List.of("--release", "22", "-proc:none", "-sourcepath", ""), null,
                     files.getJavaFileObjectsFromPaths(sources));
@@ -880,12 +899,15 @@ public final class RustKernelEmitter {
             return match.group(1);
         }
 
-        /** Refuses a guarantee on code that runs on the JVM, where nothing is checked. */
+        /**
+         * Refuses a guarantee on code that runs on the JVM, where nothing is checked. One of the
+         * package is for its native methods: the same package usually has JVM code too.
+         */
         void requireNativeGuarantees(CompilationUnitTree source, Set<ExecutableElement> jvmMethods, boolean jvmUnit) {
             new com.sun.source.util.TreeScanner<Void, Void>() {
                 @Override public Void visitMethod(MethodTree method, Void ignored) {
                     if (element(method) instanceof ExecutableElement symbol && (jvmUnit || jvmMethods.contains(symbol))
-                            && !requirement(symbol).empty()) {
+                            && !requirement(symbol, false).empty()) {
                         throw unsupported(method, "@Guarantee applies to " + method.getName() + ", which runs on the JVM. Only native"
                                 + " code can be checked: move the annotation to the native methods");
                     }

@@ -333,6 +333,30 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-05 — short methods are critical calls by proof, without an annotation
+
+A method of primitives that is proven to have the properties of `NATIVE_CRITICAL` in
+every library of the JAR is bound as a critical call if it has at most 64 instructions.
+The limit is measured, and lower than the 2,000 of a declared one: past it the call
+saves nothing and a garbage collection still waits ([numbers](GUARANTEES.md)). The
+proof changes how a method is called, never whether it builds. `critical_calls =
+"declared"` in `rjc.toml` turns it off. JNI has no such call, so nothing is examined
+for a JAR with only that boundary.
+
+### D-2026-12-14-04 — LLVM counts the loops, and a package guarantee is read
+
+(Number 03 is on the branch `temp-template`.) A loop bound needs induction variables,
+wrapping arithmetic and ranges. LLVM's scalar evolution has them, and stable rustc
+runs and prints it through `-C passes`. RJC adds only the check that every cycle of
+the control flow is a counted loop with one entry, and the multiplication. `indvars`
+and the passes that delete loops are left out: in a trial `indvars` replaced a loop of
+2^31 steps by a formula, which the shipped library need not do. Rejected: an analysis
+of loops in RJC's own IR, which would see neither library code nor closures.
+
+Found by the new tests and corrected: a guarantee in `package-info.java` was ignored
+without a message, `REALTIME` did not cover loops, and a `NATIVE_CRITICAL` method that
+rustc did not inline was refused for the abort that follows a panic of its callee.
+
 ### D-2026-12-14-01 — guarantees are proven on rustc's LLVM IR before optimization
 
 `@Guarantee` could be decided on RJC's own IR with a table of facts per Rust

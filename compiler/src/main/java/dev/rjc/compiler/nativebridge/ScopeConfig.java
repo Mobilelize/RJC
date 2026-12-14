@@ -39,6 +39,13 @@ record ScopeConfig(Map<String, String> values) {
         return result;
     }
 
+    /** Whether a short method of primitives is called without a thread transition by proof alone, or only where declared. */
+    private static final String CRITICAL_CALLS = "execution.critical_calls";
+
+    boolean infersCriticalCalls() {
+        return get(CRITICAL_CALLS).equals("auto");
+    }
+
     /** ["NO_ALLOCATION", "NO_LOCKING"] as the names separated by commas. */
     private static String properties(String name, int line, String value) {
         if (!value.startsWith("[") || !value.endsWith("]")) throw invalid(name, line, GUARANTEES + " must be an array of property names");
@@ -104,6 +111,9 @@ record ScopeConfig(Map<String, String> values) {
             if (required != null && !required.equals(value)) {
                 throw invalid(name, number, key + " must be " + required + ": " + reason(key));
             }
+            if (key.equals(CRITICAL_CALLS) && !value.equals("auto") && !value.equals("declared")) {
+                throw invalid(name, number, key + " must be \"auto\" or \"declared\"");
+            }
             if (ADVISORY.contains(key)) {
                 if (value.equals("error")) {
                     throw invalid(name, number, key + " = \"error\" cannot be enforced yet; the analysis is not implemented");
@@ -142,6 +152,7 @@ record ScopeConfig(Map<String, String> values) {
         values.put("execution.default", "native");
         values.put("execution.fallback", "false");
         values.put("execution.explicit_jvm_boundaries", "true");
+        values.put(CRITICAL_CALLS, "auto");
         values.put("safety.ownership", "required");
         values.put("safety.lifetimes", "required");
         values.put("safety.thread_safety", "required");

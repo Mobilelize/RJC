@@ -10,6 +10,9 @@ import java.lang.annotation.Target;
  * everything the method calls, or the build fails. An annotation on a class or package applies to
  * every native method in it; annotations accumulate, and an inner one cannot relax an outer one.
  *
+ * <p>A {@code package-info.java} beside a native source is read for this. Its guarantee is for the
+ * native methods of that package, not for the package's JVM code or for packages below it.
+ *
  * <p>The proof covers the body of the native method as rustc compiles it, before optimization. It
  * does not cover the crossing from the JVM: argument conversion, and the copy of a long array.
  * A method that runs on the JVM ({@link Jvm}) cannot carry a guarantee.
@@ -49,7 +52,11 @@ public @interface Guarantee {
         NO_IO,
         /** No call through a pointer. Every target is known. */
         NO_INDIRECT_CALLS,
-        /** Every loop has a proven bound. Today this is proven only for code without loops. */
+        /**
+         * The number of steps of every loop is known when the loop starts. It may depend on an
+         * argument, as in {@code i < length}. {@code i <= last} is refused: it never ends when last
+         * is the largest value of its type.
+         */
         NO_UNBOUNDED_LOOPS
     }
 
@@ -62,7 +69,7 @@ public @interface Guarantee {
          * transition on the foreign-function boundary.
          */
         NATIVE_CRITICAL,
-        /** No allocation, free, recursion, lock, wait, input or output. Not a deadline. */
+        /** No allocation, free, recursion, lock, wait, input or output, and no unbounded loop. Not a deadline. */
         REALTIME,
         /** No allocation, recursion, wait or indirect call. */
         HOT_PATH

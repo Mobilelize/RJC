@@ -23,6 +23,22 @@ public final class Guarantees {
         return half(from + (to - from) * part);
     }
 
+    /** A loop of eight steps is still short enough. */
+    @Guarantee(profile = Guarantee.Profile.NATIVE_CRITICAL)
+    public static int scramble(int seed) {
+        int value = seed;
+        for (int round = 0; round < 8; round++) value = value * 31 + (value >>> 5 ^ round);
+        return value;
+    }
+
+    /** The number of steps depends on the argument, and is known when the loop starts. */
+    @Guarantee(profile = Guarantee.Profile.REALTIME)
+    public static long triangle(int count) {
+        long sum = 0;
+        for (int row = 0; row < count; row++) for (int column = 0; column < row; column++) sum += row ^ column;
+        return sum;
+    }
+
     private static double half(double value) {
         return value * 0.5;
     }

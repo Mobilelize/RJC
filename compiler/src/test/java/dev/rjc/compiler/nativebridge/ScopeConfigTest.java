@@ -44,6 +44,9 @@ class ScopeConfigTest {
         assertEquals(java.util.Set.of(dev.rjc.runtime.Guarantee.Property.NO_IO, dev.rjc.runtime.Guarantee.Property.NO_LOCKING),
                 ScopeConfig.parse("rjc.toml", "[guarantees]\nrequire = [\"NO_IO\", \"NO_LOCKING\"]\n").guarantees());
         assertTrue(ScopeConfig.standard().guarantees().isEmpty());
+        assertTrue(ScopeConfig.standard().infersCriticalCalls());
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> ScopeConfig.parse("rjc.toml", "[execution]\ncritical_calls = \"never\""))
+                .getMessage().contains("must be \"auto\" or \"declared\""));
         var cases = java.util.Map.of("\"NO_IO\"", "must be an array", "[NO_IO]", "quoted property names",
                 "[\"NO_BUGS\"]", "unknown property NO_BUGS");
         for (var test : cases.entrySet()) {

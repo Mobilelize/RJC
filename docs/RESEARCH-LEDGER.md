@@ -9,6 +9,10 @@ the LLVM IR was read from the output of the build toolchain, 1.94.1.
 - `-C no-prepopulate-passes` is a tracked codegen option
   (`rustc_session/src/options.rs:2118`) that reaches the LLVM module configuration
   (`rustc_codegen_ssa/src/back/write.rs:107,221`).
+- `-C passes` is a stable codegen option (`rustc_session/src/options.rs:2138`). rustc joins its
+  words with commas (`rustc_codegen_llvm/src/back/write.rs:664`) and appends them to the pipeline
+  as LLVM's pass syntax (`rustc_llvm/llvm-wrapper/PassWrapper.cpp:1038-1045`). The printed trip
+  counts were read from the output of rustc 1.94.1 on ten small functions.
 - Generic code shared with the standard library would appear without a body. At `-O`
   (`OptLevel::Aggressive`) it is not shared (`rustc_session/src/config.rs:1508-1516`).
 - The names in the IR are comments that rustc adds while printing the module

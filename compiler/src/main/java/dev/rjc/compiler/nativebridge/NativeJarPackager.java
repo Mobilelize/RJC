@@ -51,7 +51,7 @@ public final class NativeJarPackager {
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
             String boundary = FFM;
-            var guarantees = java.util.Set.<dev.rjc.runtime.Guarantee.Property>of();
+            var config = ScopeConfig.standard();
             int release = JniBoundary.RELEASE;
             for (int index = 7; index < args.length; index++) {
                 String arg = args[index];
@@ -68,7 +68,7 @@ public final class NativeJarPackager {
                             + "source is native unless it is marked @dev.rjc.runtime.Jvm");
                 } else if (arg.startsWith("--config=")) {
                     // Validation is the effect: a policy the compiler does not enforce is refused.
-                    guarantees = ScopeConfig.read(Path.of(arg.substring("--config=".length()))).guarantees();
+                    config = ScopeConfig.read(Path.of(arg.substring("--config=".length())));
                 } else if (arg.startsWith("--native-helper=")) {
                     helpers.add(Path.of(arg.substring("--native-helper=".length())));
                 } else {
@@ -76,7 +76,7 @@ public final class NativeJarPackager {
                 }
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
-                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, guarantees);
+                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, config);
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -120,13 +120,13 @@ public final class NativeJarPackager {
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release)
             throws IOException, InterruptedException {
-        return build(source, output, rustc, targets, main, installRust, helpers, additional, boundary, release, Set.of());
+        return build(source, output, rustc, targets, main, installRust, helpers, additional, boundary, release, ScopeConfig.standard());
     }
 
-    /** With guarantees, every native method must have these properties besides those its annotations require. */
+    /** The policy may require properties of every native method, besides those its annotations require. */
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
-                      Set<dev.rjc.runtime.Guarantee.Property> guarantees) throws IOException, InterruptedException {
+                      ScopeConfig config) throws IOException, InterruptedException {
         if (!boundary.equals(FFM) && !JniBoundary.RELEASES.contains(release)) {
             throw new IllegalArgumentException("unsupported Java release " + release + " for the JNI boundary: use one of "
                     + JniBoundary.RELEASES);
@@ -157,10 +157,12 @@ public final class NativeJarPackager {
         String rustcVersion = rustCommand(work, "rustc-version", rustc, "-Vv");
         var toolchain = RustToolchain.require(rustcVersion);
         System.out.println("RJC Rust toolchain: " + toolchain.release() + " (" + toolchain.commit() + ")");
-        var everywhere = GuaranteeCheck.Requirement.of(guarantees, Set.of(), dev.rjc.runtime.Guarantee.Mode.STRICT);
+        var everywhere = GuaranteeCheck.Requirement.of(config.guarantees(), Set.of(), dev.rjc.runtime.Guarantee.Mode.STRICT);
         var check = new GuaranteeCheck(translation.methods().stream().map(method -> new GuaranteeCheck.Method(method.name(),
                 method.location(), method.root(), method.export(), method.callees(), method.fault(),
-                method.requirement().and(everywhere))).toList(), "rustc " + toolchain.release() + " (" + toolchain.commit() + ")");
+                method.requirement().and(everywhere))).toList(), "rustc " + toolchain.release() + " (" + toolchain.commit() + ")",
+                // JNI has no call without a thread transition.
+                config.infersCriticalCalls() && !boundary.equals(JNI));
         Path checked = check.needed() ? Files.writeString(work.resolve("guarantees.rs"), check.source(Files.readString(rust))) : null;
         var libraries = new LinkedHashMap<String, Path>();
         var digests = new LinkedHashMap<String, String>();
@@ -186,8 +188,7 @@ public final class NativeJarPackager {
             command.addAll(List.of("-C", "overflow-checks=on"));
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
-            if (checked != null) check.examine(target.triple(), llvmIr(targetDir, rustc, command, library, rust, checked));
-            link(targetDir, rustc, command, library, rust, rustcVersion);
+            checkAndLink(check, target.triple(), targetDir, rustc, command, library, rust, checked, rustcVersion);
             libraries.put(target.resource(), library);
             digests.put(target.resource(), sha256(library));
             // The JIT uses what the processor has; the baseline library uses SSE2 only. A second
@@ -200,11 +201,8 @@ public final class NativeJarPackager {
                 var advancedCommand = new ArrayList<>(command);
                 advancedCommand.set(advancedCommand.indexOf(library.toString()), advanced.toString());
                 advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
-                if (checked != null) {
-                    check.examine(target.triple() + " " + NativeTarget.ADVANCED_LEVEL,
-                            llvmIr(advancedDir, rustc, advancedCommand, advanced, rust, checked));
-                }
-                link(advancedDir, rustc, advancedCommand, advanced, rust, rustcVersion);
+                checkAndLink(check, target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, rustc, advancedCommand,
+                        advanced, rust, checked, rustcVersion);
                 libraries.put(target.advancedResource(), advanced);
                 digests.put(target.advancedResource(), sha256(advanced));
             }
@@ -837,18 +835,56 @@ public final class NativeJarPackager {
     }
 
     /**
-     * What rustc makes of the checked source with the arguments of the library, before LLVM optimizes
-     * it: the arguments that choose the target and its features decide which library code is used.
+     * Examines the code before linking it when the build depends on the result. When it decides only
+     * how a method is called, both run at once, and a failure costs the faster call, not the build.
      */
-    private static String llvmIr(Path logs, String rustc, List<String> command, Path library, Path rust, Path checked)
-            throws IOException, InterruptedException {
-        Path output = logs.resolve("guarantees.ll");
+    private static void checkAndLink(GuaranteeCheck check, String name, Path directory, String rustc, List<String> command, Path library,
+                                     Path rust, Path checked, String rustcVersion) throws IOException, InterruptedException {
+        if (checked != null && check.required()) examine(check, name, directory, rustc, command, library, rust, checked);
+        if (checked == null || check.required()) {
+            link(directory, rustc, command, library, rust, rustcVersion);
+            return;
+        }
+        String compiler = rustc;
+        var examined = java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                examine(check, name, directory, compiler, command, library, rust, checked);
+            } catch (IOException | InterruptedException | RuntimeException failure) {
+                check.stopInferring();
+                System.err.println("RJC note: short methods use ordinary native calls, because their analysis failed: "
+                        + String.valueOf(failure.getMessage()).lines().findFirst().orElse(""));
+            }
+        });
+        try {
+            link(directory, rustc, command, library, rust, rustcVersion);
+        } finally {
+            examined.join();
+        }
+    }
+
+    private static void examine(GuaranteeCheck check, String name, Path logs, String rustc, List<String> command, Path library,
+                                Path rust, Path checked) throws IOException, InterruptedException {
+        llvmIr(logs, "guarantees", rustc, command, library, rust, checked);
+        check.examine(name, Files.readString(logs.resolve("guarantees.ll")), () -> {
+            String analysis = llvmIr(logs, "loops", rustc, command, library, rust, checked, "-C", "passes=" + CompiledEffects.LOOP_PASSES);
+            return CompiledEffects.read(Files.readString(logs.resolve("loops.ll")), analysis);
+        });
+    }
+
+    /**
+     * Writes what rustc makes of the checked source with the arguments of the library, before LLVM
+     * optimizes it, and returns what rustc printed: the arguments that choose the target and its
+     * features decide which library code is used.
+     */
+    private static String llvmIr(Path logs, String name, String rustc, List<String> command, Path library, Path rust, Path checked,
+                                 String... more) throws IOException, InterruptedException {
+        Path output = logs.resolve(name + ".ll");
         var arguments = new ArrayList<>(command);
         arguments.replaceAll(argument -> argument.equals(library.toString()) ? output.toString()
                 : argument.equals(rust.toString()) ? checked.toString() : argument);
         arguments.addAll(List.of("--emit=llvm-ir", "-C", "no-prepopulate-passes", "-C", "codegen-units=1"));
-        rustCommand(logs, "guarantees", rustc, arguments.toArray(String[]::new));
-        return Files.readString(output);
+        arguments.addAll(List.of(more));
+        return rustCommand(logs, name, rustc, arguments.toArray(String[]::new));
     }
 
     private static String rustCommand(Path logs, String name, String executable, String... arguments)

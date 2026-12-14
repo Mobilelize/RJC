@@ -4,6 +4,7 @@ import dev.rjc.compiler.nativebridge.CompiledEffects.Effect;
 import dev.rjc.runtime.Guarantee.Mode;
 import dev.rjc.runtime.Guarantee.Profile;
 import dev.rjc.runtime.Guarantee.Property;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -57,6 +58,12 @@ final class GuaranteeCheck {
 
     /** The most instructions, before optimization, of a call that may hold off the garbage collector. */
     static final long CRITICAL_INSTRUCTIONS = 2_000;
+    /**
+     * The limit for a method that does not ask for a critical call. Measured (docs/GUARANTEES.md):
+     * such a call saved about a nanosecond for methods of up to 60 instructions and nothing for one
+     * of 74, and a garbage collection has to wait for it.
+     */
+    static final long INFERRED_INSTRUCTIONS = 64;
 
     private static final Map<Property, List<Effect>> VIOLATIONS = new EnumMap<>(Map.of(
             Property.NO_ALLOCATION, List.of(Effect.ALLOCATE), Property.NO_FREE, List.of(Effect.FREE),
@@ -71,7 +78,7 @@ final class GuaranteeCheck {
         return switch (profile) {
             case NATIVE_CRITICAL -> java.util.EnumSet.complementOf(java.util.EnumSet.of(Property.NO_ATOMICS));
             case REALTIME -> Set.of(Property.NO_ALLOCATION, Property.NO_FREE, Property.NO_RECURSION, Property.NO_LOCKING,
-                    Property.NO_BLOCKING, Property.NO_IO);
+                    Property.NO_BLOCKING, Property.NO_IO, Property.NO_UNBOUNDED_LOOPS);
             case HOT_PATH -> Set.of(Property.NO_ALLOCATION, Property.NO_RECURSION, Property.NO_BLOCKING, Property.NO_INDIRECT_CALLS);
         };
     }
@@ -81,15 +88,52 @@ final class GuaranteeCheck {
     private final StringBuilder report = new StringBuilder();
     private final Set<String> notCritical = new HashSet<>();
     private final String compiler;
+    private final boolean infer;
+    private final StringBuilder calls = new StringBuilder();
+    private final Set<String> notInferred = new HashSet<>();
 
-    GuaranteeCheck(List<Method> methods, String compiler) {
+    /** With infer, also looks for methods that may be critical calls without asking for it. */
+    GuaranteeCheck(List<Method> methods, String compiler, boolean infer) {
         this.methods = methods;
         this.compiler = compiler;
+        this.infer = infer;
         for (var method : methods) byRoot.put(method.root(), method);
     }
 
-    boolean needed() {
+    /** Whether a method requires something, so that the build depends on the result. */
+    boolean required() {
         return methods.stream().anyMatch(method -> !method.requirement().empty());
+    }
+
+    boolean needed() {
+        return required() || methods.stream().anyMatch(this::candidate);
+    }
+
+    private boolean candidate(Method method) {
+        return infer && method.export() != null && !method.requirement().critical();
+    }
+
+    /** Makes no critical call of a method that did not ask for one: the analysis did not finish. */
+    void stopInferring() {
+        for (var method : methods) if (candidate(method)) notInferred.add(method.root());
+    }
+
+    /** The first property of a critical call that the method is not proven to have, or null. */
+    private String missing(Method method, Set<Property> properties, Map<String, CompiledEffects.Reach> reached) {
+        for (var property : properties) {
+            var finding = decide(method, property, reached, new HashSet<>());
+            if (finding.status() != Status.PROVEN) return property + ": " + String.join(" -> ", finding.path());
+        }
+        return null;
+    }
+
+    private static final Set<Property> LOOPS = Set.of(Property.NO_UNBOUNDED_LOOPS);
+    private static final Set<Property> BESIDES_LOOPS = without(properties(Profile.NATIVE_CRITICAL), Property.NO_UNBOUNDED_LOOPS);
+
+    private static Set<Property> without(Set<Property> properties, Property one) {
+        var result = java.util.EnumSet.copyOf(properties);
+        result.remove(one);
+        return result;
     }
 
     /**
@@ -105,28 +149,55 @@ final class GuaranteeCheck {
 
     private static final String CRATE = "rjc_kernel::";
 
-    /** Examines one library. Throws when a strict property is not proven. */
-    void examine(String library, String llvmIr) {
-        var module = CompiledEffects.read(llvmIr);
+    /** Runs rustc with {@link CompiledEffects#LOOP_PASSES}. */
+    interface LoopAnalysis {
+        CompiledEffects run() throws IOException, InterruptedException;
+    }
+
+    private Map<String, CompiledEffects.Reach> reached(CompiledEffects module) {
         var reached = new LinkedHashMap<String, CompiledEffects.Reach>();
         for (var method : methods) {
             var reach = module.reach(CRATE + method.root());
             if (reach == null) throw new IllegalStateException("rustc compiled no function for " + method.name());
             reached.put(method.root(), reach);
         }
+        return reached;
+    }
+
+    /** Examines one library. Throws when a strict property is not proven. */
+    void examine(String library, String llvmIr, LoopAnalysis loops) throws IOException, InterruptedException {
+        var module = CompiledEffects.read(llvmIr);
+        var reached = reached(module);
+        // The loops are counted only when a requirement on them meets one.
+        boolean counting = methods.stream().anyMatch(method -> reached.get(method.root()).paths().containsKey(Effect.LOOP)
+                && (method.requirement().infer() || method.requirement().properties().containsKey(Property.NO_UNBOUNDED_LOOPS)
+                        || candidate(method) && missing(method, BESIDES_LOOPS, reached) == null));
+        var counted = counting ? loops.run() : module;
+        var looped = counting ? reached(counted) : reached;
         var errors = new ArrayList<String>();
         for (var method : methods) {
             var requirement = method.requirement();
+            if (candidate(method)) {
+                String reason = missing(method, BESIDES_LOOPS, reached);
+                if (reason == null) reason = missing(method, LOOPS, looped);
+                if (reason == null) reason = critical(method, module, counted, INFERRED_INSTRUCTIONS);
+                if (reason != null) notInferred.add(method.root());
+                calls.append(calls.isEmpty() ? "" : ",\n").append("    {\"method\": ").append(quoted(method.name()))
+                        .append(", \"library\": ").append(quoted(library)).append(", \"critical\": ").append(reason == null);
+                if (reason != null) calls.append(", \"reason\": ").append(quoted(reason));
+                calls.append('}');
+            }
             if (requirement.empty()) continue;
             var results = new EnumMap<Property, Finding>(Property.class);
             for (var property : Property.values()) {
                 if (requirement.infer() || requirement.properties().containsKey(property)) {
-                    results.put(property, decide(method, property, reached, new HashSet<>()));
+                    results.put(property, decide(method, property, property == Property.NO_UNBOUNDED_LOOPS ? looped : reached,
+                            new HashSet<>()));
                 }
             }
-            String critical = requirement.critical() ? critical(method, module) : null;
+            String critical = requirement.critical() ? critical(method, module, counted, CRITICAL_INSTRUCTIONS) : null;
             if (critical != null) notCritical.add(method.root());
-            record(library, method, results, requirement, critical, reached.get(method.root()).instructions());
+            record(library, method, results, requirement, critical, looped.get(method.root()).instructions());
             requirement.properties().forEach((property, mode) -> {
                 var finding = results.get(property);
                 if (finding.status() == Status.PROVEN) return;
@@ -190,7 +261,7 @@ final class GuaranteeCheck {
     }
 
     /** Why the exported function may not be a critical call, beyond the properties; null when it may. */
-    private static String critical(Method method, CompiledEffects module) {
+    private static String critical(Method method, CompiledEffects module, CompiledEffects counted, long limit) {
         if (method.export() == null) {
             return "only a method that takes and returns primitives and has no checked operation is called without a thread transition";
         }
@@ -199,16 +270,18 @@ final class GuaranteeCheck {
         for (var effect : List.of(Effect.BULK, Effect.ALLOCATE, Effect.FREE, Effect.EXCEPTION, Effect.ATOMIC)) {
             if (reach.paths().containsKey(effect)) return "it has " + String.join(" -> ", reach.paths().get(effect));
         }
-        return reach.instructions() <= CRITICAL_INSTRUCTIONS ? null : reach.instructions() == CompiledEffects.UNBOUNDED
-                ? "its instruction count has no bound"
-                : "it may run " + reach.instructions() + " instructions; the limit is " + CRITICAL_INSTRUCTIONS;
+        long instructions = Math.min(reach.instructions(), counted.reach(CRATE + method.export()).instructions());
+        if (instructions <= limit) return null;
+        return "it may run " + (instructions == CompiledEffects.UNBOUNDED ? "any number of" : instructions)
+                + " instructions; the limit is " + limit;
     }
 
     /** Exported methods proven critical in every library that was examined. */
     Set<String> criticalExports() {
         var result = new HashSet<String>();
         for (var method : methods) {
-            if (method.requirement().critical() && method.export() != null && !notCritical.contains(method.root())) {
+            if (method.requirement().critical() && method.export() != null && !notCritical.contains(method.root())
+                    || candidate(method) && !notInferred.contains(method.root())) {
                 result.add(method.export());
             }
         }
@@ -240,8 +313,10 @@ final class GuaranteeCheck {
     /** The findings, for the JAR. */
     String report() {
         return "{\n  \"format\": 1,\n  \"compiler\": " + quoted(compiler) + ",\n  \"stage\": \"LLVM IR before optimization\",\n"
+                + "  \"loops\": \"counted by LLVM's scalar evolution after inlining\",\n"
                 + "  \"assumes\": \"functions without a body that are on RJC's list (allocator, memory, mathematics) do what their name says\",\n"
-                + "  \"methods\": [\n" + report + "\n  ]\n}\n";
+                + "  \"methods\": [\n" + report + "\n  ],\n"
+                + "  \"inferredCalls\": [\n" + calls + "\n  ]\n}\n";
     }
 
     private static String quoted(String text) {
