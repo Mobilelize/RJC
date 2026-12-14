@@ -333,6 +333,30 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-01 — guarantees are proven on rustc's LLVM IR before optimization
+
+`@Guarantee` could be decided on RJC's own IR with a table of facts per Rust
+function, or on the code rustc makes. The table would need 8,463 facts and has no
+answer for closures and generic code. The LLVM IR before optimization has every
+call with its types resolved, costs one rustc run without code generation, and
+follows the program that is packaged. LLVM later removes calls; RJC relies on it
+not adding an allocation, a lock or a call cycle. Anything without a body is
+unknown unless it is on a short list, and unknown fails a strict requirement.
+[What is proven](GUARANTEES.md). The first use of a proof is the critical call of
+a short method of primitives. Rejected: deriving the proof from optimized code
+only, because it changes with the optimizer; it is planned as a second stage for
+"the allocation was removed".
+
+### D-2026-12-14-02 — a view of a slice compares by its elements
+
+Resolves the known divergence of D-2026-12-11-03. `PartialEq` for `[T]` is now a
+rule of the slice generator (`eq`, `ne` on both view classes), checked against
+rustc. `RustItems.equal` compares views through `RustEq`, and compares the
+components of `Option` and `Result`, so the iterator functions `eq` and `ne` give
+Rust's result on the JVM. The `Copy` bound is dropped, so native code accepts the
+comparison of mutable views. `equals` stays identity: a float slice with a NaN is
+not equal to itself in Rust, which the contract of `equals` forbids.
+
 ### D-2026-12-11-03 — preserve mutable slice loans in iterator items
 
 The existing part iterator definitions also drive native chunk and split
@@ -344,16 +368,9 @@ disjointness proof. Native fixtures exercise all ten mutable constructors,
 two live chunks and their remainder, predicate faults, and compile-time
 rejection of an invalidated borrow or a moved iterator.
 
-Iterator `eq` and `ne` require Copy Java carriers in native code. Java view
-objects use identity equality. Rust references compare slice contents, so
-native compilation rejects equality on the newly admitted mutable views.
-
-Known divergence (review 2026-12-11): this bound is a stopgap, not the target.
-Rust's result is content equality, and shared `&[T]` views are Copy, so
-`Chunks`/`Windows`/`Split` items still compare by content natively and by
-identity on the JVM. The fix is to port `impl PartialEq for [T]` to the
-generated slice views (content `equals`/`hashCode`, or a view case in
-`RustItems.equal`) with rustc comparisons, then drop the Copy bound.
+At first iterator `eq` and `ne` required Copy Java carriers in native code, which
+refused mutable views and left shared views compared by content natively and by
+identity on the JVM. D-2026-12-14-02 replaced that.
 
 ### D-2026-12-11-04 — native iterator size_hint
 

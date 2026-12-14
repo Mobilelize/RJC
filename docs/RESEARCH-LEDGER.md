@@ -1,5 +1,30 @@
 # Research ledger
 
+## 2026-12-14 — evidence for `@Guarantee`
+
+Source: rustc 1.91.0 at `f8297e351a40c1439a467bbbb6879088047f50b3` (Apache-2.0 OR MIT)
+and OpenJDK 25+36 (GPL-2.0 with Classpath Exception). Nothing is copied. The format of
+the LLVM IR was read from the output of the build toolchain, 1.94.1.
+
+- `-C no-prepopulate-passes` is a tracked codegen option
+  (`rustc_session/src/options.rs:2118`) that reaches the LLVM module configuration
+  (`rustc_codegen_ssa/src/back/write.rs:107,221`).
+- Generic code shared with the standard library would appear without a body. At `-O`
+  (`OptLevel::Aggressive`) it is not shared (`rustc_session/src/config.rs:1508-1516`).
+- The names in the IR are comments that rustc adds while printing the module
+  (`rustc_codegen_llvm/src/back/write.rs:878-905`). A missing name is an unknown function.
+- Allocator functions get `allockind` attributes (`rustc_codegen_llvm/src/attributes.rs:435-472`).
+  RJC matches their names, so a renamed allocator function becomes unknown, not harmless.
+- `Linker.Option.critical` asks for "an extremely short running time in all cases" and no
+  call back into Java (`java/lang/foreign/Linker.java:894-919`).
+- `impl PartialEq<[U]> for [T]`: `core/src/slice/cmp.rs:12,110`.
+
+The owner's second file, `RJC-Research-Atlas`, is a survey of projects whose sources it did
+not audit. Its leads are hypotheses until pinned here. Already covered by RJC: FFM and JNI
+boundaries, shared ABI, borrowed heap arrays, native objects, no fallback. First leads to pin,
+in this order: Clang's function effect analysis (inference across calls), Nalim and ART
+`CriticalNative` (call cost below critical FFM), linker-plugin LTO.
+
 ## 2026-12-11 — mutable slice parts and native iterator size hints
 
 Source evidence is from installed rust-src 1.94.1 at

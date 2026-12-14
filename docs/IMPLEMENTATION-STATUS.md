@@ -1,8 +1,16 @@
 # RJC implementation status
 
-Updated: 2026-12-06
+Updated: 2026-12-14
 
 ## Current checkpoint
+
+### Proven properties of native code, equality of slice views (2026-12-14)
+
+`@Guarantee` makes ten properties of native code a condition of the build
+([what is proven](GUARANTEES.md)). Views of slices compare by their elements
+on the JVM and in native code. 8,463 native members and 620,463 Rust comparison
+cases. On Windows x86-64 with Java 25.0.3,
+`rjcVerifyLocal` passed with 399 JUnit tests and 42 Python tool tests.
 
 ### Mutable slice parts and native size hints (2026-12-11)
 

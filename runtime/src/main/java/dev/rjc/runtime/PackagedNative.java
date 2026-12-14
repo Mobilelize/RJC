@@ -151,6 +151,11 @@ public final class PackagedNative {
         return signature.bindScalar(symbols, name, arity);
     }
 
+    /** Binds an export that the compiler proved short enough to run without a thread transition. */
+    public static MethodHandle bindCritical(SymbolLookup symbols, NativeSignature signature, String name, int arity) {
+        return signature.bindCritical(symbols, name, arity);
+    }
+
     public static MethodHandle bindSlices(SymbolLookup symbols, NativeSignature signature, String name, String shape, boolean borrow) {
         return signature.bindSlices(symbols, name, shape, borrow);
     }

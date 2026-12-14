@@ -19,6 +19,7 @@ import dev.rjc.rust.core.slice.SplitN;
 import dev.rjc.rust.core.slice.Windows;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.RustEq;
 import dev.rjc.runtime.SubSlice;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
@@ -35,8 +36,8 @@ import java.util.function.Supplier;
  * view of a vector is stale once the vector grows. In native code the view is a real Rust
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"slice", "impl core::iter::IntoIterator for &slice"}, instance = "[f32]", part = "&[f32]")
-public final class SliceF32 implements IntoIterator<Float, IterF32> {
+@Rust(value = {"slice", "impl core::iter::IntoIterator for &slice", "impl core::cmp::PartialEq<ByteStr> for &slice"}, instance = "[f32]", part = "&[f32]")
+public final class SliceF32 implements IntoIterator<Float, IterF32>, RustEq<SliceF32> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final float[] data;
     public final int offset;
@@ -165,6 +166,26 @@ public final class SliceF32 implements IntoIterator<Float, IterF32> {
             if ((data[offset + index - 1] <= data[offset + index] ? (data[offset + index - 1] < data[offset + index] ? -1 : 0) : 1) > 0) return false;
         }
         return true;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "&[f32]", adapted = "Rust compares with any slice whose elements compare; here with a slice of the same elements")
+    public boolean eq(SliceF32 other) {
+        if (other.length != length) return false;
+        for (int index = 0; index < length; index++) {
+            if (data[offset + index] != other.data[other.offset + index]) return false;
+        }
+        return true;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "&[f32]", adapted = "Rust compares with any slice whose elements compare; here with a slice of the same elements")
+    public boolean ne(SliceF32 other) {
+        return !eq(other);
     }
 
     /**

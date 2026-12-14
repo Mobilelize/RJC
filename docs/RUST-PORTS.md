@@ -11,11 +11,11 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4357 | provided | has a Java counterpart (@Rust) |
+| 4358 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3896 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7852 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7851 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
 | 2776 | open | stable, safe, on every target, no Java counterpart yet |
@@ -2804,6 +2804,30 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ordering::reverse` | `dev.rjc.rust.core.cmp.Ordering.reverse` |  |
 | `core::cmp::Ordering::then` | `dev.rjc.rust.core.cmp.Ordering.then` |  |
 | `core::cmp::Ordering::then_with` | `dev.rjc.rust.core.cmp.Ordering.thenWith` |  |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceF32.eq` | part: &[f32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceF64.eq` | part: &[f64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceI16.eq` | part: &[i16]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceI32.eq` | part: &[i32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceI64.eq` | part: &[i64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceI8.eq` | part: &[i8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceISize.eq` | part: &[isize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU16.eq` | part: &[u16]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU32.eq` | part: &[u32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU64.eq` | part: &[u64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU8.eq` | part: &[u8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceUSize.eq` | part: &[usize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutF32.eq` | part: &mut [f32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutF64.eq` | part: &mut [f64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutI16.eq` | part: &mut [i16]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutI32.eq` | part: &mut [i32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutI64.eq` | part: &mut [i64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutI8.eq` | part: &mut [i8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutISize.eq` | part: &mut [isize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutU16.eq` | part: &mut [u16]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutU32.eq` | part: &mut [u32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutU64.eq` | part: &mut [u64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutU8.eq` | part: &mut [u8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutUSize.eq` | part: &mut [usize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI128.eq` | part: NonZero<i128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI16.eq` | part: NonZero<i16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI32.eq` | part: NonZero<i32> |
@@ -2892,6 +2916,30 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U64.eq` | part: u64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U8.eq` | part: u8 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.USize.eq` | part: usize |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceF32.ne` | part: &[f32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceF64.ne` | part: &[f64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceI16.ne` | part: &[i16]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceI32.ne` | part: &[i32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceI64.ne` | part: &[i64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceI8.ne` | part: &[i8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceISize.ne` | part: &[isize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceU16.ne` | part: &[u16]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceU32.ne` | part: &[u32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceU64.ne` | part: &[u64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceU8.ne` | part: &[u8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceUSize.ne` | part: &[usize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutF32.ne` | part: &mut [f32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutF64.ne` | part: &mut [f64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutI16.ne` | part: &mut [i16]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutI32.ne` | part: &mut [i32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutI64.ne` | part: &mut [i64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutI8.ne` | part: &mut [i8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutISize.ne` | part: &mut [isize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutU16.ne` | part: &mut [u16]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutU32.ne` | part: &mut [u32]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutU64.ne` | part: &mut [u64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutU8.ne` | part: &mut [u8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutUSize.ne` | part: &mut [usize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI128.ne` | part: NonZero<i128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI16.ne` | part: NonZero<i16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI32.ne` | part: NonZero<i32> |
@@ -7520,6 +7568,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::cmp::PartialEq for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::PartialEq for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceF32` | part: &[f32]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceF64` | part: &[f64]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceI16` | part: &[i16]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceI32` | part: &[i32]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceI64` | part: &[i64]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceI8` | part: &[i8]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceISize` | part: &[isize]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceU16` | part: &[u16]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceU32` | part: &[u32]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceU64` | part: &[u64]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceU8` | part: &[u8]; - |
+| `impl core::cmp::PartialEq<ByteStr> for &slice` | `dev.rjc.rust.primitive.SliceUSize` | part: &[usize]; - |
 | `impl core::cmp::PartialEq<ByteStr> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
 | `impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
 | `impl core::cmp::PartialOrd for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
@@ -14337,6 +14397,30 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I64.eq` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I8.eq` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.ISize.eq` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceF32.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceF32)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceF64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceF64)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceI16.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceI16)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceI32.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceI32)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceI64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceI64)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceI8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceI8)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceISize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceISize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutF32.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutF32)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutF64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutF64)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutI16.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutI16)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutI32.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutI32)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutI64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutI64)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutI8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutI8)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutISize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutISize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutU16.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutU16)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutU32.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutU32)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutU64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutU64)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutU8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutU8)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceMutUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU16.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU16)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU32.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU32)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U128.eq` | `boolean(U128, U128)` | `boolean(U128, U128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U16.eq` | `boolean(char, char)` | `boolean(char, char)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U32.eq` | `boolean(int, int)` | `boolean(int, int)` | same |
@@ -14425,6 +14509,30 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I64.ne` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I8.ne` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.ISize.ne` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceF32.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceF32)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceF64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceF64)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceI16.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceI16)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceI32.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceI32)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceI64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceI64)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceI8.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceI8)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceISize.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceISize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutF32.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutF32)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutF64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutF64)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutI16.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutI16)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutI32.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutI32)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutI64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutI64)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutI8.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutI8)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutISize.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutISize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutU16.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutU16)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutU32.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutU32)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutU64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutU64)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutU8.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutU8)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceMutUSize.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceMutUSize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceU16.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU16)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceU32.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU32)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceU64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceU8.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.SliceUSize.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U128.ne` | `boolean(U128, U128)` | `boolean(U128, U128)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U16.ne` | `boolean(char, char)` | `boolean(char, char)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U32.ne` | `boolean(int, int)` | `boolean(int, int)` | same |

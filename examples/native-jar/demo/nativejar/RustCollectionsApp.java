@@ -52,6 +52,7 @@ public final class RustCollectionsApp {
         text.append(RustCollections.disjointMutableChunks()).append('\n');
         for (int count : new int[] {0, 1, 2, 5, 11}) {
             for (int size : new int[] {0, 1, 2, 3}) {
+                text.append(guard(() -> RustCollections.equalViews(count, size))).append(' ');
                 for (int which = 0; which < 11; which++) {
                     int kind = which;
                     text.append(guard(() -> RustCollections.mutableSliceParts(count, size, kind))).append(' ');

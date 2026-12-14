@@ -54,6 +54,8 @@ class NativeExecutionTest {
                         List.of("RustCollectionsApp.java"), false),
                 new Example("RustIterators.java", "demo.nativejar.RustIteratorsApp", List.of(),
                         List.of("RustIteratorsApp.java"), false),
+                new Example("Guarantees.java", "demo.nativejar.GuaranteesApp", List.of(),
+                        List.of("GuaranteesApp.java"), false),
                 new Example(RUST_SLICES, "demo.nativejar.RustSlicesApp", List.of(),
                         List.of("RustSlicesApp.java"), false),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),
@@ -431,15 +433,6 @@ class NativeExecutionTest {
                 var remainder = chunks.intoRemainder();
                 return chunks.count() + remainder.len();""");
         assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
-    }
-
-    @org.junit.jupiter.api.Test
-    void iteratorEqualityOnMutableViewsFailsTheNativeBuild(@TempDir Path directory) {
-        var failure = iteratorBuildFailure(directory, """
-                VecI32 other = new VecI32();
-                other.push(x);
-                return values.asMutSlice().chunksMut(1).eq(other.asMutSlice().chunksMut(1)) ? 1 : 0;""");
-        assertTrue(failure.getMessage().contains("E0277") && failure.getMessage().contains("Copy"), failure::getMessage);
     }
 
     /**

@@ -1290,9 +1290,9 @@ NATIVE_ITERATOR.update({
     "fuse": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Fuse<I>", "a0.fuse()"),
     "peekable": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Peekable<I>", "a0.peekable()"),
 })
-# RustItems uses Java object equality for mutable views. Require Copy carriers here so Rust
-# cannot silently substitute content equality for that JVM behavior on mutable slice items.
-JAVA_EQ = "Iterator<Item: RjcItem<Java: Copy + PartialEq>>"
+# Items compare by their Java values, as RustItems compares them on the JVM: a view of a slice by
+# its elements on both sides.
+JAVA_EQ = "Iterator<Item: RjcItem<Java: PartialEq>>"
 NATIVE_ITERATOR.update({
     "eq": (1, True, [f"I: {JAVA_EQ}", f"U: IntoIterator<Item: RjcItem<Java = {JAVA_ITEM}>>"], ["a0: I", "a1: U"], "bool",
            "a0.map(|item| RjcItem::java(item)).eq(a1.into_iter().map(|item| RjcItem::java(item)))"),

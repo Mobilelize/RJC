@@ -31,6 +31,7 @@ import dev.rjc.rust.core.slice.SplitNMut;
 import dev.rjc.rust.core.slice.Windows;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.RustEq;
 import dev.rjc.runtime.SubSlice;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
@@ -48,7 +49,7 @@ import java.util.function.Supplier;
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
 @Rust(value = "slice", instance = "[f64]", part = "&mut [f64]")
-public final class SliceMutF64 {
+public final class SliceMutF64 implements RustEq<SliceMutF64> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final double[] data;
     public final int offset;
@@ -167,6 +168,22 @@ public final class SliceMutF64 {
     @Rust(value = "#is_sorted", part = "&mut [f64]")
     public boolean isSorted() {
         return shared().isSorted();
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "&mut [f64]", adapted = "Rust compares with any slice whose elements compare; here with a slice of the same elements")
+    public boolean eq(SliceMutF64 other) {
+        return shared().eq(other.shared());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "&mut [f64]", adapted = "Rust compares with any slice whose elements compare; here with a slice of the same elements")
+    public boolean ne(SliceMutF64 other) {
+        return shared().ne(other.shared());
     }
 
     /**

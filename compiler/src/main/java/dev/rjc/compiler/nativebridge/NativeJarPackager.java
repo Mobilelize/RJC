@@ -51,6 +51,7 @@ public final class NativeJarPackager {
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
             String boundary = FFM;
+            var guarantees = java.util.Set.<dev.rjc.runtime.Guarantee.Property>of();
             int release = JniBoundary.RELEASE;
             for (int index = 7; index < args.length; index++) {
                 String arg = args[index];
@@ -67,7 +68,7 @@ public final class NativeJarPackager {
                             + "source is native unless it is marked @dev.rjc.runtime.Jvm");
                 } else if (arg.startsWith("--config=")) {
                     // Validation is the effect: a policy the compiler does not enforce is refused.
-                    ScopeConfig.read(Path.of(arg.substring("--config=".length())));
+                    guarantees = ScopeConfig.read(Path.of(arg.substring("--config=".length()))).guarantees();
                 } else if (arg.startsWith("--native-helper=")) {
                     helpers.add(Path.of(arg.substring("--native-helper=".length())));
                 } else {
@@ -75,7 +76,7 @@ public final class NativeJarPackager {
                 }
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
-                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release);
+                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, guarantees);
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -119,6 +120,13 @@ public final class NativeJarPackager {
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release)
             throws IOException, InterruptedException {
+        return build(source, output, rustc, targets, main, installRust, helpers, additional, boundary, release, Set.of());
+    }
+
+    /** With guarantees, every native method must have these properties besides those its annotations require. */
+    static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
+                      Set<dev.rjc.runtime.Guarantee.Property> guarantees) throws IOException, InterruptedException {
         if (!boundary.equals(FFM) && !JniBoundary.RELEASES.contains(release)) {
             throw new IllegalArgumentException("unsupported Java release " + release + " for the JNI boundary: use one of "
                     + JniBoundary.RELEASES);
@@ -149,6 +157,11 @@ public final class NativeJarPackager {
         String rustcVersion = rustCommand(work, "rustc-version", rustc, "-Vv");
         var toolchain = RustToolchain.require(rustcVersion);
         System.out.println("RJC Rust toolchain: " + toolchain.release() + " (" + toolchain.commit() + ")");
+        var everywhere = GuaranteeCheck.Requirement.of(guarantees, Set.of(), dev.rjc.runtime.Guarantee.Mode.STRICT);
+        var check = new GuaranteeCheck(translation.methods().stream().map(method -> new GuaranteeCheck.Method(method.name(),
+                method.location(), method.root(), method.export(), method.callees(), method.fault(),
+                method.requirement().and(everywhere))).toList(), "rustc " + toolchain.release() + " (" + toolchain.commit() + ")");
+        Path checked = check.needed() ? Files.writeString(work.resolve("guarantees.rs"), check.source(Files.readString(rust))) : null;
         var libraries = new LinkedHashMap<String, Path>();
         var digests = new LinkedHashMap<String, String>();
         for (NativeTarget target : targets) {
@@ -173,6 +186,7 @@ public final class NativeJarPackager {
             command.addAll(List.of("-C", "overflow-checks=on"));
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
+            if (checked != null) check.examine(target.triple(), llvmIr(targetDir, rustc, command, library, rust, checked));
             link(targetDir, rustc, command, library, rust, rustcVersion);
             libraries.put(target.resource(), library);
             digests.put(target.resource(), sha256(library));
@@ -186,6 +200,10 @@ public final class NativeJarPackager {
                 var advancedCommand = new ArrayList<>(command);
                 advancedCommand.set(advancedCommand.indexOf(library.toString()), advanced.toString());
                 advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
+                if (checked != null) {
+                    check.examine(target.triple() + " " + NativeTarget.ADVANCED_LEVEL,
+                            llvmIr(advancedDir, rustc, advancedCommand, advanced, rust, checked));
+                }
                 link(advancedDir, rustc, advancedCommand, advanced, rust, rustcVersion);
                 libraries.put(target.advancedResource(), advanced);
                 digests.put(target.advancedResource(), sha256(advanced));
@@ -198,7 +216,7 @@ public final class NativeJarPackager {
         stageRuntime(support, jni);
         Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, binding));
         Path helper = Files.writeString(generated.resolve(binding + ".java"),
-                jni ? JniBoundary.bindings(translation, binding) : bindings(translation, binding));
+                jni ? JniBoundary.bindings(translation, binding) : bindings(translation, binding, check.criticalExports()));
         // Helper sources are in the native scope. Their native method bodies must not exist as JVM code.
         var application = new ArrayList<Path>();
         Path helperSources = Files.createDirectory(generated.resolve("helpers"));
@@ -222,7 +240,7 @@ public final class NativeJarPackager {
             versionedSupport = Files.createDirectory(work.resolve("packaged-runtime-" + FFM_RELEASE));
             stageRuntime(versionedSupport, false);
             Path ffmBinding = Files.writeString(Files.createDirectory(generated.resolve("ffm")).resolve(binding + ".java"),
-                    bindings(translation, binding));
+                    bindings(translation, binding, check.criticalExports()));
             compileJava(List.of(ffmBinding), versioned, versionedSupport, FFM_RELEASE);
             String bindingClass = (translation.packageName().isEmpty() ? "" : translation.packageName().replace('.', '/') + "/")
                     + binding + ".class";
@@ -239,6 +257,11 @@ public final class NativeJarPackager {
         // javac writes these sources for Java 17 at the lowest. For an older JVM the class files are
         // rewritten, and what they use of the Java library is checked against that release.
         if (jni && release < JniBoundary.COMPILED_RELEASE) downgrade(release, List.of(classes, support));
+        if (checked != null) {
+            Path report = classes.resolve("META-INF").resolve("rjc").resolve("guarantees.json");
+            Files.createDirectories(report.getParent());
+            Files.writeString(report, check.report());
+        }
         Path nativeJar = work.resolve("application.jar");
         var sourceDigests = new StringBuilder(sourceDigest(translation.java()));
         for (Path dependency : helpers) sourceDigests.append(sourceDigest(Files.readString(dependency)));
@@ -311,7 +334,8 @@ public final class NativeJarPackager {
         return source.toString();
     }
 
-    private static String bindings(RustKernelEmitter.Translation translation, String name) {
+    /** critical names the exports that are proven short enough to be called without a thread transition. */
+    private static String bindings(RustKernelEmitter.Translation translation, String name, Set<String> critical) {
         var code = new StringBuilder();
         if (!translation.packageName().isEmpty()) code.append("package ").append(translation.packageName()).append(";\n");
         String runtime = PackagedNative.class.getCanonicalName();
@@ -332,11 +356,12 @@ public final class NativeJarPackager {
                 sliceBinding(code, method, runtime);
                 continue;
             }
+            boolean direct = critical.contains(method.signature().symbol(method.name()));
             code.append("  private static final java.lang.invoke.MethodHandle handle_").append(method.name())
-                    .append(" = ").append(runtime).append(scalar ? ".bindScalar(LIB, " : ".bind(LIB, ")
+                    .append(" = ").append(runtime).append(direct ? ".bindCritical(LIB, " : scalar ? ".bindScalar(LIB, " : ".bind(LIB, ")
                     .append(NativeSignature.class.getCanonicalName()).append(".").append(method.signature().name())
                     .append(", \"").append(method.name()).append("\"");
-            if (scalar) code.append(", ").append(method.arguments().size());
+            if (scalar || direct) code.append(", ").append(method.arguments().size());
             code.append(");\n");
             String result = switch (method.signature()) {
                 case SCALAR, CHECKED_SCALAR -> RustRegionSource.textResult(method.scalar()) ? "java.lang.String"
@@ -596,6 +621,7 @@ public final class NativeJarPackager {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
+                dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.RustEq.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)
@@ -808,6 +834,21 @@ public final class NativeJarPackager {
                 Files.deleteIfExists(staged);
             }
         }
+    }
+
+    /**
+     * What rustc makes of the checked source with the arguments of the library, before LLVM optimizes
+     * it: the arguments that choose the target and its features decide which library code is used.
+     */
+    private static String llvmIr(Path logs, String rustc, List<String> command, Path library, Path rust, Path checked)
+            throws IOException, InterruptedException {
+        Path output = logs.resolve("guarantees.ll");
+        var arguments = new ArrayList<>(command);
+        arguments.replaceAll(argument -> argument.equals(library.toString()) ? output.toString()
+                : argument.equals(rust.toString()) ? checked.toString() : argument);
+        arguments.addAll(List.of("--emit=llvm-ir", "-C", "no-prepopulate-passes", "-C", "codegen-units=1"));
+        rustCommand(logs, "guarantees", rustc, arguments.toArray(String[]::new));
+        return Files.readString(output);
     }
 
     private static String rustCommand(Path logs, String name, String executable, String... arguments)

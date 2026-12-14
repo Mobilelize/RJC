@@ -30,7 +30,9 @@ VECTORS = families.VECTORS.with_name("rust-slice.tsv")
 SLICE = "slice"
 ITER = "core::slice::Iter"
 # Functions of a trait that the slice implements; the other rules are functions of the slice itself.
-TRAIT = {"index": "core::ops::Index::index", "index_mut": "core::ops::IndexMut::index_mut"}
+TRAIT = {"index": "core::ops::Index::index", "index_mut": "core::ops::IndexMut::index_mut",
+         "eq": "core::cmp::PartialEq::eq", "ne": "core::cmp::PartialEq::ne"}
+EQUALITY = ("eq", "ne")
 
 
 def shared_class(integer):
@@ -92,6 +94,14 @@ SHARED_RULES = {
             if ({t.compare('data[offset + index - 1]', 'data[offset + index]')} > 0) return false;
         }}
         return true;""",
+    # impl PartialEq<[U]> for [T] (core/src/slice/cmp.rs 12 and 110 at 1.91.0): the lengths, then
+    # the elements in order. Java's != on two floats is Rust's, so a NaN equals nothing.
+    "eq": lambda t: """if (other.length != length) return false;
+        for (int index = 0; index < length; index++) {
+            if (data[offset + index] != other.data[other.offset + index]) return false;
+        }
+        return true;""",
+    "ne": lambda t: "return !eq(other);",
     "split_at": lambda t: f"""if (Long.compareUnsigned(mid, length) > 0) {panic('mid > len')};
         return new Tuple2<>(new {{S}}(data, offset, (int) mid), new {{S}}(data, offset + (int) mid, length - (int) mid));""",
     "split_at_checked": lambda t: """if (Long.compareUnsigned(mid, length) > 0) return Option.none();
@@ -236,6 +246,8 @@ MUT_RULES = {
 CHOSEN = {"get": "::<usize>", "index": "Index<usize>", "index_mut": "IndexMut<usize>"}
 PATTERNS = ("strip_prefix", "strip_suffix")
 ADAPTED = {
+    "eq": "Rust compares with any slice whose elements compare; here with a slice of the same elements",
+    "ne": "Rust compares with any slice whose elements compare; here with a slice of the same elements",
     "strip_prefix": "Rust takes any SlicePattern; here a slice of the same elements",
     "strip_suffix": "Rust takes any SlicePattern; here a slice of the same elements",
     "get": "the element is a reference in Rust, returned by value",
@@ -296,6 +308,9 @@ class Member:
         if name == "index_mut":
             # Rust returns a &mut to the element, which the caller assigns through.
             self.translation = rust_signature.Translation(name="set", parameters=[("index", "long"), ("value", integer.carrier)])
+        elif name in EQUALITY:
+            # The trait's parameter is &Rhs; a view stands for the reference, so it is the class of the receiver.
+            self.translation = rust_signature.Translation(name=name, parameters=[("other", self.java_class)], result="boolean")
         else:
             self.translation = rules.translate(self.path, self.item, self.instance, self.java_class,
                                                SLICE if name in TRAIT else "", self.fixed)
@@ -313,6 +328,8 @@ class Member:
         if self.mutable_class and not self.mutating:
             # The same function on the shared view: Rust reborrows a &mut [T] as a &[T] for it.
             arguments = ", ".join(name for name, _ in self.translation.parameters)
+            if self.name in EQUALITY:
+                arguments += ".shared()"
             body = f"return shared().{self.translation.name}({arguments});"
         else:
             body = self.fill((MUT_RULES if self.mutating else SHARED_RULES)[self.name](self.integer))
@@ -327,6 +344,8 @@ class Member:
     def inputs(self):
         if self.name == "index_mut":
             return [("size", "a1"), ("element", "a2", False)]
+        if self.name in EQUALITY:
+            return [("mutslice" if self.mutable_class else "slice", "a1")]
         inputs = []
         for index, (_, kind) in enumerate(self.signature.parameters):
             name = f"a{index + 1}"
@@ -356,6 +375,8 @@ class Member:
             return f"*core::ops::IndexMut::index_mut({receiver}, {arguments[0]}) = {arguments[1]}"
         if self.name == "index":
             return f"core::ops::Index::index(&*{receiver}, {arguments[0]})"
+        if self.name in EQUALITY:
+            return f"core::cmp::PartialEq::{self.name}(&*{receiver}, &*{arguments[0]})"
         return f"<[{self.integer.rust}]>::{self.name}({', '.join([receiver] + arguments)})"
 
     # -- test cases --
@@ -700,7 +721,7 @@ def slice_class(integer, group, mutable):
     }}
 """ if mutable else ""
     # A shared slice is an IntoIterator in Rust (impl IntoIterator for &[T]); &mut [T] gives IterMut, which has no class.
-    into = "" if mutable else f" implements IntoIterator<{integer.wrapper}, {iter_class(integer)}>"
+    into = f" implements RustEq<{name}>" if mutable else f" implements IntoIterator<{integer.wrapper}, {iter_class(integer)}>, RustEq<{name}>"
     into_iter = "" if mutable else f"""
     /**
      * {{@code core::iter::IntoIterator::into_iter}} for {{@code &[{integer.rust}]}}: the same iterator as {{@code iter()}}.
@@ -715,6 +736,7 @@ def slice_class(integer, group, mutable):
 
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.RustEq;
 import dev.rjc.runtime.SubSlice;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;

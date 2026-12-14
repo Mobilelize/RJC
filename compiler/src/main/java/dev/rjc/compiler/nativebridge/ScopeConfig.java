@@ -28,6 +28,38 @@ record ScopeConfig(Map<String, String> values) {
     private static final Set<String> ADVISORY = Set.of(
             "memory.unbounded_growth", "memory.unnecessary_allocations", "memory.unnecessary_copies");
 
+    /** Properties that every native method of the scope must have, as @Guarantee on each would require. */
+    private static final String GUARANTEES = "guarantees.require";
+
+    java.util.Set<dev.rjc.runtime.Guarantee.Property> guarantees() {
+        var result = java.util.EnumSet.noneOf(dev.rjc.runtime.Guarantee.Property.class);
+        for (String name : get(GUARANTEES).split(",")) {
+            if (!name.isBlank()) result.add(dev.rjc.runtime.Guarantee.Property.valueOf(name));
+        }
+        return result;
+    }
+
+    /** ["NO_ALLOCATION", "NO_LOCKING"] as the names separated by commas. */
+    private static String properties(String name, int line, String value) {
+        if (!value.startsWith("[") || !value.endsWith("]")) throw invalid(name, line, GUARANTEES + " must be an array of property names");
+        var result = new java.util.ArrayList<String>();
+        String content = value.substring(1, value.length() - 1).strip();
+        for (String item : content.isEmpty() ? new String[0] : content.split(",", -1)) {
+            String text = item.strip();
+            if (text.length() < 2 || !text.startsWith("\"") || !text.endsWith("\"")) {
+                throw invalid(name, line, GUARANTEES + " must be an array of quoted property names");
+            }
+            String property = text.substring(1, text.length() - 1);
+            try {
+                dev.rjc.runtime.Guarantee.Property.valueOf(property);
+            } catch (IllegalArgumentException unknown) {
+                throw invalid(name, line, "unknown property " + property + " in " + GUARANTEES);
+            }
+            result.add(property);
+        }
+        return String.join(",", result);
+    }
+
     ScopeConfig {
         values = Map.copyOf(values);
     }
@@ -59,7 +91,9 @@ record ScopeConfig(Map<String, String> values) {
             if (equals <= 0 || section.isEmpty()) throw invalid(name, number, "expected key = value inside a section");
             String key = section + "." + line.substring(0, equals).strip();
             String value = line.substring(equals + 1).strip();
-            if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            if (key.equals(GUARANTEES)) {
+                value = properties(name, number, value);
+            } else if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             } else if (!value.equals("true") && !value.equals("false")) {
                 throw invalid(name, number, "value of " + key + " must be a quoted string, true or false");
@@ -116,6 +150,7 @@ record ScopeConfig(Map<String, String> values) {
         values.put("memory.unbounded_growth", "warning");
         values.put("memory.unnecessary_allocations", "warning");
         values.put("memory.unnecessary_copies", "warning");
+        values.put(GUARANTEES, "");
         return java.util.Collections.unmodifiableMap(values);
     }
 }

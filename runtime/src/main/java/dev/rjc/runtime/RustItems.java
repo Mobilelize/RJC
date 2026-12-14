@@ -1,5 +1,7 @@
 package dev.rjc.runtime;
 
+import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.Tuple3;
 import dev.rjc.rust.primitive.Tuple4;
@@ -10,8 +12,8 @@ import java.util.Objects;
  * {@code Iterator} that are written once for every item type ({@code eq}, {@code is_sorted_by_key}).
  *
  * <p>A float compares as Rust compares it, not as {@link Float#equals}: NaN equals nothing and has no
- * order, and {@code -0.0} equals {@code 0.0}. A tuple compares component by component. Any other
- * value compares by {@link Object#equals} and {@link Comparable#compareTo}. An unsigned integer is
+ * order, and {@code -0.0} equals {@code 0.0}. A tuple, an {@link Option} and a {@link Result} compare
+ * their components this way, and a view of a slice compares its elements. Any other value compares by {@link Object#equals} and {@link Comparable#compareTo}. An unsigned integer is
  * carried by a signed Java type, whose order is not Rust's: the functions that order items are
  * therefore on the classes that know their element type, and only keys a caller computes reach
  * {@link #partialCompare}.
@@ -23,6 +25,7 @@ public final class RustItems {
     public static final int UNORDERED = 2;
 
     /** Rust's {@code ==} on two item values. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean equal(Object left, Object right) {
         if (left instanceof Float && right instanceof Float) return (Float) left == ((Float) right).floatValue();
         if (left instanceof Double && right instanceof Double) return (Double) left == ((Double) right).doubleValue();
@@ -38,6 +41,16 @@ public final class RustItems {
             Tuple4<?, ?, ?, ?> a = (Tuple4<?, ?, ?, ?>) left, b = (Tuple4<?, ?, ?, ?>) right;
             return equal(a._0(), b._0()) && equal(a._1(), b._1()) && equal(a._2(), b._2()) && equal(a._3(), b._3());
         }
+        if (left instanceof Option && right instanceof Option) {
+            Option<?> a = (Option<?>) left, b = (Option<?>) right;
+            return a.isSome() ? b.isSome() && equal(a.unwrap(), b.unwrap()) : b.isNone();
+        }
+        if (left instanceof Result && right instanceof Result) {
+            Result<?, ?> a = (Result<?, ?>) left, b = (Result<?, ?>) right;
+            if (a.isOk() != b.isOk()) return false;
+            return a.isOk() ? equal(a.ok().unwrap(), b.ok().unwrap()) : equal(a.err().unwrap(), b.err().unwrap());
+        }
+        if (left instanceof RustEq && right != null && left.getClass() == right.getClass()) return ((RustEq) left).eq(right);
         return Objects.equals(left, right);
     }
 

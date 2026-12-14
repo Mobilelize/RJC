@@ -85,7 +85,14 @@ public final class RustKernelEmitter {
     }
 
     static String emit(Path source) throws IOException {
-        return translate(source, false).rust();
+        var translation = translate(source, false);
+        // This entry point writes Rust text and never runs rustc, so it can prove nothing.
+        for (var method : translation.methods()) {
+            if (!method.requirement().empty()) {
+                throw new UnsupportedJava(method.location() + ": @Guarantee is checked when a native JAR is packaged, not here");
+            }
+        }
+        return translation.rust();
     }
 
     /** A native method with a JVM-callable binding. The body range covers the braces of the authored method. */
@@ -98,7 +105,8 @@ public final class RustKernelEmitter {
     /** A native object class: its Rust struct, the prefix of its exported names, and `this` with its fields. */
     record ObjectClass(String struct, String prefix, Map<Element, Local> members) {}
     record Translation(String rust, String java, String packageName, String className, List<Binding> bindings,
-                       List<NativeBody> nativeBodies, List<HelperUnit> helpers, List<SourceEdit> edits) {}
+                       List<NativeBody> nativeBodies, List<HelperUnit> helpers, List<SourceEdit> edits,
+                       List<GuaranteeCheck.Method> methods) {}
     /** A change to the primary source of a native object: its fields go, its handle comes. */
     record SourceEdit(int start, int end, String text) {}
 
@@ -130,6 +138,64 @@ public final class RustKernelEmitter {
 
     static final String JVM = "dev.rjc.runtime.Jvm";
     static final String NATIVE_ONLY = "dev.rjc.runtime.NativeOnly";
+    static final String GUARANTEE = "dev.rjc.runtime.Guarantee";
+    /** The nested types of the annotation, whose constants a source may import statically. */
+    private static final Set<String> GUARANTEE_TYPES = Set.of(GUARANTEE, GUARANTEE + ".Property", GUARANTEE + ".Profile",
+            GUARANTEE + ".Mode");
+
+    /** Everything the declaration and those around it require. Nothing is relaxed. */
+    private static GuaranteeCheck.Requirement requirement(Element element) {
+        var result = GuaranteeCheck.Requirement.NONE;
+        for (Element current = element; current != null; current = current.getEnclosingElement()) {
+            for (var mirror : current.getAnnotationMirrors()) {
+                if (!((TypeElement) mirror.getAnnotationType().asElement()).getQualifiedName().contentEquals(GUARANTEE)) continue;
+                var properties = new HashSet<dev.rjc.runtime.Guarantee.Property>();
+                var profiles = new HashSet<dev.rjc.runtime.Guarantee.Profile>();
+                var mode = dev.rjc.runtime.Guarantee.Mode.STRICT;
+                for (var entry : mirror.getElementValues().entrySet()) {
+                    var value = entry.getValue().getValue();
+                    switch (entry.getKey().getSimpleName().toString()) {
+                        case "value" -> constants(value).forEach(name -> properties.add(dev.rjc.runtime.Guarantee.Property.valueOf(name)));
+                        case "profile" -> constants(value).forEach(name -> profiles.add(dev.rjc.runtime.Guarantee.Profile.valueOf(name)));
+                        case "mode" -> mode = dev.rjc.runtime.Guarantee.Mode.valueOf(((VariableElement) value).getSimpleName().toString());
+                        default -> throw new InvalidIr("unknown element of @Guarantee: " + entry.getKey());
+                    }
+                }
+                if (properties.isEmpty() && profiles.isEmpty() && mode != dev.rjc.runtime.Guarantee.Mode.INFER) {
+                    throw new UnsupportedJava("@Guarantee on " + current + " names no property and no profile");
+                }
+                result = result.and(GuaranteeCheck.Requirement.of(properties, profiles, mode));
+            }
+        }
+        return result;
+    }
+
+    private static List<String> constants(Object value) {
+        return ((List<?>) value).stream().map(item -> ((VariableElement) ((javax.lang.model.element.AnnotationValue) item)
+                .getValue()).getSimpleName().toString()).toList();
+    }
+
+    /**
+     * An operation in the Rust text of one method that returns a fault, or null. The text is the
+     * emitter's own: a check it writes names JavaFault, and a wrapper of a Rust library function
+     * returns a fault of its own only where it says more than "run this and report its panic".
+     */
+    private static String fault(String text) {
+        if (text.contains("JavaFault::")) return "a checked operation (a division or an array index)";
+        var called = calledNames(text, 0);
+        for (var intrinsic : RustIntrinsic.values()) {
+            if (!intrinsic.fallible || !called.contains(intrinsic.rustName)) continue;
+            String body = intrinsic.rustSource.replace("JavaFault>", "");
+            boolean plain = !body.contains("JavaFault") && !body.contains("?") && !body.contains("Err(")
+                    && calledNames(body, 0).stream().allMatch(name -> !name.startsWith("__rjc_")
+                            || name.equals("__rjc_catch") || name.equals(intrinsic.rustName));
+            if (!plain) {
+                return intrinsic.javaOwner.substring(intrinsic.javaOwner.lastIndexOf('.') + 1) + "." + intrinsic.javaName
+                        + " (it may report that memory or an argument was refused)";
+            }
+        }
+        return null;
+    }
 
     /** The nearest declaration decides: method, then enclosing types, then package. */
     static boolean annotated(Element element, String annotation) {
@@ -295,6 +361,9 @@ public final class RustKernelEmitter {
                     pending.add(symbol);
                 }
             }
+            for (int index = 0; index < units.size(); index++) {
+                emitter.in(units.get(index)).requireNativeGuarantees(units.get(index), jvmMethods.keySet(), index >= nativeUnits);
+            }
             var recordDeclarations = new LinkedHashMap<Element, ClassTree>();
             for (int index = 1; index < nativeUnits; index++) {
                 var helper = emitter.in(units.get(index));
@@ -378,8 +447,12 @@ public final class RustKernelEmitter {
             if (!emitter.objects().isEmpty() || !checked.isEmpty() || kernels.values().stream().anyMatch(kernel -> kernel.owned() != null || kernel.ownedFlow())) {
                 generated.append(RustRegionSource.FAULTS);
             }
+            var methodsInRust = new ArrayList<GuaranteeCheck.Method>();
             for (var kernel : kernels.values()) {
+                int start = generated.length();
                 kernel.owner().emitMethod(generated, kernel, checkedNames, packaged, bindings);
+                methodsInRust.add(kernel.owner().guaranteed(kernel, generated.substring(start), emitter.calls().get(kernel.symbol()),
+                        checkedNames.contains(emitter.rustNames().get(kernel.symbol()))));
             }
             // Wrappers for the Rust library functions the kernels call, in table order. The names
             // called are collected in one pass: a search of the whole text for each of the thousands
@@ -423,7 +496,7 @@ public final class RustKernelEmitter {
             var type = types.getFirst();
             String className = type.getSimpleName().toString();
             String bindingName = "__RjcNative_" + className;
-            if (mixed && unit.getImports().stream().anyMatch(imported -> imported.isStatic()
+            if (mixed && unit.getImports().stream().anyMatch(imported -> imported.isStatic() && !policyImport(imported)
                     || imported.getQualifiedIdentifier().toString().endsWith("." + bindingName))) {
                 throw emitter.unsupported(type, "static imports and imports of the generated binding name are unsupported in the primary source");
             }
@@ -442,7 +515,7 @@ public final class RustKernelEmitter {
             if (generated.indexOf("__rjc_text_put(") >= 0) generated.append(RustRegionSource.TEXT);
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
-                    nativeBodies.getOrDefault(unit, List.of()), helperUnits, objectEdits);
+                    nativeBodies.getOrDefault(unit, List.of()), helperUnits, objectEdits, methodsInRust);
         }
     }
 
@@ -477,7 +550,7 @@ public final class RustKernelEmitter {
     /** Execution policy annotations are the only annotations a native declaration may carry. */
     private static boolean policyAnnotationsOnly(com.sun.source.tree.ModifiersTree modifiers) {
         return modifiers.getAnnotations().stream().map(annotation -> annotation.getAnnotationType().toString())
-                .allMatch(name -> Set.of("Jvm", "NativeOnly", JVM, NATIVE_ONLY).contains(name));
+                .allMatch(name -> Set.of("Jvm", "NativeOnly", "Guarantee", JVM, NATIVE_ONLY, GUARANTEE).contains(name));
     }
 
     /** javac adds the implicit super() call to an empty constructor body. */
@@ -492,6 +565,7 @@ public final class RustKernelEmitter {
     private static boolean policyImport(com.sun.source.tree.ImportTree imported) {
         // Policy annotations and the generated Rust library classes, which are packaged with every JAR.
         String name = imported.getQualifiedIdentifier().toString();
+        if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
         return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, "dev.rjc.runtime.NativeObject").contains(name)
                 || RustIntrinsic.OWNERS.contains(name));
     }
@@ -779,6 +853,45 @@ public final class RustKernelEmitter {
                 }
             }
             if (packaged && kernel.entry()) addBinding(kernel, abi, bindings);
+        }
+
+        /** The method as GuaranteeCheck sees it. The text is what emitMethod wrote for it. */
+        private GuaranteeCheck.Method guaranteed(Kernel kernel, String text, List<ExecutableElement> callees, boolean fallible) {
+            var symbol = kernel.symbol();
+            String name = symbol.getEnclosingElement().getSimpleName() + "." + (symbol.getKind() == ElementKind.CONSTRUCTOR
+                    ? "new" : symbol.getSimpleName().toString());
+            String rustName = rustNames.get(symbol);
+            boolean function = text.contains("fn " + rustName + "(") || text.contains("fn " + rustName + "<");
+            // A region over an owned array or a reduction is written inside its export.
+            String root = function ? rustName : exported(text, rustName);
+            boolean primitives = !ofObject(symbol) && !fallible && kernel.entry() && kernel.scalar() != null && !kernel.ownedFlow()
+                    && kernel.scalar().signature().result() instanceof Primitive
+                    && kernel.scalar().signature().parameters().stream().allMatch(Primitive.class::isInstance);
+            long start = trees.getSourcePositions().getStartPosition(unit, kernel.method());
+            return new GuaranteeCheck.Method(name, unit.getSourceFile().getName() + ":" + unit.getLineMap().getLineNumber(start),
+                    root, primitives ? exported(text, rustName) : null, callees.stream().map(rustNames::get).distinct().toList(),
+                    fault(text), requirement(symbol));
+        }
+
+        /** The name of the extern function in the text of one method. */
+        private static String exported(String text, String rustName) {
+            var match = java.util.regex.Pattern.compile("extern \"C\" fn (\\w+)").matcher(text);
+            if (!match.find()) throw new InvalidIr("no compiled function for " + rustName);
+            return match.group(1);
+        }
+
+        /** Refuses a guarantee on code that runs on the JVM, where nothing is checked. */
+        void requireNativeGuarantees(CompilationUnitTree source, Set<ExecutableElement> jvmMethods, boolean jvmUnit) {
+            new com.sun.source.util.TreeScanner<Void, Void>() {
+                @Override public Void visitMethod(MethodTree method, Void ignored) {
+                    if (element(method) instanceof ExecutableElement symbol && (jvmUnit || jvmMethods.contains(symbol))
+                            && !requirement(symbol).empty()) {
+                        throw unsupported(method, "@Guarantee applies to " + method.getName() + ", which runs on the JVM. Only native"
+                                + " code can be checked: move the annotation to the native methods");
+                    }
+                    return super.visitMethod(method, ignored);
+                }
+            }.scan(source, null);
         }
 
         void addBinding(Kernel kernel, NativeSignature abi, List<Binding> bindings) {

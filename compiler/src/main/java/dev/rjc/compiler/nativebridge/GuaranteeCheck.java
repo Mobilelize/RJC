@@ -1,0 +1,256 @@
+package dev.rjc.compiler.nativebridge;
+
+import dev.rjc.compiler.nativebridge.CompiledEffects.Effect;
+import dev.rjc.runtime.Guarantee.Mode;
+import dev.rjc.runtime.Guarantee.Profile;
+import dev.rjc.runtime.Guarantee.Property;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Decides the properties that {@code @Guarantee} requires, from the effects of the compiled Rust
+ * functions ({@link CompiledEffects}) and the faults that the emitter writes into them.
+ */
+final class GuaranteeCheck {
+    /** What a declaration requires. A property required twice has the stricter mode. */
+    record Requirement(Map<Property, Mode> properties, boolean critical, boolean infer) {
+        static final Requirement NONE = new Requirement(Map.of(), false, false);
+
+        Requirement {
+            properties = Map.copyOf(properties);
+        }
+
+        boolean empty() { return properties.isEmpty() && !infer; }
+
+        Requirement and(Requirement other) {
+            var merged = new EnumMap<Property, Mode>(Property.class);
+            merged.putAll(properties);
+            other.properties.forEach((property, mode) -> merged.merge(property, mode, (a, b) -> a == Mode.STRICT ? a : b));
+            return new Requirement(merged, critical || other.critical, infer || other.infer);
+        }
+
+        static Requirement of(Set<Property> properties, Set<Profile> profiles, Mode mode) {
+            var all = new EnumMap<Property, Mode>(Property.class);
+            for (var property : properties) all.put(property, mode);
+            for (var profile : profiles) for (var property : GuaranteeCheck.properties(profile)) all.put(property, mode);
+            return mode == Mode.INFER ? new Requirement(Map.of(), false, true)
+                    : new Requirement(all, profiles.contains(Profile.NATIVE_CRITICAL), false);
+        }
+    }
+
+    /**
+     * A native method. The root is the Rust function with its body; the export is the function the
+     * JVM calls, when it takes only primitives and cannot fail, else null. The fault names an
+     * operation written into the body that returns a Java exception, or is null.
+     */
+    record Method(String name, String location, String root, String export, List<String> callees, String fault,
+                  Requirement requirement) {}
+
+    enum Status { PROVEN, VIOLATED, UNKNOWN }
+
+    record Finding(Status status, List<String> path) {}
+
+    /** The most instructions, before optimization, of a call that may hold off the garbage collector. */
+    static final long CRITICAL_INSTRUCTIONS = 2_000;
+
+    private static final Map<Property, List<Effect>> VIOLATIONS = new EnumMap<>(Map.of(
+            Property.NO_ALLOCATION, List.of(Effect.ALLOCATE), Property.NO_FREE, List.of(Effect.FREE),
+            Property.NO_RECURSION, List.of(Effect.RECURSION), Property.NO_EXCEPTIONS, List.of(Effect.EXCEPTION),
+            Property.NO_ATOMICS, List.of(Effect.ATOMIC), Property.NO_INDIRECT_CALLS, List.of(Effect.INDIRECT)));
+    /** Effects that leave a property open, besides a function without a body and a call through a pointer. */
+    private static final Map<Property, List<Effect>> DOUBTS = new EnumMap<>(Map.of(
+            Property.NO_LOCKING, List.of(Effect.ATOMIC), Property.NO_BLOCKING, List.of(Effect.ATOMIC),
+            Property.NO_UNBOUNDED_LOOPS, List.of(Effect.LOOP, Effect.RECURSION)));
+
+    static Set<Property> properties(Profile profile) {
+        return switch (profile) {
+            case NATIVE_CRITICAL -> java.util.EnumSet.complementOf(java.util.EnumSet.of(Property.NO_ATOMICS));
+            case REALTIME -> Set.of(Property.NO_ALLOCATION, Property.NO_FREE, Property.NO_RECURSION, Property.NO_LOCKING,
+                    Property.NO_BLOCKING, Property.NO_IO);
+            case HOT_PATH -> Set.of(Property.NO_ALLOCATION, Property.NO_RECURSION, Property.NO_BLOCKING, Property.NO_INDIRECT_CALLS);
+        };
+    }
+
+    private final List<Method> methods;
+    private final Map<String, Method> byRoot = new LinkedHashMap<>();
+    private final StringBuilder report = new StringBuilder();
+    private final Set<String> notCritical = new HashSet<>();
+    private final String compiler;
+
+    GuaranteeCheck(List<Method> methods, String compiler) {
+        this.methods = methods;
+        this.compiler = compiler;
+        for (var method : methods) byRoot.put(method.root(), method);
+    }
+
+    boolean needed() {
+        return methods.stream().anyMatch(method -> !method.requirement().empty());
+    }
+
+    /**
+     * The generated Rust with a reference to every native method, so that rustc compiles also those
+     * that no export calls. A fault of a lambda stays a call of its own, so that it is recognized.
+     */
+    String source(String rust) {
+        var text = new StringBuilder(rust.replace("fn __rjc_raise<T>(", "#[inline(never)]\nfn __rjc_raise<T>("));
+        text.append("\n#[no_mangle]\npub fn __rjc_guarantee_roots() -> Vec<usize> {\n    vec![");
+        for (var method : methods) text.append(method.root()).append(" as *const () as usize, ");
+        return text.append("]\n}\n").toString();
+    }
+
+    private static final String CRATE = "rjc_kernel::";
+
+    /** Examines one library. Throws when a strict property is not proven. */
+    void examine(String library, String llvmIr) {
+        var module = CompiledEffects.read(llvmIr);
+        var reached = new LinkedHashMap<String, CompiledEffects.Reach>();
+        for (var method : methods) {
+            var reach = module.reach(CRATE + method.root());
+            if (reach == null) throw new IllegalStateException("rustc compiled no function for " + method.name());
+            reached.put(method.root(), reach);
+        }
+        var errors = new ArrayList<String>();
+        for (var method : methods) {
+            var requirement = method.requirement();
+            if (requirement.empty()) continue;
+            var results = new EnumMap<Property, Finding>(Property.class);
+            for (var property : Property.values()) {
+                if (requirement.infer() || requirement.properties().containsKey(property)) {
+                    results.put(property, decide(method, property, reached, new HashSet<>()));
+                }
+            }
+            String critical = requirement.critical() ? critical(method, module) : null;
+            if (critical != null) notCritical.add(method.root());
+            record(library, method, results, requirement, critical, reached.get(method.root()).instructions());
+            requirement.properties().forEach((property, mode) -> {
+                var finding = results.get(property);
+                if (finding.status() == Status.PROVEN) return;
+                notCritical.add(method.root());
+                String message = method.location() + ": " + property + " is "
+                        + (finding.status() == Status.VIOLATED ? "violated" : "not proven") + " for " + method.name()
+                        + "\n  " + method.name() + finding.path().stream().map(step -> "\n    -> " + step).reduce("", String::concat)
+                        + "\n  Checked in " + library + ". Fix: remove the operation, or drop the property from @Guarantee.";
+                if (mode == Mode.STRICT) errors.add(message);
+                else System.err.println("RJC warning: " + message);
+            });
+            if (critical != null && requirement.properties().values().stream().allMatch(mode -> mode == Mode.STRICT)
+                    && results.values().stream().allMatch(finding -> finding.status() == Status.PROVEN)) {
+                errors.add(method.location() + ": NATIVE_CRITICAL is not proven for " + method.name() + ": " + critical
+                        + "\n  Checked in " + library + ".");
+            }
+        }
+        if (!errors.isEmpty()) throw new UnsupportedJava(String.join("\n", errors.stream().sorted().toList()));
+    }
+
+    /** The finding for a method. Its path names Java methods as far as they go, then Rust functions. */
+    private Finding decide(Method method, Property property, Map<String, CompiledEffects.Reach> reached, Set<String> visited) {
+        var effects = reached.get(method.root()).paths();
+        var status = Status.PROVEN;
+        Effect cause = null;
+        for (var effect : VIOLATIONS.getOrDefault(property, List.of())) {
+            if (cause == null && effects.containsKey(effect)) {
+                cause = effect;
+                status = Status.VIOLATED;
+            }
+        }
+        String fault = property == Property.NO_EXCEPTIONS && cause == null ? method.fault() : null;
+        if (fault != null) return new Finding(Status.VIOLATED, List.of(fault));
+        for (String callee : method.callees()) {
+            if (!visited.add(callee) || !byRoot.containsKey(callee)) continue;
+            var inner = decide(byRoot.get(callee), property, reached, visited);
+            // A fault is known only by method; any other effect of a callee is in this method's own effects too.
+            if (inner.status() == Status.VIOLATED && (cause != null || property == Property.NO_EXCEPTIONS)
+                    || inner.status() == Status.UNKNOWN && cause == null && property != Property.NO_EXCEPTIONS) {
+                var path = new ArrayList<>(List.of(byRoot.get(callee).name()));
+                path.addAll(inner.path());
+                return new Finding(inner.status(), path);
+            }
+        }
+        if (cause == null) {
+            var doubts = new ArrayList<>(DOUBTS.getOrDefault(property, List.of()));
+            doubts.addAll(List.of(Effect.UNKNOWN, Effect.INDIRECT));
+            for (var effect : doubts) {
+                if (cause == null && effects.containsKey(effect)) {
+                    cause = effect;
+                    status = Status.UNKNOWN;
+                }
+            }
+        }
+        return new Finding(status, cause == null ? List.of() : effects.get(cause).stream().map(GuaranteeCheck::shown).toList());
+    }
+
+    /** A Java name for a compiled method, else the Rust path. */
+    private static String shown(String rust) {
+        return rust.startsWith(CRATE) ? rust.substring(CRATE.length()) : rust;
+    }
+
+    /** Why the exported function may not be a critical call, beyond the properties; null when it may. */
+    private static String critical(Method method, CompiledEffects module) {
+        if (method.export() == null) {
+            return "only a method that takes and returns primitives and has no checked operation is called without a thread transition";
+        }
+        var reach = module.reach(CRATE + method.export());
+        if (reach == null) throw new IllegalStateException("rustc compiled no export for " + method.name());
+        for (var effect : List.of(Effect.BULK, Effect.ALLOCATE, Effect.FREE, Effect.EXCEPTION, Effect.ATOMIC)) {
+            if (reach.paths().containsKey(effect)) return "it has " + String.join(" -> ", reach.paths().get(effect));
+        }
+        return reach.instructions() <= CRITICAL_INSTRUCTIONS ? null : reach.instructions() == CompiledEffects.UNBOUNDED
+                ? "its instruction count has no bound"
+                : "it may run " + reach.instructions() + " instructions; the limit is " + CRITICAL_INSTRUCTIONS;
+    }
+
+    /** Exported methods proven critical in every library that was examined. */
+    Set<String> criticalExports() {
+        var result = new HashSet<String>();
+        for (var method : methods) {
+            if (method.requirement().critical() && method.export() != null && !notCritical.contains(method.root())) {
+                result.add(method.export());
+            }
+        }
+        return result;
+    }
+
+    private void record(String library, Method method, Map<Property, Finding> results, Requirement requirement,
+                        String critical, long instructions) {
+        report.append(report.isEmpty() ? "" : ",\n").append("    {\"method\": ").append(quoted(method.name()))
+                .append(", \"library\": ").append(quoted(library));
+        if (instructions != CompiledEffects.UNBOUNDED) report.append(", \"maxInstructions\": ").append(instructions);
+        if (requirement.critical()) report.append(", \"critical\": ").append(critical == null
+                && results.values().stream().allMatch(finding -> finding.status() == Status.PROVEN));
+        report.append(", \"properties\": {");
+        String separator = "";
+        for (var result : results.entrySet()) {
+            report.append(separator).append('"').append(result.getKey()).append("\": {\"status\": \"")
+                    .append(result.getValue().status()).append('"');
+            if (!result.getValue().path().isEmpty()) {
+                report.append(", \"path\": [").append(String.join(", ", result.getValue().path().stream().map(GuaranteeCheck::quoted).toList()))
+                        .append(']');
+            }
+            report.append('}');
+            separator = ", ";
+        }
+        report.append("}}");
+    }
+
+    /** The findings, for the JAR. */
+    String report() {
+        return "{\n  \"format\": 1,\n  \"compiler\": " + quoted(compiler) + ",\n  \"stage\": \"LLVM IR before optimization\",\n"
+                + "  \"assumes\": \"functions without a body that are on RJC's list (allocator, memory, mathematics) do what their name says\",\n"
+                + "  \"methods\": [\n" + report + "\n  ]\n}\n";
+    }
+
+    private static String quoted(String text) {
+        var result = new StringBuilder("\"");
+        for (char character : text.toCharArray()) {
+            if (character == '"' || character == '\\') result.append('\\').append(character);
+            else if (character < ' ') result.append(String.format("\\u%04x", (int) character));
+            else result.append(character);
+        }
+        return result.append('"').toString();
+    }
+}

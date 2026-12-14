@@ -46,6 +46,7 @@ import dev.rjc.rust.alloc.string.FromUtf8Error;
 import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.alloc.string.StringDrain;
 import dev.rjc.rust.alloc.vec.VecDrain;
+import dev.rjc.rust.alloc.vec.VecF64;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.primitive.SliceMutU32;
 import dev.rjc.rust.primitive.SliceU32;
@@ -62,6 +63,7 @@ import dev.rjc.rust.std.collections.HashSetI64;
 import dev.rjc.rust.std.collections.HashSetU64;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.primitive.SliceF64;
 import dev.rjc.rust.primitive.SliceI32;
 import dev.rjc.rust.core.slice.Chunks;
 import dev.rjc.rust.core.slice.ChunksExact;
@@ -1279,6 +1281,32 @@ public final class RustCollections {
         }
         if (part.isSome()) part.unwrap().fill(71);
         return values.asSlice().iter().fold(0L, (sum, value) -> sum * 31 + value);
+    }
+
+    /**
+     * Views compare by their elements, as Rust's slices do: the items of two iterators over
+     * different storage, an Option of a view, and floats, where a NaN equals nothing.
+     */
+    public static long equalViews(int count, int size) {
+        VecI32 values = new VecI32();
+        VecI32 copy = new VecI32();
+        VecF64 floats = new VecF64();
+        for (int index = 0; index < count; index++) {
+            values.push(index / 2);
+            copy.push(index / 2);
+            floats.push(index == 2 ? Double.NaN : index == 1 ? -0.0 : 0.0);
+        }
+        long result = values.asSlice().eq(copy.asSlice()) ? 1 : 0;
+        result = result * 2 + (values.asSlice().chunks(size).eq(copy.asSlice().chunks(size)) ? 1 : 0);
+        SliceI32 view = values.asSlice();
+        result = result * 2 + (view.windows(size).ne(view.windows(size).skip(1)) ? 1 : 0);
+        result = result * 2 + (values.asMutSlice().chunksMut(size).eq(copy.asMutSlice().chunksMut(size)) ? 1 : 0);
+        if (count > 0) copy.asMutSlice().set(count - 1, -1);
+        result = result * 2 + (values.asMutSlice().chunksMut(size).eq(copy.asMutSlice().chunksMut(size)) ? 1 : 0);
+        result = result * 2 + (values.asMutSlice().ne(copy.asMutSlice()) ? 1 : 0);
+        SliceF64 numbers = floats.asSlice();
+        result = result * 2 + (numbers.chunks(size).eq(numbers.chunks(size)) ? 1 : 0);
+        return result * 2 + (numbers.chunks(size).take(1).eq(numbers.chunks(size).take(1)) ? 1 : 0);
     }
 
     /** Retain two disjoint mutable chunks while the iterator advances, then edit both. */

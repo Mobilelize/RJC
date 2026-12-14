@@ -89,6 +89,27 @@ public enum NativeSignature {
     }
 
     /**
+     * Binds an export of primitives as a critical call: the JVM makes no thread transition, so a
+     * garbage collection waits until it returns. Only for an export with a proof of
+     * {@link Guarantee.Profile#NATIVE_CRITICAL}.
+     */
+    public MethodHandle bindCritical(SymbolLookup symbols, String method, int arity) {
+        FunctionDescriptor function;
+        if (this == TWO_INTS) {
+            function = descriptor;
+        } else if (this == SCALAR && arity >= 0 && arity <= MAX_SCALAR_PARAMETERS) {
+            var parameters = new MemoryLayout[arity];
+            java.util.Arrays.fill(parameters, ValueLayout.JAVA_LONG);
+            function = FunctionDescriptor.of(ValueLayout.JAVA_LONG, parameters);
+        } else {
+            throw new IllegalArgumentException("a critical call takes primitives and cannot fail");
+        }
+        String name = symbol(method);
+        var address = symbols.find(name).orElseThrow(() -> new IllegalStateException("missing native export " + name));
+        return Linker.nativeLinker().downcallHandle(address, function, Linker.Option.critical(false));
+    }
+
+    /**
      * Binds a function whose parameters are primitives ('V', one long) and slices ('S', an address
      * and an element count), in the order of the shape. With borrow the call is critical and may
      * receive memory of the Java heap; it then holds off every safepoint until it returns.

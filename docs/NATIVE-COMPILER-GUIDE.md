@@ -31,6 +31,10 @@
    comparison, and the native-JAR smoke and allocator fixtures. Check
    emitted Rust and measure material changes with matched workloads.
 
+A method that relies on an effect, such as not allocating, states it with
+`@Guarantee` ([guarantees](GUARANTEES.md)). New runtime helpers without a body
+that rustc can compile make such a method unproven.
+
 Generated source is in the work directory printed by `packageNativeJar`.
 Each generated method carries a `rjc-origin` comment with its Java source
 path and line. Rust diagnostics still report Rust positions. Use the
