@@ -26,6 +26,15 @@ final class SharedPrimitives {
             super(Byte.class, length, 1);
         }
 
+        private Bytes(SharedArray<Byte> whole, int start, int length) {
+            super(whole, start, length);
+        }
+
+        @Override
+        protected SharedArray<Byte> part(int start, int length) {
+            return new Bytes(this, start, length);
+        }
+
         @Override
         public Byte get(int index) {
             byte value = memory.get(offset(index));
@@ -44,6 +53,15 @@ final class SharedPrimitives {
     private static final class Booleans extends SharedArray<Boolean> {
         Booleans(int length) {
             super(Boolean.class, length, 1);
+        }
+
+        private Booleans(SharedArray<Boolean> whole, int start, int length) {
+            super(whole, start, length);
+        }
+
+        @Override
+        protected SharedArray<Boolean> part(int start, int length) {
+            return new Booleans(this, start, length);
         }
 
         @Override
@@ -66,6 +84,15 @@ final class SharedPrimitives {
             super(Short.class, length, 2);
         }
 
+        private Shorts(SharedArray<Short> whole, int start, int length) {
+            super(whole, start, length);
+        }
+
+        @Override
+        protected SharedArray<Short> part(int start, int length) {
+            return new Shorts(this, start, length);
+        }
+
         @Override
         public Short get(int index) {
             short value = memory.getShort(offset(index));
@@ -84,6 +111,15 @@ final class SharedPrimitives {
     private static final class Characters extends SharedArray<Character> {
         Characters(int length) {
             super(Character.class, length, 2);
+        }
+
+        private Characters(SharedArray<Character> whole, int start, int length) {
+            super(whole, start, length);
+        }
+
+        @Override
+        protected SharedArray<Character> part(int start, int length) {
+            return new Characters(this, start, length);
         }
 
         @Override
@@ -106,6 +142,15 @@ final class SharedPrimitives {
             super(Integer.class, length, 4);
         }
 
+        private Integers(SharedArray<Integer> whole, int start, int length) {
+            super(whole, start, length);
+        }
+
+        @Override
+        protected SharedArray<Integer> part(int start, int length) {
+            return new Integers(this, start, length);
+        }
+
         @Override
         public Integer get(int index) {
             int value = memory.getInt(offset(index));
@@ -124,6 +169,15 @@ final class SharedPrimitives {
     private static final class Longs extends SharedArray<Long> {
         Longs(int length) {
             super(Long.class, length, 8);
+        }
+
+        private Longs(SharedArray<Long> whole, int start, int length) {
+            super(whole, start, length);
+        }
+
+        @Override
+        protected SharedArray<Long> part(int start, int length) {
+            return new Longs(this, start, length);
         }
 
         @Override
@@ -146,6 +200,15 @@ final class SharedPrimitives {
             super(Float.class, length, 4);
         }
 
+        private Floats(SharedArray<Float> whole, int start, int length) {
+            super(whole, start, length);
+        }
+
+        @Override
+        protected SharedArray<Float> part(int start, int length) {
+            return new Floats(this, start, length);
+        }
+
         @Override
         public Float get(int index) {
             float value = memory.getFloat(offset(index));
@@ -164,6 +227,15 @@ final class SharedPrimitives {
     private static final class Doubles extends SharedArray<Double> {
         Doubles(int length) {
             super(Double.class, length, 8);
+        }
+
+        private Doubles(SharedArray<Double> whole, int start, int length) {
+            super(whole, start, length);
+        }
+
+        @Override
+        protected SharedArray<Double> part(int start, int length) {
+            return new Doubles(this, start, length);
         }
 
         @Override

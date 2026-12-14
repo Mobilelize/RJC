@@ -38,7 +38,24 @@ Plain numbers, `x = x * 31 + 1` on `int`, ns per element, same setup:
   thread and index, and the JIT does not vectorize it). Java fills and reads a shared
   array; loops over it belong in native code.
 
-Raw output: `shared-java25.txt`, `shared-numbers-java25.txt`, `shared-jni-java21.txt` in [results](../benchmarks/results/2026-12-14/).
+Several threads, `SharedArray.parallel`, ns per record of the whole array. "Heavy" does 32 rounds
+of float arithmetic for each record, "step" is the loop of the first table. 16 logical processors.
+
+| Work | Records | Java, 1 thread | Native, 1 thread | 2 parts | 4 parts | 8 parts | 16 parts |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Heavy | 1,000 | 21.5 | 3.9 | 4.0 | 8.3 | 9.6 | 9.5 |
+| Heavy | 16,384 | 21.7 | 3.8 | 2.3 | 2.1 | 2.1 | 2.3 |
+| Heavy | 1,000,000 | 21.5 | 3.8 | 2.0 | 1.0 | 0.56 | 0.46 |
+| Step | 1,000 | 0.69 | 0.23 | 2.2 | 4.6 | 6.4 | 7.0 |
+| Step | 16,384 | 0.92 | 0.21 | 0.31 | 0.52 | 0.59 | 0.60 |
+| Step | 1,000,000 | — | 0.24 | 0.18 | 0.11 | 0.10 | 0.11 |
+
+- **Negative result:** starting and joining the parts costs about 2 to 10 microseconds. Work that
+  one thread does in less than about 50 microseconds is not worth splitting.
+- The best of two processes; the 16-part runs differed by up to a third (0.46 and 0.63).
+- The light loop gains little past 4 parts: memory is then the limit.
+
+Raw output: `shared-parallel-java25.txt`, `shared-java25.txt`, `shared-numbers-java25.txt`, `shared-jni-java21.txt` in [results](../benchmarks/results/2026-12-14/).
 
 ## Both boundaries on one JVM (2026-12-08)
 

@@ -7,7 +7,7 @@ import java.util.Objects;
 final class NativeIr {
     private NativeIr() {}
 
-    sealed interface Type permits Primitive, ValueRecord, Slice, OwnedArray, RustValue {}
+    sealed interface Type permits Primitive, ValueRecord, Slice, OwnedArray, RustValue, Bundle {}
     /**
      * A value of a generated Rust library type, such as {@code Option<i32>}, a tuple or
      * {@code core::cmp::Ordering}, or an owned one such as {@code Vec<i32>}. It lives in locals and
@@ -114,6 +114,32 @@ final class NativeIr {
         Slice {
             requireValue(element);
             if (mutable && !stableStorage) throw new InvalidIr("a writable slice requires stable storage");
+        }
+    }
+    /**
+     * A parameter that is a Java record holding shared arrays. It exists only while a method is
+     * lowered: each component is a Rust parameter of its own, so several arrays of one record can
+     * be borrowed at the same time.
+     */
+    record Bundle(String name, List<Type> fields) implements Type {
+        Bundle { fields = List.copyOf(fields); }
+
+        /** The parameter that carries the component at the index. */
+        static Local part(Local bundle, int index) {
+            return new Local(bundle.name() + "_" + index, ((Bundle) bundle.type()).fields().get(index));
+        }
+
+        /** The parameters of a function whose Java parameters are these. */
+        static List<Local> flat(java.util.Collection<Local> parameters) {
+            var flat = new java.util.ArrayList<Local>();
+            for (var parameter : parameters) {
+                if (parameter.type() instanceof Bundle bundle) {
+                    flat.addAll(flat(java.util.stream.IntStream.range(0, bundle.fields().size()).mapToObj(index -> part(parameter, index)).toList()));
+                } else {
+                    flat.add(parameter);
+                }
+            }
+            return List.copyOf(flat);
         }
     }
     record OwnedArray(Type element) implements Type { OwnedArray { requireValue(element); } }

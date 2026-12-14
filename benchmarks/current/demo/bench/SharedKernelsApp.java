@@ -15,6 +15,20 @@ public final class SharedKernelsApp {
         }
     }
 
+    private static void javaHeavy(SharedArray<Particle> particles, float time) {
+        for (int i = 0; i < particles.length(); i++) {
+            Particle p = particles.get(i);
+            float x = p.x();
+            float y = p.y();
+            for (int round = 0; round < 32; round++) {
+                float next = x + y * time;
+                y = y - x * time;
+                x = next;
+            }
+            particles.set(i, new Particle(x, y, p.z(), p.id()));
+        }
+    }
+
     private static float javaSum(SharedArray<Particle> particles) {
         float sum = 0;
         for (int i = 0; i < particles.length(); i++) sum += particles.get(i).x();
@@ -73,6 +87,16 @@ public final class SharedKernelsApp {
             case "java-shared-sum" -> time(args[1], count, () -> javaSum(shared));
             case "java-floats" -> time(args[1], count, () -> javaFloats(floats, 0.1f));
             case "java-objects" -> time(args[1], count, () -> javaObjects(objects, 0.1f));
+            case "heavy-native" -> time(args[1], count, () -> SharedKernels.heavy(shared, 0.001f));
+            case "heavy-java" -> time(args[1], count, () -> javaHeavy(shared, 0.001f));
+            case "heavy-native-parallel" -> {
+                int threads = Integer.parseInt(args[2]);
+                time(args[1] + "-" + threads, count, () -> shared.parallel(threads, part -> SharedKernels.heavy(part, 0.001f)));
+            }
+            case "step-native-parallel" -> {
+                int threads = Integer.parseInt(args[2]);
+                time(args[1] + "-" + threads, count, () -> shared.parallel(threads, part -> SharedKernels.step(part, 0.1f)));
+            }
             case "numbers-native-shared" -> time(args[1], count, () -> SharedKernels.numbers(numbers));
             case "numbers-native-slice" -> time(args[1], count, () -> SharedKernels.numbersSlice(new SliceMutI32(array, 0, count)));
             case "numbers-java-shared" -> time(args[1], count, () -> javaNumbers(numbers));

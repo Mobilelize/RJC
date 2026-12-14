@@ -289,8 +289,24 @@ final class RustRegionSource {
         return type instanceof NativeIr.Slice slice && slice.mutable();
     }
 
-    static boolean hasShared(Signature signature) {
-        return signature.parameters().stream().anyMatch(RustRegionSource::shared);
+    /** Whether the binding carries a parameter as several values: a shared array or a record. */
+    static boolean carriesParts(Signature signature) {
+        return signature.parameters().stream().anyMatch(type -> shared(type) || type instanceof ValueRecord);
+    }
+
+    /** A record that arrives as one i64 for each primitive in it. */
+    private static String recordFromBits(ValueRecord record, String name, List<String> arguments) {
+        var fields = new java.util.ArrayList<String>();
+        for (int index = 0; index < record.fields().size(); index++) {
+            String field = name + "_" + index;
+            if (record.fields().get(index) instanceof ValueRecord nested) {
+                fields.add("field" + index + ": " + recordFromBits(nested, field, arguments));
+            } else {
+                arguments.add(field + ": i64");
+                fields.add("field" + index + ": " + fromBits((Primitive) record.fields().get(index), field));
+            }
+        }
+        return record.name() + " { " + String.join(", ", fields) + " }";
     }
 
     static boolean hasSlices(Signature signature) {
@@ -330,6 +346,10 @@ final class RustRegionSource {
                         .append(" == 0 { &mut [] } else { unsafe { core::slice::from_raw_parts_mut(bits").append(index)
                         .append(" as *mut ").append(element).append(", len").append(index).append(" as usize) } };\n");
                 passed.add("slice" + index);
+                continue;
+            }
+            if (type instanceof ValueRecord record) {
+                passed.add(recordFromBits(record, "bits" + index, arguments));
                 continue;
             }
             if (slice == null) {
@@ -455,6 +475,7 @@ final class RustRegionSource {
             case ValueRecord record -> record.name();
             case Slice slice -> (slice.mutable() ? "&mut [" : "&[") + type(slice.element()) + "]";
             case OwnedArray array -> "Vec<" + type(array.element()) + ">";
+            case NativeIr.Bundle bundle -> throw new InvalidIr("the components of " + bundle.name() + " are parameters of their own");
             case RustValue value -> value.rust();
         };
     }

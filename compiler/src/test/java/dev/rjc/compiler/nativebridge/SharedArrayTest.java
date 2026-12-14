@@ -72,10 +72,9 @@ class SharedArrayTest {
                 "public static boolean run(SharedArray<Integer> items) { return items.get(0) == items.get(1); }", "native operators require primitive operands",
                 "public static int run(SharedArray<Integer> items) { items.release(); return 0; }", "with get, length and the statement set",
                 "public static int run(SharedArray<Item> items) { items.close(); return 0; }", "with get, length and the statement set",
-                "public static int run(int n) { SharedArray<Item> items = SharedArray.of(Item.class, n); return items.length(); }", "native locals require",
+                "public static int run(int n) { SharedArray<Item> items = SharedArray.of(Item.class, n); return items.length(); }", "a local shared array names one that the method received",
                 "public static SharedArray<Item> run(SharedArray<Item> items) { return items; }", "supported signature",
-                "public static int run(SharedArray<Item> items) { items.set(0, null); return 0; }", "without boxing",
-                "public static int run(SharedArray<Item> items) { SharedArray<Item> same = items; return same.length(); }", "native locals require");
+                "public static int run(SharedArray<Item> items) { items.set(0, null); return 0; }", "without boxing");
         assertAll(cases.entrySet().stream().map(entry -> () -> {
             var failure = assertThrows(IllegalArgumentException.class, () -> translate(entry.getKey(), record), entry.getKey());
             assertTrue(failure.getMessage().contains(entry.getValue()), entry.getKey() + ": " + failure.getMessage());
@@ -96,6 +95,105 @@ class SharedArrayTest {
         }
         assertThrows(IllegalArgumentException.class, () -> SharedArray.of(String.class, 1));
         assertThrows(NegativeArraySizeException.class, () -> SharedArray.of(Pair.class, -1));
+    }
+
+    @Test
+    void aRecordOfSharedArraysIsAParameterForEachOfThem() throws Exception {
+        var translation = translate("""
+                public static int step(World world, Limits limits) {
+                    SharedArray<Integer> counts = world.counts();
+                    for (int i = 0; i < counts.length(); i++) raise(world, i, limits);
+                    return counts.length();
+                }
+                private static void raise(World world, int index, Limits limits) {
+                    world.counts().set(index, world.counts().get(index) + (int) (world.speeds().get(index) * limits.most()));
+                }
+                """, "record World(dev.rjc.runtime.SharedArray<Integer> counts, dev.rjc.runtime.SharedArray<Double> speeds, int tick) {}",
+                "record Limits(long most, boolean strict) {}");
+        String rust = translation.rust();
+        assertTrue(rust.contains("fn rjc_step(arg0_0: &mut [i32], arg0_1: &mut [f64], arg0_2: i32, arg1: RjcRecord0)"), rust);
+        String facade = NativeJarPackager.facade(translation, "Binding");
+        assertTrue(facade.contains("Binding.call_step(dev.rjc.runtime.SharedArray.lend(world.counts(), java.lang.Integer.class, 4), world.counts().length(), "
+                + "dev.rjc.runtime.SharedArray.lend(world.speeds(), java.lang.Double.class, 8), world.speeds().length(), world.tick(), "
+                + "limits.most(), limits.strict())"), facade);
+        assertTrue(facade.contains("finally { dev.rjc.runtime.SharedArray.returned(world.counts()); dev.rjc.runtime.SharedArray.returned(world.speeds()); }"), facade);
+        var text = assertThrows(IllegalArgumentException.class, () -> translate("public static int run(Named named) { return 0; }",
+                "record Named(dev.rjc.runtime.SharedArray<Integer> counts, String name) {}"));
+        assertTrue(text.getMessage().contains("; name is not"), text.getMessage());
+        var copy = assertThrows(IllegalArgumentException.class, () -> translate("public static int run(Few few) { Few other = few; return 0; }",
+                "record Few(dev.rjc.runtime.SharedArray<Integer> counts) {}"));
+        assertTrue(copy.getMessage().contains("native locals require"), copy.getMessage());
+    }
+
+    @Test
+    void partsCoverAnArrayOnceAndGiveItBack() {
+        for (int length : new int[] {0, 1, 10, 1001}) {
+            for (int count : new int[] {1, 3, 16}) {
+                for (boolean plain : new boolean[] {false, true}) {
+                    if (plain) {
+                        covers(SharedArray.of(Pair.class, length), count, new Pair(1, 2));
+                    } else {
+                        covers(SharedArray.of(long.class, length), count, 9L);
+                    }
+                }
+            }
+        }
+        var array = SharedArray.of(byte.class, 4);
+        assertThrows(IllegalArgumentException.class, () -> array.split(0));
+        assertThrows(IllegalArgumentException.class, () -> array.parallel(0, part -> { }));
+        var parts = array.split(2);
+        parts.get(0).close();
+        parts.get(0).close();
+        assertThrows(IllegalStateException.class, array::claim);
+        assertThrows(IllegalStateException.class, array::close);
+        assertThrows(IllegalStateException.class, () -> SharedArray.lend(array, Byte.class, 1));
+        parts.get(1).claim();
+        assertEquals(array.start() + 2, parts.get(1).start());
+        // Two parts of one array are different memory, so one native call may take both.
+        long first = SharedArray.lend(parts.get(1), Byte.class, 1);
+        SharedArray.returned(parts.get(1));
+        parts.get(1).close();
+        array.claim();
+        assertEquals(first - 2, SharedArray.lend(array, Byte.class, 1));
+        SharedArray.returned(array);
+        array.close();
+    }
+
+    private static <T> void covers(SharedArray<T> array, int count, T value) {
+        int next = 0;
+        var parts = array.split(count);
+        assertEquals(count, parts.size());
+        for (var part : parts) {
+            assertEquals(next, part.start());
+            part.claim();
+            for (int index = 0; index < part.length(); index++) part.set(index, value);
+            assertThrows(ArrayIndexOutOfBoundsException.class, () -> part.get(part.length()));
+            next += part.length();
+            part.close();
+        }
+        assertEquals(array.length(), next);
+        array.claim();
+        for (int index = 0; index < next; index++) assertEquals(value, array.get(index));
+        array.close();
+    }
+
+    @Test
+    void parallelWaitsForEveryPartAndThrowsTheFirstFailure() {
+        try (var array = SharedArray.of(int.class, 1000)) {
+            for (int round = 0; round < 200; round++) {
+                var failure = assertThrows(IllegalStateException.class, () -> array.parallel(8, part -> {
+                    for (int index = 0; index < part.length(); index++) part.set(index, part.get(index) + 1);
+                    if (part.start() >= 500) throw new IllegalStateException("at " + part.start());
+                }));
+                assertEquals("at 500", failure.getMessage());
+                assertEquals(3, failure.getSuppressed().length);
+            }
+            for (int index = 0; index < 1000; index++) assertEquals(200, array.get(index));
+            // Work inside the work, also when every thread of the pool is busy with it.
+            array.parallel(16, part -> part.parallel(8, small -> small.set(0, small.start())));
+            assertEquals(0, array.get(0));
+            assertTrue(array.get(array.length() / 2) > 0);
+        }
     }
 
     @Test

@@ -2,10 +2,16 @@ package dev.rjc.runtime;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ForkJoinTask;
+import java.util.concurrent.RecursiveAction;
 import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
+import java.util.function.Consumer;
 
 /**
  * An array of records in memory that Java and native code share. Java reads and writes an element
@@ -33,7 +39,12 @@ import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
  * <p>One thread at a time uses an array, at first the one that created it, because Rust requires that
  * nothing else touches the memory during a native call. To hand it to another thread, the first one
  * calls {@link #release} and the other one {@link #claim}. One array cannot be passed twice to a call.
- * {@link #close()} frees the memory; an array that is never closed is freed some time after it
+ *
+ * <p>Several threads work on one array at the same time when each has its own part of it:
+ * {@link #parallel} splits the array, runs the parts and puts the array together again, and
+ * {@link #split} does the first step alone, for threads of your own.
+ *
+ * <p>{@link #close()} frees the memory; an array that is never closed is freed some time after it
  * became unreachable. The memory counts against {@code rjc.native.memoryBudgetBytes}, and one array
  * holds at most 2 GiB.
  *
@@ -53,6 +64,13 @@ public abstract class SharedArray<T> implements AutoCloseable {
     private volatile int released;
     private static final AtomicIntegerFieldUpdater<SharedArray> RELEASED =
             AtomicIntegerFieldUpdater.newUpdater(SharedArray.class, "released");
+    /** The array this one is a part of, which then also owns the memory; else null. */
+    private final SharedArray<T> whole;
+    private final int start;
+    /** How many parts of this array are not closed yet. Meanwhile no thread holds the array. */
+    private volatile int open;
+    private static final AtomicIntegerFieldUpdater<SharedArray> OPEN = AtomicIntegerFieldUpdater.newUpdater(SharedArray.class, "open");
+    private final long address;
     private final SharedMemory shared;
     private final NativeCleaner.Registration registration;
     /** For the generated layout class: the elements, in the byte order of the machine. */
@@ -70,9 +88,37 @@ public abstract class SharedArray<T> implements AutoCloseable {
         this.length = length;
         this.elementBytes = elementBytes;
         this.shared = shared;
+        whole = null;
+        start = 0;
+        address = shared == null ? 0 : shared.address;
         memory = shared == null ? null : shared.buffer;
         registration = shared == null ? null : NativeCleaner.register(this, shared);
     }
+
+    /** For the generated layout class: the part of whole that begins at its element start. A thread claims it. */
+    protected SharedArray(SharedArray<T> whole, int start, int length) {
+        type = whole.type;
+        this.length = length;
+        elementBytes = whole.elementBytes;
+        this.whole = whole;
+        this.start = whole.start + start;
+        address = whole.address + (long) start * elementBytes;
+        shared = null;
+        registration = null;
+        if (whole.memory == null) {
+            memory = null;
+        } else {
+            Buffer range = whole.memory.duplicate();
+            range.limit((start + length) * elementBytes);
+            range.position(start * elementBytes);
+            memory = ((ByteBuffer) range).slice().order(ByteOrder.nativeOrder());
+        }
+        owner = null;
+        released = 1;
+    }
+
+    /** For the generated layout class: a view of {@code length} elements of this array, of the same class. */
+    protected abstract SharedArray<T> part(int start, int length);
 
     /** A new array whose elements hold zeros. */
     public static <T> SharedArray<T> of(Class<T> type, int length) {
@@ -108,6 +154,93 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** Replaces the element at the index. */
     public abstract void set(int index, T value);
 
+    /** For a part: the index that its first element has in the whole array. Otherwise 0. */
+    public final int start() {
+        return start;
+    }
+
+    /**
+     * Cuts the array into parts of about the same length, one after the other. Each part is used
+     * like an array of its own: the thread that works on it calls {@link #claim}, and {@link #close}
+     * when it is done. The whole array cannot be used until every part is closed; then a thread
+     * takes it with {@code claim()}. The parts are views: nothing is copied.
+     */
+    public final List<SharedArray<T>> split(int parts) {
+        if (parts < 1) throw new IllegalArgumentException("a shared array is split into " + parts + " parts");
+        if (closed || Thread.currentThread() != owner) throw unusable();
+        var views = new ArrayList<SharedArray<T>>(parts);
+        for (int index = 0; index < parts; index++) {
+            int from = (int) ((long) length * index / parts);
+            int to = (int) ((long) length * (index + 1) / parts);
+            views.add(part(from, to - from));
+        }
+        open = parts;
+        owner = null;
+        return views;
+    }
+
+    /** {@link #parallel(int, Consumer)} with a part for each processor. */
+    public final void parallel(Consumer<? super SharedArray<T>> work) {
+        parallel(Runtime.getRuntime().availableProcessors(), work);
+    }
+
+    /**
+     * Splits the array and runs the work on every part, at the same time on the threads of the
+     * common ForkJoinPool and this one. Returns when all parts are done; this thread then holds the
+     * array again. If parts fail, the rest still runs, and the failure of the first such part is
+     * thrown. {@link #start()} tells the work where its part begins. An array shorter than the
+     * number of parts has one part for each element.
+     */
+    public final void parallel(int parts, Consumer<? super SharedArray<T>> work) {
+        Objects.requireNonNull(work, "work");
+        if (parts < 1) throw new IllegalArgumentException("a shared array is split into " + parts + " parts");
+        var shares = new ArrayList<Share<T>>();
+        for (var part : split(Math.max(1, Math.min(parts, length)))) shares.add(new Share<>(part, work));
+        ForkJoinTask.invokeAll(shares);
+        Throwable failure = null;
+        for (var share : shares) {
+            if (failure == null) {
+                failure = share.failure;
+            } else if (share.failure != null && share.failure != failure) {
+                failure.addSuppressed(share.failure);
+            }
+        }
+        // A part that the work gave to another thread may still be in use: the array then stays split.
+        if (failure == null || open == 0) claim();
+        if (failure instanceof Error) throw (Error) failure;
+        if (failure instanceof RuntimeException) throw (RuntimeException) failure;
+        if (failure != null) throw new IllegalStateException(failure);
+    }
+
+    /** One part of a parallel run. It never fails itself, so that all parts are waited for. */
+    private static final class Share<T> extends RecursiveAction {
+        private static final long serialVersionUID = 1L;
+
+        private final transient SharedArray<T> part;
+        private final transient Consumer<? super SharedArray<T>> work;
+        private transient Throwable failure;
+
+        Share(SharedArray<T> part, Consumer<? super SharedArray<T>> work) {
+            this.part = part;
+            this.work = work;
+        }
+
+        @Override
+        protected void compute() {
+            try {
+                part.claim();
+                work.accept(part);
+            } catch (Throwable thrown) {
+                failure = thrown;
+            }
+            try {
+                part.close();
+            } catch (RuntimeException thrown) {
+                if (failure == null) failure = thrown;
+            }
+        }
+    }
+
     /** Gives the array up, for another thread to {@link #claim}. Until then no thread can use it. */
     public final void release() {
         if (closed || Thread.currentThread() != owner) throw unusable();
@@ -118,19 +251,28 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** Takes an array that was released. This thread then sees everything the earlier owners wrote. */
     public final void claim() {
         if (!RELEASED.compareAndSet(this, 1, 0)) {
+            if (open > 0) throw unusable();
             throw new IllegalStateException("the shared array was not released by the thread that uses it");
         }
         owner = Thread.currentThread();
     }
 
-    /** Frees the memory. A second call does nothing; any other use of the array then fails. */
+    /**
+     * Frees the memory; for a part, gives the elements back to the whole array. A second call does
+     * nothing; any other use of the array then fails.
+     */
     @Override
     public final void close() {
         if (closed) return;
         if (released == 1) claim();
         if (Thread.currentThread() != owner) throw unusable();
         closed = true;
-        if (shared != null) registration.clean(shared::free);
+        if (whole != null) {
+            // The last part hands the whole array over, with everything the parts wrote.
+            if (OPEN.decrementAndGet(whole) == 0) whole.released = 1;
+        } else if (shared != null) {
+            registration.clean(shared::free);
+        }
     }
 
     /** The byte offset of an element, after the checks every access makes. */
@@ -146,6 +288,8 @@ public abstract class SharedArray<T> implements AutoCloseable {
     }
 
     private RuntimeException unusable() {
+        int parts = open;
+        if (parts > 0) return new IllegalStateException("the shared array is split and " + parts + " of its parts are not closed");
         if (Thread.currentThread() != owner) {
             return Java8.wrongThread("another thread holds this shared array: it calls release(), then this one claim()");
         }
@@ -161,12 +305,12 @@ public abstract class SharedArray<T> implements AutoCloseable {
         Objects.requireNonNull(array, "shared array argument");
         if (array.closed || Thread.currentThread() != array.owner) throw array.unusable();
         if (array.type != type) throw new ClassCastException("a shared array of " + array.type.getName() + " is passed for one of " + type.getName());
-        if (array.shared == null || array.elementBytes != elementBytes) {
+        if (array.memory == null || array.elementBytes != elementBytes) {
             throw new IllegalStateException(type.getName() + " does not have the native layout of this JAR");
         }
         if (array.lent) throw new IllegalArgumentException("a shared array is passed twice to one native call");
         array.lent = true;
-        return array.shared.address;
+        return array.address;
     }
 
     /** For generated code: the native call is over. Also keeps the array reachable until here. */
@@ -179,22 +323,35 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** The elements as Java objects. */
     private static final class Heap<T> extends SharedArray<T> {
         private final Object[] elements;
+        private final int first;
 
         Heap(Class<T> type, int length) {
             super(type, length, 1, null);
             elements = new Object[length];
             java.util.Arrays.fill(elements, zero(type));
+            first = 0;
+        }
+
+        private Heap(Heap<T> whole, int start, int length) {
+            super(whole, start, length);
+            elements = whole.elements;
+            first = whole.first + start;
+        }
+
+        @Override
+        protected SharedArray<T> part(int start, int length) {
+            return new Heap<>(this, start, length);
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public T get(int index) {
-            return (T) elements[offset(index)];
+            return (T) elements[first + offset(index)];
         }
 
         @Override
         public void set(int index, T value) {
-            elements[offset(index)] = Objects.requireNonNull(value, "element");
+            elements[first + offset(index)] = Objects.requireNonNull(value, "element");
         }
 
         /** The record with zeros. Its fields are its components, in order, also where records do not exist yet (Java 8). */

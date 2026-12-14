@@ -105,7 +105,7 @@ final class JavaScalarControlFlow {
     }
 
     Graph lower(List<? extends StatementTree> body) {
-        var parameters = List.copyOf(names.values());
+        var parameters = NativeIr.Bundle.flat(names.values());
         new TreeScanner<Void, Void>() {
             // A lambda's parameters are parameters of a Rust closure, not locals of this function.
             @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree lambda, Void ignored) {
@@ -114,6 +114,8 @@ final class JavaScalarControlFlow {
 
             @Override public Void visitVariable(VariableTree declaration, Void ignored) {
                 var symbol = element.apply(declaration);
+                // A second name for a shared array: see the declaration statement.
+                if (RustKernelEmitter.sharedArray(symbol.asType())) return null;
                 var type = localType.apply(symbol.asType());
                 if (type == null || !declaration.getModifiers().getAnnotations().isEmpty()) {
                     throw diagnostic.apply(declaration,
@@ -178,7 +180,7 @@ final class JavaScalarControlFlow {
             case BlockTree block -> {
                 var declared = new ArrayList<Local>();
                 for (var item : block.getStatements()) {
-                    if (item instanceof VariableTree variable) declared.add(names.get(element.apply(variable)));
+                    if (item instanceof VariableTree variable && names.containsKey(element.apply(variable))) declared.add(names.get(element.apply(variable)));
                 }
                 var body = new ArrayList<Statement>();
                 for (var item : block.getStatements()) statement(item, null, body);
@@ -186,6 +188,10 @@ final class JavaScalarControlFlow {
                 output.add(new Scope(--blockLabels, declared, body));
             }
             case EmptyStatementTree ignored -> { }
+            case VariableTree declaration when RustKernelEmitter.sharedArray(element.apply(declaration).asType()) -> {
+                if (declaration.getInitializer() == null) throw diagnostic.apply(statement, "a local shared array names one that the method received");
+                names.put(element.apply(declaration), sharedArray(declaration.getInitializer()));
+            }
             case VariableTree declaration -> {
                 if (declaration.getInitializer() != null) {
                     output.add(store(new Place(names.get(element.apply(declaration))), null,
@@ -196,11 +202,7 @@ final class JavaScalarControlFlow {
                 if (operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call
                         && RustKernelEmitter.sharedArray(element.apply(call), "set")) {
                     // Java evaluates the index and the value and then checks the index, as a simple array store does.
-                    var array = call.getMethodSelect() instanceof com.sun.source.tree.MemberSelectTree select
-                            && select.getExpression() instanceof IdentifierTree ? names.get(element.apply(select.getExpression())) : null;
-                    if (array == null || !RustRegionSource.shared(array.type())) {
-                        throw diagnostic.apply(statement, "a shared array is used through the parameter that received it");
-                    }
+                    var array = sharedArray(((com.sun.source.tree.MemberSelectTree) call.getMethodSelect()).getExpression());
                     var index = PrimitiveSemantics.convert(expression(call.getArguments().get(0)), Primitive.I32);
                     var place = new Place(array).project(new Index(index));
                     var value = expression(call.getArguments().get(1));
@@ -331,6 +333,14 @@ final class JavaScalarControlFlow {
             throw diagnostic.apply(expression, "assignment target must be a primitive or Rust value local or an owned array element");
         }
         return new Place(local);
+    }
+
+    /** The shared array that an expression names. */
+    private Local sharedArray(ExpressionTree expression) {
+        if (expression(expression) instanceof Read read && read.place().projections().isEmpty() && RustRegionSource.shared(read.type())) {
+            return read.place().base();
+        }
+        throw diagnostic.apply(expression, "a shared array is used through the parameter that received it");
     }
 
     private Expr expression(ExpressionTree expression) { return scalar.apply(expression, names); }

@@ -12,8 +12,10 @@ A `SharedArray<T>` over a primitive or a record of the native scope is the same 
 run on Java 8, 11, 17, 21 and 22 or later (Windows x86-64). A crash of the JVM when a
 native object was collected during its own call is fixed, with a test on both boundaries.
 An array moves between threads with `release` and `claim`. The example `SharedNumbers`
-printed the same on ten installed JVMs from Java 8 to 26.
-`rjcVerifyLocal` passed with 432 JUnit tests and 42 Python tool tests.
+printed the same on ten installed JVMs from Java 8 to 26. `split` and `parallel` let several
+threads work on parts of one array, and a native method takes whole records, also ones that hold
+shared arrays; the example `SharedWorld` printed the same five times on each of nine JVMs.
+`rjcVerifyLocal` passed with 436 JUnit tests and 42 Python tool tests.
 
 ### Critical calls without an annotation (2026-12-14)
 

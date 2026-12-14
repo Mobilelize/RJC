@@ -140,6 +140,18 @@ public final class RustKernelEmitter {
 
     static final String SHARED_ARRAY = "dev.rjc.runtime.SharedArray";
 
+    /** Whether a record has a SharedArray among its components or theirs. */
+    private static boolean holdsShared(Element element, Set<Element> seen) {
+        return element instanceof TypeElement type && type.getKind() == ElementKind.RECORD && seen.add(type) && type.getRecordComponents().stream()
+                .anyMatch(component -> sharedArray(component.asType())
+                        || component.asType() instanceof DeclaredType nested && holdsShared(nested.asElement(), seen));
+    }
+
+    static boolean sharedArray(TypeMirror mirror) {
+        return mirror instanceof DeclaredType declared && declared.asElement() instanceof TypeElement type
+                && type.getQualifiedName().contentEquals(SHARED_ARRAY);
+    }
+
     /** Whether the element is the method of SharedArray with this name; any of its methods for a null name. */
     static boolean sharedArray(Element element, String method) {
         return element instanceof ExecutableElement && element.getEnclosingElement() instanceof TypeElement type
@@ -306,7 +318,7 @@ public final class RustKernelEmitter {
             var unit = units.getFirst();
             var trees = Trees.instance(task);
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
-                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
+                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
             var unitEdits = new ArrayList<List<SourceEdit>>();
             // Every object class is known before the fields of any are read: a field may hold another object.
             for (int index = 0; index < nativeUnits; index++) {
@@ -437,7 +449,10 @@ public final class RustKernelEmitter {
                 }
             }
             for (var declaration : recordDeclarations.keySet()) {
-                emitter.resolveRecord(declaration, recordDeclarations, new HashSet<>());
+                if (!holdsShared(declaration, new HashSet<>())) emitter.resolveRecord(declaration, recordDeclarations, new HashSet<>());
+            }
+            for (var declaration : recordDeclarations.keySet()) {
+                if (holdsShared(declaration, new HashSet<>())) emitter.resolveBundle(declaration, recordDeclarations, new HashSet<>());
             }
             for (var record : emitter.records().values()) generated.append(RustRegionSource.record(record.layout()));
             if (object && !names.contains("new")) {
@@ -623,9 +638,9 @@ public final class RustKernelEmitter {
 
     private record Lowering(Trees trees, CompilationUnitTree unit, Map<Element, List<ExecutableElement>> calls,
                             Map<Element, String> rustNames, Map<Element, NativeRecord> records,
-                            Map<Element, ObjectClass> objects, Map<Element, SharedLayout> layouts) {
+                            Map<Element, ObjectClass> objects, Map<Element, SharedLayout> layouts, Map<Element, Bundle> bundles) {
         Lowering in(CompilationUnitTree source) {
-            return new Lowering(trees, source, calls, rustNames, records, objects, layouts);
+            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles);
         }
 
         /**
@@ -644,6 +659,33 @@ public final class RustKernelEmitter {
             return new Slice(element.layout(), true, true);
         }
 
+        /** The type of a parameter that the binding carries as several values: a shared array or a record; else null. */
+        private Type carriedType(TypeMirror mirror) {
+            var shared = sharedElements(mirror);
+            if (shared != null) return shared;
+            return bundle(mirror) != null ? bundle(mirror) : record(mirror) != null ? record(mirror).layout() : null;
+        }
+
+        /** Adds what the binding passes for one value of an entry method: a shared array is its address and its length. */
+        private void carry(String value, TypeMirror mirror, List<String> passed, List<Type> carried, List<String> types) {
+            var shared = sharedElements(mirror);
+            if (shared != null) {
+                passed.add(NativeJarPackager.LEND + value + ", " + ((DeclaredType) mirror).getTypeArguments().getFirst() + ".class, "
+                        + size(shared.element()) + ")");
+                passed.add(value + ".length()");
+                carried.addAll(List.of(Primitive.I64, Primitive.I64));
+                types.addAll(List.of("long", "long"));
+            } else if (carriedType(mirror) != null) {
+                for (var component : ((TypeElement) ((DeclaredType) mirror).asElement()).getRecordComponents()) {
+                    carry(value + "." + component.getSimpleName() + "()", component.asType(), passed, carried, types);
+                }
+            } else {
+                passed.add(value);
+                carried.add(valueType(mirror));
+                types.add(mirror.toString());
+            }
+        }
+
         /** The JVM side of the layout: the offsets that the Rust struct asserts, with an accessor per field. */
         private SharedLayout sharedLayout(TypeElement type, NativeRecord representation) {
             String name = type.getSimpleName() + dev.rjc.runtime.SharedArray.LAYOUT_SUFFIX;
@@ -655,6 +697,8 @@ public final class RustKernelEmitter {
                     /** Generated by RJC: %1$s in memory shared with native code. */
                     public final class %2$s extends %3$s<%1$s> {
                       public %2$s(int length) { super(%1$s.class, length, %4$d); }
+                      private %2$s(%3$s<%1$s> whole, int start, int length) { super(whole, start, length); }
+                      @Override protected %3$s<%1$s> part(int start, int length) { return new %2$s(this, start, length); }
                       @Override public %1$s get(int index) {
                         int at = offset(index);
                         %1$s value = %5$s;
@@ -711,10 +755,55 @@ public final class RustKernelEmitter {
             };
         }
 
-        /** The shared array an expression names: a parameter, used directly. */
+        private Bundle bundle(TypeMirror type) {
+            return type instanceof DeclaredType declared ? bundles.get(declared.asElement()) : null;
+        }
+
+        private Bundle resolveBundle(Element element, Map<Element, ClassTree> declarations, Set<Element> active) {
+            var resolved = bundles.get(element);
+            if (resolved != null) return resolved;
+            var tree = declarations.get(element);
+            var owner = in(trees.getPath(element).getCompilationUnit());
+            if (!active.add(element)) throw owner.unsupported(tree, "a record cannot hold shared arrays through itself");
+            var fields = new ArrayList<Type>();
+            for (var component : ((TypeElement) element).getRecordComponents()) {
+                var mirror = component.asType();
+                Type type = sharedArray(mirror) ? owner.sharedElements(mirror)
+                        : mirror instanceof DeclaredType nested && declarations.containsKey(nested.asElement())
+                                && holdsShared(nested.asElement(), new HashSet<>())
+                        ? resolveBundle(nested.asElement(), declarations, active) : inlineType(mirror);
+                if (type == null) {
+                    throw owner.unsupported(tree, "a record that holds shared arrays has components that are primitives, records of the"
+                            + " native scope, or a SharedArray of these; " + component.getSimpleName() + " is not");
+                }
+                fields.add(type);
+            }
+            var bundle = new Bundle(element.getSimpleName().toString(), fields);
+            bundles.put(element, bundle);
+            return bundle;
+        }
+
+        /**
+         * The parameter an expression names: one of the method, a local that is another name for a
+         * shared array, or a component of a record that holds shared arrays. Null for anything else.
+         */
+        private Local component(ExpressionTree expression, Map<Element, Local> names) {
+            if (expression instanceof ParenthesizedTree grouped) return component(grouped.getExpression(), names);
+            if (expression instanceof IdentifierTree) return names.get(element(expression));
+            if (!(expression instanceof MethodInvocationTree call) || !call.getArguments().isEmpty()
+                    || !(call.getMethodSelect() instanceof MemberSelectTree select) || bundle(typeOf(select.getExpression())) == null) return null;
+            var holder = component(select.getExpression(), names);
+            if (holder == null) return null;
+            var components = ((TypeElement) ((DeclaredType) typeOf(select.getExpression())).asElement()).getRecordComponents();
+            for (int index = 0; index < components.size(); index++) {
+                if (components.get(index).getAccessor().equals(element(call))) return Bundle.part(holder, index);
+            }
+            return null;
+        }
+
+        /** The shared array an expression names. */
         private Local sharedLocal(ExpressionTree expression, Map<Element, Local> names) {
-            if (expression instanceof ParenthesizedTree grouped) return sharedLocal(grouped.getExpression(), names);
-            var local = expression instanceof IdentifierTree ? names.get(element(expression)) : null;
+            var local = component(expression, names);
             return local != null && RustRegionSource.shared(local.type()) ? local : null;
         }
 
@@ -747,6 +836,7 @@ public final class RustKernelEmitter {
         private Type helperType(TypeMirror mirror, boolean parameter) {
             var shared = sharedElements(mirror);
             if (shared != null) return parameter ? shared : null;
+            if (bundle(mirror) != null) return parameter ? bundle(mirror) : null;
             var value = record(mirror);
             return value != null ? value.layout() : helperValue(mirror, parameter);
         }
@@ -1000,7 +1090,7 @@ public final class RustKernelEmitter {
                 if (sliceEntry) {
                     generated.append(sliceBridge(method.getName().toString(), rustName));
                 } else if (kernel.entry() && !compact) {
-                    generated.append(RustRegionSource.hasSlices(region.signature()) || RustRegionSource.hasShared(region.signature())
+                    generated.append(RustRegionSource.hasSlices(region.signature()) || RustRegionSource.carriesParts(region.signature())
                             ? RustRegionSource.sliceExport(abi, method.getName().toString(), rustName, region.signature())
                             : RustRegionSource.scalarExport(abi, method.getName().toString(), rustName, region.signature()));
                 }
@@ -1067,24 +1157,12 @@ public final class RustKernelEmitter {
             var types = kernel.symbol().getParameters().stream().map(parameter -> parameter.asType().toString()).toList();
             var signature = kernel.scalar() == null || abi == NativeSignature.OWNED_INT_ARRAY || abi == NativeSignature.READ_ONLY_INTS
                     ? null : kernel.scalar().signature();
-            if (signature != null && RustRegionSource.hasShared(signature)) {
-                // A shared array crosses as two numbers, its address and its length.
+            if (signature != null && RustRegionSource.carriesParts(signature)) {
                 var passed = new ArrayList<String>();
                 var carried = new ArrayList<Type>();
                 var carriedTypes = new ArrayList<String>();
-                for (int index = 0; index < arguments.size(); index++) {
-                    var type = signature.parameters().get(index);
-                    if (!RustRegionSource.shared(type)) {
-                        passed.add(arguments.get(index));
-                        carried.add(type);
-                        carriedTypes.add(types.get(index));
-                        continue;
-                    }
-                    var element = ((DeclaredType) kernel.symbol().getParameters().get(index).asType()).getTypeArguments().getFirst();
-                    passed.add(NativeJarPackager.LEND + arguments.get(index) + ", " + element + ".class, " + size(((Slice) type).element()) + ")");
-                    passed.add(arguments.get(index) + ".length()");
-                    carried.addAll(List.of(Primitive.I64, Primitive.I64));
-                    carriedTypes.addAll(List.of("long", "long"));
+                for (var parameter : kernel.symbol().getParameters()) {
+                    carry(parameter.getSimpleName().toString(), parameter.asType(), passed, carried, carriedTypes);
                 }
                 if (passed.size() > NativeSignature.MAX_SCALAR_PARAMETERS) throw unsupported(method, "too many native parameters");
                 arguments = passed;
@@ -1220,11 +1298,11 @@ public final class RustKernelEmitter {
             }
             boolean stableHelper = packaged && !exported && array != null;
             if (!stableHelper && parameters.stream().anyMatch(p -> Primitive.from(p.asType().getKind()) == null
-                    && RustRegionSource.SliceParameter.of(valueType(p.asType())) == null && sharedElements(p.asType()) == null
-                    && (exported || helperType(p.asType(), true) == null))) {
+                    && RustRegionSource.SliceParameter.of(valueType(p.asType())) == null
+                    && (exported ? carriedType(p.asType()) : helperType(p.asType(), true)) == null)) {
                 throw unsupported(method, exported
-                        ? "a native method takes primitives and slices of primitives (such as SliceI32, SliceMutF64), and a SharedArray"
-                                + " of a primitive or of a record whose source is in the native scope"
+                        ? "a native method takes primitives and slices of primitives (such as SliceI32, SliceMutF64), a SharedArray"
+                                + " of a primitive or of a record, and records of these, all with their source in the native scope"
                         : "a native helper takes primitives, slices, records, shared arrays and Rust library values");
             }
             if (exported && parameters.size() > NativeSignature.MAX_SCALAR_PARAMETERS) {
@@ -1239,12 +1317,12 @@ public final class RustKernelEmitter {
                 var parameter = parameters.get(index);
                 Type type = stableHelper && index == array.index() ? new Slice(array.element(), true)
                         : parameter.asType().getKind().isPrimitive() ? Primitive.from(parameter.asType().getKind())
-                        : sharedElements(parameter.asType()) != null ? sharedElements(parameter.asType())
+                        : carriedType(parameter.asType()) != null ? carriedType(parameter.asType())
                         : RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null || exported
                         ? valueType(parameter.asType()) : helperType(parameter.asType(), true);
                 names.put(parameter, new Local("arg" + index, type));
             }
-            var parameterLocals = List.copyOf(names.values());
+            var parameterLocals = Bundle.flat(names.values());
             var callees = calls.get(symbol);
             // A String result is an owned Rust String, made from the returned &str while the locals it
             // may borrow still live; the export hands its UTF-8 to the binding.
@@ -1386,6 +1464,12 @@ public final class RustKernelEmitter {
                     throw unsupported(statements.get(index), "expected an initialized local before the native return");
                 }
                 var symbol = element(local);
+                if (sharedArray(symbol.asType())) {
+                    var array = sharedLocal(local.getInitializer(), names);
+                    if (array == null) throw unsupported(local, "a local shared array names one that the method received");
+                    names.put(symbol, array);
+                    continue;
+                }
                 var representation = record(symbol.asType());
                 var type = inlineType(symbol.asType());
                 if (type == null) type = localType(symbol.asType());
@@ -1546,6 +1630,8 @@ public final class RustKernelEmitter {
             }
             var element = sharedElement(expression, names, callees);
             if (element != null) return element;
+            var component = component(expression, names);
+            if (component != null) return component.type() instanceof ValueRecord ? new Place(component) : null;
             if (expression instanceof MethodInvocationTree call && call.getMethodSelect() instanceof MemberSelectTree select
                     && call.getArguments().isEmpty()) {
                 var representation = record(trees.getTypeMirror(TreePaths.of(unit, select.getExpression())));
@@ -1598,6 +1684,10 @@ public final class RustKernelEmitter {
                 } catch (InvalidIr invalid) {
                     throw unsupported(expression, invalid.getMessage());
                 }
+            }
+            if (expression instanceof MethodInvocationTree) {
+                var component = component(expression, names);
+                if (component != null && (component.type() instanceof Primitive || RustRegionSource.shared(component.type()))) return new Read(component);
             }
             if (expression instanceof MethodInvocationTree call && sharedArray(element(call), null) && !sharedArray(element(call), "get")) {
                 var array = call.getMethodSelect() instanceof MemberSelectTree select ? sharedLocal(select.getExpression(), names) : null;
@@ -2048,6 +2138,15 @@ public final class RustKernelEmitter {
             for (int index = 0; index < call.getArguments().size(); index++) {
                 var argument = call.getArguments().get(index);
                 var declared = target.getParameters().get(index).asType();
+                if (bundle(declared) != null) {
+                    var given = component(argument, names);
+                    if (given == null) throw unsupported(argument, "a record that holds shared arrays is passed on as the method received it");
+                    for (var part : Bundle.flat(List.of(given))) {
+                        arguments.add(new Read(part));
+                        parameters.add(part.type());
+                    }
+                    continue;
+                }
                 Expr value;
                 var primitive = Primitive.from(declared.getKind());
                 var owner = ownedLocal(argument, names);

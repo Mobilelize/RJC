@@ -333,6 +333,22 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-09 — parts of one array for several threads, and whole records as parameters
+
+- `split(n)` gives n views that do not overlap, as Rust's `split_at_mut` does. While one is open
+  the whole array refuses every use, so two threads never reach the same element. The last
+  `close()` of a part releases the whole array, which a thread then claims.
+- `parallel(n, work)` does that on the common `ForkJoinPool`, as Rust's `thread::scope`: it
+  returns when every part is done, also when one fails, and throws the failure of the first part
+  in order. The calling thread works too, so a busy pool cannot block it.
+- A part is an ordinary `SharedArray`. Native methods need no second form, and `start()` tells
+  where the part begins.
+- A record is a parameter of a native method. It crosses as its primitives. One that holds shared
+  arrays is taken apart by the compiler: each component is a Rust parameter, so several
+  `&mut [T]` from one record live side by side and no struct of pointers is built per call.
+  Such a record is passed on as it is; native code does not create or store one.
+- Not yet: a record as the result of a native method, and one array that several threads only read.
+
 ### D-2026-12-14-08 — shared arrays of numbers, and handing an array to another thread
 
 - `SharedArray.of(float.class, n)` is a `SharedArray<Float>` and a Rust `&mut [f32]`, for

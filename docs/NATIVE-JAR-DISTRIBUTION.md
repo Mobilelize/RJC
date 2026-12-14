@@ -175,6 +175,29 @@ element record is used by both sides.
 **For speed:** Java fills the array, calls native code once for the whole array, and reads what it
 needs. Do not call native code per element, and do not loop over a large shared array in Java.
 
+**Several threads on one array.** Each thread gets its own part; the parts never overlap:
+
+```java
+bodies.parallel(8, part -> Physics.step(part, 0.1f));   // returns when all 8 parts are done
+```
+
+`part.start()` is the index of the part's first element in the whole array. Use this for work that
+takes one thread longer than about 50 microseconds; below that the threads cost more than they
+save. With threads of your own, call `split(n)`; each thread calls `claim()` and `close()` on its
+part, and `bodies.claim()` takes the whole array back.
+
+**Whole records.** A native method also takes a record, like a struct in Rust. The record may hold
+numbers, other records and shared arrays; its source is a native helper like the element's:
+
+```java
+public record World(SharedArray<Body> bodies, SharedArray<Integer> hits, float time) {}
+
+public static void step(World world) { /* world.bodies().get(0), world.time() */ }
+```
+
+A record is a fixed value. What native code should change for Java goes into a shared array; for
+a single struct that is `SharedArray.of(State.class, 1)`.
+
 One thread holds an array, and one call takes it once. To pass it on, call `release()`, give the
 array to the other thread, for example through a queue, and call `claim()` there. `close` frees the memory. For more
 than 64 MB in total, start Java with `-Drjc.native.memoryBudgetBytes=<bytes>`. Keep the loop

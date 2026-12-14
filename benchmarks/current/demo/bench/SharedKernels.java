@@ -15,6 +15,21 @@ public final class SharedKernels {
         }
     }
 
+    /** More arithmetic for each record, so that the memory is not the limit. */
+    public static void heavy(SharedArray<Particle> particles, float time) {
+        for (int i = 0; i < particles.length(); i++) {
+            Particle p = particles.get(i);
+            float x = p.x();
+            float y = p.y();
+            for (int round = 0; round < 32; round++) {
+                float next = x + y * time;
+                y = y - x * time;
+                x = next;
+            }
+            particles.set(i, new Particle(x, y, p.z(), p.id()));
+        }
+    }
+
     public static float sum(SharedArray<Particle> particles) {
         float sum = 0;
         for (int i = 0; i < particles.length(); i++) sum += particles.get(i).x();
