@@ -2,6 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.vec.VecU16;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.result.Result;
@@ -36,7 +37,8 @@ import java.util.function.Supplier;
  * view of a vector is stale once the vector grows. In native code the view is a real Rust
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"slice", "impl core::iter::IntoIterator for &slice", "impl core::cmp::PartialEq<ByteStr> for &slice"}, instance = "[u16]", part = "&[u16]")
+@Rust(value = "slice", instance = "[u16]", part = "&[u16]",
+      missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address"})
 public final class SliceU16 implements IntoIterator<Character, IterU16>, RustEq<SliceU16> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final char[] data;
@@ -313,6 +315,28 @@ public final class SliceU16 implements IntoIterator<Character, IterU16>, RustEq<
     @Rust(value = "#is_sorted_by_key", part = "&[u16]")
     public <K extends Comparable<? super K>> boolean isSortedByKey(Function<Character, K> f) {
         return iter().isSortedByKey(f);
+    }
+
+    /**
+     * {@code slice::to_vec}: {@code impl<T> fn(&self) -> Vec<T> where T: Clone}.
+     */
+    @Rust(value = "#to_vec", part = "&[u16]")
+    public VecU16 toVec() {
+        VecU16 vector = VecU16.withCapacity(length);
+        vector.extendFromSlice(this);
+        return vector;
+    }
+
+    /**
+     * {@code slice::repeat}: {@code impl<T> fn(&self, n: usize) -> Vec<T> where T: Copy}.
+     */
+    @Rust(value = "#repeat", part = "&[u16]")
+    public VecU16 repeat(long n) {
+        if (n == 0) return new VecU16();
+        if (length != 0 && Long.compareUnsigned(n, Long.divideUnsigned(-1L, length)) > 0) throw new Panic("capacity overflow");
+        VecU16 vector = VecU16.withCapacity(length * n);
+        for (long copy = 0; Long.compareUnsigned(copy, n) < 0 && length != 0; copy++) vector.extendFromSlice(this);
+        return vector;
     }
 
     /**

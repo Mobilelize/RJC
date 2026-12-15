@@ -19,6 +19,9 @@ import generate_sources
 import generate_vec
 import rust_signature
 
+# Not provided yet: name -> what it waits for (written into each slice class's @Rust(missing)).
+MISSING = {"#element_offset": "compares the address of the element with the slice's (core/src/slice/mod.rs 5049); "
+                             "a Java element is a value with no address"}
 NOT_NATIVE = {
     **{f"core::slice::{name}::into_remainder": "the &mut chunk iterators have no native type yet"
        for name in ("ChunksExactMut", "RChunksExactMut")},
@@ -167,10 +170,27 @@ SHARED_RULES = {
         }
         return true;""",
     "is_sorted_by_key": lambda t: "return iter().isSortedByKey(f);",
+    # alloc/src/slice.rs at 1.94.1: to_vec (372) copies into Vec::with_capacity(len); repeat (507)
+    # returns Vec::new() for n == 0, else reserves len * n ("capacity overflow" past usize) and copies.
+    "to_vec": lambda t: """{V} vector = {V}.withCapacity(length);
+        vector.extendFromSlice(this);
+        return vector;""",
+    "repeat": lambda t: f"""if (n == 0) return new {{V}}();
+        if (length != 0 && Long.compareUnsigned(n, Long.divideUnsigned(-1L, length)) > 0) {panic('capacity overflow')};
+        {{V}} vector = {{V}}.withCapacity(length * n);
+        for (long copy = 0; Long.compareUnsigned(copy, n) < 0 && length != 0; copy++) vector.extendFromSlice(this);
+        return vector;""",
+    # alloc/src/slice.rs 638 and 659: to_vec, then make_ascii_uppercase / make_ascii_lowercase.
+    "to_ascii_uppercase": lambda t: """{C}[] copy = Arrays.copyOfRange(data, offset, offset + length);
+        new {M}(copy, 0, length).makeAsciiUppercase();
+        return new {S}(copy, 0, length).toVec();""",
+    "to_ascii_lowercase": lambda t: """{C}[] copy = Arrays.copyOfRange(data, offset, offset + length);
+        new {M}(copy, 0, length).makeAsciiLowercase();
+        return new {S}(copy, 0, length).toVec();""",
 }
 # Functions that only some element types have: Rust implements them on [u8] alone.
 ONLY = {name: ("u8",) for name in ("is_ascii", "eq_ignore_ascii_case", "trim_ascii_start", "trim_ascii_end", "trim_ascii",
-                                   "make_ascii_lowercase", "make_ascii_uppercase")}
+                                   "make_ascii_lowercase", "make_ascii_uppercase", "to_ascii_uppercase", "to_ascii_lowercase")}
 ASCII_HELPERS = """
     private static byte asciiLower(byte value) {
         return value >= 'A' && value <= 'Z' ? (byte) (value + 32) : value;
@@ -233,6 +253,25 @@ MUT_RULES = {
         Arrays.sort(boxed, (a, b) -> f.apply(a).compareTo(f.apply(b)));
         for (int index = 0; index < length; index++) data[offset + index] = boxed[index];""",
     "fill_with": lambda t: "for (int index = offset; index < offset + length; index++) data[index] = f.get();",
+    # alloc/src/slice.rs 131 and 247: a stable sort; for these elements equal ones are alike, and
+    # Java's sort of objects is stable, so the keyed order is Rust's.
+    "sort": unsigned_sort,
+    "sort_by_key": lambda t: """{W}[] boxed = new {W}[length];
+        for (int index = 0; index < length; index++) boxed[index] = data[offset + index];
+        Arrays.sort(boxed, (a, b) -> f.apply(a).compareTo(f.apply(b)));
+        for (int index = 0; index < length; index++) data[offset + index] = boxed[index];""",
+    # A &mut T into the slice is a Place over the element (core/src/slice/mod.rs first_mut, last_mut,
+    # split_first_mut, split_last_mut at 1.94.1).
+    "first_mut": lambda t: """if (length == 0) return Option.none();
+        return Option.some(Place.<{W}>of(() -> data[offset], value -> data[offset] = value));""",
+    "last_mut": lambda t: """if (length == 0) return Option.none();
+        int last = offset + length - 1;
+        return Option.some(Place.<{W}>of(() -> data[last], value -> data[last] = value));""",
+    "split_first_mut": lambda t: """if (length == 0) return Option.none();
+        return Option.some(new Tuple2<>(Place.<{W}>of(() -> data[offset], value -> data[offset] = value), new {M}(data, offset + 1, length - 1)));""",
+    "split_last_mut": lambda t: """if (length == 0) return Option.none();
+        int last = offset + length - 1;
+        return Option.some(new Tuple2<>(Place.<{W}>of(() -> data[last], value -> data[last] = value), new {M}(data, offset, length - 1)));""",
     "make_ascii_lowercase": lambda t: """for (int index = offset; index < offset + length; index++) {
             if (data[index] >= 'A' && data[index] <= 'Z') data[index] += 32;
         }""",
@@ -253,6 +292,10 @@ ADAPTED = {
     "get": "the element is a reference in Rust, returned by value",
     "index": "the element is a reference in Rust, returned by value",
     "index_mut": "set(index, value) is slice[index] = value: Java has no assignment through a returned reference",
+    "first_mut": "the &mut T is a Place over the element: Java has no reference into an array",
+    "last_mut": "the &mut T is a Place over the element: Java has no reference into an array",
+    "split_first_mut": "the &mut T is a Place over the element: Java has no reference into an array",
+    "split_last_mut": "the &mut T is a Place over the element: Java has no reference into an array",
 }
 
 # Test inputs: the elements of the slice. Each slice is the middle of a longer array, so that a
@@ -260,7 +303,7 @@ ADAPTED = {
 STATES = [[], [5], [1, 2, 3], [3, 1, 2, 2], [7, 7, 9, 4, 1]]
 FLOAT_STATES = [["NaN", 1, -0.0, 0.0], [1, 2, "NaN"], [-0.0, 0.0, 1.5]]
 # Functions of T: Ord. A float has no total order, so its slice and iterator classes do not have them.
-ORD_ONLY = {"sort_unstable", "binary_search", "core::iter::Iterator::max", "core::iter::Iterator::min"}
+ORD_ONLY = {"sort", "sort_unstable", "binary_search", "core::iter::Iterator::max", "core::iter::Iterator::min"}
 
 
 # For [u8]: ASCII letters, Rust's whitespace (9 10 12 13 32), 11 (not whitespace) and bytes past ASCII.
@@ -322,7 +365,8 @@ class Member:
 
     def fill(self, body):
         return body.replace("{C}", self.integer.carrier).replace("{W}", self.integer.wrapper).replace("{S}", shared_class(self.integer)) \
-            .replace("{M}", mut_class(self.integer)).replace("{I}", iter_class(self.integer))
+            .replace("{M}", mut_class(self.integer)).replace("{I}", iter_class(self.integer)) \
+            .replace("{V}", generate_vec.class_name(self.integer))
 
     def java(self):
         if self.mutable_class and not self.mutating:
@@ -421,7 +465,7 @@ class Member:
                 options[(part.method, "pred")] = [
                     ("le", "|a: &T, b: &T| a <= b", "(p, q) -> p <= q" if floating else f"(p, q) -> !({less('q', 'p')})"),
                     ("eq", "|a: &T, b: &T| a == b", f"(p, q) -> ({t.carrier}) p == ({t.carrier}) q" if floating else f"(p, q) -> {t.compare('p', 'q')} == 0")]
-        for name in ("is_sorted_by_key", "sort_unstable_by_key", "binary_search_by_key"):
+        for name in ("is_sorted_by_key", "sort_unstable_by_key", "sort_by_key", "binary_search_by_key"):
             options[(name, "f")] = [("debug",) + key]
         found = options.get((self.name, parameter))
         if not found:
@@ -504,6 +548,13 @@ class Member:
             "Option<(&T, &[T])>": f'match r {{ Some(pair) => format!("{{}}|{{:?}}", {families.rust_shown(self.integer, "*pair.0")}, pair.1), None => String::from("none") }}',
             "Option<&[T]>": 'match r { Some(rest) => format!("{:?}", rest), None => String::from("none") }',
             "&[u8]": 'format!("{:?}", r)',
+            "Vec<T>": 'format!("{:?}|{}", r, r.capacity())', "Vec<u8>": 'format!("{:?}|{}", r, r.capacity())',
+            # A &mut T is read, then written with 4, which the slice printed after shows.
+            "Option<&mut T>": (f'match r {{ Some(value) => {{ let old = {families.rust_shown(self.integer, "*value")}; '
+                               f'*value = {families.element_literal(self.integer, 4)}; old }} None => String::from("none") }}'),
+            "Option<(&mut T, &mut [T])>": (f'match r {{ Some(pair) => {{ let old = {families.rust_shown(self.integer, "*pair.0")}; '
+                                           f'*pair.0 = {families.element_literal(self.integer, 4)}; format!("{{}}|{{:?}}", old, pair.1) }} '
+                                           'None => String::from("none") }'),
         }
         if kind not in formats:
             raise ValueError(f"{self.identifier}: no test format for the result type {kind}")
@@ -538,10 +589,10 @@ class Member:
                 statement = f"switch ({selector}) {{ {arms} default -> throw new AssertionError(); }} "
             else:
                 statement = f"var r = switch ({selector}) {{ {arms} default -> throw new AssertionError(); }}; "
-            result = "\"\"" if self.result_kind() is None else "show(r)"
+            result = "\"\"" if self.result_kind() is None else self.java_result()
         else:
             call = calls[0][1]
-            result = "\"\"" if self.result_kind() is None else "show(r)"
+            result = "\"\"" if self.result_kind() is None else self.java_result()
             statement = f"{call}; " if self.result_kind() is None else f"var r = {call}; "
         if self.part():
             result = f"walk(r, a[{len(self.inputs()) + 1}])"
@@ -551,6 +602,14 @@ class Member:
                 f"var v = new {self.java_class}(backing, 1, backing.length - 2); {statement}"
                 f"return {result} + \"~\" + new {shared_class(self.integer)}(backing, 0, backing.length); }});\n")
 
+    def java_result(self):
+        """The Java text of the result r, as rust_result gives Rust's."""
+        four = families.element_java(self.integer, 4)
+        return {"Vec<T>": 'show(r) + "|" + r.capacity()', "Vec<u8>": 'show(r) + "|" + r.capacity()',
+                "Option<&mut T>": f'(r.isSome() ? written(r.unwrap(), {four}) : "none")',
+                "Option<(&mut T, &mut [T])>": f'(r.isSome() ? written(r.unwrap()._0(), {four}) + "|" + r.unwrap()._1() : "none")',
+                }.get(self.result_kind(), "show(r)")
+
     # -- native form --
 
     def native_reason(self):
@@ -559,6 +618,8 @@ class Member:
         if any(entry[0] == "closure" for entry in self.inputs()) and self.name not in NATIVE_CLOSURES:
             return "a closure argument of a slice function has no native form yet"
         kind = self.result_kind()
+        if kind is not None and "&mut T" in kind:
+            return "a &mut T result is a Place, which native code has no value for yet"
         if kind is not None and "&mut" in kind:
             return "the result holds two mutable borrows, which a native tuple value cannot give out one at a time"
         if kind not in NATIVE_RESULTS:
@@ -610,6 +671,7 @@ class Member:
             "core::result::Result<usize, usize>": ("core::result::Result<i64, i64>",
                                                    f"{call}.map(|found| found as i64).map_err(|place| place as i64)"),
             "Option<&[T]>": (f"Option<&[{t}]>", call),
+            "Vec<T>": (f"Vec<{t}>", call), "Vec<u8>": (f"Vec<{t}>", call),
             "Option<(&T, &[T])>": (f"Option<({carrier}, &[{t}])>",
                                    f"{call}.map(|(item, rest)| (*item as {carrier}, rest))"),
         }
@@ -649,10 +711,11 @@ NATIVE_CLOSURES = {
     "is_sorted_by_key": (["&T"], "K", ["K: PartialOrd"]),
     "sort_unstable_by": (["&T", "&T"], "core::cmp::Ordering", []),
     "sort_unstable_by_key": (["&T"], "K", ["K: Ord"]),
+    "sort_by_key": (["&T"], "K", ["K: Ord"]),
     "fill_with": ([], "T", []),
 }
 NATIVE_RESULTS = {None, "usize", "bool", "&T", f"{ITER}<'_, T>", "Option<&T>", "(&[T], &[T])", "Option<(&[T], &[T])>", "&[u8]",
-                  "core::result::Result<usize, usize>", "Option<&[T]>", "Option<(&T, &[T])>"}
+                  "core::result::Result<usize, usize>", "Option<&[T]>", "Option<(&T, &[T])>", "Vec<T>", "Vec<u8>"}
 
 
 def part_types():
@@ -694,7 +757,10 @@ def translator(items):
             for name in (part.name, f"core::slice::{part.name}"):
                 for arguments in (integer.rust, f"{integer.rust}, F"):
                     instances[f"{name}<{arguments}>"] = java
-    return rust_signature.Translator(option, families.TUPLES, slices(), instances)
+    for integer in families.ELEMENTS:          # to_vec, repeat: the Vec class of the element
+        for name in ("Vec", "alloc::vec::Vec"):
+            instances[f"{name}<{integer.rust}>"] = generate_vec.class_name(integer)
+    return rust_signature.Translator(option, families.TUPLES, slices(), instances, places=True)
 
 
 def build(items):
@@ -753,7 +819,7 @@ import java.util.function.Supplier;
  * view of a vector is stale once the vector grows. In native code the view is a real Rust
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {{@link Panic}}.
  */
-@Rust(value = "{SLICE}", instance = "[{integer.rust}]", part = "{reference}")
+@Rust(value = "{SLICE}", instance = "[{integer.rust}]", part = "{reference}"{families.missing_tag(MISSING)})
 public final class {name}{into} {{
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final {carrier}[] data;
@@ -1440,6 +1506,13 @@ class RustSliceTest {{
             if (mode.equals("alt")) back = !back;
         }}
         return String.join("/", parts);
+    }}
+
+    /** The value in a place, as show gives it, before the place is written with the given value. */
+    private static <T> String written(dev.rjc.runtime.Place<T> place, T value) {{
+        String old = show(place.get());
+        place.set(value);
+        return old;
     }}
 
     private static String show(Object value) {{

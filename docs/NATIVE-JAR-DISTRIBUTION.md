@@ -271,6 +271,19 @@ than 64 MB in total, start Java with `-Drjc.native.memoryBudgetBytes=<bytes>`. K
 in native code: a call costs more than a short piece of Java
 ([numbers](BENCHMARK-RESULTS.md#shared-arrays-2026-12-14)).
 
+**Rust's slice methods on vectors.** A `VecI32` (and the other element types) gives its slice with
+`asSlice()` and `asMutSlice()`; their methods are Rust's, and in native code they are Rust's own
+calls:
+
+```java
+values.asMutSlice().sortByKey(x -> x * x);       // stable, as Rust's sort_by_key
+VecI32 copy = values.asSlice().toVec();
+VecI32 twice = copy.asSlice().repeat(2);
+```
+
+`firstMut()` and the other `&mut` accessors give a `Place` on the JVM; native code refuses them
+for now.
+
 ## Platform matrix
 
 All six triples appear in pinned rustc's `--print target-list`. This establishes

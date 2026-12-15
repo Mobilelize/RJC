@@ -187,6 +187,16 @@ def parse(text):
     if position >= 0:
         where = split(rest[position + 7:], ",")
         rest = rest[:position]
+        # A bound on the function's own type parameter means the same written after the parameter
+        # (fn<K, F>(..) where F: FnMut(&T) -> K is fn<K, F: FnMut(&T) -> K>); the other clauses stay.
+        kept = []
+        for clause in where:
+            name, _, bounds = clause.partition(":")
+            if name.strip() in generics and bounds and not bounds.startswith(":"):
+                generics[name.strip()] = generics[name.strip()] + split(bounds, " + ")
+            else:
+                kept.append(clause)
+        where = kept
     names = set(generics) | set(outer)
     result = parse_type(rest[4:], names) if rest.startswith(" -> ") else None
     if result is not None and result.kind == "tuple" and not result.arguments:

@@ -2,6 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.vec.VecI8;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.result.Result;
@@ -36,7 +37,8 @@ import java.util.function.Supplier;
  * view of a vector is stale once the vector grows. In native code the view is a real Rust
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"slice", "impl core::iter::IntoIterator for &slice", "impl core::cmp::PartialEq<ByteStr> for &slice"}, instance = "[i8]", part = "&[i8]")
+@Rust(value = "slice", instance = "[i8]", part = "&[i8]",
+      missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address"})
 public final class SliceI8 implements IntoIterator<Byte, IterI8>, RustEq<SliceI8> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final byte[] data;
@@ -313,6 +315,28 @@ public final class SliceI8 implements IntoIterator<Byte, IterI8>, RustEq<SliceI8
     @Rust(value = "#is_sorted_by_key", part = "&[i8]")
     public <K extends Comparable<? super K>> boolean isSortedByKey(Function<Byte, K> f) {
         return iter().isSortedByKey(f);
+    }
+
+    /**
+     * {@code slice::to_vec}: {@code impl<T> fn(&self) -> Vec<T> where T: Clone}.
+     */
+    @Rust(value = "#to_vec", part = "&[i8]")
+    public VecI8 toVec() {
+        VecI8 vector = VecI8.withCapacity(length);
+        vector.extendFromSlice(this);
+        return vector;
+    }
+
+    /**
+     * {@code slice::repeat}: {@code impl<T> fn(&self, n: usize) -> Vec<T> where T: Copy}.
+     */
+    @Rust(value = "#repeat", part = "&[i8]")
+    public VecI8 repeat(long n) {
+        if (n == 0) return new VecI8();
+        if (length != 0 && Long.compareUnsigned(n, Long.divideUnsigned(-1L, length)) > 0) throw new Panic("capacity overflow");
+        VecI8 vector = VecI8.withCapacity(length * n);
+        for (long copy = 0; Long.compareUnsigned(copy, n) < 0 && length != 0; copy++) vector.extendFromSlice(this);
+        return vector;
     }
 
     /**

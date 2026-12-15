@@ -33,6 +33,8 @@ class SnapshotTest(unittest.TestCase):
         # Entry::or_default returns a borrow of the map; only a method named leak leaks.
         self.assertEqual("", rust_ports.outside_rules(self.items["std::collections::hash_map::Entry::or_default"], []))
         self.assertEqual("", reasons["into_boxed_slice"])
+        # [MaybeUninit<T>]::write_copy_of_slice: the element type is only in the source file.
+        self.assertTrue(rust_ports.outside_rules(self.items["slice::write_copy_of_slice"], []).startswith("uninitialized memory"))
 
     def test_slice_methods_of_alloc_are_read_from_the_source(self):
         # rustdoc JSON leaves out alloc's `impl<T> [T]`; the snapshot reads those methods from the source.

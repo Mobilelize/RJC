@@ -2,6 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.vec.VecF64;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.ops.RangeInclusiveUSize;
 import dev.rjc.rust.core.ops.RangeUSize;
@@ -48,7 +49,8 @@ import java.util.function.Supplier;
  * view of a vector is stale once the vector grows. In native code the view is a real Rust
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = "slice", instance = "[f64]", part = "&mut [f64]")
+@Rust(value = "slice", instance = "[f64]", part = "&mut [f64]",
+      missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address"})
 public final class SliceMutF64 implements RustEq<SliceMutF64> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final double[] data;
@@ -272,6 +274,22 @@ public final class SliceMutF64 implements RustEq<SliceMutF64> {
     @Rust(value = "#is_sorted_by_key", part = "&mut [f64]")
     public <K extends Comparable<? super K>> boolean isSortedByKey(Function<Double, K> f) {
         return shared().isSortedByKey(f);
+    }
+
+    /**
+     * {@code slice::to_vec}: {@code impl<T> fn(&self) -> Vec<T> where T: Clone}.
+     */
+    @Rust(value = "#to_vec", part = "&mut [f64]")
+    public VecF64 toVec() {
+        return shared().toVec();
+    }
+
+    /**
+     * {@code slice::repeat}: {@code impl<T> fn(&self, n: usize) -> Vec<T> where T: Copy}.
+     */
+    @Rust(value = "#repeat", part = "&mut [f64]")
+    public VecF64 repeat(long n) {
+        return shared().repeat(n);
     }
 
     /**
@@ -506,6 +524,55 @@ public final class SliceMutF64 implements RustEq<SliceMutF64> {
     @Rust(value = "#fill_with", part = "&mut [f64]")
     public void fillWith(Supplier<Double> f) {
         for (int index = offset; index < offset + length; index++) data[index] = f.get();
+    }
+
+    /**
+     * {@code slice::sort_by_key}: {@code impl<T> fn<K, F>(&mut self, f: F) where F: FnMut(&T) -> K, K: Ord}.
+     */
+    @Rust(value = "#sort_by_key", part = "&mut [f64]")
+    public <K extends Comparable<? super K>> void sortByKey(Function<Double, K> f) {
+        Double[] boxed = new Double[length];
+        for (int index = 0; index < length; index++) boxed[index] = data[offset + index];
+        Arrays.sort(boxed, (a, b) -> f.apply(a).compareTo(f.apply(b)));
+        for (int index = 0; index < length; index++) data[offset + index] = boxed[index];
+    }
+
+    /**
+     * {@code slice::first_mut}: {@code impl<T> const fn(&mut self) -> Option<&mut T>}.
+     */
+    @Rust(value = "#first_mut", part = "&mut [f64]", adapted = "the &mut T is a Place over the element: Java has no reference into an array")
+    public Option<Place<Double>> firstMut() {
+        if (length == 0) return Option.none();
+        return Option.some(Place.<Double>of(() -> data[offset], value -> data[offset] = value));
+    }
+
+    /**
+     * {@code slice::last_mut}: {@code impl<T> const fn(&mut self) -> Option<&mut T>}.
+     */
+    @Rust(value = "#last_mut", part = "&mut [f64]", adapted = "the &mut T is a Place over the element: Java has no reference into an array")
+    public Option<Place<Double>> lastMut() {
+        if (length == 0) return Option.none();
+        int last = offset + length - 1;
+        return Option.some(Place.<Double>of(() -> data[last], value -> data[last] = value));
+    }
+
+    /**
+     * {@code slice::split_first_mut}: {@code impl<T> const fn(&mut self) -> Option<(&mut T, &mut [T])>}.
+     */
+    @Rust(value = "#split_first_mut", part = "&mut [f64]", adapted = "the &mut T is a Place over the element: Java has no reference into an array")
+    public Option<Tuple2<Place<Double>, SliceMutF64>> splitFirstMut() {
+        if (length == 0) return Option.none();
+        return Option.some(new Tuple2<>(Place.<Double>of(() -> data[offset], value -> data[offset] = value), new SliceMutF64(data, offset + 1, length - 1)));
+    }
+
+    /**
+     * {@code slice::split_last_mut}: {@code impl<T> const fn(&mut self) -> Option<(&mut T, &mut [T])>}.
+     */
+    @Rust(value = "#split_last_mut", part = "&mut [f64]", adapted = "the &mut T is a Place over the element: Java has no reference into an array")
+    public Option<Tuple2<Place<Double>, SliceMutF64>> splitLastMut() {
+        if (length == 0) return Option.none();
+        int last = offset + length - 1;
+        return Option.some(new Tuple2<>(Place.<Double>of(() -> data[last], value -> data[last] = value), new SliceMutF64(data, offset, length - 1)));
     }
 
     /**

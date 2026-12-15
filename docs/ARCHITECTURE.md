@@ -333,6 +333,26 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-09 — Slice methods of alloc and the &mut accessors
+
+`tools/generate_slice.py` gains rules for `sort`, `sort_by_key` (stable: Java's sort of objects is
+stable, and Rust's `sort` of these elements cannot show its stability), `to_vec`, `repeat` (Rust's
+`Vec::new()` for n = 0, exactly len × n reserved, "capacity overflow" past usize),
+`to_ascii_uppercase`/`lowercase` (`[u8]`), and `first_mut`, `last_mut`, `split_first_mut`,
+`split_last_mut`, whose `&mut T` is a `Place` over the element. The rustc cases read each place,
+write 4 through it and print the slice after, so a place that points at the wrong element fails.
+Native code calls Rust's own function for the first six; a `&mut T` result is refused natively
+(no native value for a Place yet).
+
+`rust_signature.parse` now moves a `where` bound on the function's own type parameter onto that
+parameter (`where F: FnMut(&T) -> K` is `F: FnMut(&T) -> K`), which is the same in Rust; the
+generated families were unchanged by it. `ports` counts a method defined in
+`core/src/mem/maybe_uninit.rs` as uninitialized memory (`write_copy_of_slice`,
+`write_clone_of_slice`: their element type is only `Self`), and the slice classes declare
+`element_offset` missing: it compares addresses, which a Java value does not have. A panic in
+native code still arrives without Rust's message (open item above), so the examples print only
+the exception type.
+
 ### D-2026-12-15-08 — The last ready members, and blockers declared on the class
 
 Generator rules add `carrying_mul_add` for the unsigned types (its carry and add take 0, 1 and the

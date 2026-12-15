@@ -49,6 +49,10 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Slices (D-2026-12-15-09): 10 members added; `write_copy_of_slice` and `write_clone_of_slice` are
+  methods of `[MaybeUninit<T>]` (core/src/mem/maybe_uninit.rs 1144, 1204), now outside;
+  `element_offset` compares addresses (core/src/slice/mod.rs 5049-5063), declared missing. Slice:
+  33 wait for rules, 1 declared, 19 outside.
 - Correction and update, same day (D-2026-12-15-08): the 346 were 110 ready, 100 waiting and 136
   not provided (the per-reason counts below; the totals first written here, 112 and 124, were
   wrong, as rerunning the tool at the commit shows). NonZero/Saturating and the small members are

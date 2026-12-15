@@ -2,6 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.vec.VecISize;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.result.Result;
@@ -36,7 +37,8 @@ import java.util.function.Supplier;
  * view of a vector is stale once the vector grows. In native code the view is a real Rust
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"slice", "impl core::iter::IntoIterator for &slice", "impl core::cmp::PartialEq<ByteStr> for &slice"}, instance = "[isize]", part = "&[isize]")
+@Rust(value = "slice", instance = "[isize]", part = "&[isize]",
+      missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address"})
 public final class SliceISize implements IntoIterator<Long, IterISize>, RustEq<SliceISize> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final long[] data;
@@ -313,6 +315,28 @@ public final class SliceISize implements IntoIterator<Long, IterISize>, RustEq<S
     @Rust(value = "#is_sorted_by_key", part = "&[isize]")
     public <K extends Comparable<? super K>> boolean isSortedByKey(Function<Long, K> f) {
         return iter().isSortedByKey(f);
+    }
+
+    /**
+     * {@code slice::to_vec}: {@code impl<T> fn(&self) -> Vec<T> where T: Clone}.
+     */
+    @Rust(value = "#to_vec", part = "&[isize]")
+    public VecISize toVec() {
+        VecISize vector = VecISize.withCapacity(length);
+        vector.extendFromSlice(this);
+        return vector;
+    }
+
+    /**
+     * {@code slice::repeat}: {@code impl<T> fn(&self, n: usize) -> Vec<T> where T: Copy}.
+     */
+    @Rust(value = "#repeat", part = "&[isize]")
+    public VecISize repeat(long n) {
+        if (n == 0) return new VecISize();
+        if (length != 0 && Long.compareUnsigned(n, Long.divideUnsigned(-1L, length)) > 0) throw new Panic("capacity overflow");
+        VecISize vector = VecISize.withCapacity(length * n);
+        for (long copy = 0; Long.compareUnsigned(copy, n) < 0 && length != 0; copy++) vector.extendFromSlice(this);
+        return vector;
     }
 
     /**

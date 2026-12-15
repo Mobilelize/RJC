@@ -4,6 +4,13 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Slice methods of alloc (2026-12-15)
+
+The slice classes have Rust's `sort`, `sort_by_key`, `to_vec`, `repeat`, `to_ascii_uppercase`,
+`to_ascii_lowercase`, `first_mut`, `last_mut`, `split_first_mut` and `split_last_mut`, tested
+against rustc; native code calls Rust's own for all but the four `&mut` ones
+([decision](ARCHITECTURE.md)).
+
 ### No ready gaps left (2026-12-15)
 
 `carrying_mul_add`, `bool::then`, `char::encode_utf16`, the inherent `contains` of the ranges and

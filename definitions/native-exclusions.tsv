@@ -421,7 +421,31 @@ slice::binary_search_by_key	SliceU32	binarySearchByKey	a closure argument of a s
 slice::binary_search_by_key	SliceU64	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceU8	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceUSize	binarySearchByKey	a closure argument of a slice function has no native form yet
+slice::first_mut	SliceMutF32	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutF64	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutI16	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutI32	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutI64	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutI8	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutISize	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutU16	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutU32	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutU64	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutU8	firstMut	a &mut T result is a Place, which native code has no value for yet
+slice::first_mut	SliceMutUSize	firstMut	a &mut T result is a Place, which native code has no value for yet
 slice::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
+slice::last_mut	SliceMutF32	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutF64	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutI16	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutI32	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutI64	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutI8	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutISize	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutU16	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutU32	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutU64	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutU8	lastMut	a &mut T result is a Place, which native code has no value for yet
+slice::last_mut	SliceMutUSize	lastMut	a &mut T result is a Place, which native code has no value for yet
 slice::split_at_mut	SliceMutF32	splitAtMut	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut	SliceMutF64	splitAtMut	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut	SliceMutI16	splitAtMut	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
@@ -446,6 +470,30 @@ slice::split_at_mut_checked	SliceMutU32	splitAtMutChecked	the result holds two m
 slice::split_at_mut_checked	SliceMutU64	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut_checked	SliceMutU8	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut_checked	SliceMutUSize	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
+slice::split_first_mut	SliceMutF32	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutF64	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutI16	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutI32	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutI64	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutI8	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutISize	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutU16	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutU32	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutU64	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutU8	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_first_mut	SliceMutUSize	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutF32	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutF64	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutI16	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutI32	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutI64	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutI8	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutISize	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutU16	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutU32	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutU64	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutU8	splitLastMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_mut	SliceMutUSize	splitLastMut	a &mut T result is a Place, which native code has no value for yet
 std::collections::HashMap::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
 std::collections::HashMap::iter_mut	HashMapI16	iterMut	result of type std::collections::hash_map::IterMut<'_, K, V>
 std::collections::HashMap::iter_mut	HashMapI32	iterMut	result of type std::collections::hash_map::IterMut<'_, K, V>

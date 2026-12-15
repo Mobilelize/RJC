@@ -748,7 +748,8 @@ def outside_rules(item, reasons):
         return "unsafe fn: its safety conditions are the caller's, and Java code cannot prove them"
     if any("raw pointer" in reason for reason in reasons) or re.search(r"\*(mut|const) ", signature):
         return "raw pointer: native code has no unchecked memory access"
-    if "MaybeUninit" in signature:
+    # A method of [MaybeUninit<T>] names its element type only as Self; the source file tells.
+    if "MaybeUninit" in signature or item.get("source", "").startswith("core/src/mem/maybe_uninit.rs"):
         return "uninitialized memory: no Java value may read it"
     # Vec::leak, String::leak, Box::leak: the snapshot drops the lifetimes of impl headers, so
     # `fn(self) -> &'a mut V` of Entry::or_default (a borrow of the map) looks the same; the name decides.
