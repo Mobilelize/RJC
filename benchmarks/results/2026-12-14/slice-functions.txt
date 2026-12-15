@@ -23,3 +23,16 @@ jni8 length 1000000 sort records by a float field native 49.64 java 340.93 | by 
 jni8 length 1000000 sort int native 16.56 java 69.34 | sort float native 30.29 java 97.92 | fill native 0.062 java 0.158 | reverse native 0.048 ns/element
 jni8 length 1000000 sort int native 16.09 java 68.91 | sort float native 29.99 java 98.37 | fill native 0.047 java 0.158 | reverse native 0.048 ns/element
 # before the branch-free Float.compare (same day): by a comparison native 109-115 ns/element at 100000, 136-138 at 1000000
+# 2026-12-15, a later run: searches in a read-only view (SliceKernels.searchMany, contains)
+ffm25 length 1000 binary search per target native 18.40 java 61.60 | contains (absent) native 3.700 java 16.000 ns/element
+ffm25 length 1000 binary search per target native 18.00 java 49.90 | contains (absent) native 3.400 java 20.300 ns/element
+jni8 length 1000 binary search per target native 17.40 java 53.30 | contains (absent) native 1.100 java 9.800 ns/element
+jni8 length 1000 binary search per target native 17.40 java 57.60 | contains (absent) native 1.000 java 22.100 ns/element
+ffm25 length 100000 binary search per target native 26.92 java 87.54 | contains (absent) native 0.077 java 0.898 ns/element
+ffm25 length 100000 binary search per target native 26.85 java 90.08 | contains (absent) native 0.074 java 0.182 ns/element
+jni8 length 100000 binary search per target native 24.40 java 85.49 | contains (absent) native 0.048 java 0.849 ns/element
+jni8 length 100000 binary search per target native 27.04 java 89.01 | contains (absent) native 0.048 java 0.179 ns/element
+ffm25 length 1000000 binary search per target native 65.72 java 143.37 | contains (absent) native 0.060 java 0.185 ns/element
+ffm25 length 1000000 binary search per target native 63.51 java 94.71 | contains (absent) native 0.035 java 0.125 ns/element
+jni8 length 1000000 binary search per target native 65.23 java 143.50 | contains (absent) native 0.047 java 0.184 ns/element
+jni8 length 1000000 binary search per target native 69.00 java 143.48 | contains (absent) native 0.047 java 0.184 ns/element

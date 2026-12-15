@@ -322,6 +322,124 @@ public abstract class SharedArray<T> implements AutoCloseable {
         for (int index = 0; index < length; index++) set(index, (T) values[index]);
     }
 
+    // Rust's functions of a read-only slice, &[T]: SharedView has them too. Equality is Java's ==
+    // on the values, which is Rust's == (a NaN is in no array; -0.0 and 0.0 are equal). Order is
+    // Rust's Ord, and for floats and doubles the total order of sortUnstable, so a sorted array is
+    // sorted here. Records are not compared: Rust compares them with derived traits that a Java
+    // record does not state.
+
+    /** Whether an element is == the value. */
+    @Rust(value = "slice::contains", part = "&[T]", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives")
+    public final boolean contains(T value) {
+        comparable("compared");
+        Objects.requireNonNull(value, "value");
+        for (int index = 0; index < length; index++) if (same(get(index), value)) return true;
+        return false;
+    }
+
+    /**
+     * The index of an element equal to the value in a sorted array, or, if there is none,
+     * {@code -(insertion point) - 1} as {@link java.util.Arrays#binarySearch(int[], int)} gives it.
+     * Where several elements are equal, the index is the one Rust's binary search finds: the
+     * search is Rust's own, step by step.
+     */
+    @Rust(value = "slice::binary_search", part = "&[T]", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives; the result is the int of Arrays.binarySearch")
+    public final int binarySearch(T value) {
+        comparable("ordered");
+        Objects.requireNonNull(value, "value");
+        return search(element -> order(element, value));
+    }
+
+    /** Whether each element is at most the next one. */
+    @Rust(value = "slice::is_sorted", part = "&[T]", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives; floats in the total order")
+    public final boolean isSorted() {
+        comparable("ordered");
+        for (int index = 1; index < length; index++) if (order(get(index - 1), get(index)) > 0) return false;
+        return true;
+    }
+
+    /** Whether the first elements are those of the prefix. */
+    @Rust(value = "slice::starts_with", part = "&[T]", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives")
+    public final boolean startsWith(SharedArray<T> prefix) {
+        return matches(prefix, 0);
+    }
+
+    /** Whether the first elements are those of the prefix. */
+    @Rust(value = "slice::starts_with", part = "&[T] of a view", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives")
+    public final boolean startsWith(SharedView<T> prefix) {
+        return matches(prefix.elements(), 0);
+    }
+
+    /** Whether the last elements are those of the suffix. */
+    @Rust(value = "slice::ends_with", part = "&[T]", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives")
+    public final boolean endsWith(SharedArray<T> suffix) {
+        return matches(suffix, -1);
+    }
+
+    /** Whether the last elements are those of the suffix. */
+    @Rust(value = "slice::ends_with", part = "&[T] of a view", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives")
+    public final boolean endsWith(SharedView<T> suffix) {
+        return matches(suffix.elements(), -1);
+    }
+
+    /**
+     * The index of the first element for which the test is false, in an array where it is true
+     * for every element before those it is false for: {@code bodies.partitionPoint(b -> b.speed() < 2)}
+     * on bodies sorted by speed. Rust's binary search, step by step, so the result and the elements
+     * tested are Rust's also for an array that is not split that way. Works for records.
+     */
+    @Rust(value = "slice::partition_point", part = "&[T]", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives and records")
+    public final int partitionPoint(java.util.function.Predicate<? super T> before) {
+        Objects.requireNonNull(before, "before");
+        int found = search(element -> before.test(element) ? -1 : 1);
+        return found >= 0 ? found : -found - 1;
+    }
+
+    private interface Probe<T> {
+        int compare(T element);
+    }
+
+    /** Rust 1.94.1 core::slice::binary_search_by: a loop that runs log2(length) times, no early exit. */
+    private int search(Probe<T> probe) {
+        int size = length;
+        if (size == 0) return -1;
+        int base = 0;
+        while (size > 1) {
+            int half = size / 2;
+            int mid = base + half;
+            if (probe.compare(get(mid)) <= 0) base = mid;
+            size -= half;
+        }
+        int last = probe.compare(get(base));
+        if (last == 0) return base;
+        return -(base + (last < 0 ? 1 : 0)) - 1;
+    }
+
+    private boolean matches(SharedArray<T> needle, int end) {
+        comparable("compared");
+        if (needle.length > length) return false;
+        int start = end == 0 ? 0 : length - needle.length;
+        for (int index = 0; index < needle.length; index++) if (!same(get(start + index), needle.get(index))) return false;
+        return true;
+    }
+
+    private void comparable(String how) {
+        if (type != Boolean.class && type != Character.class && !Number.class.isAssignableFrom(type)) {
+            throw new UnsupportedOperationException(type.getName() + " is not " + how + " here: Rust compares a record with derived traits");
+        }
+    }
+
+    private static boolean same(Object a, Object b) {
+        if (a instanceof Float) return (Float) a == ((Float) b).floatValue();
+        if (a instanceof Double) return (Double) a == ((Double) b).doubleValue();
+        return a.equals(b);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static int order(Object a, Object b) {
+        return compareKeys(a, b);
+    }
+
     @SuppressWarnings("unchecked")
     private static int compareKeys(Object a, Object b) {
         if (a instanceof Float) return Integer.compare(total((Float) a), total((Float) b));

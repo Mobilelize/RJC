@@ -28,6 +28,16 @@ and `sortBy((a, b) -> Float.compare(a.x(), b.x()))` against `Arrays.sort` with t
 - `fill` of 1,000,000 ints: 0.047-0.062 ns per element native, 0.046-0.056 `Arrays.fill` on Java
   25, 0.158 on Java 8. At 1,000 elements one call is too short for the timer; those numbers are noise.
 
+Searches in a read-only view (a later run, 2026-12-15): `SliceKernels.searchMany` runs one
+`binarySearch` per target in one native call, against `Arrays.binarySearch` in a Java loop; ns per
+search. `contains` of a value that is absent, ns per element.
+
+| Length | Search native | Java | `contains` native | Java loop |
+|---:|---:|---:|---:|---:|
+| 100,000 (FFM, Java 25) | 26.9 | 87.5-90.1 | 0.074-0.077 | 0.18-0.90 |
+| 100,000 (JNI, Java 8) | 24.4-27.0 | 85.5-89.0 | 0.048 | 0.18-0.85 |
+| 1,000,000 (JNI, Java 8) | 65.2-69.0 | 143.5 | 0.047 | 0.184 |
+
 ## Records as results (2026-12-14)
 
 [`RecordCall`](../benchmarks/current/demo/bench/RecordCall.java): a native method that returns a

@@ -26,6 +26,17 @@ public final class SliceKernels {
         particles.sortBy((a, b) -> Float.compare(a.x(), b.x()));
     }
 
+    /** Many searches in one call: a hash of the results. */
+    public static long searchMany(dev.rjc.runtime.SharedView<Integer> values, dev.rjc.runtime.SharedView<Integer> targets) {
+        long sum = 0;
+        for (int index = 0; index < targets.length(); index++) sum = sum * 31 + values.binarySearch(targets.get(index));
+        return sum;
+    }
+
+    public static boolean contains(dev.rjc.runtime.SharedView<Integer> values, int value) {
+        return values.contains(value);
+    }
+
     public static void reverse(SharedArray<Integer> values) {
         values.reverse();
     }

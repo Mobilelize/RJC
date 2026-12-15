@@ -223,7 +223,12 @@ A shared array has Rust's slice functions: `fill`, `reverse`, `swap`, `rotateLef
 `copyFromSlice`, `copyWithin` and `sortUnstable` (floats in Rust's total order). Records sort by a
 field: `bodies.sortByKey(Body::speed)` or `bodies.sortByKey(b -> b.position().x())`; the sort is
 stable, so bodies with the same key keep their order. For more than one key, sort by a comparison:
-`bodies.sortBy((a, b) -> Float.compare(a.speed(), b.speed()))`, written as a lambda at the call. In native code they
+`bodies.sortBy((a, b) -> Float.compare(a.speed(), b.speed()))`, written as a lambda at the call.
+
+A view (and an array) can be searched: `contains`, `binarySearch` (the result of
+`Arrays.binarySearch`), `isSorted`, `startsWith`, `endsWith`, and `partitionPoint(b -> b.speed() < limit)`
+to find where bodies sorted by speed reach a limit. Numbers only, except `partitionPoint`, which
+takes records. In native code they
 are Rust's own; on the JVM they give the same result. Where Rust panics they throw
 `dev.rjc.rust.Panic`.
 

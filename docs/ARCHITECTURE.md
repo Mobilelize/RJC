@@ -333,6 +333,29 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-02 — Rust's functions of a read-only slice
+
+`SharedView` and `SharedArray` have `contains`, `binarySearch`, `isSorted`, `startsWith`,
+`endsWith` (from an array or a view) and `partitionPoint(test)`: in native code Rust's functions of
+`&[T]` (a `&mut [T]` is lent as `&[T]` for the call). A view has no other slice function: it is
+read-only.
+
+- **Equality** is Rust's `==`, which is Java's `==`: `contains(NaN)` is false, `contains(-0.0)`
+  finds `0.0`. **Order** is `Ord`, and `total_cmp` for floats and doubles, so an array that
+  `sortUnstable` sorted is sorted for `isSorted` and `binarySearch`.
+- **`binarySearch`** returns the int of `Arrays.binarySearch`: the index, or `-(insertion point) - 1`.
+  Among equal elements it returns the one Rust's search finds, which is not always the one
+  `Arrays.binarySearch` finds: the JVM side runs Rust 1.94.1's loop (`core/src/slice/mod.rs`
+  `binary_search_by`, lines 2970-3022: no early exit, `base = mid` unless Greater) step by step,
+  so both sides return the same index. `partitionPoint` is that loop too, so the elements it tests,
+  a test that fails, and its result for an array not split by the test are Rust's.
+- **Records** are not compared (`contains`, `binarySearch`, `isSorted`, `startsWith`, `endsWith`):
+  Rust compares them with derived traits that a Java record does not state, and a record's
+  `equals` compares floats unlike `==`. `partitionPoint` takes records.
+- **Measured** (`slice-functions.txt`, 2026-12-15 lines): 100,000 searches in 100,000 sorted ints
+  in one call, 24-27 ns per search native against 85-90 for `Arrays.binarySearch` in a Java loop;
+  `contains` of an absent value 0.05-0.08 ns per element against 0.18 (a Java loop).
+
 ### D-2026-12-15-01 — Sorting by a comparison
 
 `SharedArray.sortBy(compare)` takes a lambda written at the call (`(a, b) -> Float.compare(a.speed(), b.speed())`,

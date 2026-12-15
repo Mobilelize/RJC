@@ -4,6 +4,12 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Search on read-only views (2026-12-15)
+
+`SharedView`/`SharedArray.contains/binarySearch/isSorted/startsWith/endsWith/partitionPoint` are
+Rust's functions of `&[T]` in native code and give the same results on the JVM, including the index
+among equal elements ([decision](ARCHITECTURE.md)). Example `SliceSearch` runs in `NativeExecutionTest`.
+
 ### Rust slice functions on shared arrays (2026-12-14)
 
 `SharedArray.fill/reverse/swap/rotateLeft/rotateRight/copyFromSlice/copyWithin/sortUnstable/sortByKey/sortBy` are
@@ -45,7 +51,7 @@ shared arrays; the example `SharedWorld` printed the same five times on each of 
 With `view` many threads read one array; the example `SharedReading` did the same. Closing the view
 and freeing the array while four threads read, 2,000 to 4,000 times on each of Java 8, 17, 21 and
 25, gave only the documented exceptions.
-`rjcVerifyLocal` passed with 448 JUnit tests and 42 Python tool tests.
+`rjcVerifyLocal` passed with 449 JUnit tests and 42 Python tool tests.
 
 ### Critical calls without an annotation (2026-12-14)
 

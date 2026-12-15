@@ -906,6 +906,11 @@ public final class RustKernelEmitter {
                 }
                 kind = keyType.rustType;
             }
+            if (name.equals("partitionPoint")) {
+                key = closure(call.getArguments().getFirst(), typeOf(call.getArguments().getFirst()), names, callees);
+                if (key == null) throw unsupported(call, "partitionPoint takes a lambda or method reference written at the call");
+                kind = "";
+            }
             if (name.equals("sortBy")) {
                 // javac gives the lambda the type Comparator<Element>: two elements to an int.
                 key = closure(call.getArguments().getFirst(), typeOf(call.getArguments().getFirst()), names, callees);
@@ -914,6 +919,18 @@ public final class RustKernelEmitter {
             }
             var method = SharedSlices.find(name, kind);
             if (method == null) return null;
+            if (!elements.mutable() && !SharedSlices.readOnly(name)) {
+                throw unsupported(call, "a view is read-only: it has Rust's functions of &[T], not " + name);
+            }
+            Type result = switch (name) {
+                case "contains", "isSorted", "startsWith", "endsWith" -> Primitive.BOOL;
+                case "binarySearch", "partitionPoint" -> Primitive.I32;
+                default -> UNIT;
+            };
+            if (SharedSlices.readOnly(name) && !name.equals("partitionPoint") && !(elements.element() instanceof Primitive)) {
+                throw unsupported(call, "records are not compared in native code: Rust compares them with derived traits; "
+                        + "use partitionPoint or a loop over the fields");
+            }
             if (name.equals("sortUnstable") && !(elements.element() instanceof Primitive)) {
                 throw unsupported(call, "a record has no order: Rust sorts records with sort_unstable_by, which native code does not take yet");
             }
@@ -922,11 +939,19 @@ public final class RustKernelEmitter {
             if (key != null) {
                 arguments.add(key);
                 parameters.add(key.type());
-                return new StaticCall(method.rustName(), new Signature(UNIT, parameters), arguments, method.panics(), StaticCall.Moves.NONE);
+                return new StaticCall(method.rustName(), new Signature(result, parameters), arguments, method.panics(), StaticCall.Moves.NONE);
             }
             for (var argument : call.getArguments()) {
                 Expr value;
-                if (name.equals("copyFromSlice")) {
+                if (name.equals("startsWith") || name.equals("endsWith")) {
+                    var other = sharedLocal(argument, names);
+                    if (other == null) throw unsupported(argument, name + " takes a shared array or view that the method received");
+                    if (other.name().equals(array.name())) throw unsupported(argument, "an array always " + name + " itself");
+                    if (!((Slice) other.type()).element().equals(elements.element())) {
+                        throw unsupported(argument, "the other array has another element type");
+                    }
+                    value = new Read(other);
+                } else if (name.equals("copyFromSlice")) {
                     var source = sharedLocal(argument, names);
                     if (source == null) throw unsupported(argument, "copyFromSlice takes a shared array or view that the method received");
                     if (source.name().equals(array.name())) {
@@ -936,7 +961,7 @@ public final class RustKernelEmitter {
                         throw unsupported(argument, "the source has another element type");
                     }
                     value = new Read(source);
-                } else if (name.equals("fill")) {
+                } else if (name.equals("fill") || name.equals("contains") || name.equals("binarySearch")) {
                     value = scalar(argument, names, callees);
                     if (elements.element() instanceof Primitive primitive) value = PrimitiveSemantics.convert(value, primitive);
                     if (!value.type().equals(elements.element())) throw unsupported(argument, "the value disagrees with the array's element type");
@@ -946,7 +971,7 @@ public final class RustKernelEmitter {
                 arguments.add(value);
                 parameters.add(value.type());
             }
-            return new StaticCall(method.rustName(), new Signature(UNIT, parameters), arguments, method.panics(), StaticCall.Moves.NONE);
+            return new StaticCall(method.rustName(), new Signature(result, parameters), arguments, method.panics(), StaticCall.Moves.NONE);
         }
 
         /** The layout of a record that a native method returns to the JVM; null for another type and a record of shared arrays. */
@@ -1915,7 +1940,7 @@ public final class RustKernelEmitter {
             if (expression instanceof MethodInvocationTree call && sharedArray(element(call), null) && !sharedArray(element(call), "get")) {
                 var array = call.getMethodSelect() instanceof MemberSelectTree select ? sharedLocal(select.getExpression(), names) : null;
                 if (array != null && sharedArray(element(call), "length")) return new ArrayLength(array);
-                if (array != null && array.type() instanceof Slice elements && elements.mutable()) {
+                if (array != null && array.type() instanceof Slice elements) {
                     var slice = sharedSlice(call, array, elements, names, callees);
                     if (slice != null) return slice;
                 }

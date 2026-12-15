@@ -259,7 +259,9 @@ class NativeJarPackagingTest {
                 + "public static void work(SharedArray<Float> values, SharedArray<Point> points, SharedArray<Point> more) { "
                 + "values.sortUnstable(); values.swap(0, 1); points.copyFromSlice(more); points.fill(new Point(1, 2)); "
                 + "points.sortByKey(Point::x); more.sortByKey(point -> point.id() % 3); "
-                + "points.sortBy((a, b) -> Long.compare(b.id(), a.id())); } }");
+                + "points.sortBy((a, b) -> Long.compare(b.id(), a.id())); } "
+                + "public static int find(dev.rjc.runtime.SharedView<Float> values, dev.rjc.runtime.SharedView<Point> points) { "
+                + "return values.binarySearch(2f) + points.partitionPoint(point -> point.x() < 1) + (values.isSorted() ? 1 : 0); } }");
         var sorted = RustKernelEmitter.translate(source, true, List.of(point));
         assertTrue(sorted.rust().contains("a.sort_unstable_by(f32::total_cmp)"), sorted::rust);
         assertTrue(sorted.rust().contains("fn __rjc_shared_copy_from_slice<T: Copy>"), sorted::rust);
@@ -267,9 +269,17 @@ class NativeJarPackagingTest {
         assertTrue(sorted.rust().contains("|lambda") && sorted.rust().contains("-> f32 { lambda"), sorted::rust);
         assertTrue(sorted.rust().contains("a.sort_by_cached_key(|x| key(*x))"), sorted::rust);
         assertTrue(sorted.rust().contains("sorted.sort_by(|x, y| compare(*x, *y).cmp(&0)); a.copy_from_slice(&sorted);"), sorted::rust);
+        assertTrue(sorted.rust().contains("a.binary_search_by(|x| x.total_cmp(&value))"), sorted::rust);
+        assertTrue(sorted.rust().contains("a.is_sorted_by(|x, y| x.total_cmp(y).is_le())"), sorted::rust);
+        assertTrue(sorted.rust().contains("a.partition_point(|x| before(*x))"), sorted::rust);
+        assertFalse(sorted.rust().contains("fn __rjc_shared_binary_search<"), sorted::rust);
         var cases = new java.util.LinkedHashMap<String, String>();
         cases.put("public static void sort(SharedArray<Point> points) { points.sortUnstable(); }", "a record has no order");
         cases.put("public static void copy(SharedArray<Point> points) { points.copyFromSlice(points); }", "use copyWithin");
+        cases.put("public static boolean has(dev.rjc.runtime.SharedView<Point> points) { return points.contains(new Point(1, 2)); }",
+                "records are not compared in native code");
+        cases.put("public static boolean head(SharedArray<Integer> values) { return values.startsWith(values); }",
+                "an array always startsWith itself");
         cases.put("public static void built(SharedArray<Point> points) { points.sortBy(java.util.Comparator.comparingLong(Point::id)); }",
                 "a lambda or a method reference written at the call");
         cases.put("public static void byPoint(SharedArray<Point> points) { points.sortByKey(point -> \"name\"); }",

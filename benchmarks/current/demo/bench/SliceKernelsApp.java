@@ -39,6 +39,35 @@ public final class SliceKernelsApp {
             Work restoreInts = () -> { for (int i = 0; i < length; i++) sharedInts.set(i, ints[i]); };
             Work restoreFloats = () -> { for (int i = 0; i < length; i++) sharedFloats.set(i, floats[i]); };
             Work nothing = () -> { };
+            int[] sorted = ints.clone();
+            Arrays.sort(sorted);
+            int[] targets = new int[length];
+            for (int index = 0; index < length; index++) targets[index] = random.nextInt();
+            try (SharedArray<Integer> sharedSorted = SharedArray.of(int.class, length); SharedArray<Integer> sharedTargets = SharedArray.of(int.class, length)) {
+                for (int index = 0; index < length; index++) {
+                    sharedSorted.set(index, sorted[index]);
+                    sharedTargets.set(index, targets[index]);
+                }
+                try (dev.rjc.runtime.SharedView<Integer> values = sharedSorted.view(); dev.rjc.runtime.SharedView<Integer> wanted = sharedTargets.view()) {
+                    long[] check = new long[2];
+                    for (int turn = 0; turn < 2; turn++) {
+                        System.out.printf("length %d binary search per target native %.2f java %.2f | contains (absent) native %.3f java %.3f ns/element%n", length,
+                                time(length, () -> { }, () -> check[0] = SliceKernels.searchMany(values, wanted)),
+                                time(length, () -> { }, () -> {
+                                    // Arrays.binarySearch gives another index among equal elements; the values are random ints, so ties are rare.
+                                    long sum = 0;
+                                    for (int index = 0; index < length; index++) sum = sum * 31 + Arrays.binarySearch(sorted, targets[index]);
+                                    check[1] = sum;
+                                }),
+                                time(length, () -> { }, () -> check[0] = SliceKernels.contains(values, 3) ? 1 : 0),
+                                time(length, () -> { }, () -> {
+                                    boolean found = false;
+                                    for (int value : sorted) if (value == 3) { found = true; break; }
+                                    check[1] = found ? 1 : 0;
+                                }));
+                    }
+                }
+            }
             Particle[] particles = new Particle[length];
             for (int index = 0; index < length; index++) particles[index] = new Particle(floats[index], index, 0, index);
             Particle[] plainParticles = new Particle[length];

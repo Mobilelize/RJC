@@ -46,6 +46,48 @@ public final class SharedView<T> implements AutoCloseable {
         return elements.get(index);
     }
 
+    // Rust's functions of &[T]: those of SharedArray, on the viewed elements.
+
+    /** Whether an element is == the value: {@link SharedArray#contains}. */
+    @dev.rjc.upstream.Rust(value = "slice::contains", part = "&[T] of a view", adapted = "a method of SharedView<T>: SharedArray.contains on the viewed elements")
+    public boolean contains(T value) {
+        return elements.contains(value);
+    }
+
+    /** {@link SharedArray#binarySearch}. */
+    @dev.rjc.upstream.Rust(value = "slice::binary_search", part = "&[T] of a view", adapted = "a method of SharedView<T>: SharedArray.binarySearch on the viewed elements")
+    public int binarySearch(T value) {
+        return elements.binarySearch(value);
+    }
+
+    /** {@link SharedArray#isSorted}. */
+    @dev.rjc.upstream.Rust(value = "slice::is_sorted", part = "&[T] of a view", adapted = "a method of SharedView<T>: SharedArray.isSorted on the viewed elements")
+    public boolean isSorted() {
+        return elements.isSorted();
+    }
+
+    /** {@link SharedArray#startsWith(SharedView)}. */
+    @dev.rjc.upstream.Rust(value = "slice::starts_with", part = "&[T] of a view, from a view", adapted = "a method of SharedView<T>: SharedArray.startsWith on the viewed elements")
+    public boolean startsWith(SharedView<T> prefix) {
+        return elements.startsWith(prefix);
+    }
+
+    /** {@link SharedArray#endsWith(SharedView)}. */
+    @dev.rjc.upstream.Rust(value = "slice::ends_with", part = "&[T] of a view, from a view", adapted = "a method of SharedView<T>: SharedArray.endsWith on the viewed elements")
+    public boolean endsWith(SharedView<T> suffix) {
+        return elements.endsWith(suffix);
+    }
+
+    /** {@link SharedArray#partitionPoint}. */
+    @dev.rjc.upstream.Rust(value = "slice::partition_point", part = "&[T] of a view", adapted = "a method of SharedView<T>: SharedArray.partitionPoint on the viewed elements")
+    public int partitionPoint(java.util.function.Predicate<? super T> before) {
+        return elements.partitionPoint(before);
+    }
+
+    SharedArray<T> elements() {
+        return elements;
+    }
+
     /** Ends the reading. A second call does nothing. */
     @Override
     public void close() {
