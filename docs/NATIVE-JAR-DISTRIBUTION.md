@@ -219,6 +219,11 @@ public final class Simulation implements NativeObject {
 }
 ```
 
+A shared array has Rust's slice functions: `fill`, `reverse`, `swap`, `rotateLeft`, `rotateRight`,
+`copyFromSlice`, `copyWithin` and `sortUnstable` (floats in Rust's total order). In native code they
+are Rust's own; on the JVM they give the same result. Where Rust panics they throw
+`dev.rjc.rust.Panic`.
+
 A method may read and write the fields of another object of its class, as in Java
 (`other.balance -= amount;`). A field that holds a Vec or another object is used through a method.
 

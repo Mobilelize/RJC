@@ -71,8 +71,8 @@ class SharedArrayTest {
         var cases = Map.of(
                 "public static int run(SharedArray<String> items) { return items.length(); }", "SharedArray of a primitive or of a record",
                 "public static boolean run(SharedArray<Integer> items) { return items.get(0) == items.get(1); }", "native operators require primitive operands",
-                "public static int run(SharedArray<Integer> items) { items.release(); return 0; }", "with get, length and the statement set",
-                "public static int run(SharedArray<Item> items) { items.close(); return 0; }", "with get, length and the statement set",
+                "public static int run(SharedArray<Integer> items) { items.release(); return 0; }", "with get, length, the statement set, and Rust's slice functions",
+                "public static int run(SharedArray<Item> items) { items.close(); return 0; }", "with get, length, the statement set, and Rust's slice functions",
                 "public static int run(int n) { SharedArray<Item> items = SharedArray.of(Item.class, n); return items.length(); }", "a local shared array names one that the method received",
                 "public static SharedArray<Item> run(SharedArray<Item> items) { return items; }", "supported signature",
                 "public static int run(SharedArray<Item> items) { items.set(0, null); return 0; }", "without boxing");

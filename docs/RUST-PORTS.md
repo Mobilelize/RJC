@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4358 | provided | has a Java counterpart (@Rust) |
+| 4359 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3896 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 7851 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2776 | open | stable, safe, on every target, no Java counterpart yet |
+| 2775 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -175,7 +175,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `i64` | 112 of 118 | 112 of 142 |
 | `i8` | 112 of 118 | 112 of 142 |
 | `isize` | 112 of 118 | 112 of 142 |
-| `slice` | 65 of 119 | 65 of 148 |
+| `slice` | 66 of 119 | 66 of 148 |
 | `std::collections::HashMap` | 29 of 33 | 29 of 38 |
 | `std::collections::HashSet` | 27 of 30 | 27 of 37 |
 | `std::collections::hash_map::Drain` | 0 of 0 | 0 of 0 |
@@ -9626,6 +9626,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::contains` | `dev.rjc.rust.primitive.SliceMutU64.contains` | part: &mut [u64] |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceMutU8.contains` | part: &mut [u8] |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceMutUSize.contains` | part: &mut [usize] |
+| `slice::copy_from_slice` | `dev.rjc.runtime.SharedArray.copyFromSlice` | part: &mut [T]; adapted: a method of SharedArray<T>, the Java side of &mut [T] for primitives and records; the source is another shared array |
+| `slice::copy_from_slice` | `dev.rjc.runtime.SharedArray.copyFromSlice` | part: &mut [T] from &[T]; adapted: a method of SharedArray<T>, the Java side of &mut [T] for primitives and records; the source is a view |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutF32.copyFromSlice` | part: &mut [f32] |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutF64.copyFromSlice` | part: &mut [f64] |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutI16.copyFromSlice` | part: &mut [i16] |
@@ -9638,6 +9640,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutU64.copyFromSlice` | part: &mut [u64] |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutU8.copyFromSlice` | part: &mut [u8] |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutUSize.copyFromSlice` | part: &mut [usize] |
+| `slice::copy_within` | `dev.rjc.runtime.SharedArray.copyWithin` | part: &mut [T]; adapted: the range is start and end, int indexes |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceF32.endsWith` | part: &[f32] |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceF64.endsWith` | part: &[f64] |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceI16.endsWith` | part: &[i16] |
@@ -9664,6 +9667,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceMutUSize.endsWith` | part: &mut [usize] |
 | `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceU8.eqIgnoreAsciiCase` | part: &[u8] |
 | `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceMutU8.eqIgnoreAsciiCase` | part: &mut [u8] |
+| `slice::fill` | `dev.rjc.runtime.SharedArray.fill` | part: &mut [T]; adapted: a method of SharedArray<T>, the Java side of &mut [T] for primitives and records |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF32.fill` | part: &mut [f32] |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF64.fill` | part: &mut [f64] |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutI16.fill` | part: &mut [i16] |
@@ -10040,6 +10044,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::rchunks_mut` | `dev.rjc.rust.primitive.SliceMutU64.rchunksMut` | part: &mut [u64]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::rchunks_mut` | `dev.rjc.rust.primitive.SliceMutU8.rchunksMut` | part: &mut [u8]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::rchunks_mut` | `dev.rjc.rust.primitive.SliceMutUSize.rchunksMut` | part: &mut [usize]; adapted: the iterator is generic over the view class it yields, not the element type |
+| `slice::reverse` | `dev.rjc.runtime.SharedArray.reverse` | part: &mut [T]; adapted: a method of SharedArray<T>, the Java side of &mut [T] for primitives and records |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutF32.reverse` | part: &mut [f32] |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutF64.reverse` | part: &mut [f64] |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutI16.reverse` | part: &mut [i16] |
@@ -10052,6 +10057,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutU64.reverse` | part: &mut [u64] |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutU8.reverse` | part: &mut [u8] |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutUSize.reverse` | part: &mut [usize] |
+| `slice::rotate_left` | `dev.rjc.runtime.SharedArray.rotateLeft` | part: &mut [T]; adapted: int count |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutF32.rotateLeft` | part: &mut [f32] |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutF64.rotateLeft` | part: &mut [f64] |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutI16.rotateLeft` | part: &mut [i16] |
@@ -10064,6 +10070,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutU64.rotateLeft` | part: &mut [u64] |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutU8.rotateLeft` | part: &mut [u8] |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutUSize.rotateLeft` | part: &mut [usize] |
+| `slice::rotate_right` | `dev.rjc.runtime.SharedArray.rotateRight` | part: &mut [T]; adapted: int count |
 | `slice::rotate_right` | `dev.rjc.rust.primitive.SliceMutF32.rotateRight` | part: &mut [f32] |
 | `slice::rotate_right` | `dev.rjc.rust.primitive.SliceMutF64.rotateRight` | part: &mut [f64] |
 | `slice::rotate_right` | `dev.rjc.rust.primitive.SliceMutI16.rotateRight` | part: &mut [i16] |
@@ -10148,6 +10155,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::rsplitn_mut` | `dev.rjc.rust.primitive.SliceMutU64.rsplitnMut` | part: &mut [u64]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::rsplitn_mut` | `dev.rjc.rust.primitive.SliceMutU8.rsplitnMut` | part: &mut [u8]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::rsplitn_mut` | `dev.rjc.rust.primitive.SliceMutUSize.rsplitnMut` | part: &mut [usize]; adapted: the iterator is generic over the view class it yields, not the element type |
+| `slice::sort_unstable` | `dev.rjc.runtime.SharedArray.sortUnstable` | part: &mut [T]; adapted: floats sort by total_cmp, as Rust has no Ord for them; records have no order |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutI16.sortUnstable` | part: &mut [i16] |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutI32.sortUnstable` | part: &mut [i32] |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutI64.sortUnstable` | part: &mut [i64] |
@@ -10158,6 +10166,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutU64.sortUnstable` | part: &mut [u64] |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutU8.sortUnstable` | part: &mut [u8] |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutUSize.sortUnstable` | part: &mut [usize] |
+| `slice::sort_unstable_by` | `dev.rjc.runtime.SharedArray.sortUnstable` | part: &mut [T]; adapted: floats sort by total_cmp, as Rust has no Ord for them; records have no order |
 | `slice::sort_unstable_by` | `dev.rjc.rust.primitive.SliceMutF32.sortUnstableBy` | part: &mut [f32] |
 | `slice::sort_unstable_by` | `dev.rjc.rust.primitive.SliceMutF64.sortUnstableBy` | part: &mut [f64] |
 | `slice::sort_unstable_by` | `dev.rjc.rust.primitive.SliceMutI16.sortUnstableBy` | part: &mut [i16] |
@@ -10482,6 +10491,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU64.stripSuffix` | part: &mut [u64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
 | `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU8.stripSuffix` | part: &mut [u8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
 | `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutUSize.stripSuffix` | part: &mut [usize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::swap` | `dev.rjc.runtime.SharedArray.swap` | part: &mut [T]; adapted: int indexes; a negative one panics as an out-of-range usize does |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutF32.swap` | part: &mut [f32] |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutF64.swap` | part: &mut [f64] |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutI16.swap` | part: &mut [i16] |
@@ -18928,6 +18938,8 @@ the method or its class; an unstated difference fails the gate.
 | `slice::contains` | `dev.rjc.rust.primitive.SliceU64.contains` | `boolean(long)` | `boolean(long)` | same |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceU8.contains` | `boolean(byte)` | `boolean(byte)` | same |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceUSize.contains` | `boolean(long)` | `boolean(long)` | same |
+| `slice::copy_from_slice` | `dev.rjc.runtime.SharedArray.copyFromSlice` | `no rule: methods of the primitive type slice have no rule yet; slice of T: only slices of primitives have a rule` | `void(SharedArray<T>)` | differs, stated |
+| `slice::copy_from_slice` | `dev.rjc.runtime.SharedArray.copyFromSlice` | `no rule: methods of the primitive type slice have no rule yet; slice of T: only slices of primitives have a rule` | `void(SharedView<T>)` | differs, stated |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutF32.copyFromSlice` | `void(SliceF32)` | `void(SliceF32)` | same |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutF64.copyFromSlice` | `void(SliceF64)` | `void(SliceF64)` | same |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutI16.copyFromSlice` | `void(SliceI16)` | `void(SliceI16)` | same |
@@ -18940,6 +18952,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutU64.copyFromSlice` | `void(SliceU64)` | `void(SliceU64)` | same |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutU8.copyFromSlice` | `void(SliceU8)` | `void(SliceU8)` | same |
 | `slice::copy_from_slice` | `dev.rjc.rust.primitive.SliceMutUSize.copyFromSlice` | `void(SliceUSize)` | `void(SliceUSize)` | same |
+| `slice::copy_within` | `dev.rjc.runtime.SharedArray.copyWithin` | `no rule: methods of the primitive type slice have no rule yet` | `void(int, int, int)` | differs, stated |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceF32.endsWith` | `boolean(SliceF32)` | `boolean(SliceF32)` | same |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceF64.endsWith` | `boolean(SliceF64)` | `boolean(SliceF64)` | same |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceI16.endsWith` | `boolean(SliceI16)` | `boolean(SliceI16)` | same |
@@ -18966,6 +18979,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceUSize.endsWith` | `boolean(SliceUSize)` | `boolean(SliceUSize)` | same |
 | `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceMutU8.eqIgnoreAsciiCase` | `boolean(SliceU8)` | `boolean(SliceU8)` | same |
 | `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceU8.eqIgnoreAsciiCase` | `boolean(SliceU8)` | `boolean(SliceU8)` | same |
+| `slice::fill` | `dev.rjc.runtime.SharedArray.fill` | `no rule: methods of the primitive type slice have no rule yet` | `void(T)` | differs, stated |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF32.fill` | `void(float)` | `void(float)` | same |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF64.fill` | `void(double)` | `void(double)` | same |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutI16.fill` | `void(short)` | `void(short)` | same |
@@ -19342,6 +19356,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::rchunks_mut` | `dev.rjc.rust.primitive.SliceMutU64.rchunksMut` | `RChunksMut<Long>(long)` | `RChunksMut<SliceMutU64>(long)` | differs, stated |
 | `slice::rchunks_mut` | `dev.rjc.rust.primitive.SliceMutU8.rchunksMut` | `RChunksMut<Byte>(long)` | `RChunksMut<SliceMutU8>(long)` | differs, stated |
 | `slice::rchunks_mut` | `dev.rjc.rust.primitive.SliceMutUSize.rchunksMut` | `RChunksMut<Long>(long)` | `RChunksMut<SliceMutUSize>(long)` | differs, stated |
+| `slice::reverse` | `dev.rjc.runtime.SharedArray.reverse` | `no rule: methods of the primitive type slice have no rule yet` | `void()` | differs, stated |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutF32.reverse` | `void()` | `void()` | same |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutF64.reverse` | `void()` | `void()` | same |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutI16.reverse` | `void()` | `void()` | same |
@@ -19354,6 +19369,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutU64.reverse` | `void()` | `void()` | same |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutU8.reverse` | `void()` | `void()` | same |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutUSize.reverse` | `void()` | `void()` | same |
+| `slice::rotate_left` | `dev.rjc.runtime.SharedArray.rotateLeft` | `no rule: methods of the primitive type slice have no rule yet` | `void(int)` | differs, stated |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutF32.rotateLeft` | `void(long)` | `void(long)` | same |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutF64.rotateLeft` | `void(long)` | `void(long)` | same |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutI16.rotateLeft` | `void(long)` | `void(long)` | same |
@@ -19366,6 +19382,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutU64.rotateLeft` | `void(long)` | `void(long)` | same |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutU8.rotateLeft` | `void(long)` | `void(long)` | same |
 | `slice::rotate_left` | `dev.rjc.rust.primitive.SliceMutUSize.rotateLeft` | `void(long)` | `void(long)` | same |
+| `slice::rotate_right` | `dev.rjc.runtime.SharedArray.rotateRight` | `no rule: methods of the primitive type slice have no rule yet` | `void(int)` | differs, stated |
 | `slice::rotate_right` | `dev.rjc.rust.primitive.SliceMutF32.rotateRight` | `void(long)` | `void(long)` | same |
 | `slice::rotate_right` | `dev.rjc.rust.primitive.SliceMutF64.rotateRight` | `void(long)` | `void(long)` | same |
 | `slice::rotate_right` | `dev.rjc.rust.primitive.SliceMutI16.rotateRight` | `void(long)` | `void(long)` | same |
@@ -19450,6 +19467,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::rsplitn_mut` | `dev.rjc.rust.primitive.SliceMutU64.rsplitnMut` | `RSplitNMut<Long, Predicate<Long>>(long, Predicate<Long>)` | `RSplitNMut<SliceMutU64>(long, Predicate<Long>)` | differs, stated |
 | `slice::rsplitn_mut` | `dev.rjc.rust.primitive.SliceMutU8.rsplitnMut` | `RSplitNMut<Byte, Predicate<Byte>>(long, Predicate<Byte>)` | `RSplitNMut<SliceMutU8>(long, Predicate<Byte>)` | differs, stated |
 | `slice::rsplitn_mut` | `dev.rjc.rust.primitive.SliceMutUSize.rsplitnMut` | `RSplitNMut<Long, Predicate<Long>>(long, Predicate<Long>)` | `RSplitNMut<SliceMutUSize>(long, Predicate<Long>)` | differs, stated |
+| `slice::sort_unstable` | `dev.rjc.runtime.SharedArray.sortUnstable` | `no rule: methods of the primitive type slice have no rule yet` | `void()` | differs, stated |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutI16.sortUnstable` | `void()` | `void()` | same |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutI32.sortUnstable` | `void()` | `void()` | same |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutI64.sortUnstable` | `void()` | `void()` | same |
@@ -19460,6 +19478,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutU64.sortUnstable` | `void()` | `void()` | same |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutU8.sortUnstable` | `void()` | `void()` | same |
 | `slice::sort_unstable` | `dev.rjc.rust.primitive.SliceMutUSize.sortUnstable` | `void()` | `void()` | same |
+| `slice::sort_unstable_by` | `dev.rjc.runtime.SharedArray.sortUnstable` | `no rule: methods of the primitive type slice have no rule yet` | `void()` | differs, stated |
 | `slice::sort_unstable_by` | `dev.rjc.rust.primitive.SliceMutF32.sortUnstableBy` | `void(BiFunction<Float, Float, Ordering>)` | `void(BiFunction<Float,Float,Ordering>)` | same |
 | `slice::sort_unstable_by` | `dev.rjc.rust.primitive.SliceMutF64.sortUnstableBy` | `void(BiFunction<Double, Double, Ordering>)` | `void(BiFunction<Double,Double,Ordering>)` | same |
 | `slice::sort_unstable_by` | `dev.rjc.rust.primitive.SliceMutI16.sortUnstableBy` | `void(BiFunction<Short, Short, Ordering>)` | `void(BiFunction<Short,Short,Ordering>)` | same |
@@ -19784,6 +19803,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU64.stripSuffix` | `Option<SliceU64>(P)` | `Option<SliceU64>(SliceU64)` | differs, stated |
 | `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU8.stripSuffix` | `Option<SliceU8>(P)` | `Option<SliceU8>(SliceU8)` | differs, stated |
 | `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceUSize.stripSuffix` | `Option<SliceUSize>(P)` | `Option<SliceUSize>(SliceUSize)` | differs, stated |
+| `slice::swap` | `dev.rjc.runtime.SharedArray.swap` | `no rule: methods of the primitive type slice have no rule yet` | `void(int, int)` | differs, stated |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutF32.swap` | `void(long, long)` | `void(long, long)` | same |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutF64.swap` | `void(long, long)` | `void(long, long)` | same |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutI16.swap` | `void(long, long)` | `void(long, long)` | same |

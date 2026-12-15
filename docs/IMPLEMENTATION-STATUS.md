@@ -4,6 +4,12 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Rust slice functions on shared arrays (2026-12-14)
+
+`SharedArray.fill/reverse/swap/rotateLeft/rotateRight/copyFromSlice/copyWithin/sortUnstable` are
+Rust's slice functions in native code and give the same results and panics on the JVM
+([decision](ARCHITECTURE.md)). Example `SliceFunctions` runs in `NativeExecutionTest`.
+
 ### Fields of another native object (2026-12-14)
 
 A method reads and writes `other.field` of another object of its class, as Java allows
@@ -39,7 +45,7 @@ shared arrays; the example `SharedWorld` printed the same five times on each of 
 With `view` many threads read one array; the example `SharedReading` did the same. Closing the view
 and freeing the array while four threads read, 2,000 to 4,000 times on each of Java 8, 17, 21 and
 25, gave only the documented exceptions.
-`rjcVerifyLocal` passed with 446 JUnit tests and 42 Python tool tests.
+`rjcVerifyLocal` passed with 448 JUnit tests and 42 Python tool tests.
 
 ### Critical calls without an annotation (2026-12-14)
 

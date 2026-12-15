@@ -1,5 +1,7 @@
 package dev.rjc.runtime;
 
+import dev.rjc.rust.Panic;
+import dev.rjc.upstream.Rust;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import java.nio.Buffer;
@@ -157,6 +159,142 @@ public abstract class SharedArray<T> implements AutoCloseable {
 
     /** Replaces the element at the index. */
     public abstract void set(int index, T value);
+
+    // Rust's slice functions on the elements. In native code each is that function on the
+    // `&mut [T]` of the array; here it is the same work through get and set. Where Rust panics,
+    // these throw dev.rjc.rust.Panic, before they change an element. Indexes are Java ints; a
+    // negative one is out of range, as Rust's usize of it would be.
+
+    /** Every element becomes the value. */
+    @Rust(value = "slice::fill", part = "&mut [T]", adapted = "a method of SharedArray<T>, the Java side of &mut [T] for primitives and records")
+    public final void fill(T value) {
+        Objects.requireNonNull(value, "element");
+        writable();
+        for (int index = 0; index < length; index++) set(index, value);
+    }
+
+    /** The elements in the opposite order. */
+    @Rust(value = "slice::reverse", part = "&mut [T]", adapted = "a method of SharedArray<T>, the Java side of &mut [T] for primitives and records")
+    public final void reverse() {
+        writable();
+        for (int low = 0, high = length - 1; low < high; low++, high--) exchange(low, high);
+    }
+
+    /** Exchanges two elements. */
+    @Rust(value = "slice::swap", part = "&mut [T]", adapted = "int indexes; a negative one panics as an out-of-range usize does")
+    public final void swap(int a, int b) {
+        writable();
+        if (a < 0 || a >= length || b < 0 || b >= length) throw new Panic("index out of bounds");
+        exchange(a, b);
+    }
+
+    /** Moves the first mid elements to the end; the element at mid becomes the first. */
+    @Rust(value = "slice::rotate_left", part = "&mut [T]", adapted = "int count")
+    public final void rotateLeft(int mid) {
+        writable();
+        if (mid < 0 || mid > length) throw new Panic("mid > len");
+        rotate(mid);
+    }
+
+    /** Moves the last k elements to the front. */
+    @Rust(value = "slice::rotate_right", part = "&mut [T]", adapted = "int count")
+    public final void rotateRight(int k) {
+        writable();
+        if (k < 0 || k > length) throw new Panic("k > len");
+        rotate(length - k);
+    }
+
+    /** Copies the elements of source, which has the same length, into this array. */
+    @Rust(value = "slice::copy_from_slice", part = "&mut [T]", adapted = "a method of SharedArray<T>, the Java side of &mut [T] for primitives and records; the source is another shared array")
+    public final void copyFromSlice(SharedArray<T> source) {
+        writable();
+        if (source.length != length) throw new Panic("source slice length does not match destination slice length");
+        List<T> values = new ArrayList<>(length);
+        for (int index = 0; index < length; index++) values.add(source.get(index));
+        for (int index = 0; index < length; index++) set(index, values.get(index));
+    }
+
+    /** Copies the elements of a view, which has the same length, into this array. */
+    @Rust(value = "slice::copy_from_slice", part = "&mut [T] from &[T]", adapted = "a method of SharedArray<T>, the Java side of &mut [T] for primitives and records; the source is a view")
+    public final void copyFromSlice(SharedView<T> source) {
+        writable();
+        if (source.length() != length) throw new Panic("source slice length does not match destination slice length");
+        List<T> values = new ArrayList<>(length);
+        for (int index = 0; index < length; index++) values.add(source.get(index));
+        for (int index = 0; index < length; index++) set(index, values.get(index));
+    }
+
+    /** Copies the elements from start up to end to the place that begins at dest, as if through a copy. */
+    @Rust(value = "slice::copy_within", part = "&mut [T]", adapted = "the range is start and end, int indexes")
+    public final void copyWithin(int start, int end, int dest) {
+        writable();
+        if (start < 0 || start > end) throw new Panic("slice index starts after it ends");
+        if (end > length) throw new Panic("range end index out of range for slice");
+        if (dest < 0 || dest > length - (end - start)) throw new Panic("dest is out of bounds");
+        List<T> values = new ArrayList<>(end - start);
+        for (int index = start; index < end; index++) values.add(get(index));
+        for (int index = 0; index < values.size(); index++) set(dest + index, values.get(index));
+    }
+
+    /**
+     * Sorts the elements: numbers, chars and booleans in Rust's order (Ord), floats and doubles in
+     * the total order of {@code f32::total_cmp}: -NaN, -Infinity, ..., -0.0, 0.0, ..., Infinity, NaN.
+     * Elements that compare equal have the same bits, so the result does not depend on the method.
+     */
+    @Rust(value = {"slice::sort_unstable", "slice::sort_unstable_by"}, part = "&mut [T]",
+            adapted = "floats sort by total_cmp, as Rust has no Ord for them; records have no order")
+    public final void sortUnstable() {
+        writable();
+        java.util.Comparator<Object> order;
+        if (type == Float.class) {
+            order = (a, b) -> Integer.compare(total((Float) a), total((Float) b));
+        } else if (type == Double.class) {
+            order = (a, b) -> Long.compare(total((Double) a), total((Double) b));
+        } else if (Comparable.class.isAssignableFrom(type)) {
+            order = (a, b) -> {
+                @SuppressWarnings("unchecked")
+                var first = (Comparable<Object>) a;
+                return first.compareTo(b);
+            };
+        } else {
+            throw new UnsupportedOperationException(type.getName() + " has no order: Rust sorts a record with sort_unstable_by");
+        }
+        Object[] values = new Object[length];
+        for (int index = 0; index < length; index++) values[index] = get(index);
+        java.util.Arrays.sort(values, order);
+        for (int index = 0; index < length; index++) {
+            @SuppressWarnings("unchecked")
+            T value = (T) values[index];
+            set(index, value);
+        }
+    }
+
+    /** The key of f32::total_cmp: the bits, with those below the sign flipped for a negative value. */
+    private static int total(Float value) {
+        int bits = Float.floatToRawIntBits(value);
+        return bits ^ ((bits >> 31) >>> 1);
+    }
+
+    private static long total(Double value) {
+        long bits = Double.doubleToRawLongBits(value);
+        return bits ^ ((bits >> 63) >>> 1);
+    }
+
+    private void writable() {
+        if (closed || Thread.currentThread() != owner || readable) throw unusable();
+    }
+
+    private void exchange(int a, int b) {
+        T first = get(a);
+        set(a, get(b));
+        set(b, first);
+    }
+
+    private void rotate(int mid) {
+        List<T> values = new ArrayList<>(length);
+        for (int index = 0; index < length; index++) values.add(get((index + mid) % Math.max(1, length)));
+        for (int index = 0; index < length; index++) set(index, values.get(index));
+    }
 
     /** For a part: the index that its first element has in the whole array. Otherwise 0. */
     public final int start() {

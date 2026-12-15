@@ -1,0 +1,12 @@
+ffm25 length 1000 sort int native 8.70 java 50.00 | sort float native 18.70 java 103.40 | fill native 2.100 java 11.100 | reverse native 2.900 ns/element
+ffm25 length 1000 sort int native 9.60 java 35.00 | sort float native 15.10 java 68.50 | fill native 1.900 java 8.700 | reverse native 2.200 ns/element
+jni8 length 1000 sort int native 5.50 java 39.10 | sort float native 11.70 java 41.40 | fill native 0.400 java 6.200 | reverse native 0.300 ns/element
+jni8 length 1000 sort int native 7.30 java 23.60 | sort float native 13.80 java 53.40 | fill native 0.500 java 12.600 | reverse native 0.300 ns/element
+ffm25 length 100000 sort int native 10.09 java 42.57 | sort float native 18.75 java 51.77 | fill native 0.049 java 0.904 | reverse native 0.069 ns/element
+ffm25 length 100000 sort int native 9.57 java 42.79 | sort float native 18.76 java 52.00 | fill native 0.043 java 0.029 | reverse native 0.043 ns/element
+jni8 length 100000 sort int native 9.62 java 40.04 | sort float native 18.77 java 54.65 | fill native 0.045 java 0.111 | reverse native 0.032 ns/element
+jni8 length 100000 sort int native 9.64 java 40.71 | sort float native 18.57 java 54.89 | fill native 0.030 java 0.109 | reverse native 0.040 ns/element
+ffm25 length 1000000 sort int native 11.74 java 53.06 | sort float native 23.51 java 61.84 | fill native 0.035 java 0.035 | reverse native 0.042 ns/element
+ffm25 length 1000000 sort int native 11.39 java 53.55 | sort float native 22.38 java 62.16 | fill native 0.035 java 0.032 | reverse native 0.035 ns/element
+jni8 length 1000000 sort int native 14.11 java 49.91 | sort float native 21.93 java 69.65 | fill native 0.033 java 0.111 | reverse native 0.033 ns/element
+jni8 length 1000000 sort int native 11.71 java 49.03 | sort float native 21.53 java 69.67 | fill native 0.033 java 0.110 | reverse native 0.039 ns/element

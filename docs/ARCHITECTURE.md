@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-15 — Rust's slice functions on shared arrays
+
+`SharedArray` has `fill`, `reverse`, `swap`, `rotateLeft`, `rotateRight`, `copyFromSlice` (from an
+array or a view), `copyWithin` and `sortUnstable`. In native code each is Rust's function on the
+array's `&mut [T]` (`SharedSlices`, one generic Rust function per method, emitted only when called).
+On the JVM, SharedArray does the same work through get and set.
+
+- **Rust's rules on both sides:** where Rust panics (an index or a count out of range, lengths that
+  differ) both throw `dev.rjc.rust.Panic`, before any element changes, as the generated slice
+  classes do. A negative int is out of range, as Rust's `usize` of it would be.
+- **Sorting:** integers, chars and booleans by `Ord`; floats and doubles by `total_cmp`
+  (-NaN < -Infinity < ... < -0.0 < 0.0 < ... < NaN), with every bit kept. Equal elements have equal
+  bits, so an unstable sort gives one result. Records have no order and are refused; Rust sorts them
+  with `sort_unstable_by`, which needs a closure.
+- **Aliasing:** an array copied onto itself is refused at build time (`copyWithin` does that).
+- **Measured** (`slice-functions.txt`): sorting 100,000 ints 9.6 ns per element native against 42.6
+  for `Arrays.sort(int[])`; floats 18.8 against 52. `fill` and `reverse` of large arrays run at
+  memory speed on both; one call on 1,000 elements is too short for the timer (noisy numbers).
+
 ### D-2026-12-14-14 — Fields of another native object
 
 Java lets a class name the private fields of another object of the class (`other.balance`). In

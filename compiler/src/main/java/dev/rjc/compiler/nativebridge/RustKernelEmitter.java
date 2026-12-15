@@ -532,6 +532,7 @@ public final class RustKernelEmitter {
                 }
             }
             JavaLibrary.write(generated, called);
+            SharedSlices.write(generated, called);
             // JVM code may enter native code only through a generated binding. A call to any other
             // native method would run its authored body on the JVM, so it is an error.
             var bound = new HashSet<ExecutableElement>(packaged ? exports : nativeMethods.keySet());
@@ -889,6 +890,43 @@ public final class RustKernelEmitter {
                 throw unsupported(expression, "a field of another native object that holds a Rust value or an object is used through the methods of that object");
             }
             return new Local(local.name() + "." + member.name().substring("this.".length()), member.type());
+        }
+
+        /** A Rust slice function on a shared array (SharedSlices), as a statement; null for another method. */
+        private Expr sharedSlice(MethodInvocationTree call, Local array, Slice elements, Map<Element, Local> names,
+                                 Collection<ExecutableElement> callees) {
+            String name = element(call).getSimpleName().toString();
+            String kind = elements.element() instanceof Primitive primitive ? primitive.rustType : "";
+            var method = SharedSlices.find(name, kind);
+            if (method == null) return null;
+            if (name.equals("sortUnstable") && !(elements.element() instanceof Primitive)) {
+                throw unsupported(call, "a record has no order: Rust sorts records with sort_unstable_by, which native code does not take yet");
+            }
+            var arguments = new ArrayList<Expr>(List.of(new Read(array)));
+            var parameters = new ArrayList<Type>(List.of(array.type()));
+            for (var argument : call.getArguments()) {
+                Expr value;
+                if (name.equals("copyFromSlice")) {
+                    var source = sharedLocal(argument, names);
+                    if (source == null) throw unsupported(argument, "copyFromSlice takes a shared array or view that the method received");
+                    if (source.name().equals(array.name())) {
+                        throw unsupported(argument, "an array is not copied onto itself: Rust lends it once; use copyWithin");
+                    }
+                    if (!((Slice) source.type()).element().equals(elements.element())) {
+                        throw unsupported(argument, "the source has another element type");
+                    }
+                    value = new Read(source);
+                } else if (name.equals("fill")) {
+                    value = scalar(argument, names, callees);
+                    if (elements.element() instanceof Primitive primitive) value = PrimitiveSemantics.convert(value, primitive);
+                    if (!value.type().equals(elements.element())) throw unsupported(argument, "the value disagrees with the array's element type");
+                } else {
+                    value = PrimitiveSemantics.convert(scalar(argument, names, callees), Primitive.I32);
+                }
+                arguments.add(value);
+                parameters.add(value.type());
+            }
+            return new StaticCall(method.rustName(), new Signature(UNIT, parameters), arguments, method.panics(), StaticCall.Moves.NONE);
         }
 
         /** The layout of a record that a native method returns to the JVM; null for another type and a record of shared arrays. */
@@ -1856,10 +1894,13 @@ public final class RustKernelEmitter {
             }
             if (expression instanceof MethodInvocationTree call && sharedArray(element(call), null) && !sharedArray(element(call), "get")) {
                 var array = call.getMethodSelect() instanceof MemberSelectTree select ? sharedLocal(select.getExpression(), names) : null;
-                if (array == null || !sharedArray(element(call), "length")) {
-                    throw unsupported(call, "native code uses a shared array through its parameter, with get, length and the statement set");
+                if (array != null && sharedArray(element(call), "length")) return new ArrayLength(array);
+                if (array != null && array.type() instanceof Slice elements && elements.mutable()) {
+                    var slice = sharedSlice(call, array, elements, names, callees);
+                    if (slice != null) return slice;
                 }
-                return new ArrayLength(array);
+                throw unsupported(call, "native code uses a shared array through its parameter, with get, length, the statement set, "
+                        + "and Rust's slice functions " + SharedSlices.names());
             }
             // An element of a primitive array: javac types it as the box, but it is never null.
             var shared = sharedElement(expression, names, callees);

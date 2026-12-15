@@ -1,5 +1,20 @@
 # Exploratory benchmark results
 
+## Rust slice functions on shared arrays (2026-12-14)
+
+[`SliceKernels`](../benchmarks/current/demo/bench/SliceKernels.java): Rust's slice function on a
+shared array against `java.util.Arrays` on a plain array, ns per element, one call timed, best of
+21 rounds (`slice-functions.txt`).
+
+| Length | Sort int native | `Arrays.sort(int[])` | Sort float native | `Arrays.sort(float[])` |
+|---:|---:|---:|---:|---:|
+| 100,000 (FFM, Java 25) | 9.6-10.1 | 42.6-42.8 | 18.8 | 51.8-52.0 |
+| 100,000 (JNI, Java 8) | 9.6 | 40.0-40.7 | 18.6-18.8 | 54.7-54.9 |
+| 1,000,000 (FFM, Java 25) | 11.4-11.7 | 53.1-53.6 | 22.4-23.5 | 61.8-62.2 |
+
+- `fill` of 1,000,000 ints: 0.035 ns per element native, 0.032-0.035 `Arrays.fill` on Java 25,
+  0.11 on Java 8. At 1,000 elements one call is too short for the timer; those numbers are noise.
+
 ## Records as results (2026-12-14)
 
 [`RecordCall`](../benchmarks/current/demo/bench/RecordCall.java): a native method that returns a
