@@ -208,6 +208,20 @@ JVMs. `Math.random()` is refused: pass the number in.
 record is a struct whose values Java and Rust both read directly. Any other class with fields in
 the native scope fails the build, and classes outside the scope stay on the JVM.
 
+A method of a `NativeObject` class takes shared arrays, views and records too, so an object can keep
+its settings in Rust and work on the game's data in place:
+
+```java
+public final class Simulation implements NativeObject {
+    private float gravity;
+    public Simulation(float gravity) { this.gravity = gravity; }
+    public int step(SharedArray<Body> bodies, float time) { ... }
+}
+```
+
+As in Rust, one array cannot be passed twice to one call, and an object cannot be passed to its own
+method: the call throws `IllegalArgumentException`.
+
 **Whole records.** A native method also takes a record, like a struct in Rust. The record may hold
 numbers, other records and shared arrays; its source is a native helper like the element's:
 

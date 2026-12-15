@@ -968,22 +968,25 @@ public final class RustKernelEmitter {
                     || !constructor && !asciiIdentifier(method.getName().toString())
                     || !constructor && returned.getKind() != TypeKind.VOID && Primitive.from(returned.getKind()) == null
                     || symbol.getParameters().stream().anyMatch(parameter -> Primitive.from(parameter.asType().getKind()) == null
-                            && (constructor || objectReference(parameter.asType()) == null
+                            && (constructor || objectReference(parameter.asType()) == null && carriedType(parameter.asType()) == null
                                     && RustRegionSource.SliceParameter.of(valueType(parameter.asType())) == null))) {
-                throw unsupported(method, "a method of a native object takes primitives, slices of primitives and native objects, "
-                        + "its constructor primitives; a method returns a primitive or nothing");
+                throw unsupported(method, "a method of a native object takes primitives, native objects, shared arrays and views, "
+                        + "records, and slices of primitives; its constructor primitives; a method returns a primitive or nothing");
             }
-            if (symbol.getParameters().stream().anyMatch(parameter -> objectReference(parameter.asType()) != null)
-                    && symbol.getParameters().stream().anyMatch(parameter -> objectReference(parameter.asType()) == null
-                            && !parameter.asType().getKind().isPrimitive())) {
-                throw unsupported(method, "a method that receives a native object takes no slices yet");
+            boolean slices = symbol.getParameters().stream()
+                    .anyMatch(parameter -> RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null);
+            if (slices && symbol.getParameters().stream().anyMatch(parameter -> objectReference(parameter.asType()) != null
+                    || carriedType(parameter.asType()) != null)) {
+                throw unsupported(method, "a method of a native object that takes a slice (such as SliceI32) takes no native object, "
+                        + "shared array or record: use a SharedArray instead of the slice");
             }
             var names = new LinkedHashMap<Element, Local>(objects.get(symbol.getEnclosingElement()).members());
             for (int index = 0; index < symbol.getParameters().size(); index++) {
                 var parameter = symbol.getParameters().get(index);
                 var received = objectReference(parameter.asType());
                 names.put(parameter, new Local("arg" + index, parameter.asType().getKind().isPrimitive()
-                        ? Primitive.from(parameter.asType().getKind()) : received != null ? received : valueType(parameter.asType())));
+                        ? Primitive.from(parameter.asType().getKind()) : received != null ? received
+                        : carriedType(parameter.asType()) != null ? carriedType(parameter.asType()) : valueType(parameter.asType())));
             }
             Type result = constructor || returned.getKind() == TypeKind.VOID ? UNIT : Primitive.from(returned.getKind());
             var callees = calls.get(symbol);
@@ -1025,15 +1028,42 @@ public final class RustKernelEmitter {
             if (!kernel.entry()) return;
             String name = object.prefix() + (constructor ? "new" : method.getName().toString());
             var abi = constructor || fallible ? NativeSignature.CHECKED_SCALAR : NativeSignature.SCALAR;
-            // A native object crosses the boundary as its address.
+            // A native object crosses the boundary as its address; a shared array as its address and length,
+            // a record as its primitives. own has the Rust parameters, in which a record of shared arrays is in parts.
             var structs = new ArrayList<String>();
-            for (var parameter : symbol.getParameters()) {
-                var received = objectReference(parameter.asType());
+            var carried = new ArrayList<Type>();
+            for (var parameter : own) {
+                var java = symbol.getParameters().get(Integer.parseInt(parameter.name().replaceAll("^arg(\\d+).*", "$1")));
+                var received = parameter.name().equals("arg" + symbol.getParameters().indexOf(java)) ? objectReference(java.asType()) : null;
                 structs.add(received == null ? null : received.rust().substring("&mut ".length()));
+                carried.add(received == null ? parameter.type() : Primitive.I64);
             }
-            var signature = new Signature(graph.signature().result(), IntStream.range(0, own.size())
-                    .mapToObj(index -> structs.get(index) == null ? own.get(index).type() : (Type) Primitive.I64).toList());
+            var signature = new Signature(graph.signature().result(), carried);
             String initial = !constructor ? null : object.struct() + "::rjc_initial()";
+            var passedArguments = new ArrayList<String>();
+            var bindingTypes = new ArrayList<Type>();
+            var passedTypes = new ArrayList<String>();
+            for (var parameter : symbol.getParameters()) {
+                String argument = parameter.getSimpleName().toString();
+                if (objectReference(parameter.asType()) != null) {
+                    passedArguments.add(argument + ".__rjc.use()");
+                    bindingTypes.add(Primitive.I64);
+                    passedTypes.add("long");
+                } else {
+                    carry(argument, parameter.asType(), passedArguments, bindingTypes, passedTypes);
+                }
+            }
+            if (!RustRegionSource.hasSlices(signature) && RustRegionSource.carriesParts(signature)) {
+                if (bindingTypes.size() + 1 > NativeSignature.MAX_SCALAR_PARAMETERS) throw unsupported(method, "too many native parameters");
+                generated.append(RustRegionSource.objectExport(abi, name, rustName, signature, fallible, initial, object.struct(), structs));
+                if (!packaged) return;
+                checkArgumentNames(method, symbol);
+                int start = Math.toIntExact(trees.getSourcePositions().getStartPosition(unit, method.getBody()));
+                int end = Math.toIntExact(trees.getSourcePositions().getEndPosition(unit, method.getBody()));
+                bindings.add(new Binding(name, abi, passedArguments, start + 1, end, 0, new Signature(signature.result(), bindingTypes),
+                        List.copyOf(passedTypes), "method", symbol.getEnclosingElement().getSimpleName().toString()));
+                return;
+            }
             var javaTypes = new ArrayList<>(IntStream.range(0, own.size()).mapToObj(index -> structs.get(index) == null
                     ? symbol.getParameters().get(index).asType().toString() : "long").toList());
             if (RustRegionSource.hasSlices(signature)) {
@@ -1049,9 +1079,7 @@ public final class RustKernelEmitter {
             }
             if (!packaged) return;
             var arguments = new ArrayList<>(symbol.getParameters().stream().map(parameter -> parameter.getSimpleName().toString()).toList());
-            if (arguments.stream().anyMatch(argument -> !asciiIdentifier(argument) || argument.startsWith("__rjc"))) {
-                throw unsupported(method, "native-JAR parameter names must be ASCII and outside the generated binding namespace");
-            }
+            checkArgumentNames(method, symbol);
             // The class the JVM sees passes the handle of each object, checked as its own is.
             for (int index = 0; index < arguments.size(); index++) {
                 if (structs.get(index) != null) arguments.set(index, arguments.get(index) + ".__rjc.use()");
@@ -1060,6 +1088,13 @@ public final class RustKernelEmitter {
             int end = Math.toIntExact(trees.getSourcePositions().getEndPosition(unit, method.getBody()));
             bindings.add(new Binding(name, abi, arguments, start + 1, end, 0, signature, List.copyOf(javaTypes),
                     constructor ? "new" : "method", symbol.getEnclosingElement().getSimpleName().toString()));
+        }
+
+        private void checkArgumentNames(MethodTree method, ExecutableElement symbol) {
+            if (symbol.getParameters().stream().map(parameter -> parameter.getSimpleName().toString())
+                    .anyMatch(argument -> !asciiIdentifier(argument) || argument.startsWith("__rjc"))) {
+                throw unsupported(method, "native-JAR parameter names must be ASCII and outside the generated binding namespace");
+            }
         }
 
         void emitMethod(StringBuilder generated, Kernel kernel, Set<String> checked, boolean packaged, List<Binding> bindings) {
@@ -1783,6 +1818,22 @@ public final class RustKernelEmitter {
                             throw unsupported(given, "one native object cannot be passed twice to a call, or be passed to a method of the object that holds it");
                         }
                         value = new Read(local);
+                    } else if (bundle(declared) != null) {
+                        // A record of shared arrays goes on in parts, as to a static helper.
+                        var given = component(call.getArguments().get(index), names);
+                        if (given == null) throw unsupported(call.getArguments().get(index), "a record that holds shared arrays is passed on as the method received it");
+                        for (var part : Bundle.flat(List.of(given))) {
+                            arguments.add(new Read(part));
+                            parameters.add(part.type());
+                        }
+                        continue;
+                    } else if (carriedType(declared) != null) {
+                        // A shared array, a view or a record: rustc checks that a shared array is not lent twice.
+                        var lent = sharedElements(declared) != null ? sharedLocal(call.getArguments().get(index), names) : null;
+                        value = lent != null ? new Read(lent) : scalar(call.getArguments().get(index), names, callees);
+                        if (!carriedType(declared).equals(value.type())) {
+                            throw unsupported(call.getArguments().get(index), "the argument must have the parameter's type");
+                        }
                     } else {
                         var slice = valueType(declared);
                         value = scalar(call.getArguments().get(index), names, callees);

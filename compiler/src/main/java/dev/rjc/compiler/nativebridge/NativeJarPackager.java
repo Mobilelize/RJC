@@ -312,9 +312,10 @@ public final class NativeJarPackager {
                 // Only the object holds the handle: when both are unreachable and not closed, the Rust value is freed.
                 case "new" -> "{ this.__rjc = dev.rjc.runtime.NativeHandle.open(" + call + passed + "), "
                         + binding + "::call_" + method.name().substring(0, method.name().length() - 3) + "close); }";
-                case "method" -> "{ " + distinct(method.arguments()) + "try { "
-                        + (method.scalar().result() instanceof Primitive ? "return " : "") + call + "__rjc.use()"
-                        + (passed.isEmpty() ? "" : ", " + passed) + "); } finally { " + handles(method.arguments()).stream()
+                // Shared arrays are lent for the call as to a static method, inside the use of the handles.
+                case "method" -> "{ " + distinct(method.arguments()) + "try "
+                        + entry(method, call + "__rjc.use()" + (passed.isEmpty() ? "" : ", " + passed) + ")")
+                        + " finally { " + handles(method.arguments()).stream()
                                 .map(handle -> handle + ".done(); ").collect(Collectors.joining()) + "} }";
                 default -> entry(method, call + passed + ")");
             }));

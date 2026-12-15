@@ -296,6 +296,20 @@ final class RustRegionSource {
         return signature.parameters().stream().anyMatch(type -> type instanceof NativeIr.Slice || type instanceof ValueRecord);
     }
 
+    /** A shared array or view: the binding passes its address and its length as two primitives. */
+    private static String sharedFromBits(int index, NativeIr.Slice elements, List<String> arguments, StringBuilder code) {
+        String element = type(elements.element());
+        String access = elements.mutable() ? "mut" : "const";
+        String borrow = elements.mutable() ? "&mut " : "&";
+        arguments.add("bits" + index + ": i64");
+        arguments.add("len" + index + ": i64");
+        code.append("    let slice").append(index).append(": ").append(borrow).append("[").append(element).append("] = if len").append(index)
+                .append(" == 0 { ").append(borrow).append("[] } else { unsafe { core::slice::from_raw_parts")
+                .append(elements.mutable() ? "_mut" : "").append("(bits").append(index)
+                .append(" as *").append(access).append(" ").append(element).append(", len").append(index).append(" as usize) } };\n");
+        return "slice" + index;
+    }
+
     /** A record that arrives as one i64 for each primitive in it. */
     private static String recordFromBits(ValueRecord record, String name, List<String> arguments) {
         var fields = new java.util.ArrayList<String>();
@@ -340,17 +354,7 @@ final class RustRegionSource {
                 continue;
             }
             if (type instanceof NativeIr.Slice elements) {
-                // The address crosses as a number: the binding passes it and the length as two primitives.
-                String element = type(elements.element());
-                String access = elements.mutable() ? "mut" : "const";
-                String borrow = elements.mutable() ? "&mut " : "&";
-                arguments.add("bits" + index + ": i64");
-                arguments.add("len" + index + ": i64");
-                slices.append("    let slice").append(index).append(": ").append(borrow).append("[").append(element).append("] = if len").append(index)
-                        .append(" == 0 { ").append(borrow).append("[] } else { unsafe { core::slice::from_raw_parts")
-                        .append(elements.mutable() ? "_mut" : "").append("(bits").append(index)
-                        .append(" as *").append(access).append(" ").append(element).append(", len").append(index).append(" as usize) } };\n");
-                passed.add("slice" + index);
+                passed.add(sharedFromBits(index, elements, arguments, slices));
                 continue;
             }
             if (type instanceof ValueRecord record) {
@@ -402,7 +406,8 @@ final class RustRegionSource {
     /**
      * The exported function of a constructor or a method of a native object. A constructor
      * (initial is the struct with its fields at their first values) returns the address of the new
-     * object; a method receives that address first.
+     * object; a method receives that address first. Its parameters are the Rust types: a shared array
+     * or a record arrives in parts, another native object as its address (its struct in structs).
      */
     static String objectExport(NativeSignature abi, String method, String target, Signature signature, boolean fallible,
                                String initial, String struct, List<String> structs) {
@@ -413,6 +418,16 @@ final class RustRegionSource {
         if (!constructor) arguments.add("handle: i64");
         passed.add(constructor ? "&mut object" : "this");
         for (int index = 0; index < signature.parameters().size(); index++) {
+            var type = signature.parameters().get(index);
+            if (type instanceof NativeIr.Slice elements) {
+                // Safety: as for a shared array of a static method; see sliceExport.
+                passed.add(sharedFromBits(index, elements, arguments, objects));
+                continue;
+            }
+            if (type instanceof ValueRecord record) {
+                passed.add(recordFromBits(record, "bits" + index, arguments));
+                continue;
+            }
             arguments.add("bits" + index + ": i64");
             if (structs.get(index) != null) {
                 // Safety: as for the receiver; the binding has checked that no two handles of the call are one object.

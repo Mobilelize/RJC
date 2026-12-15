@@ -4,6 +4,11 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Shared arrays in methods of native objects (2026-12-14)
+
+Methods of `NativeObject` classes take shared arrays, views and records of them, with the checks
+of static methods ([decision](ARCHITECTURE.md)). Example `Simulation` runs in `NativeExecutionTest`.
+
 ### java.lang.Math in native code (2026-12-14)
 
 Native code calls 233 static methods of `Math`, `StrictMath` and the number classes
@@ -24,7 +29,7 @@ shared arrays; the example `SharedWorld` printed the same five times on each of 
 With `view` many threads read one array; the example `SharedReading` did the same. Closing the view
 and freeing the array while four threads read, 2,000 to 4,000 times on each of Java 8, 17, 21 and
 25, gave only the documented exceptions.
-`rjcVerifyLocal` passed with 443 JUnit tests and 42 Python tool tests.
+`rjcVerifyLocal` passed with 444 JUnit tests and 42 Python tool tests.
 
 ### Critical calls without an annotation (2026-12-14)
 

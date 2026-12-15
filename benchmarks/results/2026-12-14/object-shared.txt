@@ -1,0 +1,16 @@
+ffm25 length 0 object 15.1 static 20.4 ns/call
+ffm25 length 0 object 19.6 static 21.0 ns/call
+ffm25 length 16 object 15.8 static 23.5 ns/call
+ffm25 length 16 object 22.8 static 23.8 ns/call
+ffm25 length 1000 object 416.5 static 420.1 ns/call
+ffm25 length 1000 object 417.8 static 413.9 ns/call
+ffm25 length 10000 object 4076.2 static 4083.5 ns/call
+ffm25 length 10000 object 4101.6 static 4094.4 ns/call
+jni8 length 0 object 12.7 static 12.1 ns/call
+jni8 length 0 object 12.8 static 12.2 ns/call
+jni8 length 16 object 20.4 static 19.3 ns/call
+jni8 length 16 object 23.4 static 19.2 ns/call
+jni8 length 1000 object 385.9 static 398.7 ns/call
+jni8 length 1000 object 418.4 static 411.3 ns/call
+jni8 length 10000 object 4075.9 static 4074.1 ns/call
+jni8 length 10000 object 4076.6 static 4095.2 ns/call

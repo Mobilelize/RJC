@@ -275,12 +275,12 @@ class NativeJarPackagingTest {
         cases.put("private long total; public Box(int x) { total = x; } public void close() { total = 0; }",
                 "close() of a native object is generated");
         cases.put("private long total; public Box(int x) { total = x; } public long get(VecI32 other) { return total; }",
-                "a method of a native object takes primitives, slices of primitives and native objects");
+                "a method of a native object takes primitives, native objects, shared arrays");
         cases.put("private long total; public Box(int x) { total = x; } public VecI32 get() { return new VecI32(); }",
-                "a method of a native object takes primitives, slices of primitives and native objects");
+                "a method of a native object takes primitives, native objects, shared arrays");
         // The constructor takes primitives only; a static method has no object to call a method on.
         cases.put("private long total; public Box(dev.rjc.rust.primitive.SliceI32 x) { total = x.len(); } public long get() { return total; }",
-                "a method of a native object takes primitives, slices of primitives and native objects");
+                "a method of a native object takes primitives, native objects, shared arrays");
         cases.put("private long total; public Box(int x) { total = x; } public long get() { return total; } "
                 + "public static long apart(int x) { return get() + x; }", "");
         for (var test : cases.entrySet()) {
@@ -306,12 +306,22 @@ class NativeJarPackagingTest {
         // A native object held by another is a field of its struct; `new` in native code makes a value.
         Path inner = Files.writeString(dir.resolve("Box.java"), head
                 + "private long total; public Box(int x) { total = 10 / x; } public long get() { return total; } "
-                + "public long join(Box other) { total = total + other.get(); return total; } }");
+                + "public long join(Box other) { total = total + other.get(); return total; } "
+                + "public long fill(dev.rjc.runtime.SharedArray<Integer> into) { into.set(0, (int) total); return into.length(); } }");
         String outerHead = "import dev.rjc.runtime.NativeObject; public final class Outer implements NativeObject { ";
         Path outer = Files.writeString(dir.resolve("Outer.java"), outerHead + "private final Box box; private long seen; "
                 + "public Outer(int x) { box = new Box(x); seen = 0; } "
                 + "public long read(int x) { Box once = new Box(x); seen = seen + 1; return box.get() + once.get(); } }");
         var nested = RustKernelEmitter.translate(outer, true, List.of(inner));
+        // A shared array that an object's method received goes on to the method of an object it holds.
+        Path passing = Files.writeString(dir.resolve("Outer.java"), outerHead + "private final Box box; "
+                + "public Outer(int x) { box = new Box(x); } "
+                + "public long pass(dev.rjc.runtime.SharedArray<Integer> shared, int extra) { return box.fill(shared) + extra; } }");
+        var passed = RustKernelEmitter.translate(passing, true, List.of(inner));
+        assertTrue(passed.rust().contains("arg0: &mut [i32], arg1: i32)"), passed::rust);
+        assertTrue(passed.bindings().stream().anyMatch(binding -> binding.arguments()
+                .contains("dev.rjc.runtime.SharedArray.lend(shared, java.lang.Integer.class, 4)")), passed.bindings()::toString);
+        Files.writeString(dir.resolve("Outer.java"), "");
         assertTrue(nested.rust().contains("pub struct RjcObject {\n    f0: RjcObject1,\n    f1: i64,\n}"), nested::rust);
         // The constructor divides, so creating the object may fail and the caller passes the fault on.
         assertTrue(nested.rust().contains("_make(arg0)?"), nested::rust);
@@ -341,9 +351,13 @@ class NativeJarPackagingTest {
                 + "public long take(Box other) { return other.get(); }", "one native object cannot be passed twice");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
                 + "public long both(Box other, dev.rjc.rust.primitive.SliceI32 values) { return other.get(); }",
-                "a method that receives a native object takes no slices yet");
+                "a method of a native object that takes a slice (such as SliceI32) takes no native object");
+        holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
+                + "public long both(dev.rjc.runtime.SharedArray<Integer> shared, dev.rjc.rust.primitive.SliceI32 values) { return 1; }",
+                "use a SharedArray instead of the slice");
+
         holding.put("private final Box box; public Outer(Box other) { box = new Box(1); } public long read() { return 1; }",
-                "a method of a native object takes primitives, slices of primitives and native objects");
+                "a method of a native object takes primitives, native objects, shared arrays");
         for (var test : holding.entrySet()) {
             Path source = Files.writeString(dir.resolve("Outer.java"), outerHead + test.getKey() + " }");
             var refused = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true, List.of(inner)), test.getKey());

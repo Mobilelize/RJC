@@ -63,6 +63,8 @@ class NativeExecutionTest {
                         List.of("World.java", "Settings.java", "Body.java", "Position.java"), List.of("SharedWorldApp.java"), true),
                 new Example("SharedReading.java", "demo.nativejar.SharedReadingApp", List.of("Scene.java", "Position.java"),
                         List.of("SharedReadingApp.java"), true),
+                new Example("Simulation.java", "demo.nativejar.SimulationApp",
+                        List.of("World.java", "Settings.java", "Body.java", "Position.java"), List.of("SimulationApp.java"), true),
                 new Example("SharedBodies.java", "demo.nativejar.SharedBodiesApp", List.of("Body.java", "Position.java", "Mixed.java"),
                         List.of("SharedBodiesApp.java"), true),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),

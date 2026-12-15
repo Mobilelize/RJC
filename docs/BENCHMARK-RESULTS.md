@@ -1,5 +1,21 @@
 # Exploratory benchmark results
 
+## Shared arrays in methods of native objects (2026-12-14)
+
+[`Stepper`](../benchmarks/current/demo/bench/Stepper.java): one step over 16-byte particles, as a
+method of a native object and as a static method. ns per call, best of two processes
+(`object-shared.txt`).
+
+| Elements | Object FFM | Static FFM | Object JNI (Java 8) | Static JNI |
+|---:|---:|---:|---:|---:|
+| 0 | 15-20 | 20-21 | 13 | 12 |
+| 16 | 16-23 | 24 | 20-23 | 19 |
+| 1,000 | 417 | 414-420 | 386-418 | 399-411 |
+| 10,000 | 4,076-4,102 | 4,084-4,094 | 4,076 | 4,074-4,095 |
+
+- **Measurement lesson:** the first version timed the object first and the static method second,
+  and showed 46 ns for the static call. Timed in turns, both cost the same.
+
 ## java.lang.Math (2026-12-14)
 
 [`MathKernels`](../benchmarks/current/demo/bench/MathKernels.java): one function over 10,000 doubles,

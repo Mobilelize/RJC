@@ -333,6 +333,26 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-12 — Shared arrays as parameters of native objects
+
+A method of a `NativeObject` class takes `SharedArray`, `SharedView` and records (also records that
+hold shared arrays), with the same rules as a static method: the binding lends each array for the
+call and returns it in `finally`, inside the use of the object's handle. The export receives the
+object's address, then each array as address and length, then records as their primitives
+(`RustRegionSource.objectExport`); Rust sees `this: &mut S` beside `&mut [T]` and `&[T]`. An object
+method passes a shared array or a record of them on to a method of an object it holds, as to a
+static helper.
+
+- **Aliasing, as in Rust:** one array twice in a call, and an object passed to its own method,
+  are refused at run time (`IllegalArgumentException`), as for static methods and objects already.
+  Plain Java allows both; this is the documented difference of native code.
+- **Order of checks:** the object's handle is checked before the arrays are lent, so a call on a
+  closed object reports the object, where plain Java would fail later on an argument.
+- **Not combined:** the older slice types (`SliceI32`, ...) with objects, shared arrays or records
+  in one method; the message says to use a SharedArray.
+- **Cost:** a call costs what the static call costs (15-23 ns FFM, 12-23 ns JNI, up to 16
+  elements); 1,000 and 10,000 elements take the same time both ways.
+
 ### D-2026-12-14-11 — java.lang.Math and friends in native code
 
 `JavaLibrary` holds one row per static method of `Math`, `StrictMath`, `Integer`, `Long`, `Float`,
