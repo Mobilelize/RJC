@@ -67,8 +67,10 @@ public final class VecI32 {
   and `impl [u8]`; their methods are read from the pinned source
   (`SOURCE_IMPLS`, the `fromSource` count in `snapshot.json`).
 - `python tools/rjc_dev.py ports` reads the annotations and reports
-  coverage. `--missing <type>` lists what Rust has and Java lacks
-  (`--unstable`, `--impls` widen it), `--find <text>` searches the
+  coverage. `--missing <type>` lists what Rust has and Java lacks, each
+  with its reason: the translator rules it waits for, or why it is outside
+  the strict native rules (unsafe fn, raw pointer, uninitialized memory,
+  leaked storage) (`--unstable`, `--impls` widen it), `--find <text>` searches the
   snapshot, `--list` shows every tag. `docs/RUST-PORTS.md` is generated
   and checked by `rjcVerifyLocal`.
 - A tag the snapshot does not contain, and an id tagged twice without a

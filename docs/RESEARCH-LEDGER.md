@@ -29,6 +29,23 @@ boundaries, shared ABI, borrowed heap arrays, native objects, no fallback. First
 in this order: Clang's function effect analysis (inference across calls), Nalim and ART
 `CriticalNative` (call cost below critical FFM), linker-plugin LTO.
 
+## 2026-12-15 — the members of Vec that Java does not have
+
+`ports --missing alloc::vec::Vec` listed 9 stable members of Rust 1.94.1's Vec without Java. Each
+is classified from its snapshot signature (`rust_ports.outside_rules`, `classify_missing`):
+
+| Member | Signature (snapshot) | Classification |
+|---|---|---|
+| `as_ptr`, `as_mut_ptr` | `-> *const T`, `-> *mut T` | incompatible: raw pointer, no unchecked memory access |
+| `from_raw_parts`, `set_len` | `unsafe fn` | incompatible: safety conditions Java code cannot prove |
+| `into_raw_parts` | `-> (*mut T, usize, usize)` | incompatible: raw pointer; the caller frees the storage by hand |
+| `spare_capacity_mut` | `-> &mut [MaybeUninit<T>]` | incompatible: uninitialized memory |
+| `leak` | `fn(self) -> &'a mut [T]` | incompatible: the storage is never freed |
+| `into_flattened` | `Vec<[T; N]> -> Vec<T>` | pending: const generic parameters, no Java form of `[T; N]` |
+| `into_boxed_slice` | `fn(self) -> Box<[T], A>` | pending, low value: no Java class for `Box<[T]>`; it would be a Vec that cannot grow |
+
+Every safe stable member of Vec with a Java form is provided.
+
 ## 2026-12-14 — slice sorting
 
 - `slice::sort_by_cached_key` (alloc, Rust 1.91.0 `library/alloc/src/slice.rs`): documented stable,

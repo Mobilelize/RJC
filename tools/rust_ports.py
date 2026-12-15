@@ -730,6 +730,39 @@ def structure_failures(root):
             for port, expected, actual, _, _ in undeclared(ports, items)]
 
 
+def outside_rules(item, reasons):
+    """Why RJC does not provide a Rust function at all, from its signature, or "" when it only waits.
+
+    These follow from the strict native rules (docs/NATIVE-STRICT-REQUIREMENTS.md): no unchecked
+    memory access, no storage that Java code frees by hand or that is never freed, and unsafe
+    functions only with verified safety conditions.
+    """
+    signature = item["signature"]
+    if rust_signature.unsafe(item):
+        return "unsafe fn: its safety conditions are the caller's, and Java code cannot prove them"
+    if any("raw pointer" in reason for reason in reasons) or re.search(r"\*(mut|const) ", signature):
+        return "raw pointer: native code has no unchecked memory access"
+    if "MaybeUninit" in signature:
+        return "uninitialized memory: no Java value may read it"
+    if re.search(r"fn(<[^>]*>)?\(self\) -> &'\w+ mut ", signature):
+        return "leaks its storage: the memory is never freed"
+    return ""
+
+
+def classify_missing(identifiers, items, rules):
+    """(outside, waiting): identifier -> reason. outside: RJC does not provide it; waiting: the missing rules."""
+    outside, waiting = {}, {}
+    for identifier in identifiers:
+        item = items[identifier]
+        reasons = rules.translate(identifier, item).reasons if rust_signature.function(item) else []
+        reason = outside_rules(item, reasons)
+        if reason:
+            outside[identifier] = reason
+        else:
+            waiting[identifier] = ", ".join(sorted({reach_rule(reason) for reason in reasons})) or "a Java member (the signature translates)"
+    return outside, waiting
+
+
 def describe(identifier, items):
     item = items[identifier]
     signature = "" if item["signature"] == "-" else f"  {item['signature']}"
@@ -752,8 +785,15 @@ def run(arguments):
         missing = [identifier for identifier in members(container, items) if identifier not in by_item
                    and (arguments.unstable or items[identifier]["stability"].startswith("stable"))]
         print(f"{container}: {len(missing)} {'' if arguments.unstable else 'stable '}members without a Java counterpart")
-        for identifier in missing:
-            print("  " + describe(identifier, items))
+        outside, waiting = classify_missing(missing, items, translator(ports, items))
+        if waiting:
+            print(f"{len(waiting)} wait for:")
+            for identifier, reason in waiting.items():
+                print("  " + describe(identifier, items) + f"\n      waits for: {reason}")
+        if outside:
+            print(f"{len(outside)} are outside the strict native rules and not provided:")
+            for identifier, reason in outside.items():
+                print("  " + describe(identifier, items) + f"\n      {reason}")
         if arguments.impls:
             implementations = [identifier for identifier in items if identifier.startswith("impl ")
                                and (identifier.endswith(" for " + container) or f" for {container}<" in identifier)

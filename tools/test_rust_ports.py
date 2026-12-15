@@ -20,6 +20,17 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(verified["commit"], self.header["commit"])
         self.assertEqual(sum(self.header["crates"].values()), len(self.items))
 
+    def test_members_outside_the_strict_rules_say_why(self):
+        reasons = {name: rust_ports.outside_rules(self.items["alloc::vec::Vec::" + name], [])
+                   for name in ("as_ptr", "from_raw_parts", "into_raw_parts", "leak", "spare_capacity_mut", "push", "into_boxed_slice")}
+        self.assertTrue(reasons["as_ptr"].startswith("raw pointer"))
+        self.assertTrue(reasons["from_raw_parts"].startswith("unsafe fn"))
+        self.assertTrue(reasons["into_raw_parts"].startswith("raw pointer"))
+        self.assertTrue(reasons["leak"].startswith("leaks its storage"))
+        self.assertTrue(reasons["spare_capacity_mut"].startswith("uninitialized memory"))
+        self.assertEqual("", reasons["push"])
+        self.assertEqual("", reasons["into_boxed_slice"])
+
     def test_slice_methods_of_alloc_are_read_from_the_source(self):
         # rustdoc JSON leaves out alloc's `impl<T> [T]`; the snapshot reads those methods from the source.
         self.assertEqual(13, self.header["fromSource"])
