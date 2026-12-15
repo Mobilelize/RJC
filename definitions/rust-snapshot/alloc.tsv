@@ -1743,3 +1743,16 @@ impl core::str::FromStr for alloc::bstr::ByteString	impl	unstable bstr	all	type 
 impl core::str::FromStr for alloc::ffi::CString	impl	stable 1.85.0	all	type Err = NulError	alloc/src/ffi/c_str.rs:828
 impl core::str::FromStr for alloc::string::String	impl	stable 1.0.0	all	type Err = Infallible	alloc/src/string.rs:2850
 impl core::str::pattern::Pattern for &alloc::string::String	impl	unstable pattern	all	type Searcher = <&'b str as Pattern>::Searcher<'a>	alloc/src/string.rs:2617
+slice::concat	method	stable 1.0.0	all	impl<T> fn<Item: ?Sized>(&self) -> <Self as Concat<Item>>::Output where Self: Concat<Item>	alloc/src/slice.rs:575
+slice::connect	method	stable 1.0.0, deprecated	all	impl<T> fn<Separator>(&self, sep: Separator) -> <Self as Join<Separator>>::Output where Self: Join<Separator>	alloc/src/slice.rs:614
+slice::into_vec	method	stable 1.0.0	all	impl<T> fn<A: Allocator>(self: Box<Self, A>) -> Vec<T, A>	alloc/src/slice.rs:478
+slice::join	method	stable 1.3.0	all	impl<T> fn<Separator>(&self, sep: Separator) -> <Self as Join<Separator>>::Output where Self: Join<Separator>	alloc/src/slice.rs:594
+slice::repeat	method	stable 1.40.0	all	impl<T> fn(&self, n: usize) -> Vec<T> where T: Copy	alloc/src/slice.rs:507
+slice::sort	method	stable 1.0.0	all	impl<T> fn(&mut self) where T: Ord	alloc/src/slice.rs:131
+slice::sort_by	method	stable 1.0.0	all	impl<T> fn<F>(&mut self, compare: F) where F: FnMut(&T, &T) -> Ordering	alloc/src/slice.rs:192
+slice::sort_by_cached_key	method	stable 1.34.0	all	impl<T> fn<K, F>(&mut self, f: F) where F: FnMut(&T) -> K, K: Ord	alloc/src/slice.rs:312
+slice::sort_by_key	method	stable 1.7.0	all	impl<T> fn<K, F>(&mut self, f: F) where F: FnMut(&T) -> K, K: Ord	alloc/src/slice.rs:247
+slice::to_ascii_lowercase	method	stable 1.23.0	all	fn(&self) -> Vec<u8>	alloc/src/slice.rs:659
+slice::to_ascii_uppercase	method	stable 1.23.0	all	fn(&self) -> Vec<u8>	alloc/src/slice.rs:638
+slice::to_vec	method	stable 1.0.0	all	impl<T> fn(&self) -> Vec<T> where T: Clone	alloc/src/slice.rs:372
+slice::to_vec_in	method	unstable allocator_api	all	impl<T> fn<A: Allocator>(&self, alloc: A) -> Vec<T, A> where T: Clone	alloc/src/slice.rs:396

@@ -304,6 +304,65 @@ def stability(item):
     return ", ".join(words) or "-"
 
 
+# ---- impls that rustdoc JSON leaves out ----------------------------------------------------
+
+# rustdoc's JSON output (Rust 1.94.1, format 57) has no item of alloc's `impl<T> [T]` and
+# `impl [u8]` blocks: neither alloc.json nor std.json lists slice::sort or slice::to_vec, while
+# std.json does list alloc's `impl str`. Their rows are read from the pinned source instead: the
+# public methods of these blocks, with the stability attribute and the signature as written. A row
+# rustdoc lists is never replaced, so a rustdoc that documents them makes these rows unused.
+SOURCE_IMPLS = (("alloc", "alloc/src/slice.rs", "impl<T> [T] {", "impl<T> "),
+                ("alloc", "alloc/src/slice.rs", "impl [u8] {", ""))
+
+
+def source_signature(lines, outer):
+    """`pub fn name<…>(…) -> … where …` as rustdoc renders a method: no name, no `mut` patterns."""
+    text = " ".join(" ".join(line.split()) for line in lines)
+    text = re.sub(r"\s*\{$", "", text)
+    text = re.sub(r"^pub\s+", "", text)
+    text = re.sub(r"\bfn\s+\w+", "fn", text, count=1)
+    text = re.sub(r"(?<![&\w])mut (\w+):", r"\1:", text)
+    text = re.sub(r"\( ", "(", re.sub(r" \)", ")", text))
+    text = re.sub(r",\s*$", "", text).rstrip(",").strip()
+    return outer + text
+
+
+def source_rows(library):
+    """The rows of SOURCE_IMPLS: crate -> id -> row. library is the rust-src `library` directory."""
+    rows = {}
+    for crate, relative, opening, outer in SOURCE_IMPLS:
+        lines = (library / relative).read_text(encoding="utf-8").splitlines()
+        if lines.count(opening) != 1:
+            raise SystemExit(f"{relative}: expected one line `{opening}`; the source reader needs a review")
+        attributes, index = [], lines.index(opening) + 1
+        while lines[index] != "}":
+            line = lines[index]
+            stripped = line.strip()
+            if line.startswith("    #[") and not line.startswith("     "):
+                attributes.append(stripped)
+            elif re.match(r"^    pub (const )?(unsafe )?fn ", line):
+                start = index
+                signature = [stripped]
+                while not (signature[-1].endswith("{") or signature[-1] == "{"):
+                    index += 1
+                    signature.append(lines[index].strip())
+                name = re.search(r"fn (\w+)", stripped).group(1)
+                if not any(attribute.startswith("#[doc(hidden)") for attribute in attributes):
+                    stable = next((re.search(r'since = "([^"]+)"', a) for a in attributes if a.startswith("#[stable(")), None)
+                    unstable = next((re.search(r'feature = "([^"]+)"', a) for a in attributes if a.startswith("#[unstable(")), None)
+                    level = f"stable {stable.group(1)}" if stable else f"unstable {unstable.group(1)}" if unstable else "-"
+                    if any(attribute.startswith("#[deprecated") for attribute in attributes):
+                        level += ", deprecated"
+                    identifier = "slice::" + name
+                    rows.setdefault(crate, {})[identifier] = [identifier, "method", level, "", source_signature(signature, outer),
+                                                              f"{relative}:{start + 1}"]
+                attributes = []
+            elif not line.startswith("     ") and stripped and not stripped.startswith("//"):
+                attributes = [] if not stripped.startswith("#[") else attributes
+            index += 1
+    return rows
+
+
 # ---- extraction ----------------------------------------------------------------------------
 
 class Crate:
@@ -644,7 +703,7 @@ def document(rustc, work, triples, hidden_items=False):
     return {triple: {crate: work / triple / "doc" / f"{crate}.json" for crate in CRATES} for triple in triples}
 
 
-def extract(documents, toolchain, hidden_documents=None):
+def extract(documents, toolchain, hidden_documents=None, library=None):
     """Merges the items of every target. An item records the targets it exists on."""
     triples = list(documents)
     merged = {crate: {} for crate in CRATES}     # crate -> id -> row
@@ -677,6 +736,14 @@ def extract(documents, toolchain, hidden_documents=None):
             for alias, canonical in extracted.aliases.items():
                 aliases.setdefault(alias, canonical)
         incomplete[triple] = dict(sorted(reasons.items()))
+    from_source = 0
+    for crate, rows in (source_rows(library) if library else {}).items():
+        for identifier, row in rows.items():
+            if identifier in present:
+                continue
+            merged[crate][identifier] = row
+            present[identifier] = list(triples)
+            from_source += 1
     files, counts = {}, {}
     for crate in CRATES:
         for identifier, row in merged[crate].items():
@@ -693,7 +760,7 @@ def extract(documents, toolchain, hidden_documents=None):
                    "No documentation text or source code is copied.",
         "release": toolchain["release"], "commit": toolchain["commit"], "targets": triples,
         "formatVersion": sorted(FORMATS)[-1], "columns": list(COLUMNS),
-        "crates": counts, "aliases": len(aliases),
+        "crates": counts, "aliases": len(aliases), "fromSource": from_source,
         "targetSpecific": sum(len(found) != len(triples) for found in present.values()),
         "limits": ["Only the listed targets were documented.",
                    "Blanket and auto-trait implementations are not listed.",
@@ -702,6 +769,9 @@ def extract(documents, toolchain, hidden_documents=None):
                    "Items hidden from documentation are absent, except the target of a visible re-export defined in a "
                    "hidden module, read from a second rustdoc run with --document-hidden-items.",
                    "The source location is the first listed target's.",
+                   "rustdoc JSON has no item of alloc's `impl<T> [T]` and `impl [u8]`; their public methods are read "
+                   "from the pinned source (fromSource rows): the stability attribute and the signature as written, "
+                   "on every target.",
                    "Items of std::os::<platform> and core::arch::<architecture> get their targets from the module name, "
                    "because rustdoc documents those modules on every target. \"none\" means no packaged target has the item."],
         "incomplete": incomplete,
@@ -748,7 +818,11 @@ def main():
     hidden_work = Path(arguments.json or arguments.work).with_name(Path(arguments.json or arguments.work).name + "-hidden")
     hidden_documents = ({triple: {crate: hidden_work / triple / "doc" / f"{crate}.json" for crate in CRATES}
                          for triple in triples} if arguments.json else document(rustc, hidden_work, triples, hidden_items=True))
-    header, files = extract(documents, toolchain, hidden_documents)
+    sysroot = Path(subprocess.run([rustc, "--print", "sysroot"], check=True, capture_output=True, text=True).stdout.strip())
+    library = sysroot / "lib" / "rustlib" / "src" / "rust" / "library"
+    if not library.is_dir():
+        raise SystemExit("the rust-src component is required: rustup component add rust-src")
+    header, files = extract(documents, toolchain, hidden_documents, library)
     stale = write(SNAPSHOT, header, files, arguments.command == "check")
     total = sum(header["crates"].values())
     if arguments.command == "check" and stale:

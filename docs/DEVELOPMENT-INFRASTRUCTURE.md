@@ -62,7 +62,10 @@ public final class VecI32 {
   `gradlew :compiler:rjcRustSnapshot`) regenerates it from rustdoc JSON
   of the `rust-src` component. rustdoc JSON is unstable, so this one
   tool sets `RUSTC_BOOTSTRAP=1`; the compile path does not. `check`
-  rebuilds and compares.
+  rebuilds and compares; `build --json build/rjc/rustdoc` reuses the
+  JSON of an earlier run. rustdoc JSON leaves out alloc's `impl<T> [T]`
+  and `impl [u8]`; their methods are read from the pinned source
+  (`SOURCE_IMPLS`, the `fromSource` count in `snapshot.json`).
 - `python tools/rjc_dev.py ports` reads the annotations and reports
   coverage. `--missing <type>` lists what Rust has and Java lacks
   (`--unstable`, `--impls` widen it), `--find <text>` searches the

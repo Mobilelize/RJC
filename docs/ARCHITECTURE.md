@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-06 — Rust snapshot rows read from source where rustdoc JSON is silent
+
+rustdoc JSON (1.94.1) leaves out alloc's inherent impls on `[T]` and `[u8]`, so the snapshot had no
+`slice::sort`, `sort_by`, `sort_by_key`, `sort_by_cached_key`, `to_vec`, `repeat`, `concat`,
+`join` and `to_ascii_*` and `ports` reported `@Rust("slice::sort_by")` as unknown.
+`rust_snapshot.py` reads the public methods of exactly these blocks from the pinned rust-src
+(`SOURCE_IMPLS`): name, stability attribute (`deprecated` kept), signature normalized as rustdoc
+writes one, source line; every target. The reader fails the build if the block's opening line is not
+found once, rows rustdoc lists win, and `snapshot.json` counts the rows (`fromSource`) and states
+the limit. Not a general Rust parser: it covers these two blocks, and a new block needs a review.
+
 ### D-2026-12-15-05 — A choice of records
 
 `condition ? recordA : recordB` is a record value wherever one is: a result, a local, a component of

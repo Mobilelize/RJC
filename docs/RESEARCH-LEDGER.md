@@ -35,9 +35,14 @@ in this order: Clang's function effect analysis (inference across calls), Nalim 
   computes each key once into a `Vec<(K, usize)>` before sorting, so a key that panics leaves the
   slice unchanged. `f32::total_cmp` (`library/core/src/num/f32.rs`) flips the bits below the sign of
   a negative value; RJC uses that integer as the key of a float.
-- Gap: `definitions/rust-snapshot/alloc.tsv` has no methods of `[T]` from alloc (`sort`,
-  `sort_by_key`, `sort_by_cached_key`, `to_vec`); `ports` reports `slice::sort_by_cached_key` as
-  not in the snapshot. The extraction of inherent impls on primitive types in alloc is pending.
+- Gap (found 2026-12-14, closed 2026-12-15): rustdoc's JSON output for Rust 1.94.1 (format 57)
+  has no item of alloc's `impl<T> [T]` (`alloc/src/slice.rs:69`) and `impl [u8]` (line 622):
+  neither `alloc.json` nor `std.json` lists `slice::sort` or `slice::to_vec` (also with
+  `--document-hidden-items`), while `std.json` does list alloc's `impl str`
+  (`str::to_uppercase`). Verified by searching both JSON files of x86_64-pc-windows-msvc for the
+  method names. `tools/rust_snapshot.py` now reads the public methods of these two blocks from the
+  pinned source (`SOURCE_IMPLS`, 13 rows, `fromSource` in `snapshot.json`); a row rustdoc lists
+  is never replaced.
 
 ## 2026-12-14 — java.lang.Math
 

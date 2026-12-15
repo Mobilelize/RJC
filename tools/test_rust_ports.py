@@ -20,6 +20,22 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(verified["commit"], self.header["commit"])
         self.assertEqual(sum(self.header["crates"].values()), len(self.items))
 
+    def test_slice_methods_of_alloc_are_read_from_the_source(self):
+        # rustdoc JSON leaves out alloc's `impl<T> [T]`; the snapshot reads those methods from the source.
+        self.assertEqual(13, self.header["fromSource"])
+        cached = self.items["slice::sort_by_cached_key"]
+        self.assertEqual(("method", "stable 1.34.0"), (cached["kind"], cached["stability"]))
+        self.assertEqual("impl<T> fn<K, F>(&mut self, f: F) where F: FnMut(&T) -> K, K: Ord", cached["signature"])
+        self.assertTrue(cached["source"].startswith("alloc/src/slice.rs:"))
+        self.assertEqual("unstable allocator_api", self.items["slice::to_vec_in"]["stability"])
+        self.assertIn("deprecated", self.items["slice::connect"]["stability"])
+
+    def test_a_source_signature_is_written_as_rustdoc_writes_one(self):
+        lines = ["pub fn sort_by<F>(&mut self, mut compare: F)", "where", "F: FnMut(&T, &T) -> Ordering,", "{"]
+        self.assertEqual("impl<T> fn<F>(&mut self, compare: F) where F: FnMut(&T, &T) -> Ordering",
+                         rust_snapshot.source_signature(lines, "impl<T> "))
+        self.assertEqual("fn(&self) -> Vec<u8>", rust_snapshot.source_signature(["pub fn to_ascii_uppercase(&self) -> Vec<u8> {"], ""))
+
     def test_known_items_have_their_kind_stability_and_signature(self):
         push = self.items["alloc::vec::Vec::push"]
         self.assertEqual(("method", "stable 1.0.0"), (push["kind"], push["stability"]))
