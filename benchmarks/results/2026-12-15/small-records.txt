@@ -1,0 +1,7 @@
+# RecordCallApp: ns per call, best of 18 rounds of 200,000 calls; record = Particle (16 bytes, slots), small record = Hit(float, int) (one long), number = a float
+ffm25 record 8.4 small record 5.7 number 4.6 ns/call
+jni21 record 7.8 small record 5.4 number 4.7 ns/call
+jni8 record 7.8 small record 5.0 number 4.6 ns/call
+ffm25 record 8.6 small record 5.7 number 4.6 ns/call
+jni21 record 7.9 small record 5.5 number 4.8 ns/call
+jni8 record 8.0 small record 5.2 number 4.5 ns/call

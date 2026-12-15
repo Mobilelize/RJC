@@ -355,7 +355,8 @@ public final class NativeJarPackager {
             int at = call.indexOf(views.get(index));
             call = call.substring(0, at) + "__rjc_view" + index + call.substring(at + views.get(index).length());
         }
-        String statement = (returns ? "return " : "") + call + "; ";
+        String statement = method.record() != null && method.slots() == RustKernelEmitter.Binding.PACKED
+                ? "__rjc_bits = " + call + "; " : (returns ? "return " : "") + call + "; ";
         String after = method.arguments().stream().filter(argument -> argument.startsWith(LEND))
                 .map(argument -> "dev.rjc.runtime.SharedArray.returned(" + argument.substring(LEND.length(), argument.indexOf(',')) + "); ")
                 .collect(Collectors.joining());
@@ -434,6 +435,9 @@ public final class NativeJarPackager {
     /** A method that returns a record: native code writes it into the slots of the thread, read after the call. */
     private static String withRecord(RustKernelEmitter.Binding method, String body) {
         if (method.record() == null) return body;
+        if (method.slots() == RustKernelEmitter.Binding.PACKED) {
+            return "{ long __rjc_bits = 0L; " + body + " return " + method.record() + "; }";
+        }
         return "{ dev.rjc.runtime.NativeResult __rjc_out = dev.rjc.runtime.NativeResult.of(" + method.slots() + "); "
                 + body + " return " + method.record() + "; }";
     }

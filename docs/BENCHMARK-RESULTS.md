@@ -47,6 +47,17 @@ the targets present.
 | 100,000 | 62.0-72.6 | 250-268 | 56.2-61.0 | 239-245 |
 | 1,000,000 | 231-240 | 485-502 | 286-446 | 533-882 |
 
+## Small records in one register (2026-12-15)
+
+[`RecordCall`](../benchmarks/current/demo/bench/RecordCall.java): `hit` returns `Hit(float, int)`,
+64 bits, as one long (`small-records.txt`), ns per call.
+
+| | Record in slots (16 bytes) | Small record (one long) | Number |
+|---|---:|---:|---:|
+| FFM, Java 25 | 8.4-8.6 | 5.7 | 4.6 |
+| JNI, Java 21 | 7.8-7.9 | 5.4-5.5 | 4.7-4.8 |
+| JNI, Java 8 | 7.8-8.0 | 5.0-5.2 | 4.5-4.6 |
+
 ## Records as results (2026-12-14)
 
 [`RecordCall`](../benchmarks/current/demo/bench/RecordCall.java): a native method that returns a

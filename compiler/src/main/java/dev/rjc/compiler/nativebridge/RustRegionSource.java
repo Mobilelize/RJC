@@ -286,6 +286,81 @@ final class RustRegionSource {
         return signature.result() instanceof Primitive primitive ? toBits(primitive, value) : "{ let () = " + value + "; 0 }";
     }
 
+    /** The bits of a primitive in a packed record: a boolean takes one, the others their size. */
+    static int width(Primitive primitive) {
+        return switch (primitive) {
+            case BOOL -> 1;
+            case I8 -> 8;
+            case I16, U16 -> 16;
+            case I32, F32 -> 32;
+            case I64, F64 -> 64;
+        };
+    }
+
+    /** The bits of the primitives of a record, nested records included. */
+    static int width(ValueRecord record) {
+        int bits = 0;
+        for (var field : record.fields()) bits += field instanceof ValueRecord nested ? width(nested) : width((Primitive) field);
+        return bits;
+    }
+
+    /** Whether a record result is returned as one long: its primitives fit into 64 bits. */
+    static boolean packed(ValueRecord record) {
+        return width(record) <= 64;
+    }
+
+    private static void pack(ValueRecord record, String value, List<String> parts, int[] offset) {
+        for (int index = 0; index < record.fields().size(); index++) {
+            String field = value + ".field" + index;
+            if (record.fields().get(index) instanceof ValueRecord nested) {
+                pack(nested, field, parts, offset);
+                continue;
+            }
+            var primitive = (Primitive) record.fields().get(index);
+            // The bits of the value, zero above its width, then moved to its offset.
+            String bits = switch (primitive) {
+                case BOOL, U16 -> "(" + field + " as u64)";
+                case I8 -> "(" + field + " as u8 as u64)";
+                case I16 -> "(" + field + " as u16 as u64)";
+                case I32 -> "(" + field + " as u32 as u64)";
+                case F32 -> "(" + field + ".to_bits() as u64)";
+                case I64 -> "(" + field + " as u64)";
+                case F64 -> field + ".to_bits()";
+            };
+            parts.add(offset[0] == 0 ? bits : "(" + bits + " << " + offset[0] + ")");
+            offset[0] += width(primitive);
+        }
+    }
+
+    /**
+     * A function that calls target and returns the record as one i64: each primitive at its offset,
+     * in the order of the fields, nested records flattened; the binding takes them apart in the same
+     * order. Its signature, which the export uses, has the parameters of target and an i64 result.
+     * receiver is the struct of a native object whose method target is, or null.
+     */
+    static Signature recordPacked(StringBuilder generated, String adapter, String target, Signature signature, boolean fallible,
+                                  String receiver) {
+        var record = (ValueRecord) signature.result();
+        var parameters = new java.util.ArrayList<String>();
+        var passed = new java.util.ArrayList<String>();
+        if (receiver != null) {
+            parameters.add("this: &mut " + receiver);
+            passed.add("this");
+        }
+        for (int index = 0; index < signature.parameters().size(); index++) {
+            parameters.add("arg" + index + ": " + type(signature.parameters().get(index)));
+            passed.add("arg" + index);
+        }
+        var parts = new java.util.ArrayList<String>();
+        pack(record, "value", parts, new int[1]);
+        String bits = parts.isEmpty() ? "0" : "(" + String.join(" | ", parts) + ") as i64";
+        generated.append("\n#[allow(clippy::all)]\n#[inline]\nfn ").append(adapter).append("(").append(String.join(", ", parameters)).append(")")
+                .append(fallible ? " -> Result<i64, JavaFault>" : " -> i64").append(" {\n    let value = ").append(target)
+                .append("(").append(String.join(", ", passed)).append(")").append(fallible ? "?" : "").append(";\n    ")
+                .append(fallible ? "Ok(" + bits + ")" : bits).append("\n}\n");
+        return new Signature(Primitive.I64, signature.parameters());
+    }
+
     /** The slots that a record result takes: one for each primitive in it, nested records included. */
     static int slots(ValueRecord record) {
         int count = 0;

@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-04 — Small records come back in one register
+
+A native method that returns a record whose primitives take at most 64 bits returns them as one
+`long`: each primitive at its offset in the order of the fields, nested records flattened (a boolean
+takes 1 bit, a byte 8, a short or char 16, an int or float 32, a long or double 64). The Rust
+adapter `X_packed` ORs the bits of the fields; the binding takes them apart with shifts and casts
+into `new Record(...)`. No thread-local, no memory: the record is the export's result register.
+Wider records keep the slots of `NativeResult` (D-2026-12-14-13).
+
+- **Every path:** static methods (scalar and shared-array exports), methods of native objects, and
+  methods that may fail (the checked ABI returns the long).
+- **Critical:** a packed export with primitive parameters is proven short (`RecordCall.hit`).
+- **Bits are kept:** floats and doubles by `to_bits`, NaN payloads and -0.0 included; signed
+  values are zero-extended in Rust and narrowed back by the cast in Java.
+- **Measured** (`benchmarks/results/2026-12-15/small-records.txt`): `Hit(float, int)` 5.0-5.7 ns
+  per call against 7.8-8.6 for a 16-byte record in slots and 4.5-4.8 for a float.
+- **Found:** `Math.max` over two different NaNs keeps another NaN's bits in native code than on
+  the JVM; Java promises only "NaN" (as for `Math.abs`, D-2026-12-14-16). The example uses one NaN.
+
 ### D-2026-12-15-03 — Searching records by a key
 
 `binarySearchByKey(key, b -> b.speed())` on a view or an array: Rust's `binary_search_by_key`

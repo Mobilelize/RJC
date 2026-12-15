@@ -8,6 +8,10 @@ public final class RecordCall {
         return new Particle(x, x * 2, x * 3, id);
     }
 
+    public static Hit hit(float x, int id) {
+        return new Hit(x * 2, id + 1);
+    }
+
     public static float one(float x, int id) {
         return x * 2 + id;
     }

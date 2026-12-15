@@ -102,6 +102,9 @@ public final class RustKernelEmitter {
      */
     record Binding(String name, NativeSignature signature, List<String> arguments, int insertionOffset, int bodyEnd,
                    int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner, String record, int slots) {
+        /** A record result packed into the long the export returns ({@code __rjc_bits}), not written into slots. */
+        static final int PACKED = -1;
+
         Binding(String name, NativeSignature signature, List<String> arguments, int insertionOffset, int bodyEnd,
                 int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner) {
             this(name, signature, arguments, insertionOffset, bodyEnd, elementBytes, scalar, javaTypes, role, owner, null, 0);
@@ -1000,6 +1003,32 @@ public final class RustKernelEmitter {
             return bundle(mirror) == null && record(mirror) != null ? record(mirror).layout() : null;
         }
 
+        /** The Java expression that builds a returned record from the long {@code __rjc_bits}: RustRegionSource.recordPacked. */
+        private String javaPacked(TypeMirror mirror, int[] offset) {
+            var type = (TypeElement) ((DeclaredType) mirror).asElement();
+            var parts = new ArrayList<String>();
+            for (var component : type.getRecordComponents()) {
+                if (!component.asType().getKind().isPrimitive()) {
+                    parts.add(javaPacked(component.asType(), offset));
+                    continue;
+                }
+                var primitive = Primitive.from(component.asType().getKind());
+                String bits = offset[0] == 0 ? "__rjc_bits" : "(__rjc_bits >>> " + offset[0] + ")";
+                offset[0] += RustRegionSource.width(primitive);
+                parts.add(switch (primitive) {
+                    case BOOL -> "((" + bits + " & 1L) != 0L)";
+                    case I8 -> "(byte) " + bits;
+                    case I16 -> "(short) " + bits;
+                    case U16 -> "(char) " + bits;
+                    case I32 -> "(int) " + bits;
+                    case F32 -> "java.lang.Float.intBitsToFloat((int) " + bits + ")";
+                    case F64 -> "java.lang.Double.longBitsToDouble(" + bits + ")";
+                    case I64 -> bits;
+                });
+            }
+            return "new " + type.getQualifiedName() + "(" + String.join(", ", parts) + ")";
+        }
+
         /** The Java expression that builds a returned record from the slots of {@code __rjc_out}, in their order. */
         private String javaRecord(TypeMirror mirror, int[] next) {
             var type = (TypeElement) ((DeclaredType) mirror).asElement();
@@ -1234,7 +1263,15 @@ public final class RustKernelEmitter {
                 String target = rustName;
                 String javaRecord = null;
                 int slots = 0;
-                if (record) {
+                if (record && RustRegionSource.packed((ValueRecord) signature.result())) {
+                    // A small record comes back as the long that the export returns.
+                    target = rustName + "_packed";
+                    slots = Binding.PACKED;
+                    javaRecord = javaPacked(symbol.getReturnType(), new int[1]);
+                    RustRegionSource.recordPacked(generated, target, rustName,
+                            new Signature(signature.result(), own.stream().map(Local::type).toList()), fallible, object.struct());
+                    signature = new Signature(Primitive.I64, carried);
+                } else if (record) {
                     // The export calls a function that writes the record into the thread's slots.
                     target = rustName + "_out";
                     slots = RustRegionSource.slots((ValueRecord) signature.result());
@@ -1331,6 +1368,11 @@ public final class RustKernelEmitter {
                 });
                 if (sliceEntry) {
                     generated.append(sliceBridge(method.getName().toString(), rustName));
+                } else if (kernel.entry() && region.signature().result() instanceof ValueRecord returned && RustRegionSource.packed(returned)) {
+                    var packed = RustRegionSource.recordPacked(generated, rustName + "_packed", rustName, region.signature(), fallible, null);
+                    generated.append(RustRegionSource.hasSlices(packed) || RustRegionSource.carriesParts(packed)
+                            ? RustRegionSource.sliceExport(abi, method.getName().toString(), rustName + "_packed", packed)
+                            : RustRegionSource.scalarExport(abi, method.getName().toString(), rustName + "_packed", packed));
                 } else if (kernel.entry() && region.signature().result() instanceof ValueRecord) {
                     var out = RustRegionSource.recordOut(generated, rustName + "_out", rustName, region.signature(), fallible, null);
                     generated.append(RustRegionSource.sliceExport(abi, method.getName().toString(), rustName + "_out", out));
@@ -1412,7 +1454,11 @@ public final class RustKernelEmitter {
                     carry(parameter.getSimpleName().toString(), parameter.asType(), passed, carried, carriedTypes);
                 }
                 Type result = signature.result();
-                if (result instanceof ValueRecord returned) {
+                if (result instanceof ValueRecord returned && RustRegionSource.packed(returned)) {
+                    slots = Binding.PACKED;
+                    record = javaPacked(kernel.symbol().getReturnType(), new int[1]);
+                    result = Primitive.I64;
+                } else if (result instanceof ValueRecord returned) {
                     slots = RustRegionSource.slots(returned);
                     record = javaRecord(kernel.symbol().getReturnType(), new int[1]);
                     outSlots(passed, carried, carriedTypes);

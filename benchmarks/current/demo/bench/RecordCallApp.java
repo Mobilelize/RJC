@@ -23,10 +23,12 @@ public final class RecordCallApp {
     public static void main(String[] args) {
         double record = Double.MAX_VALUE;
         double number = Double.MAX_VALUE;
+        double small = Double.MAX_VALUE;
         for (int turn = 0; turn < 3; turn++) {
             number = Math.min(number, time(call -> RecordCall.one(call, call)));
             record = Math.min(record, time(call -> RecordCall.make(call, call).z()));
+            small = Math.min(small, time(call -> RecordCall.hit(call, call).x()));
         }
-        System.out.printf("record %.1f number %.1f ns/call%n", record, number);
+        System.out.printf("record %.1f small record %.1f number %.1f ns/call%n", record, small, number);
     }
 }
