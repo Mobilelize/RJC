@@ -4,6 +4,11 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Records as results (2026-12-14)
+
+Native methods return records of plain values, and native objects hold them in fields
+([decision](ARCHITECTURE.md)). Example `RecordResults` runs in `NativeExecutionTest`.
+
 ### Shared arrays in methods of native objects (2026-12-14)
 
 Methods of `NativeObject` classes take shared arrays, views and records of them, with the checks
@@ -29,7 +34,7 @@ shared arrays; the example `SharedWorld` printed the same five times on each of 
 With `view` many threads read one array; the example `SharedReading` did the same. Closing the view
 and freeing the array while four threads read, 2,000 to 4,000 times on each of Java 8, 17, 21 and
 25, gave only the documented exceptions.
-`rjcVerifyLocal` passed with 444 JUnit tests and 42 Python tool tests.
+`rjcVerifyLocal` passed with 446 JUnit tests and 42 Python tool tests.
 
 ### Critical calls without an annotation (2026-12-14)
 

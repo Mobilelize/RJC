@@ -1,0 +1,6 @@
+ffm25 record 7.6 number 4.3 ns/call
+ffm25 record 7.7 number 4.1 ns/call
+jni21 record 7.4 number 4.2 ns/call
+jni21 record 7.5 number 4.1 ns/call
+jni8 record 6.8 number 3.4 ns/call
+jni8 record 6.9 number 3.5 ns/call

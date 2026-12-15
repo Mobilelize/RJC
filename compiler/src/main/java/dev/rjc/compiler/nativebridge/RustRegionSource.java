@@ -286,6 +286,59 @@ final class RustRegionSource {
         return signature.result() instanceof Primitive primitive ? toBits(primitive, value) : "{ let () = " + value + "; 0 }";
     }
 
+    /** The slots that a record result takes: one for each primitive in it, nested records included. */
+    static int slots(ValueRecord record) {
+        int count = 0;
+        for (var field : record.fields()) count += field instanceof ValueRecord nested ? slots(nested) : 1;
+        return count;
+    }
+
+    private static void writeSlots(ValueRecord record, String value, StringBuilder code, int[] next) {
+        for (int index = 0; index < record.fields().size(); index++) {
+            String field = value + ".field" + index;
+            if (record.fields().get(index) instanceof ValueRecord nested) {
+                writeSlots(nested, field, code, next);
+            } else {
+                code.append("        *slot").append(next[0]++).append(" = ").append(toBits((Primitive) record.fields().get(index), field)).append(";\n");
+            }
+        }
+    }
+
+    /**
+     * A function that calls target and writes the record it returns into out, one slot per
+     * primitive (dev.rjc.runtime.NativeResult); its signature, which the export uses, has out as a
+     * last parameter, a shared array of longs, and no result. receiver is the struct of a native
+     * object whose method target is, or null.
+     */
+    static Signature recordOut(StringBuilder generated, String adapter, String target, Signature signature, boolean fallible,
+                               String receiver) {
+        var record = (ValueRecord) signature.result();
+        var parameters = new java.util.ArrayList<String>();
+        var passed = new java.util.ArrayList<String>();
+        if (receiver != null) {
+            parameters.add("this: &mut " + receiver);
+            passed.add("this");
+        }
+        for (int index = 0; index < signature.parameters().size(); index++) {
+            parameters.add("arg" + index + ": " + type(signature.parameters().get(index)));
+            passed.add("arg" + index);
+        }
+        parameters.add("out: &mut [i64]");
+        int count = slots(record);
+        var writes = new StringBuilder();
+        writeSlots(record, "value", writes, new int[1]);
+        generated.append("\n#[allow(clippy::all)]\nfn ").append(adapter).append("(").append(String.join(", ", parameters)).append(")")
+                .append(fallible ? " -> Result<(), JavaFault>" : "").append(" {\n    let value = ").append(target)
+                .append("(").append(String.join(", ", passed)).append(")").append(fallible ? "?" : "").append(";\n")
+                // The binding passes at least this many slots; the pattern names them without a bounds check.
+                .append("    if let [").append(IntStream.range(0, count).mapToObj(slot -> "slot" + slot + ", ").collect(Collectors.joining()))
+                .append("..] = out {\n").append(writes).append("    }\n")
+                .append(fallible ? "    Ok(())\n" : "").append("}\n");
+        var outSignature = new java.util.ArrayList<>(signature.parameters());
+        outSignature.add(new NativeIr.Slice(Primitive.I64, true, true));
+        return new Signature(new RustValue("()", "()"), outSignature);
+    }
+
     /** A parameter that is a dev.rjc.runtime.SharedArray: its elements, which native code may write. */
     static boolean shared(Type type) {
         return type instanceof NativeIr.Slice slice && slice.mutable();
@@ -400,7 +453,19 @@ final class RustRegionSource {
                 // it during the call, and nothing else reads a slice that this function may write.
                 #[no_mangle]
                 """ + "pub unsafe extern \"C\" fn " + abi.symbol(method) + "(" + String.join(", ", arguments) + ") -> "
-                + (checked ? "RjcResult" : "i64") + " {\n    __rjc_clear_upper();\n" + slices + body + "}\n";
+                + (checked ? "RjcResult" : "i64") + " {\n" + (clearUpper(signature) ? "    __rjc_clear_upper();\n" : "") + slices + body + "}\n";
+    }
+
+    /**
+     * Whether an export clears the upper halves of the vector registers first: not when its only
+     * array is the slots of a record result, which a few stores fill. Such an export may then be a
+     * critical call (the feature check is an atomic load).
+     */
+    private static boolean clearUpper(Signature signature) {
+        var parameters = signature.parameters();
+        return parameters.isEmpty() || !(parameters.getLast() instanceof NativeIr.Slice out && out.element() == Primitive.I64 && out.mutable()
+                && parameters.subList(0, parameters.size() - 1).stream().allMatch(Primitive.class::isInstance)
+                && signature.result() instanceof RustValue unit && unit.rust().equals("()"));
     }
 
     /**

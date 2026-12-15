@@ -253,6 +253,24 @@ class NativeJarPackagingTest {
         assertTrue(failure.getMessage().contains("traverse its input array only once"));
     }
 
+    @Test void recordResultsAreWrittenIntoSlotsAndRecordsOfArraysAreRefused() throws Exception {
+        Path point = Files.writeString(dir.resolve("Point.java"), "public record Point(float x, long id, boolean flag) {}");
+        Path held = Files.writeString(dir.resolve("Held.java"),
+                "public record Held(dev.rjc.runtime.SharedArray<Integer> values, int count) {}");
+        Path source = Files.writeString(dir.resolve("Kernels.java"), "public final class Kernels { "
+                + "public static Point make(float x, long id) { return new Point(x * 2, id, x > 0); } }");
+        var made = RustKernelEmitter.translate(source, true, List.of(point));
+        assertTrue(made.rust().contains("if let [slot0, slot1, slot2, ..] = out {"), made::rust);
+        var binding = made.bindings().getFirst();
+        assertEquals(3, binding.slots());
+        assertTrue(binding.record().startsWith("new Point(java.lang.Float.intBitsToFloat((int) __rjc_out.slot(0)), __rjc_out.slot(1), "),
+                binding::record);
+        Files.writeString(source, "public final class Kernels { "
+                + "public static Held keep(Held held) { return held; } }");
+        var refused = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true, List.of(held)));
+        assertTrue(refused.getMessage().contains("returns no record that holds a shared array"), refused::getMessage);
+    }
+
     @Test void nativeObjectRulesFailTheBuild() throws Exception {
         String head = "import dev.rjc.runtime.NativeObject; import dev.rjc.rust.alloc.vec.VecI32; "
                 + "public final class Box implements NativeObject { ";

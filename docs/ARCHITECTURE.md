@@ -333,6 +333,27 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-13 — Records as results of native methods
+
+A static native method and a method of a native object return a record of plain values (nested
+records included), like a Rust function that returns a struct. Each thread has a small block of
+native memory, `NativeResult`, one 64-bit slot per primitive of the record. The binding passes its
+address and length as one more shared array of longs (`&mut [i64]`); a generated Rust function
+calls the method and writes the fields with a slice pattern (`if let [slot0, slot1, ..] = out`),
+which has no bounds check and no panic path; the binding builds the record from the slots.
+
+- **No new boundary path:** to FFM and JNI the call is a call with one more shared array and no
+  result, so both boundaries, checked results and exceptions work unchanged.
+- **Safe across threads:** the slots belong to the thread, and native code does not call back into
+  the JVM, so nothing writes them between the call and the read.
+- **Short calls stay short:** an export whose only array is the slots skips the vector-register
+  clearing step (an atomic feature test), so the guarantee check may prove it a critical call.
+  Measured before that: 10.4 ns (FFM) and 19.4 ns (JNI, Java 21); after: 7.5 ns on both.
+- **A record field in a native object** (`private Position total;`) is a field of its struct; records
+  are now resolved before the fields of objects are read.
+- **Refused:** a record that holds a shared array as a result (the array is only lent to the call),
+  and a record result in an object method that takes an older slice type.
+
 ### D-2026-12-14-12 — Shared arrays as parameters of native objects
 
 A method of a `NativeObject` class takes `SharedArray`, `SharedView` and records (also records that

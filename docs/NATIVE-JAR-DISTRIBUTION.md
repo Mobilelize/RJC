@@ -219,6 +219,14 @@ public final class Simulation implements NativeObject {
 }
 ```
 
+A native method may also return a record, and an object may keep one in a field:
+
+```java
+public static Position centre(SharedArray<Body> bodies) { ... return new Position(x, y, z); }
+```
+
+A record that holds a shared array cannot be returned: the array is only lent for the call.
+
 As in Rust, one array cannot be passed twice to one call, and an object cannot be passed to its own
 method: the call throws `IllegalArgumentException`.
 

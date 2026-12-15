@@ -313,11 +313,11 @@ public final class NativeJarPackager {
                 case "new" -> "{ this.__rjc = dev.rjc.runtime.NativeHandle.open(" + call + passed + "), "
                         + binding + "::call_" + method.name().substring(0, method.name().length() - 3) + "close); }";
                 // Shared arrays are lent for the call as to a static method, inside the use of the handles.
-                case "method" -> "{ " + distinct(method.arguments()) + "try "
+                case "method" -> withRecord(method, "{ " + distinct(method.arguments()) + "try "
                         + entry(method, call + "__rjc.use()" + (passed.isEmpty() ? "" : ", " + passed) + ")")
                         + " finally { " + handles(method.arguments()).stream()
-                                .map(handle -> handle + ".done(); ").collect(Collectors.joining()) + "} }";
-                default -> entry(method, call + passed + ")");
+                                .map(handle -> handle + ".done(); ").collect(Collectors.joining()) + "} }");
+                default -> withRecord(method, entry(method, call + passed + ")"));
             }));
         }
         for (var body : nativeBodies) {
@@ -429,6 +429,13 @@ public final class NativeJarPackager {
             }
         }
         return checks.toString();
+    }
+
+    /** A method that returns a record: native code writes it into the slots of the thread, read after the call. */
+    private static String withRecord(RustKernelEmitter.Binding method, String body) {
+        if (method.record() == null) return body;
+        return "{ dev.rjc.runtime.NativeResult __rjc_out = dev.rjc.runtime.NativeResult.of(" + method.slots() + "); "
+                + body + " return " + method.record() + "; }";
     }
 
     /** The handles of a call of a native object's method: its own, then those of the objects it receives. */
@@ -663,7 +670,7 @@ public final class NativeJarPackager {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SharedArray.class, dev.rjc.runtime.SharedView.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
-                dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.RustEq.class,
+                dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.RustEq.class, dev.rjc.runtime.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)

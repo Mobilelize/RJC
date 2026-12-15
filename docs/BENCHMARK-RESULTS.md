@@ -1,5 +1,21 @@
 # Exploratory benchmark results
 
+## Records as results (2026-12-14)
+
+[`RecordCall`](../benchmarks/current/demo/bench/RecordCall.java): a native method that returns a
+16-byte record against one that returns a float, ns per call, best of two processes
+(`record-results.txt`).
+
+| | Record | Number |
+|---|---:|---:|
+| FFM, Java 25 | 7.6-7.7 | 4.1-4.3 |
+| JNI, Java 21 | 7.4-7.5 | 4.1-4.2 |
+| JNI, Java 8 | 6.8-6.9 | 3.4-3.5 |
+
+- **Negative results on the way:** with the register-clearing step the record call was no critical
+  call: 10.4 ns (FFM) and 19.4 ns (JNI 21). Writing the slots by index left a bounds-check panic
+  that the guarantee check found; the slice pattern has none.
+
 ## Shared arrays in methods of native objects (2026-12-14)
 
 [`Stepper`](../benchmarks/current/demo/bench/Stepper.java): one step over 16-byte particles, as a
