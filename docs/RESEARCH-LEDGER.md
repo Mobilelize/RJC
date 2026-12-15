@@ -29,6 +29,19 @@ boundaries, shared ABI, borrowed heap arrays, native objects, no fallback. First
 in this order: Clang's function effect analysis (inference across calls), Nalim and ART
 `CriticalNative` (call cost below critical FFM), linker-plugin LTO.
 
+## 2026-12-14 — java.lang.Math
+
+- Java's error bounds: `java/lang/Math.java` class comment (1 ulp, semi-monotonic), and the
+  methods `sinh`, `cosh`, `tanh` (2.5 ulp), `atan2` (2 ulp), `hypot` (1 ulp), OpenJDK 25+36.
+- `pow` special cases: `Math.pow` comment, the case of a negative zero base and an exponent
+  that is not a finite odd integer. HotSpot 17 to 26 return `-Infinity` for the exponent
+  -4503599627370495.5 (tested); `StrictMath.pow` returns `Infinity`.
+- `library/compiler-builtins/libm/src/math/expm1.rs` and `exp.rs` of Rust 1.91.0 (pinned): FreeBSD
+  msun via musl; licence MIT or Apache-2.0 for libm, Sun's permission notice per file
+  (`libm/LICENSE.txt` lines 248-254). Copied: `expm1`, into `libm-expm1.rs`, with the notice.
+- The Windows C library's `exp`, `expm1`, `cbrt` and `hypot` missed Java's bound
+  (measurement in D-2026-12-14-11). Not checked on Linux or macOS.
+
 ## 2026-12-14 — memory shared with native code
 
 OpenJDK 25+36 source, pinned as in [UPSTREAM-SOURCES.md](UPSTREAM-SOURCES.md).

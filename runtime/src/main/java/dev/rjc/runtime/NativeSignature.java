@@ -38,6 +38,8 @@ public enum NativeSignature {
     public static final long STATUS_OUT_OF_MEMORY = 4;
     /** A Rust library function panicked. The value is unused: the panic message is not carried. */
     public static final long STATUS_PANIC = 5;
+    /** An exact operation overflowed. The value says which: 0 int, 1 long, 2 and 3 the absolute value of their minimum. */
+    public static final long STATUS_OVERFLOW = 6;
     public static final MemoryLayout RESULT_LAYOUT = MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
     // Each carrier uses two JVM slots. A checked downcall can also use two native address
     // carriers for the callee and the return buffer.

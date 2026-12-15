@@ -34,7 +34,7 @@ class RustKernelEmitterTest {
         assertThrows(IllegalArgumentException.class, () ->
                 emit("class Kernels { static int unbox(Integer a, int b) {return a/b;} }"));
         assertThrows(IllegalArgumentException.class, () ->
-                emit("class Kernels { static int value(int a, int b) {return Math.abs(a)+b;} }"));
+                emit("class Kernels { static int value(int a, int b) {return (int) Math.random()+b;} }"));
         assertThrows(IllegalArgumentException.class, () ->
                 emit("class Kernels { static synchronized int add(int a,int b) {return a+b;} }"));
     }

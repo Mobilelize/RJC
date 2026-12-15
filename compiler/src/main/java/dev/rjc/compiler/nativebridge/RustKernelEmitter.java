@@ -215,6 +215,11 @@ public final class RustKernelEmitter {
     private static String fault(String text) {
         if (text.contains("JavaFault::")) return "a checked operation (a division or an array index)";
         var called = calledNames(text, 0);
+        for (var method : JavaLibrary.values()) {
+            if (method.fallible() && called.contains(method.rustName())) {
+                return method.owner().substring("java.lang.".length()) + "." + method.name() + " (it may throw an ArithmeticException)";
+            }
+        }
         for (var intrinsic : RustIntrinsic.values()) {
             if (!intrinsic.fallible || !called.contains(intrinsic.rustName)) continue;
             String body = intrinsic.rustSource.replace("JavaFault>", "");
@@ -514,6 +519,7 @@ public final class RustKernelEmitter {
                     called.addAll(calledNames(generated, start));     // a wrapper may call a later one, as before
                 }
             }
+            JavaLibrary.write(generated, called);
             // JVM code may enter native code only through a generated binding. A call to any other
             // native method would run its authored body on the JVM, so it is an error.
             var bound = new HashSet<ExecutableElement>(packaged ? exports : nativeMethods.keySet());
@@ -617,6 +623,7 @@ public final class RustKernelEmitter {
         // Policy annotations and the generated Rust library classes, which are packaged with every JAR.
         String name = imported.getQualifiedIdentifier().toString();
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
+        if (imported.isStatic() && JavaLibrary.covers(name.substring(0, name.lastIndexOf('.')))) return true;
         return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, SHARED_ARRAY, SHARED_VIEW, "dev.rjc.runtime.NativeObject").contains(name)
                 || RustIntrinsic.OWNERS.contains(name));
     }
@@ -1708,6 +1715,8 @@ public final class RustKernelEmitter {
             if (shared != null && shared.type() instanceof Primitive) return new Read(shared);
             var library = rustLibrary(expression, names, callees);
             if (library != null) return library;
+            var java = javaLibrary(expression, names, callees);
+            if (java != null) return java;
             var helper = helperCall(expression, names, callees);
             if (helper != null) return helper;
             // `new` of a native object class in native code.
@@ -1975,6 +1984,22 @@ public final class RustKernelEmitter {
                 throw unsupported(use, name + " is declared by a source file; only the RJC runtime's class is the Rust library");
             }
             return true;
+        }
+
+        /** A call of a static method of java.lang that has a Rust form; see JavaLibrary. Null for any other expression. */
+        private Expr javaLibrary(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
+                    || !target.getModifiers().contains(Modifier.STATIC) || !(target.getEnclosingElement() instanceof TypeElement owner)
+                    || trees.getPath(owner) != null || !JavaLibrary.covers(owner.getQualifiedName().toString())) return null;
+            String type = owner.getQualifiedName().toString(), name = target.getSimpleName().toString();
+            var parameters = target.getParameters().stream().map(parameter -> Primitive.from(parameter.asType().getKind())).toList();
+            var method = parameters.contains(null) ? null : JavaLibrary.find(type, name, parameters);
+            if (method == null) throw unsupported(call, JavaLibrary.refusal(type, name));
+            var arguments = new ArrayList<Expr>();
+            for (int index = 0; index < parameters.size(); index++) {
+                arguments.add(PrimitiveSemantics.convert(scalar(call.getArguments().get(index), names, callees), parameters.get(index)));
+            }
+            return new StaticCall(method.rustName(), new Signature(method.result(), List.copyOf(parameters)), arguments, method.fallible());
         }
 
         /** The result of a Rust function that returns nothing. */

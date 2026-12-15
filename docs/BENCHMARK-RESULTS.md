@@ -1,5 +1,23 @@
 # Exploratory benchmark results
 
+## java.lang.Math (2026-12-14)
+
+[`MathKernels`](../benchmarks/current/demo/bench/MathKernels.java): one function over 10,000 doubles,
+native over shared arrays against Java over a `double[]`. ns per value, best of two processes.
+
+| Work | Native | Java |
+|---|---:|---:|
+| `max(0.1, min(0.9, x))` | 0.13 | 0.20 |
+| `x - floor(x)` | 0.14 | 0.11 |
+| `sqrt(abs(x))` | 0.45 | 0.39 |
+| `sin(x)` | 3.33 | 5.13 |
+| `exp(x)` | 2.45 | 2.88 |
+| `pow(x, 1.7)` | 8.84 | 7.93 |
+
+- **Negative results:** `pow`, `floor` and `sqrt` are slower than in Java. The first form of
+  `min`/`max`, with branches, took 0.55 ns: rustc made no SIMD code of it.
+- Error of the approximate functions: `math-error-wide.txt` (native, then JVM, in ulp).
+
 ## Shared arrays (2026-12-14)
 
 [`SharedKernels`](../benchmarks/current/demo/bench/SharedKernels.java): `x += y * t` for

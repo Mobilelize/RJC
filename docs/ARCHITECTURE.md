@@ -333,6 +333,32 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-11 — java.lang.Math and friends in native code
+
+`JavaLibrary` holds one row per static method of `Math`, `StrictMath`, `Integer`, `Long`, `Float`,
+`Double`, `Short`, `Byte` and `Character` that native code may call: the Java signature and the
+Rust expression. The compiler lowers a call to the row's function; a method without a row fails
+the build with the reason. `JavaLibraryTest` builds every row into one native JAR and compares
+it with this JVM on special values and random bits, through FFM, through FFM with the baseline
+library, and through JNI on Java 21.
+
+- **Exact rows** give the JVM's bits. Rust functions that only look alike are not used:
+  `f64::max` drops a NaN, `f64::round` breaks ties away from zero, `rem_euclid` is not floorMod.
+- **Exceptions** (`addExact`, `floorDiv` by zero, `toIntExact`) carry Java's message on both
+  boundaries: a new fault, `Overflow`, status 6.
+- **Approximate rows** (`sin`, `exp`, `pow`, ... 18 in all) have Java's special cases and stay
+  within the error Java allows `Math`: measured against 160-bit results (mpmath) over 60,000
+  values in ordinary and in extreme ranges. The Windows C library missed it for `expm1` (2.5 ulp),
+  `cbrt` (1.7), `hypot` (1.07) and `exp` near ±1.5e-8 (1.47). `expm1` is now Rust's libm copy of
+  FreeBSD's (Sun notice kept, `libm-expm1.rs`), `cbrt` and `hypot` add one exact correction step,
+  `exp` handles small arguments itself. Afterwards every function measured below 1 ulp, or below
+  1.25 for sinh and cosh, which Java allows 2.5. A measurement, not a proof.
+- **StrictMath** promises fdlibm's exact bits; its approximate functions are refused. A later
+  option: Rust's libm copies of fdlibm, after a check that they give StrictMath's bits.
+- **HotSpot is wrong for `Math.pow(-0.0, -4503599627370495.5)`** (and `-Infinity` as base): it
+  answers `-Infinity`, the specification and `StrictMath` say `Infinity`, on Java 17 to 26. RJC
+  follows the specification.
+
 ### D-2026-12-14-10 — many readers of one shared array
 
 `array.view()` gives a `SharedView<T>`, a Rust `&[T]`. Every thread may read it, and the array

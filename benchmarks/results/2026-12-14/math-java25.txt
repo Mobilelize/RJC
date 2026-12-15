@@ -1,0 +1,12 @@
+exp native 2.417 java 2.867 ns/value
+exp native 2.491 java 2.896 ns/value
+floor native 0.136 java 0.108 ns/value
+floor native 0.136 java 0.109 ns/value
+minMax native 0.128 java 0.203 ns/value
+minMax native 0.131 java 0.192 ns/value
+pow native 8.839 java 7.932 ns/value
+pow native 8.842 java 7.935 ns/value
+sin native 3.328 java 5.152 ns/value
+sin native 3.333 java 5.100 ns/value
+sqrtAbs native 0.451 java 0.389 ns/value
+sqrtAbs native 0.455 java 0.395 ns/value

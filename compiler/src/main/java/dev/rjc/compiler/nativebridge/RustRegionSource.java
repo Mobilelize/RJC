@@ -57,6 +57,7 @@ final class RustRegionSource {
                 IndexOutOfBounds(i32, i32),
                 NegativeArraySize(i32),
                 OutOfMemory(i64),
+                Overflow(i64),
                 Panic,
             }
 
@@ -181,13 +182,14 @@ final class RustRegionSource {
                         },
                         JavaFault::NegativeArraySize(size) => RjcResult { value: i64::from(size), status: %d },
                         JavaFault::OutOfMemory(bytes) => RjcResult { value: bytes, status: %d },
+                        JavaFault::Overflow(kind) => RjcResult { value: kind, status: %d },
                         JavaFault::Panic => RjcResult { value: 0, status: %d },
                     }
                 }
             }
             """.formatted(NativeSignature.STATUS_OK, NativeSignature.STATUS_DIVIDE_BY_ZERO,
                     NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE,
-                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_PANIC);
+                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_OVERFLOW, NativeSignature.STATUS_PANIC);
 
     static String scalarExport(NativeSignature abi, String method, String target, Signature signature) {
         int arity = signature.parameters().size();

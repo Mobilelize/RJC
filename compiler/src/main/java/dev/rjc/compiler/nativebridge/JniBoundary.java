@@ -177,6 +177,12 @@ final class JniBoundary {
                             } else {
                                 format!("RJC native allocation failed for {} bytes", result.value)
                             })),
+                            %d => ("java/lang/ArithmeticException", Some(String::from(match result.value {
+                                0 => "integer overflow",
+                                1 => "long overflow",
+                                2 => "Overflow to represent absolute value of Integer.MIN_VALUE",
+                                _ => "Overflow to represent absolute value of Long.MIN_VALUE",
+                            }))),
                             %d => ("dev/rjc/rust/Panic", Some(String::from("a Rust library function panicked in native code"))),
                             other => ("java/lang/IllegalStateException", Some(format!("unknown RJC native result status {other}"))),
                         };
@@ -185,7 +191,7 @@ final class JniBoundary {
                     }
                     """.formatted(NativeSignature.STATUS_OK, NativeSignature.STATUS_DIVIDE_BY_ZERO,
                     NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE,
-                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_PANIC));
+                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_OVERFLOW, NativeSignature.STATUS_PANIC));
         }
         if (exports.stream().anyMatch(Export::hasSlices)) {
             code.append("""

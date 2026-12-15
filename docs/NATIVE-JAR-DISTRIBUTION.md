@@ -197,6 +197,12 @@ try (var all = bodies.view()) {
 
 Nobody can change `bodies` until the view is closed, so close it after the readers are done.
 
+**Math.** Native code calls `Math.sqrt`, `Math.sin`, `Math.floorMod`, `Integer.bitCount`,
+`Float.compare` and most other static methods of `Math` and the number classes, also through
+`import static`. Exact methods give the same bits as Java; `sin`, `exp`, `pow` and the like stay
+within the error Java allows, and their last bit may differ from the JVM's, as it may between two
+JVMs. `Math.random()` is refused: pass the number in.
+
 **Classes.** A class of static methods becomes Rust functions. A class with fields that implements
 `NativeObject` becomes a Rust struct with its methods; Rust owns it, and Java calls its methods. A
 record is a struct whose values Java and Rust both read directly. Any other class with fields in

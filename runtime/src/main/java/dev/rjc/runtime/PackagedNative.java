@@ -178,6 +178,10 @@ public final class PackagedNative {
             return new OutOfMemoryError("RJC native allocation failed" + (value < 0 ? "" : " for " + value + " bytes"));
         }
         if (status == NativeSignature.STATUS_DIVIDE_BY_ZERO) return new ArithmeticException("/ by zero");
+        if (status == NativeSignature.STATUS_OVERFLOW) {
+            return new ArithmeticException(value == 0 ? "integer overflow" : value == 1 ? "long overflow"
+                    : "Overflow to represent absolute value of " + (value == 2 ? "Integer" : "Long") + ".MIN_VALUE");
+        }
         if (status == NativeSignature.STATUS_PANIC) return new dev.rjc.rust.Panic("a Rust library function panicked in native code");
         if (status == NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS) {
             return JvmFaults.index((int) value, (int) (value >>> 32));
