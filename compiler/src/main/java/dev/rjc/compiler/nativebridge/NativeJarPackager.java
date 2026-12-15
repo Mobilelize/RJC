@@ -148,8 +148,8 @@ public final class NativeJarPackager {
         Path root = Files.createDirectories(output.toAbsolutePath());
         Path work = Files.createTempDirectory(root, "work-");
         System.out.println("RJC generated build files: " + work);
-        Path rust = Files.writeString(work.resolve("kernels.rs"), translation.rust()
-                + (jni ? JniBoundary.rust(translation.packageName(), binding, translation.bindings()) : ""));
+        String whole = translation.rust() + (jni ? JniBoundary.rust(translation.packageName(), binding, translation.bindings()) : "");
+        Path rust = Files.writeString(work.resolve("kernels.rs"), inModules(whole));
         if (rustc.isBlank()) {
             if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
             rustc = rustCommand(work, "rustup-which", "rustup", "which", "--toolchain", "stable", "rustc").strip();
@@ -163,7 +163,7 @@ public final class NativeJarPackager {
                 method.requirement().and(everywhere))).toList(), "rustc " + toolchain.release() + " (" + toolchain.commit() + ")",
                 // JNI has no call without a thread transition.
                 config.infersCriticalCalls() && !boundary.equals(JNI));
-        Path checked = check.needed() ? Files.writeString(work.resolve("guarantees.rs"), check.source(Files.readString(rust))) : null;
+        Path checked = check.needed() ? Files.writeString(work.resolve("guarantees.rs"), check.source(whole)) : null;
         var libraries = new LinkedHashMap<String, Path>();
         var digests = new LinkedHashMap<String, String>();
         for (NativeTarget target : targets) {
@@ -188,9 +188,7 @@ public final class NativeJarPackager {
             command.addAll(List.of("-C", "overflow-checks=on"));
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
-            checkAndLink(check, target.triple(), targetDir, rustc, command, library, rust, checked, rustcVersion);
-            libraries.put(target.resource(), library);
-            digests.put(target.resource(), sha256(library));
+            var builds = new ArrayList<>(List.of(new LibraryBuild(target.triple(), targetDir, command, library)));
             // The JIT uses what the processor has; the baseline library uses SSE2 only. A second
             // library for x86-64-v3 is loaded where the processor has those features (measured:
             // docs/BENCHMARK-RESULTS.md). On the JNI boundary that library registers its functions
@@ -201,8 +199,13 @@ public final class NativeJarPackager {
                 var advancedCommand = new ArrayList<>(command);
                 advancedCommand.set(advancedCommand.indexOf(library.toString()), advanced.toString());
                 advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
-                checkAndLink(check, target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, rustc, advancedCommand,
-                        advanced, rust, checked, rustcVersion);
+                builds.add(new LibraryBuild(target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, advancedCommand, advanced));
+            }
+            checkAndLink(check, builds, rustc, rust, checked, rustcVersion);
+            libraries.put(target.resource(), library);
+            digests.put(target.resource(), sha256(library));
+            if (target.advancedResource() != null) {
+                Path advanced = builds.get(1).library();
                 libraries.put(target.advancedResource(), advanced);
                 digests.put(target.advancedResource(), sha256(advanced));
             }
@@ -893,32 +896,92 @@ public final class NativeJarPackager {
         }
     }
 
+    /** One library of a target: the baseline one, or the one for newer processors. */
+    private record LibraryBuild(String name, Path directory, List<String> command, Path library) {}
+
     /**
-     * Examines the code before linking it when the build depends on the result. When it decides only
-     * how a method is called, both run at once, and a failure costs the faster call, not the build.
+     * Links the libraries of one target at the same time. The code is examined before, when the
+     * build depends on the result. When it decides only how a method is called, both run at once,
+     * and a failure costs the faster call, not the build. Libraries are examined in order, so that
+     * the report does not depend on which finishes first.
      */
-    private static void checkAndLink(GuaranteeCheck check, String name, Path directory, String rustc, List<String> command, Path library,
-                                     Path rust, Path checked, String rustcVersion) throws IOException, InterruptedException {
-        if (checked != null && check.required()) examine(check, name, directory, rustc, command, library, rust, checked);
-        if (checked == null || check.required()) {
-            link(directory, rustc, command, library, rust, rustcVersion);
-            return;
+    private static void checkAndLink(GuaranteeCheck check, List<LibraryBuild> builds, String rustc, Path rust, Path checked,
+                                     String rustcVersion) throws IOException, InterruptedException {
+        if (checked != null && check.required()) {
+            for (var build : builds) examine(check, build.name(), build.directory(), rustc, build.command(), build.library(), rust, checked);
         }
-        String compiler = rustc;
-        var examined = java.util.concurrent.CompletableFuture.runAsync(() -> {
-            try {
-                examine(check, name, directory, compiler, command, library, rust, checked);
-            } catch (IOException | InterruptedException | RuntimeException failure) {
-                check.stopInferring();
-                System.err.println("RJC note: short methods use ordinary native calls, because their analysis failed: "
-                        + String.valueOf(failure.getMessage()).lines().findFirst().orElse(""));
+        var links = new ArrayList<java.util.concurrent.FutureTask<Void>>();
+        for (var build : builds) {
+            var link = new java.util.concurrent.FutureTask<Void>(() -> {
+                link(build.directory(), rustc, build.command(), build.library(), rust, rustcVersion);
+                return null;
+            });
+            links.add(link);
+            var thread = new Thread(link, "rjc-link " + build.name());
+            thread.setDaemon(true);
+            thread.start();
+        }
+        if (checked != null && !check.required()) {
+            for (var build : builds) {
+                try {
+                    examine(check, build.name(), build.directory(), rustc, build.command(), build.library(), rust, checked);
+                } catch (IOException | RuntimeException failure) {
+                    check.stopInferring();
+                    System.err.println("RJC note: short methods use ordinary native calls, because their analysis failed: "
+                            + String.valueOf(failure.getMessage()).lines().findFirst().orElse(""));
+                }
             }
-        });
-        try {
-            link(directory, rustc, command, library, rust, rustcVersion);
-        } finally {
-            examined.join();
         }
+        // Every link is waited for before the first failure is reported: no rustc outlives the build.
+        Throwable failed = null;
+        for (var link : links) {
+            try {
+                link.get();
+            } catch (java.util.concurrent.ExecutionException failure) {
+                if (failed == null) failed = failure.getCause();
+            }
+        }
+        if (failed instanceof IOException failure) throw failure;
+        if (failed instanceof InterruptedException failure) throw failure;
+        if (failed instanceof RuntimeException failure) throw failure;
+        if (failed instanceof Error failure) throw failure;
+        if (failed != null) throw new IllegalStateException(failed);
+    }
+
+    /** Below this many exported functions the source stays one module, and rustc compiles it as before. */
+    static final int MODULE_EXPORTS = 512;
+    private static final int MODULES = 16;
+
+    /**
+     * Puts the exported functions of a large source into modules. rustc never divides a module
+     * between its code generation units, so a source in one module is optimized on one processor:
+     * 60 s for the 7,900 exports of the generated example, 16 s in 16 modules (measured,
+     * docs/BENCHMARK-RESULTS.md). Export names do not contain the module.
+     */
+    static String inModules(String rust) {
+        var root = new StringBuilder();
+        var exports = new ArrayList<String>();
+        var item = new StringBuilder();
+        boolean exported = false;
+        for (String line : rust.split("\n", -1)) {
+            item.append(line).append('\n');
+            exported |= line.equals("#[no_mangle]");
+            if (!line.equals("}")) continue;
+            if (exported) exports.add(item.toString());
+            else root.append(item);
+            item.setLength(0);
+            exported = false;
+        }
+        root.append(item);
+        if (exports.size() < MODULE_EXPORTS) return rust;
+        int size = Math.ceilDiv(exports.size(), MODULES);
+        for (int start = 0, module = 0; start < exports.size(); start += size, module++) {
+            root.append("#[allow(unused_imports)]\nuse rjc_exports_").append(module).append("::*;\nmod rjc_exports_").append(module)
+                    .append(" {\nuse super::*;\n");
+            exports.subList(start, Math.min(exports.size(), start + size)).forEach(root::append);
+            root.append("}\n");
+        }
+        return root.toString();
     }
 
     private static void examine(GuaranteeCheck check, String name, Path logs, String rustc, List<String> command, Path library,

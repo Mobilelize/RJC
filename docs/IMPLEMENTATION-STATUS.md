@@ -4,6 +4,14 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Iterators over a char, bytes and UTF-16 units (2026-12-15)
+
+`Char.toLowercase(c)`, `toUppercase`, `escapeUnicode`, `escapeDefault`, `escapeDebug`,
+`decodeUtf16(units)`, `U8.escapeAscii(b)`, and `escapeAscii()` and `utf8Chunks()` of a byte slice
+return Rust's iterators, with rustc's Unicode tables. `scan`, `Iterator.flatten(it)`, `iterMut()` of a
+mutable slice and `Duration.tryFromSecsF64` are there too. Native code calls Rust's own, except
+`scan` and `iterMut`, which are refused ([decision](ARCHITECTURE.md)).
+
 ### Fixed-size chunks with a constant N (2026-12-15)
 
 `firstChunk(2)`, `lastChunk(n)`, `splitFirstChunk`, `splitLastChunk`, `asArray` and the `_mut`

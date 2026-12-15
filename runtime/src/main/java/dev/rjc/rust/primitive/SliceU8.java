@@ -9,6 +9,7 @@ import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.slice.ChunkBy;
 import dev.rjc.rust.core.slice.Chunks;
 import dev.rjc.rust.core.slice.ChunksExact;
+import dev.rjc.rust.core.slice.EscapeAscii;
 import dev.rjc.rust.core.slice.IterU8;
 import dev.rjc.rust.core.slice.RChunks;
 import dev.rjc.rust.core.slice.RChunksExact;
@@ -18,6 +19,7 @@ import dev.rjc.rust.core.slice.Split;
 import dev.rjc.rust.core.slice.SplitInclusive;
 import dev.rjc.rust.core.slice.SplitN;
 import dev.rjc.rust.core.slice.Windows;
+import dev.rjc.rust.core.str.Utf8Chunks;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RustEq;
@@ -552,6 +554,22 @@ public final class SliceU8 implements IntoIterator<Byte, IterU8>, RustEq<SliceU8
             adapted = "Java has no associated type: the iterator is the class of core::slice::Iter")
     @Override public IterU8 intoIter() {
         return iter();
+    }
+
+    /**
+     * {@code slice::escape_ascii}: {@code fn(&self) -> EscapeAscii<'_>}.
+     */
+    @Rust("#escape_ascii")
+    public EscapeAscii escapeAscii() {
+        return new EscapeAscii(data, offset, offset + length);
+    }
+
+    /**
+     * {@code slice::utf8_chunks}: {@code fn(&self) -> Utf8Chunks<'_>}.
+     */
+    @Rust("#utf8_chunks")
+    public Utf8Chunks utf8Chunks() {
+        return new Utf8Chunks(data, offset, offset + length);
     }
 
     private static byte asciiLower(byte value) {

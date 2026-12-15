@@ -49,6 +49,11 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Returned iterator types (D-2026-12-15-11), rust-src 1.94.1: core/src/escape.rs 61-420
+  (escape_ascii, escape_unicode, EscapeIterInner; Display of an exhausted literal prints it),
+  char/methods.rs 464-594, 1117, 1210; char/decode.rs (DecodeUtf16, size_hint); slice/ascii.rs
+  143-283 (EscapeAscii is a FlatMap); str/lossy.rs (Utf8Chunks); iter/adapters/scan.rs, flatten.rs
+  520-553, cycle.rs (Clone); time.rs 1560-1780 (try_from_secs!). 14 members added; slice: 21 wait.
 - Const N (D-2026-12-15-10): core/src/slice/mod.rs at 1.94.1 as_array 850 (len == N),
   first_chunk 327 (len >= N), last_chunk 509 and split_last_chunk 447 (checked_sub(N)),
   split_first_chunk 387 (split_at_checked(N)); the `_mut` forms the same. 10 added; slice: 24 wait.

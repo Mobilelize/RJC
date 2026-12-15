@@ -2,7 +2,15 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.char_.DecodeUtf16;
+import dev.rjc.rust.core.char_.EscapeDebug;
+import dev.rjc.rust.core.char_.EscapeDefault;
+import dev.rjc.rust.core.char_.EscapeUnicode;
 import dev.rjc.rust.core.char_.ParseCharError;
+import dev.rjc.rust.core.char_.ToLowercase;
+import dev.rjc.rust.core.char_.ToUppercase;
+import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -891,5 +899,54 @@ public final class Char {
     @Rust(value = "core::str::FromStr::from_str", part = "char")
     public static Result<Integer, ParseCharError> fromStr(String s) {
         dev.rjc.runtime.NativeText.scalarValues(s, "s"); if (s.isEmpty()) return Result.err(ParseCharError.EMPTY_STRING); int point = s.codePointAt(0); return Character.charCount(point) == s.length() ? Result.ok(point) : Result.err(ParseCharError.TOO_MANY_CHARS);
+    }
+
+    /**
+     * {@code char::to_lowercase}: {@code fn(self) -> ToLowercase}.
+     */
+    @Rust("#to_lowercase")
+    public static ToLowercase toLowercase(int self) {
+        return new ToLowercase(ToLowercase.mapped(scalar(self)));
+    }
+
+    /**
+     * {@code char::to_uppercase}: {@code fn(self) -> ToUppercase}.
+     */
+    @Rust("#to_uppercase")
+    public static ToUppercase toUppercase(int self) {
+        return new ToUppercase(ToUppercase.mapped(scalar(self)));
+    }
+
+    /**
+     * {@code char::escape_unicode}: {@code fn(self) -> core::char::EscapeUnicode}.
+     */
+    @Rust("#escape_unicode")
+    public static EscapeUnicode escapeUnicode(int self) {
+        return new EscapeUnicode(EscapeUnicode.escaped(scalar(self)));
+    }
+
+    /**
+     * {@code char::escape_default}: {@code fn(self) -> core::char::EscapeDefault}.
+     */
+    @Rust("#escape_default")
+    public static EscapeDefault escapeDefault(int self) {
+        return new EscapeDefault(EscapeDefault.escaped(scalar(self)));
+    }
+
+    /**
+     * {@code char::escape_debug}: {@code fn(self) -> core::char::EscapeDebug}.
+     */
+    @Rust("#escape_debug")
+    public static EscapeDebug escapeDebug(int self) {
+        return new EscapeDebug(EscapeDebug.escaped(scalar(self)));
+    }
+
+    /**
+     * {@code char::decode_utf16}: {@code fn<I: IntoIterator<Item = u16>>(iter: I) -> DecodeUtf16<I::IntoIter>}. An unpaired surrogate is an Err.
+     * In native code the items are Rust's u16: an iterator of a slice needs copied(), as in Rust.
+     */
+    @Rust(value = {"#decode_utf16", "core::char::decode_utf16"}, adapted = "Java has no associated type: I is the iterator's class")
+    public static <I extends Iterator<Character, I>> DecodeUtf16<I> decodeUtf16(IntoIterator<Character, I> iter) {
+        return new DecodeUtf16<>(iter.intoIter());
     }
 }

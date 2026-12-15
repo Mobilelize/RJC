@@ -284,6 +284,17 @@ VecI32 twice = copy.asSlice().repeat(2);
 `firstMut()` and the other `&mut` accessors give a `Place` on the JVM; native code refuses them
 for now.
 
+Functions of `char` and of byte slices that return an iterator return Rust's:
+
+```java
+var lower = Char.toLowercase(c);                    // up to three chars: next(), len(), toString()
+for (var it = lower.next(); it.isSome(); it = lower.next()) use(it.unwrap());
+var chars = Char.decodeUtf16(units.asSlice().iter().copied());
+var parts = Iterator.flatten(values.asSlice().windows(2));
+```
+
+`iterMut()` and `scan` work on the JVM only for now; native code refuses them.
+
 Rust's fixed-size chunks take N as an argument. In native code it must be a constant, because
 Rust compiles one function per N:
 

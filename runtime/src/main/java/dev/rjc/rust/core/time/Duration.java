@@ -3,6 +3,7 @@ package dev.rjc.rust.core.time;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.U128;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -96,14 +97,19 @@ public final class Duration {
 
     /** Seconds as a float to a Duration: exact, then rounded to the nearest nanosecond, a tie to the even one. */
     private static Duration seconds(double secs) {
-        if (secs < 0.0) throw new Panic("cannot convert float seconds to Duration: value is negative");
-        if (!(secs < 18446744073709551616.0)) {
-            throw new Panic("cannot convert float seconds to Duration: value is either too big or NaN");
-        }
+        dev.rjc.rust.core.result.Result<Duration, TryFromFloatSecsError> result = attempted(secs);
+        if (result.isErr()) throw new Panic(result.unwrapErr().toString());
+        return result.unwrap();
+    }
+
+    /** The same, with the two cases that have no Duration as errors. */
+    private static dev.rjc.rust.core.result.Result<Duration, TryFromFloatSecsError> attempted(double secs) {
+        if (secs < 0.0) return dev.rjc.rust.core.result.Result.err(TryFromFloatSecsError.NEGATIVE);
+        if (!(secs < 18446744073709551616.0)) return dev.rjc.rust.core.result.Result.err(TryFromFloatSecsError.OVERFLOW_OR_NAN);
         java.math.BigInteger total = new java.math.BigDecimal(secs).movePointRight(9)
                 .setScale(0, java.math.RoundingMode.HALF_EVEN).toBigIntegerExact();
         java.math.BigInteger[] parts = total.divideAndRemainder(java.math.BigInteger.valueOf(1_000_000_000));
-        return new Duration(parts[0].longValue(), parts[1].intValue());
+        return dev.rjc.rust.core.result.Result.ok(new Duration(parts[0].longValue(), parts[1].intValue()));
     }
 
     /** The product with a u32, or null where it does not fit. */
@@ -366,6 +372,22 @@ public final class Duration {
     @Rust("#from_secs_f32")
     public static Duration fromSecsF32(float secs) {
         return seconds(secs);
+    }
+
+    /**
+     * {@code core::time::Duration::try_from_secs_f64}: {@code fn(secs: f64) -> core::result::Result<Duration, TryFromFloatSecsError>}.
+     */
+    @Rust("#try_from_secs_f64")
+    public static Result<Duration, TryFromFloatSecsError> tryFromSecsF64(double secs) {
+        return attempted(secs);
+    }
+
+    /**
+     * {@code core::time::Duration::try_from_secs_f32}: {@code fn(secs: f32) -> core::result::Result<Duration, TryFromFloatSecsError>}.
+     */
+    @Rust("#try_from_secs_f32")
+    public static Result<Duration, TryFromFloatSecsError> tryFromSecsF32(float secs) {
+        return attempted(secs);
     }
 
     /**

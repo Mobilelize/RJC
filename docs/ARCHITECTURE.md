@@ -333,6 +333,63 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-12 — Large sources are compiled on all processors, and the gate runs side by side
+
+The full gate took 10 min 27 s on a machine with 16 processors that were mostly idle. Causes and
+changes, with the numbers in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md):
+
+- **rustc used one processor.** It never divides a module between code generation units, and the
+  generated source was one module. A source with 512 or more exports now has its exported
+  functions in 16 modules (`NativeJarPackager.inModules`). `__rjc_guard` is `#[inline]`: without
+  that, every instance of the generic function was placed in one unit. Smaller sources stay one
+  module; for two examples the instructions with and without `#[inline]` are the same.
+- **The libraries for baseline and x86-64-v3 were linked one after the other.** They are linked at
+  the same time. The guarantee analysis still reads them in order, so the report is deterministic.
+- **Tests ran one at a time.** Test classes, and the methods of `NativeExecutionTest` and
+  `GuaranteeTest`, run side by side: up to 6, for memory. `-PrjcTestThreads=1` restores the old way.
+- **Checks waited for each other.** Gradle runs the tasks of one project in turn, so the Python
+  checks are tasks of the root project; `:compiler:rjcDevCheck` and the others remain as aliases.
+
+No test or comparison was removed.
+
+The error types of the Rust library (`ParseIntError` and others) are Clone but not Copy. Native
+code now lends them (`&mut`) instead of passing them by value, so a Result holding one can be read
+twice, as in Java. Found by `Duration.tryFromSecsF64` in the TextIterators example.
+
+### D-2026-12-15-11 — Classes for the iterators a char, a byte or a byte slice returns
+
+26 stable members waited for "a Java class for a Rust type". Those were several different gaps;
+14 of them needed only the class and are provided (`tools/generate_text_iter.py`, with `scan` and
+`flatten` in `generate_iter.py` and the Duration error in `generate_families.py`):
+
+- `char::to_lowercase`, `to_uppercase`, `escape_unicode`, `escape_default`, `escape_debug`,
+  `decode_utf16`; `u8::escape_ascii`; `slice::escape_ascii`, `utf8_chunks`.
+- `Iterator::scan` (the closure's `&mut St` is a `Place`) and `Iterator::flatten`, a static
+  function `Iterator.flatten(it)`: a default method cannot require that the item is iterable.
+- `Duration::try_from_secs_f32` and `_f64` with `TryFromFloatSecsError`. `from_secs_*` uses them.
+- `slice::iter_mut` and `IntoIterator for &mut [T]`: one `IterMut` class per element type, whose
+  items are Places.
+
+**Unicode.** The case mappings and the chars `escape_debug` writes by number are rustc's tables in
+`definitions/rust-unicode.tsv` (runs of first, last, step, distance; the chars that map to several
+apart), as for `is_alphabetic`: the JVM's tables differ by Java release. The test walks every char
+through all five functions and compares one number with rustc's.
+
+**Found by the comparison.** An exhausted `EscapeDebug` of a char that needs no escape still
+displays that char in Rust (`core/src/escape.rs`, `to_char` reads `alive.end` only). The Java class
+does the same.
+
+**Native.** Rust's own iterators, with `next`, `next_back`, `len` and every adapter. `iter_mut` and
+`scan` are refused: a `&mut T` (Place) has no native value yet. `size_hint` of `flatten` over
+Options is looser than Rust's, which chooses a tighter one by the item's type.
+
+**Not provided, 12 of the 26, each for another reason than a class:** `into_boxed_slice`,
+`into_boxed_str`, `into_vec` (a `Box<[T]>`: an owned slice without capacity); `as_pin_ref`,
+`as_pin_mut` (Pin has no meaning for a Java object, which has no address); `with_hasher` and
+`with_capacity_and_hasher` of both hash types (the Java classes fix the hasher);
+`Vec::into_flattened`, `array_windows` (arrays as elements); `Iterator::cycle`, declared missing: it needs
+`Clone` of every iterator class. These are counted with their reasons by `ports --missing all`.
+
 ### D-2026-12-15-10 — Rust's const N as a compile-time constant argument
 
 Java has no const generics. A Rust function with `const N: usize` (`first_chunk::<N>`) takes N

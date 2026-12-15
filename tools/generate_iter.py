@@ -27,6 +27,7 @@ ITEM = "Java has no associated type: the item type is the type parameter T, and 
 # Not provided yet: name -> what it waits for (written into Iterator's @Rust(missing)).
 MISSING = {"#collect": "B: FromIterator, chosen by the type the result goes to, which Java does not infer from; "
                        "each collection's fromIter takes the iterator",
+           "#cycle": "Self: Clone: Cycle starts again from a copy of the iterator, and the Java iterators have no clone yet",
            "#unzip": "FromA and FromB: Default + Extend, chosen by the type the result goes to, as for collect"}
 MOVED = "Rust moves the iterator into the result; here the result reads from it"
 
@@ -149,12 +150,15 @@ CONSUMER_NOTES = {
 class Adapter:
     """One adapter: the function of Iterator that makes it and the class it returns."""
 
-    def __init__(self, function, name, parameters, declaration, creation, fields, constructor, next_body, panics="", extra=""):
+    def __init__(self, function, name, parameters, declaration, creation, fields, constructor, next_body, panics="", extra="",
+                 bound="", nested=""):
         self.function, self.name, self.extra = function, name, extra    # extra: the class's own Rust functions
         self.parameters = parameters            # the class's type parameters after T
         self.declaration = declaration          # the Java declaration of the function in Iterator
         self.creation = creation                # the expression that makes the adapter
         self.fields, self.constructor, self.next_body, self.panics = fields, constructor, next_body, panics
+        # A function of the trait that constrains Self::Item: a static Java function, the reason, and the bound of the class's T.
+        self.bound, self.nested = bound, nested
 
     @property
     def rust(self):
@@ -258,6 +262,35 @@ ADAPTERS = [
             }
             current = f.apply(outer.unwrap()).intoIter();
         }"""),
+    # Flatten is FlattenCompat over the iterator itself (flatten.rs), the same steps as FlatMap.
+    Adapter("flatten", "Flatten", "U, J extends Iterator<U, J>, I extends Iterator<T, I>",
+            "<X extends IntoIterator<U, J>, U, J extends Iterator<U, J>, I extends Iterator<X, I>> Flatten<X, U, J, I> flatten(I self)",
+            "new Flatten<>(self)",
+            "private final I iter;\n    private J current;\n    private boolean outerDone;",
+            "Flatten(I iter) {\n        this.iter = iter;\n    }",
+            """while (true) {
+            if (current != null) {
+                Option<U> item = current.next();
+                if (item.isSome()) return item;
+                current = null;
+            }
+            if (outerDone) return Option.none();
+            Option<T> outer = iter.next();
+            if (outer.isNone()) {
+                outerDone = true;
+                return Option.none();
+            }
+            current = outer.unwrap().intoIter();
+        }""", bound=" extends IntoIterator<U, J>",
+            nested="Self::Item: IntoIterator: a static function, as a default method cannot constrain the item type"),
+    # The closure's &mut St is a Place over the state this iterator keeps.
+    Adapter("scan", "Scan", "St, B, I extends Iterator<T, I>",
+            "<St, B> Scan<T, St, B, S> scan(St initialState, BiFunction<Place<St>, T, Option<B>> f)", "new Scan<>(self(), initialState, f)",
+            "private final I iter;\n    private final BiFunction<Place<St>, T, Option<B>> f;\n    private St state;\n"
+            "    private final Place<St> place = Place.of(() -> state, value -> state = value);",
+            "Scan(I iter, St state, BiFunction<Place<St>, T, Option<B>> f) {\n        this.iter = iter;\n        this.state = state;\n        this.f = f;\n    }",
+            """Option<T> item = iter.next();
+        return item.isNone() ? Option.none() : f.apply(place, item.unwrap());"""),
     Adapter("take_while", "TakeWhile", "I extends Iterator<T, I>", "TakeWhile<T, S> takeWhile(Predicate<T> predicate)",
             "new TakeWhile<>(self(), predicate)",
             "private final I iter;\n    private final Predicate<T> predicate;\n    private boolean done;",
@@ -368,6 +401,12 @@ HINTS = {
         var outer = outerDone ? SizeHint.exact(0) : iter.sizeHint();
         boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
         return SizeHint.of(front._0(), empty && front._1().isSome() ? front._1() : Option.none());""",
+    # flatten.rs 682: an item that gives at most one item (Option) has a tighter hint in Rust, by its type.
+    "Flatten": """var front = current == null ? SizeHint.exact(0) : current.sizeHint();
+        var outer = outerDone ? SizeHint.exact(0) : iter.sizeHint();
+        boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
+        return SizeHint.of(front._0(), empty && front._1().isSome() ? front._1() : Option.none());""",
+    "Scan": UPPER,
     "TakeWhile": "if (done) return SizeHint.exact(0);\n        " + UPPER,
     "SkipWhile": UPPER,
     "MapWhile": UPPER,
@@ -416,7 +455,7 @@ SOURCE_TRUSTED = {"Empty", "Once", "OnceWith", "Repeat", "RepeatN", "RepeatWith"
 # 131-145, take_while.rs 114-128, zip.rs 469-484 by its first iterator). Flatten, FlatMap, Fuse and
 # Peekable are SourceIter only; Chain, StepBy and Rev are neither.
 IN_PLACE = {"Cloned": "iter", "Copied": "iter", "Enumerate": "iter", "Filter": "iter", "FilterMap": "iter", "Inspect": "iter",
-            "Map": "iter", "MapWhile": "iter", "Skip": "iter", "SkipWhile": "iter", "Take": "iter", "TakeWhile": "iter", "Zip": "a"}
+            "Map": "iter", "MapWhile": "iter", "Scan": "iter", "Skip": "iter", "SkipWhile": "iter", "Take": "iter", "TakeWhile": "iter", "Zip": "a"}
 
 
 def in_place_method(inner):
@@ -498,8 +537,9 @@ public final class SizeHint {{
 
 
 # The item of an adapter, where it is not T.
-ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B", "FlatMap": "U"}
+ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B", "FlatMap": "U", "Flatten": "U", "Scan": "B"}
 IMPORTS = """import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -615,9 +655,10 @@ public final class {source.name}<T> implements {interface}<T, {source.name}<T>> 
 """
 
 
-def method(tag, declaration, body, note="", modifier="default "):
+def method(tag, declaration, body, note="", modifier="default ", adapted=""):
     note = f"\n     * <p>{note}." if note else ""
-    return (f"    /**\n     * {{@code {tag}}}.{note}\n     */\n    @Rust(\"{tag}\")\n"
+    value = f'value = "{tag}", adapted = "{adapted}"' if adapted else f'"{tag}"'
+    return (f"    /**\n     * {{@code {tag}}}.{note}\n     */\n    @Rust({value})\n"
             f"    {modifier}{declaration} {{\n        {body}\n    }}\n")
 
 
@@ -628,7 +669,8 @@ def iterator_interface(items):
     methods = [method(f"{ITERATOR}::{name}", declaration, body, CONSUMER_NOTES.get(name, ""))
                for name, (declaration, body) in CONSUMERS.items()]
     methods += [method(f"{ITERATOR}::{adapter.function}", adapter.declaration, f"return {adapter.creation};",
-                       MOVED + (f"; {adapter.panics}" if adapter.panics else "")) for adapter in ADAPTERS]
+                       MOVED + (f"; {adapter.panics}" if adapter.panics else ""), "static " if adapter.nested else "default ", adapter.nested)
+                for adapter in ADAPTERS]
     return f"""{families.HEADER}package dev.rjc.rust;
 
 {IMPORTS}
@@ -785,7 +827,7 @@ def adapter_class(adapter, items):
  * Rust's {{@code {adapter.rust}}}, which {{@code Iterator::{adapter.function}}} returns.
  */
 {families.rust_tag([adapter.rust] + adapter_impls(adapter.rust, items, trusted=TRUSTED.get(adapter.name, (None, None))), ITEM)}
-public final class {adapter.name}<T, {adapter.parameters}> implements Iterator<{item}, {own}> {{
+public final class {adapter.name}<T{adapter.bound}, {adapter.parameters}> implements Iterator<{item}, {own}> {{
     {adapter.fields}
 
     /** Made by {{@code {adapter.function}}}. Not a Rust function. */
@@ -869,9 +911,13 @@ STEPS = [
     # Each item gives 0, 1 or 2 items of OTHER, so the inner iterators end at different places.
     ("flatmap", ".flat_map(|v| OTHER.iter().take(v.val().rem_euclid(3) as usize))",
      ".flatMap(v -> other().take(Math.floorMod(val(v), 3L)))", None, "element"),
+    ("flatten", ".map(|v| OTHER.iter().skip(v.val().rem_euclid(3) as usize)).flatten()",
+     "Iterator.flatten(@.map(v -> other().skip(Math.floorMod(val(v), 3L))))", None, "element"),
+    ("scan", ".scan(1i64, |sum, v| { *sum = sum.wrapping_mul(2).wrapping_add(v.val()); if *sum < 40 { Some(*sum) } else { None } })",
+     ".scan(1L, (sum, v) -> { sum.set(sum.get() * 2 + val(v)); return when(sum.get() < 40, sum.get()); })", None, "other"),
 ]
 KINDS = ["skip2", "take2", "step2", "chain", "zip", "enumerate", "map", "filter", "rev", "takewhile", "skipwhile", "filtermap", "peekable",
-         "flatmap"]
+         "flatmap", "flatten", "scan"]
 # Iterators that no other feeds: (name, Rust, Java, item, double-ended in Java). Each is read from
 # data, so that the five sources give five different iterators.
 STARTS = [
@@ -955,7 +1001,7 @@ def pipelines():
         for name, rust_call, java_call, needs, after in chain:
             if needs == "element" and item != "element" or needs == "ends" and not ends:
                 break
-            rust, java = rust + rust_call, java + java_call
+            rust, java = rust + rust_call, java_call.replace("@", java) if "@" in java_call else java + java_call
             item = after or item
             ends = ends and name == "rev"
         else:
@@ -1006,12 +1052,17 @@ fn main() {{
     return code
 
 
+PART = 100     # chains in one nested class of the test
+
+
 def test_class():
     found = pipelines()
-    dispatch = "".join(f'            case "{pipeline[0]}" -> pipeline{position}(end, data);\n' for position, pipeline in enumerate(found))
+    dispatch = "".join(f'            case "{pipeline[0]}" -> Part{position // PART}.pipeline{position}(end, data);\n' for position, pipeline in enumerate(found))
     methods = ""
     cases = sum(len(ends_of(pipeline)) for pipeline in found) * len(SOURCES)
     for position, pipeline in enumerate(found):
+        if position % PART == 0:        # a class holds at most 65535 constants
+            methods += ("    }\n" if position else "") + f"\n    private static final class Part{position // PART} {{"
         java = pipeline[2]
         arms = "".join(f'            case "{end}" -> {expression.replace("PIPE", java)};\n' for end, _, expression in ends_of(pipeline))
         methods += f"""
@@ -1021,6 +1072,7 @@ def test_class():
         }};
     }}
 """
+    methods += "    }\n"
     sources = ", ".join("{" + ", ".join(map(str, source)) + "}" for source in SOURCES)
     return f"""{families.HEADER}package dev.rjc.rust;
 
@@ -1201,6 +1253,7 @@ NATIVE_TYPES = {
     "Enumerate": ("core::iter::Enumerate<{1}>", "Iterator::enumerate({1})"),
     "Zip": ("core::iter::Zip<{2}, {3}>", "Iterator::zip({2}, {3})"),
     "Rev": ("core::iter::Rev<{1}>", "Iterator::rev({1})"),
+    "Flatten": ("core::iter::Flatten<{3}>", "Iterator::flatten({3})"),
     "Copied": ("core::iter::Copied<{1}>", "Iterator::copied({1})"),
     # The sources of core::iter (core/src/iter/sources), generic in their item only.
     "Empty": ("core::iter::Empty<{0}>", "core::iter::empty()"),
@@ -1212,6 +1265,7 @@ NATIVE_TYPES = {
 NOT_NATIVE = {
     "core::iter::Iterator::by_ref": "returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet",
     "core::iter::Iterator::flat_map": "FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet",
+    "core::iter::Iterator::scan": "the closure takes &mut St, a Place, which native code has no value for yet",
     "core::iter::Sum::sum": "the Java form takes the function Rust picks by the result type, a closure over GenericShunt",
     "core::iter::Product::product": "the Java form takes the function Rust picks by the result type, a closure over GenericShunt",
 }
@@ -1362,6 +1416,7 @@ def native_rows(slice_iterators):
 
     `slice_iterators` are the classes that write all, any and position themselves (they read the
     array directly on the JVM); in native code these are the same Rust functions."""
+    import generate_text_iter
     rows = []
 
     def add(owner, java_name, rule):
@@ -1390,6 +1445,10 @@ def native_rows(slice_iterators):
         rust = f"__rjc_{name.lower()}_{java_name.lower()}_free"
         rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, False, True, rust,
                                  families.wrapper(rust, generics, inputs, result, body, True), True))
+    # Iterator.flatten is a static function: the iterator is its argument.
+    rows.append(families.Row("dev.rjc.rust.Iterator", "flatten", 1, False, True, "__rjc_iterator_flatten",
+                             families.wrapper("__rjc_iterator_flatten", ["I: Iterator<Item: IntoIterator>"], ["a0: I"],
+                                              "core::iter::Flatten<I>", "a0.flatten()", True), True))
     for owner, rules in NATIVE_OWN.items():
         for java_name, rule in rules.items():
             add(owner, java_name, rule)
@@ -1399,7 +1458,7 @@ def native_rows(slice_iterators):
             rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, True, True,
                                      f"__rjc_iterator_{java_name}", "", moves))
     # After the wrappers: the compiler adds a table entry when the code before it names it.
-    rows.append(families.Row("dev.rjc.rust.Iterator", "<item>", -2, False, False, "RjcItem::java", ITEM_TRAIT))
+    rows.append(families.Row("dev.rjc.rust.Iterator", "<item>", -2, False, False, "RjcItem::java", ITEM_TRAIT + generate_text_iter.ITEM_IMPLS))
     return rows
 
 

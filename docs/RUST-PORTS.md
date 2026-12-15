@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4470 | provided | has a Java counterpart (@Rust) |
+| 4538 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
-| 3897 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7858 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 3894 | unstable | needs a nightly feature; not usable from the stable toolchain |
+| 7829 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2668 | open | stable, safe, on every target, no Java counterpart yet |
+| 2632 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -77,8 +77,16 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::vec::Splice` | 0 of 0 | 0 of 0 |
 | `alloc::vec::Vec` | 35 of 44 | 35 of 66 |
 | `bool` | 2 of 2 | 2 of 4 |
-| `char` | 33 of 44 | 33 of 47 |
+| `char` | 39 of 44 | 39 of 47 |
+| `core::ascii::EscapeDefault` | 0 of 0 | 0 of 0 |
+| `core::char::DecodeUtf16` | 0 of 0 | 0 of 0 |
+| `core::char::DecodeUtf16Error` | 1 of 1 | 1 of 1 |
+| `core::char::EscapeDebug` | 0 of 0 | 0 of 0 |
+| `core::char::EscapeDefault` | 0 of 0 | 0 of 0 |
+| `core::char::EscapeUnicode` | 0 of 0 | 0 of 0 |
 | `core::char::ParseCharError` | 0 of 0 | 0 of 0 |
+| `core::char::ToLowercase` | 0 of 0 | 0 of 0 |
+| `core::char::ToUppercase` | 0 of 0 | 0 of 0 |
 | `core::cmp::Ordering` | 12 of 12 | 12 of 12 |
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
 | `core::iter::Cloned` | 0 of 0 | 0 of 0 |
@@ -89,11 +97,12 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::Filter` | 0 of 0 | 0 of 0 |
 | `core::iter::FilterMap` | 0 of 0 | 0 of 0 |
 | `core::iter::FlatMap` | 0 of 0 | 0 of 0 |
+| `core::iter::Flatten` | 0 of 0 | 0 of 0 |
 | `core::iter::FromFn` | 0 of 0 | 0 of 0 |
 | `core::iter::Fuse` | 0 of 0 | 0 of 0 |
 | `core::iter::Inspect` | 0 of 0 | 0 of 0 |
 | `core::iter::IntoIterator` | 3 of 3 | 3 of 3 |
-| `core::iter::Iterator` | 53 of 62 | 53 of 77 |
+| `core::iter::Iterator` | 55 of 62 | 55 of 77 |
 | `core::iter::Map` | 0 of 0 | 0 of 0 |
 | `core::iter::MapWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Once` | 0 of 0 | 0 of 0 |
@@ -103,6 +112,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::RepeatN` | 0 of 0 | 0 of 0 |
 | `core::iter::RepeatWith` | 0 of 0 | 0 of 0 |
 | `core::iter::Rev` | 0 of 0 | 0 of 1 |
+| `core::iter::Scan` | 0 of 0 | 0 of 0 |
 | `core::iter::Skip` | 0 of 0 | 0 of 0 |
 | `core::iter::SkipWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::StepBy` | 0 of 0 | 0 of 0 |
@@ -135,8 +145,10 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::slice::ChunksExact` | 1 of 1 | 1 of 1 |
 | `core::slice::ChunksExactMut` | 1 of 1 | 1 of 1 |
 | `core::slice::ChunksMut` | 0 of 0 | 0 of 0 |
+| `core::slice::EscapeAscii` | 0 of 0 | 0 of 0 |
 | `core::slice::GetDisjointMutError` | 0 of 0 | 2 of 2 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
+| `core::slice::IterMut` | 2 of 2 | 2 of 3 |
 | `core::slice::RChunks` | 0 of 0 | 0 of 0 |
 | `core::slice::RChunksExact` | 1 of 1 | 1 of 1 |
 | `core::slice::RChunksExactMut` | 1 of 1 | 1 of 1 |
@@ -153,6 +165,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::slice::SplitNMut` | 0 of 0 | 0 of 0 |
 | `core::slice::Windows` | 0 of 0 | 0 of 0 |
 | `core::str::ParseBoolError` | 0 of 0 | 0 of 0 |
+| `core::str::Utf8Chunk` | 2 of 2 | 2 of 2 |
+| `core::str::Utf8Chunks` | 0 of 0 | 0 of 0 |
 | `core::str::Utf8Error` | 2 of 2 | 2 of 2 |
 | `core::sync::atomic::AtomicBool` | 13 of 17 | 13 of 22 |
 | `core::sync::atomic::AtomicI16` | 16 of 20 | 16 of 25 |
@@ -166,7 +180,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::sync::atomic::AtomicU8` | 16 of 20 | 16 of 25 |
 | `core::sync::atomic::AtomicUsize` | 16 of 20 | 16 of 25 |
 | `core::sync::atomic::Ordering` | 5 of 5 | 5 of 5 |
-| `core::time::Duration` | 36 of 38 | 36 of 48 |
+| `core::time::Duration` | 38 of 38 | 38 of 48 |
+| `core::time::TryFromFloatSecsError` | 0 of 0 | 0 of 0 |
 | `f32` | 80 of 81 | 80 of 93 |
 | `f64` | 80 of 81 | 80 of 93 |
 | `i128` | 112 of 118 | 112 of 142 |
@@ -175,7 +190,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `i64` | 112 of 118 | 112 of 142 |
 | `i8` | 112 of 118 | 112 of 142 |
 | `isize` | 112 of 118 | 112 of 142 |
-| `slice` | 88 of 131 | 88 of 161 |
+| `slice` | 91 of 131 | 91 of 161 |
 | `std::collections::HashMap` | 29 of 33 | 29 of 38 |
 | `std::collections::HashSet` | 27 of 30 | 27 of 37 |
 | `std::collections::hash_map::Drain` | 0 of 0 | 0 of 0 |
@@ -204,7 +219,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `u16` | 112 of 117 | 112 of 141 |
 | `u32` | 112 of 117 | 112 of 140 |
 | `u64` | 112 of 117 | 112 of 140 |
-| `u8` | 126 of 134 | 126 of 160 |
+| `u8` | 127 of 134 | 127 of 160 |
 | `usize` | 112 of 117 | 112 of 140 |
 
 List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
@@ -2477,8 +2492,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::MAX_LEN_UTF8` | `dev.rjc.rust.primitive.Char.MAX_LEN_UTF8` |  |
 | `char::MIN` | `dev.rjc.rust.primitive.Char.MIN` |  |
 | `char::REPLACEMENT_CHARACTER` | `dev.rjc.rust.primitive.Char.REPLACEMENT_CHARACTER` |  |
+| `char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | adapted: Java has no associated type: I is the iterator's class |
 | `char::encode_utf16` | `dev.rjc.rust.primitive.Char.encodeUtf16` |  |
 | `char::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Char.eqIgnoreAsciiCase` |  |
+| `char::escape_debug` | `dev.rjc.rust.primitive.Char.escapeDebug` |  |
+| `char::escape_default` | `dev.rjc.rust.primitive.Char.escapeDefault` |  |
+| `char::escape_unicode` | `dev.rjc.rust.primitive.Char.escapeUnicode` |  |
 | `char::from_digit` | `dev.rjc.rust.primitive.Char.fromDigit` |  |
 | `char::from_u32` | `dev.rjc.rust.primitive.Char.fromU32` |  |
 | `char::is_alphabetic` | `dev.rjc.rust.primitive.Char.isAlphabetic` |  |
@@ -2505,7 +2524,20 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::to_ascii_lowercase` | `dev.rjc.rust.primitive.Char.toAsciiLowercase` |  |
 | `char::to_ascii_uppercase` | `dev.rjc.rust.primitive.Char.toAsciiUppercase` |  |
 | `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` |  |
+| `char::to_lowercase` | `dev.rjc.rust.primitive.Char.toLowercase` |  |
+| `char::to_uppercase` | `dev.rjc.rust.primitive.Char.toUppercase` |  |
+| `core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
+| `core::ascii::escape_default` | `dev.rjc.rust.primitive.U8.escapeAscii` |  |
+| `core::char::DecodeUtf16` | `dev.rjc.rust.core.char_.DecodeUtf16` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
+| `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` |  |
+| `core::char::EscapeDebug` | `dev.rjc.rust.core.char_.EscapeDebug` |  |
+| `core::char::EscapeDefault` | `dev.rjc.rust.core.char_.EscapeDefault` |  |
+| `core::char::EscapeUnicode` | `dev.rjc.rust.core.char_.EscapeUnicode` |  |
 | `core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
+| `core::char::ToLowercase` | `dev.rjc.rust.core.char_.ToLowercase` |  |
+| `core::char::ToUppercase` | `dev.rjc.rust.core.char_.ToUppercase` |  |
+| `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | adapted: Java has no associated type: I is the iterator's class |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI128.clone` | part: NonZero<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI16.clone` | part: NonZero<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI32.clone` | part: NonZero<i32> |
@@ -2574,11 +2606,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU64.clone` | part: Wrapping<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU8.clone` | part: Wrapping<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingUSize.clone` | part: Wrapping<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | part: core::char::DecodeUtf16Error |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | part: core::char::ParseCharError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.ParseFloatError.clone` | part: core::num::ParseFloatError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | part: core::str::ParseBoolError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | part: core::str::Utf8Error |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | part: core::time::Duration |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.time.TryFromFloatSecsError.clone` | part: core::time::TryFromFloatSecsError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | part: f32 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F64.clone` | part: f64 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I128.clone` | part: i128 |
@@ -2898,12 +2932,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU64.eq` | part: Wrapping<u64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU8.eq` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingUSize.eq` | part: Wrapping<usize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | part: core::char::DecodeUtf16Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | part: core::char::ParseCharError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | part: core::cmp::Ordering |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.ParseFloatError.eq` | part: core::num::ParseFloatError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | part: core::str::ParseBoolError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | part: core::str::Utf8Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | part: core::time::Duration |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.TryFromFloatSecsError.eq` | part: core::time::TryFromFloatSecsError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F32.eq` | part: f32 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F64.eq` | part: f64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I128.eq` | part: i128 |
@@ -3010,12 +3046,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU64.ne` | part: Wrapping<u64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU8.ne` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingUSize.ne` | part: Wrapping<usize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.char_.DecodeUtf16Error.ne` | part: core::char::DecodeUtf16Error |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.char_.ParseCharError.ne` | part: core::char::ParseCharError |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | part: core::cmp::Ordering |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.ParseFloatError.ne` | part: core::num::ParseFloatError |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.ParseBoolError.ne` | part: core::str::ParseBoolError |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.Utf8Error.ne` | part: core::str::Utf8Error |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.Duration.ne` | part: core::time::Duration |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.TryFromFloatSecsError.ne` | part: core::time::TryFromFloatSecsError |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F32.ne` | part: f32 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F64.ne` | part: f64 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I128.ne` | part: i128 |
@@ -3556,6 +3594,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunksExactMut.nextBack` | part: ChunksExactMut |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunksMut.nextBack` | part: ChunksMut |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Empty.nextBack` | part: Empty |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.EscapeAscii.nextBack` | part: EscapeAscii |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF32.nextBack` | part: IntoIter<f32> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF64.nextBack` | part: IntoIter<f64> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterI16.nextBack` | part: IntoIter<i16> |
@@ -3603,7 +3642,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SplitInclusive.nextBack` | part: SplitInclusive |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SplitInclusiveMut.nextBack` | part: SplitInclusiveMut |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SplitMut.nextBack` | part: SplitMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.char_.ToLowercase.nextBack` | part: ToLowercase |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.char_.ToUppercase.nextBack` | part: ToUppercase |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.Windows.nextBack` | part: Windows |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.nextBack` | part: ascii::EscapeDefault |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.nextBack` | part: binary_heap::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.nextBack` | part: binary_heap::IntoIter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.nextBack` | part: binary_heap::Iter |
@@ -3632,6 +3674,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU8.nextBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterUSize.nextBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutF32.nextBack` | part: core::slice::IterMut<f32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutF64.nextBack` | part: core::slice::IterMut<f64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutI16.nextBack` | part: core::slice::IterMut<i16>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutI32.nextBack` | part: core::slice::IterMut<i32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutI64.nextBack` | part: core::slice::IterMut<i64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutI8.nextBack` | part: core::slice::IterMut<i8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutISize.nextBack` | part: core::slice::IterMut<isize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutU16.nextBack` | part: core::slice::IterMut<u16>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutU32.nextBack` | part: core::slice::IterMut<u32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutU64.nextBack` | part: core::slice::IterMut<u64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutU8.nextBack` | part: core::slice::IterMut<u8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutUSize.nextBack` | part: core::slice::IterMut<usize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.nextBack` | part: linked_list::IntoIter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.nextBack` | part: linked_list::Iter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.nextBack` | part: linked_list::IterMut |
@@ -3681,10 +3735,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU64.nthBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU8.nthBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterUSize.nthBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutF32.nthBack` | part: core::slice::IterMut<f32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutF64.nthBack` | part: core::slice::IterMut<f64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutI16.nthBack` | part: core::slice::IterMut<i16>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutI32.nthBack` | part: core::slice::IterMut<i32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutI64.nthBack` | part: core::slice::IterMut<i64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutI8.nthBack` | part: core::slice::IterMut<i8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutISize.nthBack` | part: core::slice::IterMut<isize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutU16.nthBack` | part: core::slice::IterMut<u16>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutU32.nthBack` | part: core::slice::IterMut<u32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutU64.nthBack` | part: core::slice::IterMut<u64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutU8.nthBack` | part: core::slice::IterMut<u8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutUSize.nthBack` | part: core::slice::IterMut<usize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `core::iter::DoubleEndedIterator::rfind` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rfind` |  |
 | `core::iter::DoubleEndedIterator::rfold` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rfold` |  |
 | `core::iter::Empty` | `dev.rjc.rust.core.iter.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Enumerate` | `dev.rjc.rust.core.iter.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.EscapeDebug.len` | part: EscapeDebug |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.EscapeDefault.len` | part: EscapeDefault |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.EscapeUnicode.len` | part: EscapeUnicode |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI16.len` | part: Range<i16> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI32.len` | part: Range<i32> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI8.len` | part: Range<i8> |
@@ -3697,6 +3766,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeInclusiveI8.len` | part: RangeInclusive<i8> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeInclusiveU16.len` | part: RangeInclusive<u16> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeInclusiveU8.len` | part: RangeInclusive<u8> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.ToLowercase.len` | part: ToLowercase |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.ToUppercase.len` | part: ToUppercase |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.len` | part: ascii::EscapeDefault |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.len` | part: binary_heap::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.len` | part: binary_heap::IntoIter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.len` | part: binary_heap::Iter |
@@ -3722,6 +3794,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | part: core::slice::Iter<u64> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU8.len` | part: core::slice::Iter<u8> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterUSize.len` | part: core::slice::Iter<usize> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutF32.len` | part: core::slice::IterMut<f32> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutF64.len` | part: core::slice::IterMut<f64> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutI16.len` | part: core::slice::IterMut<i16> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutI32.len` | part: core::slice::IterMut<i32> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutI64.len` | part: core::slice::IterMut<i64> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutI8.len` | part: core::slice::IterMut<i8> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutISize.len` | part: core::slice::IterMut<isize> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutU16.len` | part: core::slice::IterMut<u16> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutU32.len` | part: core::slice::IterMut<u32> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutU64.len` | part: core::slice::IterMut<u64> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutU8.len` | part: core::slice::IterMut<u8> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutUSize.len` | part: core::slice::IterMut<usize> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.len` | part: hash_map::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter.len` | part: hash_map::IntoIter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys.len` | part: hash_map::IntoKeys |
@@ -3779,6 +3863,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Filter` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FilterMap` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FlatMap` | `dev.rjc.rust.core.iter.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Flatten` | `dev.rjc.rust.core.iter.Flatten` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FromFn` | `dev.rjc.rust.core.iter.FromFn` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.core.option.Option.fromIter` | part: Option<V>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.core.result.Result.fromIter` | part: Result<V, E>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
@@ -3827,6 +3912,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU64.intoIter` | part: &[u64]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU8.intoIter` | part: &[u8]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceUSize.intoIter` | part: &[usize]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutF32.intoIter` | part: &mut [f32]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutF64.intoIter` | part: &mut [f64]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutI16.intoIter` | part: &mut [i16]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutI32.intoIter` | part: &mut [i32]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutI64.intoIter` | part: &mut [i64]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutI8.intoIter` | part: &mut [i8]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutISize.intoIter` | part: &mut [isize]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutU16.intoIter` | part: &mut [u16]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutU32.intoIter` | part: &mut [u32]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutU64.intoIter` | part: &mut [u64]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutU8.intoIter` | part: &mut [u8]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutUSize.intoIter` | part: &mut [usize]; adapted: Java has no associated type: the iterator is the class of core::slice::IterMut |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BTreeMapI16.intoIter` | part: BTreeMap<i16>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BTreeMapI32.intoIter` | part: BTreeMap<i32>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BTreeMapI64.intoIter` | part: BTreeMap<i64>; adapted: Rust moves the collection into the iterator; here it is left empty |
@@ -4028,6 +4125,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::find` | `dev.rjc.rust.core.iter.Iterator.find` |  |
 | `core::iter::Iterator::find_map` | `dev.rjc.rust.core.iter.Iterator.findMap` |  |
 | `core::iter::Iterator::flat_map` | `dev.rjc.rust.core.iter.Iterator.flatMap` |  |
+| `core::iter::Iterator::flatten` | `dev.rjc.rust.core.iter.Iterator.flatten` | adapted: Self::Item: IntoIterator: a static function, as a default method cannot constrain the item type |
 | `core::iter::Iterator::fold` | `dev.rjc.rust.core.iter.Iterator.fold` |  |
 | `core::iter::Iterator::for_each` | `dev.rjc.rust.core.iter.Iterator.forEach` |  |
 | `core::iter::Iterator::fuse` | `dev.rjc.rust.core.iter.Iterator.fuse` |  |
@@ -4384,11 +4482,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunksMut.next` | part: ChunksMut |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cloned.next` | part: Cloned |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | part: Copied |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.DecodeUtf16.next` | part: DecodeUtf16 |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Empty.next` | part: Empty |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Enumerate.next` | part: Enumerate |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.EscapeAscii.next` | part: EscapeAscii |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.EscapeDebug.next` | part: EscapeDebug |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.EscapeDefault.next` | part: EscapeDefault |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.EscapeUnicode.next` | part: EscapeUnicode |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | part: Filter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FilterMap.next` | part: FilterMap |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FlatMap.next` | part: FlatMap |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Flatten.next` | part: Flatten |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FromFn.next` | part: FromFn |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Fuse.next` | part: Fuse |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Inspect.next` | part: Inspect |
@@ -4441,6 +4545,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatN.next` | part: RepeatN |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatWith.next` | part: RepeatWith |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | part: Rev |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Scan.next` | part: Scan |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | part: Skip |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.SkipWhile.next` | part: SkipWhile |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.Split.next` | part: Split |
@@ -4453,8 +4558,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Successors.next` | part: Successors |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Take.next` | part: Take |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.TakeWhile.next` | part: TakeWhile |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.ToLowercase.next` | part: ToLowercase |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.ToUppercase.next` | part: ToUppercase |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.Utf8Chunks.next` | part: Utf8Chunks |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.Windows.next` | part: Windows |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Zip.next` | part: Zip |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.next` | part: ascii::EscapeDefault |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.next` | part: binary_heap::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.next` | part: binary_heap::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.next` | part: binary_heap::Iter |
@@ -4489,6 +4598,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU64.next` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU8.next` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterUSize.next` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutF32.next` | part: core::slice::IterMut<f32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutF64.next` | part: core::slice::IterMut<f64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutI16.next` | part: core::slice::IterMut<i16>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutI32.next` | part: core::slice::IterMut<i32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutI64.next` | part: core::slice::IterMut<i64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutI8.next` | part: core::slice::IterMut<i8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutISize.next` | part: core::slice::IterMut<isize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutU16.next` | part: core::slice::IterMut<u16>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutU32.next` | part: core::slice::IterMut<u32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutU64.next` | part: core::slice::IterMut<u64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutU8.next` | part: core::slice::IterMut<u8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutUSize.next` | part: core::slice::IterMut<usize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.next` | part: hash_map::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf.next` | part: hash_map::ExtractIf |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter.next` | part: hash_map::IntoIter |
@@ -4558,6 +4679,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU8.nth` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterUSize.nth` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutF32.nth` | part: core::slice::IterMut<f32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutF64.nth` | part: core::slice::IterMut<f64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutI16.nth` | part: core::slice::IterMut<i16>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutI32.nth` | part: core::slice::IterMut<i32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutI64.nth` | part: core::slice::IterMut<i64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutI8.nth` | part: core::slice::IterMut<i8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutISize.nth` | part: core::slice::IterMut<isize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutU16.nth` | part: core::slice::IterMut<u16>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutU32.nth` | part: core::slice::IterMut<u32>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutU64.nth` | part: core::slice::IterMut<u64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutU8.nth` | part: core::slice::IterMut<u8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutUSize.nth` | part: core::slice::IterMut<usize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterF32.partialCmp` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterF64.partialCmp` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterI16.partialCmp` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
@@ -4662,6 +4795,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::product` | `dev.rjc.rust.core.slice.IterUSize.product` | part: core::slice::Iter<usize>; adapted: Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::reduce` | `dev.rjc.rust.core.iter.Iterator.reduce` |  |
 | `core::iter::Iterator::rev` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rev` |  |
+| `core::iter::Iterator::scan` | `dev.rjc.rust.core.iter.Iterator.scan` |  |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Iterator.sizeHint` |  |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Chain.sizeHint` | part: Chain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunkBy.sizeHint` | part: ChunkBy |
@@ -4672,11 +4806,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunksMut.sizeHint` | part: ChunksMut |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Cloned.sizeHint` | part: Cloned |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Copied.sizeHint` | part: Copied |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.DecodeUtf16.sizeHint` | part: DecodeUtf16 |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Empty.sizeHint` | part: Empty |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Enumerate.sizeHint` | part: Enumerate |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.EscapeAscii.sizeHint` | part: EscapeAscii |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.EscapeDebug.sizeHint` | part: EscapeDebug |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.EscapeDefault.sizeHint` | part: EscapeDefault |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.EscapeUnicode.sizeHint` | part: EscapeUnicode |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Filter.sizeHint` | part: Filter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.FilterMap.sizeHint` | part: FilterMap |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.FlatMap.sizeHint` | part: FlatMap |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Flatten.sizeHint` | part: Flatten |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Fuse.sizeHint` | part: Fuse |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Inspect.sizeHint` | part: Inspect |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterF32.sizeHint` | part: IntoIter<f32> |
@@ -4728,6 +4868,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.RepeatN.sizeHint` | part: RepeatN |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.RepeatWith.sizeHint` | part: RepeatWith |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Rev.sizeHint` | part: Rev |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Scan.sizeHint` | part: Scan |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Skip.sizeHint` | part: Skip |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.SkipWhile.sizeHint` | part: SkipWhile |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.Split.sizeHint` | part: Split |
@@ -4740,8 +4881,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Successors.sizeHint` | part: Successors |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Take.sizeHint` | part: Take |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.TakeWhile.sizeHint` | part: TakeWhile |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.ToLowercase.sizeHint` | part: ToLowercase |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.ToUppercase.sizeHint` | part: ToUppercase |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.Windows.sizeHint` | part: Windows |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Zip.sizeHint` | part: Zip |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.sizeHint` | part: ascii::EscapeDefault |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.sizeHint` | part: binary_heap::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.sizeHint` | part: binary_heap::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.sizeHint` | part: binary_heap::Iter |
@@ -4773,6 +4917,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU64.sizeHint` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU8.sizeHint` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterUSize.sizeHint` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutF32.sizeHint` | part: core::slice::IterMut<f32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutF64.sizeHint` | part: core::slice::IterMut<f64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutI16.sizeHint` | part: core::slice::IterMut<i16> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutI32.sizeHint` | part: core::slice::IterMut<i32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutI64.sizeHint` | part: core::slice::IterMut<i64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutI8.sizeHint` | part: core::slice::IterMut<i8> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutISize.sizeHint` | part: core::slice::IterMut<isize> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutU16.sizeHint` | part: core::slice::IterMut<u16> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutU32.sizeHint` | part: core::slice::IterMut<u32> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutU64.sizeHint` | part: core::slice::IterMut<u64> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutU8.sizeHint` | part: core::slice::IterMut<u8> |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutUSize.sizeHint` | part: core::slice::IterMut<usize> |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.sizeHint` | part: hash_map::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf.sizeHint` | part: hash_map::ExtractIf |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter.sizeHint` | part: hash_map::IntoIter |
@@ -4872,6 +5028,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::RepeatN` | `dev.rjc.rust.core.iter.RepeatN` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::RepeatWith` | `dev.rjc.rust.core.iter.RepeatWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Rev` | `dev.rjc.rust.core.iter.Rev` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Scan` | `dev.rjc.rust.core.iter.Scan` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Skip` | `dev.rjc.rust.core.iter.Skip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::SkipWhile` | `dev.rjc.rust.core.iter.SkipWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::StepBy` | `dev.rjc.rust.core.iter.StepBy` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -6420,6 +6577,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::slice::ChunksExactMut` | `dev.rjc.rust.core.slice.ChunksExactMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `core::slice::ChunksExactMut::into_remainder` | `dev.rjc.rust.core.slice.ChunksExactMut.intoRemainder` |  |
 | `core::slice::ChunksMut` | `dev.rjc.rust.core.slice.ChunksMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `core::slice::EscapeAscii` | `dev.rjc.rust.core.slice.EscapeAscii` |  |
 | `core::slice::GetDisjointMutError` | `dev.rjc.rust.core.slice.GetDisjointMutError` |  |
 | `core::slice::GetDisjointMutError::IndexOutOfBounds` | `dev.rjc.rust.core.slice.GetDisjointMutError.IndexOutOfBounds` | - |
 | `core::slice::GetDisjointMutError::OverlappingIndices` | `dev.rjc.rust.core.slice.GetDisjointMutError.OverlappingIndices` | - |
@@ -6447,6 +6605,42 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU64.asSlice` |  |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` |  |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` |  |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutF32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutF64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutI16` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutI32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutI64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutI8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutISize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutU16` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutU32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutU64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutU8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut` | `dev.rjc.rust.core.slice.IterMutUSize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutF32.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutF64.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutI16.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutI32.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutI64.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutI8.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutISize.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutU16.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutU32.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutU64.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutU8.asSlice` |  |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutUSize.asSlice` |  |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutF32.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutF64.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutI16.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutI32.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutI64.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutI8.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutISize.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutU16.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutU32.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutU64.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutU8.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutUSize.intoSlice` | adapted: Rust moves the iterator; here it is left empty |
 | `core::slice::RChunks` | `dev.rjc.rust.core.slice.RChunks` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `core::slice::RChunksExact` | `dev.rjc.rust.core.slice.RChunksExact` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `core::slice::RChunksExact::remainder` | `dev.rjc.rust.core.slice.RChunksExact.remainder` |  |
@@ -6493,6 +6687,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U8.fromStr` | part: u8 |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.USize.fromStr` | part: usize |
 | `core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
+| `core::str::Utf8Chunk` | `dev.rjc.rust.core.str.Utf8Chunk` |  |
+| `core::str::Utf8Chunk::invalid` | `dev.rjc.rust.core.str.Utf8Chunk.invalid` |  |
+| `core::str::Utf8Chunk::valid` | `dev.rjc.rust.core.str.Utf8Chunk.valid` |  |
+| `core::str::Utf8Chunks` | `dev.rjc.rust.core.str.Utf8Chunks` |  |
 | `core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `core::str::Utf8Error::error_len` | `dev.rjc.rust.core.str.Utf8Error.errorLen` |  |
 | `core::str::Utf8Error::valid_up_to` | `dev.rjc.rust.core.str.Utf8Error.validUpTo` |  |
@@ -6723,6 +6921,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::time::Duration::subsec_micros` | `dev.rjc.rust.core.time.Duration.subsecMicros` |  |
 | `core::time::Duration::subsec_millis` | `dev.rjc.rust.core.time.Duration.subsecMillis` |  |
 | `core::time::Duration::subsec_nanos` | `dev.rjc.rust.core.time.Duration.subsecNanos` |  |
+| `core::time::Duration::try_from_secs_f32` | `dev.rjc.rust.core.time.Duration.tryFromSecsF32` |  |
+| `core::time::Duration::try_from_secs_f64` | `dev.rjc.rust.core.time.Duration.tryFromSecsF64` |  |
+| `core::time::TryFromFloatSecsError` | `dev.rjc.rust.core.time.TryFromFloatSecsError` |  |
 | `f32` | `dev.rjc.rust.primitive.F32` |  |
 | `f32::DIGITS` | `dev.rjc.rust.primitive.F32.DIGITS` |  |
 | `f32::EPSILON` | `dev.rjc.rust.primitive.F32.EPSILON` |  |
@@ -7478,6 +7679,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU64` | part: Vec<u64> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecUSize` | part: Vec<usize> |
+| `impl core::clone::Clone for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::clone::Clone for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
 | `impl core::clone::Clone for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::clone::Clone for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
@@ -7539,6 +7741,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
 | `impl core::clone::Clone for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::clone::Clone for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
+| `impl core::clone::Clone for core::time::TryFromFloatSecsError` | `dev.rjc.rust.core.time.TryFromFloatSecsError` |  |
 | `impl core::clone::Clone for f32` | `dev.rjc.rust.primitive.F32` |  |
 | `impl core::clone::Clone for f64` | `dev.rjc.rust.primitive.F64` |  |
 | `impl core::clone::Clone for i128` | `dev.rjc.rust.primitive.I128` |  |
@@ -7602,6 +7805,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::cmp::Ord for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::Ord for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::cmp::PartialEq for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::cmp::PartialEq for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
 | `impl core::cmp::PartialEq for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::cmp::PartialEq for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
@@ -7663,6 +7867,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
 | `impl core::cmp::PartialEq for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::cmp::PartialEq for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
+| `impl core::cmp::PartialEq for core::time::TryFromFloatSecsError` | `dev.rjc.rust.core.time.TryFromFloatSecsError` |  |
 | `impl core::cmp::PartialEq for f32` | `dev.rjc.rust.primitive.F32` |  |
 | `impl core::cmp::PartialEq for f64` | `dev.rjc.rust.primitive.F64` |  |
 | `impl core::cmp::PartialEq for i128` | `dev.rjc.rust.primitive.I128` |  |
@@ -8028,6 +8233,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterUSize` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::DoubleEndedIterator for alloc::vec::Splice<'_, I, A>` | `dev.rjc.rust.alloc.vec.VecSplice` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
+| `impl core::iter::DoubleEndedIterator for core::char::ToLowercase` | `dev.rjc.rust.core.char_.ToLowercase` |  |
+| `impl core::iter::DoubleEndedIterator for core::char::ToUppercase` | `dev.rjc.rust.core.char_.ToUppercase` |  |
 | `impl core::iter::DoubleEndedIterator for core::iter::Empty<T>` | `dev.rjc.rust.core.iter.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::DoubleEndedIterator for core::iter::Once<T>` | `dev.rjc.rust.core.iter.Once` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::DoubleEndedIterator for core::iter::OnceWith<F>` | `dev.rjc.rust.core.iter.OnceWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -8066,6 +8274,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::DoubleEndedIterator for core::slice::ChunksExact<'a, T>` | `dev.rjc.rust.core.slice.ChunksExact` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::DoubleEndedIterator for core::slice::ChunksExactMut<'a, T>` | `dev.rjc.rust.core.slice.ChunksExactMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::DoubleEndedIterator for core::slice::ChunksMut<'a, T>` | `dev.rjc.rust.core.slice.ChunksMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::iter::DoubleEndedIterator for core::slice::EscapeAscii<'a>` | `dev.rjc.rust.core.slice.EscapeAscii` |  |
 | `impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterF32` |  |
 | `impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterF64` |  |
 | `impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterI16` |  |
@@ -8078,6 +8287,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterU64` |  |
 | `impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterU8` |  |
 | `impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterUSize` |  |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutF32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutF64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutI16` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutI32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutI64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutI8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutISize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutU16` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutU32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutU64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutU8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::DoubleEndedIterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutUSize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `impl core::iter::DoubleEndedIterator for core::slice::RChunks<'a, T>` | `dev.rjc.rust.core.slice.RChunks` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::DoubleEndedIterator for core::slice::RChunksExact<'a, T>` | `dev.rjc.rust.core.slice.RChunksExact` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::DoubleEndedIterator for core::slice::RChunksExactMut<'a, T>` | `dev.rjc.rust.core.slice.RChunksExactMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
@@ -8111,6 +8332,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::ExactSizeIterator for alloc::collections::vec_deque::IterMut<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for alloc::vec::Splice<'_, I, A>` | `dev.rjc.rust.alloc.vec.VecSplice` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
+| `impl core::iter::ExactSizeIterator for core::char::EscapeDebug` | `dev.rjc.rust.core.char_.EscapeDebug` |  |
+| `impl core::iter::ExactSizeIterator for core::char::EscapeDefault` | `dev.rjc.rust.core.char_.EscapeDefault` |  |
+| `impl core::iter::ExactSizeIterator for core::char::EscapeUnicode` | `dev.rjc.rust.core.char_.EscapeUnicode` |  |
+| `impl core::iter::ExactSizeIterator for core::char::ToLowercase` | `dev.rjc.rust.core.char_.ToLowercase` |  |
+| `impl core::iter::ExactSizeIterator for core::char::ToUppercase` | `dev.rjc.rust.core.char_.ToUppercase` |  |
 | `impl core::iter::ExactSizeIterator for core::ops::Range<i16>` | `dev.rjc.rust.core.ops.RangeI16` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::ExactSizeIterator for core::ops::Range<i32>` | `dev.rjc.rust.core.ops.RangeI32` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::ExactSizeIterator for core::ops::Range<i8>` | `dev.rjc.rust.core.ops.RangeI8` | adapted: Java has no associated type: the item is the boxed element type |
@@ -8141,6 +8368,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::ExactSizeIterator for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.IterU64` |  |
 | `impl core::iter::ExactSizeIterator for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.IterU8` |  |
 | `impl core::iter::ExactSizeIterator for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.IterUSize` |  |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutF32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutF64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutI16` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutI32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutI64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutI8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutISize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU16` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutUSize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `impl core::iter::ExactSizeIterator for std::collections::hash_map::Drain<'_, K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for std::collections::hash_map::IntoIter<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for std::collections::hash_map::IntoKeys<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8248,6 +8487,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::FusedIterator for core::iter::Filter<I, P>` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::FilterMap<I, F>` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::FlatMap<I, U, F>` | `dev.rjc.rust.core.iter.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Flatten<I>` | `dev.rjc.rust.core.iter.Flatten` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Fuse<I>` | `dev.rjc.rust.core.iter.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Inspect<I, F>` | `dev.rjc.rust.core.iter.Inspect` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Map<I, F>` | `dev.rjc.rust.core.iter.Map` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -8402,6 +8642,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::Iterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterUSize` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::Iterator for alloc::vec::Splice<'_, I, A>` | `dev.rjc.rust.alloc.vec.VecSplice` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
+| `impl core::iter::Iterator for core::char::DecodeUtf16<I>` | `dev.rjc.rust.core.char_.DecodeUtf16` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for core::char::EscapeDebug` | `dev.rjc.rust.core.char_.EscapeDebug` |  |
+| `impl core::iter::Iterator for core::char::EscapeDefault` | `dev.rjc.rust.core.char_.EscapeDefault` |  |
+| `impl core::iter::Iterator for core::char::EscapeUnicode` | `dev.rjc.rust.core.char_.EscapeUnicode` |  |
+| `impl core::iter::Iterator for core::char::ToLowercase` | `dev.rjc.rust.core.char_.ToLowercase` |  |
+| `impl core::iter::Iterator for core::char::ToUppercase` | `dev.rjc.rust.core.char_.ToUppercase` |  |
 | `impl core::iter::Iterator for core::iter::Chain<A, B>` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Cloned<I>` | `dev.rjc.rust.core.iter.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Copied<I>` | `dev.rjc.rust.core.iter.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -8410,6 +8657,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for core::iter::Filter<I, P>` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::FilterMap<I, F>` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::FlatMap<I, U, F>` | `dev.rjc.rust.core.iter.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Flatten<I>` | `dev.rjc.rust.core.iter.Flatten` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::FromFn<F>` | `dev.rjc.rust.core.iter.FromFn` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Fuse<I>` | `dev.rjc.rust.core.iter.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Inspect<I, F>` | `dev.rjc.rust.core.iter.Inspect` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -8422,6 +8670,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for core::iter::RepeatN<A>` | `dev.rjc.rust.core.iter.RepeatN` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::RepeatWith<F>` | `dev.rjc.rust.core.iter.RepeatWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Rev<I>` | `dev.rjc.rust.core.iter.Rev` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Scan<I, St, F>` | `dev.rjc.rust.core.iter.Scan` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Skip<I>` | `dev.rjc.rust.core.iter.Skip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::SkipWhile<I, P>` | `dev.rjc.rust.core.iter.SkipWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::StepBy<I>` | `dev.rjc.rust.core.iter.StepBy` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -8461,6 +8710,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for core::slice::ChunksExact<'a, T>` | `dev.rjc.rust.core.slice.ChunksExact` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::Iterator for core::slice::ChunksExactMut<'a, T>` | `dev.rjc.rust.core.slice.ChunksExactMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::Iterator for core::slice::ChunksMut<'a, T>` | `dev.rjc.rust.core.slice.ChunksMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::iter::Iterator for core::slice::EscapeAscii<'a>` | `dev.rjc.rust.core.slice.EscapeAscii` |  |
 | `impl core::iter::Iterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterF32` |  |
 | `impl core::iter::Iterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterF64` |  |
 | `impl core::iter::Iterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterI16` |  |
@@ -8473,6 +8723,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterU64` |  |
 | `impl core::iter::Iterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterU8` |  |
 | `impl core::iter::Iterator for core::slice::Iter<'a, T>` | `dev.rjc.rust.core.slice.IterUSize` |  |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutF32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutF64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutI16` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutI32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutI64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutI8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutISize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutU16` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutU32` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutU64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutU8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::Iterator for core::slice::IterMut<'a, T>` | `dev.rjc.rust.core.slice.IterMutUSize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `impl core::iter::Iterator for core::slice::RChunks<'a, T>` | `dev.rjc.rust.core.slice.RChunks` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::Iterator for core::slice::RChunksExact<'a, T>` | `dev.rjc.rust.core.slice.RChunksExact` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::Iterator for core::slice::RChunksExactMut<'a, T>` | `dev.rjc.rust.core.slice.RChunksExactMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
@@ -8488,6 +8750,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for core::slice::SplitN<'a, T, P>` | `dev.rjc.rust.core.slice.SplitN` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::Iterator for core::slice::SplitNMut<'a, T, P>` | `dev.rjc.rust.core.slice.SplitNMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::Iterator for core::slice::Windows<'a, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::iter::Iterator for core::str::Utf8Chunks<'a>` | `dev.rjc.rust.core.str.Utf8Chunks` |  |
 | `impl core::iter::Iterator for std::collections::hash_map::Drain<'a, K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for std::collections::hash_map::ExtractIf<'_, K, V, F, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for std::collections::hash_map::IntoIter<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8536,6 +8799,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU64` | adapted: Java has no associated type: the item is the boxed element type; unstable trusted_len |
 | `impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU8` | adapted: Java has no associated type: the item is the boxed element type; unstable trusted_len |
 | `impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterUSize` | adapted: Java has no associated type: the item is the boxed element type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::char::ToLowercase` | `dev.rjc.rust.core.char_.ToLowercase` | unstable trusted_len |
+| `impl core::iter::TrustedLen for core::char::ToUppercase` | `dev.rjc.rust.core.char_.ToUppercase` | unstable trusted_len |
 | `impl core::iter::TrustedLen for core::iter::Chain<A, B>` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::iter::Cloned<I>` | `dev.rjc.rust.core.iter.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::iter::Copied<I>` | `dev.rjc.rust.core.iter.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -8596,6 +8861,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::TrustedLen for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.IterU64` | unstable trusted_len |
 | `impl core::iter::TrustedLen for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.IterU8` | unstable trusted_len |
 | `impl core::iter::TrustedLen for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.IterUSize` | unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutF32` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutF64` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutI16` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutI32` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutI64` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutI8` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutISize` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU16` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU32` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU64` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU8` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutUSize` | adapted: a &mut T is a Place over the element: Java has no reference into an array; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::slice::RChunks<'_, T>` | `dev.rjc.rust.core.slice.RChunks` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::slice::RChunksExact<'_, T>` | `dev.rjc.rust.core.slice.RChunksExact` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::slice::RChunksExactMut<'_, T>` | `dev.rjc.rust.core.slice.RChunksExactMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
@@ -9756,6 +10033,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceMutUSize.endsWith` | part: &mut [usize] |
 | `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceU8.eqIgnoreAsciiCase` | part: &[u8] |
 | `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceMutU8.eqIgnoreAsciiCase` | part: &mut [u8] |
+| `slice::escape_ascii` | `dev.rjc.rust.primitive.SliceMutU8.escapeAscii` | tagged more than once; give each a part |
+| `slice::escape_ascii` | `dev.rjc.rust.primitive.SliceU8.escapeAscii` | tagged more than once; give each a part |
 | `slice::fill` | `dev.rjc.runtime.SharedArray.fill` | part: &mut [T]; adapted: a method of SharedArray<T>, the Java side of &mut [T] for primitives and records |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF32.fill` | part: &mut [f32] |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF64.fill` | part: &mut [f64] |
@@ -10037,6 +10316,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::iter` | `dev.rjc.rust.primitive.SliceMutU64.iter` | part: &mut [u64] |
 | `slice::iter` | `dev.rjc.rust.primitive.SliceMutU8.iter` | part: &mut [u8] |
 | `slice::iter` | `dev.rjc.rust.primitive.SliceMutUSize.iter` | part: &mut [usize] |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutF32.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutF64.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutI16.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutI32.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutI64.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutI8.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutISize.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutU16.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutU32.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutU64.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutU8.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutUSize.iterMut` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `slice::last` | `dev.rjc.rust.primitive.SliceF32.last` | part: &[f32] |
 | `slice::last` | `dev.rjc.rust.primitive.SliceF64.last` | part: &[f64] |
 | `slice::last` | `dev.rjc.rust.primitive.SliceI16.last` | part: &[i16] |
@@ -10886,6 +11177,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::trim_ascii_end` | `dev.rjc.rust.primitive.SliceMutU8.trimAsciiEnd` | part: &mut [u8] |
 | `slice::trim_ascii_start` | `dev.rjc.rust.primitive.SliceU8.trimAsciiStart` | part: &[u8] |
 | `slice::trim_ascii_start` | `dev.rjc.rust.primitive.SliceMutU8.trimAsciiStart` | part: &mut [u8] |
+| `slice::utf8_chunks` | `dev.rjc.rust.primitive.SliceMutU8.utf8Chunks` | tagged more than once; give each a part |
+| `slice::utf8_chunks` | `dev.rjc.rust.primitive.SliceU8.utf8Chunks` | tagged more than once; give each a part |
 | `slice::windows` | `dev.rjc.rust.primitive.SliceF32.windows` | part: &[f32]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::windows` | `dev.rjc.rust.primitive.SliceF64.windows` | part: &[f64]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::windows` | `dev.rjc.rust.primitive.SliceI16.windows` | part: &[i16]; adapted: the iterator is generic over the view class it yields, not the element type |
@@ -12022,6 +12315,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u8::div_ceil` | `dev.rjc.rust.primitive.U8.divCeil` |  |
 | `u8::div_euclid` | `dev.rjc.rust.primitive.U8.divEuclid` |  |
 | `u8::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.U8.eqIgnoreAsciiCase` |  |
+| `u8::escape_ascii` | `dev.rjc.rust.primitive.U8.escapeAscii` |  |
 | `u8::from_be` | `dev.rjc.rust.primitive.U8.fromBe` |  |
 | `u8::from_be_bytes` | `dev.rjc.rust.primitive.U8.fromBeBytes` |  |
 | `u8::from_le` | `dev.rjc.rust.primitive.U8.fromLe` |  |
@@ -14372,8 +14666,12 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecUSize.withCapacity` | `VecUSize(long)` | `VecUSize(long)` | same |
 | `bool::then` | `dev.rjc.rust.primitive.Bool.then` | `Option<T>(boolean, Supplier<T>)` | `Option<T>(boolean, Supplier<T>)` | same |
 | `bool::then_some` | `dev.rjc.rust.primitive.Bool.thenSome` | `Option<T>(boolean, T)` | `Option<T>(boolean, T)` | same |
+| `char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | `no rule: I::IntoIter: associated type` | `DecodeUtf16<I>(IntoIterator<Character,I>)` | differs, stated |
 | `char::encode_utf16` | `dev.rjc.rust.primitive.Char.encodeUtf16` | `SliceMutU16(int, SliceMutU16)` | `SliceMutU16(int, SliceMutU16)` | same |
 | `char::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Char.eqIgnoreAsciiCase` | `boolean(int, int)` | `boolean(int, int)` | same |
+| `char::escape_debug` | `dev.rjc.rust.primitive.Char.escapeDebug` | `EscapeDebug(int)` | `EscapeDebug(int)` | same |
+| `char::escape_default` | `dev.rjc.rust.primitive.Char.escapeDefault` | `EscapeDefault(int)` | `EscapeDefault(int)` | same |
+| `char::escape_unicode` | `dev.rjc.rust.primitive.Char.escapeUnicode` | `EscapeUnicode(int)` | `EscapeUnicode(int)` | same |
 | `char::from_digit` | `dev.rjc.rust.primitive.Char.fromDigit` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `char::from_u32` | `dev.rjc.rust.primitive.Char.fromU32` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
 | `char::is_alphabetic` | `dev.rjc.rust.primitive.Char.isAlphabetic` | `boolean(int)` | `boolean(int)` | same |
@@ -14400,6 +14698,11 @@ the method or its class; an unstated difference fails the gate.
 | `char::to_ascii_lowercase` | `dev.rjc.rust.primitive.Char.toAsciiLowercase` | `int(int)` | `int(int)` | same |
 | `char::to_ascii_uppercase` | `dev.rjc.rust.primitive.Char.toAsciiUppercase` | `int(int)` | `int(int)` | same |
 | `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `char::to_lowercase` | `dev.rjc.rust.primitive.Char.toLowercase` | `ToLowercase(int)` | `ToLowercase(int)` | same |
+| `char::to_uppercase` | `dev.rjc.rust.primitive.Char.toUppercase` | `ToUppercase(int)` | `ToUppercase(int)` | same |
+| `core::ascii::escape_default` | `dev.rjc.rust.primitive.U8.escapeAscii` | `AsciiEscapeDefault(byte)` | `AsciiEscapeDefault(byte)` | same |
+| `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` | `char()` | `char()` | same |
+| `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | `no rule: I::IntoIter: associated type` | `DecodeUtf16<I>(IntoIterator<Character,I>)` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF32.clone` | `VecF32()` | `VecF32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF64.clone` | `VecF64()` | `VecF64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecI16.clone` | `VecI16()` | `VecI16()` | same |
@@ -14412,6 +14715,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU64.clone` | `VecU64()` | `VecU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU8.clone` | `VecU8()` | `VecU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecUSize.clone` | `VecUSize()` | `VecUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | `DecodeUtf16Error()` | `DecodeUtf16Error()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | `ParseCharError()` | `ParseCharError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI128.clone` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI16.clone` | `NonZeroI16()` | `NonZeroI16()` | same |
@@ -14473,6 +14777,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | `ParseBoolError()` | `ParseBoolError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | `Utf8Error()` | `Utf8Error()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | `Duration()` | `Duration()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.time.TryFromFloatSecsError.clone` | `TryFromFloatSecsError()` | `TryFromFloatSecsError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | `float(float)` | `float(float)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F64.clone` | `double(double)` | `double(double)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I128.clone` | `I128(I128)` | `I128(I128)` | same |
@@ -14708,6 +15013,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU64.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU8.eq` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecUSize.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | `boolean(DecodeUtf16Error)` | `boolean(DecodeUtf16Error)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | `boolean(ParseCharError)` | `boolean(ParseCharError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | `boolean(Ordering)` | `boolean(Ordering)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI128.eq` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
@@ -14770,6 +15076,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | `boolean(ParseBoolError)` | `boolean(ParseBoolError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | `boolean(Utf8Error)` | `boolean(Utf8Error)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | `boolean(Duration)` | `boolean(Duration)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.TryFromFloatSecsError.eq` | `boolean(TryFromFloatSecsError)` | `boolean(TryFromFloatSecsError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F32.eq` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F64.eq` | `boolean(double, double)` | `boolean(double, double)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I128.eq` | `boolean(I128, I128)` | `boolean(I128, I128)` | same |
@@ -14820,6 +15127,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU64.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU8.ne` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecUSize.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.char_.DecodeUtf16Error.ne` | `boolean(DecodeUtf16Error)` | `boolean(DecodeUtf16Error)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.char_.ParseCharError.ne` | `boolean(ParseCharError)` | `boolean(ParseCharError)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | `boolean(Ordering)` | `boolean(Ordering)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI128.ne` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
@@ -14882,6 +15190,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.ParseBoolError.ne` | `boolean(ParseBoolError)` | `boolean(ParseBoolError)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.Utf8Error.ne` | `boolean(Utf8Error)` | `boolean(Utf8Error)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.Duration.ne` | `boolean(Duration)` | `boolean(Duration)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.TryFromFloatSecsError.ne` | `boolean(TryFromFloatSecsError)` | `boolean(TryFromFloatSecsError)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F32.ne` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F64.ne` | `boolean(double, double)` | `boolean(double, double)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I128.ne` | `boolean(I128, I128)` | `boolean(I128, I128)` | same |
@@ -15472,6 +15781,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecSplice.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.char_.ToLowercase.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.char_.ToUppercase.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Empty.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Once.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -15511,6 +15823,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunksExact.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunksExactMut.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunksMut.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.EscapeAscii.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterF32.nextBack` | `Option<Float>()` | `Option<Float>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterF64.nextBack` | `Option<Double>()` | `Option<Double>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI16.nextBack` | `Option<Short>()` | `Option<Short>()` | same |
@@ -15518,6 +15831,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterISize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutF32.nextBack` | `no rule: &mut f32: Java has no reference to a primitive` | `Option<Place<Float>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutF64.nextBack` | `no rule: &mut f64: Java has no reference to a primitive` | `Option<Place<Double>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutI16.nextBack` | `no rule: &mut i16: Java has no reference to a primitive` | `Option<Place<Short>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutI32.nextBack` | `no rule: &mut i32: Java has no reference to a primitive` | `Option<Place<Integer>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutI64.nextBack` | `no rule: &mut i64: Java has no reference to a primitive` | `Option<Place<Long>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutI8.nextBack` | `no rule: &mut i8: Java has no reference to a primitive` | `Option<Place<Byte>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutISize.nextBack` | `no rule: &mut isize: Java has no reference to a primitive` | `Option<Place<Long>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutU16.nextBack` | `no rule: &mut u16: Java has no reference to a primitive` | `Option<Place<Character>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutU32.nextBack` | `no rule: &mut u32: Java has no reference to a primitive` | `Option<Place<Integer>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutU64.nextBack` | `no rule: &mut u64: Java has no reference to a primitive` | `Option<Place<Long>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutU8.nextBack` | `no rule: &mut u8: Java has no reference to a primitive` | `Option<Place<Byte>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterMutUSize.nextBack` | `no rule: &mut usize: Java has no reference to a primitive` | `Option<Place<Long>>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU16.nextBack` | `Option<Character>()` | `Option<Character>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
@@ -15562,6 +15887,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI8.nthBack` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterISize.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutF32.nthBack` | `no rule: &mut f32: Java has no reference to a primitive` | `Option<Place<Float>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutF64.nthBack` | `no rule: &mut f64: Java has no reference to a primitive` | `Option<Place<Double>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutI16.nthBack` | `no rule: &mut i16: Java has no reference to a primitive` | `Option<Place<Short>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutI32.nthBack` | `no rule: &mut i32: Java has no reference to a primitive` | `Option<Place<Integer>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutI64.nthBack` | `no rule: &mut i64: Java has no reference to a primitive` | `Option<Place<Long>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutI8.nthBack` | `no rule: &mut i8: Java has no reference to a primitive` | `Option<Place<Byte>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutISize.nthBack` | `no rule: &mut isize: Java has no reference to a primitive` | `Option<Place<Long>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutU16.nthBack` | `no rule: &mut u16: Java has no reference to a primitive` | `Option<Place<Character>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutU32.nthBack` | `no rule: &mut u32: Java has no reference to a primitive` | `Option<Place<Integer>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutU64.nthBack` | `no rule: &mut u64: Java has no reference to a primitive` | `Option<Place<Long>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutU8.nthBack` | `no rule: &mut u8: Java has no reference to a primitive` | `Option<Place<Byte>>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutUSize.nthBack` | `no rule: &mut usize: Java has no reference to a primitive` | `Option<Place<Long>>(long)` | differs, stated |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU16.nthBack` | `Option<Character>(long)` | `Option<Character>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -15591,6 +15928,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecDrain.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecSplice.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.EscapeDebug.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.EscapeDefault.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.EscapeUnicode.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.ToLowercase.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.ToUppercase.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI16.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI32.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI8.len` | `long()` | `long()` | same |
@@ -15616,6 +15959,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI64.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI8.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterISize.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutF32.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutF64.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutI16.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutI32.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutI64.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutI8.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutISize.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutU16.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutU32.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutU64.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutU8.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterMutUSize.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU16.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU32.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | `long()` | `long()` | same |
@@ -15766,6 +16121,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterI64()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI8.intoIter` | `no rule: Self::IntoIter: associated type` | `IterI8()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceISize.intoIter` | `no rule: Self::IntoIter: associated type` | `IterISize()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutF32.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutF32()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutF64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutF64()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutI16.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutI16()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutI32.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutI32()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutI64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutI64()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutI8.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutI8()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutISize.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutISize()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutU16.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutU16()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutU32.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutU32()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutU64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutU64()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutU8.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutU8()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceMutUSize.intoIter` | `no rule: Self::IntoIter: associated type` | `IterMutUSize()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU16.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU16()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU32.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU32()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU64()` | differs, stated |
@@ -15901,6 +16268,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::find` | `dev.rjc.rust.core.iter.Iterator.find` | `Option<T>(Predicate<T>)` | `Option<T>(Predicate<T>)` | same |
 | `core::iter::Iterator::find_map` | `dev.rjc.rust.core.iter.Iterator.findMap` | `Option<B>(Function<T, Option<B>>)` | `Option<B>(Function<T,Option<B>>)` | same |
 | `core::iter::Iterator::flat_map` | `dev.rjc.rust.core.iter.Iterator.flatMap` | `FlatMap<S, U, Function<T, U>>(Function<T, U>)` | `FlatMap<T,U,J,S>(Function<T,?extendsIntoIterator<U,J>>)` | differs, stated |
+| `core::iter::Iterator::flatten` | `dev.rjc.rust.core.iter.Iterator.flatten` | `Flatten<S>()` | `Flatten<X,U,J,I>(I)` | differs, stated |
 | `core::iter::Iterator::fold` | `dev.rjc.rust.core.iter.Iterator.fold` | `B(B, BiFunction<B, T, B>)` | `B(B, BiFunction<B,T,B>)` | same |
 | `core::iter::Iterator::for_each` | `dev.rjc.rust.core.iter.Iterator.forEach` | `void(Consumer<T>)` | `void(Consumer<T>)` | same |
 | `core::iter::Iterator::fuse` | `dev.rjc.rust.core.iter.Iterator.fuse` | `Fuse<S>()` | `Fuse<T,S>()` | differs, stated |
@@ -16293,6 +16661,13 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecSplice.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.next` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.DecodeUtf16.next` | `Option<Result<Integer, DecodeUtf16Error>>()` | `Option<Result<Integer,DecodeUtf16Error>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.EscapeDebug.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.EscapeDefault.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.EscapeUnicode.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.ToLowercase.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.ToUppercase.next` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cloned.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -16301,6 +16676,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FilterMap.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FlatMap.next` | `no rule: <U as IntoIterator>::Item: associated type` | `Option<U>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Flatten.next` | `no rule: <U as Iterator>::Item: associated type` | `Option<U>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FromFn.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Fuse.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Inspect.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
@@ -16314,6 +16690,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatN.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatWith.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Scan.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.SkipWhile.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.StepBy.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
@@ -16353,6 +16730,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunksExact.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunksExactMut.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunksMut.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.EscapeAscii.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterF32.next` | `Option<Float>()` | `Option<Float>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterF64.next` | `Option<Double>()` | `Option<Double>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI16.next` | `Option<Short>()` | `Option<Short>()` | same |
@@ -16360,6 +16738,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI64.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterISize.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutF32.next` | `no rule: &mut f32: Java has no reference to a primitive` | `Option<Place<Float>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutF64.next` | `no rule: &mut f64: Java has no reference to a primitive` | `Option<Place<Double>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutI16.next` | `no rule: &mut i16: Java has no reference to a primitive` | `Option<Place<Short>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutI32.next` | `no rule: &mut i32: Java has no reference to a primitive` | `Option<Place<Integer>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutI64.next` | `no rule: &mut i64: Java has no reference to a primitive` | `Option<Place<Long>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutI8.next` | `no rule: &mut i8: Java has no reference to a primitive` | `Option<Place<Byte>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutISize.next` | `no rule: &mut isize: Java has no reference to a primitive` | `Option<Place<Long>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutU16.next` | `no rule: &mut u16: Java has no reference to a primitive` | `Option<Place<Character>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutU32.next` | `no rule: &mut u32: Java has no reference to a primitive` | `Option<Place<Integer>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutU64.next` | `no rule: &mut u64: Java has no reference to a primitive` | `Option<Place<Long>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutU8.next` | `no rule: &mut u8: Java has no reference to a primitive` | `Option<Place<Byte>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterMutUSize.next` | `no rule: &mut usize: Java has no reference to a primitive` | `Option<Place<Long>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU16.next` | `Option<Character>()` | `Option<Character>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU32.next` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU64.next` | `Option<Long>()` | `Option<Long>()` | same |
@@ -16380,6 +16770,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SplitN.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SplitNMut.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.Windows.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.Utf8Chunks.next` | `Option<Utf8Chunk>()` | `Option<Utf8Chunk>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.next` | `no rule: K: no Java class is tagged for this Rust type; V: no Java class is tagged for this Rust type` | `Option<Tuple2<K,V>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf.next` | `no rule: K: no Java class is tagged for this Rust type; V: no Java class is tagged for this Rust type` | `Option<Tuple2<K,V>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter.next` | `no rule: K: no Java class is tagged for this Rust type; V: no Java class is tagged for this Rust type` | `Option<Tuple2<K,V>>()` | differs, stated |
@@ -16426,6 +16817,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI8.nth` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterISize.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutF32.nth` | `no rule: &mut f32: Java has no reference to a primitive` | `Option<Place<Float>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutF64.nth` | `no rule: &mut f64: Java has no reference to a primitive` | `Option<Place<Double>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutI16.nth` | `no rule: &mut i16: Java has no reference to a primitive` | `Option<Place<Short>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutI32.nth` | `no rule: &mut i32: Java has no reference to a primitive` | `Option<Place<Integer>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutI64.nth` | `no rule: &mut i64: Java has no reference to a primitive` | `Option<Place<Long>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutI8.nth` | `no rule: &mut i8: Java has no reference to a primitive` | `Option<Place<Byte>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutISize.nth` | `no rule: &mut isize: Java has no reference to a primitive` | `Option<Place<Long>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutU16.nth` | `no rule: &mut u16: Java has no reference to a primitive` | `Option<Place<Character>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutU32.nth` | `no rule: &mut u32: Java has no reference to a primitive` | `Option<Place<Integer>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutU64.nth` | `no rule: &mut u64: Java has no reference to a primitive` | `Option<Place<Long>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutU8.nth` | `no rule: &mut u8: Java has no reference to a primitive` | `Option<Place<Byte>>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterMutUSize.nth` | `no rule: &mut usize: Java has no reference to a primitive` | `Option<Place<Long>>(long)` | differs, stated |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU16.nth` | `Option<Character>(long)` | `Option<Character>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -16535,6 +16938,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::product` | `dev.rjc.rust.core.slice.IterUSize.product` | `P()` | `long()` | differs, stated |
 | `core::iter::Iterator::reduce` | `dev.rjc.rust.core.iter.Iterator.reduce` | `Option<T>(BiFunction<T, T, T>)` | `Option<T>(BiFunction<T,T,T>)` | same |
 | `core::iter::Iterator::rev` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rev` | `Rev<DoubleEndedIterator>()` | `Rev<T,S>()` | differs, stated |
+| `core::iter::Iterator::scan` | `dev.rjc.rust.core.iter.Iterator.scan` | `Scan<S, St, BiFunction<St, T, Option<B>>>(St, BiFunction<St, T, Option<B>>)` | `Scan<T,St,B,S>(St, BiFunction<Place<St>,T,Option<B>>)` | differs, stated |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -16578,6 +16982,13 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecDrain.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecExtractIf.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecSplice.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.DecodeUtf16.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.EscapeDebug.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.EscapeDefault.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.EscapeUnicode.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.ToLowercase.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.ToUppercase.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Chain.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Cloned.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Copied.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -16586,6 +16997,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Filter.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.FilterMap.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.FlatMap.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Flatten.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Fuse.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Inspect.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Iterator.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -16598,6 +17010,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.RepeatN.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.RepeatWith.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Rev.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Scan.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Skip.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.SkipWhile.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.StepBy.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -16637,6 +17050,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunksExact.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunksExactMut.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunksMut.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.EscapeAscii.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterF32.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterF64.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterI16.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -16644,6 +17058,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterI64.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterI8.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterISize.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutF32.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutF64.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutI16.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutI32.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutI64.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutI8.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutISize.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutU16.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutU32.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutU64.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutU8.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterMutUSize.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU16.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU32.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterU64.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -18104,6 +18530,30 @@ the method or its class; an unstated difference fails the gate.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU64.asSlice` | `SliceU64()` | `SliceU64()` | same |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | `SliceU8()` | `SliceU8()` | same |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | `SliceUSize()` | `SliceUSize()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutF32.asSlice` | `SliceF32()` | `SliceF32()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutF64.asSlice` | `SliceF64()` | `SliceF64()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutI16.asSlice` | `SliceI16()` | `SliceI16()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutI32.asSlice` | `SliceI32()` | `SliceI32()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutI64.asSlice` | `SliceI64()` | `SliceI64()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutI8.asSlice` | `SliceI8()` | `SliceI8()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutISize.asSlice` | `SliceISize()` | `SliceISize()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutU16.asSlice` | `SliceU16()` | `SliceU16()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutU32.asSlice` | `SliceU32()` | `SliceU32()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutU64.asSlice` | `SliceU64()` | `SliceU64()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutU8.asSlice` | `SliceU8()` | `SliceU8()` | same |
+| `core::slice::IterMut::as_slice` | `dev.rjc.rust.core.slice.IterMutUSize.asSlice` | `SliceUSize()` | `SliceUSize()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutF32.intoSlice` | `SliceMutF32()` | `SliceMutF32()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutF64.intoSlice` | `SliceMutF64()` | `SliceMutF64()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutI16.intoSlice` | `SliceMutI16()` | `SliceMutI16()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutI32.intoSlice` | `SliceMutI32()` | `SliceMutI32()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutI64.intoSlice` | `SliceMutI64()` | `SliceMutI64()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutI8.intoSlice` | `SliceMutI8()` | `SliceMutI8()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutISize.intoSlice` | `SliceMutISize()` | `SliceMutISize()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutU16.intoSlice` | `SliceMutU16()` | `SliceMutU16()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutU32.intoSlice` | `SliceMutU32()` | `SliceMutU32()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutU64.intoSlice` | `SliceMutU64()` | `SliceMutU64()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutU8.intoSlice` | `SliceMutU8()` | `SliceMutU8()` | same |
+| `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutUSize.intoSlice` | `SliceMutUSize()` | `SliceMutUSize()` | same |
 | `core::slice::RChunksExact::remainder` | `dev.rjc.rust.core.slice.RChunksExact.remainder` | `no rule: slice of T: only slices of primitives have a rule` | `S()` | differs, stated |
 | `core::slice::RChunksExactMut::into_remainder` | `dev.rjc.rust.core.slice.RChunksExactMut.intoRemainder` | `no rule: slice of T: only slices of primitives have a rule` | `S()` | differs, stated |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI128.fromStr` | `Result<NonZeroI128, ParseIntError>(String)` | `Result<NonZeroI128,ParseIntError>(String)` | same |
@@ -18134,6 +18584,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U64.fromStr` | `Result<Long, ParseIntError>(String)` | `Result<Long,ParseIntError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U8.fromStr` | `Result<Byte, ParseIntError>(String)` | `Result<Byte,ParseIntError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.USize.fromStr` | `Result<Long, ParseIntError>(String)` | `Result<Long,ParseIntError>(String)` | same |
+| `core::str::Utf8Chunk::invalid` | `dev.rjc.rust.core.str.Utf8Chunk.invalid` | `SliceU8()` | `SliceU8()` | same |
+| `core::str::Utf8Chunk::valid` | `dev.rjc.rust.core.str.Utf8Chunk.valid` | `String()` | `String()` | same |
 | `core::str::Utf8Error::error_len` | `dev.rjc.rust.core.str.Utf8Error.errorLen` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::str::Utf8Error::valid_up_to` | `dev.rjc.rust.core.str.Utf8Error.validUpTo` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicBool::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchange` | `Result<Boolean, Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | `Result<Boolean,Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | same |
@@ -18343,6 +18795,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::time::Duration::subsec_micros` | `dev.rjc.rust.core.time.Duration.subsecMicros` | `int()` | `int()` | same |
 | `core::time::Duration::subsec_millis` | `dev.rjc.rust.core.time.Duration.subsecMillis` | `int()` | `int()` | same |
 | `core::time::Duration::subsec_nanos` | `dev.rjc.rust.core.time.Duration.subsecNanos` | `int()` | `int()` | same |
+| `core::time::Duration::try_from_secs_f32` | `dev.rjc.rust.core.time.Duration.tryFromSecsF32` | `Result<Duration, TryFromFloatSecsError>(float)` | `Result<Duration,TryFromFloatSecsError>(float)` | same |
+| `core::time::Duration::try_from_secs_f64` | `dev.rjc.rust.core.time.Duration.tryFromSecsF64` | `Result<Duration, TryFromFloatSecsError>(double)` | `Result<Duration,TryFromFloatSecsError>(double)` | same |
 | `f32::abs` | `dev.rjc.rust.primitive.F32.abs` | `float(float)` | `float(float)` | same |
 | `f32::abs_sub` | `dev.rjc.rust.primitive.F32.absSub` | `float(float, float)` | `float(float, float)` | same |
 | `f32::acos` | `dev.rjc.rust.primitive.F32.acos` | `float(float)` | `float(float)` | same |
@@ -19427,6 +19881,8 @@ the method or its class; an unstated difference fails the gate.
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceUSize.endsWith` | `boolean(SliceUSize)` | `boolean(SliceUSize)` | same |
 | `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceMutU8.eqIgnoreAsciiCase` | `boolean(SliceU8)` | `boolean(SliceU8)` | same |
 | `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceU8.eqIgnoreAsciiCase` | `boolean(SliceU8)` | `boolean(SliceU8)` | same |
+| `slice::escape_ascii` | `dev.rjc.rust.primitive.SliceMutU8.escapeAscii` | `EscapeAscii()` | `EscapeAscii()` | same |
+| `slice::escape_ascii` | `dev.rjc.rust.primitive.SliceU8.escapeAscii` | `EscapeAscii()` | `EscapeAscii()` | same |
 | `slice::fill` | `dev.rjc.runtime.SharedArray.fill` | `no rule: methods of the primitive type slice have no rule yet` | `void(T)` | differs, stated |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF32.fill` | `void(float)` | `void(float)` | same |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF64.fill` | `void(double)` | `void(double)` | same |
@@ -19708,6 +20164,18 @@ the method or its class; an unstated difference fails the gate.
 | `slice::iter` | `dev.rjc.rust.primitive.SliceU64.iter` | `IterU64()` | `IterU64()` | same |
 | `slice::iter` | `dev.rjc.rust.primitive.SliceU8.iter` | `IterU8()` | `IterU8()` | same |
 | `slice::iter` | `dev.rjc.rust.primitive.SliceUSize.iter` | `IterUSize()` | `IterUSize()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutF32.iterMut` | `IterMutF32()` | `IterMutF32()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutF64.iterMut` | `IterMutF64()` | `IterMutF64()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutI16.iterMut` | `IterMutI16()` | `IterMutI16()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutI32.iterMut` | `IterMutI32()` | `IterMutI32()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutI64.iterMut` | `IterMutI64()` | `IterMutI64()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutI8.iterMut` | `IterMutI8()` | `IterMutI8()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutISize.iterMut` | `IterMutISize()` | `IterMutISize()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutU16.iterMut` | `IterMutU16()` | `IterMutU16()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutU32.iterMut` | `IterMutU32()` | `IterMutU32()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutU64.iterMut` | `IterMutU64()` | `IterMutU64()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutU8.iterMut` | `IterMutU8()` | `IterMutU8()` | same |
+| `slice::iter_mut` | `dev.rjc.rust.primitive.SliceMutUSize.iterMut` | `IterMutUSize()` | `IterMutUSize()` | same |
 | `slice::last` | `dev.rjc.rust.primitive.SliceF32.last` | `Option<Float>()` | `Option<Float>()` | same |
 | `slice::last` | `dev.rjc.rust.primitive.SliceF64.last` | `Option<Double>()` | `Option<Double>()` | same |
 | `slice::last` | `dev.rjc.rust.primitive.SliceI16.last` | `Option<Short>()` | `Option<Short>()` | same |
@@ -20557,6 +21025,8 @@ the method or its class; an unstated difference fails the gate.
 | `slice::trim_ascii_end` | `dev.rjc.rust.primitive.SliceU8.trimAsciiEnd` | `SliceU8()` | `SliceU8()` | same |
 | `slice::trim_ascii_start` | `dev.rjc.rust.primitive.SliceMutU8.trimAsciiStart` | `SliceU8()` | `SliceU8()` | same |
 | `slice::trim_ascii_start` | `dev.rjc.rust.primitive.SliceU8.trimAsciiStart` | `SliceU8()` | `SliceU8()` | same |
+| `slice::utf8_chunks` | `dev.rjc.rust.primitive.SliceMutU8.utf8Chunks` | `Utf8Chunks()` | `Utf8Chunks()` | same |
+| `slice::utf8_chunks` | `dev.rjc.rust.primitive.SliceU8.utf8Chunks` | `Utf8Chunks()` | `Utf8Chunks()` | same |
 | `slice::windows` | `dev.rjc.rust.primitive.SliceF32.windows` | `Windows<Float>(long)` | `Windows<SliceF32>(long)` | differs, stated |
 | `slice::windows` | `dev.rjc.rust.primitive.SliceF64.windows` | `Windows<Double>(long)` | `Windows<SliceF64>(long)` | differs, stated |
 | `slice::windows` | `dev.rjc.rust.primitive.SliceI16.windows` | `Windows<Short>(long)` | `Windows<SliceI16>(long)` | differs, stated |
@@ -21624,6 +22094,7 @@ the method or its class; an unstated difference fails the gate.
 | `u8::div_ceil` | `dev.rjc.rust.primitive.U8.divCeil` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::div_euclid` | `dev.rjc.rust.primitive.U8.divEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.U8.eqIgnoreAsciiCase` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
+| `u8::escape_ascii` | `dev.rjc.rust.primitive.U8.escapeAscii` | `AsciiEscapeDefault(byte)` | `AsciiEscapeDefault(byte)` | same |
 | `u8::from_be` | `dev.rjc.rust.primitive.U8.fromBe` | `byte(byte)` | `byte(byte)` | same |
 | `u8::from_be_bytes` | `dev.rjc.rust.primitive.U8.fromBeBytes` | `byte(byte[])` | `byte(byte[])` | same |
 | `u8::from_le` | `dev.rjc.rust.primitive.U8.fromLe` | `byte(byte)` | `byte(byte)` | same |
@@ -21829,7 +22300,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1470 exactly and 3324 with notes; 15104 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1472 exactly and 3333 with notes; 15093 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

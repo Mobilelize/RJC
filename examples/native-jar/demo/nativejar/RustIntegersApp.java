@@ -7,6 +7,7 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.str.ParseBoolError;
 import dev.rjc.rust.core.char_.ParseCharError;
 import dev.rjc.rust.core.num.ParseFloatError;
+import dev.rjc.rust.core.time.TryFromFloatSecsError;
 import dev.rjc.rust.primitive.U128;
 import java.util.function.Supplier;
 

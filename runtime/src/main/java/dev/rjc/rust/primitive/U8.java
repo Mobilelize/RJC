@@ -2,6 +2,8 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.ascii.AsciiEscapeDefault;
+import dev.rjc.rust.core.char_.EscapeDefault;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.num.NonZeroU8;
 import dev.rjc.rust.core.num.ParseIntError;
@@ -1768,5 +1770,13 @@ public final class U8 {
     @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<i128>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
     public static byte shrI128(byte self, I128 rhs) {
         if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) rhs.low());
+    }
+
+    /**
+     * {@code u8::escape_ascii}: {@code fn(self) -> core::ascii::EscapeDefault}, also {@code core::ascii::escape_default}.
+     */
+    @Rust({"#escape_ascii", "core::ascii::escape_default"})
+    public static AsciiEscapeDefault escapeAscii(byte self) {
+        return new AsciiEscapeDefault(self);
     }
 }

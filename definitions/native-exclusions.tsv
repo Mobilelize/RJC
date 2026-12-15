@@ -332,6 +332,7 @@ char::encode_utf16	Char	encodeUtf16	takes a slice
 core::cmp::Ordering::then_with	Ordering	thenWith	takes a closure
 core::iter::Iterator::by_ref	*	*	returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet
 core::iter::Iterator::flat_map	*	*	FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet
+core::iter::Iterator::scan	*	*	the closure takes &mut St, a Place, which native code has no value for yet
 core::iter::Product::product	*	*	the Java form takes the function Rust picks by the result type, a closure over GenericShunt
 core::iter::Sum::sum	*	*	the Java form takes the function Rust picks by the result type, a closure over GenericShunt
 core::option::Option::as_mut	*	*	takes the Place of an Option (&mut self), which has no native form
@@ -347,6 +348,8 @@ core::result::Result::as_ref	Result	asRef	returns a borrow inside a value
 core::result::Result::iter	*	*	returns ResultIter, which has no native type yet
 core::result::Result::iter_mut	*	*	takes the Place of a Result (&mut self), which has no native form
 core::slice::ChunksExactMut::into_remainder	*	*	the &mut chunk iterators have no native type yet
+core::slice::IterMut::as_slice	*	*	its iterator has no native form: each item is a Place
+core::slice::IterMut::into_slice	*	*	its iterator has no native form: each item is a Place
 core::slice::RChunksExactMut::into_remainder	*	*	the &mut chunk iterators have no native type yet
 core::sync::atomic::	*	*	Rust's own atomics are a later native form; these classes run on the JVM (a native atomic must be shared with JVM threads, which a native local is not)
 f32::from_be_bytes	F32	fromBeBytes	takes or returns an array
@@ -458,6 +461,7 @@ slice::first_mut	SliceMutU64	firstMut	a &mut T result is a Place, which native c
 slice::first_mut	SliceMutU8	firstMut	a &mut T result is a Place, which native code has no value for yet
 slice::first_mut	SliceMutUSize	firstMut	a &mut T result is a Place, which native code has no value for yet
 slice::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
+slice::iter_mut	*	*	each item is a &mut T, a Place, which native code has no value for yet
 slice::last_chunk_mut	SliceMutF32	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
 slice::last_chunk_mut	SliceMutF64	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
 slice::last_chunk_mut	SliceMutI16	lastChunkMut	a &mut [T; N] inside an Option has no native form yet

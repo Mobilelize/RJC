@@ -79,6 +79,7 @@ final class RustRegionSource {
              * raised by a closure (__rjc_raise) arrives here too and is returned as it is.
              */
             #[allow(dead_code)]
+            #[inline]
             fn __rjc_guard<T>(body: impl FnOnce() -> Result<T, JavaFault>) -> Result<T, JavaFault> {
                 static QUIET: std::sync::Once = std::sync::Once::new();
                 QUIET.call_once(|| std::panic::set_hook(Box::new(|_| {})));

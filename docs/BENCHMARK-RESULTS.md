@@ -1051,6 +1051,22 @@ results were discarded because either compiler could fold that pair away. The
 current workload changes values and indices; generated-code inspection remains
 necessary before drawing stronger conclusions.
 
+## Build and gate time, large generated source (2026-12-15)
+
+One run each on the development machine (16 logical processors, 15 GB, Windows 11, rustc 1.94.1),
+with other work on it; wall time. Not a benchmark of generated code.
+
+| Measured | Before | After |
+|---|---|---|
+| rustc, baseline library of RustIntegers (7,915 exports) | 59.9 s (59.4 s of processor time) | 16.0 s |
+| Packaging RustIntegers, both libraries | 148.9 s | 50 s |
+| `rjcVerifyLocal` | 627 s (one failing example) | 181 s; 177 s with `-PrjcLibraryCache=off` |
+
+Negative results for the same library: 64 code generation units 65.8 s, no local ThinLTO 51.4 s,
+no warnings 68.3 s; modules without `#[inline]` on `__rjc_guard` 42.8 to 47.3 s. Moving the function
+bodies into the modules too gave 14.0 s and was not kept: 2 s for a more involved division.
+The speed of the divided library's functions was not measured.
+
 ## Environment
 
 - Windows `10.0.26200.0`, AMD64 Family 25 Model 116, 16 logical processors; the

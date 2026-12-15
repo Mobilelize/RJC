@@ -33,6 +33,65 @@ subprojects {
     }
 }
 
+def pythonCommand = System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'
+
+tasks.register('rjcDevToolTest', Exec) {
+    group = 'verification'
+    description = 'Tests registry validation and deterministic generation.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py'
+    inputs.files rootProject.fileTree('tools') { include '*.py' }
+    inputs.files rootProject.fileTree('definitions/rust-snapshot'), rootProject.file('definitions/toolchain.json'),
+            rootProject.file('docs/RUST-PORTS.md')
+    inputs.files rootProject.fileTree('runtime/src/main/java'), project(':compiler').fileTree('src/main/java')
+}
+
+tasks.register('rjcDevCheck', Exec) {
+    group = 'verification'
+    description = 'Checks native IR registry evidence and generated documentation.'
+    dependsOn 'rjcDevToolTest', 'checkPrimitiveDefinitions', 'checkRustFamilies'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tools/rjc_dev.py', 'coverage'
+    inputs.files rootProject.file('tools/rjc_dev.py'),
+            rootProject.file('tools/interop-contracts.json'), rootProject.file('tools/research-topics.json'),
+            rootProject.file('docs/NATIVE-SAFETY.md'), rootProject.file('definitions/roadmap.json')
+    // The Rust coverage document is generated from the @Rust annotations and the snapshot.
+    inputs.files rootProject.fileTree('tools') { include 'rust_*.py' }
+    inputs.files rootProject.fileTree('definitions/rust-snapshot'), rootProject.file('docs/RUST-PORTS.md')
+    inputs.files rootProject.fileTree('runtime/src/main/java'), project(':compiler').fileTree('src/main/java')
+}
+
+tasks.register('checkPrimitiveDefinitions', Exec) {
+    group = 'verification'
+    description = 'Checks the generated Java primitive type and operator inventories.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tools/generate_primitives.py', '--check'
+    inputs.files rootProject.file('definitions/primitives.json'), rootProject.file('tools/generate_primitives.py'),
+            rootProject.file('docs/ARCHITECTURE.md'),
+            project(':compiler').file('src/main/java/dev/rjc/compiler/nativebridge/Primitive.java'),
+            project(':compiler').file('src/main/java/dev/rjc/compiler/nativebridge/PrimitiveOperator.java')
+}
+
+tasks.register('checkRustFamilies', Exec) {
+    group = 'verification'
+    description = 'Checks the Java, compiler table, example and test generated from the Rust family rules.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tools/generate_families.py', '--check'
+}
+
+tasks.register('stage1PrototypeTest', Exec) {
+    group = 'verification'
+    description = 'Runs the current strict-subset prototype positive and negative cases.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tests/run_stage1.py'
+    inputs.files rootProject.files(
+            'compiler/rjc.py', 'runtime/src/main/java/dev/rjc/runtime/RjcBuffer.java',
+            'examples/stage1_buffer.rjc', 'examples/stage1_move.rjc', 'examples/stage2_reinitialize.rjc',
+            'examples/stage2_move_into.rjc', 'examples/stage2_reborrow.rjc', 'examples/stage2_last_use.rjc',
+            'tests/run_stage1.py', 'tests/RuntimeBehaviorProbe.java')
+    inputs.files rootProject.fileTree('tests/negative') { include '*.rjc' }
+}
+
 tasks.register('rjcVerifyLocal') {
     group = 'verification'
     description = 'Runs the repository checks and JVM examples, then writes machine-readable verification status.'

@@ -25,6 +25,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  *
  * A missing Rust toolchain fails the test. {@code -PrjcSkipNative=true} skips it visibly.
  */
+@org.junit.jupiter.api.Order(1)
+@org.junit.jupiter.api.parallel.Execution(org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT)
 class NativeExecutionTest {
     private static final Path EXAMPLES = Path.of(System.getProperty("rjc.projectRoot"), "examples", "native-jar", "demo", "nativejar");
 
@@ -38,14 +40,15 @@ class NativeExecutionTest {
 
     static Stream<Example> examples() {
         return Stream.of(
+                // The longest first: the others run beside it.
+                new Example(RUST_INTEGERS, "demo.nativejar.RustIntegersApp", List.of(),
+                        List.of("RustIntegersApp.java"), false),
                 new Example("PrimitiveFamily.java", "demo.nativejar.PrimitiveFamilyApp", List.of(),
                         List.of("PrimitiveFamilyApp.java"), true),
                 new Example("Arithmetic.java", "demo.nativejar.App", List.of("BatchMath.java", "Point.java", "TaggedPoint.java"),
                         List.of("App.java"), true),
                 new Example("MixedBoundary.java", "demo.nativejar.MixedBoundaryApp", List.of(),
                         List.of("MixedBoundaryApp.java"), false),
-                new Example(RUST_INTEGERS, "demo.nativejar.RustIntegersApp", List.of(),
-                        List.of("RustIntegersApp.java"), false),
                 new Example("RustValues.java", "demo.nativejar.RustValuesApp", List.of(),
                         List.of("RustValuesApp.java"), false),
                 new Example("RustVectors.java", "demo.nativejar.RustVectorsApp", List.of(),
@@ -70,6 +73,7 @@ class NativeExecutionTest {
                 new Example("RecordChoices.java", "demo.nativejar.RecordChoicesApp",
                         List.of("Body.java", "Position.java", "Settings.java", "Pair.java"), List.of("RecordChoicesApp.java"), true),
                 new Example("SliceMethods.java", "demo.nativejar.SliceMethodsApp", List.of(), List.of("SliceMethodsApp.java"), false),
+                new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
                 new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
                         List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),
                 new Example("SliceSearch.java", "demo.nativejar.SliceSearchApp", List.of("Body.java", "Position.java"),

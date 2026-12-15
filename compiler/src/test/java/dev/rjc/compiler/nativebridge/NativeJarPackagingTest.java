@@ -320,6 +320,33 @@ class NativeJarPackagingTest {
         }
     }
 
+    @Test void onlyALargeSourceIsDividedIntoModulesAndKeepsEveryExport() {
+        String small = "fn body() {\n}\n" + "#[no_mangle]\npub extern \"C\" fn e() {\n}\n".repeat(NativeJarPackager.MODULE_EXPORTS - 1);
+        assertEquals(small, NativeJarPackager.inModules(small));
+        var large = new StringBuilder("fn body() {\n}\n");
+        for (int index = 0; index < NativeJarPackager.MODULE_EXPORTS; index++) {
+            large.append("#[no_mangle]\npub extern \"C\" fn e").append(index).append("() {\n    body()\n}\n");
+        }
+        String divided = NativeJarPackager.inModules(large.toString());
+        assertTrue(divided.startsWith("fn body() {\n}\n"), divided);
+        assertEquals(16, divided.lines().filter(line -> line.startsWith("mod rjc_exports_")).count());
+        for (int index = 0; index < NativeJarPackager.MODULE_EXPORTS; index++) {
+            assertEquals(2, divided.split("fn e" + index + "\\(\\)", -1).length, "e" + index);
+        }
+    }
+
+    @Test void iteratorsWhoseItemsOrClosuresAreMutableReferencesAreRefused() throws Exception {
+        String head = "import dev.rjc.rust.alloc.vec.VecI32; import dev.rjc.rust.core.option.Option; public final class Kernels { ";
+        var cases = List.of(
+                "public static boolean places() { VecI32 values = new VecI32(); return values.asMutSlice().iterMut().next().isSome(); }",
+                "public static long scanned() { VecI32 values = new VecI32(); "
+                        + "return values.asSlice().iter().scan(0L, (sum, value) -> Option.some(sum.get() + value)).count(); }");
+        for (String body : cases) {
+            Path source = Files.writeString(dir.resolve("Kernels.java"), head + body + " }");
+            assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true), body);
+        }
+    }
+
     @Test void recordResultsAreWrittenIntoSlotsAndRecordsOfArraysAreRefused() throws Exception {
         Path point = Files.writeString(dir.resolve("Point.java"), "public record Point(float x, long id, boolean flag) {}");
         Path held = Files.writeString(dir.resolve("Held.java"),

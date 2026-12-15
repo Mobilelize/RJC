@@ -65,6 +65,18 @@ dependencies {
 }
 
 tasks.named('test') {
+    // Test classes run side by side, and so do the methods of the classes marked @Execution(CONCURRENT):
+    // most of their time is spent in rustc and in JVMs they start. -PrjcTestThreads=1 runs one at a time.
+    def threads = providers.gradleProperty('rjcTestThreads')
+            .getOrElse(Math.max(1, Math.min(6, Runtime.runtime.availableProcessors().intdiv(2))).toString())
+    systemProperty 'junit.jupiter.execution.parallel.enabled', threads != '1'
+    systemProperty 'junit.jupiter.execution.parallel.mode.default', 'same_thread'
+    systemProperty 'junit.jupiter.testclass.order.default', 'org.junit.jupiter.api.ClassOrderer$OrderAnnotation'
+    systemProperty 'junit.jupiter.execution.parallel.mode.classes.default', 'concurrent'
+    systemProperty 'junit.jupiter.execution.parallel.config.strategy', 'fixed'
+    systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism', threads
+    systemProperty 'junit.jupiter.execution.parallel.config.fixed.max-pool-size', threads
+    maxHeapSize = '2g'
     inputs.files rootProject.file('compiler/rjc.py'), rootProject.file('examples/stage1_move.rjc'),
             rootProject.file('examples/stage2_reborrow.rjc'), rootProject.file('tests/negative/use_after_release.rjc')
     inputs.file rootProject.file('docs/NATIVE-SAFETY.md')
@@ -100,30 +112,14 @@ tasks.named('test') {
     }
 }
 
-tasks.register('rjcDevToolTest', Exec) {
-    group = 'verification'
-    description = 'Tests registry validation and deterministic generation.'
-    workingDir rootProject.projectDir
-    commandLine pythonCommand, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py'
-    inputs.files rootProject.fileTree('tools') { include '*.py' }
-    inputs.files rootProject.fileTree('definitions/rust-snapshot'), rootProject.file('definitions/toolchain.json'),
-            rootProject.file('docs/RUST-PORTS.md')
-    inputs.files rootProject.fileTree('runtime/src/main/java'), fileTree('src/main/java')
-}
-
-tasks.register('rjcDevCheck', Exec) {
-    group = 'verification'
-    description = 'Checks native IR registry evidence and generated documentation.'
-    dependsOn 'rjcDevToolTest', 'checkPrimitiveDefinitions', 'checkRustFamilies'
-    workingDir rootProject.projectDir
-    commandLine pythonCommand, 'tools/rjc_dev.py', 'coverage'
-    inputs.files rootProject.file('tools/rjc_dev.py'),
-            rootProject.file('tools/interop-contracts.json'), rootProject.file('tools/research-topics.json'),
-            rootProject.file('docs/NATIVE-SAFETY.md'), rootProject.file('definitions/roadmap.json')
-    // The Rust coverage document is generated from the @Rust annotations and the snapshot.
-    inputs.files rootProject.fileTree('tools') { include 'rust_*.py' }
-    inputs.files rootProject.fileTree('definitions/rust-snapshot'), rootProject.file('docs/RUST-PORTS.md')
-    inputs.files rootProject.fileTree('runtime/src/main/java'), fileTree('src/main/java')
+// These checks are tasks of the root project, so that they run beside the tests of this project:
+// Gradle runs the tasks of one project one after another. The names here are kept for callers.
+['rjcDevToolTest', 'rjcDevCheck', 'checkPrimitiveDefinitions', 'checkRustFamilies', 'stage1PrototypeTest'].each { name ->
+    tasks.register(name) {
+        group = 'verification'
+        description = "Runs :${name}."
+        dependsOn ":${name}"
+    }
 }
 
 tasks.register('rjcRustSnapshot', Exec) {
@@ -131,24 +127,6 @@ tasks.register('rjcRustSnapshot', Exec) {
     description = 'Rebuilds definitions/rust-snapshot from rustdoc JSON of the installed stable toolchain (needs rust-src).'
     workingDir rootProject.projectDir
     commandLine pythonCommand, 'tools/rust_snapshot.py', 'build'
-}
-
-tasks.register('checkPrimitiveDefinitions', Exec) {
-    group = 'verification'
-    description = 'Checks the generated Java primitive type and operator inventories.'
-    workingDir rootProject.projectDir
-    commandLine pythonCommand, 'tools/generate_primitives.py', '--check'
-    inputs.files rootProject.file('definitions/primitives.json'), rootProject.file('tools/generate_primitives.py'),
-            rootProject.file('docs/ARCHITECTURE.md'),
-            file('src/main/java/dev/rjc/compiler/nativebridge/Primitive.java'),
-            file('src/main/java/dev/rjc/compiler/nativebridge/PrimitiveOperator.java')
-}
-
-tasks.register('checkRustFamilies', Exec) {
-    group = 'verification'
-    description = 'Checks the Java, compiler table, example and test generated from the Rust family rules.'
-    workingDir rootProject.projectDir
-    commandLine pythonCommand, 'tools/generate_families.py', '--check'
 }
 
 tasks.register('verifyRustEffects', Exec) {
@@ -174,19 +152,6 @@ tasks.register('verifyRustFamilies', Exec) {
 
 tasks.named('check') {
     dependsOn 'rjcDevCheck'
-}
-
-tasks.register('stage1PrototypeTest', Exec) {
-    group = 'verification'
-    description = 'Runs the current strict-subset prototype positive and negative cases.'
-    workingDir rootProject.projectDir
-    commandLine pythonCommand, 'tests/run_stage1.py'
-    inputs.files rootProject.files(
-            'compiler/rjc.py', 'runtime/src/main/java/dev/rjc/runtime/RjcBuffer.java',
-            'examples/stage1_buffer.rjc', 'examples/stage1_move.rjc', 'examples/stage2_reinitialize.rjc',
-            'examples/stage2_move_into.rjc', 'examples/stage2_reborrow.rjc', 'examples/stage2_last_use.rjc',
-            'tests/run_stage1.py', 'tests/RuntimeBehaviorProbe.java')
-    inputs.files rootProject.fileTree('tests/negative') { include '*.rjc' }
 }
 
 tasks.named('check') {

@@ -843,7 +843,8 @@ def build(items):
     return groups
 
 
-def slice_class(integer, group, mutable):
+def slice_class(integer, group, mutable, items):
+    import generate_text_iter
     name = mut_class(integer) if mutable else shared_class(integer)
     carrier, reference = integer.carrier, f"&mut [{integer.rust}]" if mutable else f"&[{integer.rust}]"
     reborrow = f"""
@@ -852,8 +853,8 @@ def slice_class(integer, group, mutable):
         return new {shared_class(integer)}(data, offset, length);
     }}
 """ if mutable else ""
-    # A shared slice is an IntoIterator in Rust (impl IntoIterator for &[T]); &mut [T] gives IterMut, which has no class.
-    into = f" implements RustEq<{name}>" if mutable else f" implements IntoIterator<{integer.wrapper}, {iter_class(integer)}>, RustEq<{name}>"
+    # Both are an IntoIterator in Rust: &[T] gives Iter, &mut [T] gives IterMut (tools/generate_text_iter.py).
+    into = f" implements IntoIterator<Place<{integer.wrapper}>, {generate_text_iter.iter_mut_class(integer)}>, RustEq<{name}>" if mutable else f" implements IntoIterator<{integer.wrapper}, {iter_class(integer)}>, RustEq<{name}>"
     into_iter = "" if mutable else f"""
     /**
      * {{@code core::iter::IntoIterator::into_iter}} for {{@code &[{integer.rust}]}}: the same iterator as {{@code iter()}}.
@@ -914,7 +915,7 @@ public final class {name}{into} {{
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}{into_iter}{generate_disjoint.slice_members(integer, name) if mutable else ""}{ASCII_HELPERS if integer.rust == "u8" and not mutable else ""}}}
+{chr(10).join(member.java() for member in group)}{into_iter}{generate_text_iter.slice_methods(integer, name, mutable, items)}{generate_disjoint.slice_members(integer, name) if mutable else ""}{ASCII_HELPERS if integer.rust == "u8" and not mutable else ""}}}
 """
 
 
@@ -1634,8 +1635,8 @@ class Generated:
         self.files, self.rows, types = {}, [], []
         for rust, (shared, mutable, iterator) in self.groups.items():
             integer = families.ELEMENT[rust]
-            self.files[JAVA / f"{shared_class(integer)}.java"] = slice_class(integer, shared, False)
-            self.files[JAVA / f"{mut_class(integer)}.java"] = slice_class(integer, mutable, True)
+            self.files[JAVA / f"{shared_class(integer)}.java"] = slice_class(integer, shared, False, items)
+            self.files[JAVA / f"{mut_class(integer)}.java"] = slice_class(integer, mutable, True, items)
             self.files[JAVA / f"{iter_class(integer)}.java"] = iter_file(integer, iterator)
             self.rows += [member.row() for member in shared + mutable + iterator if member.native_reason() is None]
             types.append((f"dev.rjc.rust.{iter_class(integer)}", (f"{ITER}<'_, {rust}>", f"<[{rust}]>::iter(&[])", "owned")))

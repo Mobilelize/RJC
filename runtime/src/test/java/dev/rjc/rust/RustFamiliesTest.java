@@ -46,6 +46,7 @@ import dev.rjc.rust.core.num.WrappingU8;
 import dev.rjc.rust.core.num.WrappingUSize;
 import dev.rjc.rust.core.str.ParseBoolError;
 import dev.rjc.rust.core.time.Duration;
+import dev.rjc.rust.core.time.TryFromFloatSecsError;
 import dev.rjc.rust.primitive.Bool;
 import dev.rjc.rust.primitive.Char;
 import dev.rjc.rust.primitive.F32;
@@ -82,7 +83,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 3745;
+    static final int FUNCTIONS = 3750;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -112,6 +113,7 @@ class RustFamiliesTest {
                     case "core::str::ParseBoolError" -> callParseboolerror(fields[0], arguments);
                     case "core::char::ParseCharError" -> callParsecharerror(fields[0], arguments);
                     case "core::num::ParseFloatError" -> callParsefloaterror(fields[0], arguments);
+                    case "core::time::TryFromFloatSecsError" -> callTryfromfloatsecserror(fields[0], arguments);
                     case "u128" -> callU128(fields[0], arguments);
                     case "i128" -> callI128(fields[0], arguments);
                     case "core::time::Duration" -> callDuration(fields[0], arguments);
@@ -2458,6 +2460,15 @@ class RustFamiliesTest {
         };
     }
 
+    private static String callTryfromfloatsecserror(String function, String[] a) {
+        return switch (function) {
+            case "core::time::TryFromFloatSecsError::eq" -> guard(() -> show(java.util.Arrays.asList(TryFromFloatSecsError.NEGATIVE, TryFromFloatSecsError.OVERFLOW_OR_NAN).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().eq(java.util.Arrays.asList(TryFromFloatSecsError.NEGATIVE, TryFromFloatSecsError.OVERFLOW_OR_NAN).stream().filter(candidate -> candidate.toString().equals(a[1])).findFirst().get())));
+            case "core::time::TryFromFloatSecsError::ne" -> guard(() -> show(java.util.Arrays.asList(TryFromFloatSecsError.NEGATIVE, TryFromFloatSecsError.OVERFLOW_OR_NAN).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().ne(java.util.Arrays.asList(TryFromFloatSecsError.NEGATIVE, TryFromFloatSecsError.OVERFLOW_OR_NAN).stream().filter(candidate -> candidate.toString().equals(a[1])).findFirst().get())));
+            case "core::time::TryFromFloatSecsError::clone" -> guard(() -> show(java.util.Arrays.asList(TryFromFloatSecsError.NEGATIVE, TryFromFloatSecsError.OVERFLOW_OR_NAN).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().clone()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
     private static String callU128(String function, String[] a) {
         return switch (function) {
             case "u128::MIN" -> show(U128.MIN);
@@ -2849,6 +2860,8 @@ class RustFamiliesTest {
             case "core::time::Duration::from_nanos_u128" -> guard(() -> show(Duration.fromNanosU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
             case "core::time::Duration::from_secs_f64" -> guard(() -> show(Duration.fromSecsF64(f64(a[0]))));
             case "core::time::Duration::from_secs_f32" -> guard(() -> show(Duration.fromSecsF32(f32(a[0]))));
+            case "core::time::Duration::try_from_secs_f64" -> guard(() -> show(Duration.tryFromSecsF64(f64(a[0]))));
+            case "core::time::Duration::try_from_secs_f32" -> guard(() -> show(Duration.tryFromSecsF32(f32(a[0]))));
             case "core::time::Duration::mul_f64" -> guard(() -> show(duration(a[0]).mulF64(f64(a[1]))));
             case "core::time::Duration::mul_f32" -> guard(() -> show(duration(a[0]).mulF32(f32(a[1]))));
             case "core::time::Duration::div_f64" -> guard(() -> show(duration(a[0]).divF64(f64(a[1]))));

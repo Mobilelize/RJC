@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;

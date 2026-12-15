@@ -4,6 +4,7 @@ package dev.rjc.rust.primitive;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.vec.VecI64;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.ops.RangeInclusiveUSize;
 import dev.rjc.rust.core.ops.RangeUSize;
 import dev.rjc.rust.core.result.Result;
@@ -15,6 +16,7 @@ import dev.rjc.rust.core.slice.ChunksExactMut;
 import dev.rjc.rust.core.slice.ChunksMut;
 import dev.rjc.rust.core.slice.GetDisjointMutError;
 import dev.rjc.rust.core.slice.IterI64;
+import dev.rjc.rust.core.slice.IterMutI64;
 import dev.rjc.rust.core.slice.RChunks;
 import dev.rjc.rust.core.slice.RChunksExact;
 import dev.rjc.rust.core.slice.RChunksExactMut;
@@ -51,7 +53,7 @@ import java.util.function.Supplier;
  */
 @Rust(value = "slice", instance = "[i64]", part = "&mut [i64]",
       missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address"})
-public final class SliceMutI64 implements RustEq<SliceMutI64> {
+public final class SliceMutI64 implements IntoIterator<Place<Long>, IterMutI64>, RustEq<SliceMutI64> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final long[] data;
     public final int offset;
@@ -763,6 +765,23 @@ public final class SliceMutI64 implements RustEq<SliceMutI64> {
     @Rust(value = "#chunk_by_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
     public ChunkByMut<SliceMutI64> chunkByMut(BiPredicate<Long, Long> pred) {
         return new ChunkByMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, index -> pred.test(data[offset + index], data[offset + index + 1]));
+    }
+
+    /**
+     * {@code slice::iter_mut}: {@code impl<T> const fn(&mut self) -> core::slice::IterMut<'_, T>}.
+     */
+    @Rust(value = "#iter_mut", adapted = "a &mut T is a Place over the element: Java has no reference into an array")
+    public IterMutI64 iterMut() {
+        return new IterMutI64(data, offset, offset + length);
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code &mut [i64]}: the same iterator as {@code iter_mut()}.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "&mut [i64]",
+            adapted = "Java has no associated type: the iterator is the class of core::slice::IterMut")
+    @Override public IterMutI64 intoIter() {
+        return iterMut();
     }
 
     /**

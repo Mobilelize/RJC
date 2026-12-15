@@ -4,6 +4,7 @@ package dev.rjc.rust.core.iter;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -23,6 +24,7 @@ import java.util.function.Supplier;
  */
 @Rust(value = {"core::iter::Iterator", "core::iter::Iterator::Item"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type",
       missing = {"#collect: B: FromIterator, chosen by the type the result goes to, which Java does not infer from; each collection's fromIter takes the iterator",
+                 "#cycle: Self: Clone: Cycle starts again from a copy of the iterator, and the Java iterators have no clone yet",
                  "#unzip: FromA and FromB: Default + Extend, chosen by the type the result goes to, as for collect"})
 public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S> {
     /**
@@ -422,6 +424,24 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
     @Rust("core::iter::Iterator::flat_map")
     default <U, J extends Iterator<U, J>> FlatMap<T, U, J, S> flatMap(Function<T, ? extends IntoIterator<U, J>> f) {
         return new FlatMap<>(self(), f);
+    }
+
+    /**
+     * {@code core::iter::Iterator::flatten}.
+     * <p>Rust moves the iterator into the result; here the result reads from it.
+     */
+    @Rust(value = "core::iter::Iterator::flatten", adapted = "Self::Item: IntoIterator: a static function, as a default method cannot constrain the item type")
+    static <X extends IntoIterator<U, J>, U, J extends Iterator<U, J>, I extends Iterator<X, I>> Flatten<X, U, J, I> flatten(I self) {
+        return new Flatten<>(self);
+    }
+
+    /**
+     * {@code core::iter::Iterator::scan}.
+     * <p>Rust moves the iterator into the result; here the result reads from it.
+     */
+    @Rust("core::iter::Iterator::scan")
+    default <St, B> Scan<T, St, B, S> scan(St initialState, BiFunction<Place<St>, T, Option<B>> f) {
+        return new Scan<>(self(), initialState, f);
     }
 
     /**

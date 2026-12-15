@@ -4,6 +4,7 @@ package dev.rjc.rust.primitive;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.vec.VecF32;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.ops.RangeInclusiveUSize;
 import dev.rjc.rust.core.ops.RangeUSize;
 import dev.rjc.rust.core.result.Result;
@@ -15,6 +16,7 @@ import dev.rjc.rust.core.slice.ChunksExactMut;
 import dev.rjc.rust.core.slice.ChunksMut;
 import dev.rjc.rust.core.slice.GetDisjointMutError;
 import dev.rjc.rust.core.slice.IterF32;
+import dev.rjc.rust.core.slice.IterMutF32;
 import dev.rjc.rust.core.slice.RChunks;
 import dev.rjc.rust.core.slice.RChunksExact;
 import dev.rjc.rust.core.slice.RChunksExactMut;
@@ -51,7 +53,7 @@ import java.util.function.Supplier;
  */
 @Rust(value = "slice", instance = "[f32]", part = "&mut [f32]",
       missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address"})
-public final class SliceMutF32 implements RustEq<SliceMutF32> {
+public final class SliceMutF32 implements IntoIterator<Place<Float>, IterMutF32>, RustEq<SliceMutF32> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final float[] data;
     public final int offset;
@@ -739,6 +741,23 @@ public final class SliceMutF32 implements RustEq<SliceMutF32> {
     @Rust(value = "#chunk_by_mut", part = "&mut [f32]", adapted = "the iterator is generic over the view class it yields, not the element type")
     public ChunkByMut<SliceMutF32> chunkByMut(BiPredicate<Float, Float> pred) {
         return new ChunkByMut<>((from, to) -> new SliceMutF32(data, offset + from, to - from), length, index -> pred.test(data[offset + index], data[offset + index + 1]));
+    }
+
+    /**
+     * {@code slice::iter_mut}: {@code impl<T> const fn(&mut self) -> core::slice::IterMut<'_, T>}.
+     */
+    @Rust(value = "#iter_mut", adapted = "a &mut T is a Place over the element: Java has no reference into an array")
+    public IterMutF32 iterMut() {
+        return new IterMutF32(data, offset, offset + length);
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code &mut [f32]}: the same iterator as {@code iter_mut()}.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "&mut [f32]",
+            adapted = "Java has no associated type: the iterator is the class of core::slice::IterMut")
+    @Override public IterMutF32 intoIter() {
+        return iterMut();
     }
 
     /**
