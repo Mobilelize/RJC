@@ -57,6 +57,24 @@ public final class SliceFunctions {
         if (kind == 6) bodies.sortByKey(body -> (double) body.position().y());
     }
 
+    /** Sorted by a comparison: stable, by several fields, descending, ints too. */
+    public static void compareBodies(SharedArray<Body> bodies, SharedArray<Integer> values, int kind) {
+        if (kind == 0) bodies.sortBy((a, b) -> Float.compare(a.speed(), b.speed()));
+        if (kind == 1) bodies.sortBy((a, b) -> {
+            int byX = Float.compare(a.position().x(), b.position().x());
+            if (byX != 0) return byX;
+            return Integer.compare(b.id(), a.id());
+        });
+        if (kind == 2) bodies.sortBy((a, b) -> Double.compare(b.position().y(), a.position().y()));
+        if (kind == 3) bodies.sortBy((a, b) -> Integer.compare(a.id() % 5, b.id() % 5));
+        values.sortBy((a, b) -> Integer.compare(b, a));
+    }
+
+    /** A comparison that fails: the array stays as it was. */
+    public static void compareFailing(SharedArray<Body> bodies, int divisor) {
+        bodies.sortBy((a, b) -> Integer.compare(100 / (a.id() - divisor), 100 / (b.id() - divisor)));
+    }
+
     /** A key that fails: the array stays as it was. */
     public static void sortFailing(SharedArray<Body> bodies, int divisor) {
         bodies.sortByKey(body -> 100 / (body.id() - divisor));

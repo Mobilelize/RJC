@@ -258,16 +258,20 @@ class NativeJarPackagingTest {
         Path source = Files.writeString(dir.resolve("Kernels.java"), "import dev.rjc.runtime.SharedArray; public final class Kernels { "
                 + "public static void work(SharedArray<Float> values, SharedArray<Point> points, SharedArray<Point> more) { "
                 + "values.sortUnstable(); values.swap(0, 1); points.copyFromSlice(more); points.fill(new Point(1, 2)); "
-                + "points.sortByKey(Point::x); more.sortByKey(point -> point.id() % 3); } }");
+                + "points.sortByKey(Point::x); more.sortByKey(point -> point.id() % 3); "
+                + "points.sortBy((a, b) -> Long.compare(b.id(), a.id())); } }");
         var sorted = RustKernelEmitter.translate(source, true, List.of(point));
         assertTrue(sorted.rust().contains("a.sort_unstable_by(f32::total_cmp)"), sorted::rust);
         assertTrue(sorted.rust().contains("fn __rjc_shared_copy_from_slice<T: Copy>"), sorted::rust);
         assertFalse(sorted.rust().contains("fn __rjc_shared_reverse"), sorted::rust);
         assertTrue(sorted.rust().contains("|lambda") && sorted.rust().contains("-> f32 { lambda"), sorted::rust);
         assertTrue(sorted.rust().contains("a.sort_by_cached_key(|x| key(*x))"), sorted::rust);
+        assertTrue(sorted.rust().contains("sorted.sort_by(|x, y| compare(*x, *y).cmp(&0)); a.copy_from_slice(&sorted);"), sorted::rust);
         var cases = new java.util.LinkedHashMap<String, String>();
         cases.put("public static void sort(SharedArray<Point> points) { points.sortUnstable(); }", "a record has no order");
         cases.put("public static void copy(SharedArray<Point> points) { points.copyFromSlice(points); }", "use copyWithin");
+        cases.put("public static void built(SharedArray<Point> points) { points.sortBy(java.util.Comparator.comparingLong(Point::id)); }",
+                "a lambda or a method reference written at the call");
         cases.put("public static void byPoint(SharedArray<Point> points) { points.sortByKey(point -> \"name\"); }",
                 "whose key is a number, a char or a boolean");
         for (var test : cases.entrySet()) {

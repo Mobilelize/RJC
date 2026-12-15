@@ -2,6 +2,8 @@ package dev.rjc.runtime;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.upstream.Rust;
+
+import java.io.Serial;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import java.nio.Buffer;
@@ -300,6 +302,26 @@ public abstract class SharedArray<T> implements AutoCloseable {
         }
     }
 
+    /**
+     * Sorts the elements by a comparison: {@code bodies.sortBy((a, b) -> Float.compare(a.speed(), b.speed()))}.
+     * The sort is stable. The elements are sorted in a copy that replaces them only when the sort
+     * ends, so a comparison that fails leaves the array as it was. The comparison must be a total
+     * order, as {@link java.util.Comparator} requires; for one that is not, the order is not
+     * specified and the sort may throw.
+     */
+    @Rust(value = "slice::sort_by", part = "&mut [T]",
+            adapted = "named sortBy and takes a Comparator: Rust's stable sort_by on a copy written back when the sort ends")
+    @SuppressWarnings("unchecked")
+    public final void sortBy(java.util.Comparator<? super T> compare) {
+        Objects.requireNonNull(compare, "compare");
+        writable();
+        Object[] values = new Object[length];
+        for (int index = 0; index < length; index++) values[index] = get(index);
+        // Arrays.sort of objects is stable, as Rust's sort_by is.
+        java.util.Arrays.sort(values, (a, b) -> compare.compare((T) a, (T) b));
+        for (int index = 0; index < length; index++) set(index, (T) values[index]);
+    }
+
     @SuppressWarnings("unchecked")
     private static int compareKeys(Object a, Object b) {
         if (a instanceof Float) return Integer.compare(total((Float) a), total((Float) b));
@@ -419,6 +441,7 @@ public abstract class SharedArray<T> implements AutoCloseable {
 
     /** One part of a parallel run. It never fails itself, so that all parts are waited for. */
     private static final class Share<T> extends RecursiveAction {
+        @Serial
         private static final long serialVersionUID = 1L;
 
         private final transient SharedArray<T> part;

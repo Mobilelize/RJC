@@ -6,7 +6,7 @@ Updated: 2026-12-14
 
 ### Rust slice functions on shared arrays (2026-12-14)
 
-`SharedArray.fill/reverse/swap/rotateLeft/rotateRight/copyFromSlice/copyWithin/sortUnstable/sortByKey` are
+`SharedArray.fill/reverse/swap/rotateLeft/rotateRight/copyFromSlice/copyWithin/sortUnstable/sortByKey/sortBy` are
 Rust's slice functions in native code and give the same results and panics on the JVM
 ([decision](ARCHITECTURE.md)). Example `SliceFunctions` runs in `NativeExecutionTest`.
 

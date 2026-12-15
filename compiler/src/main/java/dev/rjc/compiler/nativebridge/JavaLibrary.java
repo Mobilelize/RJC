@@ -148,8 +148,8 @@ final class JavaLibrary {
             Double.doubleToLongBits(double)long = if a.is_nan() { 0x7ff8000000000000 } else { a.to_bits() as i64 }
             Float.intBitsToFloat(int)float = f32::from_bits(a as u32)
             Double.longBitsToDouble(long)double = f64::from_bits(a as u64)
-            Float.compare(float,float)int = if a < b { -1 } else if a > b { 1 } else { let bits = |value: f32| if value.is_nan() { 0x7fc00000 } else { value.to_bits() as i32 }; i32::from(bits(a) > bits(b)) - i32::from(bits(a) < bits(b)) }
-            Double.compare(double,double)int = if a < b { -1 } else if a > b { 1 } else { let bits = |value: f64| if value.is_nan() { 0x7ff8000000000000 } else { value.to_bits() as i64 }; i32::from(bits(a) > bits(b)) - i32::from(bits(a) < bits(b)) }
+            Float.compare(float,float)int = { let key = |value: f32| { let bits = if value.is_nan() { 0x7fc00000 } else { value.to_bits() as i32 }; bits ^ ((((bits >> 31) as u32) >> 1) as i32) }; i32::from(key(a) > key(b)) - i32::from(key(a) < key(b)) }
+            Double.compare(double,double)int = { let key = |value: f64| { let bits = if value.is_nan() { 0x7ff8000000000000 } else { value.to_bits() as i64 }; bits ^ ((((bits >> 63) as u64) >> 1) as i64) }; i32::from(key(a) > key(b)) - i32::from(key(a) < key(b)) }
             """;
 
     /** Methods of Math without a row, by name, and why. JavaLibraryTest requires a row or a reason for each method. */

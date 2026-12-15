@@ -52,6 +52,12 @@ final class SharedSlices {
         // Stable, each key computed once and in order before anything moves: the same result, and the
         // same array after a key that fails, as the JVM side. A float key becomes the integer that
         // f32::total_cmp compares. The key may fail (a checked call), and the Vec of keys allocates.
+        // Stable, as Java's sort of objects. The copy replaces the slice only when the sort ends: a
+        // comparison that fails leaves it as it was, as on the JVM. Rust may panic for a comparison
+        // that is not a total order; Java may throw or not there (its contract leaves it open).
+        add("sortBy", "__rjc_shared_sort_by", true,
+                "fn __rjc_shared_sort_by<T: Copy, F: FnMut(T, T) -> i32>(a: &mut [T], mut compare: F) -> Result<(), JavaFault> {\n"
+                        + "    __rjc_catch(move || { let mut sorted = a.to_vec(); sorted.sort_by(|x, y| compare(*x, *y).cmp(&0)); a.copy_from_slice(&sorted); })\n}");
         add("sortByKey", "__rjc_shared_sort_by_key", true,
                 "fn __rjc_shared_sort_by_key<T: Copy, K: Ord, F: FnMut(T) -> K>(a: &mut [T], mut key: F) -> Result<(), JavaFault> {\n"
                         + "    __rjc_catch(move || a.sort_by_cached_key(|x| key(*x)))\n}");

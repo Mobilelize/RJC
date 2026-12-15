@@ -906,6 +906,12 @@ public final class RustKernelEmitter {
                 }
                 kind = keyType.rustType;
             }
+            if (name.equals("sortBy")) {
+                // javac gives the lambda the type Comparator<Element>: two elements to an int.
+                key = closure(call.getArguments().getFirst(), typeOf(call.getArguments().getFirst()), names, callees);
+                if (key == null) throw unsupported(call, "sortBy takes a lambda or method reference written at the call");
+                kind = "";
+            }
             var method = SharedSlices.find(name, kind);
             if (method == null) return null;
             if (name.equals("sortUnstable") && !(elements.element() instanceof Primitive)) {
@@ -2430,7 +2436,7 @@ public final class RustKernelEmitter {
         private static final Map<String, int[]> FUNCTIONS = Map.of("java.util.function.Predicate", new int[] {0, -1},
                 "java.util.function.Function", new int[] {0, 1}, "java.util.function.BiFunction", new int[] {0, 1, 2},
                 "java.util.function.Consumer", new int[] {0, -2}, "java.util.function.Supplier", new int[] {0},
-                "java.util.function.BiPredicate", new int[] {0, 1, -1});
+                "java.util.function.BiPredicate", new int[] {0, 1, -1}, "java.util.Comparator", new int[] {0, 0, -3});
 
         /**
          * A lambda or method reference passed to a Rust library function, as a Rust closure. Null
@@ -2456,7 +2462,8 @@ public final class RustKernelEmitter {
                 locals.add(new Local("lambda" + names.size() + "_" + index, item));
             }
             int last = shape[shape.length - 1];
-            Type result = last == -1 ? Primitive.BOOL : last == -2 ? UNIT : valueType(declared.getTypeArguments().get(last));
+            Type result = last == -1 ? Primitive.BOOL : last == -2 ? UNIT : last == -3 ? Primitive.I32
+                    : valueType(declared.getTypeArguments().get(last));
             if (result == null) throw unsupported(argument, "the result type of this function has no native form");
             if (argument instanceof com.sun.source.tree.MemberReferenceTree reference) {
                 return new Closure(locals, yielding(reference, referenced(reference, locals, names, callees), result));

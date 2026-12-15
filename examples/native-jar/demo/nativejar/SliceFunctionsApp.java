@@ -72,6 +72,28 @@ public final class SliceFunctionsApp {
                 text.append('\n');
             }
         }
+        for (int kind = 0; kind < 4; kind++) {
+            try (SharedArray<Body> bodies = SharedArray.of(Body.class, 40); SharedArray<Integer> values = SharedArray.of(int.class, 9)) {
+                for (int index = 0; index < 40; index++) {
+                    bodies.set(index, new Body(new Position(index % 6, (index * 7) % 5 - 2, 0), speeds[index % speeds.length], index));
+                }
+                for (int index = 0; index < 9; index++) values.set(index, (index * 5) % 9 - 4);
+                SliceFunctions.compareBodies(bodies, values, kind);
+                for (int index = 0; index < 40; index++) text.append(bodies.get(index).id()).append(' ');
+                for (int index = 0; index < 9; index++) text.append(values.get(index)).append(' ');
+                text.append('\n');
+            }
+        }
+        try (SharedArray<Body> bodies = SharedArray.of(Body.class, 12)) {
+            for (int index = 0; index < 12; index++) bodies.set(index, new Body(new Position(0, 0, 0), 12 - index, index));
+            try {
+                SliceFunctions.compareFailing(bodies, 7);
+            } catch (RuntimeException failure) {
+                text.append(failure.getClass().getSimpleName()).append(' ');
+            }
+            for (int index = 0; index < 12; index++) text.append(bodies.get(index).id()).append(' ');
+            text.append('\n');
+        }
         try (SharedArray<Body> bodies = SharedArray.of(Body.class, 12)) {
             for (int index = 0; index < 12; index++) bodies.set(index, new Body(new Position(0, 0, 0), 12 - index, index));
             try {

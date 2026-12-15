@@ -333,6 +333,27 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-01 — Sorting by a comparison
+
+`SharedArray.sortBy(compare)` takes a lambda written at the call (`(a, b) -> Float.compare(a.speed(), b.speed())`,
+a block lambda, several fields). `java.util.Comparator` is now a function type of native code: two
+elements to an int. In native code it is Rust's `sort_by` with the lambda as a closure; the int
+becomes an `Ordering` by `cmp(&0)`.
+
+- **Stable on both sides**, so for a comparison that is a total order the result is one.
+- **A comparison that fails** (a division by zero) throws the same exception and leaves the array as
+  it was: Rust sorts a copy (`to_vec`) and writes it back when the sort ends; the JVM side sorts an
+  `Object[]` copy. `sort_by` allocates a buffer anyway; the copy adds one pass.
+- **Not a total order:** Java's contract leaves the result open, and `Arrays.sort` may throw
+  `IllegalArgumentException`; Rust's `sort_by` may panic (`dev.rjc.rust.Panic`). Neither is
+  promised; the order of such a sort is not compared.
+- **Refused:** a comparator built at run time (`Comparator.comparing(...)`): a closure needs its
+  code at the call.
+- **`Float.compare`/`Double.compare` made branch-free:** the ordered integer of the bits, NaN made
+  canonical first (as `floatToIntBits`), compared once. Same results (checked against this JVM by
+  `JavaLibraryTest` on special values and random bits); the comparison sort went from 109-115 to
+  30-33 ns per element at 100,000 (Java: 117-148).
+
 ### D-2026-12-14-16 — Sorting records by a key
 
 `SharedArray.sortByKey(key)` takes a lambda or a method reference (`Body::speed`,
@@ -352,7 +373,7 @@ admitted as a closure parameter); `Record::component` references are the compone
 - **Found:** `Math.abs` of a NaN keeps its sign bit on Java 8 to 17 and clears it on Java 18+ (as
   Rust's `abs` does, so native code gives the Java 18+ bits everywhere). Java promises only "NaN",
   so both are allowed; a float key in total order shows the difference. The example avoids it.
-- **Measured:** 100,000 records by a float field, 23-28 ns per element native against 183-191
+- **Measured:** 100,000 records by a float field, 20-22 ns per element native against 118-150
   for `Arrays.sort(Particle[], comparingDouble(Particle::x))`.
 
 ### D-2026-12-14-15 — Rust's slice functions on shared arrays
@@ -370,8 +391,8 @@ On the JVM, SharedArray does the same work through get and set.
   bits, so an unstable sort gives one result. Records have no order and are refused; Rust sorts them
   with `sort_unstable_by`, which needs a closure.
 - **Aliasing:** an array copied onto itself is refused at build time (`copyWithin` does that).
-- **Measured** (`slice-functions.txt`): sorting 100,000 ints 9.6 ns per element native against 42.6
-  for `Arrays.sort(int[])`; floats 18.8 against 52. `fill` and `reverse` of large arrays run at
+- **Measured** (`slice-functions.txt`): sorting 100,000 ints 8.6-9.3 ns per element native against
+  36-37 for `Arrays.sort(int[])`; floats 16-18 against 45-48. `fill` and `reverse` of large arrays run at
   memory speed on both; one call on 1,000 elements is too short for the timer (noisy numbers).
 
 ### D-2026-12-14-14 — Fields of another native object

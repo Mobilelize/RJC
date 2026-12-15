@@ -46,9 +46,12 @@ public final class SliceKernelsApp {
                 Work restoreParticles = () -> { for (int i = 0; i < length; i++) sharedParticles.set(i, particles[i]); };
                 java.util.Comparator<Particle> byX = java.util.Comparator.comparingDouble(Particle::x);
                 for (int turn = 0; turn < 2; turn++) {
-                    System.out.printf("length %d sort records by a float field native %.2f java %.2f ns/element%n", length,
+                    System.out.printf("length %d sort records by a float field native %.2f java %.2f | by a comparison native %.2f java %.2f ns/element%n", length,
                             time(length, restoreParticles, () -> SliceKernels.sortParticles(sharedParticles)),
-                            time(length, () -> System.arraycopy(particles, 0, plainParticles, 0, length), () -> Arrays.sort(plainParticles, byX)));
+                            time(length, () -> System.arraycopy(particles, 0, plainParticles, 0, length), () -> Arrays.sort(plainParticles, byX)),
+                            time(length, restoreParticles, () -> SliceKernels.compareParticles(sharedParticles)),
+                            time(length, () -> System.arraycopy(particles, 0, plainParticles, 0, length),
+                                    () -> Arrays.sort(plainParticles, (a, b) -> Float.compare(a.x(), b.x()))));
                 }
             }
             for (int turn = 0; turn < 2; turn++) {

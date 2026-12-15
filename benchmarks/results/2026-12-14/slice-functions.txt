@@ -1,24 +1,25 @@
-ffm25 length 1000 sort records by a float field native 16.60 java 97.70 ns/element
-ffm25 length 1000 sort records by a float field native 22.30 java 104.20 ns/element
-ffm25 length 1000 sort int native 12.30 java 45.40 | sort float native 14.40 java 101.00 | fill native 2.900 java 10.200 | reverse native 2.300 ns/element
-ffm25 length 1000 sort int native 7.00 java 44.80 | sort float native 15.10 java 99.90 | fill native 2.200 java 10.300 | reverse native 1.500 ns/element
-jni8 length 1000 sort records by a float field native 11.50 java 74.70 ns/element
-jni8 length 1000 sort records by a float field native 17.20 java 140.70 ns/element
-jni8 length 1000 sort int native 6.80 java 34.80 | sort float native 8.30 java 38.50 | fill native 0.500 java 11.300 | reverse native 0.300 ns/element
-jni8 length 1000 sort int native 5.50 java 38.00 | sort float native 8.40 java 42.80 | fill native 0.300 java 5.900 | reverse native 0.400 ns/element
-ffm25 length 100000 sort records by a float field native 22.78 java 190.75 ns/element
-ffm25 length 100000 sort records by a float field native 24.14 java 185.31 ns/element
-ffm25 length 100000 sort int native 9.49 java 43.38 | sort float native 19.46 java 55.72 | fill native 0.063 java 0.936 | reverse native 0.056 ns/element
-ffm25 length 100000 sort int native 10.11 java 44.17 | sort float native 21.73 java 52.07 | fill native 0.053 java 0.032 | reverse native 0.035 ns/element
-jni8 length 100000 sort records by a float field native 28.18 java 183.29 ns/element
-jni8 length 100000 sort records by a float field native 28.73 java 187.61 ns/element
-jni8 length 100000 sort int native 11.53 java 41.85 | sort float native 18.64 java 54.51 | fill native 0.038 java 0.108 | reverse native 0.032 ns/element
-jni8 length 100000 sort int native 9.57 java 39.67 | sort float native 18.61 java 55.01 | fill native 0.030 java 0.110 | reverse native 0.031 ns/element
-ffm25 length 1000000 sort records by a float field native 43.15 java 300.67 ns/element
-ffm25 length 1000000 sort records by a float field native 42.95 java 301.46 ns/element
-ffm25 length 1000000 sort int native 11.63 java 53.02 | sort float native 21.36 java 61.87 | fill native 0.045 java 0.032 | reverse native 0.035 ns/element
-ffm25 length 1000000 sort int native 11.50 java 52.26 | sort float native 21.57 java 62.04 | fill native 0.041 java 0.032 | reverse native 0.034 ns/element
-jni8 length 1000000 sort records by a float field native 43.75 java 286.69 ns/element
-jni8 length 1000000 sort records by a float field native 42.48 java 288.72 ns/element
-jni8 length 1000000 sort int native 11.64 java 50.88 | sort float native 22.30 java 70.13 | fill native 0.033 java 0.108 | reverse native 0.033 ns/element
-jni8 length 1000000 sort int native 11.67 java 49.60 | sort float native 22.01 java 70.35 | fill native 0.033 java 0.110 | reverse native 0.033 ns/element
+ffm25 length 1000 sort records by a float field native 16.30 java 91.10 | by a comparison native 19.10 java 130.50 ns/element
+ffm25 length 1000 sort records by a float field native 15.50 java 261.50 | by a comparison native 17.70 java 271.10 ns/element
+ffm25 length 1000 sort int native 7.00 java 24.40 | sort float native 9.30 java 61.70 | fill native 1.400 java 9.600 | reverse native 1.400 ns/element
+ffm25 length 1000 sort int native 5.90 java 24.40 | sort float native 8.60 java 63.90 | fill native 0.700 java 11.600 | reverse native 0.700 ns/element
+jni8 length 1000 sort records by a float field native 10.10 java 53.40 | by a comparison native 12.70 java 58.80 ns/element
+jni8 length 1000 sort records by a float field native 10.50 java 220.50 | by a comparison native 12.90 java 220.40 ns/element
+jni8 length 1000 sort int native 7.80 java 35.30 | sort float native 12.20 java 39.00 | fill native 0.300 java 9.700 | reverse native 0.300 ns/element
+jni8 length 1000 sort int native 4.70 java 19.90 | sort float native 7.40 java 37.50 | fill native 0.200 java 11.100 | reverse native 0.200 ns/element
+ffm25 length 100000 sort records by a float field native 21.12 java 149.50 | by a comparison native 29.96 java 148.33 ns/element
+ffm25 length 100000 sort records by a float field native 20.38 java 144.79 | by a comparison native 32.84 java 134.88 ns/element
+ffm25 length 100000 sort int native 9.33 java 37.40 | sort float native 18.01 java 45.35 | fill native 0.041 java 0.846 | reverse native 0.041 ns/element
+ffm25 length 100000 sort int native 8.70 java 37.18 | sort float native 16.39 java 45.23 | fill native 0.036 java 0.250 | reverse native 0.036 ns/element
+jni8 length 100000 sort records by a float field native 21.60 java 117.82 | by a comparison native 29.80 java 118.71 ns/element
+jni8 length 100000 sort records by a float field native 20.96 java 123.34 | by a comparison native 29.49 java 117.10 ns/element
+jni8 length 100000 sort int native 8.60 java 35.67 | sort float native 16.47 java 48.05 | fill native 0.029 java 0.100 | reverse native 0.029 ns/element
+jni8 length 100000 sort int native 8.71 java 36.00 | sort float native 16.28 java 47.97 | fill native 0.027 java 0.097 | reverse native 0.027 ns/element
+ffm25 length 1000000 sort records by a float field native 30.53 java 206.36 | by a comparison native 39.54 java 212.24 ns/element
+ffm25 length 1000000 sort records by a float field native 30.99 java 415.67 | by a comparison native 59.30 java 389.66 ns/element
+ffm25 length 1000000 sort int native 16.29 java 71.45 | sort float native 30.35 java 91.23 | fill native 0.051 java 0.056 | reverse native 0.051 ns/element
+ffm25 length 1000000 sort int native 16.53 java 72.04 | sort float native 29.59 java 90.66 | fill native 0.052 java 0.046 | reverse native 0.058 ns/element
+jni8 length 1000000 sort records by a float field native 48.42 java 350.82 | by a comparison native 61.53 java 331.80 ns/element
+jni8 length 1000000 sort records by a float field native 49.64 java 340.93 | by a comparison native 64.63 java 344.10 ns/element
+jni8 length 1000000 sort int native 16.56 java 69.34 | sort float native 30.29 java 97.92 | fill native 0.062 java 0.158 | reverse native 0.048 ns/element
+jni8 length 1000000 sort int native 16.09 java 68.91 | sort float native 29.99 java 98.37 | fill native 0.047 java 0.158 | reverse native 0.048 ns/element
+# before the branch-free Float.compare (same day): by a comparison native 109-115 ns/element at 100000, 136-138 at 1000000

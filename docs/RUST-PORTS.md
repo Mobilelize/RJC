@@ -21136,4 +21136,5 @@ or misspelled.
 
 | Tag | Java | Reason |
 |---|---|---|
+| `slice::sort_by` | `dev.rjc.runtime.SharedArray.sortBy` | not in the snapshot |
 | `slice::sort_by_cached_key` | `dev.rjc.runtime.SharedArray.sortByKey` | not in the snapshot |

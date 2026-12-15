@@ -22,6 +22,10 @@ public final class SliceKernels {
         particles.sortByKey(Particle::x);
     }
 
+    public static void compareParticles(SharedArray<Particle> particles) {
+        particles.sortBy((a, b) -> Float.compare(a.x(), b.x()));
+    }
+
     public static void reverse(SharedArray<Integer> values) {
         values.reverse();
     }

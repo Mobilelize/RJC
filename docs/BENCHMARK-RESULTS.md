@@ -8,19 +8,25 @@ shared array against `java.util.Arrays` on a plain array, ns per element, one ca
 
 | Length | Sort int native | `Arrays.sort(int[])` | Sort float native | `Arrays.sort(float[])` |
 |---:|---:|---:|---:|---:|
-| 100,000 (FFM, Java 25) | 9.6-10.1 | 42.6-42.8 | 18.8 | 51.8-52.0 |
-| 100,000 (JNI, Java 8) | 9.6 | 40.0-40.7 | 18.6-18.8 | 54.7-54.9 |
-| 1,000,000 (FFM, Java 25) | 11.4-11.7 | 53.1-53.6 | 22.4-23.5 | 61.8-62.2 |
+| 100,000 (FFM, Java 25) | 8.7-9.3 | 37.2-37.4 | 16.4-18.0 | 45.2-45.4 |
+| 100,000 (JNI, Java 8) | 8.6-8.7 | 35.7-36.0 | 16.3-16.5 | 48.0-48.1 |
+| 1,000,000 (FFM, Java 25) | 16.3-16.5 | 71.5-72.0 | 29.6-30.4 | 90.7-91.2 |
 
-Records by a float field, `sortByKey(Particle::x)` against `Arrays.sort(Particle[], comparingDouble(Particle::x))`:
+Records by a float field: `sortByKey(Particle::x)` against `Arrays.sort(Particle[], comparingDouble(Particle::x))`,
+and `sortBy((a, b) -> Float.compare(a.x(), b.x()))` against `Arrays.sort` with the same lambda:
 
-| Length | Native FFM | Java 25 | Native JNI | Java 8 |
+| Length | By key native | Java | By comparison native | Java |
 |---:|---:|---:|---:|---:|
-| 100,000 | 22.8-24.1 | 185-191 | 28.2-28.7 | 183-188 |
-| 1,000,000 | 43.0-43.2 | 300-301 | 42.5-43.8 | 287-289 |
+| 100,000 (FFM, Java 25) | 20.4-21.1 | 145-150 | 30.0-32.8 | 135-148 |
+| 100,000 (JNI, Java 8) | 21.0-21.6 | 118-123 | 29.5-29.8 | 117-119 |
+| 1,000,000 (JNI, Java 8) | 48.4-49.6 | 341-351 | 61.5-64.6 | 332-344 |
 
-- `fill` of 1,000,000 ints: 0.035 ns per element native, 0.032-0.035 `Arrays.fill` on Java 25,
-  0.11 on Java 8. At 1,000 elements one call is too short for the timer; those numbers are noise.
+- Before `Float.compare` was made branch-free (same day), the comparison sort took 109-115 ns per
+  element at 100,000: the branches of the old form mispredicted on random data.
+- One million elements on FFM varied by 2x between rounds (39.5-59.3 native, 206-416 Java); the
+  machine was loaded, and earlier runs of the same day were up to 40% apart. Compare within a run.
+- `fill` of 1,000,000 ints: 0.047-0.062 ns per element native, 0.046-0.056 `Arrays.fill` on Java
+  25, 0.158 on Java 8. At 1,000 elements one call is too short for the timer; those numbers are noise.
 
 ## Records as results (2026-12-14)
 
