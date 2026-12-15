@@ -744,6 +744,16 @@ public final class U8 {
     }
 
     /**
+     * {@code u8::carrying_mul_add}: {@code const fn(self, rhs: Self, carry: Self, add: Self) -> (Self, Self)}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#carrying_mul_add")
+    public static Tuple2<Byte, Byte> carryingMulAdd(byte self, byte rhs, byte carry, byte add) {
+        long exact = (self & 0xffL) * (rhs & 0xffL) + (carry & 0xffL) + (add & 0xffL); return new Tuple2<>((byte) (exact), (byte) (exact >>> 8));
+    }
+
+    /**
      * {@code u8::to_le}: {@code const fn(self) -> Self}.
      * <p>u8 is carried in byte: same bits, unsigned meaning.
      */

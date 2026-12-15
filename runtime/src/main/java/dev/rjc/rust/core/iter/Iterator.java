@@ -21,7 +21,9 @@ import java.util.function.Supplier;
  * A slice iterator yields {@code &T} in Rust; here it yields the value. The functions that compare
  * items ({@code max}, {@code min}) are on the classes that know the order of their items.
  */
-@Rust(value = "core::iter::Iterator", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Iterator", "core::iter::Iterator::Item"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type",
+      missing = {"#collect: B: FromIterator, chosen by the type the result goes to, which Java does not infer from; each collection's fromIter takes the iterator",
+                 "#unzip: FromA and FromB: Default + Extend, chosen by the type the result goes to, as for collect"})
 public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S> {
     /**
      * {@code core::iter::IntoIterator::into_iter} for an iterator: the iterator itself.

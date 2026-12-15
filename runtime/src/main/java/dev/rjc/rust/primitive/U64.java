@@ -744,6 +744,16 @@ public final class U64 {
     }
 
     /**
+     * {@code u64::carrying_mul_add}: {@code const fn(self, rhs: Self, carry: Self, add: Self) -> (Self, Self)}.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#carrying_mul_add")
+    public static Tuple2<Long, Long> carryingMulAdd(long self, long rhs, long carry, long add) {
+        long low = self * rhs; long high = dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs); long total = low + carry; if (Long.compareUnsigned(total, low) < 0) high++; long sum = total + add; if (Long.compareUnsigned(sum, total) < 0) high++; return new Tuple2<>(sum, high);
+    }
+
+    /**
      * {@code u64::to_le}: {@code const fn(self) -> Self}.
      * <p>u64 is carried in long: same bits, unsigned meaning.
      */

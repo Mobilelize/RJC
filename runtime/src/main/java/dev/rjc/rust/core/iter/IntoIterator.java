@@ -9,7 +9,8 @@ import dev.rjc.upstream.Rust;
  *
  * <p>{@code T} is Rust's {@code Item} and {@code I} is {@code IntoIter}, the iterator's class.
  */
-@Rust(value = "core::iter::IntoIterator", adapted = "Java has no associated type: T is Item and I is IntoIter")
+@Rust(value = {"core::iter::IntoIterator", "core::iter::IntoIterator::Item", "core::iter::IntoIterator::IntoIter"},
+      adapted = "Java has no associated type: T is Item and I is IntoIter")
 public interface IntoIterator<T, I extends Iterator<T, I>> {
     /**
      * {@code core::iter::IntoIterator::into_iter}: {@code fn(self) -> Self::IntoIter}.

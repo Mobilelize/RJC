@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4445 | provided | has a Java counterpart (@Rust) |
+| 4452 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3897 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7851 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7856 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2700 | open | stable, safe, on every target, no Java counterpart yet |
+| 2688 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -76,8 +76,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::vec::IntoIter` | 2 of 2 | 2 of 3 |
 | `alloc::vec::Splice` | 0 of 0 | 0 of 0 |
 | `alloc::vec::Vec` | 35 of 44 | 35 of 66 |
-| `bool` | 1 of 2 | 1 of 4 |
-| `char` | 32 of 44 | 32 of 47 |
+| `bool` | 2 of 2 | 2 of 4 |
+| `char` | 33 of 44 | 33 of 47 |
 | `core::char::ParseCharError` | 0 of 0 | 0 of 0 |
 | `core::cmp::Ordering` | 12 of 12 | 12 of 12 |
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
@@ -92,8 +92,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::FromFn` | 0 of 0 | 0 of 0 |
 | `core::iter::Fuse` | 0 of 0 | 0 of 0 |
 | `core::iter::Inspect` | 0 of 0 | 0 of 0 |
-| `core::iter::IntoIterator` | 1 of 3 | 1 of 3 |
-| `core::iter::Iterator` | 52 of 62 | 52 of 77 |
+| `core::iter::IntoIterator` | 3 of 3 | 3 of 3 |
+| `core::iter::Iterator` | 53 of 62 | 53 of 77 |
 | `core::iter::Map` | 0 of 0 | 0 of 0 |
 | `core::iter::MapWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Once` | 0 of 0 | 0 of 0 |
@@ -119,8 +119,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::num::TryFromIntError` | 0 of 0 | 0 of 0 |
 | `core::num::Wrapping` | 12 of 12 | 12 of 228 |
 | `core::ops::Bound` | 6 of 6 | 6 of 8 |
-| `core::ops::Range` | 3 of 4 | 3 of 4 |
-| `core::ops::RangeInclusive` | 5 of 6 | 5 of 6 |
+| `core::ops::Range` | 4 of 4 | 4 of 4 |
+| `core::ops::RangeInclusive` | 6 of 6 | 6 of 6 |
 | `core::option::IntoIter` | 0 of 0 | 0 of 0 |
 | `core::option::Iter` | 0 of 0 | 0 of 0 |
 | `core::option::IterMut` | 0 of 0 | 0 of 0 |
@@ -201,11 +201,11 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::collections::hash_set::Union` | 0 of 0 | 0 of 0 |
 | `tuple` | 0 of 0 | 0 of 0 |
 | `u128` | 112 of 117 | 112 of 140 |
-| `u16` | 111 of 117 | 111 of 141 |
-| `u32` | 111 of 117 | 111 of 140 |
-| `u64` | 111 of 117 | 111 of 140 |
-| `u8` | 125 of 134 | 125 of 160 |
-| `usize` | 111 of 117 | 111 of 140 |
+| `u16` | 112 of 117 | 112 of 141 |
+| `u32` | 112 of 117 | 112 of 140 |
+| `u64` | 112 of 117 | 112 of 140 |
+| `u8` | 126 of 134 | 126 of 160 |
+| `usize` | 112 of 117 | 112 of 140 |
 
 List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 
@@ -2469,6 +2469,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU8.withCapacity` | part: Vec<u8> |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecUSize.withCapacity` | part: Vec<usize> |
 | `bool` | `dev.rjc.rust.primitive.Bool` |  |
+| `bool::then` | `dev.rjc.rust.primitive.Bool.then` |  |
 | `bool::then_some` | `dev.rjc.rust.primitive.Bool.thenSome` |  |
 | `char` | `dev.rjc.rust.primitive.Char` |  |
 | `char::MAX` | `dev.rjc.rust.primitive.Char.MAX` |  |
@@ -2476,6 +2477,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::MAX_LEN_UTF8` | `dev.rjc.rust.primitive.Char.MAX_LEN_UTF8` |  |
 | `char::MIN` | `dev.rjc.rust.primitive.Char.MIN` |  |
 | `char::REPLACEMENT_CHARACTER` | `dev.rjc.rust.primitive.Char.REPLACEMENT_CHARACTER` |  |
+| `char::encode_utf16` | `dev.rjc.rust.primitive.Char.encodeUtf16` |  |
 | `char::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Char.eqIgnoreAsciiCase` |  |
 | `char::from_digit` | `dev.rjc.rust.primitive.Char.fromDigit` |  |
 | `char::from_u32` | `dev.rjc.rust.primitive.Char.fromU32` |  |
@@ -3810,6 +3812,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Fuse` | `dev.rjc.rust.core.iter.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Inspect` | `dev.rjc.rust.core.iter.Inspect` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::IntoIterator` | `dev.rjc.rust.core.iter.IntoIterator` | adapted: Java has no associated type: T is Item and I is IntoIter |
+| `core::iter::IntoIterator::IntoIter` | `dev.rjc.rust.core.iter.IntoIterator` | adapted: Java has no associated type: T is Item and I is IntoIter |
+| `core::iter::IntoIterator::Item` | `dev.rjc.rust.core.iter.IntoIterator` | adapted: Java has no associated type: T is Item and I is IntoIter |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.IntoIterator.intoIter` |  |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceF32.intoIter` | part: &[f32]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceF64.intoIter` | part: &[f64]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
@@ -3913,6 +3917,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.VecDequeU8.intoIter` | part: VecDeque<u8>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.VecDequeUSize.intoIter` | part: VecDeque<usize>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::Iterator` | `dev.rjc.rust.core.iter.Iterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Iterator::Item` | `dev.rjc.rust.core.iter.Iterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.iter.Iterator.all` |  |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterF32.all` | part: core::slice::Iter<f32>; adapted: the item is a &f32, returned or passed by value |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterF64.all` | part: core::slice::Iter<f64>; adapted: the item is a &f64, returned or passed by value |
@@ -5805,6 +5810,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Range` | `dev.rjc.rust.core.ops.RangeU64` | adapted: Java has no associated type: the item is the boxed element type |
 | `core::ops::Range` | `dev.rjc.rust.core.ops.RangeU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `core::ops::Range` | `dev.rjc.rust.core.ops.RangeUSize` | adapted: Java has no associated type: the item is the boxed element type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeI16.contains` | part: Range<i16>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeI32.contains` | part: Range<i32>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeI64.contains` | part: Range<i64>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeI8.contains` | part: Range<i8>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeISize.contains` | part: Range<isize>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeU16.contains` | part: Range<u16>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeU32.contains` | part: Range<u32>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeU64.contains` | part: Range<u64>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeU8.contains` | part: Range<u8>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeUSize.contains` | part: Range<usize>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
 | `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeI16.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
 | `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeI32.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
 | `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeI64.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
@@ -5865,6 +5880,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveU64` | adapted: Java has no associated type: the item is the boxed element type |
 | `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveI16.contains` | part: RangeInclusive<i16>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveI32.contains` | part: RangeInclusive<i32>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveI64.contains` | part: RangeInclusive<i64>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveI8.contains` | part: RangeInclusive<i8>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveISize.contains` | part: RangeInclusive<isize>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveU16.contains` | part: RangeInclusive<u16>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveU32.contains` | part: RangeInclusive<u32>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveU64.contains` | part: RangeInclusive<u64>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveU8.contains` | part: RangeInclusive<u8>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.contains` | part: RangeInclusive<usize>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
 | `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI16.end` |  |
 | `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI32.end` |  |
 | `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI64.end` |  |
@@ -8355,26 +8380,6 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::IntoIterator for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecUSize` | part: Vec<usize> |
 | `impl core::iter::IntoIterator for core::option::Option<T>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
 | `impl core::iter::IntoIterator for core::result::Result<T, E>` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapI16` | part: HashMap<i16> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapI32` | part: HashMap<i32> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapI64` | part: HashMap<i64> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapI8` | part: HashMap<i8> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapISize` | part: HashMap<isize> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapU16` | part: HashMap<u16> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapU32` | part: HashMap<u32> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapU64` | part: HashMap<u64> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapU8` | part: HashMap<u8> |
-| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMapUSize` | part: HashMap<usize> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetI16` | part: HashSet<i16> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetI32` | part: HashSet<i32> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetI64` | part: HashSet<i64> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetI8` | part: HashSet<i8> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetISize` | part: HashSet<isize> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetU16` | part: HashSet<u16> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetU32` | part: HashSet<u32> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetU64` | part: HashSet<u64> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetU8` | part: HashSet<u8> |
-| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSetUSize` | part: HashSet<usize> |
 | `impl core::iter::Iterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8919,26 +8924,6 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Not for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::ops::Not for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::ops::Not for usize` | `dev.rjc.rust.primitive.USize` |  |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeI16` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeI32` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeI64` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeI8` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeISize` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeU16` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeU32` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeU64` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeU8` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::Range<T>` | `dev.rjc.rust.core.ops.RangeUSize` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveI16` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveI32` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveI64` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveI8` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveISize` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveU16` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveU32` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveU64` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type |
-| `impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>` | `dev.rjc.rust.core.ops.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::ops::Rem for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::Rem for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::Rem for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -9334,7 +9319,6 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Sub for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::ops::Sub for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::str::FromStr for bool` | `dev.rjc.rust.primitive.Bool` |  |
-| `impl core::str::FromStr for char` | `dev.rjc.rust.primitive.Char` |  |
 | `impl core::str::FromStr for core::num::NonZero<i128>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::str::FromStr for core::num::NonZero<i16>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
 | `impl core::str::FromStr for core::num::NonZero<i32>` | `dev.rjc.rust.core.num.NonZeroI32` |  |
@@ -11393,6 +11377,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u16::borrowing_sub` | `dev.rjc.rust.primitive.U16.borrowingSub` |  |
 | `u16::carrying_add` | `dev.rjc.rust.primitive.U16.carryingAdd` |  |
 | `u16::carrying_mul` | `dev.rjc.rust.primitive.U16.carryingMul` |  |
+| `u16::carrying_mul_add` | `dev.rjc.rust.primitive.U16.carryingMulAdd` |  |
 | `u16::cast_signed` | `dev.rjc.rust.primitive.U16.castSigned` |  |
 | `u16::checked_add` | `dev.rjc.rust.primitive.U16.checkedAdd` |  |
 | `u16::checked_add_signed` | `dev.rjc.rust.primitive.U16.checkedAddSigned` |  |
@@ -11505,6 +11490,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u32::borrowing_sub` | `dev.rjc.rust.primitive.U32.borrowingSub` |  |
 | `u32::carrying_add` | `dev.rjc.rust.primitive.U32.carryingAdd` |  |
 | `u32::carrying_mul` | `dev.rjc.rust.primitive.U32.carryingMul` |  |
+| `u32::carrying_mul_add` | `dev.rjc.rust.primitive.U32.carryingMulAdd` |  |
 | `u32::cast_signed` | `dev.rjc.rust.primitive.U32.castSigned` |  |
 | `u32::checked_add` | `dev.rjc.rust.primitive.U32.checkedAdd` |  |
 | `u32::checked_add_signed` | `dev.rjc.rust.primitive.U32.checkedAddSigned` |  |
@@ -11618,6 +11604,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u64::borrowing_sub` | `dev.rjc.rust.primitive.U64.borrowingSub` |  |
 | `u64::carrying_add` | `dev.rjc.rust.primitive.U64.carryingAdd` |  |
 | `u64::carrying_mul` | `dev.rjc.rust.primitive.U64.carryingMul` |  |
+| `u64::carrying_mul_add` | `dev.rjc.rust.primitive.U64.carryingMulAdd` |  |
 | `u64::cast_signed` | `dev.rjc.rust.primitive.U64.castSigned` |  |
 | `u64::checked_add` | `dev.rjc.rust.primitive.U64.checkedAdd` |  |
 | `u64::checked_add_signed` | `dev.rjc.rust.primitive.U64.checkedAddSigned` |  |
@@ -11731,6 +11718,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u8::borrowing_sub` | `dev.rjc.rust.primitive.U8.borrowingSub` |  |
 | `u8::carrying_add` | `dev.rjc.rust.primitive.U8.carryingAdd` |  |
 | `u8::carrying_mul` | `dev.rjc.rust.primitive.U8.carryingMul` |  |
+| `u8::carrying_mul_add` | `dev.rjc.rust.primitive.U8.carryingMulAdd` |  |
 | `u8::cast_signed` | `dev.rjc.rust.primitive.U8.castSigned` |  |
 | `u8::checked_add` | `dev.rjc.rust.primitive.U8.checkedAdd` |  |
 | `u8::checked_add_signed` | `dev.rjc.rust.primitive.U8.checkedAddSigned` |  |
@@ -11857,6 +11845,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `usize::borrowing_sub` | `dev.rjc.rust.primitive.USize.borrowingSub` |  |
 | `usize::carrying_add` | `dev.rjc.rust.primitive.USize.carryingAdd` |  |
 | `usize::carrying_mul` | `dev.rjc.rust.primitive.USize.carryingMul` |  |
+| `usize::carrying_mul_add` | `dev.rjc.rust.primitive.USize.carryingMulAdd` |  |
 | `usize::cast_signed` | `dev.rjc.rust.primitive.USize.castSigned` |  |
 | `usize::checked_add` | `dev.rjc.rust.primitive.USize.checkedAdd` |  |
 | `usize::checked_add_signed` | `dev.rjc.rust.primitive.USize.checkedAddSigned` |  |
@@ -14103,7 +14092,9 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU64.withCapacity` | `VecU64(long)` | `VecU64(long)` | same |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU8.withCapacity` | `VecU8(long)` | `VecU8(long)` | same |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecUSize.withCapacity` | `VecUSize(long)` | `VecUSize(long)` | same |
+| `bool::then` | `dev.rjc.rust.primitive.Bool.then` | `Option<T>(boolean, Supplier<T>)` | `Option<T>(boolean, Supplier<T>)` | same |
 | `bool::then_some` | `dev.rjc.rust.primitive.Bool.thenSome` | `Option<T>(boolean, T)` | `Option<T>(boolean, T)` | same |
+| `char::encode_utf16` | `dev.rjc.rust.primitive.Char.encodeUtf16` | `SliceMutU16(int, SliceMutU16)` | `SliceMutU16(int, SliceMutU16)` | same |
 | `char::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Char.eqIgnoreAsciiCase` | `boolean(int, int)` | `boolean(int, int)` | same |
 | `char::from_digit` | `dev.rjc.rust.primitive.Char.fromDigit` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `char::from_u32` | `dev.rjc.rust.primitive.Char.fromU32` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
@@ -17261,6 +17252,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Not::not` | `dev.rjc.rust.primitive.U64.not` | `long(long)` | `long(long)` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.primitive.U8.not` | `byte(byte)` | `byte(byte)` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.primitive.USize.not` | `long(long)` | `long(long)` | same |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeI16.contains` | `boolean(U)` | `boolean(short)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeI32.contains` | `boolean(U)` | `boolean(int)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeI64.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeI8.contains` | `boolean(U)` | `boolean(byte)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeISize.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeU16.contains` | `boolean(U)` | `boolean(char)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeU32.contains` | `boolean(U)` | `boolean(int)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeU64.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeU8.contains` | `boolean(U)` | `boolean(byte)` | differs, stated |
+| `core::ops::Range::contains` | `dev.rjc.rust.core.ops.RangeUSize.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeI16.isEmpty` | `boolean()` | `boolean()` | same |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeI32.isEmpty` | `boolean()` | `boolean()` | same |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeI64.isEmpty` | `boolean()` | `boolean()` | same |
@@ -17291,6 +17292,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeU64.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeU8.contains` | `boolean(U)` | `boolean(byte)` | differs, stated |
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeUSize.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveI16.contains` | `boolean(U)` | `boolean(short)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveI32.contains` | `boolean(U)` | `boolean(int)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveI64.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveI8.contains` | `boolean(U)` | `boolean(byte)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveISize.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveU16.contains` | `boolean(U)` | `boolean(char)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveU32.contains` | `boolean(U)` | `boolean(int)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveU64.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveU8.contains` | `boolean(U)` | `boolean(byte)` | differs, stated |
+| `core::ops::RangeInclusive::contains` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
 | `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI16.end` | `short()` | `short()` | same |
 | `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI32.end` | `int()` | `int()` | same |
 | `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI64.end` | `long()` | `long()` | same |
@@ -20680,6 +20691,7 @@ the method or its class; an unstated difference fails the gate.
 | `u16::borrowing_sub` | `dev.rjc.rust.primitive.U16.borrowingSub` | `Tuple2<Character, Boolean>(char, char, boolean)` | `Tuple2<Character,Boolean>(char, char, boolean)` | same |
 | `u16::carrying_add` | `dev.rjc.rust.primitive.U16.carryingAdd` | `Tuple2<Character, Boolean>(char, char, boolean)` | `Tuple2<Character,Boolean>(char, char, boolean)` | same |
 | `u16::carrying_mul` | `dev.rjc.rust.primitive.U16.carryingMul` | `Tuple2<Character, Character>(char, char, char)` | `Tuple2<Character,Character>(char, char, char)` | same |
+| `u16::carrying_mul_add` | `dev.rjc.rust.primitive.U16.carryingMulAdd` | `Tuple2<Character, Character>(char, char, char, char)` | `Tuple2<Character,Character>(char, char, char, char)` | same |
 | `u16::cast_signed` | `dev.rjc.rust.primitive.U16.castSigned` | `short(char)` | `short(char)` | same |
 | `u16::checked_add` | `dev.rjc.rust.primitive.U16.checkedAdd` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
 | `u16::checked_add_signed` | `dev.rjc.rust.primitive.U16.checkedAddSigned` | `Option<Character>(char, short)` | `Option<Character>(char, short)` | same |
@@ -20788,6 +20800,7 @@ the method or its class; an unstated difference fails the gate.
 | `u32::borrowing_sub` | `dev.rjc.rust.primitive.U32.borrowingSub` | `Tuple2<Integer, Boolean>(int, int, boolean)` | `Tuple2<Integer,Boolean>(int, int, boolean)` | same |
 | `u32::carrying_add` | `dev.rjc.rust.primitive.U32.carryingAdd` | `Tuple2<Integer, Boolean>(int, int, boolean)` | `Tuple2<Integer,Boolean>(int, int, boolean)` | same |
 | `u32::carrying_mul` | `dev.rjc.rust.primitive.U32.carryingMul` | `Tuple2<Integer, Integer>(int, int, int)` | `Tuple2<Integer,Integer>(int, int, int)` | same |
+| `u32::carrying_mul_add` | `dev.rjc.rust.primitive.U32.carryingMulAdd` | `Tuple2<Integer, Integer>(int, int, int, int)` | `Tuple2<Integer,Integer>(int, int, int, int)` | same |
 | `u32::cast_signed` | `dev.rjc.rust.primitive.U32.castSigned` | `int(int)` | `int(int)` | same |
 | `u32::checked_add` | `dev.rjc.rust.primitive.U32.checkedAdd` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `u32::checked_add_signed` | `dev.rjc.rust.primitive.U32.checkedAddSigned` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
@@ -20896,6 +20909,7 @@ the method or its class; an unstated difference fails the gate.
 | `u64::borrowing_sub` | `dev.rjc.rust.primitive.U64.borrowingSub` | `Tuple2<Long, Boolean>(long, long, boolean)` | `Tuple2<Long,Boolean>(long, long, boolean)` | same |
 | `u64::carrying_add` | `dev.rjc.rust.primitive.U64.carryingAdd` | `Tuple2<Long, Boolean>(long, long, boolean)` | `Tuple2<Long,Boolean>(long, long, boolean)` | same |
 | `u64::carrying_mul` | `dev.rjc.rust.primitive.U64.carryingMul` | `Tuple2<Long, Long>(long, long, long)` | `Tuple2<Long,Long>(long, long, long)` | same |
+| `u64::carrying_mul_add` | `dev.rjc.rust.primitive.U64.carryingMulAdd` | `Tuple2<Long, Long>(long, long, long, long)` | `Tuple2<Long,Long>(long, long, long, long)` | same |
 | `u64::cast_signed` | `dev.rjc.rust.primitive.U64.castSigned` | `long(long)` | `long(long)` | same |
 | `u64::checked_add` | `dev.rjc.rust.primitive.U64.checkedAdd` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `u64::checked_add_signed` | `dev.rjc.rust.primitive.U64.checkedAddSigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
@@ -21004,6 +21018,7 @@ the method or its class; an unstated difference fails the gate.
 | `u8::borrowing_sub` | `dev.rjc.rust.primitive.U8.borrowingSub` | `Tuple2<Byte, Boolean>(byte, byte, boolean)` | `Tuple2<Byte,Boolean>(byte, byte, boolean)` | same |
 | `u8::carrying_add` | `dev.rjc.rust.primitive.U8.carryingAdd` | `Tuple2<Byte, Boolean>(byte, byte, boolean)` | `Tuple2<Byte,Boolean>(byte, byte, boolean)` | same |
 | `u8::carrying_mul` | `dev.rjc.rust.primitive.U8.carryingMul` | `Tuple2<Byte, Byte>(byte, byte, byte)` | `Tuple2<Byte,Byte>(byte, byte, byte)` | same |
+| `u8::carrying_mul_add` | `dev.rjc.rust.primitive.U8.carryingMulAdd` | `Tuple2<Byte, Byte>(byte, byte, byte, byte)` | `Tuple2<Byte,Byte>(byte, byte, byte, byte)` | same |
 | `u8::cast_signed` | `dev.rjc.rust.primitive.U8.castSigned` | `byte(byte)` | `byte(byte)` | same |
 | `u8::checked_add` | `dev.rjc.rust.primitive.U8.checkedAdd` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `u8::checked_add_signed` | `dev.rjc.rust.primitive.U8.checkedAddSigned` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
@@ -21126,6 +21141,7 @@ the method or its class; an unstated difference fails the gate.
 | `usize::borrowing_sub` | `dev.rjc.rust.primitive.USize.borrowingSub` | `Tuple2<Long, Boolean>(long, long, boolean)` | `Tuple2<Long,Boolean>(long, long, boolean)` | same |
 | `usize::carrying_add` | `dev.rjc.rust.primitive.USize.carryingAdd` | `Tuple2<Long, Boolean>(long, long, boolean)` | `Tuple2<Long,Boolean>(long, long, boolean)` | same |
 | `usize::carrying_mul` | `dev.rjc.rust.primitive.USize.carryingMul` | `Tuple2<Long, Long>(long, long, long)` | `Tuple2<Long,Long>(long, long, long)` | same |
+| `usize::carrying_mul_add` | `dev.rjc.rust.primitive.USize.carryingMulAdd` | `Tuple2<Long, Long>(long, long, long, long)` | `Tuple2<Long,Long>(long, long, long, long)` | same |
 | `usize::cast_signed` | `dev.rjc.rust.primitive.USize.castSigned` | `long(long)` | `long(long)` | same |
 | `usize::checked_add` | `dev.rjc.rust.primitive.USize.checkedAdd` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `usize::checked_add_signed` | `dev.rjc.rust.primitive.USize.checkedAddSigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |

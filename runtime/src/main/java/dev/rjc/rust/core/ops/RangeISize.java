@@ -18,7 +18,7 @@ import dev.rjc.upstream.Rust;
  * <p>The functions written here do not step through the range. The other functions of Rust's
  * {@code Iterator} and the adapters come from {@code Iterator} and {@code DoubleEndedIterator}.
  */
-@Rust(value = {"core::ops::Range", "impl core::iter::DoubleEndedIterator for core::ops::Range<A>", "impl core::iter::Iterator for core::ops::Range<A>", "impl core::iter::ExactSizeIterator for core::ops::Range<isize>", "impl core::iter::TrustedLen for core::ops::Range<A>", "impl core::clone::Clone for core::ops::Range<Idx>", "impl core::cmp::PartialEq for core::ops::Range<Idx>", "impl core::ops::RangeBounds<T> for core::ops::Range<T>", "impl core::default::Default for core::ops::Range<Idx>"}, instance = "Range<isize>", adapted = "Java has no associated type: the item is the boxed element type")
+@Rust(value = {"core::ops::Range", "impl core::iter::DoubleEndedIterator for core::ops::Range<A>", "impl core::iter::Iterator for core::ops::Range<A>", "impl core::iter::ExactSizeIterator for core::ops::Range<isize>", "impl core::iter::TrustedLen for core::ops::Range<A>", "impl core::clone::Clone for core::ops::Range<Idx>", "impl core::cmp::PartialEq for core::ops::Range<Idx>", "impl core::default::Default for core::ops::Range<Idx>"}, instance = "Range<isize>", adapted = "Java has no associated type: the item is the boxed element type")
 public final class RangeISize implements DoubleEndedIterator<Long, RangeISize> {
     private long start;
     private long end;
@@ -163,7 +163,7 @@ public final class RangeISize implements DoubleEndedIterator<Long, RangeISize> {
     /**
      * {@code core::ops::RangeBounds::contains} for {@code Range<isize>}.
      */
-    @Rust(value = "core::ops::RangeBounds::contains", part = "Range<isize>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    @Rust(value = {"core::ops::RangeBounds::contains", "core::ops::Range::contains"}, part = "Range<isize>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
     public boolean contains(long item) {
         return Long.compare(start, item) <= 0 && Long.compare(item, end) < 0;
     }

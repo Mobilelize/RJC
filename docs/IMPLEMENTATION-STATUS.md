@@ -4,6 +4,13 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### No ready gaps left (2026-12-15)
+
+`carrying_mul_add`, `bool::then`, `char::encode_utf16`, the inherent `contains` of the ranges and
+the iterator associated types are provided; every other stable member that translates states its
+blocker on its class with `@Rust(missing)` ([decision](ARCHITECTURE.md)). What remains waits for a
+translator rule or is outside the strict native rules.
+
 ### NonZero and Saturating complete (2026-12-15)
 
 Every stable member of `NonZero<T>` and `Saturating<T>` with a Java form is generated: the constants

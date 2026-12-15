@@ -49,6 +49,11 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Correction and update, same day (D-2026-12-15-08): the 346 were 110 ready, 100 waiting and 136
+  not provided (the per-reason counts below; the totals first written here, 112 and 124, were
+  wrong, as rerunning the tool at the commit shows). NonZero/Saturating and the small members are
+  now provided and the 14 left have a declared blocker (`@Rust(missing)`): 41 types, 0 ready, 114
+  wait (100 + 14 declared), 136 not provided.
 - **Ready: 110** (the Java signature translates; only the member is missing). 84 are on
   `NonZero<T>` (`BITS`, `MAX`, `MIN`, `abs`) and `Saturating<T>` (`BITS`, `MAX`, `MIN`,
   `is_power_of_two`), one family each; the rest are single members: `Option`/`Result`

@@ -333,6 +333,26 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-08 — The last ready members, and blockers declared on the class
+
+Generator rules add `carrying_mul_add` for the unsigned types (its carry and add take 0, 1 and the
+largest value in the rustc cases), `bool::then`, `char::encode_utf16` (the families translator maps
+`&mut [u16]` to `SliceMutU16`, so the result is the prefix of `dst`, as Rust's borrow is; a native
+call is refused, as for any function that takes a slice), the inherent `Range::contains` and
+`RangeInclusive::contains` (Rust's body calls `RangeBounds::contains`, so the one Java method
+carries both ids), and the associated types `Iterator::Item`, `IntoIterator::Item` and `IntoIter`
+on the interfaces whose type parameters they are.
+
+The rest had real blockers that lived as unused tables in the generators (`NOT_PROVIDED` in
+`generate_entries.py` and `generate_hash.py`), so `ports` called them ready. A class now states
+them with `@Rust(missing = {"#name: reason"})`, written by its generator; `ports --missing` lists
+them as waiting with that reason and `--missing all` fails on an entry that is provided or not in
+the snapshot. Declared: `unwrap_or_default`, `get_or_insert_default`, `Entry::or_default`
+(`T: Default` of a type parameter), `Option`/`Result` `cloned` (`T: Clone` of a type parameter;
+returning the same value, as `copied` does, would alias a `Vec`), `HashMap`/`HashSet::hasher`
+(`RandomState` has no Java class), `Iterator::collect` and `unzip` (the result type chooses `B`),
+`char::UNICODE_VERSION` (the Unicode table file does not record its version). Ready is now 0.
+
 ### D-2026-12-15-07 — Constants of NonZero and Saturating
 
 `STRUCT_CONSTANTS` in `generate_families.py` gives each `NonZero<T>` and `Saturating<T>` class

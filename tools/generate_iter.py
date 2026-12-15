@@ -24,6 +24,10 @@ VECTORS = families.VECTORS.with_name("rust-iter.tsv")
 ITERATOR = "core::iter::Iterator"
 DOUBLE_ENDED = "core::iter::DoubleEndedIterator"
 ITEM = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type"
+# Not provided yet: name -> what it waits for (written into Iterator's @Rust(missing)).
+MISSING = {"#collect": "B: FromIterator, chosen by the type the result goes to, which Java does not infer from; "
+                       "each collection's fromIter takes the iterator",
+           "#unzip": "FromA and FromB: Default + Extend, chosen by the type the result goes to, as for collect"}
 MOVED = "Rust moves the iterator into the result; here the result reads from it"
 
 # Rust function of Iterator -> (Java declaration, Java body). The body only calls next().
@@ -636,7 +640,7 @@ def iterator_interface(items):
  * A slice iterator yields {{@code &T}} in Rust; here it yields the value. The functions that compare
  * items ({{@code max}}, {{@code min}}) are on the classes that know the order of their items.
  */
-@Rust(value = "{ITERATOR}", adapted = "{ITEM}")
+@Rust(value = {{"{ITERATOR}", "{ITERATOR}::Item"}}, adapted = "{ITEM}"{families.missing_tag(MISSING)})
 public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S> {{
     /**
      * {{@code core::iter::IntoIterator::into_iter}} for an iterator: the iterator itself.
@@ -708,7 +712,8 @@ import dev.rjc.upstream.Rust;
  *
  * <p>{{@code T}} is Rust's {{@code Item}} and {{@code I}} is {{@code IntoIter}}, the iterator's class.
  */
-@Rust(value = "core::iter::IntoIterator", adapted = "Java has no associated type: T is Item and I is IntoIter")
+@Rust(value = {{"core::iter::IntoIterator", "core::iter::IntoIterator::Item", "core::iter::IntoIterator::IntoIter"}},
+      adapted = "Java has no associated type: T is Item and I is IntoIter")
 public interface IntoIterator<T, I extends Iterator<T, I>> {{
     /**
      * {{@code core::iter::IntoIterator::into_iter}}: {{@code fn(self) -> Self::IntoIter}}.

@@ -12,7 +12,8 @@ import java.util.function.Supplier;
  * variant. The map's {@code entry} gives it; the entry keeps the map from changing meanwhile, as
  * Rust's borrow does.
  */
-@Rust(value = "std::collections::hash_map::Entry", adapted = "one record per variant; the allocator is the global one")
+@Rust(value = "std::collections::hash_map::Entry", adapted = "one record per variant; the allocator is the global one",
+      missing = {"#or_default: V: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of V; or_insert_with takes the function"})
 public sealed interface HashMapEntry<K, V> permits HashMapEntry.Vacant, HashMapEntry.Occupied {
     /** {@code std::collections::hash_map::Entry::Vacant}. */
     @Rust("#Vacant")

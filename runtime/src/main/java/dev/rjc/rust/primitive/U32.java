@@ -716,6 +716,16 @@ public final class U32 {
     }
 
     /**
+     * {@code u32::carrying_mul_add}: {@code const fn(self, rhs: Self, carry: Self, add: Self) -> (Self, Self)}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#carrying_mul_add")
+    public static Tuple2<Integer, Integer> carryingMulAdd(int self, int rhs, int carry, int add) {
+        long exact = (self & 0xffffffffL) * (rhs & 0xffffffffL) + (carry & 0xffffffffL) + (add & 0xffffffffL); return new Tuple2<>((int) (exact), (int) (exact >>> 32));
+    }
+
+    /**
      * {@code u32::to_le}: {@code const fn(self) -> Self}.
      * <p>u32 is carried in int: same bits, unsigned meaning.
      */

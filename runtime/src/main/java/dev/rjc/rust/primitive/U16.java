@@ -668,6 +668,15 @@ public final class U16 {
     }
 
     /**
+     * {@code u16::carrying_mul_add}: {@code const fn(self, rhs: Self, carry: Self, add: Self) -> (Self, Self)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#carrying_mul_add")
+    public static Tuple2<Character, Character> carryingMulAdd(char self, char rhs, char carry, char add) {
+        long exact = (long) self * (long) rhs + (long) carry + (long) add; return new Tuple2<>((char) (exact), (char) (exact >>> 16));
+    }
+
+    /**
      * {@code u16::to_le}: {@code const fn(self) -> Self}.
      */
     @Rust("#to_le")

@@ -39,6 +39,7 @@ class Port:
     parameters: tuple = ()
     item: str = ""      # snapshot id, empty when the snapshot does not contain the tag
     problem: str = ""
+    missing: tuple = () # on a class's first tag: ("<id>: <reason>", ...) from @Rust(missing = ...), "#" expanded
 
 
 def tokens(text):
@@ -141,6 +142,7 @@ def scan(path, relative, others=None):
                 owner = ".".join([package] + [entry[1] for entry in stack]).strip(".")
                 base = next((entry[2] for entry in reversed(stack) if entry[2]), "")
                 first = ""
+                expand = lambda text: first + "::" + text[1:] if text.startswith("#") else text
                 for tag in values.get("value", []):
                     problem = ""
                     if tag.startswith("#"):
@@ -152,7 +154,9 @@ def scan(path, relative, others=None):
                     ports.append(Port(tag, f"{owner}.{target[0]}".strip("."), relative, line, target[1],
                                       "".join(values.get("part", [])), "".join(values.get("adapted", [])),
                                       "".join(values.get("revisit", [])), "".join(values.get("instance", [])),
-                                      shape[0], shape[1], problem=problem))
+                                      shape[0], shape[1], problem=problem,
+                                      missing=tuple(expand(entry) for entry in values.get("missing", []))
+                                      if tag == first and target[1] == "type" else ()))
                 if keyword is not None:
                     tagged[keyword] = first
             elif others is not None and name[-1] in others:
@@ -753,10 +757,27 @@ def outside_rules(item, reasons):
     return ""
 
 
-def classify_missing(identifiers, items, rules):
-    """(outside, waiting): identifier -> reason. outside: RJC does not provide it; waiting: the missing rules."""
+DECLARED = "declared on the class: "
+
+
+def declared_missing(ports):
+    """id -> reason, from @Rust(missing = ...) on the classes."""
+    found = {}
+    for port in ports:
+        for entry in port.missing:
+            identifier, _, reason = entry.partition(": ")
+            found[identifier] = reason
+    return found
+
+
+def classify_missing(identifiers, items, rules, declared=None):
+    """(outside, waiting): identifier -> reason. outside: RJC does not provide it; waiting: the missing rules
+    or the reason a class declares with @Rust(missing = ...)."""
     outside, waiting = {}, {}
     for identifier in identifiers:
+        if declared and identifier in declared:
+            waiting[identifier] = DECLARED + declared[identifier]
+            continue
         item = items[identifier]
         reasons = rules.translate(identifier, item).reasons if rust_signature.function(item) else []
         reason = outside_rules(item, reasons)
@@ -784,17 +805,19 @@ def run(arguments):
     if arguments.missing == "all":
         # Every Rust type with a Java class and stable members without one: the gaps, by reason.
         rules = translator(ports, items)
+        declared = declared_missing(ports)
+        stale = sorted(identifier for identifier in declared if identifier in by_item or identifier not in items)
         waits, outsides, kinds = defaultdict(int), defaultdict(int), []
         for container, stable_done, stable, _, _ in coverage(ports, items):
             if stable_done == stable:
                 continue
             missing = [identifier for identifier in members(container, items) if identifier not in by_item
                        and items[identifier]["stability"].startswith("stable")]
-            outside, waiting = classify_missing(missing, items, rules)
+            outside, waiting = classify_missing(missing, items, rules, declared)
             ready = [identifier for identifier, reason in waiting.items() if reason.startswith("a Java member")]
             kinds.append((container, len(ready), len(waiting) - len(ready), len(outside)))
             for reason in waiting.values():
-                for part in reason.split(", "):
+                for part in [DECLARED.rstrip(": ")] if reason.startswith(DECLARED) else reason.split(", "):
                     waits[part] += 1
             for reason in outside.values():
                 outsides[reason.split(":")[0]] += 1
@@ -807,6 +830,9 @@ def run(arguments):
         print("Waiting members by the rule they need: " + ", ".join(f"{name} ({count})" for name, count in
                                                                    sorted(waits.items(), key=lambda pair: -pair[1])))
         print("Outside, by reason: " + ", ".join(f"{name} ({count})" for name, count in sorted(outsides.items(), key=lambda pair: -pair[1])))
+        if stale:
+            print("Stale @Rust(missing = ...) entries (provided, or not in the snapshot): " + ", ".join(stale))
+            return 1
         return 0
     if arguments.missing:
         container = rust_snapshot.resolve(arguments.missing, items, aliases)
@@ -816,7 +842,7 @@ def run(arguments):
         missing = [identifier for identifier in members(container, items) if identifier not in by_item
                    and (arguments.unstable or items[identifier]["stability"].startswith("stable"))]
         print(f"{container}: {len(missing)} {'' if arguments.unstable else 'stable '}members without a Java counterpart")
-        outside, waiting = classify_missing(missing, items, translator(ports, items))
+        outside, waiting = classify_missing(missing, items, translator(ports, items), declared_missing(ports))
         if waiting:
             print(f"{len(waiting)} wait for:")
             for identifier, reason in waiting.items():

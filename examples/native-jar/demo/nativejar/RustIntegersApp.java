@@ -2481,6 +2481,11 @@ public final class RustIntegersApp {
         for (byte a2 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
             System.out.println("u8::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.u8CarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.u8CarryingMul1(a0, a1, a2))));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a2 : new byte[] {(byte) 0, (byte) 1, (byte) -1})
+        for (byte a3 : new byte[] {(byte) 0, (byte) 1, (byte) -1})
+            System.out.println("u8::carrying_mul_add\t" + text(a0) + "," + text(a1) + "," + text(a2) + "," + text(a3) + "\t" + guard(() -> text(RustIntegers.u8CarryingMulAdd0(a0, a1, a2, a3)) + "|" + text(RustIntegers.u8CarryingMulAdd1(a0, a1, a2, a3))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
             System.out.println("u8::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8ToLe(a0))));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
             System.out.println("u8::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8FromLe(a0))));
@@ -2947,6 +2952,11 @@ public final class RustIntegersApp {
         for (char a2 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
             System.out.println("u16::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.u16CarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.u16CarryingMul1(a0, a1, a2))));
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a2 : new char[] {(char) 0, (char) 1, (char) 65535})
+        for (char a3 : new char[] {(char) 0, (char) 1, (char) 65535})
+            System.out.println("u16::carrying_mul_add\t" + text(a0) + "," + text(a1) + "," + text(a2) + "," + text(a3) + "\t" + guard(() -> text(RustIntegers.u16CarryingMulAdd0(a0, a1, a2, a3)) + "|" + text(RustIntegers.u16CarryingMulAdd1(a0, a1, a2, a3))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
             System.out.println("u16::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u16ToLe(a0))));
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
             System.out.println("u16::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u16FromLe(a0))));
@@ -3383,6 +3393,11 @@ public final class RustIntegersApp {
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a2 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u32::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.u32CarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.u32CarryingMul1(a0, a1, a2))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a2 : new int[] {0, 1, -1})
+        for (int a3 : new int[] {0, 1, -1})
+            System.out.println("u32::carrying_mul_add\t" + text(a0) + "," + text(a1) + "," + text(a2) + "," + text(a3) + "\t" + guard(() -> text(RustIntegers.u32CarryingMulAdd0(a0, a1, a2, a3)) + "|" + text(RustIntegers.u32CarryingMulAdd1(a0, a1, a2, a3))));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u32::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u32ToLe(a0))));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
@@ -3821,6 +3836,11 @@ public final class RustIntegersApp {
         for (long a2 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("u64::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.u64CarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.u64CarryingMul1(a0, a1, a2))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a2 : new long[] {0L, 1L, -1L})
+        for (long a3 : new long[] {0L, 1L, -1L})
+            System.out.println("u64::carrying_mul_add\t" + text(a0) + "," + text(a1) + "," + text(a2) + "," + text(a3) + "\t" + guard(() -> text(RustIntegers.u64CarryingMulAdd0(a0, a1, a2, a3)) + "|" + text(RustIntegers.u64CarryingMulAdd1(a0, a1, a2, a3))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("u64::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u64ToLe(a0))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("u64::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u64FromLe(a0))));
@@ -4257,6 +4277,11 @@ public final class RustIntegersApp {
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a2 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("usize::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.usizeCarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.usizeCarryingMul1(a0, a1, a2))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a2 : new long[] {0L, 1L, -1L})
+        for (long a3 : new long[] {0L, 1L, -1L})
+            System.out.println("usize::carrying_mul_add\t" + text(a0) + "," + text(a1) + "," + text(a2) + "," + text(a3) + "\t" + guard(() -> text(RustIntegers.usizeCarryingMulAdd0(a0, a1, a2, a3)) + "|" + text(RustIntegers.usizeCarryingMulAdd1(a0, a1, a2, a3))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("usize::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.usizeToLe(a0))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})

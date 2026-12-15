@@ -19,7 +19,8 @@ import dev.rjc.upstream.Rust;
  * <p>The functions that read Unicode's tables ({@code is_alphabetic} and the like) use the tables
  * of the rustc that generated this class, not the JVM's, which differ with the Java release.
  */
-@Rust(value = {"char", "impl core::str::FromStr for char"})
+@Rust(value = "char",
+      missing = {"#UNICODE_VERSION: a tuple constant; definitions/rust-unicode.tsv does not record the Unicode version of its tables"})
 public final class Char {
     private Char() {}
 
@@ -809,6 +810,15 @@ public final class Char {
     @Rust("#from_u32")
     public static Option<Integer> fromU32(int i) {
         return i >= 0 && i <= 0x10FFFF && (i < 0xD800 || i > 0xDFFF) ? Option.some(i) : Option.none();
+    }
+
+    /**
+     * {@code char::encode_utf16}: {@code const fn(self, dst: &mut [u16]) -> &mut [u16]}.
+     * <p>a Rust char is a Unicode scalar value, carried as an int code point.
+     */
+    @Rust("#encode_utf16")
+    public static SliceMutU16 encodeUtf16(int self, SliceMutU16 dst) {
+        scalar(self); int units = self < 0x10000 ? 1 : 2; if (dst.length < units) throw new Panic(String.format("encode_utf16: need %d bytes to encode U+%04X but buffer has just %d", units, self, dst.length)); if (units == 1) dst.data[dst.offset] = (char) self; else { dst.data[dst.offset] = (char) (((self - 0x10000) >> 10) | 0xD800); dst.data[dst.offset + 1] = (char) (((self - 0x10000) & 0x3FF) | 0xDC00); } return new SliceMutU16(dst.data, dst.offset, units);
     }
 
     /**

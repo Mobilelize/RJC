@@ -120,6 +120,24 @@ class ScannerTest(unittest.TestCase):
             path.write_text(text, encoding="utf-8")
             return rust_ports.scan(path, "Sample.java")
 
+    def test_a_class_declares_what_it_does_not_provide_yet(self):
+        ports = self.scan('''
+            package sample;
+            import dev.rjc.upstream.Rust;
+            @Rust(value = {"core::option::Option", "impl core::clone::Clone for core::option::Option<T>"},
+                  missing = {"#unwrap_or_default: T: Default", "core::option::Option<&T>::cloned: T: Clone, for now"})
+            public interface Sample {
+                @Rust(value = "#is_some", missing = {"#ignored: not a class"}) boolean isSome();
+            }
+        ''')
+        declared = rust_ports.declared_missing(ports)
+        self.assertEqual({"core::option::Option::unwrap_or_default": "T: Default",
+                          "core::option::Option<&T>::cloned": "T: Clone, for now"}, declared)
+        self.assertEqual(1, sum(1 for port in ports if port.missing and port.member == "type"))
+        outside, waiting = rust_ports.classify_missing(["core::option::Option::unwrap_or_default"], {}, None, declared)
+        self.assertEqual({}, outside)
+        self.assertEqual(rust_ports.DECLARED + "T: Default", waiting["core::option::Option::unwrap_or_default"])
+
     def test_reads_class_member_and_nested_tags(self):
         ports = self.scan('''
             package sample;

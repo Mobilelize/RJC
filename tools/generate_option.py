@@ -318,6 +318,16 @@ def cases():
 TABLE =generate_cases.Table(TEST, VECTORS, cases(), "Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py).")
 
 
+# Items not provided yet, by class: id -> what they wait for (written into the class's @Rust(missing)).
+DEFAULT = "T: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of T"
+CLONED = ("T: Clone; Java has no Clone of a type parameter, and a Java class with a clone of its own (a Vec) "
+          "is not copied by returning the same value, as copied does")
+MISSING = {
+    "Option": {"#unwrap_or_default": DEFAULT, "#get_or_insert_default": DEFAULT,
+               f"{OPTION}<&T>::cloned": CLONED, f"{OPTION}<&mut T>::cloned": CLONED},
+    "Result": {"#unwrap_or_default": DEFAULT, f"{RESULT}<&T, E>::cloned": CLONED, f"{RESULT}<&mut T, E>::cloned": CLONED},
+}
+
 # Native forms: Rust's own function on the value, which native code holds as Rust's Option or
 # Result (Copy when its payload is). Each takes its argument by value, as Rust does.
 # (Java class, Java method, receiver, generics, parameter, result, body)

@@ -73,9 +73,12 @@ def shown(integer, expression):
 
 
 def member(tag, part, declaration, body, note=""):
+    """tag: a snapshot id, or a tuple of the ids the one Java method provides."""
+    tags = (tag,) if isinstance(tag, str) else tag
     adapted = f', adapted = "{note}"' if note else ""
-    return (f"    /**\n     * {{@code {tag}}} for {{@code {part}}}.\n     */\n"
-            f'    @Rust(value = "{tag}", part = "{part}"{adapted})\n'
+    value = f'"{tags[0]}"' if len(tags) == 1 else "{" + ", ".join(f'"{each}"' for each in tags) + "}"
+    return (f"    /**\n     * {{@code {tags[0]}}} for {{@code {part}}}.\n     */\n"
+            f'    @Rust(value = {value}, part = "{part}"{adapted})\n'
             f"    {declaration} {{\n        {body}\n    }}\n")
 
 
@@ -103,7 +106,8 @@ def trait_members(t, inclusive):
         member(f"{CLONE}::clone", part, f"@Override public {name} clone()", copy),
         member(f"{PARTIAL_EQ}::eq", part, f"public boolean eq({name} other)", f"return {same};"),
         member(f"{PARTIAL_EQ}::ne", part, f"public boolean ne({name} other)", f"return !({same});"),
-        member(f"{BOUNDS}::contains", part, f"public boolean contains({t.carrier} item)",
+        # Range's own contains is RangeBounds::contains (core/src/ops/range.rs 123-129 and 522-528).
+        member((f"{BOUNDS}::contains", f"{INCLUSIVE if inclusive else RANGE}::contains"), part, f"public boolean contains({t.carrier} item)",
                f"return {t.compare('start', 'item')} <= 0 && {upper};", ITEM_ARGUMENT),
     ]
     # core/src/iter/range.rs 861-867 and 1264-1271: Step::steps_between, which for these integer

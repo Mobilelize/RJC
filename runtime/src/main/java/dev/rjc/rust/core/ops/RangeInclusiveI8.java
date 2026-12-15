@@ -19,7 +19,7 @@ import dev.rjc.upstream.Rust;
  * <p>Unlike {@code start..end} it can hold every value of the type, so it remembers that its last
  * value was taken instead of moving a bound past it.
  */
-@Rust(value = {"core::ops::RangeInclusive", "impl core::iter::DoubleEndedIterator for core::ops::RangeInclusive<A>", "impl core::iter::Iterator for core::ops::RangeInclusive<A>", "impl core::iter::ExactSizeIterator for core::ops::RangeInclusive<i8>", "impl core::iter::TrustedLen for core::ops::RangeInclusive<A>", "impl core::clone::Clone for core::ops::RangeInclusive<Idx>", "impl core::cmp::PartialEq for core::ops::RangeInclusive<Idx>", "impl core::ops::RangeBounds<T> for core::ops::RangeInclusive<T>"}, instance = "RangeInclusive<i8>", adapted = "Java has no associated type: the item is the boxed element type")
+@Rust(value = {"core::ops::RangeInclusive", "impl core::iter::DoubleEndedIterator for core::ops::RangeInclusive<A>", "impl core::iter::Iterator for core::ops::RangeInclusive<A>", "impl core::iter::ExactSizeIterator for core::ops::RangeInclusive<i8>", "impl core::iter::TrustedLen for core::ops::RangeInclusive<A>", "impl core::clone::Clone for core::ops::RangeInclusive<Idx>", "impl core::cmp::PartialEq for core::ops::RangeInclusive<Idx>"}, instance = "RangeInclusive<i8>", adapted = "Java has no associated type: the item is the boxed element type")
 public final class RangeInclusiveI8 implements DoubleEndedIterator<Byte, RangeInclusiveI8> {
     private byte start;
     private byte end;
@@ -205,7 +205,7 @@ public final class RangeInclusiveI8 implements DoubleEndedIterator<Byte, RangeIn
     /**
      * {@code core::ops::RangeBounds::contains} for {@code RangeInclusive<i8>}.
      */
-    @Rust(value = "core::ops::RangeBounds::contains", part = "RangeInclusive<i8>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    @Rust(value = {"core::ops::RangeBounds::contains", "core::ops::RangeInclusive::contains"}, part = "RangeInclusive<i8>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
     public boolean contains(byte item) {
         return Long.compare((long) start, (long) item) <= 0 && (exhausted ? Long.compare((long) item, (long) end) < 0 : Long.compare((long) item, (long) end) <= 0);
     }

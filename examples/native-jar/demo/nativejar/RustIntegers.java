@@ -4569,6 +4569,14 @@ public final class RustIntegers {
         return U8.carryingMul(a0, a1, a2)._1();
     }
 
+    public static byte u8CarryingMulAdd0(byte a0, byte a1, byte a2, byte a3) {
+        return U8.carryingMulAdd(a0, a1, a2, a3)._0();
+    }
+
+    public static byte u8CarryingMulAdd1(byte a0, byte a1, byte a2, byte a3) {
+        return U8.carryingMulAdd(a0, a1, a2, a3)._1();
+    }
+
     public static byte u8ToLe(byte a0) {
         return U8.toLe(a0);
     }
@@ -5457,6 +5465,14 @@ public final class RustIntegers {
         return U16.carryingMul(a0, a1, a2)._1();
     }
 
+    public static char u16CarryingMulAdd0(char a0, char a1, char a2, char a3) {
+        return U16.carryingMulAdd(a0, a1, a2, a3)._0();
+    }
+
+    public static char u16CarryingMulAdd1(char a0, char a1, char a2, char a3) {
+        return U16.carryingMulAdd(a0, a1, a2, a3)._1();
+    }
+
     public static char u16ToLe(char a0) {
         return U16.toLe(a0);
     }
@@ -6285,6 +6301,14 @@ public final class RustIntegers {
         return U32.carryingMul(a0, a1, a2)._1();
     }
 
+    public static int u32CarryingMulAdd0(int a0, int a1, int a2, int a3) {
+        return U32.carryingMulAdd(a0, a1, a2, a3)._0();
+    }
+
+    public static int u32CarryingMulAdd1(int a0, int a1, int a2, int a3) {
+        return U32.carryingMulAdd(a0, a1, a2, a3)._1();
+    }
+
     public static int u32ToLe(int a0) {
         return U32.toLe(a0);
     }
@@ -7109,6 +7133,14 @@ public final class RustIntegers {
         return U64.carryingMul(a0, a1, a2)._1();
     }
 
+    public static long u64CarryingMulAdd0(long a0, long a1, long a2, long a3) {
+        return U64.carryingMulAdd(a0, a1, a2, a3)._0();
+    }
+
+    public static long u64CarryingMulAdd1(long a0, long a1, long a2, long a3) {
+        return U64.carryingMulAdd(a0, a1, a2, a3)._1();
+    }
+
     public static long u64ToLe(long a0) {
         return U64.toLe(a0);
     }
@@ -7927,6 +7959,14 @@ public final class RustIntegers {
 
     public static long usizeCarryingMul1(long a0, long a1, long a2) {
         return USize.carryingMul(a0, a1, a2)._1();
+    }
+
+    public static long usizeCarryingMulAdd0(long a0, long a1, long a2, long a3) {
+        return USize.carryingMulAdd(a0, a1, a2, a3)._0();
+    }
+
+    public static long usizeCarryingMulAdd1(long a0, long a1, long a2, long a3) {
+        return USize.carryingMulAdd(a0, a1, a2, a3)._1();
     }
 
     public static long usizeToLe(long a0) {

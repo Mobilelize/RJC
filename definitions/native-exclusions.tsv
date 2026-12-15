@@ -327,6 +327,8 @@ alloc::vec::Vec::splice	VecU32	splice	parameter of type I
 alloc::vec::Vec::splice	VecU64	splice	parameter of type I
 alloc::vec::Vec::splice	VecU8	splice	parameter of type I
 alloc::vec::Vec::splice	VecUSize	splice	parameter of type I
+bool::then	Bool	then	takes a closure
+char::encode_utf16	Char	encodeUtf16	takes a slice
 core::cmp::Ordering::then_with	Ordering	thenWith	takes a closure
 core::iter::Iterator::by_ref	*	*	returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet
 core::iter::Iterator::flat_map	*	*	FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet

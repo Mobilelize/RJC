@@ -528,6 +528,9 @@ def char_rule(expression, *also, before=""):
     return "".join(f"scalar({name}); " for name in ("self",) + also) + before + f"return {expression};"
 
 
+# char items not provided yet: name -> what they wait for.
+CHAR_MISSING = {"#UNICODE_VERSION": "a tuple constant; definitions/rust-unicode.tsv does not record the Unicode version of its tables"}
+
 CHAR_RULES = {
     "is_ascii": char_rule("self < 0x80"),
     "is_ascii_alphabetic": char_rule(LETTER),
@@ -555,6 +558,15 @@ CHAR_RULES = {
                    "if (Integer.compareUnsigned(num, radix) >= 0) return Option.none(); "
                    "return Option.some(num < 10 ? '0' + num : 'a' + num - 10);"),
     "from_u32": "i >= 0 && i <= 0x10FFFF && (i < 0xD800 || i > 0xDFFF) ? Option.some(i) : Option.none()",
+    # core/src/char/methods.rs 1959-1981: one or two units at the start of dst, which is returned
+    # shortened to them; the panic text is that of a call outside a const context.
+    "encode_utf16": char_rule("new SliceMutU16(dst.data, dst.offset, units)", before=(
+        "int units = self < 0x10000 ? 1 : 2; "
+        'if (dst.length < units) throw new Panic(String.format("encode_utf16: need %d bytes to encode U+%04X but buffer has just %d", '
+        "units, self, dst.length)); "
+        "if (units == 1) dst.data[dst.offset] = (char) self; "
+        "else { dst.data[dst.offset] = (char) (((self - 0x10000) >> 10) | 0xD800); "
+        "dst.data[dst.offset + 1] = (char) (((self - 0x10000) & 0x3FF) | 0xDC00); } ")),
 }
 # Functions that read Unicode's tables. The JVM's own tables are those of its release (Java 8 has
 # Unicode 6.2), so the tables here are rustc's: tools/generate_families.py --rustc prints, for each
@@ -1011,6 +1023,16 @@ def carrying_mul(t, quotient, remainder):
             "if (Long.compareUnsigned(total, low) < 0) high++; return new Tuple2<>(total, high);")
 
 
+def carrying_mul_add(t, quotient, remainder):
+    """self * rhs + carry + add, which never overflows twice the width (core/src/num/uint_macros.rs 3167)."""
+    if t.width < 64:
+        return (f"long exact = {t.exact('self')} * {t.exact('rhs')} + {t.exact('carry')} + {t.exact('add')}; "
+                f"return new Tuple2<>({t.cast('exact')}, {t.cast(f'exact >>> {t.width}')});")
+    return ("long low = self * rhs; long high = dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs); long total = low + carry; "
+            "if (Long.compareUnsigned(total, low) < 0) high++; long sum = total + add; "
+            "if (Long.compareUnsigned(sum, total) < 0) high++; return new Tuple2<>(sum, high);")
+
+
 def big_endian(name):
     """Every packaged target is little-endian, so the little-endian form is the value and the big-endian one swaps bytes."""
     return lambda t, result: t.cast(f"Long.reverseBytes({t.bits(name)}) >>> {64 - t.width}")
@@ -1105,6 +1127,7 @@ INTEGER_RULES.update({
     "carrying_add": unsigned(carrying_add),
     "borrowing_sub": unsigned(borrowing_sub),
     "carrying_mul": unsigned(carrying_mul),
+    "carrying_mul_add": unsigned(carrying_mul_add),
     "to_le": lambda t, result: "self",
     "from_le": lambda t, result: "x",
     "to_be": big_endian("self"),
@@ -1471,6 +1494,7 @@ def error_class(error, group):
 BOOL = "bool"
 BOOL_RULES = {
     "then_some": "self ? Option.some(t) : Option.none()",
+    "then": "self ? Option.some(f.get()) : Option.none()",
 }
 BOOL_TRAIT_RULES = {
     FROM_STR: {"from_str": ('dev.rjc.runtime.NativeText.scalarValues(s, "s"); '
@@ -1482,6 +1506,7 @@ BOOL_CLASS = """package dev.rjc.rust;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Result;
 import dev.rjc.upstream.Rust;
+import java.util.function.Supplier;
 
 /** Rust's {@code bool}, a Java boolean. Each Rust method is a static method that takes the receiver first. */
 @Rust("bool")
@@ -1529,7 +1554,9 @@ PARSE_STRINGS = [
 ]
 # Test values that are not the values of the type: function -> parameter index -> Rust expressions.
 CASE_VALUES = {"from_str_radix": {0: PARSE_STRINGS, 1: [2, 8, 10, 16, 36, 0, 1, 37, 4294967295]},
-               "from_str": {0: PARSE_STRINGS + FLOAT_STRINGS}}
+               "from_str": {0: PARSE_STRINGS + FLOAT_STRINGS},
+               # carry and add: none, one, and the largest, which with MAX * MAX carries twice.
+               "carrying_mul_add": {2: lambda t: [0, 1, max(t.values())], 3: lambda t: [0, 1, max(t.values())]}}
 
 
 def case_values(name, index, kind):
@@ -1537,6 +1564,10 @@ def case_values(name, index, kind):
     values = CASE_VALUES.get(name, {}).get(index)
     if values is None:
         return rust_values(kind)
+    if callable(values) and is_wide(kind):
+        return rust_values(kind)        # the 128-bit forms keep their full cases
+    if callable(values):
+        values = values(SCALARS[kind])
     return [rust_string(value) if isinstance(value, str) else rust_literal(SCALARS[kind], value) for value in values]
 
 
@@ -2246,6 +2277,8 @@ def rust_text(expression, kind):
         return f'format!("{{:?}}", ({expression}).kind())'
     if kind.kind == "path" and is_duration(kind.text):
         return f'{{ let duration: Duration = {expression}; format!("{{}}:{{}}", duration.as_secs() as i64, duration.subsec_nanos()) }}'
+    if kind.kind == "slice" and kind.arguments[0].text == "u16":
+        return f'({expression}).iter().map(|unit| unit.to_string()).collect::<Vec<String>>().join(";")'
     if kind.kind == "array" and kind.arguments[0].text == "u8":
         return f'({expression}).iter().map(|byte| (*byte as i8).to_string()).collect::<Vec<String>>().join(";")'
     if kind.kind == "primitive" and kind.name == "str":
@@ -2282,6 +2315,8 @@ def java_parse(java_type, text):
 
 def java_value(kind, text):
     """A Java expression that reads a test value of a concrete Rust type from its text."""
+    if kind == "[u16]":
+        return f"dev.rjc.rust.primitive.SliceMutU16.of(new char[Integer.parseInt({text})])"
     if kind in BY_RUST:
         return java_parse(BY_RUST[kind].carrier, text)
     if kind in BY_FLOAT:
@@ -2566,6 +2601,12 @@ class Member:
                 texts.append('String::from("f")')
                 continue
             name = f"a{index}"
+            if kind == "[u16]":         # a buffer the function writes: its length is the case
+                code += f"    for &{name}_length in &[0usize, 1, 2, 3] {{ let mut {name} = vec![0u16; {name}_length];\n"
+                depth += 1
+                arguments.append(f"&mut {name}[..]")
+                texts.append(f"{name}_length.to_string()")
+                continue
             values = case_values(self.name, index, kind)
             if error_type(kind):       # Clone but not Copy: each case gets its own clone
                 code += f"    for {name} in [{', '.join(values)}].iter().cloned() {{\n"
@@ -2605,6 +2646,9 @@ class Member:
                 return "takes a string"
         if self.signature.result.kind == "array" or any(kind.kind == "array" for _, kind in self.signature.parameters):
             return "takes or returns an array"
+        if any(kind.kind == "slice" or kind.kind == "ref" and kind.arguments[0].kind == "slice"
+               for _, kind in self.signature.parameters):
+            return "takes a slice"
         result = self.signature.result
         if result is not None and result.kind == "path" and any("&" in part.text for part in result.arguments):
             return "returns a borrow inside a value"
@@ -2783,6 +2827,7 @@ class Member:
                 shown.append(f"ordering({name} < 0, {name} > 0)")
             else:
                 own = CASE_VALUES.get(self.name, {}).get(index)
+                own = own(SCALARS[kind]) if callable(own) else own
                 literals = ", ".join(f"{value:#x}" for value in CHAR_VALUES) if kind == CHAR \
                     else ", ".join(java_literal(SCALARS[kind], value) for value in (own if own is not None else SCALARS[kind].values()))
                 code += f"        for ({carrier} {name} : new {carrier}[] {{{literals}}})\n"
@@ -3204,9 +3249,19 @@ def tag_implementations(expected, items):
         expected[path] = text[:match.start()] + f"@Rust(value = {value}{rest})\n{declaration}" + text[match.end():]
 
 
-def rust_tag(ids, adapted=""):
-    """A class's @Rust annotation: its type first, then the implementations it provides."""
+def missing_tag(missing):
+    """The text of @Rust's missing: {id or #name: reason}; empty when there is none."""
+    if not missing:
+        return ""
+    return ",\n      missing = {" + ",\n                 ".join(f'"{name}: {reason}"' for name, reason in missing.items()) + "}"
+
+
+def rust_tag(ids, adapted="", missing=None):
+    """A class's @Rust annotation: its type first, then the implementations it provides; missing: the
+    items it does not provide yet, by the reason (rust_ports reports them as waiting for it)."""
     value = f'"{ids[0]}"' if len(ids) == 1 else "{" + ", ".join(f'"{identifier}"' for identifier in ids) + "}"
+    if missing:
+        return f"@Rust(value = {value}" + (f", adapted = \"{adapted}\"" if adapted else "") + missing_tag(missing) + ")"
     return f"@Rust(value = {value}, adapted = \"{adapted}\")" if adapted else f"@Rust({'value = ' if len(ids) > 1 else ''}{value})"
 
 
@@ -3221,7 +3276,8 @@ def translator(items):
     for struct in STRUCTS:
         for integer in STRUCT_INTEGERS:
             instances[struct.instance(integer)] = instances[f"{struct.java}<{integer.rust}>"] = struct.class_name(integer)
-    return rust_signature.Translator(rust_signature.class_map(tagged, items), TUPLES, None, instances)
+    # &mut [u16] is the slice class, so a function can return part of its argument (char::encode_utf16).
+    return rust_signature.Translator(rust_signature.class_map(tagged, items), TUPLES, {"u16": ["SliceU16", "SliceMutU16"]}, instances)
 
 
 def build(items, facts):
@@ -3491,7 +3547,7 @@ import dev.rjc.upstream.Rust;
  * <p>The functions that read Unicode's tables ({{@code is_alphabetic}} and the like) use the tables
  * of the rustc that generated this class, not the JVM's, which differ with the Java release.
  */
-@Rust("char")
+@Rust(value = "char"{missing_tag(CHAR_MISSING)})
 public final class Char {{
     private Char() {{}}
 
@@ -3584,7 +3640,8 @@ import java.util.function.Supplier;
  * Rust's {{@code {sum_type.rust}}}: one record per variant. A Rust method is a default method; where
  * Rust panics it throws {{@link Panic}}.
  */
-{rust_tag([sum_type.rust] + impl_ids(items, sum_type.rust, sum_type.impls, required=sum_type.impls), sum_type.adapted)}
+{rust_tag([sum_type.rust] + impl_ids(items, sum_type.rust, sum_type.impls, required=sum_type.impls), sum_type.adapted,
+          generate_option.MISSING[sum_type.java_class])}
 @RjcMustUse
 public sealed interface {java}{' extends ' + sum_type.supertypes if sum_type.supertypes else ''} permits {', '.join(names)} {{
 {records}{factories}{sum_type.extras.lstrip(chr(10))}{chr(10) if sum_type.extras else ''}{generate_option.members(sum_type.java_class)}{chr(10).join(member.java('default ') for member in group)}}}
@@ -4068,6 +4125,11 @@ class RustFamiliesTest {{
     /** The text of a value, in the form the Rust program prints: integers by their Java carrier, floats by their bits. */
     private static String show(Object value) {{
         if (value instanceof Character character) return String.valueOf((int) character);
+        if (value instanceof dev.rjc.rust.primitive.SliceMutU16 units) {{
+            var parts = new java.util.ArrayList<String>();
+            for (int index = 0; index < units.length; index++) parts.add(String.valueOf((int) units.data[units.offset + index]));
+            return String.join(";", parts);
+        }}
         if (value instanceof byte[] array) {{
             var parts = new java.util.ArrayList<String>();
             for (byte part : array) parts.add(String.valueOf(part));
@@ -4115,7 +4177,7 @@ def case_texts():
     lines = ""
     for name, parameters in CASE_VALUES.items():
         for index, values in parameters.items():
-            if all(isinstance(value, str) for value in values):
+            if not callable(values) and all(isinstance(value, str) for value in values):
                 lines += (f"    private static final String[] {name.upper()}_{index} = "
                           f"{{{', '.join(java_string(value) for value in values)}}};\n"
                           f"    private static final int[] {name.upper()}_{index}_INDEXES = "

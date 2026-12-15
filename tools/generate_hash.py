@@ -266,10 +266,12 @@ MAP_ADAPTED = {**{name: BORROWED for name in ("get", "get_key_value", "contains_
                "try_reserve": "a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; "
                               "a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it"}
 NOT_PROVIDED = {
-    **{name: "a hasher other than RandomState" for name in ("hasher", "with_hasher", "with_capacity_and_hasher")},
+    **{name: "a hasher other than RandomState" for name in ("with_hasher", "with_capacity_and_hasher")},
     "get_disjoint_mut": "an array of N borrowed keys: arrays of references have no rule yet",
     "get_disjoint_unchecked_mut": "unsafe",
 }
+# Not provided yet: name -> what it waits for (written into each class's @Rust(missing)).
+MISSING = {"#hasher": "returns the BuildHasher; RandomState has no Java class"}
 STATES = [(0, 0, []), (0, 0, [5]), (2, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (16, 0, [3, 1, 2, 8, 6])]
 
 
@@ -430,7 +432,7 @@ import java.util.function.Predicate;
  * slot that this class gives back, which Rust allows. The order of the elements is unspecified, as
  * in Rust. Where Rust panics, these methods throw {{@link Panic}}.
  */
-@Rust(value = "{SET}", instance = "HashSet<{t.rust}>", part = "HashSet<{t.rust}>")
+@Rust(value = "{SET}", instance = "HashSet<{t.rust}>", part = "HashSet<{t.rust}>"{families.missing_tag(MISSING)})
 public final class {name}{walks.into_clause("HashSet", t)} {{
     private java.util.HashSet<{w}> set = new java.util.HashSet<>();
 {table("set", t.width // 8)}
@@ -474,7 +476,7 @@ import java.util.function.BiPredicate;
  * after a removal Rust may keep a slot that this class gives back, which Rust allows. The order of
  * the entries is unspecified, as in Rust.
  */
-@Rust(value = "{MAP}", instance = "HashMap<{t.rust}>", part = "HashMap<{t.rust}>")
+@Rust(value = "{MAP}", instance = "HashMap<{t.rust}>", part = "HashMap<{t.rust}>"{families.missing_tag(MISSING)})
 public final class {name}<V>{walks.into_clause("HashMap", t)} {{
     private java.util.HashMap<{w}, V> map = new java.util.HashMap<>();
 

@@ -5,6 +5,7 @@ import dev.rjc.rust.core.str.ParseBoolError;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
+import java.util.function.Supplier;
 
 /** Rust's {@code bool}, a Java boolean. Each Rust method is a static method that takes the receiver first. */
 @Rust(value = {"bool", "impl core::str::FromStr for bool"})
@@ -17,6 +18,14 @@ public final class Bool {
     @Rust("#then_some")
     public static <T> Option<T> thenSome(boolean self, T t) {
         return self ? Option.some(t) : Option.none();
+    }
+
+    /**
+     * {@code bool::then}: {@code fn<T, F: FnOnce() -> T>(self, f: F) -> Option<T>}.
+     */
+    @Rust("#then")
+    public static <T> Option<T> then(boolean self, Supplier<T> f) {
+        return self ? Option.some(f.get()) : Option.none();
     }
 
     /**

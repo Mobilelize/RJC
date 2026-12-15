@@ -30,7 +30,8 @@ import java.util.function.Predicate;
  * slot that this class gives back, which Rust allows. The order of the elements is unspecified, as
  * in Rust. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"std::collections::HashSet", "impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>"}, instance = "HashSet<i64>", part = "HashSet<i64>")
+@Rust(value = "std::collections::HashSet", instance = "HashSet<i64>", part = "HashSet<i64>",
+      missing = {"#hasher: returns the BuildHasher; RandomState has no Java class"})
 public final class HashSetI64 implements IntoIterator<Long, HashSetIntoIter<Long>> {
     private java.util.HashSet<Long> set = new java.util.HashSet<>();
     /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */

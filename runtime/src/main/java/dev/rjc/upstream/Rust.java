@@ -56,4 +56,12 @@ public @interface Rust {
 
     /** A difference that is to be resolved: what is missing or wrong for now. A to-do, never a final answer. */
     String revisit() default "";
+
+    /**
+     * On a class: Rust items of this type that have no Java member yet for a known reason, each
+     * written {@code "<id>: <what it waits for>"}, the id as in {@link #value} ({@code "#name"} is
+     * relative to the class). The ports tool lists them as waiting with that reason. A to-do,
+     * never a final answer; an entry for an item that is provided is reported as stale.
+     */
+    String[] missing() default {};
 }

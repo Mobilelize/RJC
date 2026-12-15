@@ -56,6 +56,7 @@ import dev.rjc.rust.primitive.I32;
 import dev.rjc.rust.primitive.I64;
 import dev.rjc.rust.primitive.I8;
 import dev.rjc.rust.primitive.ISize;
+import dev.rjc.rust.primitive.SliceMutU16;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.U128;
 import dev.rjc.rust.primitive.U16;
@@ -81,7 +82,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 3738;
+    static final int FUNCTIONS = 3745;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -297,6 +298,11 @@ class RustFamiliesTest {
     /** The text of a value, in the form the Rust program prints: integers by their Java carrier, floats by their bits. */
     private static String show(Object value) {
         if (value instanceof Character character) return String.valueOf((int) character);
+        if (value instanceof dev.rjc.rust.primitive.SliceMutU16 units) {
+            var parts = new java.util.ArrayList<String>();
+            for (int index = 0; index < units.length; index++) parts.add(String.valueOf((int) units.data[units.offset + index]));
+            return String.join(";", parts);
+        }
         if (value instanceof byte[] array) {
             var parts = new java.util.ArrayList<String>();
             for (byte part : array) parts.add(String.valueOf(part));
@@ -1322,6 +1328,7 @@ class RustFamiliesTest {
             case "u8::carrying_add" -> guard(() -> show(U8.carryingAdd((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]), Boolean.parseBoolean(a[2]))));
             case "u8::borrowing_sub" -> guard(() -> show(U8.borrowingSub((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]), Boolean.parseBoolean(a[2]))));
             case "u8::carrying_mul" -> guard(() -> show(U8.carryingMul((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]), (byte) Long.parseLong(a[2]))));
+            case "u8::carrying_mul_add" -> guard(() -> show(U8.carryingMulAdd((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]), (byte) Long.parseLong(a[2]), (byte) Long.parseLong(a[3]))));
             case "u8::to_le" -> guard(() -> show(U8.toLe((byte) Long.parseLong(a[0]))));
             case "u8::from_le" -> guard(() -> show(U8.fromLe((byte) Long.parseLong(a[0]))));
             case "u8::to_be" -> guard(() -> show(U8.toBe((byte) Long.parseLong(a[0]))));
@@ -1514,6 +1521,7 @@ class RustFamiliesTest {
             case "u16::carrying_add" -> guard(() -> show(U16.carryingAdd((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]), Boolean.parseBoolean(a[2]))));
             case "u16::borrowing_sub" -> guard(() -> show(U16.borrowingSub((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]), Boolean.parseBoolean(a[2]))));
             case "u16::carrying_mul" -> guard(() -> show(U16.carryingMul((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]), (char) Integer.parseInt(a[2]))));
+            case "u16::carrying_mul_add" -> guard(() -> show(U16.carryingMulAdd((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]), (char) Integer.parseInt(a[2]), (char) Integer.parseInt(a[3]))));
             case "u16::to_le" -> guard(() -> show(U16.toLe((char) Integer.parseInt(a[0]))));
             case "u16::from_le" -> guard(() -> show(U16.fromLe((char) Integer.parseInt(a[0]))));
             case "u16::to_be" -> guard(() -> show(U16.toBe((char) Integer.parseInt(a[0]))));
@@ -1692,6 +1700,7 @@ class RustFamiliesTest {
             case "u32::carrying_add" -> guard(() -> show(U32.carryingAdd((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]), Boolean.parseBoolean(a[2]))));
             case "u32::borrowing_sub" -> guard(() -> show(U32.borrowingSub((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]), Boolean.parseBoolean(a[2]))));
             case "u32::carrying_mul" -> guard(() -> show(U32.carryingMul((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]), (int) Long.parseLong(a[2]))));
+            case "u32::carrying_mul_add" -> guard(() -> show(U32.carryingMulAdd((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]), (int) Long.parseLong(a[2]), (int) Long.parseLong(a[3]))));
             case "u32::to_le" -> guard(() -> show(U32.toLe((int) Long.parseLong(a[0]))));
             case "u32::from_le" -> guard(() -> show(U32.fromLe((int) Long.parseLong(a[0]))));
             case "u32::to_be" -> guard(() -> show(U32.toBe((int) Long.parseLong(a[0]))));
@@ -1870,6 +1879,7 @@ class RustFamiliesTest {
             case "u64::carrying_add" -> guard(() -> show(U64.carryingAdd(Long.parseLong(a[0]), Long.parseLong(a[1]), Boolean.parseBoolean(a[2]))));
             case "u64::borrowing_sub" -> guard(() -> show(U64.borrowingSub(Long.parseLong(a[0]), Long.parseLong(a[1]), Boolean.parseBoolean(a[2]))));
             case "u64::carrying_mul" -> guard(() -> show(U64.carryingMul(Long.parseLong(a[0]), Long.parseLong(a[1]), Long.parseLong(a[2]))));
+            case "u64::carrying_mul_add" -> guard(() -> show(U64.carryingMulAdd(Long.parseLong(a[0]), Long.parseLong(a[1]), Long.parseLong(a[2]), Long.parseLong(a[3]))));
             case "u64::to_le" -> guard(() -> show(U64.toLe(Long.parseLong(a[0]))));
             case "u64::from_le" -> guard(() -> show(U64.fromLe(Long.parseLong(a[0]))));
             case "u64::to_be" -> guard(() -> show(U64.toBe(Long.parseLong(a[0]))));
@@ -2048,6 +2058,7 @@ class RustFamiliesTest {
             case "usize::carrying_add" -> guard(() -> show(USize.carryingAdd(Long.parseLong(a[0]), Long.parseLong(a[1]), Boolean.parseBoolean(a[2]))));
             case "usize::borrowing_sub" -> guard(() -> show(USize.borrowingSub(Long.parseLong(a[0]), Long.parseLong(a[1]), Boolean.parseBoolean(a[2]))));
             case "usize::carrying_mul" -> guard(() -> show(USize.carryingMul(Long.parseLong(a[0]), Long.parseLong(a[1]), Long.parseLong(a[2]))));
+            case "usize::carrying_mul_add" -> guard(() -> show(USize.carryingMulAdd(Long.parseLong(a[0]), Long.parseLong(a[1]), Long.parseLong(a[2]), Long.parseLong(a[3]))));
             case "usize::to_le" -> guard(() -> show(USize.toLe(Long.parseLong(a[0]))));
             case "usize::from_le" -> guard(() -> show(USize.fromLe(Long.parseLong(a[0]))));
             case "usize::to_be" -> guard(() -> show(USize.toBe(Long.parseLong(a[0]))));
@@ -2398,6 +2409,7 @@ class RustFamiliesTest {
             case "char::is_digit" -> guard(() -> show(Char.isDigit(Integer.parseInt(a[0]), (int) Long.parseLong(a[1]))));
             case "char::from_digit" -> guard(() -> show(Char.fromDigit((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "char::from_u32" -> guard(() -> show(Char.fromU32((int) Long.parseLong(a[0]))));
+            case "char::encode_utf16" -> guard(() -> show(Char.encodeUtf16(Integer.parseInt(a[0]), dev.rjc.rust.primitive.SliceMutU16.of(new char[Integer.parseInt(a[1])]))));
             case "char::is_alphabetic" -> guard(() -> show(Char.isAlphabetic(Integer.parseInt(a[0]))));
             case "char::is_alphanumeric" -> guard(() -> show(Char.isAlphanumeric(Integer.parseInt(a[0]))));
             case "char::is_numeric" -> guard(() -> show(Char.isNumeric(Integer.parseInt(a[0]))));
@@ -2413,6 +2425,7 @@ class RustFamiliesTest {
     private static String callBool(String function, String[] a) {
         return switch (function) {
             case "bool::then_some" -> guard(() -> show(Bool.thenSome(Boolean.parseBoolean(a[0]), (int) Long.parseLong(a[1]))));
+            case "bool::then" -> guard(() -> show(Bool.then(Boolean.parseBoolean(a[0]), () -> 9)));
             case "bool::from_str" -> guard(() -> show(Bool.fromStr(a[0])));
             default -> throw new AssertionError("no generated function for " + function);
         };

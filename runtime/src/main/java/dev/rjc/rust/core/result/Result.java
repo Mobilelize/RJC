@@ -24,7 +24,10 @@ import java.util.function.Supplier;
  * Rust's {@code core::result::Result}: one record per variant. A Rust method is a default method; where
  * Rust panics it throws {@link Panic}.
  */
-@Rust(value = {"core::result::Result", "impl core::iter::IntoIterator for core::result::Result<T, E>", "impl core::iter::FromIterator<core::result::Result<A, E>> for core::result::Result<V, E>", "impl core::iter::Sum<core::result::Result<U, E>> for core::result::Result<T, E>", "impl core::iter::Product<core::result::Result<U, E>> for core::result::Result<T, E>"}, adapted = "payloads are non-null Java references")
+@Rust(value = {"core::result::Result", "impl core::iter::IntoIterator for core::result::Result<T, E>", "impl core::iter::FromIterator<core::result::Result<A, E>> for core::result::Result<V, E>", "impl core::iter::Sum<core::result::Result<U, E>> for core::result::Result<T, E>", "impl core::iter::Product<core::result::Result<U, E>> for core::result::Result<T, E>"}, adapted = "payloads are non-null Java references",
+      missing = {"#unwrap_or_default: T: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of T",
+                 "core::result::Result<&T, E>::cloned: T: Clone; Java has no Clone of a type parameter, and a Java class with a clone of its own (a Vec) is not copied by returning the same value, as copied does",
+                 "core::result::Result<&mut T, E>::cloned: T: Clone; Java has no Clone of a type parameter, and a Java class with a clone of its own (a Vec) is not copied by returning the same value, as copied does"})
 @RjcMustUse
 public sealed interface Result<T, E> extends IntoIterator<T, ResultIntoIter<T>> permits Result.Ok, Result.Err {
     /** {@code core::result::Result::Ok}. */

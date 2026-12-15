@@ -746,6 +746,16 @@ public final class USize {
     }
 
     /**
+     * {@code usize::carrying_mul_add}: {@code const fn(self, rhs: Self, carry: Self, add: Self) -> (Self, Self)}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#carrying_mul_add")
+    public static Tuple2<Long, Long> carryingMulAdd(long self, long rhs, long carry, long add) {
+        long low = self * rhs; long high = dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs); long total = low + carry; if (Long.compareUnsigned(total, low) < 0) high++; long sum = total + add; if (Long.compareUnsigned(sum, total) < 0) high++; return new Tuple2<>(sum, high);
+    }
+
+    /**
      * {@code usize::to_le}: {@code const fn(self) -> Self}.
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      */

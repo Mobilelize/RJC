@@ -9,8 +9,8 @@ HashMap's entry follows hashbrown 0.16.1 src/rustc_entry.rs: rustc_entry (34-53)
 before it returns a vacant entry, and a vacant insert (512) uses that place without growing. The
 map class passes the entry what to do to its capacity count when an entry inserts or removes.
 
-Rust functions not written: Entry::or_default (V: Default; Java cannot make a V without a
-function, which or_insert_with already takes).
+Rust functions not written: Entry::or_default, declared in MISSING (V: Default; Java cannot make a
+V without a function, which or_insert_with already takes).
 
 The map classes' entry, first_entry and last_entry are rules of their generators; the tests here
 run every entry function from states and keys built as the Rust program builds them.
@@ -61,7 +61,9 @@ VACANT_RULES = {
 TYPES = {"Entry": ENTRY_RULES, "OccupiedEntry": OCCUPIED_RULES, "VacantEntry": VACANT_RULES}
 ADAPTED = {"Entry::key": "Rust gives &K; here the key", "OccupiedEntry::key": "Rust gives &K; here the key",
            "VacantEntry::key": "Rust gives &K; here the key"}
-NOT_PROVIDED = {"or_default": "V: Default has no Java counterpart; or_insert_with takes the function"}
+# Not provided yet: name -> what it waits for (written into Entry's @Rust(missing)).
+MISSING = {"#or_default": "V: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of V; "
+                          "or_insert_with takes the function"}
 
 
 def java_class(prefix, name):
@@ -128,7 +130,7 @@ import java.util.function.Supplier;
  * variant. The map's {{@code entry}} gives it; the entry keeps the map from changing meanwhile, as
  * Rust's borrow does.
  */
-@Rust(value = "{module}::Entry", adapted = "one record per variant; the allocator is the global one")
+@Rust(value = "{module}::Entry", adapted = "one record per variant; the allocator is the global one"{families.missing_tag(MISSING)})
 public sealed interface {entry}<K, V> permits {entry}.Vacant, {entry}.Occupied {{
     /** {{@code {module}::Entry::Vacant}}. */
     @Rust("#Vacant")
