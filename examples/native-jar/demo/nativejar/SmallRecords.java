@@ -14,8 +14,7 @@ public final class SmallRecords implements NativeObject {
     }
 
     public static Pair pair(float low, float high) {
-        if (low <= high) return new Pair(low, high);
-        return new Pair(high, low);
+        return low <= high ? new Pair(low, high) : new Pair(high, low);
     }
 
     public static Flags flags(int seed) {

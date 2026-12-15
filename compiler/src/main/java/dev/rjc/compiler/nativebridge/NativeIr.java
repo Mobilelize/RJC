@@ -339,7 +339,9 @@ final class NativeIr {
     record Select(Expr condition, Expr onTrue, Expr onFalse) implements Expr {
         Select {
             requireType(condition, Primitive.BOOL);
-            requireType(onFalse, onTrue.type() instanceof RustValue value ? value : PrimitiveSemantics.primitive(onTrue));
+            // A record of the native scope is a Copy struct: both arms have its layout.
+            requireType(onFalse, onTrue.type() instanceof RustValue || onTrue.type() instanceof ValueRecord
+                    ? onTrue.type() : PrimitiveSemantics.primitive(onTrue));
         }
         @Override public Type type() { return onTrue.type(); }
     }

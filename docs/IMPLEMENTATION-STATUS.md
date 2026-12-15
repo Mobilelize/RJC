@@ -4,6 +4,11 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### A choice of records (2026-12-15)
+
+`condition ? recordA : recordB` works wherever native code takes a record value; only the chosen
+arm runs ([decision](ARCHITECTURE.md)). Example `RecordChoices` runs in `NativeExecutionTest`.
+
 ### Small records in one register (2026-12-15)
 
 A record result of at most 64 bits is returned as one long and taken apart by the binding; wider
@@ -57,7 +62,7 @@ shared arrays; the example `SharedWorld` printed the same five times on each of 
 With `view` many threads read one array; the example `SharedReading` did the same. Closing the view
 and freeing the array while four threads read, 2,000 to 4,000 times on each of Java 8, 17, 21 and
 25, gave only the documented exceptions.
-`rjcVerifyLocal` passed with 450 JUnit tests and 42 Python tool tests.
+`rjcVerifyLocal` passed with 451 JUnit tests and 42 Python tool tests.
 
 ### Critical calls without an annotation (2026-12-14)
 

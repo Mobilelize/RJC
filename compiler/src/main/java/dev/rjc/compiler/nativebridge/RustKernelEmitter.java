@@ -850,6 +850,12 @@ public final class RustKernelEmitter {
         private Expr recordValue(ExpressionTree expression, NativeRecord representation, Map<Element, Local> names,
                                  Collection<ExecutableElement> callees) {
             while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+            // condition ? a : b of a record: Rust's if, which evaluates the chosen arm only, as Java does.
+            if (expression instanceof ConditionalExpressionTree select) {
+                return new Select(PrimitiveSemantics.convert(scalar(select.getCondition(), names, callees), Primitive.BOOL),
+                        recordValue(select.getTrueExpression(), representation, names, callees),
+                        recordValue(select.getFalseExpression(), representation, names, callees));
+            }
             var place = recordProjection(expression, names, callees);
             if (place != null && place.type().equals(representation.layout())
                     && (place.projections().stream().noneMatch(Index.class::isInstance) || place.indexedRead())) return new Read(place);

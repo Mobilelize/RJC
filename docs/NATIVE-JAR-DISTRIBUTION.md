@@ -247,6 +247,9 @@ A record that holds a shared array cannot be returned: the array is only lent fo
 A small record, one whose numbers take at most 64 bits (two floats, an int and a float, four
 shorts), comes back in one register and costs about as much as returning a number.
 
+A record can be chosen with `?:`: `return a <= b ? new Pair(a, b) : new Pair(b, a);`, also for a
+local, an argument or `bodies.set(i, slow ? stopped : body)`. Only the chosen side runs, as in Java.
+
 As in Rust, one array cannot be passed twice to one call, and an object cannot be passed to its own
 method: the call throws `IllegalArgumentException`.
 

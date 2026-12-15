@@ -333,6 +333,19 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-05 — A choice of records
+
+`condition ? recordA : recordB` is a record value wherever one is: a result, a local, a component of
+a new record, `SharedArray.set`, a field of a native object. It is `NativeIr.Select`, whose
+invariant now admits a record layout for both arms (a record of the native scope is a `Copy`
+struct), written as Rust's `if c { a } else { b }`.
+
+- **Lazy as in Java:** only the chosen arm runs, so a division by zero in the other arm does not
+  fail; a fault in the condition fails before either arm (example `RecordChoices`).
+- **Each arm** is any record value native code takes: a new record, an element, a local, a field, a
+  native call, another choice.
+- No speed claim: the choice is a branch or a select that rustc picks; nothing was measured.
+
 ### D-2026-12-15-04 — Small records come back in one register
 
 A native method that returns a record whose primitives take at most 64 bits returns them as one

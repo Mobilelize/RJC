@@ -308,10 +308,12 @@ class NativeJarPackagingTest {
                 binding::record);
         // A record of at most 64 bits is the long that the export returns.
         Path small = Files.writeString(dir.resolve("Small.java"), "public record Small(short count, boolean seen, float x) {}");
-        Files.writeString(source, "public final class Kernels { public static Small make(float x) { return new Small((short) -2, x > 0, x); } }");
+        Files.writeString(source, "public final class Kernels { public static Small make(float x) { "
+                + "return x > 0 ? new Small((short) -2, true, x) : new Small((short) 3, false, -x); } }");
         var packed = RustKernelEmitter.translate(source, true, List.of(small));
         assertTrue(packed.rust().contains("((value.field0 as u16 as u64) | ((value.field1 as u64) << 16) | ((value.field2.to_bits() as u64) << 17)) as i64"),
                 packed::rust);
+        assertTrue(packed.rust().contains("(if (arg0 > (0_i32 as f32)) { RjcRecord0 { field0: ((-2_i32) as i16), field1: true, field2: arg0 } } else { RjcRecord0 {"), packed::rust);
         var smallBinding = packed.bindings().getFirst();
         assertEquals(RustKernelEmitter.Binding.PACKED, smallBinding.slots());
         assertEquals("new Small((short) __rjc_bits, (((__rjc_bits >>> 16) & 1L) != 0L), java.lang.Float.intBitsToFloat((int) (__rjc_bits >>> 17)))",
