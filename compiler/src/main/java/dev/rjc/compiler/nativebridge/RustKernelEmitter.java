@@ -138,8 +138,22 @@ public final class RustKernelEmitter {
             // A path is one name, as a table entry names it: RjcItem::java.
             while (index < text.length() && (Character.isLetterOrDigit(text.charAt(index)) || text.charAt(index) == '_'
                     || text.charAt(index) == ':')) index++;
+            int end = index;
+            // name::<4>(...): a call with const or type arguments is a call of name.
+            if (index + 1 < text.length() && text.charAt(index) == '<' && text.charAt(index - 1) == ':'
+                    && text.charAt(index - 2) == ':') {
+                int depth = 0, scan = index;
+                for (; scan < text.length(); scan++) {
+                    if (text.charAt(scan) == '<') depth++;
+                    else if (text.charAt(scan) == '>' && --depth == 0) break;
+                }
+                if (scan + 1 < text.length() && text.charAt(scan + 1) == '(') {
+                    end = index - 2;
+                    index = scan + 1;
+                }
+            }
             if (index < text.length() && text.charAt(index) == '(') {
-                String name = text.subSequence(begin, index).toString();
+                String name = text.subSequence(begin, end).toString();
                 names.add(name);
                 // and each shorter path that ends the name: a::b::c also calls b::c and c
                 for (int separator = name.indexOf("::"); separator >= 0; separator = name.indexOf("::", separator + 2)) {
@@ -2428,6 +2442,19 @@ public final class RustKernelEmitter {
             var arguments = new ArrayList<Expr>();
             var parameters = new ArrayList<Type>();
             var borrowed = new HashSet<Local>();
+            // Rust's const N (first_chunk::<N>): the first Java argument, a compile-time constant.
+            String called = intrinsic.rustName;
+            int constant = intrinsic.constArgument() ? 0 : -1;
+            if (constant == 0) {
+                var given = call.getArguments().get(0);
+                Long value = scalar(given, names, callees) instanceof Constant fixed && fixed.value() instanceof Number number
+                        && fixed.type() != Primitive.F32 && fixed.type() != Primitive.F64 ? number.longValue() : null;
+                if (value == null || value < 0 || value > Integer.MAX_VALUE) {
+                    throw unsupported(given, "Rust's N of " + library.getSimpleName() + "." + target.getSimpleName()
+                            + " is a const generic: native code needs a compile-time constant from 0 to 2147483647 here");
+                }
+                called = intrinsic.rustName + "::<" + value + ">";
+            }
             if (intrinsic.receiver) {
                 if (!(call.getMethodSelect() instanceof MemberSelectTree select)) {
                     throw unsupported(call, "a Rust library method needs an explicit receiver");
@@ -2440,6 +2467,7 @@ public final class RustKernelEmitter {
                 parameters.add(receiver.type());
             }
             for (int index = 0; index < call.getArguments().size(); index++) {
+                if (index == constant) continue;           // given as ::<N>, not as an argument
                 var function = closure(call.getArguments().get(index), method.getParameterTypes().get(index), names, callees);
                 if (function != null) {
                     arguments.add(function);
@@ -2468,7 +2496,7 @@ public final class RustKernelEmitter {
                 arguments.add(value);
                 parameters.add(expected);
             }
-            return new StaticCall(intrinsic.rustName, new Signature(result, parameters), arguments, intrinsic.fallible, intrinsic.moves);
+            return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible, intrinsic.moves);
         }
 
         private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator";
@@ -2643,6 +2671,10 @@ public final class RustKernelEmitter {
                     target.getParameters().size());
             if (intrinsic == null || intrinsic.receiver == isStatic) {
                 throw unsupported(reference, owner.getSimpleName() + "." + target.getSimpleName() + " has no native form yet");
+            }
+            if (intrinsic.constArgument()) {
+                throw unsupported(reference, "Rust's N of " + owner.getSimpleName() + "." + target.getSimpleName()
+                        + " is a const generic: call it with a compile-time constant, not through a method reference");
             }
             if (intrinsic.receiver) {
                 // Type::method, where the function's first parameter is the receiver, is not provided.

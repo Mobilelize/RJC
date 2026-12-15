@@ -3899,6 +3899,14 @@ final class RustIntrinsic {{
         return owner + "#" + name + "#" + parameters;
     }}
 
+    /**
+     * Whether the wrapper takes Rust's const N (fn name<const N: usize>, as first_chunk::<N>): the
+     * first Java argument after the receiver is N, which a call gives as ::<N>, never as a value.
+     */
+    boolean constArgument() {{
+        return rustSource.startsWith("#[inline]\\nfn " + rustName + "<const N: usize");
+    }}
+
     static RustIntrinsic find(String javaOwner, String javaName, int parameters) {{
         return BY_MEMBER.get(key(javaOwner, javaName, parameters));
     }}

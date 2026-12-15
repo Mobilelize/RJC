@@ -284,6 +284,15 @@ VecI32 twice = copy.asSlice().repeat(2);
 `firstMut()` and the other `&mut` accessors give a `Place` on the JVM; native code refuses them
 for now.
 
+Rust's fixed-size chunks take N as an argument. In native code it must be a constant, because
+Rust compiles one function per N:
+
+```java
+final long PAIR = 2;
+var head = values.asSlice().firstChunk(PAIR);   // Rust's first_chunk::<2>
+var tail = values.asSlice().lastChunk(3);       // a literal works too; a variable n is refused
+```
+
 ## Platform matrix
 
 All six triples appear in pinned rustc's `--print target-list`. This establishes

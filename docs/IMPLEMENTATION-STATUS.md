@@ -4,6 +4,12 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Fixed-size chunks with a constant N (2026-12-15)
+
+`firstChunk(2)`, `lastChunk(n)`, `splitFirstChunk`, `splitLastChunk`, `asArray` and the `_mut`
+forms take Rust's const N as an argument. Native code needs it to be a compile-time constant and
+calls Rust's own `first_chunk::<2>` ([decision](ARCHITECTURE.md)).
+
 ### Slice methods of alloc (2026-12-15)
 
 The slice classes have Rust's `sort`, `sort_by_key`, `to_vec`, `repeat`, `to_ascii_uppercase`,

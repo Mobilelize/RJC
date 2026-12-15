@@ -300,6 +300,48 @@ public final class SliceF32 implements IntoIterator<Float, IterF32>, RustEq<Slic
     }
 
     /**
+     * {@code slice::as_array}: {@code impl<T> const fn<const N: usize>(&self) -> Option<&[T; N]>}.
+     */
+    @Rust(value = "#as_array", part = "&[f32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceF32> asArray(long n) {
+        return (long) length == n ? Option.some(new SliceF32(data, offset, length)) : Option.none();
+    }
+
+    /**
+     * {@code slice::first_chunk}: {@code impl<T> const fn<const N: usize>(&self) -> Option<&[T; N]>}.
+     */
+    @Rust(value = "#first_chunk", part = "&[f32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceF32> firstChunk(long n) {
+        return Long.compareUnsigned(length, n) < 0 ? Option.none() : Option.some(new SliceF32(data, offset, (int) n));
+    }
+
+    /**
+     * {@code slice::last_chunk}: {@code impl<T> const fn<const N: usize>(&self) -> Option<&[T; N]>}.
+     */
+    @Rust(value = "#last_chunk", part = "&[f32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceF32> lastChunk(long n) {
+        return Long.compareUnsigned(length, n) < 0 ? Option.none() : Option.some(new SliceF32(data, offset + length - (int) n, (int) n));
+    }
+
+    /**
+     * {@code slice::split_first_chunk}: {@code impl<T> const fn<const N: usize>(&self) -> Option<(&[T; N], &[T])>}.
+     */
+    @Rust(value = "#split_first_chunk", part = "&[f32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<Tuple2<SliceF32, SliceF32>> splitFirstChunk(long n) {
+        if (Long.compareUnsigned(length, n) < 0) return Option.none();
+        return Option.some(new Tuple2<>(new SliceF32(data, offset, (int) n), new SliceF32(data, offset + (int) n, length - (int) n)));
+    }
+
+    /**
+     * {@code slice::split_last_chunk}: {@code impl<T> const fn<const N: usize>(&self) -> Option<(&[T], &[T; N])>}.
+     */
+    @Rust(value = "#split_last_chunk", part = "&[f32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<Tuple2<SliceF32, SliceF32>> splitLastChunk(long n) {
+        if (Long.compareUnsigned(length, n) < 0) return Option.none();
+        return Option.some(new Tuple2<>(new SliceF32(data, offset, length - (int) n), new SliceF32(data, offset + length - (int) n, (int) n)));
+    }
+
+    /**
      * {@code slice::to_vec}: {@code impl<T> fn(&self) -> Vec<T> where T: Clone}.
      */
     @Rust(value = "#to_vec", part = "&[f32]")

@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-10 — Rust's const N as a compile-time constant argument
+
+Java has no const generics. A Rust function with `const N: usize` (`first_chunk::<N>`) takes N
+as its first Java argument, `long n`; the `[T; N]` it returns is a slice view of n elements. On
+the JVM n may be any value. In native code the table row's wrapper is
+`fn name<const N: usize>(...)` (`RustIntrinsic.constArgument()`), and the call site requires the
+argument to lower to a constant (a literal or a `final` constant that javac folds) from 0 to
+2^31 - 1, which it passes as `name::<4>(...)`: Rust's own function runs, monomorphized for that
+N. Any other argument, and a method reference to such a function, is refused at build time; there
+is no runtime-N fallback. `calledNames` reads `name::<...>(` as a call of `name`, so the wrapper is
+emitted.
+
+Provided this way: `as_array`, `first_chunk`, `last_chunk`, `split_first_chunk`,
+`split_last_chunk` (native) and their `_mut` forms (JVM; an `Option<&mut [T; N]>` has no native
+form yet). The rustc cases unroll N over 0, 1, 2, 3, 5, and the `_mut` cases write through the
+array part. Not yet: `as_chunks`, `as_rchunks`, `as_flattened` (their `_mut` forms) and
+`array_windows`, which need a slice of arrays `&[[T; N]]`.
+
 ### D-2026-12-15-09 — Slice methods of alloc and the &mut accessors
 
 `tools/generate_slice.py` gains rules for `sort`, `sort_by_key` (stable: Java's sort of objects is

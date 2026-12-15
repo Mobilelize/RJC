@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4460 | provided | has a Java counterpart (@Rust) |
+| 4470 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3897 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 7858 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2678 | open | stable, safe, on every target, no Java counterpart yet |
+| 2668 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -175,7 +175,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `i64` | 112 of 118 | 112 of 142 |
 | `i8` | 112 of 118 | 112 of 142 |
 | `isize` | 112 of 118 | 112 of 142 |
-| `slice` | 78 of 131 | 78 of 161 |
+| `slice` | 88 of 131 | 88 of 161 |
 | `std::collections::HashMap` | 29 of 33 | 29 of 38 |
 | `std::collections::HashSet` | 27 of 30 | 27 of 37 |
 | `std::collections::hash_map::Drain` | 0 of 0 | 0 of 0 |
@@ -9458,6 +9458,42 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice` | `dev.rjc.rust.primitive.SliceMutU64` | part: &mut [u64] |
 | `slice` | `dev.rjc.rust.primitive.SliceMutU8` | part: &mut [u8] |
 | `slice` | `dev.rjc.rust.primitive.SliceMutUSize` | part: &mut [usize] |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceF32.asArray` | part: &[f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceF64.asArray` | part: &[f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceI16.asArray` | part: &[i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceI32.asArray` | part: &[i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceI64.asArray` | part: &[i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceI8.asArray` | part: &[i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceISize.asArray` | part: &[isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceU16.asArray` | part: &[u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceU32.asArray` | part: &[u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceU64.asArray` | part: &[u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceU8.asArray` | part: &[u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceUSize.asArray` | part: &[usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutF32.asArray` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutF64.asArray` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutI16.asArray` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutI32.asArray` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutI64.asArray` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutI8.asArray` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutISize.asArray` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutU16.asArray` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutU32.asArray` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutU64.asArray` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutU8.asArray` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutUSize.asArray` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutF32.asMutArray` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutF64.asMutArray` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutI16.asMutArray` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutI32.asMutArray` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutI64.asMutArray` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutI8.asMutArray` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutISize.asMutArray` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutU16.asMutArray` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutU32.asMutArray` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutU64.asMutArray` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutU8.asMutArray` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutUSize.asMutArray` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
 | `slice::binary_search` | `dev.rjc.runtime.SharedArray.binarySearch` | part: &[T]; adapted: a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives; the result is the int of Arrays.binarySearch |
 | `slice::binary_search` | `dev.rjc.runtime.SharedView.binarySearch` | part: &[T] of a view; adapted: a method of SharedView<T>: SharedArray.binarySearch on the viewed elements |
 | `slice::binary_search` | `dev.rjc.rust.primitive.SliceI16.binarySearch` | part: &[i16] |
@@ -9769,6 +9805,42 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::first` | `dev.rjc.rust.primitive.SliceMutU64.first` | part: &mut [u64] |
 | `slice::first` | `dev.rjc.rust.primitive.SliceMutU8.first` | part: &mut [u8] |
 | `slice::first` | `dev.rjc.rust.primitive.SliceMutUSize.first` | part: &mut [usize] |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceF32.firstChunk` | part: &[f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceF64.firstChunk` | part: &[f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceI16.firstChunk` | part: &[i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceI32.firstChunk` | part: &[i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceI64.firstChunk` | part: &[i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceI8.firstChunk` | part: &[i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceISize.firstChunk` | part: &[isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceU16.firstChunk` | part: &[u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceU32.firstChunk` | part: &[u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceU64.firstChunk` | part: &[u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceU8.firstChunk` | part: &[u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceUSize.firstChunk` | part: &[usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutF32.firstChunk` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutF64.firstChunk` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutI16.firstChunk` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutI32.firstChunk` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutI64.firstChunk` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutI8.firstChunk` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutISize.firstChunk` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutU16.firstChunk` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutU32.firstChunk` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutU64.firstChunk` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutU8.firstChunk` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutUSize.firstChunk` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF32.firstChunkMut` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF64.firstChunkMut` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI16.firstChunkMut` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI32.firstChunkMut` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI64.firstChunkMut` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI8.firstChunkMut` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutISize.firstChunkMut` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU16.firstChunkMut` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU32.firstChunkMut` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU64.firstChunkMut` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU8.firstChunkMut` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutUSize.firstChunkMut` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
 | `slice::first_mut` | `dev.rjc.rust.primitive.SliceMutF32.firstMut` | part: &mut [f32]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
 | `slice::first_mut` | `dev.rjc.rust.primitive.SliceMutF64.firstMut` | part: &mut [f64]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
 | `slice::first_mut` | `dev.rjc.rust.primitive.SliceMutI16.firstMut` | part: &mut [i16]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
@@ -9989,6 +10061,42 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::last` | `dev.rjc.rust.primitive.SliceMutU64.last` | part: &mut [u64] |
 | `slice::last` | `dev.rjc.rust.primitive.SliceMutU8.last` | part: &mut [u8] |
 | `slice::last` | `dev.rjc.rust.primitive.SliceMutUSize.last` | part: &mut [usize] |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceF32.lastChunk` | part: &[f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceF64.lastChunk` | part: &[f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceI16.lastChunk` | part: &[i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceI32.lastChunk` | part: &[i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceI64.lastChunk` | part: &[i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceI8.lastChunk` | part: &[i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceISize.lastChunk` | part: &[isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceU16.lastChunk` | part: &[u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceU32.lastChunk` | part: &[u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceU64.lastChunk` | part: &[u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceU8.lastChunk` | part: &[u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceUSize.lastChunk` | part: &[usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutF32.lastChunk` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutF64.lastChunk` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutI16.lastChunk` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutI32.lastChunk` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutI64.lastChunk` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutI8.lastChunk` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutISize.lastChunk` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutU16.lastChunk` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutU32.lastChunk` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutU64.lastChunk` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutU8.lastChunk` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutUSize.lastChunk` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF32.lastChunkMut` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF64.lastChunkMut` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI16.lastChunkMut` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI32.lastChunkMut` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI64.lastChunkMut` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI8.lastChunkMut` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutISize.lastChunkMut` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU16.lastChunkMut` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU32.lastChunkMut` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU64.lastChunkMut` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU8.lastChunkMut` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutUSize.lastChunkMut` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
 | `slice::last_mut` | `dev.rjc.rust.primitive.SliceMutF32.lastMut` | part: &mut [f32]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
 | `slice::last_mut` | `dev.rjc.rust.primitive.SliceMutF64.lastMut` | part: &mut [f64]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
 | `slice::last_mut` | `dev.rjc.rust.primitive.SliceMutI16.lastMut` | part: &mut [i16]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
@@ -10440,6 +10548,42 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::split_first` | `dev.rjc.rust.primitive.SliceMutU64.splitFirst` | part: &mut [u64] |
 | `slice::split_first` | `dev.rjc.rust.primitive.SliceMutU8.splitFirst` | part: &mut [u8] |
 | `slice::split_first` | `dev.rjc.rust.primitive.SliceMutUSize.splitFirst` | part: &mut [usize] |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceF32.splitFirstChunk` | part: &[f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceF64.splitFirstChunk` | part: &[f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceI16.splitFirstChunk` | part: &[i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceI32.splitFirstChunk` | part: &[i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceI64.splitFirstChunk` | part: &[i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceI8.splitFirstChunk` | part: &[i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceISize.splitFirstChunk` | part: &[isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceU16.splitFirstChunk` | part: &[u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceU32.splitFirstChunk` | part: &[u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceU64.splitFirstChunk` | part: &[u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceU8.splitFirstChunk` | part: &[u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceUSize.splitFirstChunk` | part: &[usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutF32.splitFirstChunk` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutF64.splitFirstChunk` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutI16.splitFirstChunk` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutI32.splitFirstChunk` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutI64.splitFirstChunk` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutI8.splitFirstChunk` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutISize.splitFirstChunk` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutU16.splitFirstChunk` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutU32.splitFirstChunk` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutU64.splitFirstChunk` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutU8.splitFirstChunk` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutUSize.splitFirstChunk` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF32.splitFirstChunkMut` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF64.splitFirstChunkMut` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI16.splitFirstChunkMut` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI32.splitFirstChunkMut` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI64.splitFirstChunkMut` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI8.splitFirstChunkMut` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutISize.splitFirstChunkMut` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU16.splitFirstChunkMut` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU32.splitFirstChunkMut` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU64.splitFirstChunkMut` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU8.splitFirstChunkMut` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutUSize.splitFirstChunkMut` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
 | `slice::split_first_mut` | `dev.rjc.rust.primitive.SliceMutF32.splitFirstMut` | part: &mut [f32]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
 | `slice::split_first_mut` | `dev.rjc.rust.primitive.SliceMutF64.splitFirstMut` | part: &mut [f64]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
 | `slice::split_first_mut` | `dev.rjc.rust.primitive.SliceMutI16.splitFirstMut` | part: &mut [i16]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
@@ -10512,6 +10656,42 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::split_last` | `dev.rjc.rust.primitive.SliceMutU64.splitLast` | part: &mut [u64] |
 | `slice::split_last` | `dev.rjc.rust.primitive.SliceMutU8.splitLast` | part: &mut [u8] |
 | `slice::split_last` | `dev.rjc.rust.primitive.SliceMutUSize.splitLast` | part: &mut [usize] |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceF32.splitLastChunk` | part: &[f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceF64.splitLastChunk` | part: &[f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceI16.splitLastChunk` | part: &[i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceI32.splitLastChunk` | part: &[i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceI64.splitLastChunk` | part: &[i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceI8.splitLastChunk` | part: &[i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceISize.splitLastChunk` | part: &[isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceU16.splitLastChunk` | part: &[u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceU32.splitLastChunk` | part: &[u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceU64.splitLastChunk` | part: &[u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceU8.splitLastChunk` | part: &[u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceUSize.splitLastChunk` | part: &[usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutF32.splitLastChunk` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutF64.splitLastChunk` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutI16.splitLastChunk` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutI32.splitLastChunk` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutI64.splitLastChunk` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutI8.splitLastChunk` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutISize.splitLastChunk` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutU16.splitLastChunk` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutU32.splitLastChunk` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutU64.splitLastChunk` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutU8.splitLastChunk` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutUSize.splitLastChunk` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF32.splitLastChunkMut` | part: &mut [f32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF64.splitLastChunkMut` | part: &mut [f64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI16.splitLastChunkMut` | part: &mut [i16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI32.splitLastChunkMut` | part: &mut [i32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI64.splitLastChunkMut` | part: &mut [i64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI8.splitLastChunkMut` | part: &mut [i8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutISize.splitLastChunkMut` | part: &mut [isize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU16.splitLastChunkMut` | part: &mut [u16]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU32.splitLastChunkMut` | part: &mut [u32]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU64.splitLastChunkMut` | part: &mut [u64]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU8.splitLastChunkMut` | part: &mut [u8]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutUSize.splitLastChunkMut` | part: &mut [usize]; adapted: Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements |
 | `slice::split_last_mut` | `dev.rjc.rust.primitive.SliceMutF32.splitLastMut` | part: &mut [f32]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
 | `slice::split_last_mut` | `dev.rjc.rust.primitive.SliceMutF64.splitLastMut` | part: &mut [f64]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
 | `slice::split_last_mut` | `dev.rjc.rust.primitive.SliceMutI16.splitLastMut` | part: &mut [i16]; adapted: the &mut T is a Place over the element: Java has no reference into an array |
@@ -18949,6 +19129,42 @@ the method or its class; an unstated difference fails the gate.
 | `isize::wrapping_shr` | `dev.rjc.rust.primitive.ISize.wrappingShr` | `long(long, int)` | `long(long, int)` | same |
 | `isize::wrapping_sub` | `dev.rjc.rust.primitive.ISize.wrappingSub` | `long(long, long)` | `long(long, long)` | same |
 | `isize::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.ISize.wrappingSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceF32.asArray` | `no rule: const generic parameter N` | `Option<SliceF32>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceF64.asArray` | `no rule: const generic parameter N` | `Option<SliceF64>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceI16.asArray` | `no rule: const generic parameter N` | `Option<SliceI16>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceI32.asArray` | `no rule: const generic parameter N` | `Option<SliceI32>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceI64.asArray` | `no rule: const generic parameter N` | `Option<SliceI64>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceI8.asArray` | `no rule: const generic parameter N` | `Option<SliceI8>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceISize.asArray` | `no rule: const generic parameter N` | `Option<SliceISize>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutF32.asArray` | `no rule: const generic parameter N` | `Option<SliceF32>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutF64.asArray` | `no rule: const generic parameter N` | `Option<SliceF64>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutI16.asArray` | `no rule: const generic parameter N` | `Option<SliceI16>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutI32.asArray` | `no rule: const generic parameter N` | `Option<SliceI32>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutI64.asArray` | `no rule: const generic parameter N` | `Option<SliceI64>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutI8.asArray` | `no rule: const generic parameter N` | `Option<SliceI8>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutISize.asArray` | `no rule: const generic parameter N` | `Option<SliceISize>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutU16.asArray` | `no rule: const generic parameter N` | `Option<SliceU16>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutU32.asArray` | `no rule: const generic parameter N` | `Option<SliceU32>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutU64.asArray` | `no rule: const generic parameter N` | `Option<SliceU64>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutU8.asArray` | `no rule: const generic parameter N` | `Option<SliceU8>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceMutUSize.asArray` | `no rule: const generic parameter N` | `Option<SliceUSize>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceU16.asArray` | `no rule: const generic parameter N` | `Option<SliceU16>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceU32.asArray` | `no rule: const generic parameter N` | `Option<SliceU32>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceU64.asArray` | `no rule: const generic parameter N` | `Option<SliceU64>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceU8.asArray` | `no rule: const generic parameter N` | `Option<SliceU8>(long)` | differs, stated |
+| `slice::as_array` | `dev.rjc.rust.primitive.SliceUSize.asArray` | `no rule: const generic parameter N` | `Option<SliceUSize>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutF32.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutF32>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutF64.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutF64>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutI16.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutI16>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutI32.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutI32>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutI64.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutI64>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutI8.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutI8>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutISize.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutISize>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutU16.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutU16>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutU32.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutU32>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutU64.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutU64>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutU8.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutU8>(long)` | differs, stated |
+| `slice::as_mut_array` | `dev.rjc.rust.primitive.SliceMutUSize.asMutArray` | `no rule: const generic parameter N` | `Option<SliceMutUSize>(long)` | differs, stated |
 | `slice::binary_search` | `dev.rjc.runtime.SharedArray.binarySearch` | `no rule: methods of the primitive type slice have no rule yet` | `int(T)` | differs, stated |
 | `slice::binary_search` | `dev.rjc.runtime.SharedView.binarySearch` | `no rule: methods of the primitive type slice have no rule yet` | `int(T)` | differs, stated |
 | `slice::binary_search` | `dev.rjc.rust.primitive.SliceI16.binarySearch` | `Result<Long, Long>(short)` | `Result<Long,Long>(short)` | same |
@@ -19260,6 +19476,42 @@ the method or its class; an unstated difference fails the gate.
 | `slice::first` | `dev.rjc.rust.primitive.SliceU64.first` | `Option<Long>()` | `Option<Long>()` | same |
 | `slice::first` | `dev.rjc.rust.primitive.SliceU8.first` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `slice::first` | `dev.rjc.rust.primitive.SliceUSize.first` | `Option<Long>()` | `Option<Long>()` | same |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceF32.firstChunk` | `no rule: const generic parameter N` | `Option<SliceF32>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceF64.firstChunk` | `no rule: const generic parameter N` | `Option<SliceF64>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceI16.firstChunk` | `no rule: const generic parameter N` | `Option<SliceI16>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceI32.firstChunk` | `no rule: const generic parameter N` | `Option<SliceI32>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceI64.firstChunk` | `no rule: const generic parameter N` | `Option<SliceI64>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceI8.firstChunk` | `no rule: const generic parameter N` | `Option<SliceI8>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceISize.firstChunk` | `no rule: const generic parameter N` | `Option<SliceISize>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutF32.firstChunk` | `no rule: const generic parameter N` | `Option<SliceF32>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutF64.firstChunk` | `no rule: const generic parameter N` | `Option<SliceF64>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutI16.firstChunk` | `no rule: const generic parameter N` | `Option<SliceI16>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutI32.firstChunk` | `no rule: const generic parameter N` | `Option<SliceI32>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutI64.firstChunk` | `no rule: const generic parameter N` | `Option<SliceI64>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutI8.firstChunk` | `no rule: const generic parameter N` | `Option<SliceI8>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutISize.firstChunk` | `no rule: const generic parameter N` | `Option<SliceISize>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutU16.firstChunk` | `no rule: const generic parameter N` | `Option<SliceU16>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutU32.firstChunk` | `no rule: const generic parameter N` | `Option<SliceU32>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutU64.firstChunk` | `no rule: const generic parameter N` | `Option<SliceU64>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutU8.firstChunk` | `no rule: const generic parameter N` | `Option<SliceU8>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceMutUSize.firstChunk` | `no rule: const generic parameter N` | `Option<SliceUSize>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceU16.firstChunk` | `no rule: const generic parameter N` | `Option<SliceU16>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceU32.firstChunk` | `no rule: const generic parameter N` | `Option<SliceU32>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceU64.firstChunk` | `no rule: const generic parameter N` | `Option<SliceU64>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceU8.firstChunk` | `no rule: const generic parameter N` | `Option<SliceU8>(long)` | differs, stated |
+| `slice::first_chunk` | `dev.rjc.rust.primitive.SliceUSize.firstChunk` | `no rule: const generic parameter N` | `Option<SliceUSize>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF32.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutF32>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF64.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutF64>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI16.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutI16>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI32.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutI32>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI64.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutI64>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI8.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutI8>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutISize.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutISize>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU16.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutU16>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU32.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutU32>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU64.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutU64>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU8.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutU8>(long)` | differs, stated |
+| `slice::first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutUSize.firstChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutUSize>(long)` | differs, stated |
 | `slice::first_mut` | `dev.rjc.rust.primitive.SliceMutF32.firstMut` | `Option<Float>()` | `Option<Place<Float>>()` | differs, stated |
 | `slice::first_mut` | `dev.rjc.rust.primitive.SliceMutF64.firstMut` | `Option<Double>()` | `Option<Place<Double>>()` | differs, stated |
 | `slice::first_mut` | `dev.rjc.rust.primitive.SliceMutI16.firstMut` | `Option<Short>()` | `Option<Place<Short>>()` | differs, stated |
@@ -19480,6 +19732,42 @@ the method or its class; an unstated difference fails the gate.
 | `slice::last` | `dev.rjc.rust.primitive.SliceU64.last` | `Option<Long>()` | `Option<Long>()` | same |
 | `slice::last` | `dev.rjc.rust.primitive.SliceU8.last` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `slice::last` | `dev.rjc.rust.primitive.SliceUSize.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceF32.lastChunk` | `no rule: const generic parameter N` | `Option<SliceF32>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceF64.lastChunk` | `no rule: const generic parameter N` | `Option<SliceF64>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceI16.lastChunk` | `no rule: const generic parameter N` | `Option<SliceI16>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceI32.lastChunk` | `no rule: const generic parameter N` | `Option<SliceI32>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceI64.lastChunk` | `no rule: const generic parameter N` | `Option<SliceI64>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceI8.lastChunk` | `no rule: const generic parameter N` | `Option<SliceI8>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceISize.lastChunk` | `no rule: const generic parameter N` | `Option<SliceISize>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutF32.lastChunk` | `no rule: const generic parameter N` | `Option<SliceF32>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutF64.lastChunk` | `no rule: const generic parameter N` | `Option<SliceF64>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutI16.lastChunk` | `no rule: const generic parameter N` | `Option<SliceI16>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutI32.lastChunk` | `no rule: const generic parameter N` | `Option<SliceI32>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutI64.lastChunk` | `no rule: const generic parameter N` | `Option<SliceI64>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutI8.lastChunk` | `no rule: const generic parameter N` | `Option<SliceI8>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutISize.lastChunk` | `no rule: const generic parameter N` | `Option<SliceISize>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutU16.lastChunk` | `no rule: const generic parameter N` | `Option<SliceU16>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutU32.lastChunk` | `no rule: const generic parameter N` | `Option<SliceU32>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutU64.lastChunk` | `no rule: const generic parameter N` | `Option<SliceU64>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutU8.lastChunk` | `no rule: const generic parameter N` | `Option<SliceU8>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceMutUSize.lastChunk` | `no rule: const generic parameter N` | `Option<SliceUSize>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceU16.lastChunk` | `no rule: const generic parameter N` | `Option<SliceU16>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceU32.lastChunk` | `no rule: const generic parameter N` | `Option<SliceU32>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceU64.lastChunk` | `no rule: const generic parameter N` | `Option<SliceU64>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceU8.lastChunk` | `no rule: const generic parameter N` | `Option<SliceU8>(long)` | differs, stated |
+| `slice::last_chunk` | `dev.rjc.rust.primitive.SliceUSize.lastChunk` | `no rule: const generic parameter N` | `Option<SliceUSize>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF32.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutF32>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF64.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutF64>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI16.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutI16>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI32.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutI32>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI64.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutI64>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI8.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutI8>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutISize.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutISize>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU16.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutU16>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU32.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutU32>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU64.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutU64>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU8.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutU8>(long)` | differs, stated |
+| `slice::last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutUSize.lastChunkMut` | `no rule: const generic parameter N` | `Option<SliceMutUSize>(long)` | differs, stated |
 | `slice::last_mut` | `dev.rjc.rust.primitive.SliceMutF32.lastMut` | `Option<Float>()` | `Option<Place<Float>>()` | differs, stated |
 | `slice::last_mut` | `dev.rjc.rust.primitive.SliceMutF64.lastMut` | `Option<Double>()` | `Option<Place<Double>>()` | differs, stated |
 | `slice::last_mut` | `dev.rjc.rust.primitive.SliceMutI16.lastMut` | `Option<Short>()` | `Option<Place<Short>>()` | differs, stated |
@@ -19931,6 +20219,42 @@ the method or its class; an unstated difference fails the gate.
 | `slice::split_first` | `dev.rjc.rust.primitive.SliceU64.splitFirst` | `Option<Tuple2<Long, SliceU64>>()` | `Option<Tuple2<Long,SliceU64>>()` | same |
 | `slice::split_first` | `dev.rjc.rust.primitive.SliceU8.splitFirst` | `Option<Tuple2<Byte, SliceU8>>()` | `Option<Tuple2<Byte,SliceU8>>()` | same |
 | `slice::split_first` | `dev.rjc.rust.primitive.SliceUSize.splitFirst` | `Option<Tuple2<Long, SliceUSize>>()` | `Option<Tuple2<Long,SliceUSize>>()` | same |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceF32.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceF32,SliceF32>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceF64.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceF64,SliceF64>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceI16.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI16,SliceI16>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceI32.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI32,SliceI32>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceI64.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI64,SliceI64>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceI8.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI8,SliceI8>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceISize.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceISize,SliceISize>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutF32.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceF32,SliceF32>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutF64.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceF64,SliceF64>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutI16.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI16,SliceI16>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutI32.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI32,SliceI32>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutI64.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI64,SliceI64>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutI8.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI8,SliceI8>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutISize.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceISize,SliceISize>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutU16.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU16,SliceU16>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutU32.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU32,SliceU32>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutU64.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU64,SliceU64>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutU8.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU8,SliceU8>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceMutUSize.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceUSize,SliceUSize>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceU16.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU16,SliceU16>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceU32.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU32,SliceU32>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceU64.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU64,SliceU64>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceU8.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU8,SliceU8>>(long)` | differs, stated |
+| `slice::split_first_chunk` | `dev.rjc.rust.primitive.SliceUSize.splitFirstChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceUSize,SliceUSize>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF32.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutF32,SliceMutF32>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF64.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutF64,SliceMutF64>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI16.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutI16,SliceMutI16>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI32.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutI32,SliceMutI32>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI64.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutI64,SliceMutI64>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI8.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutI8,SliceMutI8>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutISize.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutISize,SliceMutISize>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU16.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutU16,SliceMutU16>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU32.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutU32,SliceMutU32>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU64.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutU64,SliceMutU64>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU8.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutU8,SliceMutU8>>(long)` | differs, stated |
+| `slice::split_first_chunk_mut` | `dev.rjc.rust.primitive.SliceMutUSize.splitFirstChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutUSize,SliceMutUSize>>(long)` | differs, stated |
 | `slice::split_first_mut` | `dev.rjc.rust.primitive.SliceMutF32.splitFirstMut` | `Option<Tuple2<Float, SliceMutF32>>()` | `Option<Tuple2<Place<Float>,SliceMutF32>>()` | differs, stated |
 | `slice::split_first_mut` | `dev.rjc.rust.primitive.SliceMutF64.splitFirstMut` | `Option<Tuple2<Double, SliceMutF64>>()` | `Option<Tuple2<Place<Double>,SliceMutF64>>()` | differs, stated |
 | `slice::split_first_mut` | `dev.rjc.rust.primitive.SliceMutI16.splitFirstMut` | `Option<Tuple2<Short, SliceMutI16>>()` | `Option<Tuple2<Place<Short>,SliceMutI16>>()` | differs, stated |
@@ -20003,6 +20327,42 @@ the method or its class; an unstated difference fails the gate.
 | `slice::split_last` | `dev.rjc.rust.primitive.SliceU64.splitLast` | `Option<Tuple2<Long, SliceU64>>()` | `Option<Tuple2<Long,SliceU64>>()` | same |
 | `slice::split_last` | `dev.rjc.rust.primitive.SliceU8.splitLast` | `Option<Tuple2<Byte, SliceU8>>()` | `Option<Tuple2<Byte,SliceU8>>()` | same |
 | `slice::split_last` | `dev.rjc.rust.primitive.SliceUSize.splitLast` | `Option<Tuple2<Long, SliceUSize>>()` | `Option<Tuple2<Long,SliceUSize>>()` | same |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceF32.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceF32,SliceF32>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceF64.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceF64,SliceF64>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceI16.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI16,SliceI16>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceI32.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI32,SliceI32>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceI64.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI64,SliceI64>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceI8.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI8,SliceI8>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceISize.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceISize,SliceISize>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutF32.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceF32,SliceF32>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutF64.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceF64,SliceF64>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutI16.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI16,SliceI16>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutI32.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI32,SliceI32>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutI64.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI64,SliceI64>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutI8.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceI8,SliceI8>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutISize.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceISize,SliceISize>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutU16.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU16,SliceU16>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutU32.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU32,SliceU32>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutU64.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU64,SliceU64>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutU8.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU8,SliceU8>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceMutUSize.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceUSize,SliceUSize>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceU16.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU16,SliceU16>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceU32.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU32,SliceU32>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceU64.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU64,SliceU64>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceU8.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceU8,SliceU8>>(long)` | differs, stated |
+| `slice::split_last_chunk` | `dev.rjc.rust.primitive.SliceUSize.splitLastChunk` | `no rule: const generic parameter N` | `Option<Tuple2<SliceUSize,SliceUSize>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF32.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutF32,SliceMutF32>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutF64.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutF64,SliceMutF64>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI16.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutI16,SliceMutI16>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI32.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutI32,SliceMutI32>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI64.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutI64,SliceMutI64>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutI8.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutI8,SliceMutI8>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutISize.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutISize,SliceMutISize>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU16.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutU16,SliceMutU16>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU32.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutU32,SliceMutU32>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU64.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutU64,SliceMutU64>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutU8.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutU8,SliceMutU8>>(long)` | differs, stated |
+| `slice::split_last_chunk_mut` | `dev.rjc.rust.primitive.SliceMutUSize.splitLastChunkMut` | `no rule: const generic parameter N` | `Option<Tuple2<SliceMutUSize,SliceMutUSize>>(long)` | differs, stated |
 | `slice::split_last_mut` | `dev.rjc.rust.primitive.SliceMutF32.splitLastMut` | `Option<Tuple2<Float, SliceMutF32>>()` | `Option<Tuple2<Place<Float>,SliceMutF32>>()` | differs, stated |
 | `slice::split_last_mut` | `dev.rjc.rust.primitive.SliceMutF64.splitLastMut` | `Option<Tuple2<Double, SliceMutF64>>()` | `Option<Tuple2<Place<Double>,SliceMutF64>>()` | differs, stated |
 | `slice::split_last_mut` | `dev.rjc.rust.primitive.SliceMutI16.splitLastMut` | `Option<Tuple2<Short, SliceMutI16>>()` | `Option<Tuple2<Place<Short>,SliceMutI16>>()` | differs, stated |

@@ -294,6 +294,32 @@ class NativeJarPackagingTest {
         }
     }
 
+    @Test void rustsConstNIsACompileTimeConstantOfTheCall() throws Exception {
+        String head = "import dev.rjc.rust.alloc.vec.VecI32; import dev.rjc.rust.primitive.SliceI32; public final class Kernels { ";
+        Path source = Files.writeString(dir.resolve("Kernels.java"), head
+                + "public static long work(int count) { final long PAIR = 2; VecI32 values = new VecI32(); values.push(count); "
+                + "SliceI32 all = values.asSlice(); var first = all.firstChunk(PAIR); var last = all.splitLastChunk(3); "
+                + "return (first.isSome() ? 1 : 0) + (last.isSome() ? 2 : 0) + (all.asArray(1L).isSome() ? 4 : 0); } }");
+        var made = RustKernelEmitter.translate(source, true);
+        assertTrue(made.rust().contains("__rjc_slicei32_first_chunk::<2>("), made::rust);
+        assertTrue(made.rust().contains("__rjc_slicei32_split_last_chunk::<3>("), made::rust);
+        assertTrue(made.rust().contains("__rjc_slicei32_as_array::<1>("), made::rust);
+        assertTrue(made.rust().contains("fn __rjc_slicei32_first_chunk<const N: usize>(a0: &[i32])"), made::rust);
+        assertTrue(made.rust().contains("<[i32]>::first_chunk::<N>(a0).map(|array| &array[..])"), made::rust);
+        var cases = new java.util.LinkedHashMap<String, String>();
+        cases.put("public static boolean some(long n) { VecI32 values = new VecI32(); return values.asSlice().firstChunk(n).isSome(); }",
+                "needs a compile-time constant from 0 to 2147483647");
+        cases.put("public static boolean below() { VecI32 values = new VecI32(); return values.asSlice().lastChunk(-1).isSome(); }",
+                "needs a compile-time constant from 0 to 2147483647");
+        cases.put("public static boolean mutable() { VecI32 values = new VecI32(); return values.asMutSlice().firstChunkMut(1).isSome(); }",
+                "has no native form yet");
+        for (var test : cases.entrySet()) {
+            Files.writeString(source, head + test.getKey() + " }");
+            var refused = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
+            assertTrue(refused.getMessage().contains(test.getValue()), refused::getMessage);
+        }
+    }
+
     @Test void recordResultsAreWrittenIntoSlotsAndRecordsOfArraysAreRefused() throws Exception {
         Path point = Files.writeString(dir.resolve("Point.java"), "public record Point(float x, long id, boolean flag) {}");
         Path held = Files.writeString(dir.resolve("Held.java"),

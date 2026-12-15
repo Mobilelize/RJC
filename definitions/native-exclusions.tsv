@@ -397,6 +397,18 @@ isize::from_ne_bytes	ISize	fromNeBytes	takes or returns an array
 isize::to_be_bytes	ISize	toBeBytes	takes or returns an array
 isize::to_le_bytes	ISize	toLeBytes	takes or returns an array
 isize::to_ne_bytes	ISize	toNeBytes	takes or returns an array
+slice::as_mut_array	SliceMutF32	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutF64	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutI16	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutI32	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutI64	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutI8	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutISize	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutU16	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutU32	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutU64	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutU8	asMutArray	a &mut [T; N] inside an Option has no native form yet
+slice::as_mut_array	SliceMutUSize	asMutArray	a &mut [T; N] inside an Option has no native form yet
 slice::binary_search_by_key	SliceF32	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceF64	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceI16	binarySearchByKey	a closure argument of a slice function has no native form yet
@@ -421,6 +433,18 @@ slice::binary_search_by_key	SliceU32	binarySearchByKey	a closure argument of a s
 slice::binary_search_by_key	SliceU64	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceU8	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceUSize	binarySearchByKey	a closure argument of a slice function has no native form yet
+slice::first_chunk_mut	SliceMutF32	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutF64	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutI16	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutI32	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutI64	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutI8	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutISize	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutU16	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutU32	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutU64	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutU8	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::first_chunk_mut	SliceMutUSize	firstChunkMut	a &mut [T; N] inside an Option has no native form yet
 slice::first_mut	SliceMutF32	firstMut	a &mut T result is a Place, which native code has no value for yet
 slice::first_mut	SliceMutF64	firstMut	a &mut T result is a Place, which native code has no value for yet
 slice::first_mut	SliceMutI16	firstMut	a &mut T result is a Place, which native code has no value for yet
@@ -434,6 +458,18 @@ slice::first_mut	SliceMutU64	firstMut	a &mut T result is a Place, which native c
 slice::first_mut	SliceMutU8	firstMut	a &mut T result is a Place, which native code has no value for yet
 slice::first_mut	SliceMutUSize	firstMut	a &mut T result is a Place, which native code has no value for yet
 slice::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
+slice::last_chunk_mut	SliceMutF32	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutF64	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutI16	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutI32	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutI64	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutI8	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutISize	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutU16	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutU32	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutU64	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutU8	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::last_chunk_mut	SliceMutUSize	lastChunkMut	a &mut [T; N] inside an Option has no native form yet
 slice::last_mut	SliceMutF32	lastMut	a &mut T result is a Place, which native code has no value for yet
 slice::last_mut	SliceMutF64	lastMut	a &mut T result is a Place, which native code has no value for yet
 slice::last_mut	SliceMutI16	lastMut	a &mut T result is a Place, which native code has no value for yet
@@ -470,6 +506,18 @@ slice::split_at_mut_checked	SliceMutU32	splitAtMutChecked	the result holds two m
 slice::split_at_mut_checked	SliceMutU64	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut_checked	SliceMutU8	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
 slice::split_at_mut_checked	SliceMutUSize	splitAtMutChecked	the result holds two mutable borrows, which a native tuple value cannot give out one at a time
+slice::split_first_chunk_mut	SliceMutF32	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutF64	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutI16	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutI32	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutI64	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutI8	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutISize	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutU16	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutU32	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutU64	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutU8	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_first_chunk_mut	SliceMutUSize	splitFirstChunkMut	a &mut [T; N] inside an Option has no native form yet
 slice::split_first_mut	SliceMutF32	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
 slice::split_first_mut	SliceMutF64	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
 slice::split_first_mut	SliceMutI16	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
@@ -482,6 +530,18 @@ slice::split_first_mut	SliceMutU32	splitFirstMut	a &mut T result is a Place, whi
 slice::split_first_mut	SliceMutU64	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
 slice::split_first_mut	SliceMutU8	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
 slice::split_first_mut	SliceMutUSize	splitFirstMut	a &mut T result is a Place, which native code has no value for yet
+slice::split_last_chunk_mut	SliceMutF32	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutF64	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutI16	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutI32	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutI64	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutI8	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutISize	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutU16	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutU32	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutU64	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutU8	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
+slice::split_last_chunk_mut	SliceMutUSize	splitLastChunkMut	a &mut [T; N] inside an Option has no native form yet
 slice::split_last_mut	SliceMutF32	splitLastMut	a &mut T result is a Place, which native code has no value for yet
 slice::split_last_mut	SliceMutF64	splitLastMut	a &mut T result is a Place, which native code has no value for yet
 slice::split_last_mut	SliceMutI16	splitLastMut	a &mut T result is a Place, which native code has no value for yet

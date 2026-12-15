@@ -285,6 +285,46 @@ public final class SliceMutI32 implements RustEq<SliceMutI32> {
     }
 
     /**
+     * {@code slice::as_array}: {@code impl<T> const fn<const N: usize>(&self) -> Option<&[T; N]>}.
+     */
+    @Rust(value = "#as_array", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceI32> asArray(long n) {
+        return shared().asArray(n);
+    }
+
+    /**
+     * {@code slice::first_chunk}: {@code impl<T> const fn<const N: usize>(&self) -> Option<&[T; N]>}.
+     */
+    @Rust(value = "#first_chunk", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceI32> firstChunk(long n) {
+        return shared().firstChunk(n);
+    }
+
+    /**
+     * {@code slice::last_chunk}: {@code impl<T> const fn<const N: usize>(&self) -> Option<&[T; N]>}.
+     */
+    @Rust(value = "#last_chunk", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceI32> lastChunk(long n) {
+        return shared().lastChunk(n);
+    }
+
+    /**
+     * {@code slice::split_first_chunk}: {@code impl<T> const fn<const N: usize>(&self) -> Option<(&[T; N], &[T])>}.
+     */
+    @Rust(value = "#split_first_chunk", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<Tuple2<SliceI32, SliceI32>> splitFirstChunk(long n) {
+        return shared().splitFirstChunk(n);
+    }
+
+    /**
+     * {@code slice::split_last_chunk}: {@code impl<T> const fn<const N: usize>(&self) -> Option<(&[T], &[T; N])>}.
+     */
+    @Rust(value = "#split_last_chunk", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<Tuple2<SliceI32, SliceI32>> splitLastChunk(long n) {
+        return shared().splitLastChunk(n);
+    }
+
+    /**
      * {@code slice::to_vec}: {@code impl<T> fn(&self) -> Vec<T> where T: Clone}.
      */
     @Rust(value = "#to_vec", part = "&mut [i32]")
@@ -540,6 +580,48 @@ public final class SliceMutI32 implements RustEq<SliceMutI32> {
     @Rust(value = "#fill_with", part = "&mut [i32]")
     public void fillWith(Supplier<Integer> f) {
         for (int index = offset; index < offset + length; index++) data[index] = f.get();
+    }
+
+    /**
+     * {@code slice::as_mut_array}: {@code impl<T> const fn<const N: usize>(&mut self) -> Option<&mut [T; N]>}.
+     */
+    @Rust(value = "#as_mut_array", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceMutI32> asMutArray(long n) {
+        return (long) length == n ? Option.some(new SliceMutI32(data, offset, length)) : Option.none();
+    }
+
+    /**
+     * {@code slice::first_chunk_mut}: {@code impl<T> const fn<const N: usize>(&mut self) -> Option<&mut [T; N]>}.
+     */
+    @Rust(value = "#first_chunk_mut", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceMutI32> firstChunkMut(long n) {
+        return Long.compareUnsigned(length, n) < 0 ? Option.none() : Option.some(new SliceMutI32(data, offset, (int) n));
+    }
+
+    /**
+     * {@code slice::last_chunk_mut}: {@code impl<T> const fn<const N: usize>(&mut self) -> Option<&mut [T; N]>}.
+     */
+    @Rust(value = "#last_chunk_mut", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<SliceMutI32> lastChunkMut(long n) {
+        return Long.compareUnsigned(length, n) < 0 ? Option.none() : Option.some(new SliceMutI32(data, offset + length - (int) n, (int) n));
+    }
+
+    /**
+     * {@code slice::split_first_chunk_mut}: {@code impl<T> const fn<const N: usize>(&mut self) -> Option<(&mut [T; N], &mut [T])>}.
+     */
+    @Rust(value = "#split_first_chunk_mut", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<Tuple2<SliceMutI32, SliceMutI32>> splitFirstChunkMut(long n) {
+        if (Long.compareUnsigned(length, n) < 0) return Option.none();
+        return Option.some(new Tuple2<>(new SliceMutI32(data, offset, (int) n), new SliceMutI32(data, offset + (int) n, length - (int) n)));
+    }
+
+    /**
+     * {@code slice::split_last_chunk_mut}: {@code impl<T> const fn<const N: usize>(&mut self) -> Option<(&mut [T], &mut [T; N])>}.
+     */
+    @Rust(value = "#split_last_chunk_mut", part = "&mut [i32]", adapted = "Rust's const N is the argument n, which native code needs as a compile-time constant; the array [T; N] is a view of n elements")
+    public Option<Tuple2<SliceMutI32, SliceMutI32>> splitLastChunkMut(long n) {
+        if (Long.compareUnsigned(length, n) < 0) return Option.none();
+        return Option.some(new Tuple2<>(new SliceMutI32(data, offset, length - (int) n), new SliceMutI32(data, offset + length - (int) n, (int) n)));
     }
 
     /**

@@ -170,6 +170,16 @@ SHARED_RULES = {
         }
         return true;""",
     "is_sorted_by_key": lambda t: "return iter().isSortedByKey(f);",
+    # Fixed-size chunks (core/src/slice/mod.rs at 1.94.1): as_array 850 (len == N), first_chunk 327
+    # (len >= N), last_chunk 509, split_first_chunk 387 (split_at_checked(N)), split_last_chunk 447.
+    # Rust's const N is the argument n; the &[T; N] is a view of n elements.
+    "as_array": lambda t: "return (long) length == n ? Option.some(new {S}(data, offset, length)) : Option.none();",
+    "first_chunk": lambda t: "return Long.compareUnsigned(length, n) < 0 ? Option.none() : Option.some(new {S}(data, offset, (int) n));",
+    "last_chunk": lambda t: "return Long.compareUnsigned(length, n) < 0 ? Option.none() : Option.some(new {S}(data, offset + length - (int) n, (int) n));",
+    "split_first_chunk": lambda t: """if (Long.compareUnsigned(length, n) < 0) return Option.none();
+        return Option.some(new Tuple2<>(new {S}(data, offset, (int) n), new {S}(data, offset + (int) n, length - (int) n)));""",
+    "split_last_chunk": lambda t: """if (Long.compareUnsigned(length, n) < 0) return Option.none();
+        return Option.some(new Tuple2<>(new {S}(data, offset, length - (int) n), new {S}(data, offset + length - (int) n, (int) n)));""",
     # alloc/src/slice.rs at 1.94.1: to_vec (372) copies into Vec::with_capacity(len); repeat (507)
     # returns Vec::new() for n == 0, else reserves len * n ("capacity overflow" past usize) and copies.
     "to_vec": lambda t: """{V} vector = {V}.withCapacity(length);
@@ -253,6 +263,14 @@ MUT_RULES = {
         Arrays.sort(boxed, (a, b) -> f.apply(a).compareTo(f.apply(b)));
         for (int index = 0; index < length; index++) data[offset + index] = boxed[index];""",
     "fill_with": lambda t: "for (int index = offset; index < offset + length; index++) data[index] = f.get();",
+    # The &mut forms of the fixed-size chunks (core/src/slice/mod.rs 357, 870, 539, 417, 477).
+    "as_mut_array": lambda t: "return (long) length == n ? Option.some(new {M}(data, offset, length)) : Option.none();",
+    "first_chunk_mut": lambda t: "return Long.compareUnsigned(length, n) < 0 ? Option.none() : Option.some(new {M}(data, offset, (int) n));",
+    "last_chunk_mut": lambda t: "return Long.compareUnsigned(length, n) < 0 ? Option.none() : Option.some(new {M}(data, offset + length - (int) n, (int) n));",
+    "split_first_chunk_mut": lambda t: """if (Long.compareUnsigned(length, n) < 0) return Option.none();
+        return Option.some(new Tuple2<>(new {M}(data, offset, (int) n), new {M}(data, offset + (int) n, length - (int) n)));""",
+    "split_last_chunk_mut": lambda t: """if (Long.compareUnsigned(length, n) < 0) return Option.none();
+        return Option.some(new Tuple2<>(new {M}(data, offset, length - (int) n), new {M}(data, offset + length - (int) n, (int) n)));""",
     # alloc/src/slice.rs 131 and 247: a stable sort; for these elements equal ones are alike, and
     # Java's sort of objects is stable, so the keyed order is Rust's.
     "sort": unsigned_sort,
@@ -279,6 +297,19 @@ MUT_RULES = {
             if (data[index] >= 'a' && data[index] <= 'z') data[index] -= 32;
         }""",
 }
+# Functions with Rust's `const N: usize`: Java has no const generics, so N is the argument n (a
+# compile-time constant in native code, which calls the function with ::<N>). Rust name -> the
+# Java result, {S} and {M} as in the rules: an array [T; N] is a view of N elements.
+CONST_N = {
+    "as_array": "Option<{S}>", "first_chunk": "Option<{S}>", "last_chunk": "Option<{S}>",
+    "split_first_chunk": "Option<Tuple2<{S}, {S}>>", "split_last_chunk": "Option<Tuple2<{S}, {S}>>",
+    "as_mut_array": "Option<{M}>", "first_chunk_mut": "Option<{M}>", "last_chunk_mut": "Option<{M}>",
+    "split_first_chunk_mut": "Option<Tuple2<{M}, {M}>>", "split_last_chunk_mut": "Option<Tuple2<{M}, {M}>>",
+}
+CONST_NOTE = ("Rust's const N is the argument n, which native code needs as a compile-time constant; "
+              "the array [T; N] is a view of n elements")
+# The N of the test cases: each is its own Rust call, ::<N>.
+CONST_SIZES = [0, 1, 2, 3, 5]
 # A Java method stands for one instance of a generic Rust function: `<[i32]>::get::<usize>`,
 # `<[i32] as Index<usize>>::index`. The types that follow (I::Output, Self::Output) come from the
 # snapshot's implementation rows, through rust_signature.fixed_types.
@@ -292,6 +323,7 @@ ADAPTED = {
     "get": "the element is a reference in Rust, returned by value",
     "index": "the element is a reference in Rust, returned by value",
     "index_mut": "set(index, value) is slice[index] = value: Java has no assignment through a returned reference",
+    **{name: CONST_NOTE for name in CONST_N},
     "first_mut": "the &mut T is a Place over the element: Java has no reference into an array",
     "last_mut": "the &mut T is a Place over the element: Java has no reference into an array",
     "split_first_mut": "the &mut T is a Place over the element: Java has no reference into an array",
@@ -351,6 +383,9 @@ class Member:
         if name == "index_mut":
             # Rust returns a &mut to the element, which the caller assigns through.
             self.translation = rust_signature.Translation(name="set", parameters=[("index", "long"), ("value", integer.carrier)])
+        elif name in CONST_N:
+            result = CONST_N[name].replace("{S}", shared_class(integer)).replace("{M}", mut_class(integer))
+            self.translation = rust_signature.Translation(name=rust_signature.java_name(name), parameters=[("n", "long")], result=result)
         elif name in EQUALITY:
             # The trait's parameter is &Rhs; a view stands for the reference, so it is the class of the receiver.
             self.translation = rust_signature.Translation(name=name, parameters=[("other", self.java_class)], result="boolean")
@@ -390,6 +425,8 @@ class Member:
             return [("size", "a1"), ("element", "a2", False)]
         if self.name in EQUALITY:
             return [("mutslice" if self.mutable_class else "slice", "a1")]
+        if self.name in CONST_N:
+            return [("const", "a1")]
         inputs = []
         for index, (_, kind) in enumerate(self.signature.parameters):
             name = f"a{index + 1}"
@@ -413,8 +450,10 @@ class Member:
             return None
         return result.text.replace("I::Output", "T").replace("Self::Output", "T")
 
-    def call(self, receiver, arguments):
-        """The Rust call, for the test program and for native code."""
+    def call(self, receiver, arguments, const=None):
+        """The Rust call, for the test program and for native code; const: Rust's N."""
+        if const is not None:
+            return f"<[{self.integer.rust}]>::{self.name}::<{const}>({', '.join([receiver] + arguments)})"
         if self.name == "index_mut":
             return f"*core::ops::IndexMut::index_mut({receiver}, {arguments[0]}) = {arguments[1]}"
         if self.name == "index":
@@ -480,7 +519,8 @@ class Member:
         code = ""
         for choice in itertools.product(*[self.closures(entry[2]) for entry in closures]):
             for walk in self.walks():
-                code += self.rust_block(dict(zip((entry[1] for entry in closures), choice)), walk)
+                for const in (CONST_SIZES if self.name in CONST_N else [None]):
+                    code += self.rust_block(dict(zip((entry[1] for entry in closures), choice)), walk, const)
         return code
 
     def part(self):
@@ -490,7 +530,7 @@ class Member:
     def walks(self):
         return part_walks(self.part()) if self.part() else [None]
 
-    def rust_block(self, chosen, walk=None):
+    def rust_block(self, chosen, walk=None, const=None):
         t = self.integer.rust
         literal = lambda value: families.element_literal(self.integer, value)
         array = lambda values: f"&[{', '.join(literal(value) for value in values)}] as &[{t}]"
@@ -504,6 +544,9 @@ class Member:
                 label, rust, _ = chosen[name]
                 texts.append(f'"{label}"')
                 arguments.append(rust)
+                continue
+            if kind == "const":
+                texts.append(f'"{const}"')
                 continue
             texts.append(f"t_{name}")
             loops += 1
@@ -526,7 +569,7 @@ class Member:
                  f"            let mut backing: Vec<{t}> = middle(i_v, {literal(GUARD)});\n"
                  f"            let end = backing.len() - 1;\n"
                  f"            let v = &mut backing[1..end];\n"
-                 f"            let r = {self.call('v', arguments)};\n"
+                 f"            let r = {self.call('v', arguments, const)};\n"
                  f"            let shown = {walk[1] if walk else self.rust_result()};\n"
                  f"            [shown, format!(\"{{:?}}\", backing)].join(\"~\")\n"
                  f"        }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
@@ -549,6 +592,16 @@ class Member:
             "Option<&[T]>": 'match r { Some(rest) => format!("{:?}", rest), None => String::from("none") }',
             "&[u8]": 'format!("{:?}", r)',
             "Vec<T>": 'format!("{:?}|{}", r, r.capacity())', "Vec<u8>": 'format!("{:?}|{}", r, r.capacity())',
+            "Option<&[T; N]>": 'match r { Some(a) => format!("{:?}", a), None => String::from("none") }',
+            "Option<(&[T; N], &[T])>": 'match r { Some(pair) => format!("{:?}|{:?}", pair.0, pair.1), None => String::from("none") }',
+            "Option<(&[T], &[T; N])>": 'match r { Some(pair) => format!("{:?}|{:?}", pair.0, pair.1), None => String::from("none") }',
+            # A &mut array gets 4 in its first element, which the slice printed after shows.
+            "Option<&mut [T; N]>": (f'match r {{ Some(a) => {{ if let Some(x) = a.first_mut() {{ *x = {families.element_literal(self.integer, 4)}; }} '
+                                    'format!("{:?}", a) } None => String::from("none") }'),
+            "Option<(&mut [T; N], &mut [T])>": (f'match r {{ Some(pair) => {{ if let Some(x) = pair.0.first_mut() {{ *x = {families.element_literal(self.integer, 4)}; }} '
+                                                'format!("{:?}|{:?}", pair.0, pair.1) } None => String::from("none") }'),
+            "Option<(&mut [T], &mut [T; N])>": (f'match r {{ Some(pair) => {{ if let Some(x) = pair.1.first_mut() {{ *x = {families.element_literal(self.integer, 4)}; }} '
+                                                'format!("{:?}|{:?}", pair.0, pair.1) } None => String::from("none") }'),
             # A &mut T is read, then written with 4, which the slice printed after shows.
             "Option<&mut T>": (f'match r {{ Some(value) => {{ let old = {families.rust_shown(self.integer, "*value")}; '
                                f'*value = {families.element_literal(self.integer, 4)}; old }} None => String::from("none") }}'),
@@ -565,7 +618,7 @@ class Member:
         arguments = []
         for position, entry in enumerate(self.inputs(), 1):
             kind, value = entry[0], f"a[{position}]"
-            if kind == "size":
+            if kind in ("size", "const"):
                 arguments.append(f"Long.parseLong({value})")
             elif kind == "element":
                 arguments.append(families.java_parse(self.integer.carrier, value))
@@ -608,6 +661,11 @@ class Member:
         return {"Vec<T>": 'show(r) + "|" + r.capacity()', "Vec<u8>": 'show(r) + "|" + r.capacity()',
                 "Option<&mut T>": f'(r.isSome() ? written(r.unwrap(), {four}) : "none")',
                 "Option<(&mut T, &mut [T])>": f'(r.isSome() ? written(r.unwrap()._0(), {four}) + "|" + r.unwrap()._1() : "none")',
+                "Option<&mut [T; N]>": f'(r.isSome() ? firstSet(r.unwrap(), r.unwrap().length, x -> r.unwrap().set(0, {four})) : "none")',
+                "Option<(&mut [T; N], &mut [T])>": (f'(r.isSome() ? firstSet(r.unwrap()._0(), r.unwrap()._0().length, x -> r.unwrap()._0().set(0, {four})) '
+                                                    '+ "|" + r.unwrap()._1() : "none")'),
+                "Option<(&mut [T], &mut [T; N])>": (f'(r.isSome() ? r.unwrap()._0() + "|" + firstSet(r.unwrap()._1(), r.unwrap()._1().length, '
+                                                    f'x -> r.unwrap()._1().set(0, {four})) : "none")'),
                 }.get(self.result_kind(), "show(r)")
 
     # -- native form --
@@ -620,6 +678,8 @@ class Member:
         kind = self.result_kind()
         if kind is not None and "&mut T" in kind:
             return "a &mut T result is a Place, which native code has no value for yet"
+        if kind is not None and "&mut [T; N]" in kind:
+            return "a &mut [T; N] inside an Option has no native form yet"
         if kind is not None and "&mut" in kind:
             return "the result holds two mutable borrows, which a native tuple value cannot give out one at a time"
         if kind not in NATIVE_RESULTS:
@@ -653,13 +713,15 @@ class Member:
             elif kind == "size":
                 parameters.append(f"{name}: i64")
                 arguments.append(f"{name} as usize")
+            elif kind == "const":
+                generics.insert(0, "const N: usize")       # the compiler passes the Java constant as ::<N>
             elif kind == "element":
                 parameters.append(f"{name}: {carrier}")
                 arguments.append(("&" if entry[2] else "") + (name if carrier == t else f"({name} as {t})"))
             else:
                 parameters.append(f"{name}: &[{t}]" if kind == "slice" else f"{name}: &mut [{t}]")
                 arguments.append(name)
-        call = self.call("a0", arguments)
+        call = self.call("a0", arguments, "N" if self.name in CONST_N else None)
         kind = self.result_kind()
         results = {
             None: ("()", f"{{ {call}; }}"), "usize": ("i64", f"{call} as i64"), "bool": ("bool", call),
@@ -672,6 +734,9 @@ class Member:
                                                    f"{call}.map(|found| found as i64).map_err(|place| place as i64)"),
             "Option<&[T]>": (f"Option<&[{t}]>", call),
             "Vec<T>": (f"Vec<{t}>", call), "Vec<u8>": (f"Vec<{t}>", call),
+            "Option<&[T; N]>": (f"Option<&[{t}]>", f"{call}.map(|array| &array[..])"),
+            "Option<(&[T; N], &[T])>": (f"Option<(&[{t}], &[{t}])>", f"{call}.map(|(array, rest)| (&array[..], rest))"),
+            "Option<(&[T], &[T; N])>": (f"Option<(&[{t}], &[{t}])>", f"{call}.map(|(rest, array)| (rest, &array[..]))"),
             "Option<(&T, &[T])>": (f"Option<({carrier}, &[{t}])>",
                                    f"{call}.map(|(item, rest)| (*item as {carrier}, rest))"),
         }
@@ -715,7 +780,8 @@ NATIVE_CLOSURES = {
     "fill_with": ([], "T", []),
 }
 NATIVE_RESULTS = {None, "usize", "bool", "&T", f"{ITER}<'_, T>", "Option<&T>", "(&[T], &[T])", "Option<(&[T], &[T])>", "&[u8]",
-                  "core::result::Result<usize, usize>", "Option<&[T]>", "Option<(&T, &[T])>", "Vec<T>", "Vec<u8>"}
+                  "core::result::Result<usize, usize>", "Option<&[T]>", "Option<(&T, &[T])>", "Vec<T>", "Vec<u8>",
+                  "Option<&[T; N]>", "Option<(&[T; N], &[T])>", "Option<(&[T], &[T; N])>"}
 
 
 def part_types():
@@ -1506,6 +1572,12 @@ class RustSliceTest {{
             if (mode.equals("alt")) back = !back;
         }}
         return String.join("/", parts);
+    }}
+
+    /** The view as Rust's Debug prints it, after set writes its first element if it has one. */
+    private static String firstSet(Object view, int length, java.util.function.Consumer<Object> set) {{
+        if (length > 0) set.accept(null);
+        return String.valueOf(view);
     }}
 
     /** The value in a place, as show gives it, before the place is written with the given value. */
