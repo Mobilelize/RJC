@@ -897,6 +897,15 @@ public final class RustKernelEmitter {
                                  Collection<ExecutableElement> callees) {
             String name = element(call).getSimpleName().toString();
             String kind = elements.element() instanceof Primitive primitive ? primitive.rustType : "";
+            Closure key = null;
+            if (name.equals("sortByKey")) {
+                // javac gives the lambda the type Function<Element, Key>, which has a native form.
+                key = closure(call.getArguments().getFirst(), typeOf(call.getArguments().getFirst()), names, callees);
+                if (key == null || !(key.result() instanceof Primitive keyType)) {
+                    throw unsupported(call, "sortByKey takes a lambda or method reference whose key is a number, a char or a boolean");
+                }
+                kind = keyType.rustType;
+            }
             var method = SharedSlices.find(name, kind);
             if (method == null) return null;
             if (name.equals("sortUnstable") && !(elements.element() instanceof Primitive)) {
@@ -904,6 +913,11 @@ public final class RustKernelEmitter {
             }
             var arguments = new ArrayList<Expr>(List.of(new Read(array)));
             var parameters = new ArrayList<Type>(List.of(array.type()));
+            if (key != null) {
+                arguments.add(key);
+                parameters.add(key.type());
+                return new StaticCall(method.rustName(), new Signature(UNIT, parameters), arguments, method.panics(), StaticCall.Moves.NONE);
+            }
             for (var argument : call.getArguments()) {
                 Expr value;
                 if (name.equals("copyFromSlice")) {
@@ -2435,7 +2449,9 @@ public final class RustKernelEmitter {
             }
             var locals = new ArrayList<Local>();
             for (int index = 0; index < shape.length - 1; index++) {
-                var item = valueType(declared.getTypeArguments().get(shape[index]));
+                var parameterType = declared.getTypeArguments().get(shape[index]);
+                // A record of plain values is a Copy struct, which the closure receives by value.
+                Type item = valueType(parameterType) != null ? valueType(parameterType) : recordResult(parameterType);
                 if (item == null) throw unsupported(argument, "a parameter type of this function has no native form");
                 locals.add(new Local("lambda" + names.size() + "_" + index, item));
             }
@@ -2484,6 +2500,15 @@ public final class RustKernelEmitter {
             }
             boolean onType = element(reference.getQualifierExpression()) instanceof TypeElement;
             boolean isStatic = target.getModifiers().contains(Modifier.STATIC);
+            // Record::component, as Body::speed: the component of the function's record parameter.
+            var accessed = onType && locals.size() == 1 && locals.getFirst().type() instanceof ValueRecord ? record(owner.asType()) : null;
+            if (accessed != null && accessed.layout().equals(locals.getFirst().type())) {
+                for (int index = 0; index < accessed.components().size(); index++) {
+                    if (accessed.components().get(index).getAccessor().equals(target)) {
+                        return new Read(new Place(locals.getFirst()).project(new Field(index)));
+                    }
+                }
+            }
             var arguments = new ArrayList<Expr>();
             var parameters = new ArrayList<Type>();
             if (rustNames.containsKey(target) && isStatic && onType) {

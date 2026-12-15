@@ -269,6 +269,44 @@ public abstract class SharedArray<T> implements AutoCloseable {
         }
     }
 
+    /**
+     * Sorts the elements by a key, such as a field of a record: {@code bodies.sortByKey(b -> b.speed())}.
+     * The sort is stable: elements with equal keys keep their order. The key of each element is
+     * computed once, from the first element to the last, before any element moves, so a key that
+     * fails leaves the array as it was. Float and double keys sort in the total order of
+     * {@link #sortUnstable}.
+     */
+    @Rust(value = "slice::sort_by_cached_key", part = "&mut [T]",
+            adapted = "named sortByKey: Rust's sort_by_cached_key, stable, each key computed once; float keys by total_cmp")
+    public final <K extends Comparable<? super K>> void sortByKey(java.util.function.Function<? super T, ? extends K> key) {
+        Objects.requireNonNull(key, "key");
+        writable();
+        Object[] values = new Object[length];
+        Object[] keys = new Object[length];
+        for (int index = 0; index < length; index++) {
+            values[index] = get(index);
+            @SuppressWarnings("unchecked")
+            T value = (T) values[index];
+            keys[index] = Objects.requireNonNull(key.apply(value), "key");
+        }
+        Integer[] order = new Integer[length];
+        for (int index = 0; index < length; index++) order[index] = index;
+        // Arrays.sort of objects is stable, as Rust's sort_by_cached_key is.
+        java.util.Arrays.sort(order, (a, b) -> compareKeys(keys[a], keys[b]));
+        for (int index = 0; index < length; index++) {
+            @SuppressWarnings("unchecked")
+            T value = (T) values[order[index]];
+            set(index, value);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static int compareKeys(Object a, Object b) {
+        if (a instanceof Float) return Integer.compare(total((Float) a), total((Float) b));
+        if (a instanceof Double) return Long.compare(total((Double) a), total((Double) b));
+        return ((Comparable<Object>) a).compareTo(b);
+    }
+
     /** The key of f32::total_cmp: the bits, with those below the sign flipped for a negative value. */
     private static int total(Float value) {
         int bits = Float.floatToRawIntBits(value);

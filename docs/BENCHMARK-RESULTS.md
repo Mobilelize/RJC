@@ -12,6 +12,13 @@ shared array against `java.util.Arrays` on a plain array, ns per element, one ca
 | 100,000 (JNI, Java 8) | 9.6 | 40.0-40.7 | 18.6-18.8 | 54.7-54.9 |
 | 1,000,000 (FFM, Java 25) | 11.4-11.7 | 53.1-53.6 | 22.4-23.5 | 61.8-62.2 |
 
+Records by a float field, `sortByKey(Particle::x)` against `Arrays.sort(Particle[], comparingDouble(Particle::x))`:
+
+| Length | Native FFM | Java 25 | Native JNI | Java 8 |
+|---:|---:|---:|---:|---:|
+| 100,000 | 22.8-24.1 | 185-191 | 28.2-28.7 | 183-188 |
+| 1,000,000 | 43.0-43.2 | 300-301 | 42.5-43.8 | 287-289 |
+
 - `fill` of 1,000,000 ints: 0.035 ns per element native, 0.032-0.035 `Arrays.fill` on Java 25,
   0.11 on Java 8. At 1,000 elements one call is too short for the timer; those numbers are noise.
 

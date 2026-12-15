@@ -39,6 +39,18 @@ public final class SliceKernelsApp {
             Work restoreInts = () -> { for (int i = 0; i < length; i++) sharedInts.set(i, ints[i]); };
             Work restoreFloats = () -> { for (int i = 0; i < length; i++) sharedFloats.set(i, floats[i]); };
             Work nothing = () -> { };
+            Particle[] particles = new Particle[length];
+            for (int index = 0; index < length; index++) particles[index] = new Particle(floats[index], index, 0, index);
+            Particle[] plainParticles = new Particle[length];
+            try (SharedArray<Particle> sharedParticles = SharedArray.of(Particle.class, length)) {
+                Work restoreParticles = () -> { for (int i = 0; i < length; i++) sharedParticles.set(i, particles[i]); };
+                java.util.Comparator<Particle> byX = java.util.Comparator.comparingDouble(Particle::x);
+                for (int turn = 0; turn < 2; turn++) {
+                    System.out.printf("length %d sort records by a float field native %.2f java %.2f ns/element%n", length,
+                            time(length, restoreParticles, () -> SliceKernels.sortParticles(sharedParticles)),
+                            time(length, () -> System.arraycopy(particles, 0, plainParticles, 0, length), () -> Arrays.sort(plainParticles, byX)));
+                }
+            }
             for (int turn = 0; turn < 2; turn++) {
                 System.out.printf("length %d sort int native %.2f java %.2f | sort float native %.2f java %.2f | fill native %.3f java %.3f | reverse native %.3f ns/element%n",
                         length,

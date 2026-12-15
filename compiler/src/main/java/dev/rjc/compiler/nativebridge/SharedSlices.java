@@ -49,14 +49,27 @@ final class SharedSlices {
                 "fn __rjc_shared_sort_f32(a: &mut [f32]) {\n    a.sort_unstable_by(f32::total_cmp)\n}");
         add("sortUnstable", "__rjc_shared_sort_f64", false,
                 "fn __rjc_shared_sort_f64(a: &mut [f64]) {\n    a.sort_unstable_by(f64::total_cmp)\n}");
+        // Stable, each key computed once and in order before anything moves: the same result, and the
+        // same array after a key that fails, as the JVM side. A float key becomes the integer that
+        // f32::total_cmp compares. The key may fail (a checked call), and the Vec of keys allocates.
+        add("sortByKey", "__rjc_shared_sort_by_key", true,
+                "fn __rjc_shared_sort_by_key<T: Copy, K: Ord, F: FnMut(T) -> K>(a: &mut [T], mut key: F) -> Result<(), JavaFault> {\n"
+                        + "    __rjc_catch(move || a.sort_by_cached_key(|x| key(*x)))\n}");
+        add("sortByKey", "__rjc_shared_sort_by_key_f32", true,
+                "fn __rjc_shared_sort_by_key_f32<T: Copy, F: FnMut(T) -> f32>(a: &mut [T], mut key: F) -> Result<(), JavaFault> {\n"
+                        + "    __rjc_catch(move || a.sort_by_cached_key(|x| { let bits = key(*x).to_bits() as i32; bits ^ ((((bits >> 31) as u32) >> 1) as i32) }))\n}");
+        add("sortByKey", "__rjc_shared_sort_by_key_f64", true,
+                "fn __rjc_shared_sort_by_key_f64<T: Copy, F: FnMut(T) -> f64>(a: &mut [T], mut key: F) -> Result<(), JavaFault> {\n"
+                        + "    __rjc_catch(move || a.sort_by_cached_key(|x| { let bits = key(*x).to_bits() as i64; bits ^ ((((bits >> 63) as u64) >> 1) as i64) }))\n}");
     }
 
-    /** The row of a Java method for elements of this kind: "f32", "f64" or any other. */
+    /** The row of a Java method for elements (for sortByKey: keys) of this kind: "f32", "f64" or any other. */
     static Method find(String java, String elements) {
         for (var method : METHODS.values()) {
             if (!method.java().equals(java)) continue;
-            if (java.equals("sortUnstable")) {
-                String wanted = elements.equals("f32") || elements.equals("f64") ? "__rjc_shared_sort_" + elements : "__rjc_shared_sort";
+            if (java.equals("sortUnstable") || java.equals("sortByKey")) {
+                String base = java.equals("sortUnstable") ? "__rjc_shared_sort" : "__rjc_shared_sort_by_key";
+                String wanted = elements.equals("f32") || elements.equals("f64") ? base + "_" + elements : base;
                 if (!method.rustName().equals(wanted)) continue;
             }
             return method;

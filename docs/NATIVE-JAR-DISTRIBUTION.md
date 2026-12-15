@@ -220,7 +220,9 @@ public final class Simulation implements NativeObject {
 ```
 
 A shared array has Rust's slice functions: `fill`, `reverse`, `swap`, `rotateLeft`, `rotateRight`,
-`copyFromSlice`, `copyWithin` and `sortUnstable` (floats in Rust's total order). In native code they
+`copyFromSlice`, `copyWithin` and `sortUnstable` (floats in Rust's total order). Records sort by a
+field: `bodies.sortByKey(Body::speed)` or `bodies.sortByKey(b -> b.position().x())`; the sort is
+stable, so bodies with the same key keep their order. In native code they
 are Rust's own; on the JVM they give the same result. Where Rust panics they throw
 `dev.rjc.rust.Panic`.
 

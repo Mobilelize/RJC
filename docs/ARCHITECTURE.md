@@ -333,6 +333,28 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-16 — Sorting records by a key
+
+`SharedArray.sortByKey(key)` takes a lambda or a method reference (`Body::speed`,
+`b -> b.position().x()`) whose key is a number, a char or a boolean. In native code it is Rust's
+`sort_by_cached_key` with the lambda as a Rust closure over the record (a `Copy` struct, now
+admitted as a closure parameter); `Record::component` references are the component.
+
+- **Stable, not unstable:** with equal keys an unstable sort may order different records in any
+  way, and the JVM would not match Rust. Both sides sort stably, so the order is one.
+- **Each key once, before anything moves:** `sort_by_cached_key` computes the keys in order first;
+  the JVM side does the same. A key that fails (a division by zero) leaves the array as it was on
+  both sides, and throws the same exception.
+- **Float keys** sort in the order of `total_cmp`: the key becomes the integer that `total_cmp`
+  compares.
+- **Allocates** the keys (n pairs of key and index); on OOM Rust aborts, as for its other
+  allocations in native code.
+- **Found:** `Math.abs` of a NaN keeps its sign bit on Java 8 to 17 and clears it on Java 18+ (as
+  Rust's `abs` does, so native code gives the Java 18+ bits everywhere). Java promises only "NaN",
+  so both are allowed; a float key in total order shows the difference. The example avoids it.
+- **Measured:** 100,000 records by a float field, 23-28 ns per element native against 183-191
+  for `Arrays.sort(Particle[], comparingDouble(Particle::x))`.
+
 ### D-2026-12-14-15 — Rust's slice functions on shared arrays
 
 `SharedArray` has `fill`, `reverse`, `swap`, `rotateLeft`, `rotateRight`, `copyFromSlice` (from an

@@ -21131,4 +21131,9 @@ Rust types without a Java class, by the functions that only that type keeps from
 
 ## Tags the snapshot does not contain
 
-None.
+These are reported, not rejected: the item may be compiled out for the snapshot target, hidden,
+or misspelled.
+
+| Tag | Java | Reason |
+|---|---|---|
+| `slice::sort_by_cached_key` | `dev.rjc.runtime.SharedArray.sortByKey` | not in the snapshot |

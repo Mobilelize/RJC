@@ -18,6 +18,10 @@ public final class SliceKernels {
         values.fill(value);
     }
 
+    public static void sortParticles(SharedArray<Particle> particles) {
+        particles.sortByKey(Particle::x);
+    }
+
     public static void reverse(SharedArray<Integer> values) {
         values.reverse();
     }

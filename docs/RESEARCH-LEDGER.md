@@ -29,6 +29,16 @@ boundaries, shared ABI, borrowed heap arrays, native objects, no fallback. First
 in this order: Clang's function effect analysis (inference across calls), Nalim and ART
 `CriticalNative` (call cost below critical FFM), linker-plugin LTO.
 
+## 2026-12-14 — slice sorting
+
+- `slice::sort_by_cached_key` (alloc, Rust 1.91.0 `library/alloc/src/slice.rs`): documented stable,
+  computes each key once into a `Vec<(K, usize)>` before sorting, so a key that panics leaves the
+  slice unchanged. `f32::total_cmp` (`library/core/src/num/f32.rs`) flips the bits below the sign of
+  a negative value; RJC uses that integer as the key of a float.
+- Gap: `definitions/rust-snapshot/alloc.tsv` has no methods of `[T]` from alloc (`sort`,
+  `sort_by_key`, `sort_by_cached_key`, `to_vec`); `ports` reports `slice::sort_by_cached_key` as
+  not in the snapshot. The extraction of inherent impls on primitive types in alloc is pending.
+
 ## 2026-12-14 — java.lang.Math
 
 - Java's error bounds: `java/lang/Math.java` class comment (1 ulp, semi-monotonic), and the

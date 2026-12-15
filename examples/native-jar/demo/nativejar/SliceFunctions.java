@@ -44,6 +44,24 @@ public final class SliceFunctions {
         bodies.fill(new Body(new Position(1, 2, 3), speed, 7));
     }
 
+    /** Records sorted by a key: stable, so bodies with equal keys keep their order. */
+    public static void sortBodies(SharedArray<Body> bodies, int kind, float pivot) {
+        if (kind == 0) bodies.sortByKey(Body::speed);
+        if (kind == 1) bodies.sortByKey(body -> body.position().x());
+        if (kind == 2) bodies.sortByKey(body -> -body.id());
+        // Not Math.abs of a NaN speed: Java 8 to 17 keep the NaN's sign there, Java 18+ and Rust
+        // clear it (Java promises only NaN), and the float key's total order would show it.
+        if (kind == 3) bodies.sortByKey(body -> Math.abs(body.position().x() - pivot));
+        if (kind == 4) bodies.sortByKey(body -> body.speed() > pivot);
+        if (kind == 5) bodies.sortByKey(body -> (long) body.id() * body.id() % 7);
+        if (kind == 6) bodies.sortByKey(body -> (double) body.position().y());
+    }
+
+    /** A key that fails: the array stays as it was. */
+    public static void sortFailing(SharedArray<Body> bodies, int divisor) {
+        bodies.sortByKey(body -> 100 / (body.id() - divisor));
+    }
+
     /** Fails where Rust panics; nothing is changed before. */
     public static void fail(SharedArray<Integer> values, int kind, int at) {
         if (kind == 0) values.swap(at, 0);

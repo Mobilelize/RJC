@@ -61,6 +61,28 @@ public final class SliceFunctionsApp {
                 text.append(bodies.get(0)).append(' ').append(bodies.get(length - 1)).append('\n');
             }
         }
+        float[] speeds = {1.5f, -0f, 0f, Float.NaN, 2, 1.5f, -3, Float.intBitsToFloat(0xffc00000), 2, 0f};
+        for (int kind = 0; kind < 7; kind++) {
+            try (SharedArray<Body> bodies = SharedArray.of(Body.class, 40)) {
+                for (int index = 0; index < 40; index++) {
+                    bodies.set(index, new Body(new Position(index % 6, (index * 7) % 5 - 2, 0), speeds[index % speeds.length], index));
+                }
+                SliceFunctions.sortBodies(bodies, kind, 1.5f);
+                for (int index = 0; index < 40; index++) text.append(bodies.get(index).id()).append(' ');
+                text.append('\n');
+            }
+        }
+        try (SharedArray<Body> bodies = SharedArray.of(Body.class, 12)) {
+            for (int index = 0; index < 12; index++) bodies.set(index, new Body(new Position(0, 0, 0), 12 - index, index));
+            try {
+                SliceFunctions.sortFailing(bodies, 7);
+            } catch (RuntimeException failure) {
+                text.append(failure.getClass().getSimpleName()).append(' ');
+            }
+            SliceFunctions.sortFailing(bodies, -1);
+            for (int index = 0; index < 12; index++) text.append(bodies.get(index).id()).append(' ');
+            text.append('\n');
+        }
         try (SharedArray<Integer> values = SharedArray.of(int.class, 5); SharedArray<Integer> other = SharedArray.of(int.class, 4)) {
             for (int index = 0; index < 5; index++) values.set(index, index * 10);
             int[][] cases = {{0, 5}, {0, -1}, {1, 6}, {2, -2}, {3, 6}, {4, 5}, {0, 4}, {1, 5}, {4, 4}};
