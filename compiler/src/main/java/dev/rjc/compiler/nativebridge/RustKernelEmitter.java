@@ -888,6 +888,7 @@ public final class RustKernelEmitter {
             if (shared != null) return parameter ? shared : null;
             if (bundle(mirror) != null) return parameter ? bundle(mirror) : null;
             var value = record(mirror);
+            if (parameter && placeParameter(mirror) != null) return placeParameter(mirror);
             return value != null ? value.layout() : helperValue(mirror, parameter);
         }
 
@@ -2346,6 +2347,32 @@ public final class RustKernelEmitter {
         /** The result of a Rust function that returns nothing. */
         private static final RustValue UNIT = new RustValue("()", "()");
 
+        private static final String TUPLE = "dev.rjc.rust.primitive.Tuple";
+
+        /** Whether a method is the accessor of a tuple component: {@code _0}, {@code _1}, ... */
+        private static boolean tupleAccessor(ExecutableElement method) {
+            return method.getEnclosingElement() instanceof TypeElement owner && owner.getQualifiedName().toString().startsWith(TUPLE)
+                    && method.getParameters().isEmpty() && method.getSimpleName().toString().matches("_[0-9]");
+        }
+
+        /**
+         * A component of a tuple local that is not Copy (one that holds a Place or a mutable slice), as
+         * a place of its own: {@code pair._0()} and {@code pair._1()} are Rust's {@code pair.0} and
+         * {@code pair.1}, which may be borrowed at the same time. Null for any other expression.
+         */
+        private Place tuplePlace(ExpressionTree expression, Map<Element, Local> names) {
+            if (expression instanceof ParenthesizedTree grouped) return tuplePlace(grouped.getExpression(), names);
+            if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement method) || !tupleAccessor(method)
+                    || !rustClass((TypeElement) method.getEnclosingElement(), expression)
+                    || !(call.getMethodSelect() instanceof MemberSelectTree select)) return null;
+            var local = ownedLocal(select.getExpression(), names);
+            var tuple = local != null ? new Place(local) : tuplePlace(select.getExpression(), names);
+            if (tuple == null || !(tuple.type() instanceof RustValue value) || !value.owned()) return null;
+            var type = valueType(typeOf(call));
+            if (type == null) throw unsupported(call, "this tuple component has no native form");
+            return tuple.project(new Component(method.getSimpleName().charAt(1) - '0', type));
+        }
+
         /** The local that holds an owned Rust value, when the expression names one; else null. */
         private Local ownedLocal(ExpressionTree expression, Map<Element, Local> names) {
             if (expression instanceof ParenthesizedTree grouped) return ownedLocal(grouped.getExpression(), names);
@@ -2370,6 +2397,13 @@ public final class RustKernelEmitter {
             if (value.access() == RustValue.Access.COPY && (parameter || !value.rust().startsWith("&"))) return value;
             if (parameter && value.owned()) return new RustValue("&mut " + value.rust(), "<borrowed parameter>", RustValue.Access.REBORROW);
             return null;
+        }
+
+        /** The {@code &mut T} of a Place parameter of a helper method, which the caller reborrows; else null. */
+        private RustValue placeParameter(TypeMirror mirror) {
+            return mirror instanceof DeclaredType declared && declared.asElement() instanceof TypeElement type
+                    && type.getQualifiedName().contentEquals("dev.rjc.runtime.Place")
+                    && valueType(mirror) instanceof RustValue value && value.access() == RustValue.Access.REBORROW ? value : null;
         }
 
         /** A local may hold a primitive or a Rust value, but not a box: a box could be null. */
@@ -2427,6 +2461,8 @@ public final class RustKernelEmitter {
             }
             if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
                     || !(target.getEnclosingElement() instanceof TypeElement library) || !rustClass(library, expression)) return null;
+            var component = tuplePlace(expression, names);
+            if (component != null) return new Read(component);
             var intrinsic = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName().toString(),
                     target.getParameters().size());
             if (intrinsic == null) {
@@ -2496,7 +2532,9 @@ public final class RustKernelEmitter {
                 arguments.add(value);
                 parameters.add(expected);
             }
-            return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible, intrinsic.moves);
+            // The component of a tuple that another call made: the tuple is given by value.
+            return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible,
+                    tupleAccessor(target) ? StaticCall.Moves.ALL : intrinsic.moves);
         }
 
         private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator";

@@ -295,7 +295,7 @@ class NativeForm:
 NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std"}
 # try_reserve and try_reserve_exact give Rust's Result; native code holds its TryReserveError.
 NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]", generate_vec.TRY_RESERVE_RESULT,
-                  "core::result::Result<usize, usize>")
+                  "core::result::Result<usize, usize>", "Option<&mut T>", "(&[T], &[T])", "(&mut [T], &mut [T])")
 MAP_RESULTS = (None, "Self", "usize", "bool", "Option<V>", "Option<&V>", "Option<(K, V)>", "Option<(&K, &V)>",
                generate_vec.TRY_RESERVE_RESULT, "Option<&mut V>",
                "Option<alloc::collections::btree_map::OccupiedEntry<'_, K, V, A>>")

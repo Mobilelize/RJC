@@ -4685,8 +4685,7 @@ def main():
         expected[NATIVE_EXCLUSIONS] = native_exclusions(
             [groups, vec, slices, deques, heaps, btrees, maps, hash_sets, hash_maps, lists, sources, iterators, walks, options],
             [generate_atomic.JVM_ONLY, *generate_option.NOT_NATIVE.items(), *generate_iter.NOT_NATIVE.items(),
-             *generate_heap.NOT_NATIVE.items(), *generate_slice.NOT_NATIVE.items(), *generate_disjoint.NOT_NATIVE.items(),
-             *generate_text_iter.NOT_NATIVE.items()],
+             *generate_heap.NOT_NATIVE.items(), *generate_slice.NOT_NATIVE.items(), *generate_disjoint.NOT_NATIVE.items()],
             rows)
         expected[TABLE] = table(rows, classes, vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + walks.types + slices.types + iterators.types + sources.types + entries.types + texts.types + tuple(struct_types().items()), len(probed))
         expected[TEST] = test_class(groups, items)

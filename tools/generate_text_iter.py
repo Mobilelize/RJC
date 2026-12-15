@@ -41,11 +41,6 @@ RUST_TYPES = {
 }
 ITER_MUT = "core::slice::IterMut"
 PLACE = "a &mut T is a Place over the element: Java has no reference into an array"
-NOT_NATIVE = {
-    "slice::iter_mut": "each item is a &mut T, a Place, which native code has no value for yet",
-    f"{ITER_MUT}::as_slice": "its iterator has no native form: each item is a Place",
-    f"{ITER_MUT}::into_slice": "its iterator has no native form: each item is a Place",
-}
 
 
 def iter_mut_class(element):
@@ -640,6 +635,21 @@ def native_rows():
     add("Utf8Chunk", "valid", 0, ["'a"], ["a0: &mut core::str::Utf8Chunk<'a>"], "&'a str", "a0.valid()", fallible=False)
     add("Utf8Chunk", "invalid", 0, ["'a"], ["a0: &mut core::str::Utf8Chunk<'a>"], "&'a [u8]", "a0.invalid()", fallible=False)
     add("DecodeUtf16Error", "unpairedSurrogate", 0, [], ["a0: &mut core::char::DecodeUtf16Error"], "u16", "a0.unpaired_surrogate()", fallible=False)
+    # slice::IterMut: one generic Rust function each, which every element's class names.
+    own = {java: (f"__rjc_itermut_{java.lower()}", *rule) for java, rule in {
+        "next": generate_iter.NATIVE_ITERATOR["next"], "nth": generate_iter.NATIVE_ITERATOR["nth"],
+        "nextBack": generate_iter.NATIVE_DOUBLE_ENDED["nextBack"], "nthBack": generate_iter.NATIVE_DOUBLE_ENDED["nthBack"],
+        "len": (0, False, ["I: ExactSizeIterator"], ["a0: &mut I"], "i64", "a0.len() as i64"),
+        "asSlice": (0, False, ["'b", "T"], [f"a0: &'b mut {ITER_MUT}<'_, T>"], "&'b [T]", "a0.as_slice()"),
+        "intoSlice": (0, True, ["'a", "T"], [f"a0: {ITER_MUT}<'a, T>"], "&'a mut [T]", "a0.into_slice()")}.items()}
+    made = families.wrapper("__rjc_slice_iter_mut", ["T"], ["a0: &mut [T]"], f"{ITER_MUT}<'_, T>", "a0.iter_mut()", True)
+    for index, element in enumerate(families.ELEMENTS):
+        for position, java in enumerate(("iterMut", "intoIter")):
+            rows.append(families.Row(f"dev.rjc.rust.SliceMut{element.java_class}", java, 0, True, True, "__rjc_slice_iter_mut",
+                                     made if index + position == 0 else "", False))
+        for java, (name, parameters, moves, generics, inputs, result, body) in own.items():
+            rows.append(families.Row(f"dev.rjc.rust.{iter_mut_class(element)}", java, parameters, True, True, name,
+                                     families.wrapper(name, generics, inputs, result, body, True) if index == 0 else "", moves))
     return rows
 
 
@@ -653,6 +663,7 @@ def native_types():
         "Utf8Chunk": ("core::str::Utf8Chunk<'_>", unassigned, "owned"),
         "DecodeUtf16": ("core::char::DecodeUtf16<{0}>", unassigned, "owned"),
         "DecodeUtf16Error": ("core::char::DecodeUtf16Error", unassigned, "owned"),
+        **{iter_mut_class(element): (f"{ITER_MUT}<'_, {element.rust}>", unassigned, "owned") for element in families.ELEMENTS},
     }.items())
 
 

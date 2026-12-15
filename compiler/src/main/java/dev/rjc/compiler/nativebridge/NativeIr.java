@@ -198,7 +198,7 @@ final class NativeIr {
 
         @Override public Type type() { return TYPE; }
     }
-    sealed interface Projection permits Field, Index {
+    sealed interface Projection permits Field, Component, Index {
         Type apply(Type input);
     }
     @IrOperation(kind = "projection",
@@ -231,6 +231,23 @@ final class NativeIr {
                 case Slice slice -> slice.element();
                 default -> throw new InvalidIr("index requires an array or slice");
             };
+        }
+    }
+    @IrOperation(kind = "projection",
+            invariant = "A component of a Rust tuple that is not Copy, named in place (t.1): a mutable reference in it is "
+                    + "reborrowed, so the other components stay usable; rustc checks moves and overlapping borrows",
+            checks = {
+            "NativeJarPackagingTest#aTupleOfMutableReferencesIsReadByComponent",
+            "NativeExecutionTest#packagedNativeRunMatchesPlainJava"})
+    record Component(int index, Type type) implements Projection {
+        Component {
+            Objects.requireNonNull(type);
+        }
+        @Override public Type apply(Type input) {
+            if (!(input instanceof RustValue value) || !value.owned() || !value.rust().startsWith("(") || index < 0) {
+                throw new InvalidIr("a tuple component requires an owned Rust tuple");
+            }
+            return type;
         }
     }
     record Place(Local base, List<Projection> projections) {

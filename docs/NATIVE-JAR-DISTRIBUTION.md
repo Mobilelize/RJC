@@ -281,8 +281,7 @@ VecI32 copy = values.asSlice().toVec();
 VecI32 twice = copy.asSlice().repeat(2);
 ```
 
-`firstMut()` and the other `&mut` accessors give a `Place` on the JVM; native code refuses them
-for now.
+`firstMut()` and the other `&mut` accessors give a `Place` (below).
 
 Functions of `char` and of byte slices that return an iterator return Rust's:
 
@@ -293,7 +292,16 @@ var chars = Char.decodeUtf16(units.asSlice().iter().copied());
 var parts = Iterator.flatten(values.asSlice().windows(2));
 ```
 
-`iterMut()` and `scan` work on the JVM only for now; native code refuses them.
+A `Place` is Rust's `&mut` to one element. It works the same in native code:
+
+```java
+values.asMutSlice().iterMut().forEach(place -> place.set(place.get() * 2));
+var halves = values.asMutSlice().splitAtMut(middle);
+halves._0().set(0, halves._1().index(0));           // both halves at once
+```
+
+In native code rustc checks the borrow: a Place used after its collection changed fails the build.
+`filter` and `inspect` do not take the items of `iterMut()`; `peekMut()` and `getDisjointMut()` are for the JVM.
 
 Rust's fixed-size chunks take N as an argument. In native code it must be a constant, because
 Rust compiles one function per N:

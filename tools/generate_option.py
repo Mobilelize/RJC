@@ -370,11 +370,22 @@ NATIVE_CLOSURES = (
     ("Result", "inspect", 1, "T: Copy, E, F: FnOnce(T)", ["a1: F"], f"{R}<T, E>", "a0.inspect(|value| a1(*value))"),
     ("Result", "inspectErr", 1, "T, E: Copy, F: FnOnce(E)", ["a1: F"], f"{R}<T, E>", "a0.inspect_err(|error| a1(*error))"),
 )
+# Functions of &mut self: the Java function is static and takes the Place that holds the value.
+# (class, Java name, Java parameters, generics, Rust parameters after a0, result, body)
+NATIVE_PLACES = (
+    ("Option", "take", 1, "T", [], "Option<T>", "a0.take()"),
+    ("Option", "replace", 2, "T", ["a1: T"], "Option<T>", "a0.replace(a1)"),
+    ("Option", "insert", 2, "T", ["a1: T"], "&mut T", "a0.insert(a1)"),
+    ("Option", "getOrInsert", 2, "T", ["a1: T"], "&mut T", "a0.get_or_insert(a1)"),
+    ("Option", "getOrInsertWith", 2, "T, F: FnOnce() -> T", ["a1: F"], "&mut T", "a0.get_or_insert_with(a1)"),
+    ("Option", "takeIf", 2, "T, P: FnOnce(&mut T) -> bool", ["a1: P"], "Option<T>", "a0.take_if(a1)"),
+    ("Option", "asMut", 1, "T", [], "Option<&mut T>", "a0.as_mut()"),
+    ("Option", "iterMut", 1, "T", [], "core::option::IterMut<'_, T>", "a0.iter_mut()"),
+    ("Result", "asMut", 1, "T, E", [], "core::result::Result<&mut T, &mut E>", "a0.as_mut()"),
+    ("Result", "iterMut", 1, "T, E", [], "core::result::IterMut<'_, T>", "a0.iter_mut()"),
+)
 # Functions without a native form, and why (definitions/native-exclusions.tsv).
 NOT_NATIVE = {
-    **{f"{OPTION}::{name}": "takes the Place of an Option (&mut self), which has no native form"
-       for name in ("take", "replace", "insert", "get_or_insert", "as_mut", "iter_mut")},
-    **{f"{RESULT}::{name}": "takes the Place of a Result (&mut self), which has no native form" for name in ("as_mut", "iter_mut")},
     f"{OPTION}::iter": "returns OptionIter, which has no native type yet",
     f"{RESULT}::iter": "returns ResultIter, which has no native type yet",
 }
@@ -407,6 +418,11 @@ def native_rows():
         rows.append(families.Row(f"dev.rjc.runtime.{java_class}", java_name, parameters, True, True, name,
                                  families.wrapper(name, [g.strip() for g in split_generics(generics.replace("{R}", R))],
                                                   [f"a0: {own}"] + inputs, result, body.replace("{R}", R), True), True))
+    for java_class, java_name, parameters, generics, inputs, result, body in NATIVE_PLACES:
+        name = f"__rjc_{java_class.lower()}_{java_name.lower()}_place"
+        own = "Option<T>" if java_class == "Option" else f"{R}<T, E>"
+        rows.append(families.Row(f"dev.rjc.runtime.{java_class}", java_name, parameters, False, True, name,
+                                 families.wrapper(name, split_generics(generics), [f"a0: &mut {own}"] + inputs, result, body, True)))
     return rows
 
 

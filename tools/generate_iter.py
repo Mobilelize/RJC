@@ -1239,7 +1239,20 @@ trait RjcItem { type Java; fn java(self) -> Self::Java; }
                                  ("f64", "f64"), ("bool", "bool"), ("char", "i32"))) + """impl<T: RjcItem + Copy> RjcItem for &T { type Java = T::Java; #[inline] fn java(self) -> T::Java { RjcItem::java(*self) } }
 impl<'a, T> RjcItem for &'a [T] { type Java = &'a [T]; #[inline] fn java(self) -> &'a [T] { self } }
 impl<'a, T> RjcItem for &'a mut [T] { type Java = &'a mut [T]; #[inline] fn java(self) -> &'a mut [T] { self } }
-impl<A: RjcItem, B: RjcItem> RjcItem for (A, B) { type Java = (A::Java, B::Java); #[inline] fn java(self) -> Self::Java { (RjcItem::java(self.0), RjcItem::java(self.1)) } }
+/// A type native code holds as Java's value of it, so that a &mut of it is a Place as it is.
+#[allow(dead_code)]
+trait RjcSame {}
+impl RjcSame for i8 {} impl RjcSame for i16 {} impl RjcSame for u16 {} impl RjcSame for i32 {} impl RjcSame for i64 {}
+impl RjcSame for f32 {} impl RjcSame for f64 {} impl RjcSame for bool {} impl RjcSame for core::cmp::Ordering {}
+impl<T: RjcSame> RjcSame for Option<T> {}
+impl<T: RjcSame, E: RjcSame> RjcSame for Result<T, E> {}
+impl<A: RjcSame, B: RjcSame> RjcSame for (A, B) {}
+impl<'a, T: RjcSame> RjcItem for &'a mut T { type Java = &'a mut T; #[inline] fn java(self) -> &'a mut T { self } }
+""" + "".join(f"""// SAFETY: {rust} and {java} have one size and alignment (asserted) and every bit pattern is a value of both;
+// the reference is given up for the new one, which has its lifetime.
+const _: () = assert!(size_of::<{rust}>() == size_of::<{java}>() && align_of::<{rust}>() == align_of::<{java}>());
+impl<'a> RjcItem for &'a mut {rust} {{ type Java = &'a mut {java}; #[inline] fn java(self) -> &'a mut {java} {{ unsafe {{ &mut *(self as *mut {rust} as *mut {java}) }} }} }}
+""" for rust, java in (("u8", "i8"), ("u32", "i32"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"))) + """impl<A: RjcItem, B: RjcItem> RjcItem for (A, B) { type Java = (A::Java, B::Java); #[inline] fn java(self) -> Self::Java { (RjcItem::java(self.0), RjcItem::java(self.1)) } }
 """
 ITEMS_OF = "Iterator<Item: RjcItem>"
 SOME = "Option<<I::Item as RjcItem>::Java>"
@@ -1265,7 +1278,6 @@ NATIVE_TYPES = {
 NOT_NATIVE = {
     "core::iter::Iterator::by_ref": "returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet",
     "core::iter::Iterator::flat_map": "FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet",
-    "core::iter::Iterator::scan": "the closure takes &mut St, a Place, which native code has no value for yet",
     "core::iter::Sum::sum": "the Java form takes the function Rust picks by the result type, a closure over GenericShunt",
     "core::iter::Product::product": "the Java form takes the function Rust picks by the result type, a closure over GenericShunt",
 }
@@ -1346,6 +1358,10 @@ NATIVE_ITERATOR.update({
                  "core::iter::MapWhile<I, impl FnMut(I::Item) -> Option<B>>", "a0.map_while(move |item| a1(RjcItem::java(item)))"),
     "filterMap": (1, True, [f"I: {ITEMS_OF}", "B", OPTIONAL], ["a0: I", "mut a1: F"],
                   "core::iter::FilterMap<I, impl FnMut(I::Item) -> Option<B>>", "a0.filter_map(move |item| a1(RjcItem::java(item)))"),
+    # Java's function gets the Place of the state, Rust's closure the &mut St itself.
+    "scan": (2, True, [f"I: {ITEMS_OF}", "St", "B", f"F: FnMut(&mut St, {JAVA_ITEM}) -> Option<B>"], ["a0: I", "a1: St", "mut a2: F"],
+             "core::iter::Scan<I, St, impl FnMut(&mut St, I::Item) -> Option<B>>",
+             "a0.scan(a1, move |state, item| a2(state, RjcItem::java(item)))"),
     "fuse": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Fuse<I>", "a0.fuse()"),
     "peekable": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Peekable<I>", "a0.peekable()"),
 })
@@ -1397,6 +1413,7 @@ NATIVE_TYPES.update({
     "MapWhile": ("core::iter::MapWhile<{2}, _>", "unreachable!()"),
     "FilterMap": ("core::iter::FilterMap<{2}, _>", "unreachable!()"),
     "Map": ("core::iter::Map<{2}, _>", "unreachable!()"),
+    "Scan": ("core::iter::Scan<{3}, {1}, _>", "unreachable!()"),
     "Filter": ("core::iter::Filter<{1}, _>", "unreachable!()"),
 })
 BACK = "DoubleEndedIterator<Item: RjcItem>"

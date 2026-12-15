@@ -22,10 +22,7 @@ import rust_signature
 # Not provided yet: name -> what it waits for (written into each slice class's @Rust(missing)).
 MISSING = {"#element_offset": "compares the address of the element with the slice's (core/src/slice/mod.rs 5049); "
                              "a Java element is a value with no address"}
-NOT_NATIVE = {
-    **{f"core::slice::{name}::into_remainder": "the &mut chunk iterators have no native type yet"
-       for name in ("ChunksExactMut", "RChunksExactMut")},
-}
+NOT_NATIVE = {}
 
 JAVA = families.JAVA
 TEST = families.TEST.with_name("RustSliceTest.java")
@@ -676,12 +673,6 @@ class Member:
         if any(entry[0] == "closure" for entry in self.inputs()) and self.name not in NATIVE_CLOSURES:
             return "a closure argument of a slice function has no native form yet"
         kind = self.result_kind()
-        if kind is not None and "&mut T" in kind:
-            return "a &mut T result is a Place, which native code has no value for yet"
-        if kind is not None and "&mut [T; N]" in kind:
-            return "a &mut [T; N] inside an Option has no native form yet"
-        if kind is not None and "&mut" in kind:
-            return "the result holds two mutable borrows, which a native tuple value cannot give out one at a time"
         if kind not in NATIVE_RESULTS:
             return f"a result of type {kind} has no native form yet"
         return None
@@ -739,6 +730,15 @@ class Member:
             "Option<(&[T], &[T; N])>": (f"Option<(&[{t}], &[{t}])>", f"{call}.map(|(rest, array)| (rest, &array[..]))"),
             "Option<(&T, &[T])>": (f"Option<({carrier}, &[{t}])>",
                                    f"{call}.map(|(item, rest)| (*item as {carrier}, rest))"),
+            # A &mut T is a Place of the Java carrier (generate_iter.ITEM_TRAIT).
+            "Option<&mut T>": (f"Option<&mut {carrier}>", call if carrier == t else f"{call}.map(|item| RjcItem::java(item))"),
+            "Option<(&mut T, &mut [T])>": (f"Option<(&mut {carrier}, &mut [{t}])>",
+                                           call if carrier == t else f"{call}.map(|(item, rest)| (RjcItem::java(item), rest))"),
+            "(&mut [T], &mut [T])": (f"(&mut [{t}], &mut [{t}])", call),
+            "Option<(&mut [T], &mut [T])>": (f"Option<(&mut [{t}], &mut [{t}])>", call),
+            "Option<&mut [T; N]>": (f"Option<&mut [{t}]>", f"{call}.map(|array| &mut array[..])"),
+            "Option<(&mut [T; N], &mut [T])>": (f"Option<(&mut [{t}], &mut [{t}])>", f"{call}.map(|(array, rest)| (&mut array[..], rest))"),
+            "Option<(&mut [T], &mut [T; N])>": (f"Option<(&mut [{t}], &mut [{t}])>", f"{call}.map(|(rest, array)| (rest, &mut array[..]))"),
         }
         if holds_closure:
             # The iterator's closure type is the wrapper's own closure, which only an impl names.
@@ -781,7 +781,9 @@ NATIVE_CLOSURES = {
 }
 NATIVE_RESULTS = {None, "usize", "bool", "&T", f"{ITER}<'_, T>", "Option<&T>", "(&[T], &[T])", "Option<(&[T], &[T])>", "&[u8]",
                   "core::result::Result<usize, usize>", "Option<&[T]>", "Option<(&T, &[T])>", "Vec<T>", "Vec<u8>",
-                  "Option<&[T; N]>", "Option<(&[T; N], &[T])>", "Option<(&[T], &[T; N])>"}
+                  "Option<&[T; N]>", "Option<(&[T; N], &[T])>", "Option<(&[T], &[T; N])>",
+                  "Option<&mut T>", "Option<(&mut T, &mut [T])>", "(&mut [T], &mut [T])", "Option<(&mut [T], &mut [T])>",
+                  "Option<&mut [T; N]>", "Option<(&mut [T; N], &mut [T])>", "Option<(&mut [T], &mut [T; N])>"}
 
 
 def part_types():

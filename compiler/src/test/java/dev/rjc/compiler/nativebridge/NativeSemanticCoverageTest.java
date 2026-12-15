@@ -343,6 +343,9 @@ class NativeSemanticCoverageTest {
         var pair = new ValueRecord("Pair", List.of(Primitive.I32, Primitive.I32));
         assertThrows(IllegalArgumentException.class, () -> new Construct(pair, List.of(new Constant(1))));
         assertThrows(IllegalArgumentException.class, () -> new Place(new Local("input", Primitive.I32)).project(new Field(0)));
+        // A component is of a tuple that is not Copy; a Copy tuple is read by its Rust function.
+        assertThrows(IllegalArgumentException.class, () -> new Place(new Local("input", new RustValue("(i32, i32)", "(0, 0)")))
+                .project(new Component(0, Primitive.I32)));
         assertThrows(IllegalArgumentException.class, () -> new Read(new Place(new Local("input", new Slice(Primitive.I32)))
                 .project(new Index(new Constant(0)))));
         assertThrows(IllegalArgumentException.class, () -> new Borrow(new Read(new Local("input", new Slice(Primitive.I32)))));

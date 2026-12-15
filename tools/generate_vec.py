@@ -124,9 +124,9 @@ PREDICATES = {"gt2": ("*x > TWO", "x > 2"), "even": ("*x % TWO == ZERO", "x % 2 
 
 # iter's result, whose walk class is native (tools/generate_walks.py NATIVE_WALKS).
 # The Rust type's allocator parameter is the global one, which Rust's default names.
-ITERATOR_RESULT = re.compile(r"(?:alloc|std)::collections::(vec_deque|binary_heap|btree_set|hash_set|linked_list)::(Iter|Range|Drain)<'_, T(?:, A)?>"
-                             r"|(?:alloc|std)::collections::(btree_map|hash_map)::(Iter|Keys|Values|Range|Drain|Entry)<'_, K, V(?:, A)?>"
-                             r"|(?:alloc|std)::vec::(Drain)<'_, T(?:, A)?>")
+ITERATOR_RESULT = re.compile(r"(?:alloc|std)::collections::(vec_deque|binary_heap|btree_set|hash_set|linked_list)::(Iter|IterMut|Range|Drain)<'_, T(?:, A)?>"
+                             r"|(?:alloc|std)::collections::(btree_map|hash_map)::(Iter|IterMut|Keys|Values|ValuesMut|Range|Drain|Entry)<'_, K, V(?:, A)?>"
+                             r"|(?:alloc|std)::vec::(Drain)<'_, T(?:, A)?>|(RangeMut)<'_, K, V>")
 # try_reserve's result: in native code the Rust Result itself, its error a native TryReserveError.
 TRY_RESERVE_RESULT = "core::result::Result<(), alloc::collections::TryReserveError>"
 
@@ -300,6 +300,11 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         kind, call = f"Option<{carrier}>", call + widen
     elif result.text == "Option<&T>":
         kind, call = f"Option<{carrier}>", f"{call}.copied(){widen}"
+    elif result.text == "Option<&mut T>":
+        # A Place of the element: Rust's &mut T, of the Java carrier (generate_iter.ITEM_TRAIT).
+        kind, call = f"Option<&mut {carrier}>", call if carrier == element else f"{call}.map(|item| RjcItem::java(item))"
+    elif result.text in ("(&[T], &[T])", "(&mut [T], &mut [T])"):
+        kind = result.text.replace("T", element)
     elif result.text == "usize":
         kind, call = "i64", f"{call} as i64"
     elif result.text == "bool":
@@ -332,6 +337,8 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         found = ITERATOR_RESULT.fullmatch(result.text)
         if found.group(5):
             kind = f"std::vec::{found.group(5)}<'_, {element}>"
+        elif found.group(6):
+            kind = f"std::collections::btree_map::RangeMut<'_, {element}, V>"
         else:
             module, name = found.group(1, 2) if found.group(1) else found.group(3, 4)
             kind = f"std::collections::{module}::{name}<'_, {element}{', V' if valued else ''}>"

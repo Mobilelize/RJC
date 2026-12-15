@@ -733,6 +733,14 @@ NATIVE_DRAINS = {"VecDrain": "std::vec::Drain<'_, {0}>",
                  "BinaryHeapDrain": "std::collections::binary_heap::Drain<'_, {0}>",
                  "HashSetDrain": "std::collections::hash_set::Drain<'_, {0}>",
                  "HashMapDrain": "std::collections::hash_map::Drain<'_, {0}, {1}>"}
+# The iterators of &mut: each item is a Place, or a pair with one. The element or key is left to
+# rustc: Java names its carrier (Integer for a u32). A local of one starts unassigned.
+NATIVE_PLACES = {"VecDequeIterMut": "std::collections::vec_deque::IterMut<'_, _>",
+                 "LinkedListIterMut": "std::collections::linked_list::IterMut<'_, _>",
+                 "BTreeMapRangeMut": "std::collections::btree_map::RangeMut<'_, _, {1}>",
+                 "OptionIterMut": "core::option::IterMut<'_, {0}>", "ResultIterMut": "core::result::IterMut<'_, {0}>",
+                 **{f"{prefix}{name}": f"std::collections::{module}::{name}<'_, _, {{1}}>"
+                    for prefix, module in (("BTreeMap", "btree_map"), ("HashMap", "hash_map")) for name in ("IterMut", "ValuesMut")}}
 # An ExtractIf holds the closure of extract_if, whose type only rustc knows: every type argument is
 # inferred. It has no Default either.
 NATIVE_EXTRACTS = {"VecExtractIf": "std::vec::ExtractIf<'_, _, _>",
@@ -779,7 +787,7 @@ def into_rows(types):
 def native_types():
     return tuple((f"dev.rjc.rust.{java}", (rust, "Default::default()", "owned")) for java, rust in NATIVE_WALKS.items()) \
         + tuple((f"dev.rjc.rust.{java}", (rust, "<assigned before use>", "owned"))
-                for java, rust in {**NATIVE_DRAINS, **NATIVE_INTO, **NATIVE_EXTRACTS}.items())
+                for java, rust in {**NATIVE_DRAINS, **NATIVE_PLACES, **NATIVE_INTO, **NATIVE_EXTRACTS}.items())
 
 
 def native_rows():
@@ -791,7 +799,7 @@ def native_rows():
     rules = {"next": generate_iter.NATIVE_ITERATOR["next"],
              "nextBack": generate_iter.NATIVE_DOUBLE_ENDED["nextBack"],
              "len": (0, False, ["I: ExactSizeIterator"], ["a0: &mut I"], "i64", "a0.len() as i64")}
-    for java in [*NATIVE_WALKS, *NATIVE_DRAINS, *NATIVE_INTO, *NATIVE_EXTRACTS]:
+    for java in [*NATIVE_WALKS, *NATIVE_DRAINS, *NATIVE_PLACES, *NATIVE_INTO, *NATIVE_EXTRACTS]:
         walk = walks[java]
         for java_name, (parameters, moves, generics, inputs, result, body) in rules.items():
             if java_name == "nextBack" and not walk.double_ended or java_name == "len" and not walk.exact:

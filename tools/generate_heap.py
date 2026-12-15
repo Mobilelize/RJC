@@ -384,7 +384,9 @@ deque.NATIVE_FORMS[HEAP] = deque.NativeForm(
      "append": "let (longer, extra) = if a0.len() < a1.len() { (&mut *a1, a0.len()) } else { (&mut *a0, a1.len()) };\n"
                "    __rjc_reserved::<{T}>(longer.len(), extra, longer.try_reserve(extra))?;\n"
                "    __rjc_catch(move || std::collections::BinaryHeap::append(a0, a1))"},
-    {**deque.NOT_NATIVE, "into_vec": "consumes the receiver", "into_sorted_vec": "consumes the receiver"},
+    {**deque.NOT_NATIVE,
+     "peek_mut": "Rust sifts the heap when the PeekMut is dropped; a native local lives to the end of its method, Java's sift comes at the heap's next use",
+     "into_vec": "consumes the receiver", "into_sorted_vec": "consumes the receiver"},
     deque.NATIVE_RESULTS + ("BinaryHeap<T>",))
 
 

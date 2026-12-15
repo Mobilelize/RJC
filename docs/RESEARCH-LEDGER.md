@@ -49,6 +49,9 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Native `&mut T` (D-2026-12-15-13), rustc 1.94.1: the whole native table type-checks (7,996 functions
+  beside the Places example, 3.7 s). A Place local kept over a push, and one half of split_at_mut
+  borrowed twice, are E0499. The exclusion of `into_remainder` was stale: it already had a row.
 - Returned iterator types (D-2026-12-15-11), rust-src 1.94.1: core/src/escape.rs 61-420
   (escape_ascii, escape_unicode, EscapeIterInner; Display of an exhausted literal prints it),
   char/methods.rs 464-594, 1117, 1210; char/decode.rs (DecodeUtf16, size_hint); slice/ascii.rs

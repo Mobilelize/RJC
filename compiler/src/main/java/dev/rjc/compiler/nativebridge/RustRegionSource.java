@@ -717,7 +717,7 @@ final class RustRegionSource {
         var passed = new java.util.ArrayList<String>();
         for (int index = 0; index < arguments.size(); index++) {
             if (borrowsOwned(arguments.get(index))) {
-                passed.add(expression(arguments.get(index), checkedCalls));
+                passed.add(argument(false, arguments.get(index), checkedCalls));
             } else if (arguments.get(index).type() instanceof RustValue value && value.owned()) {
                 block.append("let mut argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("&mut argument" + index);
@@ -736,11 +736,28 @@ final class RustRegionSource {
      */
     private static String argument(boolean moved, Expr argument, Set<String> checkedCalls) {
         if (!(argument.type() instanceof RustValue value) || !value.owned()) return expression(argument, checkedCalls);
+        if (argument instanceof Read read && component(read.place())) return (moved ? "" : "&mut ") + componentName(read.place());
         if (argument instanceof Read read) return moved ? read.place().base().name() : expression(argument, checkedCalls);
         return moved ? expression(argument, checkedCalls) : "&mut " + expression(argument, checkedCalls);
     }
 
+    /** Whether a place is a component of a tuple local that is not Copy. */
+    private static boolean component(Place place) {
+        return !place.projections().isEmpty() && place.projections().getFirst() instanceof Component;
+    }
+
+    private static String componentName(Place place) {
+        var name = new StringBuilder(place.base().name());
+        for (var step : place.projections()) name.append('.').append(((Component) step).index());
+        return name.toString();
+    }
+
     private static String place(Place place, Set<String> checkedCalls) {
+        // A mutable reference in a tuple is reborrowed, as one in a local is. Any other component is
+        // read by value: a Copy one is copied, and rustc refuses a second read of one that moved.
+        if (component(place)) {
+            return (place.type() instanceof RustValue held && held.access() == RustValue.Access.REBORROW ? "&mut *" : "") + componentName(place);
+        }
         if (place.base().type() instanceof RustValue value && value.access() != RustValue.Access.COPY) {
             return (value.owned() ? "&mut " : "&mut *") + place.base().name();
         }

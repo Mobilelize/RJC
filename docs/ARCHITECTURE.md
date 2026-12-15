@@ -333,6 +333,40 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-13 — `&mut T` results, pairs, iterators and closure states in native code
+
+A `Place` was already Rust's `&mut T` in native code, but only map entries and closures gave one.
+Every function of this kind now has a native form (477 more members of the table, 9250 in all):
+
+- `first_mut`, `last_mut`, `split_first_mut`, `split_last_mut`, `split_at_mut`(`_checked`) and the
+  `&mut [T; N]` forms of slices; `front_mut`, `back_mut`, `get_mut` of VecDeque and LinkedList;
+  `BTreeMap::get_mut`; `as_slices` and `as_mut_slices` of VecDeque.
+- `iter_mut` of slices (with `as_slice` and `into_slice`), VecDeque, LinkedList, both maps, Option
+  and Result; `values_mut`, `range_mut`; `IntoIterator for &mut [T]`.
+- `Iterator::scan`, whose closure gets the state's `&mut`.
+- `Option::take`, `replace`, `insert`, `get_or_insert`(`_with`), `take_if`, `as_mut`, and
+  `Result::as_mut`, on the Place that holds the value.
+
+**Unsigned elements.** Java carries a `u32` as an `int`, so its Place is `&mut i32`. The trait
+`RjcItem` turns `&mut u32` into `&mut i32` with a pointer cast, the one `unsafe` of this family. It is
+sound because both types have one size and alignment (asserted when compiling, also for `usize`
+and `i64`), every bit pattern is a value of both, and the old reference is given up for the new one.
+
+**Pairs.** A tuple that holds a `&mut` is not Copy. Its accessor took the tuple by value, so only
+one half could be used. `pair._0()` on a local is now the place `pair.0` (`NativeIr.Component`), and
+a reference in it is reborrowed (`&mut *pair.0`): both halves are usable at once, and rustc still
+refuses the same half twice (E0499).
+
+**Helper methods** take a `Place` parameter. An exported method does not.
+
+**Not provided.** Functions whose Rust closure gets `&Item` (`filter`, `inspect`, `peek`,
+`max_by`) need a Copy item, which a `&mut` is not: rustc refuses them over `iter_mut`.
+`BinaryHeap::peek_mut`: Rust sifts the heap when the PeekMut is dropped, and a native local lives to
+the end of its method. `get_disjoint_mut`: an array of Places.
+
+**All rows are compiled.** `everyNativeRustFunctionCompiles` gives rustc the whole table (4 s),
+also the functions no example calls.
+
 ### D-2026-12-15-12 — Large sources are compiled on all processors, and the gate runs side by side
 
 The full gate took 10 min 27 s on a machine with 16 processors that were mostly idle. Causes and
@@ -380,7 +414,7 @@ displays that char in Rust (`core/src/escape.rs`, `to_char` reads `alive.end` on
 does the same.
 
 **Native.** Rust's own iterators, with `next`, `next_back`, `len` and every adapter. `iter_mut` and
-`scan` are refused: a `&mut T` (Place) has no native value yet. `size_hint` of `flatten` over
+`scan` followed with D-2026-12-15-13. `size_hint` of `flatten` over
 Options is looser than Rust's, which chooses a tighter one by the item's type.
 
 **Not provided, 12 of the 26, each for another reason than a class:** `into_boxed_slice`,

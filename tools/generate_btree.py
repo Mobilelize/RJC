@@ -481,7 +481,7 @@ def map_translator(items):
 # The native form of BTreeMap: as BTreeSet's (its nodes may abort on allocation failure, D-2026-12-10-15),
 # keyed by the primitive, generic in a Copy value V.
 deque.NATIVE_FORMS[MAP] = deque.NativeForm(
-    "std::collections::BTreeMap", {}, {}, {"get_mut": "returns a Place, which has no native form"},
+    "std::collections::BTreeMap", {}, {}, {},
     deque.MAP_RESULTS + ("BTreeMap<K, V>",), ("K", "V", "&Q", "&mut Self", "R"), valued=True)
 
 

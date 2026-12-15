@@ -60,6 +60,7 @@ renderer has exhaustive switches over sealed operations and types.
 | IR expression | Closure | A Rust closure from a Java lambda or method reference: typed parameters and one expression or a block of checked statements; rustc checks what it borrows from the enclosing function. A fault in the body unwinds to the fallible call that took the closure, which returns it |
 | IR projection | Field | Projection follows a validated value-record field |
 | IR projection | Index | An int index identifies an array element and uses a bounds check or a proven full-fill range |
+| IR projection | Component | A component of a Rust tuple that is not Copy, named in place (t.1): a mutable reference in it is reborrowed, so the other components stay usable; rustc checks moves and overlapping borrows |
 | IR statement | Store | Stores a matching primitive, value record or Copy Rust value in an attributed local |
 | IR statement | WriteElement | Checks an element of owned or writable shared storage before a compound right operand and after a simple one |
 | IR statement | If | A boolean selects one statement list or exits on a checked fault |

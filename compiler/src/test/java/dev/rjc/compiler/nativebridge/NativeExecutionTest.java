@@ -73,6 +73,7 @@ class NativeExecutionTest {
                 new Example("RecordChoices.java", "demo.nativejar.RecordChoicesApp",
                         List.of("Body.java", "Position.java", "Settings.java", "Pair.java"), List.of("RecordChoicesApp.java"), true),
                 new Example("SliceMethods.java", "demo.nativejar.SliceMethodsApp", List.of(), List.of("SliceMethodsApp.java"), false),
+                new Example("Places.java", "demo.nativejar.PlacesApp", List.of(), List.of("PlacesApp.java"), false),
                 new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
                 new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
                         List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),
@@ -468,6 +469,60 @@ class NativeExecutionTest {
         var failure = iteratorBuildFailure(directory,
                 "return values.asSlice().iter().chain(new dev.rjc.rust.core.ops.RangeI32(0, 3)).count();");
         assertTrue(failure.getMessage().contains("E0271"), failure::getMessage);
+    }
+
+    /** A Place is a real &mut in native code: what it points into may not change while it lives. */
+    @org.junit.jupiter.api.Test
+    void aPlaceOfAnElementUsedAfterItsVectorChangesFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                var first = values.asMutSlice().firstMut().unwrap();
+                values.push(3);
+                first.set(x);
+                return values.len();""");
+        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
+    /** Rust's filter lends its closure a &Item; a Place is no Copy value that could be read out of it. */
+    @org.junit.jupiter.api.Test
+    void filteringPlacesFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, "return values.asMutSlice().iterMut().filter(place -> place.get() > 0).count();");
+        assertTrue(failure.getMessage().contains("E0277"), failure::getMessage);
+    }
+
+    /** The two halves of split_at_mut are separate borrows; the same half twice is not. */
+    @org.junit.jupiter.api.Test
+    void oneHalfBorrowedTwiceFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                var halves = values.asMutSlice().splitAtMut(1);
+                var left = halves._0();
+                var again = halves._0();
+                left.set(0, x);
+                again.set(0, x);
+                return values.len();""");
+        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
+    /** rustc accepts every function of the native table, also those that no example calls. */
+    @org.junit.jupiter.api.Test
+    void everyNativeRustFunctionCompiles(@TempDir Path directory) throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        Path source = Files.writeString(directory.resolve("Nothing.java"),
+                "public final class Nothing { public static long one(int x) { "
+                + "var values = new dev.rjc.rust.alloc.vec.VecI32(); values.push(x); return values.len(); } }");
+        String made = RustKernelEmitter.translate(source, true).rust();
+        var rust = new StringBuilder(made);
+        var written = new java.util.HashSet<String>();
+        for (var row : RustIntrinsic.values()) {
+            // The translation already holds what its method calls, and the item trait once.
+            if (row.rustSource.isEmpty() || made.contains(row.rustSource.strip())) continue;
+            if (written.add(row.rustName)) rust.append(row.rustSource).append('\n');
+        }
+        assertTrue(written.size() > 8000, "the table is read");
+        Path all = Files.writeString(directory.resolve("all.rs"), rust);
+        String rustc = System.getProperty("rjc.rustc", "");
+        if (rustc.isBlank()) rustc = run(directory, 0, List.of("rustup", "which", "--toolchain", "stable", "rustc")).strip();
+        run(directory, 0, List.of(rustc, "--edition=2021", "--crate-type=lib", "--emit=metadata", "-A", "warnings",
+                "-o", directory.resolve("all.rmeta").toString(), all.toString()));
     }
 
     private static RuntimeException iteratorBuildFailure(Path directory, String body) {

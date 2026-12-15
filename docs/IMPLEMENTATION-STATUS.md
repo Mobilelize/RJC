@@ -4,13 +4,20 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### `&mut T` in native code (2026-12-15)
+
+Native code calls every Rust function that gives a `&mut` to an element (`firstMut`, `getMut`,
+`splitAtMut`, `iterMut`, `valuesMut`, `rangeMut`), `scan`, and Option's functions of `&mut self`.
+Both halves of a split are usable at once. `filter` and others that need a Copy item do not work
+over `iterMut`; `peekMut` and `getDisjointMut` stay on the JVM ([decision](ARCHITECTURE.md)).
+
 ### Iterators over a char, bytes and UTF-16 units (2026-12-15)
 
 `Char.toLowercase(c)`, `toUppercase`, `escapeUnicode`, `escapeDefault`, `escapeDebug`,
 `decodeUtf16(units)`, `U8.escapeAscii(b)`, and `escapeAscii()` and `utf8Chunks()` of a byte slice
 return Rust's iterators, with rustc's Unicode tables. `scan`, `Iterator.flatten(it)`, `iterMut()` of a
-mutable slice and `Duration.tryFromSecsF64` are there too. Native code calls Rust's own, except
-`scan` and `iterMut`, which are refused ([decision](ARCHITECTURE.md)).
+mutable slice and `Duration.tryFromSecsF64` are there too. Native code calls Rust's own
+([decision](ARCHITECTURE.md)).
 
 ### Fixed-size chunks with a constant N (2026-12-15)
 

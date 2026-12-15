@@ -311,8 +311,8 @@ class NativeJarPackagingTest {
                 "needs a compile-time constant from 0 to 2147483647");
         cases.put("public static boolean below() { VecI32 values = new VecI32(); return values.asSlice().lastChunk(-1).isSome(); }",
                 "needs a compile-time constant from 0 to 2147483647");
-        cases.put("public static boolean mutable() { VecI32 values = new VecI32(); return values.asMutSlice().firstChunkMut(1).isSome(); }",
-                "has no native form yet");
+        cases.put("public static boolean mutable(long n) { VecI32 values = new VecI32(); return values.asMutSlice().firstChunkMut(n).isSome(); }",
+                "needs a compile-time constant from 0 to 2147483647");
         for (var test : cases.entrySet()) {
             Files.writeString(source, head + test.getKey() + " }");
             var refused = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
@@ -335,16 +335,21 @@ class NativeJarPackagingTest {
         }
     }
 
-    @Test void iteratorsWhoseItemsOrClosuresAreMutableReferencesAreRefused() throws Exception {
-        String head = "import dev.rjc.rust.alloc.vec.VecI32; import dev.rjc.rust.core.option.Option; public final class Kernels { ";
-        var cases = List.of(
-                "public static boolean places() { VecI32 values = new VecI32(); return values.asMutSlice().iterMut().next().isSome(); }",
-                "public static long scanned() { VecI32 values = new VecI32(); "
-                        + "return values.asSlice().iter().scan(0L, (sum, value) -> Option.some(sum.get() + value)).count(); }");
-        for (String body : cases) {
-            Path source = Files.writeString(dir.resolve("Kernels.java"), head + body + " }");
-            assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true), body);
-        }
+    @Test void aTupleOfMutableReferencesIsReadByComponent() throws Exception {
+        String head = "import dev.rjc.rust.alloc.vec.VecU32; import dev.rjc.runtime.Place; public final class Kernels { ";
+        Path source = Files.writeString(dir.resolve("Kernels.java"), head + "public static int work(int x) { VecU32 values = new VecU32(); values.push(x); "
+                + "values.push(x); var halves = values.asMutSlice().splitAtMut(1); var left = halves._0(); var right = halves._1(); "
+                + "left.set(0, x + 1); right.set(0, left.index(0)); bump(values.asMutSlice().firstMut().unwrap()); "
+                + "values.asMutSlice().iterMut().enumerate().forEach(pair -> pair._1().set((int) (long) pair._0())); return values.asSlice().index(0); } "
+                + "static void bump(Place<Integer> place) { place.set(place.get() + 1); } }");
+        String rust = RustKernelEmitter.translate(source, true).rust();
+        // Each half is borrowed alone, so both are usable at once.
+        assertTrue(java.util.regex.Pattern.compile("&mut \\*local\\d+\\.0").matcher(rust).find(), rust);
+        assertTrue(java.util.regex.Pattern.compile("&mut \\*local\\d+\\.1").matcher(rust).find(), rust);
+        assertTrue(rust.contains("type Java = &'a mut i32"), "an unsigned element is a Place of its Java carrier");
+        // A Place is a parameter of a helper method; Java callers cannot pass one to native code.
+        Files.writeString(source, head + "public static void bump(Place<Integer> place) { place.set(place.get() + 1); } }");
+        assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
     }
 
     @Test void recordResultsAreWrittenIntoSlotsAndRecordsOfArraysAreRefused() throws Exception {
