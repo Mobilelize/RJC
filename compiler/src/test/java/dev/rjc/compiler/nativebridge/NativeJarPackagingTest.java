@@ -261,7 +261,8 @@ class NativeJarPackagingTest {
                 + "points.sortByKey(Point::x); more.sortByKey(point -> point.id() % 3); "
                 + "points.sortBy((a, b) -> Long.compare(b.id(), a.id())); } "
                 + "public static int find(dev.rjc.runtime.SharedView<Float> values, dev.rjc.runtime.SharedView<Point> points) { "
-                + "return values.binarySearch(2f) + points.partitionPoint(point -> point.x() < 1) + (values.isSorted() ? 1 : 0); } }");
+                + "return values.binarySearch(2f) + points.partitionPoint(point -> point.x() < 1) + (values.isSorted() ? 1 : 0) "
+                + "+ points.binarySearchByKey(2f, Point::x) + points.binarySearchByKey(3L, point -> point.id()); } }");
         var sorted = RustKernelEmitter.translate(source, true, List.of(point));
         assertTrue(sorted.rust().contains("a.sort_unstable_by(f32::total_cmp)"), sorted::rust);
         assertTrue(sorted.rust().contains("fn __rjc_shared_copy_from_slice<T: Copy>"), sorted::rust);
@@ -273,6 +274,8 @@ class NativeJarPackagingTest {
         assertTrue(sorted.rust().contains("a.is_sorted_by(|x, y| x.total_cmp(y).is_le())"), sorted::rust);
         assertTrue(sorted.rust().contains("a.partition_point(|x| before(*x))"), sorted::rust);
         assertFalse(sorted.rust().contains("fn __rjc_shared_binary_search<"), sorted::rust);
+        assertTrue(sorted.rust().contains("a.binary_search_by(|x| by(*x).total_cmp(&key))"), sorted::rust);
+        assertTrue(sorted.rust().contains("a.binary_search_by_key(&key, |x| by(*x))"), sorted::rust);
         var cases = new java.util.LinkedHashMap<String, String>();
         cases.put("public static void sort(SharedArray<Point> points) { points.sortUnstable(); }", "a record has no order");
         cases.put("public static void copy(SharedArray<Point> points) { points.copyFromSlice(points); }", "use copyWithin");

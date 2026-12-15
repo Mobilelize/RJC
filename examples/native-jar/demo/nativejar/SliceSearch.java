@@ -53,6 +53,28 @@ public final class SliceSearch {
         return bodies.partitionPoint(body -> 100 / (body.id() - divisor) > 0);
     }
 
+    public static int findBySpeed(SharedView<Body> bodies, float speed) {
+        return bodies.binarySearchByKey(speed, Body::speed);
+    }
+
+    public static int findById(SharedArray<Body> bodies, int id) {
+        return bodies.binarySearchByKey(id, body -> body.id());
+    }
+
+    public static int findByX(SharedView<Body> bodies, double x) {
+        return bodies.binarySearchByKey(x, body -> (double) body.position().x());
+    }
+
+    /** Sorts by speed, then searches: the index of a body as fast as the speed, after the sort. */
+    public static int sortThenFind(SharedArray<Body> bodies, float speed) {
+        bodies.sortByKey(Body::speed);
+        return bodies.binarySearchByKey(speed, Body::speed);
+    }
+
+    public static int findFailing(SharedView<Body> bodies, int divisor) {
+        return bodies.binarySearchByKey(1, body -> 100 / (body.id() - divisor));
+    }
+
     /** Many searches in one call: the sum of the results. */
     public static long searchMany(SharedView<Integer> values, SharedView<Integer> targets) {
         long sum = 0;

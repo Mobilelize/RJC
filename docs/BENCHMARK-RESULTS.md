@@ -38,6 +38,15 @@ search. `contains` of a value that is absent, ns per element.
 | 100,000 (JNI, Java 8) | 24.4-27.0 | 85.5-89.0 | 0.048 | 0.18-0.85 |
 | 1,000,000 (JNI, Java 8) | 65.2-69.0 | 143.5 | 0.047 | 0.184 |
 
+Records by a float field (2026-12-15): `binarySearchByKey(x, Particle::x)` in one native call
+against `Arrays.binarySearch(Particle[], probe, comparingDouble(Particle::x))`, ns per search, half
+the targets present.
+
+| Length | Native FFM | Java 25 | Native JNI | Java 8 |
+|---:|---:|---:|---:|---:|
+| 100,000 | 62.0-72.6 | 250-268 | 56.2-61.0 | 239-245 |
+| 1,000,000 | 231-240 | 485-502 | 286-446 | 533-882 |
+
 ## Records as results (2026-12-14)
 
 [`RecordCall`](../benchmarks/current/demo/bench/RecordCall.java): a native method that returns a

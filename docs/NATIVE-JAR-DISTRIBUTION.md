@@ -227,8 +227,9 @@ stable, so bodies with the same key keep their order. For more than one key, sor
 
 A view (and an array) can be searched: `contains`, `binarySearch` (the result of
 `Arrays.binarySearch`), `isSorted`, `startsWith`, `endsWith`, and `partitionPoint(b -> b.speed() < limit)`
-to find where bodies sorted by speed reach a limit. Numbers only, except `partitionPoint`, which
-takes records. In native code they
+to find where bodies sorted by speed reach a limit. Records sorted by a field are searched by it:
+`bodies.binarySearchByKey(2f, Body::speed)`. Numbers only, except `partitionPoint` and
+`binarySearchByKey`, which take records. In native code they
 are Rust's own; on the JVM they give the same result. Where Rust panics they throw
 `dev.rjc.rust.Panic`.
 

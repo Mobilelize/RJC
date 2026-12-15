@@ -23,7 +23,7 @@ final class SharedSlices {
     }
 
     /** The functions of a read-only slice: a view has them too. */
-    private static final java.util.Set<String> READ_ONLY = java.util.Set.of("contains", "binarySearch", "isSorted",
+    private static final java.util.Set<String> READ_ONLY = java.util.Set.of("contains", "binarySearch", "binarySearchByKey", "isSorted",
             "startsWith", "endsWith", "partitionPoint");
 
     static boolean readOnly(String java) {
@@ -42,6 +42,17 @@ final class SharedSlices {
                 "fn __rjc_shared_binary_search_f32(a: &[f32], value: f32) -> i32 {\n    match a.binary_search_by(|x| x.total_cmp(&value))" + found);
         add("binarySearch", "__rjc_shared_binary_search_f64", false,
                 "fn __rjc_shared_binary_search_f64(a: &[f64], value: f64) -> i32 {\n    match a.binary_search_by(|x| x.total_cmp(&value))" + found);
+        // By a key that the closure computes; it may fail (a checked call). Float keys by total_cmp.
+        String keyFound = " {\n        Ok(index) => index as i32,\n        Err(index) => -(index as i32) - 1,\n    })\n}";
+        add("binarySearchByKey", "__rjc_shared_binary_search_by_key", true,
+                "fn __rjc_shared_binary_search_by_key<T: Copy, K: Ord, F: FnMut(T) -> K>(a: &[T], key: K, mut by: F) -> Result<i32, JavaFault> {\n"
+                        + "    __rjc_catch(move || match a.binary_search_by_key(&key, |x| by(*x))" + keyFound);
+        add("binarySearchByKey", "__rjc_shared_binary_search_by_key_f32", true,
+                "fn __rjc_shared_binary_search_by_key_f32<T: Copy, F: FnMut(T) -> f32>(a: &[T], key: f32, mut by: F) -> Result<i32, JavaFault> {\n"
+                        + "    __rjc_catch(move || match a.binary_search_by(|x| by(*x).total_cmp(&key))" + keyFound);
+        add("binarySearchByKey", "__rjc_shared_binary_search_by_key_f64", true,
+                "fn __rjc_shared_binary_search_by_key_f64<T: Copy, F: FnMut(T) -> f64>(a: &[T], key: f64, mut by: F) -> Result<i32, JavaFault> {\n"
+                        + "    __rjc_catch(move || match a.binary_search_by(|x| by(*x).total_cmp(&key))" + keyFound);
         add("isSorted", "__rjc_shared_is_sorted", false,
                 "fn __rjc_shared_is_sorted<T: Ord>(a: &[T]) -> bool {\n    a.is_sorted()\n}");
         add("isSorted", "__rjc_shared_is_sorted_f32", false,

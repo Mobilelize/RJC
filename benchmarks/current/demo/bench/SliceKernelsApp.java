@@ -74,6 +74,31 @@ public final class SliceKernelsApp {
             try (SharedArray<Particle> sharedParticles = SharedArray.of(Particle.class, length)) {
                 Work restoreParticles = () -> { for (int i = 0; i < length; i++) sharedParticles.set(i, particles[i]); };
                 java.util.Comparator<Particle> byX = java.util.Comparator.comparingDouble(Particle::x);
+                Particle[] sortedParticles = particles.clone();
+                Arrays.sort(sortedParticles, byX);
+                Particle[] probes = new Particle[length];
+                float[] xs = new float[length];
+                try (SharedArray<Particle> sharedSorted = SharedArray.of(Particle.class, length); SharedArray<Float> sharedXs = SharedArray.of(float.class, length)) {
+                    for (int index = 0; index < length; index++) {
+                        sharedSorted.set(index, sortedParticles[index]);
+                        // Half the targets are in the array.
+                        xs[index] = index % 2 == 0 ? sortedParticles[random.nextInt(length)].x() : random.nextFloat() * 1000 - 500;
+                        probes[index] = new Particle(xs[index], 0, 0, 0);
+                        sharedXs.set(index, xs[index]);
+                    }
+                    try (dev.rjc.runtime.SharedView<Particle> values = sharedSorted.view(); dev.rjc.runtime.SharedView<Float> wanted = sharedXs.view()) {
+                        long[] check = new long[2];
+                        for (int turn = 0; turn < 2; turn++) {
+                            System.out.printf("length %d search records by a float field native %.2f java %.2f ns/search%n", length,
+                                    time(length, () -> { }, () -> check[0] = SliceKernels.searchParticles(values, wanted)),
+                                    time(length, () -> { }, () -> {
+                                        long sum = 0;
+                                        for (int index = 0; index < length; index++) sum = sum * 31 + Arrays.binarySearch(sortedParticles, probes[index], byX);
+                                        check[1] = sum;
+                                    }));
+                        }
+                    }
+                }
                 for (int turn = 0; turn < 2; turn++) {
                     System.out.printf("length %d sort records by a float field native %.2f java %.2f | by a comparison native %.2f java %.2f ns/element%n", length,
                             time(length, restoreParticles, () -> SliceKernels.sortParticles(sharedParticles)),

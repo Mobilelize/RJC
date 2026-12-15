@@ -906,6 +906,22 @@ public final class RustKernelEmitter {
                 }
                 kind = keyType.rustType;
             }
+            Expr searched = null;
+            if (name.equals("binarySearchByKey")) {
+                // Java's arguments are (key, function), as Rust's: the key is evaluated first.
+                var keyArgument = call.getArguments().getFirst();
+                searched = scalar(keyArgument, names, callees);
+                key = closure(call.getArguments().get(1), typeOf(call.getArguments().get(1)), names, callees);
+                if (key == null || !(key.result() instanceof Primitive keyType)) {
+                    throw unsupported(call, "binarySearchByKey takes a lambda or method reference whose key is a number, a char or a boolean");
+                }
+                // On the JVM a key of another box (2 for a float key) fails to compare; here it is refused.
+                if (!keyType.equals(searched.type())) {
+                    throw unsupported(keyArgument, "the key searched for has another type than the function's key: write it as a "
+                            + keyType.rustType + " value");
+                }
+                kind = keyType.rustType;
+            }
             if (name.equals("partitionPoint")) {
                 key = closure(call.getArguments().getFirst(), typeOf(call.getArguments().getFirst()), names, callees);
                 if (key == null) throw unsupported(call, "partitionPoint takes a lambda or method reference written at the call");
@@ -924,10 +940,11 @@ public final class RustKernelEmitter {
             }
             Type result = switch (name) {
                 case "contains", "isSorted", "startsWith", "endsWith" -> Primitive.BOOL;
-                case "binarySearch", "partitionPoint" -> Primitive.I32;
+                case "binarySearch", "binarySearchByKey", "partitionPoint" -> Primitive.I32;
                 default -> UNIT;
             };
-            if (SharedSlices.readOnly(name) && !name.equals("partitionPoint") && !(elements.element() instanceof Primitive)) {
+            if (SharedSlices.readOnly(name) && !name.equals("partitionPoint") && !name.equals("binarySearchByKey")
+                    && !(elements.element() instanceof Primitive)) {
                 throw unsupported(call, "records are not compared in native code: Rust compares them with derived traits; "
                         + "use partitionPoint or a loop over the fields");
             }
@@ -936,6 +953,10 @@ public final class RustKernelEmitter {
             }
             var arguments = new ArrayList<Expr>(List.of(new Read(array)));
             var parameters = new ArrayList<Type>(List.of(array.type()));
+            if (searched != null) {
+                arguments.add(searched);
+                parameters.add(searched.type());
+            }
             if (key != null) {
                 arguments.add(key);
                 parameters.add(key.type());

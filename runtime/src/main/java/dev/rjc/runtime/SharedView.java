@@ -60,6 +60,13 @@ public final class SharedView<T> implements AutoCloseable {
         return elements.binarySearch(value);
     }
 
+    /** {@link SharedArray#binarySearchByKey}. */
+    @dev.rjc.upstream.Rust(value = "slice::binary_search_by_key", part = "&[T] of a view",
+            adapted = "a method of SharedView<T>: SharedArray.binarySearchByKey on the viewed elements")
+    public <K extends Comparable<? super K>> int binarySearchByKey(K key, java.util.function.Function<? super T, ? extends K> by) {
+        return elements.binarySearchByKey(key, by);
+    }
+
     /** {@link SharedArray#isSorted}. */
     @dev.rjc.upstream.Rust(value = "slice::is_sorted", part = "&[T] of a view", adapted = "a method of SharedView<T>: SharedArray.isSorted on the viewed elements")
     public boolean isSorted() {

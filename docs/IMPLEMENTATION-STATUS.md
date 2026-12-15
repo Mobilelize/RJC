@@ -6,7 +6,7 @@ Updated: 2026-12-14
 
 ### Search on read-only views (2026-12-15)
 
-`SharedView`/`SharedArray.contains/binarySearch/isSorted/startsWith/endsWith/partitionPoint` are
+`SharedView`/`SharedArray.contains/binarySearch/binarySearchByKey/isSorted/startsWith/endsWith/partitionPoint` are
 Rust's functions of `&[T]` in native code and give the same results on the JVM, including the index
 among equal elements ([decision](ARCHITECTURE.md)). Example `SliceSearch` runs in `NativeExecutionTest`.
 

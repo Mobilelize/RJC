@@ -36,3 +36,16 @@ ffm25 length 1000000 binary search per target native 65.72 java 143.37 | contain
 ffm25 length 1000000 binary search per target native 63.51 java 94.71 | contains (absent) native 0.035 java 0.125 ns/element
 jni8 length 1000000 binary search per target native 65.23 java 143.50 | contains (absent) native 0.047 java 0.184 ns/element
 jni8 length 1000000 binary search per target native 69.00 java 143.48 | contains (absent) native 0.047 java 0.184 ns/element
+# 2026-12-15, a later run: binarySearchByKey on records by a float field (SliceKernels.searchParticles) against Arrays.binarySearch with a comparator
+ffm25 length 1000 search records by a float field native 36.70 java 73.80 ns/search
+ffm25 length 1000 search records by a float field native 26.00 java 68.80 ns/search
+jni8 length 1000 search records by a float field native 21.10 java 39.60 ns/search
+jni8 length 1000 search records by a float field native 23.00 java 49.60 ns/search
+ffm25 length 100000 search records by a float field native 72.61 java 268.10 ns/search
+ffm25 length 100000 search records by a float field native 62.00 java 250.41 ns/search
+jni8 length 100000 search records by a float field native 61.03 java 245.44 ns/search
+jni8 length 100000 search records by a float field native 56.15 java 238.97 ns/search
+ffm25 length 1000000 search records by a float field native 240.01 java 501.65 ns/search
+ffm25 length 1000000 search records by a float field native 231.23 java 485.04 ns/search
+jni8 length 1000000 search records by a float field native 285.96 java 882.00 ns/search
+jni8 length 1000000 search records by a float field native 445.96 java 532.59 ns/search

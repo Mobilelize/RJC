@@ -106,6 +106,38 @@ public final class SliceSearchApp {
             }
             text.append('\n');
         }
+        float[] bySpeed = {minusNaN, -2, -0f, 0f, 0f, 1.5f, 1.5f, 1.5f, 1.5f, 4, Float.NaN};
+        float[] speedTargets = {minusNaN, -3, -2, -0f, 0f, 1, 1.5f, 4, 9, Float.NaN};
+        try (SharedArray<Body> bodies = SharedArray.of(Body.class, bySpeed.length)) {
+            for (int index = 0; index < bySpeed.length; index++) {
+                bodies.set(index, new Body(new Position(index / 2, 0, 0), bySpeed[index], index * 3 - 6));
+            }
+            for (int id = -7; id < 30; id += 2) text.append(SliceSearch.findById(bodies, id)).append(' ');
+            text.append("| ");
+            try (SharedView<Body> view = bodies.view()) {
+                for (float speed : speedTargets) text.append(SliceSearch.findBySpeed(view, speed)).append(' ');
+                text.append("| ");
+                for (double x = -1; x < 7; x += 0.5) text.append(SliceSearch.findByX(view, x)).append(' ');
+                text.append("| ");
+                for (int divisor : new int[] {-100, 9, 12, 24}) {
+                    try {
+                        text.append(SliceSearch.findFailing(view, divisor)).append(' ');
+                    } catch (ArithmeticException failure) {
+                        text.append("ArithmeticException ");
+                    }
+                }
+            }
+            text.append('\n');
+        }
+        for (float speed : speedTargets) {
+            try (SharedArray<Body> bodies = SharedArray.of(Body.class, 20)) {
+                for (int index = 0; index < 20; index++) {
+                    bodies.set(index, new Body(new Position(0, 0, 0), bySpeed[(index * 7) % bySpeed.length], index));
+                }
+                text.append(SliceSearch.sortThenFind(bodies, speed)).append(' ');
+            }
+        }
+        text.append('\n');
         Random random = new Random(11);
         int[] values = new int[1000];
         for (int index = 0; index < values.length; index++) values[index] = random.nextInt(400);

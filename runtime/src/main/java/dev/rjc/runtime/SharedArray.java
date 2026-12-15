@@ -350,6 +350,21 @@ public abstract class SharedArray<T> implements AutoCloseable {
         return search(element -> order(element, value));
     }
 
+    /**
+     * {@link #binarySearch} by a key, such as a field of a record, in an array sorted by that key
+     * ({@link #sortByKey}): {@code bodies.binarySearchByKey(2f, b -> b.speed())}. Float and double
+     * keys compare in the total order of sortByKey. Works for records. Rust's search, step by
+     * step: the same index among equal keys, the same keys computed, and a key that fails throws
+     * where Rust's would.
+     */
+    @Rust(value = "slice::binary_search_by_key", part = "&[T]", adapted = "named binarySearchByKey, the key first as in Rust; "
+            + "the result is the int of Arrays.binarySearch; float keys by total_cmp")
+    public final <K extends Comparable<? super K>> int binarySearchByKey(K key, java.util.function.Function<? super T, ? extends K> by) {
+        Objects.requireNonNull(key, "key");
+        Objects.requireNonNull(by, "by");
+        return search(element -> compareKeys(Objects.requireNonNull(by.apply(element), "key"), key));
+    }
+
     /** Whether each element is at most the next one. */
     @Rust(value = "slice::is_sorted", part = "&[T]", adapted = "a method of SharedArray<T> and SharedView<T>, the Java side of &[T] for primitives; floats in the total order")
     public final boolean isSorted() {

@@ -333,6 +333,23 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-03 — Searching records by a key
+
+`binarySearchByKey(key, b -> b.speed())` on a view or an array: Rust's `binary_search_by_key`
+(`core/src/slice/mod.rs` lines 3071-3077: `binary_search_by(|k| f(k).cmp(b))`), the key first as in
+Rust. The JVM side is the same search loop with the key's comparison, so the index among equal
+keys, the keys computed and a key that fails are Rust's.
+
+- **Float and double keys** compare by `total_cmp`, the order `sortByKey` sorts in: a search after a
+  sort by the same key finds what the sort put there, NaN and -0.0 included.
+- **Records and numbers** both work; the key is a number, a char or a boolean.
+- **The key searched for has the function's key type.** javac already refuses most mismatches
+  (`K` has no type for `2` and a float key); one that passes is refused in native code, because the
+  JVM side would fail to compare two boxes.
+- **Measured** (`slice-functions.txt`, 2026-12-15): 100,000 searches in 100,000 records by a float
+  field, 56-73 ns per search native against 239-268 for `Arrays.binarySearch(Particle[], probe,
+  comparator)`. At 1,000,000 records both wait on memory (231-446 against 485-882).
+
 ### D-2026-12-15-02 — Rust's functions of a read-only slice
 
 `SharedView` and `SharedArray` have `contains`, `binarySearch`, `isSorted`, `startsWith`,

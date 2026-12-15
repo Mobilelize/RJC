@@ -33,6 +33,13 @@ public final class SliceKernels {
         return sum;
     }
 
+    /** Many searches by a field in one call: a hash of the results. */
+    public static long searchParticles(dev.rjc.runtime.SharedView<Particle> particles, dev.rjc.runtime.SharedView<Float> targets) {
+        long sum = 0;
+        for (int index = 0; index < targets.length(); index++) sum = sum * 31 + particles.binarySearchByKey(targets.get(index), Particle::x);
+        return sum;
+    }
+
     public static boolean contains(dev.rjc.runtime.SharedView<Integer> values, int value) {
         return values.contains(value);
     }

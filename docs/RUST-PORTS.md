@@ -9460,6 +9460,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::binary_search_by` | `dev.rjc.rust.primitive.SliceMutU64.binarySearchBy` | part: &mut [u64] |
 | `slice::binary_search_by` | `dev.rjc.rust.primitive.SliceMutU8.binarySearchBy` | part: &mut [u8] |
 | `slice::binary_search_by` | `dev.rjc.rust.primitive.SliceMutUSize.binarySearchBy` | part: &mut [usize] |
+| `slice::binary_search_by_key` | `dev.rjc.runtime.SharedArray.binarySearchByKey` | part: &[T]; adapted: named binarySearchByKey, the key first as in Rust; the result is the int of Arrays.binarySearch; float keys by total_cmp |
+| `slice::binary_search_by_key` | `dev.rjc.runtime.SharedView.binarySearchByKey` | part: &[T] of a view; adapted: a method of SharedView<T>: SharedArray.binarySearchByKey on the viewed elements |
 | `slice::binary_search_by_key` | `dev.rjc.rust.primitive.SliceF32.binarySearchByKey` | part: &[f32] |
 | `slice::binary_search_by_key` | `dev.rjc.rust.primitive.SliceF64.binarySearchByKey` | part: &[f64] |
 | `slice::binary_search_by_key` | `dev.rjc.rust.primitive.SliceI16.binarySearchByKey` | part: &[i16] |
@@ -18786,6 +18788,8 @@ the method or its class; an unstated difference fails the gate.
 | `slice::binary_search_by` | `dev.rjc.rust.primitive.SliceU64.binarySearchBy` | `Result<Long, Long>(Function<Long, Ordering>)` | `Result<Long,Long>(Function<Long,Ordering>)` | same |
 | `slice::binary_search_by` | `dev.rjc.rust.primitive.SliceU8.binarySearchBy` | `Result<Long, Long>(Function<Byte, Ordering>)` | `Result<Long,Long>(Function<Byte,Ordering>)` | same |
 | `slice::binary_search_by` | `dev.rjc.rust.primitive.SliceUSize.binarySearchBy` | `Result<Long, Long>(Function<Long, Ordering>)` | `Result<Long,Long>(Function<Long,Ordering>)` | same |
+| `slice::binary_search_by_key` | `dev.rjc.runtime.SharedArray.binarySearchByKey` | `no rule: methods of the primitive type slice have no rule yet` | `int(K, java.util.function.Function<?superT,?extendsK>)` | differs, stated |
+| `slice::binary_search_by_key` | `dev.rjc.runtime.SharedView.binarySearchByKey` | `no rule: methods of the primitive type slice have no rule yet` | `int(K, java.util.function.Function<?superT,?extendsK>)` | differs, stated |
 | `slice::binary_search_by_key` | `dev.rjc.rust.primitive.SliceF32.binarySearchByKey` | `Result<Long, Long>(B, Function<Float, B>)` | `Result<Long,Long>(B, Function<Float,B>)` | same |
 | `slice::binary_search_by_key` | `dev.rjc.rust.primitive.SliceF64.binarySearchByKey` | `Result<Long, Long>(B, Function<Double, B>)` | `Result<Long,Long>(B, Function<Double,B>)` | same |
 | `slice::binary_search_by_key` | `dev.rjc.rust.primitive.SliceI16.binarySearchByKey` | `Result<Long, Long>(B, Function<Short, B>)` | `Result<Long,Long>(B, Function<Short,B>)` | same |
