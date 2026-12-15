@@ -46,6 +46,24 @@ is classified from its snapshot signature (`rust_ports.outside_rules`, `classify
 
 Every safe stable member of Vec with a Java form is provided.
 
+`ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
+class. 46 types have stable members without one, 346 members in all:
+
+- **Ready: 110** (the Java signature translates; only the member is missing). 84 are on
+  `NonZero<T>` (`BITS`, `MAX`, `MIN`, `abs`) and `Saturating<T>` (`BITS`, `MAX`, `MIN`,
+  `is_power_of_two`), one family each; the rest are single members: `Option`/`Result`
+  `unwrap_or_default`, `cloned`, `get_or_insert_default`; `bool::then`; `Range(Inclusive)::contains`;
+  `Entry::or_default`; `HashMap/HashSet::hasher`; `carrying_mul_add`; `Iterator::collect`, `unzip`.
+- **Waiting for a translator rule:** methods of the primitive type slice (46), a Java class for a
+  Rust type (28), slices and arrays of non-primitives (26), const generic parameters (18),
+  associated types (17), `&mut` to a primitive (15), `Pin<&mut Self>` receivers (9), `&mut str` (2).
+- **Not provided:** unsafe fn (102), raw pointer (19), deprecated in Rust (12, e.g.
+  `Atomic*::compare_and_swap`), leaks its storage (`Vec::leak`, `String::leak`), uninitialized
+  memory (`Vec::spare_capacity_mut`).
+- Correction while measuring: a first rule called `Entry::or_default` a leak. The snapshot drops
+  the lifetimes of impl headers, so `fn(self) -> &'a mut V` of a borrow looks like `Vec::leak`'s;
+  the rule now also needs the name `leak`.
+
 ## 2026-12-14 — slice sorting
 
 - `slice::sort_by_cached_key` (alloc, Rust 1.91.0 `library/alloc/src/slice.rs`): documented stable,

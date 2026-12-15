@@ -17,6 +17,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroU128 {
     private final U128 _0;
 
+    /** {@code core::num::NonZero<u128>::BITS}. */
+    @Rust("core::num::NonZero<u128>::BITS")
+    public static final int BITS = 128;
+
+    /** {@code core::num::NonZero<u128>::MAX}. */
+    @Rust("core::num::NonZero<u128>::MAX")
+    public static final NonZeroU128 MAX = new NonZeroU128(U128.MAX);
+
+    /** {@code core::num::NonZero<u128>::MIN}. */
+    @Rust("core::num::NonZero<u128>::MIN")
+    public static final NonZeroU128 MIN = new NonZeroU128(U128.fromBigInteger(java.math.BigInteger.ONE));
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroU128(U128 value) {
         this._0 = value;

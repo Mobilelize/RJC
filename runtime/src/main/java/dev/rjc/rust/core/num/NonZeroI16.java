@@ -18,6 +18,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroI16 {
     private final short _0;
 
+    /** {@code core::num::NonZero<i16>::BITS}. */
+    @Rust("core::num::NonZero<i16>::BITS")
+    public static final int BITS = 16;
+
+    /** {@code core::num::NonZero<i16>::MAX}. */
+    @Rust("core::num::NonZero<i16>::MAX")
+    public static final NonZeroI16 MAX = new NonZeroI16(I16.MAX);
+
+    /** {@code core::num::NonZero<i16>::MIN}. */
+    @Rust("core::num::NonZero<i16>::MIN")
+    public static final NonZeroI16 MIN = new NonZeroI16(I16.MIN);
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroI16(short value) {
         this._0 = value;
@@ -208,6 +220,14 @@ public final class NonZeroI16 {
     @Rust("core::num::NonZero<i16>::is_positive")
     public boolean isPositive() {
         return I16.isPositive(_0);
+    }
+
+    /**
+     * {@code core::num::NonZero<i16>::abs}: {@code const fn(self) -> Self}.
+     */
+    @Rust("core::num::NonZero<i16>::abs")
+    public NonZeroI16 abs() {
+        return new NonZeroI16(I16.abs(_0));
     }
 
     /**

@@ -12961,6 +12961,10 @@ public final class RustIntegers {
         return new SaturatingU8(a0).pow(a1)._0();
     }
 
+    public static boolean saturatingu8IsPowerOfTwo(byte a0) {
+        return new SaturatingU8(a0).isPowerOfTwo();
+    }
+
     public static byte saturatingu8Add(byte a0, byte a1) {
         return new SaturatingU8(a0).add(new SaturatingU8(a1))._0();
     }
@@ -13099,6 +13103,10 @@ public final class RustIntegers {
 
     public static char saturatingu16Pow(char a0, int a1) {
         return new SaturatingU16(a0).pow(a1)._0();
+    }
+
+    public static boolean saturatingu16IsPowerOfTwo(char a0) {
+        return new SaturatingU16(a0).isPowerOfTwo();
     }
 
     public static char saturatingu16Add(char a0, char a1) {
@@ -13241,6 +13249,10 @@ public final class RustIntegers {
         return new SaturatingU32(a0).pow(a1)._0();
     }
 
+    public static boolean saturatingu32IsPowerOfTwo(int a0) {
+        return new SaturatingU32(a0).isPowerOfTwo();
+    }
+
     public static int saturatingu32Add(int a0, int a1) {
         return new SaturatingU32(a0).add(new SaturatingU32(a1))._0();
     }
@@ -13381,6 +13393,10 @@ public final class RustIntegers {
         return new SaturatingU64(a0).pow(a1)._0();
     }
 
+    public static boolean saturatingu64IsPowerOfTwo(long a0) {
+        return new SaturatingU64(a0).isPowerOfTwo();
+    }
+
     public static long saturatingu64Add(long a0, long a1) {
         return new SaturatingU64(a0).add(new SaturatingU64(a1))._0();
     }
@@ -13519,6 +13535,10 @@ public final class RustIntegers {
 
     public static long saturatingusizePow(long a0, int a1) {
         return new SaturatingUSize(a0).pow(a1)._0();
+    }
+
+    public static boolean saturatingusizeIsPowerOfTwo(long a0) {
+        return new SaturatingUSize(a0).isPowerOfTwo();
     }
 
     public static long saturatingusizeAdd(long a0, long a1) {
@@ -14705,6 +14725,10 @@ public final class RustIntegers {
         return NonZeroI8.new_(a0).unwrap().isPositive();
     }
 
+    public static byte nonzeroi8Abs(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().abs().get();
+    }
+
     public static boolean nonzeroi8Eq(byte a0, byte a1) {
         return NonZeroI8.new_(a0).unwrap().eq(NonZeroI8.new_(a1).unwrap());
     }
@@ -14811,6 +14835,10 @@ public final class RustIntegers {
 
     public static boolean nonzeroi16IsPositive(short a0) {
         return NonZeroI16.new_(a0).unwrap().isPositive();
+    }
+
+    public static short nonzeroi16Abs(short a0) {
+        return NonZeroI16.new_(a0).unwrap().abs().get();
     }
 
     public static boolean nonzeroi16Eq(short a0, short a1) {
@@ -14927,6 +14955,10 @@ public final class RustIntegers {
 
     public static boolean nonzeroi32IsPositive(int a0) {
         return NonZeroI32.new_(a0).unwrap().isPositive();
+    }
+
+    public static int nonzeroi32Abs(int a0) {
+        return NonZeroI32.new_(a0).unwrap().abs().get();
     }
 
     public static boolean nonzeroi32Eq(int a0, int a1) {
@@ -15051,6 +15083,10 @@ public final class RustIntegers {
 
     public static boolean nonzeroi64IsPositive(long a0) {
         return NonZeroI64.new_(a0).unwrap().isPositive();
+    }
+
+    public static long nonzeroi64Abs(long a0) {
+        return NonZeroI64.new_(a0).unwrap().abs().get();
     }
 
     public static boolean nonzeroi64Eq(long a0, long a1) {
@@ -15183,6 +15219,10 @@ public final class RustIntegers {
 
     public static boolean nonzeroisizeIsPositive(long a0) {
         return NonZeroISize.new_(a0).unwrap().isPositive();
+    }
+
+    public static long nonzeroisizeAbs(long a0) {
+        return NonZeroISize.new_(a0).unwrap().abs().get();
     }
 
     public static boolean nonzeroisizeEq(long a0, long a1) {

@@ -70,7 +70,9 @@ public final class VecI32 {
   coverage. `--missing <type>` lists what Rust has and Java lacks, each
   with its reason: the translator rules it waits for, or why it is outside
   the strict native rules (unsafe fn, raw pointer, uninitialized memory,
-  leaked storage) (`--unstable`, `--impls` widen it), `--find <text>` searches the
+  leaked storage, deprecated); `--missing all` counts ready, waiting and
+  not provided members for every type with a Java class (`--unstable`,
+  `--impls` widen it), `--find <text>` searches the
   snapshot, `--list` shows every tag. `docs/RUST-PORTS.md` is generated
   and checked by `rjcVerifyLocal`.
 - A tag the snapshot does not contain, and an id tagged twice without a

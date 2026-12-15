@@ -16,6 +16,18 @@ import dev.rjc.upstream.Rust;
 public final class SaturatingUSize {
     private final long _0;
 
+    /** {@code core::num::Saturating<usize>::BITS}. */
+    @Rust("core::num::Saturating<usize>::BITS")
+    public static final int BITS = 64;
+
+    /** {@code core::num::Saturating<usize>::MAX}. */
+    @Rust("core::num::Saturating<usize>::MAX")
+    public static final SaturatingUSize MAX = new SaturatingUSize(USize.MAX);
+
+    /** {@code core::num::Saturating<usize>::MIN}. */
+    @Rust("core::num::Saturating<usize>::MIN")
+    public static final SaturatingUSize MIN = new SaturatingUSize(USize.MIN);
+
     /** The value: the field {@code .0} of Rust's tuple struct. */
     public long _0() {
         return _0;
@@ -148,6 +160,14 @@ public final class SaturatingUSize {
     @Rust("core::num::Saturating<usize>::pow")
     public SaturatingUSize pow(int exp) {
         return new SaturatingUSize(USize.saturatingPow(_0, exp));
+    }
+
+    /**
+     * {@code core::num::Saturating<usize>::is_power_of_two}: {@code const fn(self) -> bool}.
+     */
+    @Rust("core::num::Saturating<usize>::is_power_of_two")
+    public boolean isPowerOfTwo() {
+        return USize.isPowerOfTwo(_0);
     }
 
     /**

@@ -18,6 +18,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroI8 {
     private final byte _0;
 
+    /** {@code core::num::NonZero<i8>::BITS}. */
+    @Rust("core::num::NonZero<i8>::BITS")
+    public static final int BITS = 8;
+
+    /** {@code core::num::NonZero<i8>::MAX}. */
+    @Rust("core::num::NonZero<i8>::MAX")
+    public static final NonZeroI8 MAX = new NonZeroI8(I8.MAX);
+
+    /** {@code core::num::NonZero<i8>::MIN}. */
+    @Rust("core::num::NonZero<i8>::MIN")
+    public static final NonZeroI8 MIN = new NonZeroI8(I8.MIN);
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroI8(byte value) {
         this._0 = value;
@@ -208,6 +220,14 @@ public final class NonZeroI8 {
     @Rust("core::num::NonZero<i8>::is_positive")
     public boolean isPositive() {
         return I8.isPositive(_0);
+    }
+
+    /**
+     * {@code core::num::NonZero<i8>::abs}: {@code const fn(self) -> Self}.
+     */
+    @Rust("core::num::NonZero<i8>::abs")
+    public NonZeroI8 abs() {
+        return new NonZeroI8(I8.abs(_0));
     }
 
     /**

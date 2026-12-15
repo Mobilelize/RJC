@@ -16,6 +16,18 @@ import dev.rjc.upstream.Rust;
 public final class SaturatingU8 {
     private final byte _0;
 
+    /** {@code core::num::Saturating<u8>::BITS}. */
+    @Rust("core::num::Saturating<u8>::BITS")
+    public static final int BITS = 8;
+
+    /** {@code core::num::Saturating<u8>::MAX}. */
+    @Rust("core::num::Saturating<u8>::MAX")
+    public static final SaturatingU8 MAX = new SaturatingU8(U8.MAX);
+
+    /** {@code core::num::Saturating<u8>::MIN}. */
+    @Rust("core::num::Saturating<u8>::MIN")
+    public static final SaturatingU8 MIN = new SaturatingU8(U8.MIN);
+
     /** The value: the field {@code .0} of Rust's tuple struct. */
     public byte _0() {
         return _0;
@@ -148,6 +160,14 @@ public final class SaturatingU8 {
     @Rust("core::num::Saturating<u8>::pow")
     public SaturatingU8 pow(int exp) {
         return new SaturatingU8(U8.saturatingPow(_0, exp));
+    }
+
+    /**
+     * {@code core::num::Saturating<u8>::is_power_of_two}: {@code const fn(self) -> bool}.
+     */
+    @Rust("core::num::Saturating<u8>::is_power_of_two")
+    public boolean isPowerOfTwo() {
+        return U8.isPowerOfTwo(_0);
     }
 
     /**

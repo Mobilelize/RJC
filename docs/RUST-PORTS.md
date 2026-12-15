@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4361 | provided | has a Java counterpart (@Rust) |
+| 4445 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3897 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 7851 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2784 | open | stable, safe, on every target, no Java counterpart yet |
+| 2700 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -112,10 +112,10 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::Zip` | 0 of 0 | 0 of 0 |
 | `core::num::FpCategory` | 5 of 5 | 5 of 5 |
 | `core::num::IntErrorKind` | 5 of 5 | 5 of 5 |
-| `core::num::NonZero` | 218 of 261 | 218 of 431 |
+| `core::num::NonZero` | 260 of 261 | 260 of 431 |
 | `core::num::ParseFloatError` | 0 of 0 | 0 of 0 |
 | `core::num::ParseIntError` | 1 of 1 | 1 of 1 |
-| `core::num::Saturating` | 180 of 222 | 180 of 222 |
+| `core::num::Saturating` | 222 of 222 | 222 of 222 |
 | `core::num::TryFromIntError` | 0 of 0 | 0 of 0 |
 | `core::num::Wrapping` | 12 of 12 | 12 of 228 |
 | `core::ops::Bound` | 6 of 6 | 6 of 8 |
@@ -4934,6 +4934,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU64.new_` | part: NonZero<u64> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU8.new_` | part: NonZero<u8> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroUSize.new_` | part: NonZero<usize> |
+| `core::num::NonZero<i128>::BITS` | `dev.rjc.rust.core.num.NonZeroI128.BITS` |  |
+| `core::num::NonZero<i128>::MAX` | `dev.rjc.rust.core.num.NonZeroI128.MAX` |  |
+| `core::num::NonZero<i128>::MIN` | `dev.rjc.rust.core.num.NonZeroI128.MIN` |  |
+| `core::num::NonZero<i128>::abs` | `dev.rjc.rust.core.num.NonZeroI128.abs` |  |
 | `core::num::NonZero<i128>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI128.castUnsigned` |  |
 | `core::num::NonZero<i128>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI128.checkedAbs` |  |
 | `core::num::NonZero<i128>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI128.checkedMul` |  |
@@ -4953,6 +4957,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<i128>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI128.unsignedAbs` |  |
 | `core::num::NonZero<i128>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI128.wrappingAbs` |  |
 | `core::num::NonZero<i128>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI128.wrappingNeg` |  |
+| `core::num::NonZero<i16>::BITS` | `dev.rjc.rust.core.num.NonZeroI16.BITS` |  |
+| `core::num::NonZero<i16>::MAX` | `dev.rjc.rust.core.num.NonZeroI16.MAX` |  |
+| `core::num::NonZero<i16>::MIN` | `dev.rjc.rust.core.num.NonZeroI16.MIN` |  |
+| `core::num::NonZero<i16>::abs` | `dev.rjc.rust.core.num.NonZeroI16.abs` |  |
 | `core::num::NonZero<i16>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI16.castUnsigned` |  |
 | `core::num::NonZero<i16>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI16.checkedAbs` |  |
 | `core::num::NonZero<i16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI16.checkedMul` |  |
@@ -4972,6 +4980,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<i16>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI16.unsignedAbs` |  |
 | `core::num::NonZero<i16>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI16.wrappingAbs` |  |
 | `core::num::NonZero<i16>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI16.wrappingNeg` |  |
+| `core::num::NonZero<i32>::BITS` | `dev.rjc.rust.core.num.NonZeroI32.BITS` |  |
+| `core::num::NonZero<i32>::MAX` | `dev.rjc.rust.core.num.NonZeroI32.MAX` |  |
+| `core::num::NonZero<i32>::MIN` | `dev.rjc.rust.core.num.NonZeroI32.MIN` |  |
+| `core::num::NonZero<i32>::abs` | `dev.rjc.rust.core.num.NonZeroI32.abs` |  |
 | `core::num::NonZero<i32>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI32.castUnsigned` |  |
 | `core::num::NonZero<i32>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI32.checkedAbs` |  |
 | `core::num::NonZero<i32>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI32.checkedMul` |  |
@@ -4991,6 +5003,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<i32>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI32.unsignedAbs` |  |
 | `core::num::NonZero<i32>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI32.wrappingAbs` |  |
 | `core::num::NonZero<i32>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI32.wrappingNeg` |  |
+| `core::num::NonZero<i64>::BITS` | `dev.rjc.rust.core.num.NonZeroI64.BITS` |  |
+| `core::num::NonZero<i64>::MAX` | `dev.rjc.rust.core.num.NonZeroI64.MAX` |  |
+| `core::num::NonZero<i64>::MIN` | `dev.rjc.rust.core.num.NonZeroI64.MIN` |  |
+| `core::num::NonZero<i64>::abs` | `dev.rjc.rust.core.num.NonZeroI64.abs` |  |
 | `core::num::NonZero<i64>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI64.castUnsigned` |  |
 | `core::num::NonZero<i64>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI64.checkedAbs` |  |
 | `core::num::NonZero<i64>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI64.checkedMul` |  |
@@ -5010,6 +5026,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<i64>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI64.unsignedAbs` |  |
 | `core::num::NonZero<i64>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI64.wrappingAbs` |  |
 | `core::num::NonZero<i64>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI64.wrappingNeg` |  |
+| `core::num::NonZero<i8>::BITS` | `dev.rjc.rust.core.num.NonZeroI8.BITS` |  |
+| `core::num::NonZero<i8>::MAX` | `dev.rjc.rust.core.num.NonZeroI8.MAX` |  |
+| `core::num::NonZero<i8>::MIN` | `dev.rjc.rust.core.num.NonZeroI8.MIN` |  |
+| `core::num::NonZero<i8>::abs` | `dev.rjc.rust.core.num.NonZeroI8.abs` |  |
 | `core::num::NonZero<i8>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI8.castUnsigned` |  |
 | `core::num::NonZero<i8>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI8.checkedAbs` |  |
 | `core::num::NonZero<i8>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI8.checkedMul` |  |
@@ -5029,6 +5049,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<i8>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI8.unsignedAbs` |  |
 | `core::num::NonZero<i8>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI8.wrappingAbs` |  |
 | `core::num::NonZero<i8>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI8.wrappingNeg` |  |
+| `core::num::NonZero<isize>::BITS` | `dev.rjc.rust.core.num.NonZeroISize.BITS` |  |
+| `core::num::NonZero<isize>::MAX` | `dev.rjc.rust.core.num.NonZeroISize.MAX` |  |
+| `core::num::NonZero<isize>::MIN` | `dev.rjc.rust.core.num.NonZeroISize.MIN` |  |
+| `core::num::NonZero<isize>::abs` | `dev.rjc.rust.core.num.NonZeroISize.abs` |  |
 | `core::num::NonZero<isize>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroISize.castUnsigned` |  |
 | `core::num::NonZero<isize>::checked_abs` | `dev.rjc.rust.core.num.NonZeroISize.checkedAbs` |  |
 | `core::num::NonZero<isize>::checked_mul` | `dev.rjc.rust.core.num.NonZeroISize.checkedMul` |  |
@@ -5048,6 +5072,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<isize>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroISize.unsignedAbs` |  |
 | `core::num::NonZero<isize>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroISize.wrappingAbs` |  |
 | `core::num::NonZero<isize>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroISize.wrappingNeg` |  |
+| `core::num::NonZero<u128>::BITS` | `dev.rjc.rust.core.num.NonZeroU128.BITS` |  |
+| `core::num::NonZero<u128>::MAX` | `dev.rjc.rust.core.num.NonZeroU128.MAX` |  |
+| `core::num::NonZero<u128>::MIN` | `dev.rjc.rust.core.num.NonZeroU128.MIN` |  |
 | `core::num::NonZero<u128>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU128.castSigned` |  |
 | `core::num::NonZero<u128>::checked_add` | `dev.rjc.rust.core.num.NonZeroU128.checkedAdd` |  |
 | `core::num::NonZero<u128>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU128.checkedMul` |  |
@@ -5065,6 +5092,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<u128>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU128.saturatingMul` |  |
 | `core::num::NonZero<u128>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU128.saturatingPow` |  |
 | `core::num::NonZero<u128>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU128.trailingZeros` |  |
+| `core::num::NonZero<u16>::BITS` | `dev.rjc.rust.core.num.NonZeroU16.BITS` |  |
+| `core::num::NonZero<u16>::MAX` | `dev.rjc.rust.core.num.NonZeroU16.MAX` |  |
+| `core::num::NonZero<u16>::MIN` | `dev.rjc.rust.core.num.NonZeroU16.MIN` |  |
 | `core::num::NonZero<u16>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU16.castSigned` |  |
 | `core::num::NonZero<u16>::checked_add` | `dev.rjc.rust.core.num.NonZeroU16.checkedAdd` |  |
 | `core::num::NonZero<u16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU16.checkedMul` |  |
@@ -5082,6 +5112,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<u16>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU16.saturatingMul` |  |
 | `core::num::NonZero<u16>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU16.saturatingPow` |  |
 | `core::num::NonZero<u16>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU16.trailingZeros` |  |
+| `core::num::NonZero<u32>::BITS` | `dev.rjc.rust.core.num.NonZeroU32.BITS` |  |
+| `core::num::NonZero<u32>::MAX` | `dev.rjc.rust.core.num.NonZeroU32.MAX` |  |
+| `core::num::NonZero<u32>::MIN` | `dev.rjc.rust.core.num.NonZeroU32.MIN` |  |
 | `core::num::NonZero<u32>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU32.castSigned` |  |
 | `core::num::NonZero<u32>::checked_add` | `dev.rjc.rust.core.num.NonZeroU32.checkedAdd` |  |
 | `core::num::NonZero<u32>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU32.checkedMul` |  |
@@ -5099,6 +5132,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<u32>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU32.saturatingMul` |  |
 | `core::num::NonZero<u32>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU32.saturatingPow` |  |
 | `core::num::NonZero<u32>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU32.trailingZeros` |  |
+| `core::num::NonZero<u64>::BITS` | `dev.rjc.rust.core.num.NonZeroU64.BITS` |  |
+| `core::num::NonZero<u64>::MAX` | `dev.rjc.rust.core.num.NonZeroU64.MAX` |  |
+| `core::num::NonZero<u64>::MIN` | `dev.rjc.rust.core.num.NonZeroU64.MIN` |  |
 | `core::num::NonZero<u64>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU64.castSigned` |  |
 | `core::num::NonZero<u64>::checked_add` | `dev.rjc.rust.core.num.NonZeroU64.checkedAdd` |  |
 | `core::num::NonZero<u64>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU64.checkedMul` |  |
@@ -5116,6 +5152,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<u64>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU64.saturatingMul` |  |
 | `core::num::NonZero<u64>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU64.saturatingPow` |  |
 | `core::num::NonZero<u64>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU64.trailingZeros` |  |
+| `core::num::NonZero<u8>::BITS` | `dev.rjc.rust.core.num.NonZeroU8.BITS` |  |
+| `core::num::NonZero<u8>::MAX` | `dev.rjc.rust.core.num.NonZeroU8.MAX` |  |
+| `core::num::NonZero<u8>::MIN` | `dev.rjc.rust.core.num.NonZeroU8.MIN` |  |
 | `core::num::NonZero<u8>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU8.castSigned` |  |
 | `core::num::NonZero<u8>::checked_add` | `dev.rjc.rust.core.num.NonZeroU8.checkedAdd` |  |
 | `core::num::NonZero<u8>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU8.checkedMul` |  |
@@ -5133,6 +5172,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<u8>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU8.saturatingMul` |  |
 | `core::num::NonZero<u8>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU8.saturatingPow` |  |
 | `core::num::NonZero<u8>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU8.trailingZeros` |  |
+| `core::num::NonZero<usize>::BITS` | `dev.rjc.rust.core.num.NonZeroUSize.BITS` |  |
+| `core::num::NonZero<usize>::MAX` | `dev.rjc.rust.core.num.NonZeroUSize.MAX` |  |
+| `core::num::NonZero<usize>::MIN` | `dev.rjc.rust.core.num.NonZeroUSize.MIN` |  |
 | `core::num::NonZero<usize>::cast_signed` | `dev.rjc.rust.core.num.NonZeroUSize.castSigned` |  |
 | `core::num::NonZero<usize>::checked_add` | `dev.rjc.rust.core.num.NonZeroUSize.checkedAdd` |  |
 | `core::num::NonZero<usize>::checked_mul` | `dev.rjc.rust.core.num.NonZeroUSize.checkedMul` |  |
@@ -5165,6 +5207,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU64` |  |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU8` |  |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingUSize` |  |
+| `core::num::Saturating<i128>::BITS` | `dev.rjc.rust.core.num.SaturatingI128.BITS` |  |
+| `core::num::Saturating<i128>::MAX` | `dev.rjc.rust.core.num.SaturatingI128.MAX` |  |
+| `core::num::Saturating<i128>::MIN` | `dev.rjc.rust.core.num.SaturatingI128.MIN` |  |
 | `core::num::Saturating<i128>::abs` | `dev.rjc.rust.core.num.SaturatingI128.abs` |  |
 | `core::num::Saturating<i128>::count_ones` | `dev.rjc.rust.core.num.SaturatingI128.countOnes` |  |
 | `core::num::Saturating<i128>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI128.countZeros` |  |
@@ -5182,6 +5227,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<i128>::to_be` | `dev.rjc.rust.core.num.SaturatingI128.toBe` |  |
 | `core::num::Saturating<i128>::to_le` | `dev.rjc.rust.core.num.SaturatingI128.toLe` |  |
 | `core::num::Saturating<i128>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI128.trailingZeros` |  |
+| `core::num::Saturating<i16>::BITS` | `dev.rjc.rust.core.num.SaturatingI16.BITS` |  |
+| `core::num::Saturating<i16>::MAX` | `dev.rjc.rust.core.num.SaturatingI16.MAX` |  |
+| `core::num::Saturating<i16>::MIN` | `dev.rjc.rust.core.num.SaturatingI16.MIN` |  |
 | `core::num::Saturating<i16>::abs` | `dev.rjc.rust.core.num.SaturatingI16.abs` |  |
 | `core::num::Saturating<i16>::count_ones` | `dev.rjc.rust.core.num.SaturatingI16.countOnes` |  |
 | `core::num::Saturating<i16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI16.countZeros` |  |
@@ -5199,6 +5247,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<i16>::to_be` | `dev.rjc.rust.core.num.SaturatingI16.toBe` |  |
 | `core::num::Saturating<i16>::to_le` | `dev.rjc.rust.core.num.SaturatingI16.toLe` |  |
 | `core::num::Saturating<i16>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI16.trailingZeros` |  |
+| `core::num::Saturating<i32>::BITS` | `dev.rjc.rust.core.num.SaturatingI32.BITS` |  |
+| `core::num::Saturating<i32>::MAX` | `dev.rjc.rust.core.num.SaturatingI32.MAX` |  |
+| `core::num::Saturating<i32>::MIN` | `dev.rjc.rust.core.num.SaturatingI32.MIN` |  |
 | `core::num::Saturating<i32>::abs` | `dev.rjc.rust.core.num.SaturatingI32.abs` |  |
 | `core::num::Saturating<i32>::count_ones` | `dev.rjc.rust.core.num.SaturatingI32.countOnes` |  |
 | `core::num::Saturating<i32>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI32.countZeros` |  |
@@ -5216,6 +5267,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<i32>::to_be` | `dev.rjc.rust.core.num.SaturatingI32.toBe` |  |
 | `core::num::Saturating<i32>::to_le` | `dev.rjc.rust.core.num.SaturatingI32.toLe` |  |
 | `core::num::Saturating<i32>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI32.trailingZeros` |  |
+| `core::num::Saturating<i64>::BITS` | `dev.rjc.rust.core.num.SaturatingI64.BITS` |  |
+| `core::num::Saturating<i64>::MAX` | `dev.rjc.rust.core.num.SaturatingI64.MAX` |  |
+| `core::num::Saturating<i64>::MIN` | `dev.rjc.rust.core.num.SaturatingI64.MIN` |  |
 | `core::num::Saturating<i64>::abs` | `dev.rjc.rust.core.num.SaturatingI64.abs` |  |
 | `core::num::Saturating<i64>::count_ones` | `dev.rjc.rust.core.num.SaturatingI64.countOnes` |  |
 | `core::num::Saturating<i64>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI64.countZeros` |  |
@@ -5233,6 +5287,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<i64>::to_be` | `dev.rjc.rust.core.num.SaturatingI64.toBe` |  |
 | `core::num::Saturating<i64>::to_le` | `dev.rjc.rust.core.num.SaturatingI64.toLe` |  |
 | `core::num::Saturating<i64>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI64.trailingZeros` |  |
+| `core::num::Saturating<i8>::BITS` | `dev.rjc.rust.core.num.SaturatingI8.BITS` |  |
+| `core::num::Saturating<i8>::MAX` | `dev.rjc.rust.core.num.SaturatingI8.MAX` |  |
+| `core::num::Saturating<i8>::MIN` | `dev.rjc.rust.core.num.SaturatingI8.MIN` |  |
 | `core::num::Saturating<i8>::abs` | `dev.rjc.rust.core.num.SaturatingI8.abs` |  |
 | `core::num::Saturating<i8>::count_ones` | `dev.rjc.rust.core.num.SaturatingI8.countOnes` |  |
 | `core::num::Saturating<i8>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI8.countZeros` |  |
@@ -5250,6 +5307,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<i8>::to_be` | `dev.rjc.rust.core.num.SaturatingI8.toBe` |  |
 | `core::num::Saturating<i8>::to_le` | `dev.rjc.rust.core.num.SaturatingI8.toLe` |  |
 | `core::num::Saturating<i8>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI8.trailingZeros` |  |
+| `core::num::Saturating<isize>::BITS` | `dev.rjc.rust.core.num.SaturatingISize.BITS` |  |
+| `core::num::Saturating<isize>::MAX` | `dev.rjc.rust.core.num.SaturatingISize.MAX` |  |
+| `core::num::Saturating<isize>::MIN` | `dev.rjc.rust.core.num.SaturatingISize.MIN` |  |
 | `core::num::Saturating<isize>::abs` | `dev.rjc.rust.core.num.SaturatingISize.abs` |  |
 | `core::num::Saturating<isize>::count_ones` | `dev.rjc.rust.core.num.SaturatingISize.countOnes` |  |
 | `core::num::Saturating<isize>::count_zeros` | `dev.rjc.rust.core.num.SaturatingISize.countZeros` |  |
@@ -5267,10 +5327,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<isize>::to_be` | `dev.rjc.rust.core.num.SaturatingISize.toBe` |  |
 | `core::num::Saturating<isize>::to_le` | `dev.rjc.rust.core.num.SaturatingISize.toLe` |  |
 | `core::num::Saturating<isize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingISize.trailingZeros` |  |
+| `core::num::Saturating<u128>::BITS` | `dev.rjc.rust.core.num.SaturatingU128.BITS` |  |
+| `core::num::Saturating<u128>::MAX` | `dev.rjc.rust.core.num.SaturatingU128.MAX` |  |
+| `core::num::Saturating<u128>::MIN` | `dev.rjc.rust.core.num.SaturatingU128.MIN` |  |
 | `core::num::Saturating<u128>::count_ones` | `dev.rjc.rust.core.num.SaturatingU128.countOnes` |  |
 | `core::num::Saturating<u128>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU128.countZeros` |  |
 | `core::num::Saturating<u128>::from_be` | `dev.rjc.rust.core.num.SaturatingU128.fromBe` |  |
 | `core::num::Saturating<u128>::from_le` | `dev.rjc.rust.core.num.SaturatingU128.fromLe` |  |
+| `core::num::Saturating<u128>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU128.isPowerOfTwo` |  |
 | `core::num::Saturating<u128>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU128.leadingZeros` |  |
 | `core::num::Saturating<u128>::pow` | `dev.rjc.rust.core.num.SaturatingU128.pow` |  |
 | `core::num::Saturating<u128>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU128.reverseBits` |  |
@@ -5280,10 +5344,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<u128>::to_be` | `dev.rjc.rust.core.num.SaturatingU128.toBe` |  |
 | `core::num::Saturating<u128>::to_le` | `dev.rjc.rust.core.num.SaturatingU128.toLe` |  |
 | `core::num::Saturating<u128>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU128.trailingZeros` |  |
+| `core::num::Saturating<u16>::BITS` | `dev.rjc.rust.core.num.SaturatingU16.BITS` |  |
+| `core::num::Saturating<u16>::MAX` | `dev.rjc.rust.core.num.SaturatingU16.MAX` |  |
+| `core::num::Saturating<u16>::MIN` | `dev.rjc.rust.core.num.SaturatingU16.MIN` |  |
 | `core::num::Saturating<u16>::count_ones` | `dev.rjc.rust.core.num.SaturatingU16.countOnes` |  |
 | `core::num::Saturating<u16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU16.countZeros` |  |
 | `core::num::Saturating<u16>::from_be` | `dev.rjc.rust.core.num.SaturatingU16.fromBe` |  |
 | `core::num::Saturating<u16>::from_le` | `dev.rjc.rust.core.num.SaturatingU16.fromLe` |  |
+| `core::num::Saturating<u16>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU16.isPowerOfTwo` |  |
 | `core::num::Saturating<u16>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU16.leadingZeros` |  |
 | `core::num::Saturating<u16>::pow` | `dev.rjc.rust.core.num.SaturatingU16.pow` |  |
 | `core::num::Saturating<u16>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU16.reverseBits` |  |
@@ -5293,10 +5361,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<u16>::to_be` | `dev.rjc.rust.core.num.SaturatingU16.toBe` |  |
 | `core::num::Saturating<u16>::to_le` | `dev.rjc.rust.core.num.SaturatingU16.toLe` |  |
 | `core::num::Saturating<u16>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU16.trailingZeros` |  |
+| `core::num::Saturating<u32>::BITS` | `dev.rjc.rust.core.num.SaturatingU32.BITS` |  |
+| `core::num::Saturating<u32>::MAX` | `dev.rjc.rust.core.num.SaturatingU32.MAX` |  |
+| `core::num::Saturating<u32>::MIN` | `dev.rjc.rust.core.num.SaturatingU32.MIN` |  |
 | `core::num::Saturating<u32>::count_ones` | `dev.rjc.rust.core.num.SaturatingU32.countOnes` |  |
 | `core::num::Saturating<u32>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU32.countZeros` |  |
 | `core::num::Saturating<u32>::from_be` | `dev.rjc.rust.core.num.SaturatingU32.fromBe` |  |
 | `core::num::Saturating<u32>::from_le` | `dev.rjc.rust.core.num.SaturatingU32.fromLe` |  |
+| `core::num::Saturating<u32>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU32.isPowerOfTwo` |  |
 | `core::num::Saturating<u32>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU32.leadingZeros` |  |
 | `core::num::Saturating<u32>::pow` | `dev.rjc.rust.core.num.SaturatingU32.pow` |  |
 | `core::num::Saturating<u32>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU32.reverseBits` |  |
@@ -5306,10 +5378,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<u32>::to_be` | `dev.rjc.rust.core.num.SaturatingU32.toBe` |  |
 | `core::num::Saturating<u32>::to_le` | `dev.rjc.rust.core.num.SaturatingU32.toLe` |  |
 | `core::num::Saturating<u32>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU32.trailingZeros` |  |
+| `core::num::Saturating<u64>::BITS` | `dev.rjc.rust.core.num.SaturatingU64.BITS` |  |
+| `core::num::Saturating<u64>::MAX` | `dev.rjc.rust.core.num.SaturatingU64.MAX` |  |
+| `core::num::Saturating<u64>::MIN` | `dev.rjc.rust.core.num.SaturatingU64.MIN` |  |
 | `core::num::Saturating<u64>::count_ones` | `dev.rjc.rust.core.num.SaturatingU64.countOnes` |  |
 | `core::num::Saturating<u64>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU64.countZeros` |  |
 | `core::num::Saturating<u64>::from_be` | `dev.rjc.rust.core.num.SaturatingU64.fromBe` |  |
 | `core::num::Saturating<u64>::from_le` | `dev.rjc.rust.core.num.SaturatingU64.fromLe` |  |
+| `core::num::Saturating<u64>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU64.isPowerOfTwo` |  |
 | `core::num::Saturating<u64>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU64.leadingZeros` |  |
 | `core::num::Saturating<u64>::pow` | `dev.rjc.rust.core.num.SaturatingU64.pow` |  |
 | `core::num::Saturating<u64>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU64.reverseBits` |  |
@@ -5319,10 +5395,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<u64>::to_be` | `dev.rjc.rust.core.num.SaturatingU64.toBe` |  |
 | `core::num::Saturating<u64>::to_le` | `dev.rjc.rust.core.num.SaturatingU64.toLe` |  |
 | `core::num::Saturating<u64>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU64.trailingZeros` |  |
+| `core::num::Saturating<u8>::BITS` | `dev.rjc.rust.core.num.SaturatingU8.BITS` |  |
+| `core::num::Saturating<u8>::MAX` | `dev.rjc.rust.core.num.SaturatingU8.MAX` |  |
+| `core::num::Saturating<u8>::MIN` | `dev.rjc.rust.core.num.SaturatingU8.MIN` |  |
 | `core::num::Saturating<u8>::count_ones` | `dev.rjc.rust.core.num.SaturatingU8.countOnes` |  |
 | `core::num::Saturating<u8>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU8.countZeros` |  |
 | `core::num::Saturating<u8>::from_be` | `dev.rjc.rust.core.num.SaturatingU8.fromBe` |  |
 | `core::num::Saturating<u8>::from_le` | `dev.rjc.rust.core.num.SaturatingU8.fromLe` |  |
+| `core::num::Saturating<u8>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU8.isPowerOfTwo` |  |
 | `core::num::Saturating<u8>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU8.leadingZeros` |  |
 | `core::num::Saturating<u8>::pow` | `dev.rjc.rust.core.num.SaturatingU8.pow` |  |
 | `core::num::Saturating<u8>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU8.reverseBits` |  |
@@ -5332,10 +5412,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<u8>::to_be` | `dev.rjc.rust.core.num.SaturatingU8.toBe` |  |
 | `core::num::Saturating<u8>::to_le` | `dev.rjc.rust.core.num.SaturatingU8.toLe` |  |
 | `core::num::Saturating<u8>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU8.trailingZeros` |  |
+| `core::num::Saturating<usize>::BITS` | `dev.rjc.rust.core.num.SaturatingUSize.BITS` |  |
+| `core::num::Saturating<usize>::MAX` | `dev.rjc.rust.core.num.SaturatingUSize.MAX` |  |
+| `core::num::Saturating<usize>::MIN` | `dev.rjc.rust.core.num.SaturatingUSize.MIN` |  |
 | `core::num::Saturating<usize>::count_ones` | `dev.rjc.rust.core.num.SaturatingUSize.countOnes` |  |
 | `core::num::Saturating<usize>::count_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.countZeros` |  |
 | `core::num::Saturating<usize>::from_be` | `dev.rjc.rust.core.num.SaturatingUSize.fromBe` |  |
 | `core::num::Saturating<usize>::from_le` | `dev.rjc.rust.core.num.SaturatingUSize.fromLe` |  |
+| `core::num::Saturating<usize>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingUSize.isPowerOfTwo` |  |
 | `core::num::Saturating<usize>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.leadingZeros` |  |
 | `core::num::Saturating<usize>::pow` | `dev.rjc.rust.core.num.SaturatingUSize.pow` |  |
 | `core::num::Saturating<usize>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingUSize.reverseBits` |  |
@@ -16419,6 +16503,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU64.new_` | `Option<NonZeroU64>(long)` | `Option<NonZeroU64>(long)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU8.new_` | `Option<NonZeroU8>(byte)` | `Option<NonZeroU8>(byte)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroUSize.new_` | `Option<NonZeroUSize>(long)` | `Option<NonZeroUSize>(long)` | same |
+| `core::num::NonZero<i128>::abs` | `dev.rjc.rust.core.num.NonZeroI128.abs` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::num::NonZero<i128>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI128.castUnsigned` | `NonZeroU128()` | `NonZeroU128()` | same |
 | `core::num::NonZero<i128>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI128.checkedAbs` | `Option<NonZeroI128>()` | `Option<NonZeroI128>()` | same |
 | `core::num::NonZero<i128>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI128.checkedMul` | `Option<NonZeroI128>(NonZeroI128)` | `Option<NonZeroI128>(NonZeroI128)` | same |
@@ -16438,6 +16523,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero<i128>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI128.unsignedAbs` | `NonZeroU128()` | `NonZeroU128()` | same |
 | `core::num::NonZero<i128>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI128.wrappingAbs` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::num::NonZero<i128>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI128.wrappingNeg` | `NonZeroI128()` | `NonZeroI128()` | same |
+| `core::num::NonZero<i16>::abs` | `dev.rjc.rust.core.num.NonZeroI16.abs` | `NonZeroI16()` | `NonZeroI16()` | same |
 | `core::num::NonZero<i16>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI16.castUnsigned` | `NonZeroU16()` | `NonZeroU16()` | same |
 | `core::num::NonZero<i16>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI16.checkedAbs` | `Option<NonZeroI16>()` | `Option<NonZeroI16>()` | same |
 | `core::num::NonZero<i16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI16.checkedMul` | `Option<NonZeroI16>(NonZeroI16)` | `Option<NonZeroI16>(NonZeroI16)` | same |
@@ -16457,6 +16543,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero<i16>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI16.unsignedAbs` | `NonZeroU16()` | `NonZeroU16()` | same |
 | `core::num::NonZero<i16>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI16.wrappingAbs` | `NonZeroI16()` | `NonZeroI16()` | same |
 | `core::num::NonZero<i16>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI16.wrappingNeg` | `NonZeroI16()` | `NonZeroI16()` | same |
+| `core::num::NonZero<i32>::abs` | `dev.rjc.rust.core.num.NonZeroI32.abs` | `NonZeroI32()` | `NonZeroI32()` | same |
 | `core::num::NonZero<i32>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI32.castUnsigned` | `NonZeroU32()` | `NonZeroU32()` | same |
 | `core::num::NonZero<i32>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI32.checkedAbs` | `Option<NonZeroI32>()` | `Option<NonZeroI32>()` | same |
 | `core::num::NonZero<i32>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI32.checkedMul` | `Option<NonZeroI32>(NonZeroI32)` | `Option<NonZeroI32>(NonZeroI32)` | same |
@@ -16476,6 +16563,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero<i32>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI32.unsignedAbs` | `NonZeroU32()` | `NonZeroU32()` | same |
 | `core::num::NonZero<i32>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI32.wrappingAbs` | `NonZeroI32()` | `NonZeroI32()` | same |
 | `core::num::NonZero<i32>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI32.wrappingNeg` | `NonZeroI32()` | `NonZeroI32()` | same |
+| `core::num::NonZero<i64>::abs` | `dev.rjc.rust.core.num.NonZeroI64.abs` | `NonZeroI64()` | `NonZeroI64()` | same |
 | `core::num::NonZero<i64>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI64.castUnsigned` | `NonZeroU64()` | `NonZeroU64()` | same |
 | `core::num::NonZero<i64>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI64.checkedAbs` | `Option<NonZeroI64>()` | `Option<NonZeroI64>()` | same |
 | `core::num::NonZero<i64>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI64.checkedMul` | `Option<NonZeroI64>(NonZeroI64)` | `Option<NonZeroI64>(NonZeroI64)` | same |
@@ -16495,6 +16583,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero<i64>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI64.unsignedAbs` | `NonZeroU64()` | `NonZeroU64()` | same |
 | `core::num::NonZero<i64>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI64.wrappingAbs` | `NonZeroI64()` | `NonZeroI64()` | same |
 | `core::num::NonZero<i64>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI64.wrappingNeg` | `NonZeroI64()` | `NonZeroI64()` | same |
+| `core::num::NonZero<i8>::abs` | `dev.rjc.rust.core.num.NonZeroI8.abs` | `NonZeroI8()` | `NonZeroI8()` | same |
 | `core::num::NonZero<i8>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI8.castUnsigned` | `NonZeroU8()` | `NonZeroU8()` | same |
 | `core::num::NonZero<i8>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI8.checkedAbs` | `Option<NonZeroI8>()` | `Option<NonZeroI8>()` | same |
 | `core::num::NonZero<i8>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI8.checkedMul` | `Option<NonZeroI8>(NonZeroI8)` | `Option<NonZeroI8>(NonZeroI8)` | same |
@@ -16514,6 +16603,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero<i8>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI8.unsignedAbs` | `NonZeroU8()` | `NonZeroU8()` | same |
 | `core::num::NonZero<i8>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI8.wrappingAbs` | `NonZeroI8()` | `NonZeroI8()` | same |
 | `core::num::NonZero<i8>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI8.wrappingNeg` | `NonZeroI8()` | `NonZeroI8()` | same |
+| `core::num::NonZero<isize>::abs` | `dev.rjc.rust.core.num.NonZeroISize.abs` | `NonZeroISize()` | `NonZeroISize()` | same |
 | `core::num::NonZero<isize>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroISize.castUnsigned` | `NonZeroUSize()` | `NonZeroUSize()` | same |
 | `core::num::NonZero<isize>::checked_abs` | `dev.rjc.rust.core.num.NonZeroISize.checkedAbs` | `Option<NonZeroISize>()` | `Option<NonZeroISize>()` | same |
 | `core::num::NonZero<isize>::checked_mul` | `dev.rjc.rust.core.num.NonZeroISize.checkedMul` | `Option<NonZeroISize>(NonZeroISize)` | `Option<NonZeroISize>(NonZeroISize)` | same |
@@ -16742,6 +16832,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<u128>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU128.countZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u128>::from_be` | `dev.rjc.rust.core.num.SaturatingU128.fromBe` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::num::Saturating<u128>::from_le` | `dev.rjc.rust.core.num.SaturatingU128.fromLe` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
+| `core::num::Saturating<u128>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU128.isPowerOfTwo` | `boolean()` | `boolean()` | same |
 | `core::num::Saturating<u128>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU128.leadingZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u128>::pow` | `dev.rjc.rust.core.num.SaturatingU128.pow` | `SaturatingU128(int)` | `SaturatingU128(int)` | same |
 | `core::num::Saturating<u128>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU128.reverseBits` | `SaturatingU128()` | `SaturatingU128()` | same |
@@ -16755,6 +16846,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<u16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU16.countZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u16>::from_be` | `dev.rjc.rust.core.num.SaturatingU16.fromBe` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::num::Saturating<u16>::from_le` | `dev.rjc.rust.core.num.SaturatingU16.fromLe` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::num::Saturating<u16>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU16.isPowerOfTwo` | `boolean()` | `boolean()` | same |
 | `core::num::Saturating<u16>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU16.leadingZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u16>::pow` | `dev.rjc.rust.core.num.SaturatingU16.pow` | `SaturatingU16(int)` | `SaturatingU16(int)` | same |
 | `core::num::Saturating<u16>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU16.reverseBits` | `SaturatingU16()` | `SaturatingU16()` | same |
@@ -16768,6 +16860,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<u32>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU32.countZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u32>::from_be` | `dev.rjc.rust.core.num.SaturatingU32.fromBe` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::num::Saturating<u32>::from_le` | `dev.rjc.rust.core.num.SaturatingU32.fromLe` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::num::Saturating<u32>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU32.isPowerOfTwo` | `boolean()` | `boolean()` | same |
 | `core::num::Saturating<u32>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU32.leadingZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u32>::pow` | `dev.rjc.rust.core.num.SaturatingU32.pow` | `SaturatingU32(int)` | `SaturatingU32(int)` | same |
 | `core::num::Saturating<u32>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU32.reverseBits` | `SaturatingU32()` | `SaturatingU32()` | same |
@@ -16781,6 +16874,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<u64>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU64.countZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u64>::from_be` | `dev.rjc.rust.core.num.SaturatingU64.fromBe` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::num::Saturating<u64>::from_le` | `dev.rjc.rust.core.num.SaturatingU64.fromLe` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::num::Saturating<u64>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU64.isPowerOfTwo` | `boolean()` | `boolean()` | same |
 | `core::num::Saturating<u64>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU64.leadingZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u64>::pow` | `dev.rjc.rust.core.num.SaturatingU64.pow` | `SaturatingU64(int)` | `SaturatingU64(int)` | same |
 | `core::num::Saturating<u64>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU64.reverseBits` | `SaturatingU64()` | `SaturatingU64()` | same |
@@ -16794,6 +16888,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<u8>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU8.countZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u8>::from_be` | `dev.rjc.rust.core.num.SaturatingU8.fromBe` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::num::Saturating<u8>::from_le` | `dev.rjc.rust.core.num.SaturatingU8.fromLe` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::num::Saturating<u8>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingU8.isPowerOfTwo` | `boolean()` | `boolean()` | same |
 | `core::num::Saturating<u8>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU8.leadingZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u8>::pow` | `dev.rjc.rust.core.num.SaturatingU8.pow` | `SaturatingU8(int)` | `SaturatingU8(int)` | same |
 | `core::num::Saturating<u8>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU8.reverseBits` | `SaturatingU8()` | `SaturatingU8()` | same |
@@ -16807,6 +16902,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<usize>::count_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.countZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<usize>::from_be` | `dev.rjc.rust.core.num.SaturatingUSize.fromBe` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
 | `core::num::Saturating<usize>::from_le` | `dev.rjc.rust.core.num.SaturatingUSize.fromLe` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::num::Saturating<usize>::is_power_of_two` | `dev.rjc.rust.core.num.SaturatingUSize.isPowerOfTwo` | `boolean()` | `boolean()` | same |
 | `core::num::Saturating<usize>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.leadingZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<usize>::pow` | `dev.rjc.rust.core.num.SaturatingUSize.pow` | `SaturatingUSize(int)` | `SaturatingUSize(int)` | same |
 | `core::num::Saturating<usize>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingUSize.reverseBits` | `SaturatingUSize()` | `SaturatingUSize()` | same |

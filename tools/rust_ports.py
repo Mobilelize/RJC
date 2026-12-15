@@ -738,13 +738,17 @@ def outside_rules(item, reasons):
     functions only with verified safety conditions.
     """
     signature = item["signature"]
+    if "deprecated" in item["stability"]:
+        return "deprecated in Rust: Java follows the replacement"
     if rust_signature.unsafe(item):
         return "unsafe fn: its safety conditions are the caller's, and Java code cannot prove them"
     if any("raw pointer" in reason for reason in reasons) or re.search(r"\*(mut|const) ", signature):
         return "raw pointer: native code has no unchecked memory access"
     if "MaybeUninit" in signature:
         return "uninitialized memory: no Java value may read it"
-    if re.search(r"fn(<[^>]*>)?\(self\) -> &'\w+ mut ", signature):
+    # Vec::leak, String::leak, Box::leak: the snapshot drops the lifetimes of impl headers, so
+    # `fn(self) -> &'a mut V` of Entry::or_default (a borrow of the map) looks the same; the name decides.
+    if item.get("id", "").endswith("::leak") and re.search(r"-> &'\w+ mut ", signature):
         return "leaks its storage: the memory is never freed"
     return ""
 
@@ -777,6 +781,33 @@ def run(arguments):
     for port in ports:
         if port.item:
             by_item[port.item].append(port)
+    if arguments.missing == "all":
+        # Every Rust type with a Java class and stable members without one: the gaps, by reason.
+        rules = translator(ports, items)
+        waits, outsides, kinds = defaultdict(int), defaultdict(int), []
+        for container, stable_done, stable, _, _ in coverage(ports, items):
+            if stable_done == stable:
+                continue
+            missing = [identifier for identifier in members(container, items) if identifier not in by_item
+                       and items[identifier]["stability"].startswith("stable")]
+            outside, waiting = classify_missing(missing, items, rules)
+            ready = [identifier for identifier, reason in waiting.items() if reason.startswith("a Java member")]
+            kinds.append((container, len(ready), len(waiting) - len(ready), len(outside)))
+            for reason in waiting.values():
+                for part in reason.split(", "):
+                    waits[part] += 1
+            for reason in outside.values():
+                outsides[reason.split(":")[0]] += 1
+        kinds.sort(key=lambda row: (-row[1], -row[2], row[0]))
+        print(f"{len(kinds)} Rust types with a Java class have stable members without one. "
+              "ready: the signature translates, only the Java member is missing; waits: a translator rule is missing; "
+              "outside: not provided (strict native rules, deprecated).")
+        for container, ready, waiting, outside in kinds:
+            print(f"  {container}: {ready} ready, {waiting} wait, {outside} outside")
+        print("Waiting members by the rule they need: " + ", ".join(f"{name} ({count})" for name, count in
+                                                                   sorted(waits.items(), key=lambda pair: -pair[1])))
+        print("Outside, by reason: " + ", ".join(f"{name} ({count})" for name, count in sorted(outsides.items(), key=lambda pair: -pair[1])))
+        return 0
     if arguments.missing:
         container = rust_snapshot.resolve(arguments.missing, items, aliases)
         if container is None:
@@ -791,7 +822,7 @@ def run(arguments):
             for identifier, reason in waiting.items():
                 print("  " + describe(identifier, items) + f"\n      waits for: {reason}")
         if outside:
-            print(f"{len(outside)} are outside the strict native rules and not provided:")
+            print(f"{len(outside)} are not provided (outside the strict native rules, or deprecated):")
             for identifier, reason in outside.items():
                 print("  " + describe(identifier, items) + f"\n      {reason}")
         if arguments.impls:
@@ -910,7 +941,8 @@ def run(arguments):
 
 
 def add_arguments(parser):
-    parser.add_argument("--missing", metavar="TYPE", help="list the members of a Rust type that Java does not provide")
+    parser.add_argument("--missing", metavar="TYPE", help="list the members of a Rust type that Java does not provide, "
+                        "with reasons; `all`: every type with a Java class, counted by reason")
     parser.add_argument("--unstable", action="store_true", help="with --missing: include unstable members")
     parser.add_argument("--impls", action="store_true", help="with --missing: include trait implementations")
     parser.add_argument("--families", metavar="PREFIX", nargs="?", const="",

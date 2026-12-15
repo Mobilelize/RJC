@@ -16,6 +16,18 @@ import dev.rjc.upstream.Rust;
 public final class SaturatingI128 {
     private final I128 _0;
 
+    /** {@code core::num::Saturating<i128>::BITS}. */
+    @Rust("core::num::Saturating<i128>::BITS")
+    public static final int BITS = 128;
+
+    /** {@code core::num::Saturating<i128>::MAX}. */
+    @Rust("core::num::Saturating<i128>::MAX")
+    public static final SaturatingI128 MAX = new SaturatingI128(I128.MAX);
+
+    /** {@code core::num::Saturating<i128>::MIN}. */
+    @Rust("core::num::Saturating<i128>::MIN")
+    public static final SaturatingI128 MIN = new SaturatingI128(I128.MIN);
+
     /** The value: the field {@code .0} of Rust's tuple struct. */
     public I128 _0() {
         return _0;

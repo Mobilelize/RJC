@@ -29,6 +29,9 @@ class SnapshotTest(unittest.TestCase):
         self.assertTrue(reasons["leak"].startswith("leaks its storage"))
         self.assertTrue(reasons["spare_capacity_mut"].startswith("uninitialized memory"))
         self.assertEqual("", reasons["push"])
+        self.assertTrue(rust_ports.outside_rules(self.items["core::sync::atomic::AtomicI32::compare_and_swap"], []).startswith("deprecated"))
+        # Entry::or_default returns a borrow of the map; only a method named leak leaks.
+        self.assertEqual("", rust_ports.outside_rules(self.items["std::collections::hash_map::Entry::or_default"], []))
         self.assertEqual("", reasons["into_boxed_slice"])
 
     def test_slice_methods_of_alloc_are_read_from_the_source(self):

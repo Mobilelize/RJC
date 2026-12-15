@@ -18,6 +18,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroI128 {
     private final I128 _0;
 
+    /** {@code core::num::NonZero<i128>::BITS}. */
+    @Rust("core::num::NonZero<i128>::BITS")
+    public static final int BITS = 128;
+
+    /** {@code core::num::NonZero<i128>::MAX}. */
+    @Rust("core::num::NonZero<i128>::MAX")
+    public static final NonZeroI128 MAX = new NonZeroI128(I128.MAX);
+
+    /** {@code core::num::NonZero<i128>::MIN}. */
+    @Rust("core::num::NonZero<i128>::MIN")
+    public static final NonZeroI128 MIN = new NonZeroI128(I128.MIN);
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroI128(I128 value) {
         this._0 = value;
@@ -210,6 +222,14 @@ public final class NonZeroI128 {
     @Rust("core::num::NonZero<i128>::is_positive")
     public boolean isPositive() {
         return I128.isPositive(_0);
+    }
+
+    /**
+     * {@code core::num::NonZero<i128>::abs}: {@code const fn(self) -> Self}.
+     */
+    @Rust("core::num::NonZero<i128>::abs")
+    public NonZeroI128 abs() {
+        return new NonZeroI128(I128.abs(_0));
     }
 
     /**

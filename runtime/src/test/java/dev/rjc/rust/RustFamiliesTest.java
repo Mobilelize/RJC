@@ -81,7 +81,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 3654;
+    static final int FUNCTIONS = 3738;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -2954,6 +2954,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingI8(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<i8>::BITS" -> show(SaturatingI8.BITS);
+            case "core::num::Saturating<i8>::MAX" -> show(SaturatingI8.MAX);
+            case "core::num::Saturating<i8>::MIN" -> show(SaturatingI8.MIN);
             case "core::num::Saturating<i8>::count_ones" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<i8>::count_zeros" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<i8>::leading_zeros" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).leadingZeros()));
@@ -3000,6 +3003,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingI16(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<i16>::BITS" -> show(SaturatingI16.BITS);
+            case "core::num::Saturating<i16>::MAX" -> show(SaturatingI16.MAX);
+            case "core::num::Saturating<i16>::MIN" -> show(SaturatingI16.MIN);
             case "core::num::Saturating<i16>::count_ones" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<i16>::count_zeros" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<i16>::leading_zeros" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).leadingZeros()));
@@ -3046,6 +3052,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingI32(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<i32>::BITS" -> show(SaturatingI32.BITS);
+            case "core::num::Saturating<i32>::MAX" -> show(SaturatingI32.MAX);
+            case "core::num::Saturating<i32>::MIN" -> show(SaturatingI32.MIN);
             case "core::num::Saturating<i32>::count_ones" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<i32>::count_zeros" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<i32>::leading_zeros" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).leadingZeros()));
@@ -3092,6 +3101,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingI64(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<i64>::BITS" -> show(SaturatingI64.BITS);
+            case "core::num::Saturating<i64>::MAX" -> show(SaturatingI64.MAX);
+            case "core::num::Saturating<i64>::MIN" -> show(SaturatingI64.MIN);
             case "core::num::Saturating<i64>::count_ones" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<i64>::count_zeros" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<i64>::leading_zeros" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).leadingZeros()));
@@ -3138,6 +3150,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingIsize(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<isize>::BITS" -> show(SaturatingISize.BITS);
+            case "core::num::Saturating<isize>::MAX" -> show(SaturatingISize.MAX);
+            case "core::num::Saturating<isize>::MIN" -> show(SaturatingISize.MIN);
             case "core::num::Saturating<isize>::count_ones" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<isize>::count_zeros" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<isize>::leading_zeros" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).leadingZeros()));
@@ -3184,6 +3199,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingU8(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<u8>::BITS" -> show(SaturatingU8.BITS);
+            case "core::num::Saturating<u8>::MAX" -> show(SaturatingU8.MAX);
+            case "core::num::Saturating<u8>::MIN" -> show(SaturatingU8.MIN);
             case "core::num::Saturating<u8>::count_ones" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<u8>::count_zeros" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<u8>::leading_zeros" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).leadingZeros()));
@@ -3197,6 +3215,7 @@ class RustFamiliesTest {
             case "core::num::Saturating<u8>::from_be" -> guard(() -> show(SaturatingU8.fromBe(new SaturatingU8((byte) Long.parseLong(a[0])))));
             case "core::num::Saturating<u8>::from_le" -> guard(() -> show(SaturatingU8.fromLe(new SaturatingU8((byte) Long.parseLong(a[0])))));
             case "core::num::Saturating<u8>::pow" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u8>::is_power_of_two" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).isPowerOfTwo()));
             case "core::num::Saturating<u8>::add" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).add(new SaturatingU8((byte) Long.parseLong(a[1])))));
             case "core::num::Saturating<u8>::sub" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).sub(new SaturatingU8((byte) Long.parseLong(a[1])))));
             case "core::num::Saturating<u8>::mul" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).mul(new SaturatingU8((byte) Long.parseLong(a[1])))));
@@ -3225,6 +3244,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingU16(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<u16>::BITS" -> show(SaturatingU16.BITS);
+            case "core::num::Saturating<u16>::MAX" -> show(SaturatingU16.MAX);
+            case "core::num::Saturating<u16>::MIN" -> show(SaturatingU16.MIN);
             case "core::num::Saturating<u16>::count_ones" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).countOnes()));
             case "core::num::Saturating<u16>::count_zeros" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).countZeros()));
             case "core::num::Saturating<u16>::leading_zeros" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).leadingZeros()));
@@ -3238,6 +3260,7 @@ class RustFamiliesTest {
             case "core::num::Saturating<u16>::from_be" -> guard(() -> show(SaturatingU16.fromBe(new SaturatingU16((char) Integer.parseInt(a[0])))));
             case "core::num::Saturating<u16>::from_le" -> guard(() -> show(SaturatingU16.fromLe(new SaturatingU16((char) Integer.parseInt(a[0])))));
             case "core::num::Saturating<u16>::pow" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u16>::is_power_of_two" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).isPowerOfTwo()));
             case "core::num::Saturating<u16>::add" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).add(new SaturatingU16((char) Integer.parseInt(a[1])))));
             case "core::num::Saturating<u16>::sub" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).sub(new SaturatingU16((char) Integer.parseInt(a[1])))));
             case "core::num::Saturating<u16>::mul" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).mul(new SaturatingU16((char) Integer.parseInt(a[1])))));
@@ -3266,6 +3289,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingU32(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<u32>::BITS" -> show(SaturatingU32.BITS);
+            case "core::num::Saturating<u32>::MAX" -> show(SaturatingU32.MAX);
+            case "core::num::Saturating<u32>::MIN" -> show(SaturatingU32.MIN);
             case "core::num::Saturating<u32>::count_ones" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<u32>::count_zeros" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<u32>::leading_zeros" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).leadingZeros()));
@@ -3279,6 +3305,7 @@ class RustFamiliesTest {
             case "core::num::Saturating<u32>::from_be" -> guard(() -> show(SaturatingU32.fromBe(new SaturatingU32((int) Long.parseLong(a[0])))));
             case "core::num::Saturating<u32>::from_le" -> guard(() -> show(SaturatingU32.fromLe(new SaturatingU32((int) Long.parseLong(a[0])))));
             case "core::num::Saturating<u32>::pow" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u32>::is_power_of_two" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).isPowerOfTwo()));
             case "core::num::Saturating<u32>::add" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).add(new SaturatingU32((int) Long.parseLong(a[1])))));
             case "core::num::Saturating<u32>::sub" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).sub(new SaturatingU32((int) Long.parseLong(a[1])))));
             case "core::num::Saturating<u32>::mul" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).mul(new SaturatingU32((int) Long.parseLong(a[1])))));
@@ -3307,6 +3334,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingU64(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<u64>::BITS" -> show(SaturatingU64.BITS);
+            case "core::num::Saturating<u64>::MAX" -> show(SaturatingU64.MAX);
+            case "core::num::Saturating<u64>::MIN" -> show(SaturatingU64.MIN);
             case "core::num::Saturating<u64>::count_ones" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<u64>::count_zeros" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<u64>::leading_zeros" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).leadingZeros()));
@@ -3320,6 +3350,7 @@ class RustFamiliesTest {
             case "core::num::Saturating<u64>::from_be" -> guard(() -> show(SaturatingU64.fromBe(new SaturatingU64(Long.parseLong(a[0])))));
             case "core::num::Saturating<u64>::from_le" -> guard(() -> show(SaturatingU64.fromLe(new SaturatingU64(Long.parseLong(a[0])))));
             case "core::num::Saturating<u64>::pow" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u64>::is_power_of_two" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).isPowerOfTwo()));
             case "core::num::Saturating<u64>::add" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).add(new SaturatingU64(Long.parseLong(a[1])))));
             case "core::num::Saturating<u64>::sub" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).sub(new SaturatingU64(Long.parseLong(a[1])))));
             case "core::num::Saturating<u64>::mul" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).mul(new SaturatingU64(Long.parseLong(a[1])))));
@@ -3348,6 +3379,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingUsize(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<usize>::BITS" -> show(SaturatingUSize.BITS);
+            case "core::num::Saturating<usize>::MAX" -> show(SaturatingUSize.MAX);
+            case "core::num::Saturating<usize>::MIN" -> show(SaturatingUSize.MIN);
             case "core::num::Saturating<usize>::count_ones" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).countOnes()));
             case "core::num::Saturating<usize>::count_zeros" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).countZeros()));
             case "core::num::Saturating<usize>::leading_zeros" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).leadingZeros()));
@@ -3361,6 +3395,7 @@ class RustFamiliesTest {
             case "core::num::Saturating<usize>::from_be" -> guard(() -> show(SaturatingUSize.fromBe(new SaturatingUSize(Long.parseLong(a[0])))));
             case "core::num::Saturating<usize>::from_le" -> guard(() -> show(SaturatingUSize.fromLe(new SaturatingUSize(Long.parseLong(a[0])))));
             case "core::num::Saturating<usize>::pow" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<usize>::is_power_of_two" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).isPowerOfTwo()));
             case "core::num::Saturating<usize>::add" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).add(new SaturatingUSize(Long.parseLong(a[1])))));
             case "core::num::Saturating<usize>::sub" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).sub(new SaturatingUSize(Long.parseLong(a[1])))));
             case "core::num::Saturating<usize>::mul" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).mul(new SaturatingUSize(Long.parseLong(a[1])))));
@@ -3389,6 +3424,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingU128(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<u128>::BITS" -> show(SaturatingU128.BITS);
+            case "core::num::Saturating<u128>::MAX" -> show(SaturatingU128.MAX);
+            case "core::num::Saturating<u128>::MIN" -> show(SaturatingU128.MIN);
             case "core::num::Saturating<u128>::count_ones" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).countOnes()));
             case "core::num::Saturating<u128>::count_zeros" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).countZeros()));
             case "core::num::Saturating<u128>::leading_zeros" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).leadingZeros()));
@@ -3402,6 +3440,7 @@ class RustFamiliesTest {
             case "core::num::Saturating<u128>::from_be" -> guard(() -> show(SaturatingU128.fromBe(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))))));
             case "core::num::Saturating<u128>::from_le" -> guard(() -> show(SaturatingU128.fromLe(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))))));
             case "core::num::Saturating<u128>::pow" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u128>::is_power_of_two" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).isPowerOfTwo()));
             case "core::num::Saturating<u128>::add" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).add(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
             case "core::num::Saturating<u128>::sub" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).sub(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
             case "core::num::Saturating<u128>::mul" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).mul(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
@@ -3430,6 +3469,9 @@ class RustFamiliesTest {
 
     private static String callSaturatingI128(String function, String[] a) {
         return switch (function) {
+            case "core::num::Saturating<i128>::BITS" -> show(SaturatingI128.BITS);
+            case "core::num::Saturating<i128>::MAX" -> show(SaturatingI128.MAX);
+            case "core::num::Saturating<i128>::MIN" -> show(SaturatingI128.MIN);
             case "core::num::Saturating<i128>::count_ones" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).countOnes()));
             case "core::num::Saturating<i128>::count_zeros" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).countZeros()));
             case "core::num::Saturating<i128>::leading_zeros" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).leadingZeros()));
@@ -3860,6 +3902,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroI8(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<i8>::BITS" -> show(NonZeroI8.BITS);
+            case "core::num::NonZero<i8>::MAX" -> show(NonZeroI8.MAX);
+            case "core::num::NonZero<i8>::MIN" -> show(NonZeroI8.MIN);
             case "core::num::NonZero<i8>::new" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0]))));
             case "core::num::NonZero<i8>::get" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<i8>::checked_abs" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().checkedAbs()));
@@ -3881,6 +3926,7 @@ class RustFamiliesTest {
             case "core::num::NonZero<i8>::trailing_zeros" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<i8>::is_negative" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<i8>::is_positive" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<i8>::abs" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().abs()));
             case "core::num::NonZero<i8>::eq" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().eq(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<i8>::ne" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().ne(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<i8>::partial_cmp" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().partialCmp(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
@@ -3901,6 +3947,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroI16(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<i16>::BITS" -> show(NonZeroI16.BITS);
+            case "core::num::NonZero<i16>::MAX" -> show(NonZeroI16.MAX);
+            case "core::num::NonZero<i16>::MIN" -> show(NonZeroI16.MIN);
             case "core::num::NonZero<i16>::new" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0]))));
             case "core::num::NonZero<i16>::get" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<i16>::checked_abs" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().checkedAbs()));
@@ -3922,6 +3971,7 @@ class RustFamiliesTest {
             case "core::num::NonZero<i16>::trailing_zeros" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<i16>::is_negative" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<i16>::is_positive" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<i16>::abs" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().abs()));
             case "core::num::NonZero<i16>::eq" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().eq(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<i16>::ne" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().ne(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<i16>::partial_cmp" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().partialCmp(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
@@ -3944,6 +3994,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroI32(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<i32>::BITS" -> show(NonZeroI32.BITS);
+            case "core::num::NonZero<i32>::MAX" -> show(NonZeroI32.MAX);
+            case "core::num::NonZero<i32>::MIN" -> show(NonZeroI32.MIN);
             case "core::num::NonZero<i32>::new" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0]))));
             case "core::num::NonZero<i32>::get" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<i32>::checked_abs" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().checkedAbs()));
@@ -3965,6 +4018,7 @@ class RustFamiliesTest {
             case "core::num::NonZero<i32>::trailing_zeros" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<i32>::is_negative" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<i32>::is_positive" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<i32>::abs" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().abs()));
             case "core::num::NonZero<i32>::eq" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().eq(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<i32>::ne" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().ne(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<i32>::partial_cmp" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().partialCmp(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
@@ -3989,6 +4043,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroI64(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<i64>::BITS" -> show(NonZeroI64.BITS);
+            case "core::num::NonZero<i64>::MAX" -> show(NonZeroI64.MAX);
+            case "core::num::NonZero<i64>::MIN" -> show(NonZeroI64.MIN);
             case "core::num::NonZero<i64>::new" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0]))));
             case "core::num::NonZero<i64>::get" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<i64>::checked_abs" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().checkedAbs()));
@@ -4010,6 +4067,7 @@ class RustFamiliesTest {
             case "core::num::NonZero<i64>::trailing_zeros" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<i64>::is_negative" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<i64>::is_positive" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<i64>::abs" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().abs()));
             case "core::num::NonZero<i64>::eq" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().eq(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<i64>::ne" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().ne(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<i64>::partial_cmp" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().partialCmp(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
@@ -4036,6 +4094,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroIsize(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<isize>::BITS" -> show(NonZeroISize.BITS);
+            case "core::num::NonZero<isize>::MAX" -> show(NonZeroISize.MAX);
+            case "core::num::NonZero<isize>::MIN" -> show(NonZeroISize.MIN);
             case "core::num::NonZero<isize>::new" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0]))));
             case "core::num::NonZero<isize>::get" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<isize>::checked_abs" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().checkedAbs()));
@@ -4057,6 +4118,7 @@ class RustFamiliesTest {
             case "core::num::NonZero<isize>::trailing_zeros" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<isize>::is_negative" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<isize>::is_positive" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<isize>::abs" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().abs()));
             case "core::num::NonZero<isize>::eq" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().eq(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<isize>::ne" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().ne(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
             case "core::num::NonZero<isize>::partial_cmp" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().partialCmp(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
@@ -4080,6 +4142,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroU8(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<u8>::BITS" -> show(NonZeroU8.BITS);
+            case "core::num::NonZero<u8>::MAX" -> show(NonZeroU8.MAX);
+            case "core::num::NonZero<u8>::MIN" -> show(NonZeroU8.MIN);
             case "core::num::NonZero<u8>::new" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0]))));
             case "core::num::NonZero<u8>::get" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<u8>::checked_mul" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().checkedMul(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
@@ -4118,6 +4183,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroU16(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<u16>::BITS" -> show(NonZeroU16.BITS);
+            case "core::num::NonZero<u16>::MAX" -> show(NonZeroU16.MAX);
+            case "core::num::NonZero<u16>::MIN" -> show(NonZeroU16.MIN);
             case "core::num::NonZero<u16>::new" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0]))));
             case "core::num::NonZero<u16>::get" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().get()));
             case "core::num::NonZero<u16>::checked_mul" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().checkedMul(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
@@ -4157,6 +4225,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroU32(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<u32>::BITS" -> show(NonZeroU32.BITS);
+            case "core::num::NonZero<u32>::MAX" -> show(NonZeroU32.MAX);
+            case "core::num::NonZero<u32>::MIN" -> show(NonZeroU32.MIN);
             case "core::num::NonZero<u32>::new" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0]))));
             case "core::num::NonZero<u32>::get" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<u32>::checked_mul" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().checkedMul(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
@@ -4197,6 +4268,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroU64(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<u64>::BITS" -> show(NonZeroU64.BITS);
+            case "core::num::NonZero<u64>::MAX" -> show(NonZeroU64.MAX);
+            case "core::num::NonZero<u64>::MIN" -> show(NonZeroU64.MIN);
             case "core::num::NonZero<u64>::new" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0]))));
             case "core::num::NonZero<u64>::get" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<u64>::checked_mul" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().checkedMul(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
@@ -4238,6 +4312,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroUsize(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<usize>::BITS" -> show(NonZeroUSize.BITS);
+            case "core::num::NonZero<usize>::MAX" -> show(NonZeroUSize.MAX);
+            case "core::num::NonZero<usize>::MIN" -> show(NonZeroUSize.MIN);
             case "core::num::NonZero<usize>::new" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0]))));
             case "core::num::NonZero<usize>::get" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().get()));
             case "core::num::NonZero<usize>::checked_mul" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().checkedMul(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
@@ -4278,6 +4355,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroU128(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<u128>::BITS" -> show(NonZeroU128.BITS);
+            case "core::num::NonZero<u128>::MAX" -> show(NonZeroU128.MAX);
+            case "core::num::NonZero<u128>::MIN" -> show(NonZeroU128.MIN);
             case "core::num::NonZero<u128>::new" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
             case "core::num::NonZero<u128>::get" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().get()));
             case "core::num::NonZero<u128>::checked_mul" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedMul(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
@@ -4320,6 +4400,9 @@ class RustFamiliesTest {
 
     private static String callNonzeroI128(String function, String[] a) {
         return switch (function) {
+            case "core::num::NonZero<i128>::BITS" -> show(NonZeroI128.BITS);
+            case "core::num::NonZero<i128>::MAX" -> show(NonZeroI128.MAX);
+            case "core::num::NonZero<i128>::MIN" -> show(NonZeroI128.MIN);
             case "core::num::NonZero<i128>::new" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             case "core::num::NonZero<i128>::get" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().get()));
             case "core::num::NonZero<i128>::checked_abs" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedAbs()));
@@ -4341,6 +4424,7 @@ class RustFamiliesTest {
             case "core::num::NonZero<i128>::trailing_zeros" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().trailingZeros()));
             case "core::num::NonZero<i128>::is_negative" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().isNegative()));
             case "core::num::NonZero<i128>::is_positive" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().isPositive()));
+            case "core::num::NonZero<i128>::abs" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().abs()));
             case "core::num::NonZero<i128>::eq" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().eq(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
             case "core::num::NonZero<i128>::ne" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().ne(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
             case "core::num::NonZero<i128>::partial_cmp" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().partialCmp(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));

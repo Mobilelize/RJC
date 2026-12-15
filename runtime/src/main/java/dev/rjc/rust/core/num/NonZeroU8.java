@@ -17,6 +17,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroU8 {
     private final byte _0;
 
+    /** {@code core::num::NonZero<u8>::BITS}. */
+    @Rust("core::num::NonZero<u8>::BITS")
+    public static final int BITS = 8;
+
+    /** {@code core::num::NonZero<u8>::MAX}. */
+    @Rust("core::num::NonZero<u8>::MAX")
+    public static final NonZeroU8 MAX = new NonZeroU8(U8.MAX);
+
+    /** {@code core::num::NonZero<u8>::MIN}. */
+    @Rust("core::num::NonZero<u8>::MIN")
+    public static final NonZeroU8 MIN = new NonZeroU8((byte) (1));
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroU8(byte value) {
         this._0 = value;

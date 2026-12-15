@@ -333,6 +333,15 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-07 — Constants of NonZero and Saturating
+
+`STRUCT_CONSTANTS` in `generate_families.py` gives each `NonZero<T>` and `Saturating<T>` class
+`BITS`, `MAX` and `MIN` where the snapshot has them stable on every target (`NonZero<unsigned>::MIN`
+is 1); rules add `NonZero::abs` (the integer's `abs`: it panics on `MIN`, as `strict_abs`) and
+`Saturating<unsigned>::is_power_of_two`. A `MAX`/`MIN` read in native code is a table row whose
+Rust wrapper returns `<NonZero<i32>>::MAX`; `BITS` is a constant int, which javac writes where it is
+read. Each constant is a case of `RustFamiliesTest` with the value rustc printed (84 members).
+
 ### D-2026-12-15-06 — Rust snapshot rows read from source where rustdoc JSON is silent
 
 rustdoc JSON (1.94.1) leaves out alloc's inherent impls on `[T]` and `[u8]`, so the snapshot had no

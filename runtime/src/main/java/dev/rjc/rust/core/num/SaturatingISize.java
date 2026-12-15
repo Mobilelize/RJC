@@ -16,6 +16,18 @@ import dev.rjc.upstream.Rust;
 public final class SaturatingISize {
     private final long _0;
 
+    /** {@code core::num::Saturating<isize>::BITS}. */
+    @Rust("core::num::Saturating<isize>::BITS")
+    public static final int BITS = 64;
+
+    /** {@code core::num::Saturating<isize>::MAX}. */
+    @Rust("core::num::Saturating<isize>::MAX")
+    public static final SaturatingISize MAX = new SaturatingISize(ISize.MAX);
+
+    /** {@code core::num::Saturating<isize>::MIN}. */
+    @Rust("core::num::Saturating<isize>::MIN")
+    public static final SaturatingISize MIN = new SaturatingISize(ISize.MIN);
+
     /** The value: the field {@code .0} of Rust's tuple struct. */
     public long _0() {
         return _0;

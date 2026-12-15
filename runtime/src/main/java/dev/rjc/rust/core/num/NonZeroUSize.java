@@ -17,6 +17,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroUSize {
     private final long _0;
 
+    /** {@code core::num::NonZero<usize>::BITS}. */
+    @Rust("core::num::NonZero<usize>::BITS")
+    public static final int BITS = 64;
+
+    /** {@code core::num::NonZero<usize>::MAX}. */
+    @Rust("core::num::NonZero<usize>::MAX")
+    public static final NonZeroUSize MAX = new NonZeroUSize(USize.MAX);
+
+    /** {@code core::num::NonZero<usize>::MIN}. */
+    @Rust("core::num::NonZero<usize>::MIN")
+    public static final NonZeroUSize MIN = new NonZeroUSize((long) (1));
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroUSize(long value) {
         this._0 = value;

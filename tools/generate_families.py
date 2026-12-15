@@ -2905,7 +2905,8 @@ SAME = ("count_ones", "count_zeros", "leading_zeros", "trailing_zeros", "is_nega
         "reverse_bits", "rotate_left", "rotate_right", "swap_bytes", "to_be", "to_le", "from_be", "from_le")
 STRUCTS = [
     Struct("core::num::Saturating", "Saturating", True,
-           {**{name: name for name in SAME}, "abs": "saturating_abs", "pow": "saturating_pow"},
+           {**{name: name for name in SAME}, "abs": "saturating_abs", "pow": "saturating_pow",
+            "is_power_of_two": "is_power_of_two"},
            {**operators("saturating", "strict_rem"), **STRUCT_COMPARISONS, DEFAULT: {"default": struct_zero}}),
     # Wrapping shifts by a usize and uses its low bits, as the integer's wrapping_shl does with a u32.
     Struct("core::num::Wrapping", "Wrapping", True, {"reverse_bits": "reverse_bits"},
@@ -2923,12 +2924,34 @@ STRUCTS = [
             "saturating_add", "wrapping_abs", "wrapping_neg", "unsigned_abs", "cast_unsigned", "cast_signed",
             "count_ones", "leading_zeros", "trailing_zeros", "is_negative", "is_positive", "is_power_of_two",
             "div_ceil", "ilog2", "ilog10", "isqrt", "midpoint")},
+        # NonZero's abs panics where the integer's does (strict_abs, as i32::abs in RJC).
+        "abs": "abs",
     }, {**STRUCT_COMPARISONS, "core::ops::Neg": {"neg": "neg"},
         FROM_STR: {"from_str": lambda t: nonzero_from_str(t)},
         # From<NonZero<u8>> for NonZero<u16>: every value of the source is one of the target. Rust
         # implements it for the pairs where that holds on every platform.
         **{f"{FROM}<NonZero<{source.rust}>>": {"from": lambda t, source=source: nonzero_from(t, source)} for source in INTEGERS}}),
 ]
+def struct_one(integer):
+    return f"{integer.java_class}.fromBigInteger(java.math.BigInteger.ONE)" if is_wide(integer.rust) else integer.cast("1")
+
+
+# The associated constants of an instance: name -> (Java type, Java value for the class {C}). BITS is
+# the integer's; MAX and MIN hold the integer's, except NonZero<unsigned>::MIN, which is 1.
+STRUCT_CONSTANTS = {
+    "BITS": lambda struct, integer: ("int", str(integer.width)),
+    "MAX": lambda struct, integer: ("{C}", f"new {{C}}({integer.java_class}.MAX)"),
+    "MIN": lambda struct, integer: ("{C}", f"new {{C}}({struct_one(integer) if struct.java == 'NonZero' and not integer.signed else integer.java_class + '.MIN'})"),
+}
+
+
+def struct_constants(struct, integer, items):
+    """The constants Rust has for this instance, stable on every packaged target: [(name, Java type, Java value)]."""
+    name = struct.class_name(integer)
+    return [(constant, *(part.replace("{C}", name) for part in value(struct, integer)))
+            for constant, value in STRUCT_CONSTANTS.items() if usable(items, f"{struct.instance(integer)}::{constant}")]
+
+
 # The integers a struct has an instance for: the primitives and the two 128-bit classes.
 STRUCT_INTEGERS = [*INTEGERS, *WIDES]
 # instance (full path) -> (struct, integer)
@@ -2977,8 +3000,11 @@ def struct_body(struct, integer, name, translation, signature, trait=None):
     return f"return {call};"
 
 
-def struct_class(struct, integer, group):
+def struct_class(struct, integer, group, items):
     name, carrier = struct.class_name(integer), integer.carrier
+    constants = "".join(f"    /** {{@code {struct.instance(integer)}::{constant}}}. */\n    @Rust(\"{struct.instance(integer)}::{constant}\")\n"
+                        f"    public static final {java} {constant} = {value};\n\n"
+                        for constant, java, value in struct_constants(struct, integer, items))
     import generate_vec     # it imports this module
     wide = is_wide(integer.rust)
     shown = "_0" if wide else generate_vec.shown(integer, "_0")
@@ -3014,7 +3040,7 @@ import dev.rjc.upstream.Rust;
 public final class {name} {{
     private final {carrier} _0;
 
-{access}
+{constants}{access}
     @Override public boolean equals(Object other) {{
         return other instanceof {name} value && {same};
     }}
@@ -3631,6 +3657,15 @@ def extra_rows(items):
             rust = f"__rjc_{error.java_class.lower()}_{name.lower()}"
             rows.append(Row(f"dev.rjc.rust.{error.java_class}", name, -1, False, False, rust,
                             wrapper(rust, [], [], error.rust, expression, False)))
+    for struct in STRUCTS:
+        for integer in STRUCT_INTEGERS:
+            for constant, java, _ in struct_constants(struct, integer, items):
+                if java == "int":
+                    continue        # a constant int: javac writes its value where it is read
+                java_class = struct.class_name(integer)
+                rust = f"__rjc_{java_class.lower()}_const_{constant.lower()}"
+                rows.append(Row(f"dev.rjc.rust.{java_class}", constant, -1, False, False, rust,
+                                wrapper(rust, [], [], struct.instance(integer), f"<{struct.instance(integer)}>::{constant}", False)))
     for name in DURATION_CONSTANTS:
         rust = f"__rjc_duration_const_{name.lower()}"      # not the name of Ord::max
         rows.append(Row("dev.rjc.rust.Duration", name, -1, False, False, rust, wrapper(rust, [], [], DURATION, f"{DURATION}::{name}", False)))
@@ -3837,6 +3872,10 @@ def test_class(groups, items):
             # More cases of two functions, under a name of their own: the native example prints the plain cases only.
             constants += "".join(f'            case "{DURATION}::from_secs_{name}#rounding" -> guard(() -> show(Duration.fromSecs{name.upper()}({name}(a[0]))));\n'
                                  for name in ("f32", "f64"))
+        if identifier in WRAPPED:
+            struct, integer = WRAPPED[identifier]
+            constants = "".join(f'            case "{identifier}::{constant}" -> show({struct.class_name(integer)}.{constant});\n'
+                                for constant, _, _ in struct_constants(struct, integer, items))
         if identifier == CHAR:
             constants = "".join(f'            case "char::{constant}" -> show(Char.{constant});\n' for constant in CHAR_CONSTANTS)
             constants += "".join(f'            case "char::{name}#all" -> all(Char::{rust_signature.java_name(name)});\n'
@@ -3849,7 +3888,8 @@ def test_class(groups, items):
     }}
 """
     count = sum(len(group) for group in groups.values()) + len(INTEGERS) * len(INTEGER_CONSTANTS) \
-        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES) + len(DURATION_CONSTANTS) + 2 + len(WIDES) * len(WIDE_CONSTANTS)
+        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES) + len(DURATION_CONSTANTS) + 2 + len(WIDES) * len(WIDE_CONSTANTS) \
+        + sum(len(struct_constants(struct, integer, items)) for struct in STRUCTS for integer in STRUCT_INTEGERS)
     either_zero = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_EITHER_ZERO))
     near = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_NEAR))
     return f"""{HEADER}package dev.rjc.rust;
@@ -4193,6 +4233,12 @@ def rust_program(groups, items):
         for constant in WIDE_CONSTANTS:
             kind = rust_signature.parse_type(concrete(items[f"{wide.rust}::{constant}"]["signature"], wide.rust, ()))
             lines += f'    println!("{wide.rust}::{constant}\\t\\t{{}}", {rust_text(f"{wide.rust}::{constant}", kind)});\n'
+    for struct in STRUCTS:
+        for integer in STRUCT_INTEGERS:
+            instance = struct.instance(integer)
+            for constant, java, _ in struct_constants(struct, integer, items):
+                kind = rust_signature.parse_type("u32" if java == "int" else f"{struct.java}<{integer.rust}>")
+                lines += f'    println!("{instance}::{constant}\\t\\t{{}}", {rust_text(f"<{instance}>::{constant}", kind)});\n'
     for constant in DURATION_CONSTANTS:
         lines += (f'    println!("{DURATION}::{constant}\\t\\t{{}}", '
                   f'{rust_text(f"Duration::{constant}", rust_signature.parse_type("Duration"))});\n')
@@ -4459,7 +4505,7 @@ def main():
         expected.update({JAVA / f"Tuple{length}.java": tuple_class(length) for length in TUPLES})
         for struct in STRUCTS:
             for integer in STRUCT_INTEGERS:
-                expected[JAVA / f"{struct.class_name(integer)}.java"] = struct_class(struct, integer, groups[struct.instance(integer)])
+                expected[JAVA / f"{struct.class_name(integer)}.java"] = struct_class(struct, integer, groups[struct.instance(integer)], items)
         expected.update(vec.files)
         expected.update(slices.files)
         expected.update(iterators.files)

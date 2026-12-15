@@ -18,6 +18,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroISize {
     private final long _0;
 
+    /** {@code core::num::NonZero<isize>::BITS}. */
+    @Rust("core::num::NonZero<isize>::BITS")
+    public static final int BITS = 64;
+
+    /** {@code core::num::NonZero<isize>::MAX}. */
+    @Rust("core::num::NonZero<isize>::MAX")
+    public static final NonZeroISize MAX = new NonZeroISize(ISize.MAX);
+
+    /** {@code core::num::NonZero<isize>::MIN}. */
+    @Rust("core::num::NonZero<isize>::MIN")
+    public static final NonZeroISize MIN = new NonZeroISize(ISize.MIN);
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroISize(long value) {
         this._0 = value;
@@ -210,6 +222,14 @@ public final class NonZeroISize {
     @Rust("core::num::NonZero<isize>::is_positive")
     public boolean isPositive() {
         return ISize.isPositive(_0);
+    }
+
+    /**
+     * {@code core::num::NonZero<isize>::abs}: {@code const fn(self) -> Self}.
+     */
+    @Rust("core::num::NonZero<isize>::abs")
+    public NonZeroISize abs() {
+        return new NonZeroISize(ISize.abs(_0));
     }
 
     /**

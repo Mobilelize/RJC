@@ -18,6 +18,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroI64 {
     private final long _0;
 
+    /** {@code core::num::NonZero<i64>::BITS}. */
+    @Rust("core::num::NonZero<i64>::BITS")
+    public static final int BITS = 64;
+
+    /** {@code core::num::NonZero<i64>::MAX}. */
+    @Rust("core::num::NonZero<i64>::MAX")
+    public static final NonZeroI64 MAX = new NonZeroI64(I64.MAX);
+
+    /** {@code core::num::NonZero<i64>::MIN}. */
+    @Rust("core::num::NonZero<i64>::MIN")
+    public static final NonZeroI64 MIN = new NonZeroI64(I64.MIN);
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroI64(long value) {
         this._0 = value;
@@ -208,6 +220,14 @@ public final class NonZeroI64 {
     @Rust("core::num::NonZero<i64>::is_positive")
     public boolean isPositive() {
         return I64.isPositive(_0);
+    }
+
+    /**
+     * {@code core::num::NonZero<i64>::abs}: {@code const fn(self) -> Self}.
+     */
+    @Rust("core::num::NonZero<i64>::abs")
+    public NonZeroI64 abs() {
+        return new NonZeroI64(I64.abs(_0));
     }
 
     /**

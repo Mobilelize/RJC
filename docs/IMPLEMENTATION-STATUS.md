@@ -4,6 +4,12 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### NonZero and Saturating complete (2026-12-15)
+
+Every stable member of `NonZero<T>` and `Saturating<T>` with a Java form is generated: the constants
+`BITS`, `MAX`, `MIN`, `NonZero::abs` and `Saturating::is_power_of_two` were the last
+([decision](ARCHITECTURE.md)).
+
 ### A choice of records (2026-12-15)
 
 `condition ? recordA : recordB` works wherever native code takes a record value; only the chosen

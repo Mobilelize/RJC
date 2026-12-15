@@ -6401,6 +6401,8 @@ public final class RustIntegersApp {
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("core::num::Saturating<u8>::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingu8Pow(a0, a1))));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("core::num::Saturating<u8>::is_power_of_two\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.saturatingu8IsPowerOfTwo(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
         for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
             System.out.println("core::num::Saturating<u8>::add\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingu8Add(a0, a1))));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
@@ -6492,6 +6494,8 @@ public final class RustIntegersApp {
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("core::num::Saturating<u16>::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingu16Pow(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("core::num::Saturating<u16>::is_power_of_two\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.saturatingu16IsPowerOfTwo(a0))));
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
             System.out.println("core::num::Saturating<u16>::add\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingu16Add(a0, a1))));
@@ -6585,6 +6589,8 @@ public final class RustIntegersApp {
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("core::num::Saturating<u32>::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingu32Pow(a0, a1))));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("core::num::Saturating<u32>::is_power_of_two\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.saturatingu32IsPowerOfTwo(a0))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("core::num::Saturating<u32>::add\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingu32Add(a0, a1))));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
@@ -6677,6 +6683,8 @@ public final class RustIntegersApp {
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("core::num::Saturating<u64>::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingu64Pow(a0, a1))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("core::num::Saturating<u64>::is_power_of_two\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.saturatingu64IsPowerOfTwo(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("core::num::Saturating<u64>::add\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingu64Add(a0, a1))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
@@ -6768,6 +6776,8 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("core::num::Saturating<usize>::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingusizePow(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("core::num::Saturating<usize>::is_power_of_two\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.saturatingusizeIsPowerOfTwo(a0))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("core::num::Saturating<usize>::add\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.saturatingusizeAdd(a0, a1))));
@@ -7592,6 +7602,8 @@ public final class RustIntegersApp {
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
             System.out.println("core::num::NonZero<i8>::is_positive\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi8IsPositive(a0))));
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("core::num::NonZero<i8>::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi8Abs(a0))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
         for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
             System.out.println("core::num::NonZero<i8>::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.nonzeroi8Eq(a0, a1))));
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
@@ -7659,6 +7671,8 @@ public final class RustIntegersApp {
             System.out.println("core::num::NonZero<i16>::is_negative\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi16IsNegative(a0))));
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
             System.out.println("core::num::NonZero<i16>::is_positive\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi16IsPositive(a0))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("core::num::NonZero<i16>::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi16Abs(a0))));
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
         for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
             System.out.println("core::num::NonZero<i16>::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.nonzeroi16Eq(a0, a1))));
@@ -7731,6 +7745,8 @@ public final class RustIntegersApp {
             System.out.println("core::num::NonZero<i32>::is_negative\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi32IsNegative(a0))));
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 1, 3, 2147483646, 2147483647, 305419896})
             System.out.println("core::num::NonZero<i32>::is_positive\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi32IsPositive(a0))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("core::num::NonZero<i32>::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi32Abs(a0))));
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 1, 3, 2147483646, 2147483647, 305419896})
         for (int a1 : new int[] {-2147483648, -2147483647, -1, 1, 3, 2147483646, 2147483647, 305419896})
             System.out.println("core::num::NonZero<i32>::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.nonzeroi32Eq(a0, a1))));
@@ -7807,6 +7823,8 @@ public final class RustIntegersApp {
             System.out.println("core::num::NonZero<i64>::is_negative\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi64IsNegative(a0))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("core::num::NonZero<i64>::is_positive\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi64IsPositive(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("core::num::NonZero<i64>::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroi64Abs(a0))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("core::num::NonZero<i64>::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.nonzeroi64Eq(a0, a1))));
@@ -7887,6 +7905,8 @@ public final class RustIntegersApp {
             System.out.println("core::num::NonZero<isize>::is_negative\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroisizeIsNegative(a0))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("core::num::NonZero<isize>::is_positive\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroisizeIsPositive(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("core::num::NonZero<isize>::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.nonzeroisizeAbs(a0))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("core::num::NonZero<isize>::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.nonzeroisizeEq(a0, a1))));

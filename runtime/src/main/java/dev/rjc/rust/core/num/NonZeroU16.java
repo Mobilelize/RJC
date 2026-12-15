@@ -17,6 +17,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroU16 {
     private final char _0;
 
+    /** {@code core::num::NonZero<u16>::BITS}. */
+    @Rust("core::num::NonZero<u16>::BITS")
+    public static final int BITS = 16;
+
+    /** {@code core::num::NonZero<u16>::MAX}. */
+    @Rust("core::num::NonZero<u16>::MAX")
+    public static final NonZeroU16 MAX = new NonZeroU16(U16.MAX);
+
+    /** {@code core::num::NonZero<u16>::MIN}. */
+    @Rust("core::num::NonZero<u16>::MIN")
+    public static final NonZeroU16 MIN = new NonZeroU16((char) (1));
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroU16(char value) {
         this._0 = value;

@@ -17,6 +17,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroU32 {
     private final int _0;
 
+    /** {@code core::num::NonZero<u32>::BITS}. */
+    @Rust("core::num::NonZero<u32>::BITS")
+    public static final int BITS = 32;
+
+    /** {@code core::num::NonZero<u32>::MAX}. */
+    @Rust("core::num::NonZero<u32>::MAX")
+    public static final NonZeroU32 MAX = new NonZeroU32(U32.MAX);
+
+    /** {@code core::num::NonZero<u32>::MIN}. */
+    @Rust("core::num::NonZero<u32>::MIN")
+    public static final NonZeroU32 MIN = new NonZeroU32((int) (1));
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroU32(int value) {
         this._0 = value;

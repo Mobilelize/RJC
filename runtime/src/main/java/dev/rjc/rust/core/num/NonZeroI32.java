@@ -18,6 +18,18 @@ import dev.rjc.upstream.Rust;
 public final class NonZeroI32 {
     private final int _0;
 
+    /** {@code core::num::NonZero<i32>::BITS}. */
+    @Rust("core::num::NonZero<i32>::BITS")
+    public static final int BITS = 32;
+
+    /** {@code core::num::NonZero<i32>::MAX}. */
+    @Rust("core::num::NonZero<i32>::MAX")
+    public static final NonZeroI32 MAX = new NonZeroI32(I32.MAX);
+
+    /** {@code core::num::NonZero<i32>::MIN}. */
+    @Rust("core::num::NonZero<i32>::MIN")
+    public static final NonZeroI32 MIN = new NonZeroI32(I32.MIN);
+
     /** Only functions of this package make a value, so the invariant of the Rust type holds. */
     NonZeroI32(int value) {
         this._0 = value;
@@ -208,6 +220,14 @@ public final class NonZeroI32 {
     @Rust("core::num::NonZero<i32>::is_positive")
     public boolean isPositive() {
         return I32.isPositive(_0);
+    }
+
+    /**
+     * {@code core::num::NonZero<i32>::abs}: {@code const fn(self) -> Self}.
+     */
+    @Rust("core::num::NonZero<i32>::abs")
+    public NonZeroI32 abs() {
+        return new NonZeroI32(I32.abs(_0));
     }
 
     /**
