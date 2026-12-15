@@ -867,6 +867,30 @@ public final class RustKernelEmitter {
             return value != null ? value.layout() : helperValue(mirror, parameter);
         }
 
+        /**
+         * {@code other.field}: a field of another object of a native object class, which Java lets the
+         * class's own code name. It is the place behind the local, parameter or field that holds the
+         * object, as {@code this.field} is the place behind {@code this}. Null for any other expression.
+         */
+        private Local objectField(ExpressionTree expression, Map<Element, Local> names) {
+            if (!(expression instanceof MemberSelectTree select) || JavaScalarControlFlow.thisField(expression)
+                    || !(element(expression) instanceof VariableElement field) || field.getModifiers().contains(Modifier.STATIC)) return null;
+            var object = objects.get(field.getEnclosingElement());
+            var member = object == null ? null : object.members().get(field);
+            if (member == null) return null;
+            ExpressionTree holder = select.getExpression();
+            while (holder instanceof ParenthesizedTree grouped) holder = grouped.getExpression();
+            var local = holder instanceof IdentifierTree || JavaScalarControlFlow.thisField(holder) ? names.get(element(holder)) : null;
+            var type = field.getEnclosingElement().asType();
+            if (local == null || !local.type().equals(valueType(type)) && !local.type().equals(objectReference(type))) {
+                throw unsupported(expression, "a field of another native object is used through the local, parameter or field that holds the object");
+            }
+            if (!(member.type() instanceof Primitive || member.type() instanceof ValueRecord)) {
+                throw unsupported(expression, "a field of another native object that holds a Rust value or an object is used through the methods of that object");
+            }
+            return new Local(local.name() + "." + member.name().substring("this.".length()), member.type());
+        }
+
         /** The layout of a record that a native method returns to the JVM; null for another type and a record of shared arrays. */
         private ValueRecord recordResult(TypeMirror mirror) {
             return bundle(mirror) == null && record(mirror) != null ? record(mirror).layout() : null;
@@ -1757,10 +1781,12 @@ public final class RustKernelEmitter {
         private Place recordProjection(ExpressionTree expression, Map<Element, Local> names,
                                        Collection<ExecutableElement> callees) {
             if (expression instanceof ParenthesizedTree grouped) return recordProjection(grouped.getExpression(), names, callees);
-            if (expression instanceof IdentifierTree) {
+            if (expression instanceof IdentifierTree || JavaScalarControlFlow.thisField(expression)) {
                 var local = names.get(element(expression));
                 return local != null && local.type() instanceof ValueRecord ? new Place(local) : null;
             }
+            var otherField = objectField(expression, names);
+            if (otherField != null) return otherField.type() instanceof ValueRecord ? new Place(otherField) : null;
             if (expression instanceof ArrayAccessTree access
                     && record(trees.getTypeMirror(TreePaths.of(unit, access))) != null) {
                 return indexedPlace(access, names, callees);
@@ -1793,6 +1819,8 @@ public final class RustKernelEmitter {
                     throw unsupported(expression, invalid.getMessage());
                 }
             }
+            var otherField = objectField(expression, names);
+            if (otherField != null) return new Read(otherField);
             if (expression instanceof IdentifierTree || JavaScalarControlFlow.thisField(expression)) {
                 var symbol = element(expression);
                 var local = names.get(symbol);

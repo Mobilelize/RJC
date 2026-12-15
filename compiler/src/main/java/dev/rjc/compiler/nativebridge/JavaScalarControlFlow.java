@@ -328,6 +328,13 @@ final class JavaScalarControlFlow {
             return new Place(array).project(new Index(PrimitiveSemantics.convert(expression(access.getIndex()), Primitive.I32)));
         }
         var local = names.get(element.apply(expression));
+        // other.field of a native object: the lowering of the expression names the place.
+        // The field's element names this object's field in names, so the form decides, not the lookup.
+        if (expression instanceof com.sun.source.tree.MemberSelectTree && !thisField(expression)
+                && expression(expression) instanceof Read read && read.place().projections().isEmpty()
+                && read.place().base().name().contains(".")) {
+            return read.place();
+        }
         if (!(expression instanceof IdentifierTree || thisField(expression)) || local == null
                 || !(local.type() instanceof Primitive || local.type() instanceof RustValue || local.type() instanceof ValueRecord)) {
             throw diagnostic.apply(expression, "assignment target must be a primitive or Rust value local or an owned array element");

@@ -333,6 +333,22 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-14-14 — Fields of another native object
+
+Java lets a class name the private fields of another object of the class (`other.balance`). In
+native code the field is the place behind the reference that holds the object: `arg0.f0` for a
+parameter (`&mut S`), `local0.f0` for an object made in the method, `this.f0.f2` behind a field,
+as `this.balance` is `this.f0`. Reads, assignments, compound assignments and `++` work on numbers
+and records, and record components of such a field (`other.spot.x()`).
+
+- `Lowering.objectField` names the place; `JavaScalarControlFlow.destination` decides by the form
+  `x.field`, not by the lookup, because the field's element maps to this object's field.
+  `ScalarFlow.validate` accepts a store to `holder.fN` when the holder is a known local.
+- **Refused:** a field that holds a Rust value or another object (`other.values.len()`): use a
+  method of that object, so that two places of one object are never lent at once; and a holder
+  that is no local, parameter or field (`(mine ? this : other).total`).
+- No cost of its own: the Rust is the same field access as for `this`.
+
 ### D-2026-12-14-13 — Records as results of native methods
 
 A static native method and a method of a native object return a record of plain values (nested

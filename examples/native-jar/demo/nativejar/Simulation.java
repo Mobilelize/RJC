@@ -51,10 +51,10 @@ public final class Simulation implements NativeObject {
         return step(world.bodies(), world.settings().time());
     }
 
-    /** Another native object and a shared array in one call. */
+    /** Another native object and a shared array in one call; its fields are read as in Java. */
     public long merge(Simulation other, SharedArray<Integer> into) {
-        for (int index = 0; index < into.length(); index++) into.set(index, (int) (steps * 10 + other.summary() / 1000));
-        bounces += other.bounced();
+        for (int index = 0; index < into.length(); index++) into.set(index, (int) (steps * 10 + other.steps));
+        bounces += other.bounces;
         return bounces;
     }
 
@@ -62,10 +62,6 @@ public final class Simulation implements NativeObject {
     public void mark(SharedArray<Integer> into, int index) {
         into.set(index, bounces);
         steps++;
-    }
-
-    public int bounced() {
-        return bounces;
     }
 
     public long summary() {

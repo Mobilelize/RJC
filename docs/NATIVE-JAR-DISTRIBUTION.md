@@ -219,6 +219,9 @@ public final class Simulation implements NativeObject {
 }
 ```
 
+A method may read and write the fields of another object of its class, as in Java
+(`other.balance -= amount;`). A field that holds a Vec or another object is used through a method.
+
 A native method may also return a record, and an object may keep one in a field:
 
 ```java

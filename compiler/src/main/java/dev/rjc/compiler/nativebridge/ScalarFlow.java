@@ -131,15 +131,27 @@ final class ScalarFlow {
         }
     }
 
+    /**
+     * A known local, or a field of a native object behind one ({@code other.f1} behind {@code other},
+     * {@code this.f0.f2} behind {@code this.f0}), which the lowering names for {@code other.field}.
+     */
+    private static boolean known(Local local, Set<Local> known) {
+        if (known.contains(local)) return true;
+        int dot = local.name().lastIndexOf('.');
+        if (dot < 0 || !local.name().substring(dot + 1).matches("f\\d+")) return false;
+        String holder = local.name().substring(0, dot);
+        return holder.equals("this") || known.stream().anyMatch(other -> other.name().equals(holder));
+    }
+
     private static void validate(List<Statement> statements, Set<Local> known, Type result,
                                  Set<Integer> enclosing, Set<Integer> declared) {
         for (var statement : statements) {
             switch (statement) {
                 case Store store -> {
-                    if (!known.contains(store.destination())) throw new InvalidIr("store to an unknown scalar local");
+                    if (!known(store.destination(), known)) throw new InvalidIr("store to an unknown scalar local");
                 }
                 case WriteElement write -> {
-                    if (!known.contains(write.target().base())) throw new InvalidIr("store to an unknown scalar local");
+                    if (!known(write.target().base(), known)) throw new InvalidIr("store to an unknown scalar local");
                 }
                 case If branch -> {
                     validate(branch.onTrue(), known, result, enclosing, declared);

@@ -296,6 +296,11 @@ class NativeJarPackagingTest {
                 "a method of a native object takes primitives, native objects, shared arrays");
         cases.put("private long total; public Box(int x) { total = x; } public VecI32 get() { return new VecI32(); }",
                 "a method of a native object takes primitives, native objects, shared arrays");
+        // Another object's fields are places behind the reference that holds it; a Vec in one is used through its methods.
+        cases.put("private VecI32 values; public Box(int x) { values = new VecI32(); } public long peek(Box other) { return other.values.len(); }",
+                "a field of another native object that holds a Rust value or an object is used through the methods");
+        cases.put("private long total; public Box(int x) { total = x; } public long pick(Box other, boolean mine) { return (mine ? this : other).total; }",
+                "a field of another native object is used through the local, parameter or field that holds the object");
         // The constructor takes primitives only; a static method has no object to call a method on.
         cases.put("private long total; public Box(dev.rjc.rust.primitive.SliceI32 x) { total = x.len(); } public long get() { return total; }",
                 "a method of a native object takes primitives, native objects, shared arrays");
@@ -336,6 +341,13 @@ class NativeJarPackagingTest {
                 + "public Outer(int x) { box = new Box(x); } "
                 + "public long pass(dev.rjc.runtime.SharedArray<Integer> shared, int extra) { return box.fill(shared) + extra; } }");
         var passed = RustKernelEmitter.translate(passing, true, List.of(inner));
+        String box = Files.readString(inner);
+        Path moving = Files.writeString(dir.resolve("Box.java"), head + "private long total; private int moves; public Box(int x) { total = x; moves = 0; } "
+                + "public long move(Box other, long amount) { other.total -= amount; other.moves++; total += amount; return other.total; } }");
+        var moved = RustKernelEmitter.translate(moving, true);
+        assertTrue(moved.rust().contains("arg0.f0 = arg0.f0.wrapping_sub(arg1);"), moved::rust);
+        assertTrue(moved.rust().contains("arg0.f1 = arg0.f1.wrapping_add(1_i32);"), moved::rust);
+        Files.writeString(inner, box);
         assertTrue(passed.rust().contains("arg0: &mut [i32], arg1: i32)"), passed::rust);
         assertTrue(passed.bindings().stream().anyMatch(binding -> binding.arguments()
                 .contains("dev.rjc.runtime.SharedArray.lend(shared, java.lang.Integer.class, 4)")), passed.bindings()::toString);

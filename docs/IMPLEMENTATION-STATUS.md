@@ -4,6 +4,11 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Fields of another native object (2026-12-14)
+
+A method reads and writes `other.field` of another object of its class, as Java allows
+([decision](ARCHITECTURE.md)); a field holding a Vec or an object is used through its methods.
+
 ### Records as results (2026-12-14)
 
 Native methods return records of plain values, and native objects hold them in fields
