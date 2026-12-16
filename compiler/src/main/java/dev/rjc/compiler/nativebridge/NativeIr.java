@@ -26,7 +26,8 @@ final class NativeIr {
      * {@link StaticCall#moves()} names the argument takes it by value, as a Rust function with a {@code self}
      * receiver does; rustc then rejects a later use of the local.
      * <li>REBORROW: the value is a mutable reference such as {@code &mut [i32]}. A read reborrows
-     * it, so the local stays usable; rustc rejects two reborrows that overlap.
+     * it, so the local stays usable; rustc rejects two reborrows that overlap. A helper's parameter that
+     * the helper only reads is {@code &T} instead ({@link #sharedOf}), of which any number may live.
      * </ul>
      */
     record RustValue(String rust, String initial, Access access) implements Type {
@@ -58,6 +59,11 @@ final class NativeIr {
         /** Whether this is the other type with an iterator in it reborrowed by {@code byRef}. */
         boolean reborrows(Type type) {
             return type instanceof RustValue value && rust.contains(BY_REF) && rust.replace(BY_REF, "").equals(value.rust().replace(BY_REF, ""));
+        }
+
+        /** Whether this is the shared reference to a value of the other type. */
+        boolean sharedOf(Type type) {
+            return access == Access.REBORROW && type instanceof RustValue value && value.owned() && rust.equals("&" + value.rust());
         }
 
         /** Whether this is an array of Rust values, as {@code [&mut i32; _]}: rustc infers the length. */
@@ -635,7 +641,10 @@ final class NativeIr {
 
     private static void requireArguments(List<Type> expected, List<Expr> actual) {
         if (expected.size() != actual.size()) throw new InvalidIr("native argument count mismatch");
-        for (int i = 0; i < expected.size(); i++) requireType(actual.get(i), expected.get(i));
+        for (int i = 0; i < expected.size(); i++) {
+            // An owned value is lent to a parameter that is the shared reference to it.
+            if (!(expected.get(i) instanceof RustValue reference && reference.sharedOf(actual.get(i).type()))) requireType(actual.get(i), expected.get(i));
+        }
     }
 
     private static void requireType(Expr value, Type expected) {

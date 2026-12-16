@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4938 | provided | has a Java counterpart (@Rust) |
+| 4967 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7710 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7698 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2353 | open | stable, safe, on every target, no Java counterpart yet |
+| 2336 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -83,8 +83,13 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `bool` | 2 of 2 | 2 of 4 |
 | `char` | 41 of 44 | 41 of 47 |
 | `core::ascii::EscapeDefault` | 0 of 0 | 0 of 0 |
+| `core::cell::BorrowError` | 0 of 0 | 0 of 0 |
+| `core::cell::BorrowMutError` | 0 of 0 | 0 of 0 |
 | `core::cell::Cell` | 8 of 13 | 8 of 14 |
 | `core::cell::OnceCell` | 7 of 7 | 7 of 11 |
+| `core::cell::Ref` | 1 of 4 | 1 of 6 |
+| `core::cell::RefCell` | 10 of 13 | 10 of 14 |
+| `core::cell::RefMut` | 0 of 3 | 0 of 5 |
 | `core::char::DecodeUtf16` | 0 of 0 | 0 of 0 |
 | `core::char::DecodeUtf16Error` | 1 of 1 | 1 of 1 |
 | `core::char::EscapeDebug` | 0 of 0 | 0 of 0 |
@@ -2610,6 +2615,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::to_uppercase` | `dev.rjc.rust.primitive.Char.toUppercase` |  |
 | `core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
 | `core::ascii::escape_default` | `dev.rjc.rust.primitive.U8.escapeAscii` |  |
+| `core::cell::BorrowError` | `dev.rjc.rust.core.cell.BorrowError` |  |
+| `core::cell::BorrowMutError` | `dev.rjc.rust.core.cell.BorrowMutError` |  |
 | `core::cell::Cell` | `dev.rjc.rust.core.cell.Cell` |  |
 | `core::cell::Cell::get` | `dev.rjc.rust.core.cell.Cell.get` |  |
 | `core::cell::Cell::get_mut` | `dev.rjc.rust.core.cell.Cell.getMut` | adapted: the &mut is a Place over the value |
@@ -2627,6 +2634,20 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cell::OnceCell::new` | `dev.rjc.rust.core.cell.OnceCell.new_` |  |
 | `core::cell::OnceCell::set` | `dev.rjc.rust.core.cell.OnceCell.set` |  |
 | `core::cell::OnceCell::take` | `dev.rjc.rust.core.cell.OnceCell.take` |  |
+| `core::cell::Ref` | `dev.rjc.rust.core.cell.Ref` |  |
+| `core::cell::Ref::clone` | `dev.rjc.rust.core.cell.Ref.clone` |  |
+| `core::cell::RefCell` | `dev.rjc.rust.core.cell.RefCell` |  |
+| `core::cell::RefCell::borrow` | `dev.rjc.rust.core.cell.RefCell.borrow` |  |
+| `core::cell::RefCell::borrow_mut` | `dev.rjc.rust.core.cell.RefCell.borrowMut` |  |
+| `core::cell::RefCell::get_mut` | `dev.rjc.rust.core.cell.RefCell.getMut` | adapted: the &mut is a Place over the value |
+| `core::cell::RefCell::into_inner` | `dev.rjc.rust.core.cell.RefCell.intoInner` | adapted: native code refuses a later use of the cell; Java does not |
+| `core::cell::RefCell::new` | `dev.rjc.rust.core.cell.RefCell.new_` |  |
+| `core::cell::RefCell::replace` | `dev.rjc.rust.core.cell.RefCell.replace` |  |
+| `core::cell::RefCell::replace_with` | `dev.rjc.rust.core.cell.RefCell.replaceWith` | adapted: the &mut is a Place over the value |
+| `core::cell::RefCell::swap` | `dev.rjc.rust.core.cell.RefCell.swap` |  |
+| `core::cell::RefCell::try_borrow` | `dev.rjc.rust.core.cell.RefCell.tryBorrow` |  |
+| `core::cell::RefCell::try_borrow_mut` | `dev.rjc.rust.core.cell.RefCell.tryBorrowMut` |  |
+| `core::cell::RefMut` | `dev.rjc.rust.core.cell.RefMut` |  |
 | `core::char::DecodeUtf16` | `dev.rjc.rust.core.char_.DecodeUtf16` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` |  |
@@ -2709,6 +2730,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.RcWeak.clone` | part: alloc::rc::Weak |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.Arc.clone` | part: alloc::sync::Arc |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.ArcWeak.clone` | part: alloc::sync::Weak |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.cell.RefCell.clone` | part: core::cell::RefCell; adapted: T: Clone is the clone of a library value; a class of the program has none |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | part: core::char::DecodeUtf16Error |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | part: core::char::ParseCharError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.ParseFloatError.clone` | part: core::num::ParseFloatError |
@@ -2818,6 +2840,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingUSize.cmp` | part: Wrapping<usize> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.rc.Rc.cmp` | part: alloc::rc::Rc |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.sync.Arc.cmp` | part: alloc::sync::Arc |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cell.RefCell.cmp` | part: core::cell::RefCell |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | part: core::cmp::Ordering |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.IpAddr.cmp` | part: core::net::IpAddr |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.Ipv4Addr.cmp` | part: core::net::Ipv4Addr |
@@ -3046,6 +3069,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingUSize.eq` | part: Wrapping<usize> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.rc.Rc.eq` | part: alloc::rc::Rc |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.sync.Arc.eq` | part: alloc::sync::Arc |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cell.RefCell.eq` | part: core::cell::RefCell |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | part: core::char::DecodeUtf16Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | part: core::char::ParseCharError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | part: core::cmp::Ordering |
@@ -6057,6 +6081,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::ControlFlow::map_continue` | `dev.rjc.rust.core.ops.ControlFlow.mapContinue` |  |
 | `core::ops::Deref::deref` | `dev.rjc.rust.alloc.rc.Rc.get` | part: alloc::rc::Rc; adapted: the copy of a Copy value: Java has no * on an object |
 | `core::ops::Deref::deref` | `dev.rjc.rust.alloc.sync.Arc.get` | part: alloc::sync::Arc; adapted: the copy of a Copy value: Java has no * on an object |
+| `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.Ref.asRef` | part: core::cell::Ref; adapted: a reference to a Java value is the value; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.Ref.get` | part: core::cell::Ref; adapted: the copy of a Copy value: Java has no * on an object; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.RefMut.asRef` | part: core::cell::RefMut; adapted: a reference to a Java value is the value; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.RefMut.get` | part: core::cell::RefMut; adapted: the copy of a Copy value: Java has no * on an object; tagged more than once |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.core.cell.RefMut.asMut` | part: core::cell::RefMut; adapted: the &mut is a Place over the value; tagged more than once |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.core.cell.RefMut.set` | part: core::cell::RefMut; adapted: Rust's *guard = value; tagged more than once |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | part: Saturating<i128> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | part: Saturating<i16> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | part: Saturating<i32> |
@@ -8016,6 +8046,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU64` | part: Vec<u64> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecUSize` | part: Vec<usize> |
+| `impl core::clone::Clone for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::clone::Clone for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::clone::Clone for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
 | `impl core::clone::Clone for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
@@ -8102,6 +8133,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::cmp::Eq for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::Eq for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::cmp::Eq for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::cmp::Eq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
 | `impl core::cmp::Eq for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::cmp::Eq for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
@@ -8112,6 +8144,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Ord for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::Ord for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::cmp::Ord for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::cmp::Ord for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::cmp::Ord for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
 | `impl core::cmp::Ord for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
@@ -8169,6 +8202,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::cmp::PartialEq for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::PartialEq for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::cmp::PartialEq for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::cmp::PartialEq for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::cmp::PartialEq for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
 | `impl core::cmp::PartialEq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
@@ -8258,6 +8292,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
 | `impl core::cmp::PartialOrd for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::PartialOrd for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::cmp::PartialOrd for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::cmp::PartialOrd for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::cmp::PartialOrd for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
 | `impl core::cmp::PartialOrd for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
@@ -8582,6 +8617,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
+| `impl core::fmt::Display for core::cell::BorrowError` | `dev.rjc.rust.core.cell.BorrowError` |  |
+| `impl core::fmt::Display for core::cell::BorrowMutError` | `dev.rjc.rust.core.cell.BorrowMutError` |  |
+| `impl core::fmt::Display for core::cell::Ref<'_, T>` | `dev.rjc.rust.core.cell.Ref` |  |
+| `impl core::fmt::Display for core::cell::RefMut<'_, T>` | `dev.rjc.rust.core.cell.RefMut` |  |
 | `impl core::fmt::Display for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
 | `impl core::fmt::Display for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::fmt::Display for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
@@ -9467,6 +9506,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::BitXor for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::ops::Deref for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::ops::Deref for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::ops::Deref for core::cell::Ref<'_, T>` | `dev.rjc.rust.core.cell.Ref` |  |
+| `impl core::ops::Deref for core::cell::RefMut<'_, T>` | `dev.rjc.rust.core.cell.RefMut` |  |
+| `impl core::ops::DerefMut for core::cell::RefMut<'_, T>` | `dev.rjc.rust.core.cell.RefMut` |  |
 | `impl core::ops::Div for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::Div for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::Div for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -15715,6 +15757,17 @@ the method or its class; an unstated difference fails the gate.
 | `core::cell::OnceCell::new` | `dev.rjc.rust.core.cell.OnceCell.new_` | `OnceCell<T>()` | `OnceCell<T>()` | same |
 | `core::cell::OnceCell::set` | `dev.rjc.rust.core.cell.OnceCell.set` | `Result<Tuple0, T>(T)` | `Result<Tuple0,T>(T)` | same |
 | `core::cell::OnceCell::take` | `dev.rjc.rust.core.cell.OnceCell.take` | `Option<T>()` | `Option<T>()` | same |
+| `core::cell::Ref::clone` | `dev.rjc.rust.core.cell.Ref.clone` | `Ref<T>(Ref<T>)` | `Ref<T>(Ref<T>)` | same |
+| `core::cell::RefCell::borrow` | `dev.rjc.rust.core.cell.RefCell.borrow` | `Ref<T>()` | `Ref<T>()` | same |
+| `core::cell::RefCell::borrow_mut` | `dev.rjc.rust.core.cell.RefCell.borrowMut` | `RefMut<T>()` | `RefMut<T>()` | same |
+| `core::cell::RefCell::get_mut` | `dev.rjc.rust.core.cell.RefCell.getMut` | `T()` | `Place<T>()` | differs, stated |
+| `core::cell::RefCell::into_inner` | `dev.rjc.rust.core.cell.RefCell.intoInner` | `T()` | `T()` | same |
+| `core::cell::RefCell::new` | `dev.rjc.rust.core.cell.RefCell.new_` | `RefCell<T>(T)` | `RefCell<T>(T)` | same |
+| `core::cell::RefCell::replace` | `dev.rjc.rust.core.cell.RefCell.replace` | `T(T)` | `T(T)` | same |
+| `core::cell::RefCell::replace_with` | `dev.rjc.rust.core.cell.RefCell.replaceWith` | `T(Function<T, T>)` | `T(Function<Place<T>,T>)` | differs, stated |
+| `core::cell::RefCell::swap` | `dev.rjc.rust.core.cell.RefCell.swap` | `void(RefCell<T>)` | `void(RefCell<T>)` | same |
+| `core::cell::RefCell::try_borrow` | `dev.rjc.rust.core.cell.RefCell.tryBorrow` | `Result<Ref<T>, BorrowError>()` | `Result<Ref<T>,BorrowError>()` | same |
+| `core::cell::RefCell::try_borrow_mut` | `dev.rjc.rust.core.cell.RefCell.tryBorrowMut` | `Result<RefMut<T>, BorrowMutError>()` | `Result<RefMut<T>,BorrowMutError>()` | same |
 | `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` | `char()` | `char()` | same |
 | `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | `no rule: I::IntoIter: associated type` | `DecodeUtf16<I>(IntoIterator<Character,I>)` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.Rc.clone` | `Rc<T>()` | `Rc<T>()` | same |
@@ -15733,6 +15786,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU64.clone` | `VecU64()` | `VecU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU8.clone` | `VecU8()` | `VecU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecUSize.clone` | `VecUSize()` | `VecUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.cell.RefCell.clone` | `RefCell<T>()` | `RefCell<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | `DecodeUtf16Error()` | `DecodeUtf16Error()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | `ParseCharError()` | `ParseCharError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI128.clone` | `NonZeroI128()` | `NonZeroI128()` | same |
@@ -15862,6 +15916,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.USize.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.rc.Rc.cmp` | `Ordering(Rc<T>)` | `Ordering(Rc<T>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.sync.Arc.cmp` | `Ordering(Arc<T>)` | `Ordering(Arc<T>)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cell.RefCell.cmp` | `Ordering(RefCell<T>)` | `Ordering(RefCell<T>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.IpAddr.cmp` | `Ordering(IpAddr)` | `Ordering(IpAddr)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.Ipv4Addr.cmp` | `Ordering(Ipv4Addr)` | `Ordering(Ipv4Addr)` | same |
@@ -16042,6 +16097,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU64.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU8.eq` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecUSize.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cell.RefCell.eq` | `boolean(RefCell<T>)` | `boolean(RefCell<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | `boolean(DecodeUtf16Error)` | `boolean(DecodeUtf16Error)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | `boolean(ParseCharError)` | `boolean(ParseCharError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | `boolean(Ordering)` | `boolean(Ordering)` | same |
@@ -18950,6 +19006,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::ControlFlow::map_continue` | `dev.rjc.rust.core.ops.ControlFlow.mapContinue` | `ControlFlow<B, T>(Function<C, T>)` | `ControlFlow<B,T>(Function<C,T>)` | same |
 | `core::ops::Deref::deref` | `dev.rjc.rust.alloc.rc.Rc.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
 | `core::ops::Deref::deref` | `dev.rjc.rust.alloc.sync.Arc.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.Ref.asRef` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.Ref.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.RefMut.asRef` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.RefMut.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.core.cell.RefMut.asMut` | `no rule: T: no Java class is tagged for this Rust type` | `Place<T>()` | differs, stated |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.core.cell.RefMut.set` | `no rule: T: no Java class is tagged for this Rust type` | `void(T)` | differs, stated |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
@@ -23984,7 +24046,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1527 exactly and 3360 with notes; 15011 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1536 exactly and 3367 with notes; 14995 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

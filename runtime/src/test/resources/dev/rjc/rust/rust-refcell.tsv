@@ -1,0 +1,31 @@
+core::cell::RefCell::new	i32	5 true true
+core::cell::RefCell::replace_with	i32	15 30 true true
+core::cell::RefCell::swap	two	2 1
+core::cell::RefCell::borrow	while written	panic
+core::cell::RefCell::borrow_mut	vector	2
+core::cell::RefCell::get_mut	i32	6 true true
+core::cmp::PartialEq::eq	cells	true false Less
+core::cell::RefCell::new	holds an Rc	2 1
+core::cell::RefCell::into_inner	i32	6
+core::cell::RefCell::replace_with	reads the cell	panic
+core::cell::RefCell::swap	itself	panic
+core::cell::RefCell::borrow_mut	writer	8 false false true true 8
+core::cell::RefCell::try_borrow	errors	RefCell already mutably borrowed 5
+core::cell::Ref::clone	counts	5 true false true true
+core::cmp::PartialEq::eq	while written	panic
+core::cell::RefCell::borrow	used when dropped	panic
+core::cell::RefCell::replace	i32	5 6 true true
+core::cell::RefCell::replace_with	asks the cell	5 0
+core::cell::RefCell::swap	other is read	panic
+core::cell::RefCell::borrow_mut	while read	panic
+core::cell::RefCell::try_borrow_mut	errors	RefCell already borrowed 5
+core::clone::Clone::clone	cell	1 2
+core::cmp::Ord::cmp	while written	panic
+core::cell::RefCell::borrow	used when dropped twice	panic
+core::cell::RefCell::replace	while read	panic
+core::cell::RefCell::replace_with	ends on a panic	true 9 true true
+core::cell::RefCell::borrow	two readers	true false true false true true
+core::cell::RefCell::borrow_mut	while written	panic
+core::cell::RefCell::try_borrow	dropped result	false false true true
+core::clone::Clone::clone	while written	panic
+core::cell::RefCell::new	shared by Rc	2 true

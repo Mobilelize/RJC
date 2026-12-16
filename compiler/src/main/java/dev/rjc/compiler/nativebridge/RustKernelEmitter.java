@@ -499,11 +499,12 @@ public final class RustKernelEmitter {
             }
             for (var declared : emitter.objects().values()) generated.append(emitter.objectStruct(declared));
             var kernels = new LinkedHashMap<ExecutableElement, Kernel>();
-            boolean handles = false, countsRead = false;
+            boolean handles = false;
+            var tracked = new HashSet<String>();
             for (int index = 0; index < nativeUnits; index++) {
                 if (!CountedHandles.uses(units.get(index).getSourceFile().getCharContent(true))) continue;
                 handles = true;
-                countsRead |= CountedHandles.reads(units.get(index), emitter.in(units.get(index))::element);
+                CountedHandles.track(units.get(index), emitter.in(units.get(index))::element, tracked);
             }
             for (int index = 0; index < pending.size(); index++) {
                 var symbol = pending.get(index);
@@ -514,7 +515,7 @@ public final class RustKernelEmitter {
                 boolean entry = exports.contains(symbol);
                 try {
                     if (handles) {
-                        new CountedHandles(owner::element, owner::typeOf, owner::unsupported, type -> emitter.trees().getPath(type) != null, countsRead)
+                        new CountedHandles(owner::element, owner::typeOf, owner::unsupported, type -> emitter.trees().getPath(type) != null, owner::reads, tracked)
                                 .check(method, entry && symbol.getModifiers().contains(Modifier.STATIC));
                     }
                     kernels.put(symbol, owner.method(method, packaged, entry));
@@ -1679,7 +1680,7 @@ public final class RustKernelEmitter {
                         : parameter.asType().getKind().isPrimitive() ? Primitive.from(parameter.asType().getKind())
                         : carriedType(parameter.asType()) != null ? carriedType(parameter.asType())
                         : RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null || exported
-                        ? valueType(parameter.asType()) : helperType(parameter.asType(), true);
+                        ? valueType(parameter.asType()) : parameterType(parameter);
                 names.put(parameter, new Local("arg" + index, type));
             }
             var parameterLocals = Bundle.flat(names.values());
@@ -2582,15 +2583,66 @@ public final class RustKernelEmitter {
          * str, a slice) is refused too: its lifetime would have to be named.
          */
         private RustValue helperValue(TypeMirror mirror, boolean parameter) {
-            if (mirror.getKind().isPrimitive() || !(valueType(mirror) instanceof RustValue value) || value.inferred() && UNNAMED.matcher(value.rust()).find()) return null;
+            if (mirror.getKind().isPrimitive() || !(valueType(mirror) instanceof RustValue value) || value.inferred() && (parameter ? UNNAMED : BORROWED_RESULT).matcher(value.rust()).find()) return null;
             // A borrow (a str, a slice) as a result would need a lifetime the signature does not name.
             if (value.access() == RustValue.Access.COPY && (parameter || !value.rust().startsWith("&"))) return value;
             if (parameter && value.owned()) return new RustValue("&mut " + value.rust(), "<borrowed parameter>", RustValue.Access.REBORROW);
             return null;
         }
 
-        /** A part of a type that only rustc knows, or a borrow of something else: a signature cannot name it. */
-        private static final java.util.regex.Pattern UNNAMED = java.util.regex.Pattern.compile("(?<![\\w:])_(?!\\w)|'_");
+        /** A part of a type that only rustc knows: a signature cannot name it. */
+        private static final java.util.regex.Pattern UNNAMED = java.util.regex.Pattern.compile("(?<![\\w:'])_(?!\\w)");
+        /** In a result also a borrow of something else, whose lifetime would have to be named. */
+        private static final java.util.regex.Pattern BORROWED_RESULT = java.util.regex.Pattern.compile("(?<![\\w:])_(?!\\w)");
+
+        /** The Rust types that change through a shared reference, or that several handles share. */
+        private static final Set<String> SHARED_TYPES = Set.of("dev.rjc.rust.core.cell.Cell", "dev.rjc.rust.core.cell.OnceCell", "dev.rjc.rust.core.cell.RefCell",
+                "dev.rjc.rust.alloc.rc.Rc", "dev.rjc.rust.alloc.rc.RcWeak", "dev.rjc.rust.alloc.sync.Arc", "dev.rjc.rust.alloc.sync.ArcWeak");
+
+        /** The native type of a helper's parameter: {@code &T} for a cell or a handle that the helper only reads. */
+        private Type parameterType(VariableElement parameter) {
+            return helperType(parameter.asType(), true) instanceof RustValue value && value.rust().startsWith("&mut ") && reads(parameter)
+                    ? new RustValue("&" + value.rust().substring("&mut ".length()), value.initial(), value.access()) : helperType(parameter.asType(), true);
+        }
+
+        /**
+         * Whether a helper only reads its parameter, a cell or a handle: the caller may then hold other
+         * borrows of it, as a guard of a RefCell. rustc checks the result.
+         */
+        boolean reads(VariableElement parameter) {
+            return reads(parameter, new HashSet<>());
+        }
+
+        private boolean reads(VariableElement parameter, Set<Element> seen) {
+            if (!(parameter.asType() instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)
+                    || !SHARED_TYPES.contains(type.getQualifiedName().toString())
+                    || !(parameter.getEnclosingElement() instanceof ExecutableElement method) || trees.getPath(method) == null) return false;
+            if (!seen.add(parameter)) return true;
+            var path = trees.getPath(method);
+            var owner = in(path.getCompilationUnit());
+            boolean[] reads = {true};
+            new com.sun.source.util.TreeScanner<Void, Void>() {
+                @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
+                    if (owner.element(call) instanceof ExecutableElement target && target.getEnclosingElement() instanceof TypeElement library) {
+                        var intrinsic = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName().toString(), target.getParameters().size());
+                        int first = intrinsic != null && intrinsic.receiver ? 1 : 0;
+                        if (first == 1 && call.getMethodSelect() instanceof MemberSelectTree select && given(select.getExpression())) reads[0] &= RustIntrinsic.shares(intrinsic.rustName, 0);
+                        for (int index = 0; index < call.getArguments().size(); index++) {
+                            if (!given(call.getArguments().get(index))) continue;
+                            reads[0] &= intrinsic != null ? RustIntrinsic.shares(intrinsic.rustName, index + first)
+                                    : index < target.getParameters().size() && reads(target.getParameters().get(index), seen);
+                        }
+                    }
+                    return super.visitMethodInvocation(call, ignored);
+                }
+
+                private boolean given(ExpressionTree expression) {
+                    while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+                    return expression instanceof IdentifierTree && parameter.equals(owner.element(expression));
+                }
+            }.scan(path.getLeaf(), null);
+            return reads[0];
+        }
 
         /** The {@code &mut T} of a Place parameter of a helper method, which the caller reborrows; else null. */
         private RustValue placeParameter(TypeMirror mirror) {
@@ -2785,7 +2837,7 @@ public final class RustKernelEmitter {
         /** Whether the value is a helper's own parameter: the caller's value of this owned type, lent as {@code &mut}. */
         private static boolean lent(Type type, Type value) {
             return type instanceof RustValue owned && owned.owned() && value instanceof RustValue held
-                    && held.access() == RustValue.Access.REBORROW && held.rust().equals("&mut " + owned.rust());
+                    && held.access() == RustValue.Access.REBORROW && (held.rust().equals("&mut " + owned.rust()) || held.sharedOf(owned));
         }
 
         private UnsupportedJava consumesParameter(Tree tree) {
@@ -2814,7 +2866,7 @@ public final class RustKernelEmitter {
             if (result == null) throw unsupported(call, "a native helper returns a primitive, a Copy Rust value or nothing");
             var arguments = new ArrayList<Expr>();
             var parameters = new ArrayList<Type>();
-            var lent = new HashSet<Local>();
+            var lent = new java.util.HashMap<Local, Boolean>();           // -> whether only to read it
             for (int index = 0; index < call.getArguments().size(); index++) {
                 var argument = call.getArguments().get(index);
                 var declared = target.getParameters().get(index).asType();
@@ -2833,19 +2885,22 @@ public final class RustKernelEmitter {
                 if (primitive != null) {
                     value = PrimitiveSemantics.convert(scalar(argument, names, callees), primitive);
                 } else if (owner != null) {
-                    if (!lent.add(owner)) throw unsupported(argument, "an owned Rust value is lent twice to one call");
+                    boolean reads = reads(target.getParameters().get(index));
+                    Boolean before = lent.put(owner, reads);
+                    if (before != null && !(before && reads)) throw unsupported(argument, "an owned Rust value is lent twice to one call");
                     value = new Read(owner);
                 } else {
                     value = scalar(argument, names, callees);
                 }
                 var expected = primitive != null ? primitive : RustRegionSource.SliceParameter.of(valueType(declared)) != null
-                        ? valueType(declared) : helperType(declared, true);
-                boolean matches = expected != null && (expected.equals(value.type())
+                        ? valueType(declared) : parameterType(target.getParameters().get(index));
+                boolean shared = expected instanceof RustValue reference && reference.sharedOf(value.type());
+                boolean matches = expected != null && (expected.equals(value.type()) || shared
                         || expected instanceof RustValue borrowed && borrowed.access() == RustValue.Access.REBORROW
                                 && value.type() instanceof RustValue held && ("&mut " + held.rust()).equals(borrowed.rust()));
                 if (!matches) throw unsupported(argument, "the argument must have the helper's parameter type");
                 arguments.add(value);
-                parameters.add(value.type());
+                parameters.add(shared ? expected : value.type());
             }
             callees.add(target);
             return new StaticCall(rustNames.get(target), new Signature(result, parameters), arguments);

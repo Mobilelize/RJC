@@ -2,6 +2,7 @@ package dev.rjc.runtime;
 
 import dev.rjc.rust.core.cell.Cell;
 import dev.rjc.rust.core.cell.OnceCell;
+import dev.rjc.rust.core.cell.RefCell;
 import dev.rjc.rust.core.ops.ControlFlow;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
@@ -59,6 +60,7 @@ public final class RustItems {
         }
         if (left instanceof Cell && right instanceof Cell) return equal(((Cell<?>) left).get(), ((Cell<?>) right).get());
         if (left instanceof OnceCell && right instanceof OnceCell) return equal(((OnceCell<?>) left).get(), ((OnceCell<?>) right).get());
+        if (left instanceof RefCell && right instanceof RefCell) return ((RefCell<Object>) left).eq((RefCell<Object>) right);
         if (left instanceof RustEq && right != null && left.getClass() == right.getClass()) return ((RustEq) left).eq(right);
         return Objects.equals(left, right);
     }

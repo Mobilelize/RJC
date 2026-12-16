@@ -4,6 +4,12 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### RefCell and its guards (2026-12-16)
+
+New in Java and in native code: `RefCell`, `Ref`, `RefMut`, `BorrowError` and `BorrowMutError`. A borrow ends with
+`Mem.drop` of its guard. Native code refuses a guard that Rust would end by itself. Tests: rustc's results in
+`RustRefCellTest`, `CountedHandlesTest`, and the example `RefCellForms` on both bridges. The limits are in D-2026-12-16-15.
+
 ### Rc, Arc and their Weak (2026-12-16)
 
 New in Java and in native code: `Rc`, `RcWeak`, `Arc` and `ArcWeak`. A handle ends with `Mem.drop` or with a function

@@ -1,9 +1,14 @@
 package dev.rjc.runtime;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.rc.Rc;
+import dev.rjc.rust.alloc.rc.RcWeak;
 import dev.rjc.rust.alloc.string.RustString;
+import dev.rjc.rust.alloc.sync.Arc;
+import dev.rjc.rust.alloc.sync.ArcWeak;
 import dev.rjc.rust.core.cell.Cell;
 import dev.rjc.rust.core.cell.OnceCell;
+import dev.rjc.rust.core.cell.RefCell;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.Str;
@@ -13,15 +18,13 @@ import dev.rjc.rust.primitive.Tuple4;
 import java.lang.reflect.InvocationTargetException;
 
 /**
- * A handle that a count knows: Rust's {@code Rc}, {@code Arc} and their {@code Weak}. The JVM sees no end
- * of a variable, so {@code Mem.drop} tells the handle that it ends. Not a Rust item.
+ * A value whose end other values see: Rust's {@code Rc}, {@code Arc} and their {@code Weak}, which a count
+ * knows, and {@code Ref} and {@code RefMut}, which borrow a {@code RefCell}. The JVM sees no end of a variable,
+ * so {@code Mem.drop} tells the value that it ends. Not a Rust item.
  */
 public interface Counted {
-    /** The end of this handle: the count goes down, and any later use is a Panic. */
+    /** The end of this handle: the count goes down or the borrow ends, and any later use is a Panic. */
     void dropped();
-
-    /** Another handle of the same value. */
-    Counted clone();
 
     /** Ends the handles in a value that is dropped: the value itself, and what a value of the library holds. */
     static void drop(Object value) {
@@ -36,6 +39,8 @@ public interface Counted {
             drop(((Cell<?>) value).get());
         } else if (value instanceof OnceCell) {
             drop(((OnceCell<?>) value).get());
+        } else if (value instanceof RefCell) {
+            drop(((RefCell<?>) value).intoInner());
         } else if (value instanceof Tuple2) {
             drop(((Tuple2<?, ?>) value)._0());
             drop(((Tuple2<?, ?>) value)._1());
@@ -63,7 +68,11 @@ public interface Counted {
     /** {@link #cloned} without a type. */
     static Object copy(Object value) {
         if (value instanceof Number || value instanceof Boolean || value instanceof Character || value instanceof String || value instanceof Enum) return value;
-        if (value instanceof Counted) return ((Counted) value).clone();
+        if (value instanceof Rc) return ((Rc<?>) value).clone();
+        if (value instanceof RcWeak) return ((RcWeak<?>) value).clone();
+        if (value instanceof Arc) return ((Arc<?>) value).clone();
+        if (value instanceof ArcWeak) return ((ArcWeak<?>) value).clone();
+        if (value instanceof RefCell) return ((RefCell<?>) value).clone();
         if (value instanceof Option) return ((Option<?>) value).isSome() ? Option.some(copy(((Option<?>) value).unwrap())) : value;
         if (value instanceof Result) {
             Result<?, ?> result = (Result<?, ?>) value;

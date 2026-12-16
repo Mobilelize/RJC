@@ -836,6 +836,20 @@ final class RustRegionSource {
         }
         // array[i].set(array[j].get()): the reference is taken after the other arguments, which may
         // borrow the same array; the index is checked first, as Java checks it.
+        if (changesWhatIsRead(call, checkedCalls)) {
+            // writer.set(writer.get() + 1): the values first, then the &mut of the receiver, which is only a local.
+            var values = new StringBuilder("{ ");
+            var given = new java.util.ArrayList<String>(List.of(lentArgument(call, 0, checkedCalls)));
+            for (int index = 1; index < arguments.size(); index++) {
+                String value = reader(call.target(), index, arguments.get(index)) + lentArgument(call, index, checkedCalls);
+                if (!(arguments.get(index) instanceof Closure)) {
+                    values.append("let argument").append(index).append(" = ").append(value).append("; ");
+                    value = "argument" + index;
+                }
+                given.add(value);
+            }
+            return values.append(call.target()).append("(").append(String.join(", ", given)).append(store).append(")").append(suffix).append(" }").toString();
+        }
         var element = arguments.size() > 1 && call.moves() == StaticCall.Moves.NONE ? heldElement(arguments.getFirst()) : null;
         if (element == null && (call.moves() != StaticCall.Moves.NONE || arguments.stream().noneMatch(RustRegionSource::borrowsOwned))) {
             return call.target() + "(" + IntStream.range(0, arguments.size())
@@ -852,7 +866,7 @@ final class RustRegionSource {
             } else if (borrowsOwned(arguments.get(index))) {
                 passed.add(lentArgument(call, index, checkedCalls));
             } else if (arguments.get(index).type() instanceof RustValue value && value.owned()
-                    && !(arguments.get(index) instanceof StaticCall lent && RustIntrinsic.lends(lent.target()))) {
+                    && !(arguments.get(index) instanceof StaticCall lent && (RustIntrinsic.lends(lent.target()) || lent.target().equals(PLACE_GET)))) {
                 block.append("let mut argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("&mut argument" + index);
             } else if (arguments.get(index) instanceof Borrow borrow && !(borrow.array() instanceof Read)) {
@@ -861,7 +875,8 @@ final class RustRegionSource {
                 block.append("let mut ").append(array.name()).append(" = ").append(expression(borrow.array(), checkedCalls)).append("; ");
                 passed.add(expression(new Borrow(new Read(array), borrow.type()), checkedCalls));
             } else {
-                block.append("let argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
+                block.append("let argument").append(index).append(" = ").append(arguments.get(index).type() instanceof RustValue value && value.owned()
+                        ? lentArgument(call, index, checkedCalls) : expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("argument" + index);
             }
         }
@@ -874,8 +889,28 @@ final class RustRegionSource {
      */
     private static String lentArgument(StaticCall call, int index, Set<String> checkedCalls) {
         var value = call.arguments().get(index);
+        boolean reads = RustIntrinsic.shares(call.target(), index)
+                || call.signature().parameters().get(index) instanceof RustValue reference && reference.sharedOf(value.type());
+        // place.get() of a value that Rust does not copy: the function gets the place's own reference.
+        if (!call.moves().moves(index) && value instanceof StaticCall got && got.target().equals(PLACE_GET) && got.type() instanceof RustValue held && held.owned()) {
+            return (reads ? "&*" : "") + expression(got.arguments().getFirst(), checkedCalls);
+        }
         String text = argument(call.moves().moves(index), value, checkedCalls);
-        return borrowsOwned(value) && text.startsWith("&mut ") && RustIntrinsic.shares(call.target(), index) ? "&" + text.substring(5) : text;
+        return borrowsOwned(value) && text.startsWith("&mut ") && reads ? "&" + text.substring(5) : text;
+    }
+
+    private static final String PLACE_GET = "__rjc_place_get";
+
+    /** Whether a call changes its receiver, a local, and an argument reads the same local. */
+    private static boolean changesWhatIsRead(StaticCall call, Set<String> checkedCalls) {
+        if (call.arguments().size() < 2 || call.moves().moves(0) || RustIntrinsic.shares(call.target(), 0)) return false;
+        var first = call.arguments().getFirst();
+        boolean placed = first instanceof StaticCall got && got.target().equals(PLACE_GET);
+        if (!placed && call.moves() != StaticCall.Moves.REST) return false;         // the block below evaluates the arguments first too
+        if (!((placed ? ((StaticCall) first).arguments().getFirst() : first) instanceof Read read) || !borrowsOwned(read)) return false;
+        var receiver = java.util.regex.Pattern.compile("\\b" + read.place().base().name() + "\\b");
+        return IntStream.range(1, call.arguments().size()).anyMatch(index -> !(call.arguments().get(index) instanceof Closure)
+                && receiver.matcher(lentArgument(call, index, checkedCalls)).find());
     }
 
     /**
@@ -925,7 +960,8 @@ final class RustRegionSource {
             return (place.type() instanceof RustValue held && held.access() == RustValue.Access.REBORROW ? "&mut *" : "") + componentName(place);
         }
         if (place.base().type() instanceof RustValue value && value.access() != RustValue.Access.COPY) {
-            return (value.owned() ? "&mut " : "&mut *") + place.base().name();
+            return (value.owned() ? "&mut " : value.rust().startsWith("&") && !value.rust().startsWith("&mut ") && !value.rust().startsWith(RustValue.BY_REF)
+                    ? "&*" : "&mut *") + place.base().name();
         }
         var rust = new StringBuilder(place.base().name());
         int fieldStart = 0;

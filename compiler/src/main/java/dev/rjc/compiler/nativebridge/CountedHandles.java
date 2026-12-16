@@ -45,17 +45,20 @@ import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
+import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.ArrayType;
 import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.TypeMirror;
 
 /**
- * Keeps the counts of Rc, Arc and their Weak the same in native code and on the JVM.
+ * Keeps the counts of Rc, Arc and their Weak, and the borrows of a RefCell, the same in native code and
+ * on the JVM.
  *
- * <p>Rust ends a handle at the end of its scope, and the count goes down. A JVM object has no such
- * end: there only {@code Mem.drop} and the functions that take the handle count. Where the sources
- * read a count, or a result that depends on one, this class refuses every handle that Rust would end
- * by itself: one left in a nested block, a lambda, a helper or a method of an object; a value used
+ * <p>Rust ends a handle at the end of its scope, and the count goes down; it ends a Ref or a RefMut there,
+ * and the borrow with it. A JVM object has no such end: there only {@code Mem.drop} and the functions that
+ * take the handle count. Where the sources read a count, or a result that depends on one, this class
+ * refuses every handle that Rust would end by itself, and where they borrow a RefCell, every such guard,
+ * because the next borrow shows it: one left in a nested block, a lambda, a helper or a method of an object; a value used
  * once and not kept; a variable that is written over; and a library function that may drop what it
  * takes. The local of the outer block of a static method lives until its result is made, so nothing
  * can see its end. The check is stricter than needed: it accepts only what it can follow.
@@ -63,6 +66,11 @@ import javax.lang.model.type.TypeMirror;
 final class CountedHandles {
     private static final Set<String> HANDLES = Set.of("dev.rjc.rust.alloc.rc.Rc", "dev.rjc.rust.alloc.rc.RcWeak",
             "dev.rjc.rust.alloc.sync.Arc", "dev.rjc.rust.alloc.sync.ArcWeak");
+    private static final String REFCELL = "dev.rjc.rust.core.cell.RefCell";
+    /** The borrows of a RefCell, which end as the handles do. */
+    private static final Set<String> GUARDS = Set.of("dev.rjc.rust.core.cell.Ref", "dev.rjc.rust.core.cell.RefMut");
+    /** The functions that make a guard. */
+    private static final Set<String> BORROWS = Set.of("borrow", "borrowMut", "tryBorrow", "tryBorrowMut");
     /** The functions whose result depends on how many handles there are. */
     private static final Set<String> READERS = Set.of("strongCount", "weakCount", "tryUnwrap", "intoInner", "getMut", "upgrade");
     private static final String OPTION = "dev.rjc.rust.core.option.Option", RESULT = "dev.rjc.rust.core.result.Result",
@@ -70,33 +78,35 @@ final class CountedHandles {
     /** Functions that take a handle and pass it on, or end it on the JVM too. Any other may drop it unseen. */
     private static final Set<String> KEEPS = Set.of(MEM + ".drop", MEM + ".replace", OPTION + ".some", OPTION + ".unwrap", OPTION + ".expect",
             RESULT + ".unwrap", RESULT + ".unwrapErr", RESULT + ".expect", RESULT + ".expectErr", CELL + ".new_", CELL + ".replace", CELL + ".intoInner",
-            ONCE + ".new_", ONCE + ".set", ONCE + ".intoInner");
+            ONCE + ".new_", ONCE + ".set", ONCE + ".intoInner", REFCELL + ".new_", REFCELL + ".replace", REFCELL + ".intoInner");
 
     private final Function<Tree, Element> element;
     private final Function<Tree, TypeMirror> type;
     private final BiFunction<Tree, String, UnsupportedJava> unsupported;
     private final Predicate<TypeElement> ofProgram;
-    /** Whether the sources read a count. */
-    private final boolean counts;
+    /** Whether a helper method only reads a parameter. */
+    private final Predicate<VariableElement> reads;
+    /** The types whose end shows: the handles if the sources read a count, the guards if they borrow. */
+    private final Set<String> tracked;
 
     CountedHandles(Function<Tree, Element> element, Function<Tree, TypeMirror> type, BiFunction<Tree, String, UnsupportedJava> unsupported,
-                   Predicate<TypeElement> ofProgram, boolean counts) {
+                   Predicate<TypeElement> ofProgram, Predicate<VariableElement> reads, Set<String> tracked) {
         this.element = element;
         this.type = type;
         this.unsupported = unsupported;
         this.ofProgram = ofProgram;
-        this.counts = counts;
+        this.reads = reads;
+        this.tracked = tracked;
     }
 
-    /** Whether a source may use the handles at all: they are in two packages. */
+    /** Whether a source may use the handles or the guards at all: they are in three packages. */
     static boolean uses(CharSequence source) {
         String text = source.toString();
-        return text.contains("alloc.rc.") || text.contains("alloc.sync.");
+        return text.contains("alloc.rc.") || text.contains("alloc.sync.") || text.contains("core.cell.");
     }
 
-    /** Whether a source calls a function whose result depends on a count. */
-    static boolean reads(CompilationUnitTree unit, Function<Tree, Element> element) {
-        boolean[] found = {false};
+    /** Adds the types whose end a source can see: it calls a function whose result depends on a count or a borrow. */
+    static void track(CompilationUnitTree unit, Function<Tree, Element> element, Set<String> tracked) {
         new TreeScanner<Void, Void>() {
             @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
                 see(call);
@@ -109,15 +119,16 @@ final class CountedHandles {
             }
 
             private void see(Tree use) {
-                found[0] |= element.apply(use) instanceof ExecutableElement target && READERS.contains(target.getSimpleName().toString())
-                        && HANDLES.contains(owner(target));
+                if (!(element.apply(use) instanceof ExecutableElement target)) return;
+                String name = target.getSimpleName().toString();
+                if (READERS.contains(name) && HANDLES.contains(owner(target))) tracked.addAll(HANDLES);
+                if (BORROWS.contains(name) && owner(target).equals(REFCELL)) tracked.addAll(GUARDS);
             }
         }.scan(unit, null);
-        return found[0];
     }
 
     /**
-     * Checks one native method. {@code ends} is whether nothing can read a count after it, as after a
+     * Checks one native method. {@code ends} is whether nothing can read a count or borrow after it, as after a
      * static method that Java calls; a helper's caller and the next call on an object can.
      */
     void check(MethodTree method, boolean ends) {
@@ -128,7 +139,7 @@ final class CountedHandles {
         return target.getEnclosingElement() instanceof TypeElement type ? type.getQualifiedName().toString() : "";
     }
 
-    /** Whether a value of this type holds a handle. A Place is a borrow: its end ends nothing. */
+    /** Whether a value of this type holds a handle or a guard whose end shows. A Place is a borrow: its end ends nothing. */
     private boolean handle(TypeMirror mirror) {
         return handle(mirror, new HashSet<>());
     }
@@ -137,7 +148,7 @@ final class CountedHandles {
         if (mirror instanceof ArrayType array) return handle(array.getComponentType(), seen);
         if (!(mirror instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement held)) return false;
         String name = held.getQualifiedName().toString();
-        if (HANDLES.contains(name)) return true;
+        if (tracked.contains(name)) return true;
         if (name.equals("dev.rjc.runtime.Place")) return false;
         if (declared.getTypeArguments().stream().anyMatch(argument -> handle(argument, seen))) return true;
         return ofProgram.test(held) && seen.add(held) && held.getEnclosedElements().stream()
@@ -161,7 +172,7 @@ final class CountedHandles {
     /** {@code rc.asRef()}: a borrow of the value, which Java writes as the value. */
     private boolean borrow(ExpressionTree expression) {
         return expression instanceof MethodInvocationTree call && element.apply(call) instanceof ExecutableElement target
-                && target.getSimpleName().contentEquals("asRef") && HANDLES.contains(owner(target));
+                && target.getSimpleName().contentEquals("asRef") && (HANDLES.contains(owner(target)) || GUARDS.contains(owner(target)));
     }
 
     /** The receiver (first, or null for a static method) and the arguments of a call. */
@@ -172,9 +183,11 @@ final class CountedHandles {
         return operands;
     }
 
-    private static boolean shares(ExecutableElement target, int operand) {
+    private boolean shares(ExecutableElement target, int operand) {
         var intrinsic = RustIntrinsic.find(owner(target), target.getSimpleName().toString(), target.getParameters().size());
-        return intrinsic != null && RustIntrinsic.shares(intrinsic.rustName, operand);
+        if (intrinsic != null) return RustIntrinsic.shares(intrinsic.rustName, operand);
+        int parameter = operand - (target.getModifiers().contains(Modifier.STATIC) ? 0 : 1);
+        return parameter >= 0 && parameter < target.getParameters().size() && reads.test(target.getParameters().get(parameter));
     }
 
     private static boolean takes(ExecutableElement target, int operand) {
@@ -213,12 +226,12 @@ final class CountedHandles {
 
         /** Every handle declared here must be given away here, unless nothing can see its end. */
         private void statements(List<? extends StatementTree> statements, boolean unseen) {
-            if (!counts) return;
+            if (tracked.isEmpty()) return;
             for (int index = 0; index < statements.size(); index++) {
                 if (statements.get(index) instanceof VariableTree local && handle(type.apply(local)) && !unseen
                         && !ended(statements, index + 1, element.apply(local))) {
-                    throw unsupported.apply(local, "Rust ends " + local.getName() + " at the end of this block and a count goes down, which the JVM does"
-                            + " not see: end it with Mem.drop(" + local.getName() + ") in this block, on every path");
+                    throw unsupported.apply(local, "Rust ends " + local.getName() + " at the end of this block, and a count or a borrow with it, which the"
+                            + " JVM does not see: end it with Mem.drop(" + local.getName() + ") in this block, on every path");
                 }
                 if (index > 0 && statements.get(index) instanceof ExpressionStatementTree statement && statement.getExpression() instanceof AssignmentTree write
                         && element.apply(write.getVariable()) instanceof Element local && given(statements.subList(0, index), local)) refilled.add(write);
@@ -245,8 +258,8 @@ final class CountedHandles {
         }
 
         private void header(StatementTree statement) {
-            if (counts && statement instanceof VariableTree local && handle(type.apply(local))) {
-                throw unsupported.apply(local, "a loop variable that holds an Rc, an Arc or a Weak ends unseen by the JVM: declare it in the loop's body");
+            if (statement instanceof VariableTree local && handle(type.apply(local))) {
+                throw unsupported.apply(local, "a loop variable that holds an Rc, an Arc, a Weak or a borrow of a RefCell ends unseen by the JVM: declare it in the loop's body");
             }
         }
 
@@ -263,7 +276,7 @@ final class CountedHandles {
         @Override public Void visitAssignment(AssignmentTree write, Void ignored) {
             // A final field or local is written once, so it held nothing before.
             boolean once = element.apply(write.getVariable()) instanceof Element written && written.getModifiers().contains(Modifier.FINAL);
-            if (counts && !once && handle(type.apply(write.getVariable())) && !refilled.contains(write)
+            if (!once && handle(type.apply(write.getVariable())) && !refilled.contains(write)
                     && !(element.apply(write.getVariable()) instanceof Element local && taken(write.getExpression(), local))) {
                 throw unsupported.apply(write, "this write ends the handle that was there before, which the JVM does not see: Mem.drop it in the statement before");
             }
@@ -272,7 +285,7 @@ final class CountedHandles {
 
         @Override public Void visitExpressionStatement(ExpressionStatementTree statement, Void ignored) {
             var expression = plain(statement.getExpression());
-            if (counts && !(expression instanceof AssignmentTree) && handle(type.apply(expression))) throw once(expression);
+            if (!(expression instanceof AssignmentTree) && handle(type.apply(expression))) throw once(expression);
             return super.visitExpressionStatement(statement, ignored);
         }
 
@@ -292,7 +305,7 @@ final class CountedHandles {
                 var operand = plain(operands.get(index));
                 boolean moved = takes(target, index);
                 if (borrow(operand) && !moved && shares(target, index)) lent.add(operand);
-                if (!counts || operand instanceof LambdaExpressionTree || operand instanceof MemberReferenceTree || !handle(type.apply(operand))) continue;
+                if (operand instanceof LambdaExpressionTree || operand instanceof MemberReferenceTree || !handle(type.apply(operand))) continue;
                 if (!moved) {
                     boolean kept = operand instanceof IdentifierTree || operand instanceof MemberSelectTree || borrow(operand);
                     if (!kept) throw once(operand);
@@ -300,7 +313,7 @@ final class CountedHandles {
                     taken(operand);
                     // The JVM's drop does not look into the fields of an object of the program.
                     if (!keeps(target) || !handles(type.apply(operand))) {
-                        throw unsupported.apply(call, target.getSimpleName() + " may end a handle of an Rc or an Arc inside Rust, which the JVM does not see:"
+                        throw unsupported.apply(call, target.getSimpleName() + " may end a handle of an Rc or an Arc, or a borrow of a RefCell, inside Rust, which the JVM does not see:"
                                 + " take the value apart with isSome, isOk and unwrap, and end it with Mem.drop");
                     }
                 }
@@ -310,13 +323,13 @@ final class CountedHandles {
 
         /** A value that is given away: it may not be the parameter of a lambda, which only lends it. */
         private void taken(ExpressionTree operand) {
-            if (counts && plain(operand) instanceof IdentifierTree name && given.contains(element.apply(name)) && handle(type.apply(name))) {
+            if (plain(operand) instanceof IdentifierTree name && given.contains(element.apply(name)) && handle(type.apply(name))) {
                 throw unsupported.apply(name, name.getName() + " is lent to this lambda: keep " + name.getName() + ".clone()");
             }
         }
 
         private UnsupportedJava once(Tree expression) {
-            return unsupported.apply(expression, "this value holds an Rc, an Arc or a Weak that Rust ends at once, which the JVM does not see:"
+            return unsupported.apply(expression, "this value holds an Rc, an Arc, a Weak or a borrow of a RefCell that Rust ends at once, which the JVM does not see:"
                     + " keep it in a local and end it with Mem.drop");
         }
 
@@ -336,7 +349,7 @@ final class CountedHandles {
                 Boolean some = asks(branch.getCondition(), local);
                 boolean then = ended(branch.getThenStatement(), local);
                 boolean otherwise = branch.getElseStatement() != null && ended(branch.getElseStatement(), local);
-                // The empty Option has no handle to end.
+                // The empty Option has no handle to end, and neither has a Result whose other value is the handle.
                 return (then || Boolean.FALSE.equals(some)) && (otherwise || Boolean.TRUE.equals(some)) && (then || otherwise);
             }
             if (statement instanceof ExpressionStatementTree expression) return taken(expression.getExpression(), local);
@@ -345,7 +358,10 @@ final class CountedHandles {
             return false;
         }
 
-        /** Whether a condition asks an Option for its value: true for isSome, false for isNone, else null. */
+        /**
+         * Whether a condition asks an Option or a Result for its handle: true for isSome, false for isNone, the same for
+         * isOk and isErr where only one of the two values holds a handle, else null.
+         */
         private Boolean asks(ExpressionTree condition, Element local) {
             var asked = plain(condition);
             if (asked instanceof UnaryTree not && not.getKind() == Tree.Kind.LOGICAL_COMPLEMENT) {
@@ -353,7 +369,13 @@ final class CountedHandles {
                 return inner == null ? null : !inner;
             }
             if (!(asked instanceof MethodInvocationTree call) || !(call.getMethodSelect() instanceof MemberSelectTree select) || !names(select.getExpression(), local)
-                    || !(element.apply(call) instanceof ExecutableElement target) || !owner(target).equals(OPTION)) return null;
+                    || !(element.apply(call) instanceof ExecutableElement target)) return null;
+            if (owner(target).equals(RESULT) && type.apply(select.getExpression()) instanceof DeclaredType result && result.getTypeArguments().size() == 2) {
+                boolean ok = handle(result.getTypeArguments().get(0)), err = handle(result.getTypeArguments().get(1));
+                if (ok == err || !Set.of("isOk", "isErr").contains(target.getSimpleName().toString())) return null;
+                return target.getSimpleName().contentEquals("isOk") == ok;
+            }
+            if (!owner(target).equals(OPTION)) return null;
             return target.getSimpleName().contentEquals("isSome") ? Boolean.TRUE : target.getSimpleName().contentEquals("isNone") ? Boolean.FALSE : null;
         }
 

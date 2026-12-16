@@ -5,13 +5,13 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `552c31f`.
-- **Uncommitted, finished:** `Rc`, `Arc` and their Weak (D-2026-12-16-14 in [ARCHITECTURE.md](ARCHITECTURE.md)). New files:
-  `tools/generate_rc.py`, the packages `dev.rjc.rust.alloc.rc` and `dev.rjc.rust.alloc.sync`, `dev.rjc.runtime.Counted`, the
-  compiler's `CountedHandles` with `CountedHandlesTest`, `RustRcTest` with `rust-rc.tsv`, and the example `RcForms`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 508 tests, 0 failed, 4 min 52 s. After it only
+- Branch `guarantees`, last commit `55d2aae`.
+- **Uncommitted, finished:** `RefCell` and its guards (D-2026-12-16-15 in [ARCHITECTURE.md](ARCHITECTURE.md)). New files:
+  `tools/generate_refcell.py`, five classes in `dev.rjc.rust.core.cell`, `RustRefCellTest` with `rust-refcell.tsv`, and the
+  example `RefCellForms`. Changed by hand: `CountedHandles`, `RustKernelEmitter`, `RustRegionSource`, `NativeIr`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 513 tests, 0 failed, 6 min 41 s (the machine was slow: the commit before took as long that day). After it only
   documentation changed.
-- 10,735 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,755 members can be called from native code. Every function that the generated Java classes provide has a
   native form; `definitions/native-exclusions.tsv` lists any that does not (now one interface method).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
@@ -32,8 +32,7 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): `RefCell` (its guards need an end of scope; the rules of
-`CountedHandles` may serve them), `Box`, `Poll`, `Layout`.
+(`python tools/rjc_dev.py inventory`, status `open`): `Box`, `Poll`, `Layout`, `LazyCell`.
 
 ## How to add a function
 

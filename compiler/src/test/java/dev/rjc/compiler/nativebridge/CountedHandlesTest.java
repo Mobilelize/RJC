@@ -25,6 +25,10 @@ class CountedHandlesTest {
                 import dev.rjc.rust.alloc.vec.VecI32;
                 import dev.rjc.rust.core.cell.Cell;
                 import dev.rjc.rust.core.cell.OnceCell;
+                import dev.rjc.rust.core.cell.BorrowError;
+                import dev.rjc.rust.core.cell.Ref;
+                import dev.rjc.rust.core.cell.RefCell;
+                import dev.rjc.rust.core.cell.RefMut;
                 import dev.rjc.rust.core.mem.Mem;
                 import dev.rjc.rust.core.option.Option;
                 import dev.rjc.rust.core.result.Result;
@@ -41,6 +45,15 @@ class CountedHandlesTest {
                         Mem.drop(more);
                         return value;
                     }
+                    private static int read(RefCell<Integer> one, RefCell<Integer> two) {
+                        Ref<Integer> first = one.borrow();
+                        Ref<Integer> second = two.borrow();
+                        int value = first.get() + second.get();
+                        Mem.drop(second);
+                        Mem.drop(first);
+                        return value;
+                    }
+                    private static void write(RefCell<Integer> cell) { cell.getMut().set(1); }
                 }
                 """.formatted(body));
         RustKernelEmitter.translate(source, true, List.of());
@@ -87,6 +100,25 @@ class CountedHandlesTest {
     @Test void theValueIsLentToOneReader() {
         refused("only reads it", "Rc<VecI32> v = Rc.new_(new VecI32()); v.asRef().push(1); return 1;");
         refused("only reads it", "return a.asRef() + 1;");
+    }
+
+    @Test void aBorrowOfARefCellThatEndsUnseen() {
+        String cell = "RefCell<Integer> c = RefCell.new_(x); ";
+        refused("at the end of this block", cell + "if (x > 0) { Ref<Integer> r = c.borrow(); } return 1;");
+        refused("at the end of this block", cell + "for (int i = 0; i < x; i++) { RefMut<Integer> m = c.borrowMut(); m.set(i); } return 1;");
+        refused("at the end of this block", cell + "for (int i = 0; i < x; i++) { Result<Ref<Integer>, BorrowError> r = c.tryBorrow(); if (r.isOk()) continue; Mem.drop(r); } return 1;");
+        refused("ends at once", cell + "return c.borrow().get();");
+        refused("the handle that was there before", cell + "RefMut<Integer> m = c.borrowMut(); m = c.borrowMut(); return m.get();");
+        refused("only reads it", "Rc<RefCell<Integer>> c = Rc.new_(RefCell.new_(x)); write(c.asRef()); return 1;");
+    }
+
+    @Test void aBorrowThatIsEnded() {
+        String cell = "RefCell<Integer> c = RefCell.new_(x); ";
+        assertDoesNotThrow(() -> translate(cell + "for (int i = 0; i < x; i++) { RefMut<Integer> m = c.borrowMut(); m.set(m.get() + i); Mem.drop(m); } return c.intoInner();"));
+        assertDoesNotThrow(() -> translate(cell + "if (x > 1) { Result<Ref<Integer>, BorrowError> r = c.tryBorrow(); if (r.isOk()) { Ref<Integer> g = r.unwrap(); Mem.drop(g); } } return 1;"));
+        assertDoesNotThrow(() -> translate(cell + "write(c); Ref<Integer> r = c.borrow(); return read(c, c) + r.get();"));
+        // A borrow does not make the rules of the counts apply: no count is read here.
+        assertDoesNotThrow(() -> translate(cell + "if (x > 0) { Rc<Integer> b = a.clone(); } Ref<Integer> r = c.borrow(); return r.get();"));
     }
 
     @Test void whatNothingCanSee() {

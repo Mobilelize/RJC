@@ -333,6 +333,30 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-15 — RefCell and its guards
+
+`RefCell` with 13 functions of Rust, its guards `Ref` and `RefMut`, `BorrowError` and `BorrowMutError`, on the JVM and in
+native code (`tools/generate_refcell.py`). Members callable from native code: 10,735 to 10,755.
+
+- **The end of a borrow:** Rust ends a borrow with the variable of its guard. The JVM does not see that end, so a guard
+  ends with `Mem.drop`. Native code refuses a guard that Rust would end by itself where a later borrow could show it:
+  `CountedHandles` tracks the guards when the native sources borrow a RefCell, apart from the counts of Rc and Arc.
+  So `cell.borrow().get()` in one expression is refused: keep the guard in a local.
+- **Reading and writing:** a guard has `get()` and `asRef()`, as an Rc has. A RefMut also has `set`, and `asMut()`, which
+  gives a Place. A refused borrow is a Panic; `tryBorrow` and `tryBorrowMut` give Rust's error.
+- **Native code, for all types:**
+  - `place.get()` of a value that Rust does not copy gives its own reference on: `guard.asMut().get().push(1)`, and the
+    same for `Rc.makeMut`.
+  - `guard.set(guard.get() + 1)` and `place.get().push(place.get().len())` evaluate the argument first, as Rust does.
+  - A helper that only reads a cell or a handle takes `&T` instead of `&mut T`. Its caller may hold borrows of the
+    cell, pass it twice, or pass `shared.asRef()`.
+- **Limits:** `map`, `filter_map` and `map_split` of the guards (their function returns a reference to a part of the
+  value), `take` (needs `Default`), raw pointers. A RefCell cannot be a field of a native object.
+- **Checked:** 31 cases against rustc (`RustRefCellTest`), `CountedHandlesTest`, and the example `RefCellForms`, which
+  equals plain Java over FFM and over JNI on Java 8.
+
+No speed was measured.
+
 ### D-2026-12-16-14 — Rc, Arc and their Weak
 
 `Rc`, `RcWeak`, `Arc` and `ArcWeak` with 22 functions of Rust for each pair, on the JVM and in native code
