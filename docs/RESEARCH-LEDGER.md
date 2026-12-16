@@ -49,6 +49,10 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- The functions of str (D-2026-12-16-12), rust-src 1.94.1: core/src/str/mod.rs (the functions, `escape_debug` at 2997),
+  core/src/str/iter.rs (`SplitInternal`, size hints), core/src/str/pattern.rs (`next_match`, `next_reject`, the empty
+  pattern), alloc/src/str.rs (`replace` and its capacity, `to_lowercase` with `map_uppercase_sigma`). The tables `cased`,
+  `case_ignorable` and `grapheme_extend` are measured through stable functions, because the properties are unstable.
 - Small types and modules of core (D-2026-12-16-11), rust-src 1.94.1: core/src/ops/control_flow.rs 82-400,
   core/src/cell.rs 401-582, core/src/cell/once.rs (`try_init` and its panic "reentrant init"), core/src/mem/mod.rs
   (`swap`, `replace`, `drop`), core/src/cmp.rs 1566-1742 (which value wins a tie, and the order of the calls),

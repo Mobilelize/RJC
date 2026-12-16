@@ -333,6 +333,36 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-12 — The functions of str
+
+58 functions of `str` and the 21 iterators they return, on the JVM and in native code (`tools/generate_str.py`,
+`dev.rjc.runtime.RustText`). Members callable from native code: 10,423 to 10,583.
+
+- **`Str`** holds the functions as static functions that take the text first, as `Char` does. A Java `String` is a
+  `&str`. A function that makes a new text returns a `RustString`.
+- **Positions are Rust's:** they count the bytes of UTF-8. `String.length()` and `String.indexOf` count UTF-16 units.
+- **A Pattern has three forms**, because the table of Rust functions knows a Java member by its name and its number
+  of parameters: `find` (a text), `findChar` (an `int` code point), `findBy` (a function of a char).
+- **Iterators:** `StrChars`, `StrSplit` and the others are in `dev.rjc.rust.core.str`. The prefix tells them from the
+  classes of `core::slice` and `core::char` with the same Rust name.
+- **Unicode:** the case of a letter, the sigma that ends a word, white space and the escapes come from rustc's
+  tables. Three tables are new in `definitions/rust-unicode.tsv`.
+- **Memory:** a function that makes a text asks for its memory first, so that too little is a Panic. Rust's own
+  `to_lowercase` and `to_uppercase` are called after a trial of the text's size; growth beyond that size can still abort.
+- **Fixed, wrong results in native code:** a lambda with a block body that wrote an array of the method wrote a
+  copy, so the method did not see it (`int[] n = {0}; ... e -> { n[0]++; ... }`). It is now the same array, and
+  rustc refuses two uses at once. A lambda that returns an iterator whose own lambda reads such an array is
+  refused, because that inner lambda takes a copy (`RustKernelEmitter.refuseChangedArray`).
+- **Fixed:** a Rust helper was left out when only a function after it in the table called it.
+- **Differences:** Rust has no search for a text from both ends (`split(",").rev()`). Native code refuses it; on the
+  JVM it runs from the end, and is a Panic once both ends were used. `asBytes` copies on the JVM.
+- **Not provided:** `parse` (Java cannot pass F; each type has `fromStr`), the functions of `&mut str` and of
+  `Box<str>`, raw pointers, and a Pattern that is an array or a slice of chars (use `...By`).
+- **Checked:** 1,150 cases over 18 texts each against rustc (`RustStrTest`); the example `TextForms` equals plain Java over
+  FFM and over JNI on Java 8; a text used after its `RustString` changed fails the build.
+
+No speed was measured.
+
 ### D-2026-12-16-11 — ControlFlow, Cell, OnceCell, and functions of core::mem, core::cmp and core::hint
 
 33 Rust functions of types and modules that had no Java class, on the JVM and in native code

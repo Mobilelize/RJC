@@ -1,28 +1,36 @@
 package demo.nativejar;
 
-import dev.rjc.rust.Panic;
-
-/** Runs {@link TextForms}; the texts are printed as code points, so the console's encoding does not matter. */
+/** Runs {@link TextForms}. */
 public final class TextFormsApp {
     private TextFormsApp() {}
 
     public static void main(String[] args) {
-        int[] chars = {0, 'a', 0xE9, 0x20AC, 0xFFFD, 0x10000, 0x1F600, 0x10FFFF};
-        for (int first : chars) {
-            for (int second : chars) System.out.println(TextForms.utf16(first, second, false) + " " + TextForms.utf16(first, second, true));
-        }
-        try {
-            System.out.println(TextForms.utf16(0xD800, 1, false));
-        } catch (Panic panic) {
-            System.out.println("Panic");
-        }
-        for (int seed = 0; seed < 12; seed++) {
-            for (int count : new int[] {0, 1, 2, 5, 17, 40}) {
-                StringBuilder points = new StringBuilder();
-                TextForms.lossy(seed, count).codePoints().forEach(point -> points.append(Integer.toHexString(point)).append(' '));
-                System.out.println(points + "| " + TextForms.lengths(seed, count));
+        String[] texts = {"", "a", "width = 12\r\n# note\n height=-4 \nbroken\nlast = x", "aabé,b😀 ,, aa", " ΟΣ 　 one\ttwo\n", "字,ßá"};
+        for (String text : texts) {
+            System.out.println(TextForms.settings(text) + " " + TextForms.words(text, 3) + " " + TextForms.chars(text) + " " + TextForms.counted(text)
+                    + " " + TextForms.patterns(text, ',') + " " + TextForms.patterns(text, 0xE9));
+            System.out.println(escaped(TextForms.changed(text, "a", "é!")) + " " + escaped(TextForms.changed(text, "", "-")));
+            for (long at = 0; at < 6; at++) {
+                System.out.println(escaped(TextForms.cut(text, at, 8)) + " " + index(text, at));
             }
         }
-        for (int value = -1; value < 3; value++) System.out.println(TextForms.items(value, 1));
+    }
+
+    private static String index(String text, long at) {
+        try {
+            return String.valueOf(TextForms.index(text, at));
+        } catch (RuntimeException panic) {
+            return panic.getClass().getSimpleName();
+        }
+    }
+
+    /** ASCII only, so that the console's encoding does not matter. */
+    private static String escaped(String text) {
+        StringBuilder shown = new StringBuilder();
+        for (char unit : text.toCharArray()) {
+            if (unit >= ' ' && unit < 0x7f) shown.append(unit);
+            else shown.append('<').append(Integer.toHexString(unit)).append('>');
+        }
+        return shown.toString();
     }
 }

@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4625 | provided | has a Java counterpart (@Rust) |
+| 4748 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
-| 3893 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7824 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
+| 7787 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2551 | open | stable, safe, on every target, no Java counterpart yet |
+| 2466 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -168,7 +168,28 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::slice::SplitN` | 0 of 0 | 0 of 0 |
 | `core::slice::SplitNMut` | 0 of 0 | 0 of 0 |
 | `core::slice::Windows` | 0 of 0 | 0 of 0 |
+| `core::str::Bytes` | 0 of 0 | 0 of 0 |
+| `core::str::CharIndices` | 2 of 2 | 2 of 2 |
+| `core::str::Chars` | 1 of 1 | 1 of 1 |
+| `core::str::EncodeUtf16` | 0 of 0 | 0 of 0 |
+| `core::str::EscapeDebug` | 0 of 0 | 0 of 0 |
+| `core::str::EscapeDefault` | 0 of 0 | 0 of 0 |
+| `core::str::EscapeUnicode` | 0 of 0 | 0 of 0 |
+| `core::str::Lines` | 0 of 0 | 0 of 1 |
+| `core::str::MatchIndices` | 0 of 0 | 0 of 0 |
+| `core::str::Matches` | 0 of 0 | 0 of 0 |
 | `core::str::ParseBoolError` | 0 of 0 | 0 of 0 |
+| `core::str::RMatchIndices` | 0 of 0 | 0 of 0 |
+| `core::str::RMatches` | 0 of 0 | 0 of 0 |
+| `core::str::RSplit` | 0 of 0 | 0 of 1 |
+| `core::str::RSplitN` | 0 of 0 | 0 of 1 |
+| `core::str::RSplitTerminator` | 0 of 0 | 0 of 1 |
+| `core::str::Split` | 0 of 0 | 0 of 1 |
+| `core::str::SplitAsciiWhitespace` | 0 of 0 | 0 of 1 |
+| `core::str::SplitInclusive` | 0 of 0 | 0 of 1 |
+| `core::str::SplitN` | 0 of 0 | 0 of 1 |
+| `core::str::SplitTerminator` | 0 of 0 | 0 of 1 |
+| `core::str::SplitWhitespace` | 0 of 0 | 0 of 1 |
 | `core::str::Utf8Chunk` | 2 of 2 | 2 of 2 |
 | `core::str::Utf8Chunks` | 0 of 0 | 0 of 0 |
 | `core::str::Utf8Error` | 2 of 2 | 2 of 2 |
@@ -218,6 +239,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::collections::hash_set::Iter` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::SymmetricDifference` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Union` | 0 of 0 | 0 of 0 |
+| `str` | 58 of 81 | 58 of 88 |
 | `tuple` | 0 of 0 | 0 of 0 |
 | `u128` | 112 of 117 | 112 of 140 |
 | `u16` | 112 of 117 | 112 of 141 |
@@ -232,6 +254,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 
 | Rust item | Java | Notes |
 |---|---|---|
+| `alloc::borrow::ToOwned::to_owned` | `dev.rjc.rust.primitive.Str.toOwned` | part: str; adapted: an owned Rust String is a RustString |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.BTreeMapI16` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.BTreeMapI32` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.BTreeMapI64` | part: BTreeMap<i64> |
@@ -2744,6 +2767,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I64.cmp` | part: i64 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I8.cmp` | part: i8 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.ISize.cmp` | part: isize |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.Str.cmp` | part: str |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U128.cmp` | part: u128 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U16.cmp` | part: u16 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U32.cmp` | part: u32 |
@@ -2971,6 +2995,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I64.eq` | part: i64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I8.eq` | part: i8 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.ISize.eq` | part: isize |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.Str.eq` | part: str |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U128.eq` | part: u128 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U16.eq` | part: u16 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U32.eq` | part: u32 |
@@ -3728,6 +3753,21 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIntoIter.nextBack` | part: result::IntoIter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIter.nextBack` | part: result::Iter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIterMut.nextBack` | part: result::IterMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrBytes.nextBack` | part: str::Bytes |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrCharIndices.nextBack` | part: str::CharIndices |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrChars.nextBack` | part: str::Chars |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrLines.nextBack` | part: str::Lines |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrMatchIndices.nextBack` | part: str::MatchIndices; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrMatches.nextBack` | part: str::Matches; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrRMatchIndices.nextBack` | part: str::RMatchIndices; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrRMatches.nextBack` | part: str::RMatches; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrRSplit.nextBack` | part: str::RSplit; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrRSplitTerminator.nextBack` | part: str::RSplitTerminator; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplit.nextBack` | part: str::Split; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace.nextBack` | part: str::SplitAsciiWhitespace |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplitInclusive.nextBack` | part: str::SplitInclusive; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplitTerminator.nextBack` | part: str::SplitTerminator; adapted: for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplitWhitespace.nextBack` | part: str::SplitWhitespace |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.string.StringDrain.nextBack` | part: string::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | part: vec::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecSplice.nextBack` | part: vec::Splice |
@@ -3861,6 +3901,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIntoIter.len` | part: result::IntoIter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIter.len` | part: result::Iter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIterMut.len` | part: result::IterMut |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.str.StrBytes.len` | part: str::Bytes |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecDrain.len` | part: vec::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecSplice.len` | part: vec::Splice |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.len` | part: vec_deque::Drain |
@@ -4673,6 +4714,27 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIntoIter.next` | part: result::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIter.next` | part: result::Iter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIterMut.next` | part: result::IterMut |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrBytes.next` | part: str::Bytes |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrCharIndices.next` | part: str::CharIndices |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrChars.next` | part: str::Chars |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrEncodeUtf16.next` | part: str::EncodeUtf16 |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrEscapeDebug.next` | part: str::EscapeDebug |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrEscapeDefault.next` | part: str::EscapeDefault |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrEscapeUnicode.next` | part: str::EscapeUnicode |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrLines.next` | part: str::Lines |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrMatchIndices.next` | part: str::MatchIndices |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrMatches.next` | part: str::Matches |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRMatchIndices.next` | part: str::RMatchIndices |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRMatches.next` | part: str::RMatches |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRSplit.next` | part: str::RSplit |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRSplitN.next` | part: str::RSplitN |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRSplitTerminator.next` | part: str::RSplitTerminator |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplit.next` | part: str::Split |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace.next` | part: str::SplitAsciiWhitespace |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitInclusive.next` | part: str::SplitInclusive |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitN.next` | part: str::SplitN |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitTerminator.next` | part: str::SplitTerminator |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitWhitespace.next` | part: str::SplitWhitespace |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.string.StringDrain.next` | part: string::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | part: vec::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | part: vec::ExtractIf |
@@ -4994,6 +5056,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIntoIter.sizeHint` | part: result::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIter.sizeHint` | part: result::Iter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIterMut.sizeHint` | part: result::IterMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrBytes.sizeHint` | part: str::Bytes |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrCharIndices.sizeHint` | part: str::CharIndices |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrChars.sizeHint` | part: str::Chars |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrEncodeUtf16.sizeHint` | part: str::EncodeUtf16 |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrEscapeDebug.sizeHint` | part: str::EscapeDebug |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrEscapeDefault.sizeHint` | part: str::EscapeDefault |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrEscapeUnicode.sizeHint` | part: str::EscapeUnicode |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace.sizeHint` | part: str::SplitAsciiWhitespace |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.string.StringDrain.sizeHint` | part: string::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecDrain.sizeHint` | part: vec::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecExtractIf.sizeHint` | part: vec::ExtractIf |
@@ -5893,6 +5963,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU64.index` | part: &mut [u64]; adapted: the element is a reference in Rust, returned by value |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU8.index` | part: &mut [u8]; adapted: the element is a reference in Rust, returned by value |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutUSize.index` | part: &mut [usize]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.Str.index` | part: str; adapted: Rust takes any SliceIndex<str>; here the pair of Bounds, which is one |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutF32.set` | part: &mut [f32]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutF64.set` | part: &mut [f64]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI16.set` | part: &mut [i16]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
@@ -6714,6 +6785,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::slice::SplitN` | `dev.rjc.rust.core.slice.SplitN` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `core::slice::SplitNMut` | `dev.rjc.rust.core.slice.SplitNMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `core::slice::Windows` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `core::str::Bytes` | `dev.rjc.rust.core.str.StrBytes` |  |
+| `core::str::CharIndices` | `dev.rjc.rust.core.str.StrCharIndices` |  |
+| `core::str::CharIndices::as_str` | `dev.rjc.rust.core.str.StrCharIndices.asStr` |  |
+| `core::str::CharIndices::offset` | `dev.rjc.rust.core.str.StrCharIndices.offset` |  |
+| `core::str::Chars` | `dev.rjc.rust.core.str.StrChars` |  |
+| `core::str::Chars::as_str` | `dev.rjc.rust.core.str.StrChars.asStr` |  |
+| `core::str::EncodeUtf16` | `dev.rjc.rust.core.str.StrEncodeUtf16` |  |
+| `core::str::EscapeDebug` | `dev.rjc.rust.core.str.StrEscapeDebug` |  |
+| `core::str::EscapeDefault` | `dev.rjc.rust.core.str.StrEscapeDefault` |  |
+| `core::str::EscapeUnicode` | `dev.rjc.rust.core.str.StrEscapeUnicode` |  |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI128.fromStr` | part: NonZero<i128> |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI16.fromStr` | part: NonZero<i16> |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI32.fromStr` | part: NonZero<i32> |
@@ -6742,7 +6823,21 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U64.fromStr` | part: u64 |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U8.fromStr` | part: u8 |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.USize.fromStr` | part: usize |
+| `core::str::Lines` | `dev.rjc.rust.core.str.StrLines` |  |
+| `core::str::MatchIndices` | `dev.rjc.rust.core.str.StrMatchIndices` |  |
+| `core::str::Matches` | `dev.rjc.rust.core.str.StrMatches` |  |
 | `core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
+| `core::str::RMatchIndices` | `dev.rjc.rust.core.str.StrRMatchIndices` |  |
+| `core::str::RMatches` | `dev.rjc.rust.core.str.StrRMatches` |  |
+| `core::str::RSplit` | `dev.rjc.rust.core.str.StrRSplit` |  |
+| `core::str::RSplitN` | `dev.rjc.rust.core.str.StrRSplitN` |  |
+| `core::str::RSplitTerminator` | `dev.rjc.rust.core.str.StrRSplitTerminator` |  |
+| `core::str::Split` | `dev.rjc.rust.core.str.StrSplit` |  |
+| `core::str::SplitAsciiWhitespace` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace` |  |
+| `core::str::SplitInclusive` | `dev.rjc.rust.core.str.StrSplitInclusive` |  |
+| `core::str::SplitN` | `dev.rjc.rust.core.str.StrSplitN` |  |
+| `core::str::SplitTerminator` | `dev.rjc.rust.core.str.StrSplitTerminator` |  |
+| `core::str::SplitWhitespace` | `dev.rjc.rust.core.str.StrSplitWhitespace` |  |
 | `core::str::Utf8Chunk` | `dev.rjc.rust.core.str.Utf8Chunk` |  |
 | `core::str::Utf8Chunk::invalid` | `dev.rjc.rust.core.str.Utf8Chunk.invalid` |  |
 | `core::str::Utf8Chunk::valid` | `dev.rjc.rust.core.str.Utf8Chunk.valid` |  |
@@ -6750,6 +6845,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `core::str::Utf8Error::error_len` | `dev.rjc.rust.core.str.Utf8Error.errorLen` |  |
 | `core::str::Utf8Error::valid_up_to` | `dev.rjc.rust.core.str.Utf8Error.validUpTo` |  |
+| `core::str::from_utf8` | `dev.rjc.rust.primitive.Str.fromUtf8` |  |
 | `core::sync::atomic::AtomicBool` | `dev.rjc.rust.core.sync.atomic.AtomicBool` |  |
 | `core::sync::atomic::AtomicBool::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchange` |  |
 | `core::sync::atomic::AtomicBool::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchangeWeak` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
@@ -8381,6 +8477,21 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::DoubleEndedIterator for core::slice::SplitInclusiveMut<'a, T, P>` | `dev.rjc.rust.core.slice.SplitInclusiveMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::DoubleEndedIterator for core::slice::SplitMut<'a, T, P>` | `dev.rjc.rust.core.slice.SplitMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::DoubleEndedIterator for core::slice::Windows<'a, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::iter::DoubleEndedIterator for core::str::Bytes<'_>` | `dev.rjc.rust.core.str.StrBytes` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::CharIndices<'a>` | `dev.rjc.rust.core.str.StrCharIndices` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::Chars<'a>` | `dev.rjc.rust.core.str.StrChars` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::Lines<'a>` | `dev.rjc.rust.core.str.StrLines` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::MatchIndices<'a, P>` | `dev.rjc.rust.core.str.StrMatchIndices` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::Matches<'a, P>` | `dev.rjc.rust.core.str.StrMatches` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::RMatchIndices<'a, P>` | `dev.rjc.rust.core.str.StrRMatchIndices` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::RMatches<'a, P>` | `dev.rjc.rust.core.str.StrRMatches` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::RSplit<'a, P>` | `dev.rjc.rust.core.str.StrRSplit` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::RSplitTerminator<'a, P>` | `dev.rjc.rust.core.str.StrRSplitTerminator` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::Split<'a, P>` | `dev.rjc.rust.core.str.StrSplit` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::SplitAsciiWhitespace<'a>` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::SplitInclusive<'a, P>` | `dev.rjc.rust.core.str.StrSplitInclusive` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::SplitTerminator<'a, P>` | `dev.rjc.rust.core.str.StrSplitTerminator` |  |
+| `impl core::iter::DoubleEndedIterator for core::str::SplitWhitespace<'a>` | `dev.rjc.rust.core.str.StrSplitWhitespace` |  |
 | `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8451,6 +8562,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU64` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutU8` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `impl core::iter::ExactSizeIterator for core::slice::IterMut<'_, T>` | `dev.rjc.rust.core.slice.IterMutUSize` | adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `impl core::iter::ExactSizeIterator for core::str::Bytes<'_>` | `dev.rjc.rust.core.str.StrBytes` |  |
 | `impl core::iter::ExactSizeIterator for std::collections::hash_map::Drain<'_, K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for std::collections::hash_map::IntoIter<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for std::collections::hash_map::IntoKeys<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8822,6 +8934,27 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for core::slice::SplitN<'a, T, P>` | `dev.rjc.rust.core.slice.SplitN` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::Iterator for core::slice::SplitNMut<'a, T, P>` | `dev.rjc.rust.core.slice.SplitNMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `impl core::iter::Iterator for core::slice::Windows<'a, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::iter::Iterator for core::str::Bytes<'_>` | `dev.rjc.rust.core.str.StrBytes` |  |
+| `impl core::iter::Iterator for core::str::CharIndices<'a>` | `dev.rjc.rust.core.str.StrCharIndices` |  |
+| `impl core::iter::Iterator for core::str::Chars<'a>` | `dev.rjc.rust.core.str.StrChars` |  |
+| `impl core::iter::Iterator for core::str::EncodeUtf16<'a>` | `dev.rjc.rust.core.str.StrEncodeUtf16` |  |
+| `impl core::iter::Iterator for core::str::EscapeDebug<'a>` | `dev.rjc.rust.core.str.StrEscapeDebug` |  |
+| `impl core::iter::Iterator for core::str::EscapeDefault<'a>` | `dev.rjc.rust.core.str.StrEscapeDefault` |  |
+| `impl core::iter::Iterator for core::str::EscapeUnicode<'a>` | `dev.rjc.rust.core.str.StrEscapeUnicode` |  |
+| `impl core::iter::Iterator for core::str::Lines<'a>` | `dev.rjc.rust.core.str.StrLines` |  |
+| `impl core::iter::Iterator for core::str::MatchIndices<'a, P>` | `dev.rjc.rust.core.str.StrMatchIndices` |  |
+| `impl core::iter::Iterator for core::str::Matches<'a, P>` | `dev.rjc.rust.core.str.StrMatches` |  |
+| `impl core::iter::Iterator for core::str::RMatchIndices<'a, P>` | `dev.rjc.rust.core.str.StrRMatchIndices` |  |
+| `impl core::iter::Iterator for core::str::RMatches<'a, P>` | `dev.rjc.rust.core.str.StrRMatches` |  |
+| `impl core::iter::Iterator for core::str::RSplit<'a, P>` | `dev.rjc.rust.core.str.StrRSplit` |  |
+| `impl core::iter::Iterator for core::str::RSplitN<'a, P>` | `dev.rjc.rust.core.str.StrRSplitN` |  |
+| `impl core::iter::Iterator for core::str::RSplitTerminator<'a, P>` | `dev.rjc.rust.core.str.StrRSplitTerminator` |  |
+| `impl core::iter::Iterator for core::str::Split<'a, P>` | `dev.rjc.rust.core.str.StrSplit` |  |
+| `impl core::iter::Iterator for core::str::SplitAsciiWhitespace<'a>` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace` |  |
+| `impl core::iter::Iterator for core::str::SplitInclusive<'a, P>` | `dev.rjc.rust.core.str.StrSplitInclusive` |  |
+| `impl core::iter::Iterator for core::str::SplitN<'a, P>` | `dev.rjc.rust.core.str.StrSplitN` |  |
+| `impl core::iter::Iterator for core::str::SplitTerminator<'a, P>` | `dev.rjc.rust.core.str.StrSplitTerminator` |  |
+| `impl core::iter::Iterator for core::str::SplitWhitespace<'a>` | `dev.rjc.rust.core.str.StrSplitWhitespace` |  |
 | `impl core::iter::Iterator for core::str::Utf8Chunks<'a>` | `dev.rjc.rust.core.str.Utf8Chunks` |  |
 | `impl core::iter::Iterator for std::collections::hash_map::Drain<'a, K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for std::collections::hash_map::ExtractIf<'_, K, V, F, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8951,6 +9084,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::TrustedLen for core::slice::RChunksExactMut<'_, T>` | `dev.rjc.rust.core.slice.RChunksExactMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::slice::RChunksMut<'_, T>` | `dev.rjc.rust.core.slice.RChunksMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::slice::Windows<'_, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::str::Bytes<'_>` | `dev.rjc.rust.core.str.StrBytes` | unstable trusted_len |
 | `impl core::ops::Add for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::Add for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::Add for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -12290,6 +12424,114 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_set::Iter` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::SymmetricDifference` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Union` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `str` | `dev.rjc.rust.primitive.Str` |  |
+| `str::as_bytes` | `dev.rjc.rust.primitive.Str.asBytes` | adapted: on the JVM a copy: a Java String has no UTF-8 bytes to view |
+| `str::bytes` | `dev.rjc.rust.primitive.Str.bytes` |  |
+| `str::ceil_char_boundary` | `dev.rjc.rust.primitive.Str.ceilCharBoundary` |  |
+| `str::char_indices` | `dev.rjc.rust.primitive.Str.charIndices` |  |
+| `str::chars` | `dev.rjc.rust.primitive.Str.chars` |  |
+| `str::contains` | `dev.rjc.rust.primitive.Str.contains` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::contains` | `dev.rjc.rust.primitive.Str.containsBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::contains` | `dev.rjc.rust.primitive.Str.containsChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::encode_utf16` | `dev.rjc.rust.primitive.Str.encodeUtf16` |  |
+| `str::ends_with` | `dev.rjc.rust.primitive.Str.endsWith` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::ends_with` | `dev.rjc.rust.primitive.Str.endsWithBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::ends_with` | `dev.rjc.rust.primitive.Str.endsWithChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Str.eqIgnoreAsciiCase` |  |
+| `str::escape_debug` | `dev.rjc.rust.primitive.Str.escapeDebug` |  |
+| `str::escape_default` | `dev.rjc.rust.primitive.Str.escapeDefault` |  |
+| `str::escape_unicode` | `dev.rjc.rust.primitive.Str.escapeUnicode` |  |
+| `str::find` | `dev.rjc.rust.primitive.Str.find` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::find` | `dev.rjc.rust.primitive.Str.findBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::find` | `dev.rjc.rust.primitive.Str.findChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::floor_char_boundary` | `dev.rjc.rust.primitive.Str.floorCharBoundary` |  |
+| `str::from_utf8` | `dev.rjc.rust.primitive.Str.fromUtf8` |  |
+| `str::get` | `dev.rjc.rust.primitive.Str.get` | adapted: Rust takes any SliceIndex<str>; here the pair of Bounds, which is one |
+| `str::is_ascii` | `dev.rjc.rust.primitive.Str.isAscii` |  |
+| `str::is_char_boundary` | `dev.rjc.rust.primitive.Str.isCharBoundary` |  |
+| `str::is_empty` | `dev.rjc.rust.primitive.Str.isEmpty` |  |
+| `str::len` | `dev.rjc.rust.primitive.Str.len` |  |
+| `str::lines` | `dev.rjc.rust.primitive.Str.lines` |  |
+| `str::match_indices` | `dev.rjc.rust.primitive.Str.matchIndices` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::match_indices` | `dev.rjc.rust.primitive.Str.matchIndicesBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::match_indices` | `dev.rjc.rust.primitive.Str.matchIndicesChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::matches` | `dev.rjc.rust.primitive.Str.matches` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::matches` | `dev.rjc.rust.primitive.Str.matchesBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::matches` | `dev.rjc.rust.primitive.Str.matchesChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::repeat` | `dev.rjc.rust.primitive.Str.repeat` | adapted: an owned Rust String is a RustString |
+| `str::replace` | `dev.rjc.rust.primitive.Str.replace` | adapted: the Pattern is a &str; an owned Rust String is a RustString; tagged more than once; give each a part |
+| `str::replace` | `dev.rjc.rust.primitive.Str.replaceBy` | adapted: the Pattern is a function of a char; an owned Rust String is a RustString; tagged more than once; give each a part |
+| `str::replace` | `dev.rjc.rust.primitive.Str.replaceChar` | adapted: the Pattern is a char, an int code point; an owned Rust String is a RustString; tagged more than once; give each a part |
+| `str::replacen` | `dev.rjc.rust.primitive.Str.replacen` | adapted: the Pattern is a &str; an owned Rust String is a RustString; tagged more than once; give each a part |
+| `str::replacen` | `dev.rjc.rust.primitive.Str.replacenBy` | adapted: the Pattern is a function of a char; an owned Rust String is a RustString; tagged more than once; give each a part |
+| `str::replacen` | `dev.rjc.rust.primitive.Str.replacenChar` | adapted: the Pattern is a char, an int code point; an owned Rust String is a RustString; tagged more than once; give each a part |
+| `str::rfind` | `dev.rjc.rust.primitive.Str.rfind` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::rfind` | `dev.rjc.rust.primitive.Str.rfindBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::rfind` | `dev.rjc.rust.primitive.Str.rfindChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::rmatch_indices` | `dev.rjc.rust.primitive.Str.rmatchIndices` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::rmatch_indices` | `dev.rjc.rust.primitive.Str.rmatchIndicesBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::rmatch_indices` | `dev.rjc.rust.primitive.Str.rmatchIndicesChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::rmatches` | `dev.rjc.rust.primitive.Str.rmatches` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::rmatches` | `dev.rjc.rust.primitive.Str.rmatchesBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::rmatches` | `dev.rjc.rust.primitive.Str.rmatchesChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::rsplit` | `dev.rjc.rust.primitive.Str.rsplit` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::rsplit` | `dev.rjc.rust.primitive.Str.rsplitBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::rsplit` | `dev.rjc.rust.primitive.Str.rsplitChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::rsplit_once` | `dev.rjc.rust.primitive.Str.rsplitOnce` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::rsplit_once` | `dev.rjc.rust.primitive.Str.rsplitOnceBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::rsplit_once` | `dev.rjc.rust.primitive.Str.rsplitOnceChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::rsplit_terminator` | `dev.rjc.rust.primitive.Str.rsplitTerminator` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::rsplit_terminator` | `dev.rjc.rust.primitive.Str.rsplitTerminatorBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::rsplit_terminator` | `dev.rjc.rust.primitive.Str.rsplitTerminatorChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::rsplitn` | `dev.rjc.rust.primitive.Str.rsplitn` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::rsplitn` | `dev.rjc.rust.primitive.Str.rsplitnBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::rsplitn` | `dev.rjc.rust.primitive.Str.rsplitnChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::split` | `dev.rjc.rust.primitive.Str.split` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::split` | `dev.rjc.rust.primitive.Str.splitBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::split` | `dev.rjc.rust.primitive.Str.splitChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::split_ascii_whitespace` | `dev.rjc.rust.primitive.Str.splitAsciiWhitespace` |  |
+| `str::split_at` | `dev.rjc.rust.primitive.Str.splitAt` |  |
+| `str::split_at_checked` | `dev.rjc.rust.primitive.Str.splitAtChecked` |  |
+| `str::split_inclusive` | `dev.rjc.rust.primitive.Str.splitInclusive` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::split_inclusive` | `dev.rjc.rust.primitive.Str.splitInclusiveBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::split_inclusive` | `dev.rjc.rust.primitive.Str.splitInclusiveChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::split_once` | `dev.rjc.rust.primitive.Str.splitOnce` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::split_once` | `dev.rjc.rust.primitive.Str.splitOnceBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::split_once` | `dev.rjc.rust.primitive.Str.splitOnceChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::split_terminator` | `dev.rjc.rust.primitive.Str.splitTerminator` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::split_terminator` | `dev.rjc.rust.primitive.Str.splitTerminatorBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::split_terminator` | `dev.rjc.rust.primitive.Str.splitTerminatorChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::split_whitespace` | `dev.rjc.rust.primitive.Str.splitWhitespace` |  |
+| `str::splitn` | `dev.rjc.rust.primitive.Str.splitn` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::splitn` | `dev.rjc.rust.primitive.Str.splitnBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::splitn` | `dev.rjc.rust.primitive.Str.splitnChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::starts_with` | `dev.rjc.rust.primitive.Str.startsWith` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::starts_with` | `dev.rjc.rust.primitive.Str.startsWithBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::starts_with` | `dev.rjc.rust.primitive.Str.startsWithChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::strip_prefix` | `dev.rjc.rust.primitive.Str.stripPrefix` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::strip_prefix` | `dev.rjc.rust.primitive.Str.stripPrefixBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::strip_prefix` | `dev.rjc.rust.primitive.Str.stripPrefixChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::strip_suffix` | `dev.rjc.rust.primitive.Str.stripSuffix` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::strip_suffix` | `dev.rjc.rust.primitive.Str.stripSuffixBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::strip_suffix` | `dev.rjc.rust.primitive.Str.stripSuffixChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::to_ascii_lowercase` | `dev.rjc.rust.primitive.Str.toAsciiLowercase` | adapted: an owned Rust String is a RustString |
+| `str::to_ascii_uppercase` | `dev.rjc.rust.primitive.Str.toAsciiUppercase` | adapted: an owned Rust String is a RustString |
+| `str::to_lowercase` | `dev.rjc.rust.primitive.Str.toLowercase` | adapted: an owned Rust String is a RustString |
+| `str::to_uppercase` | `dev.rjc.rust.primitive.Str.toUppercase` | adapted: an owned Rust String is a RustString |
+| `str::trim` | `dev.rjc.rust.primitive.Str.trim` |  |
+| `str::trim_ascii` | `dev.rjc.rust.primitive.Str.trimAscii` |  |
+| `str::trim_ascii_end` | `dev.rjc.rust.primitive.Str.trimAsciiEnd` |  |
+| `str::trim_ascii_start` | `dev.rjc.rust.primitive.Str.trimAsciiStart` |  |
+| `str::trim_end` | `dev.rjc.rust.primitive.Str.trimEnd` |  |
+| `str::trim_end_matches` | `dev.rjc.rust.primitive.Str.trimEndMatches` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::trim_end_matches` | `dev.rjc.rust.primitive.Str.trimEndMatchesBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::trim_end_matches` | `dev.rjc.rust.primitive.Str.trimEndMatchesChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::trim_matches` | `dev.rjc.rust.primitive.Str.trimMatchesBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::trim_matches` | `dev.rjc.rust.primitive.Str.trimMatchesChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
+| `str::trim_start` | `dev.rjc.rust.primitive.Str.trimStart` |  |
+| `str::trim_start_matches` | `dev.rjc.rust.primitive.Str.trimStartMatches` | adapted: the Pattern is a &str; tagged more than once; give each a part |
+| `str::trim_start_matches` | `dev.rjc.rust.primitive.Str.trimStartMatchesBy` | adapted: the Pattern is a function of a char; tagged more than once; give each a part |
+| `str::trim_start_matches` | `dev.rjc.rust.primitive.Str.trimStartMatchesChar` | adapted: the Pattern is a char, an int code point; tagged more than once; give each a part |
 | `tuple` | `dev.rjc.rust.primitive.Tuple0` | part: length 0 |
 | `tuple` | `dev.rjc.rust.primitive.Tuple2` | part: length 2 |
 | `tuple` | `dev.rjc.rust.primitive.Tuple3` | part: length 3 |
@@ -13000,6 +13242,7 @@ the method or its class; an unstated difference fails the gate.
 
 | Rust item | Java | Translated | Declared | Verdict |
 |---|---|---|---|---|
+| `alloc::borrow::ToOwned::to_owned` | `dev.rjc.rust.primitive.Str.toOwned` | `no rule: Self::Owned: associated type` | `RustString(String)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.BTreeMapI16.append` | `void(BTreeMapI16)` | `void(BTreeMapI16<V>)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.BTreeMapI32.append` | `void(BTreeMapI32)` | `void(BTreeMapI32<V>)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.BTreeMapI64.append` | `void(BTreeMapI64)` | `void(BTreeMapI64<V>)` | differs, stated |
@@ -15372,6 +15615,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I64.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I8.cmp` | `Ordering(byte, byte)` | `Ordering(byte, byte)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.ISize.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.Str.cmp` | `Ordering(String, String)` | `Ordering(String, String)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U128.cmp` | `Ordering(U128, U128)` | `Ordering(U128, U128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U16.cmp` | `Ordering(char, char)` | `Ordering(char, char)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U32.cmp` | `Ordering(int, int)` | `Ordering(int, int)` | same |
@@ -15595,6 +15839,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceU8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.Str.eq` | `boolean(String, String)` | `boolean(String, String)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U128.eq` | `boolean(U128, U128)` | `boolean(U128, U128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U16.eq` | `boolean(char, char)` | `boolean(char, char)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U32.eq` | `boolean(int, int)` | `boolean(int, int)` | same |
@@ -16355,6 +16600,21 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SplitInclusiveMut.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SplitMut.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.Windows.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrBytes.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrCharIndices.nextBack` | `Option<Tuple2<Long, Integer>>()` | `Option<Tuple2<Long,Integer>>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrChars.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrLines.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrMatchIndices.nextBack` | `Option<Tuple2<Long, String>>()` | `Option<Tuple2<Long,String>>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrMatches.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrRMatchIndices.nextBack` | `Option<Tuple2<Long, String>>()` | `Option<Tuple2<Long,String>>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrRMatches.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrRSplit.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrRSplitTerminator.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplit.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplitInclusive.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplitTerminator.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.StrSplitWhitespace.nextBack` | `Option<String>()` | `Option<String>()` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nthBack` | `Option<T>(long)` | `Option<T>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeI16.nthBack` | `Option<Short>(long)` | `Option<Short>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeI32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
@@ -16473,6 +16733,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU8.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterUSize.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.str.StrBytes.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys.len` | `long()` | `long()` | same |
@@ -17268,6 +17529,27 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SplitN.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SplitNMut.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.Windows.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrBytes.next` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrCharIndices.next` | `Option<Tuple2<Long, Integer>>()` | `Option<Tuple2<Long,Integer>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrChars.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrEncodeUtf16.next` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrEscapeDebug.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrEscapeDefault.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrEscapeUnicode.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrLines.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrMatchIndices.next` | `Option<Tuple2<Long, String>>()` | `Option<Tuple2<Long,String>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrMatches.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRMatchIndices.next` | `Option<Tuple2<Long, String>>()` | `Option<Tuple2<Long,String>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRMatches.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRSplit.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRSplitN.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrRSplitTerminator.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplit.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitInclusive.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitN.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitTerminator.next` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.str.StrSplitWhitespace.next` | `Option<String>()` | `Option<String>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.str.Utf8Chunks.next` | `Option<Utf8Chunk>()` | `Option<Utf8Chunk>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.next` | `no rule: K: no Java class is tagged for this Rust type; V: no Java class is tagged for this Rust type` | `Option<Tuple2<K,V>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf.next` | `no rule: K: no Java class is tagged for this Rust type; V: no Java class is tagged for this Rust type` | `Option<Tuple2<K,V>>()` | differs, stated |
@@ -17590,6 +17872,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.SplitN.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.SplitNMut.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.Windows.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrBytes.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrCharIndices.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrChars.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrEncodeUtf16.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrEscapeDebug.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrEscapeDefault.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrEscapeUnicode.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.StrSplitAsciiWhitespace.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -18352,6 +18642,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU64.index` | `long(long)` | `long(long)` | same |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU8.index` | `byte(long)` | `byte(long)` | same |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceUSize.index` | `long(long)` | `long(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.Str.index` | `no rule: <I as SliceIndex<str>>::Output: associated type` | `String(String, Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutF32.set` | `float(long)` | `void(long, float)` | differs, stated |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutF64.set` | `double(long)` | `void(long, double)` | differs, stated |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI16.set` | `short(long)` | `void(long, short)` | differs, stated |
@@ -19071,6 +19362,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::slice::IterMut::into_slice` | `dev.rjc.rust.core.slice.IterMutUSize.intoSlice` | `SliceMutUSize()` | `SliceMutUSize()` | same |
 | `core::slice::RChunksExact::remainder` | `dev.rjc.rust.core.slice.RChunksExact.remainder` | `no rule: slice of T: only slices of primitives have a rule` | `S()` | differs, stated |
 | `core::slice::RChunksExactMut::into_remainder` | `dev.rjc.rust.core.slice.RChunksExactMut.intoRemainder` | `no rule: slice of T: only slices of primitives have a rule` | `S()` | differs, stated |
+| `core::str::CharIndices::as_str` | `dev.rjc.rust.core.str.StrCharIndices.asStr` | `String()` | `String()` | same |
+| `core::str::CharIndices::offset` | `dev.rjc.rust.core.str.StrCharIndices.offset` | `long()` | `long()` | same |
+| `core::str::Chars::as_str` | `dev.rjc.rust.core.str.StrChars.asStr` | `String()` | `String()` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI128.fromStr` | `Result<NonZeroI128, ParseIntError>(String)` | `Result<NonZeroI128,ParseIntError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI16.fromStr` | `Result<NonZeroI16, ParseIntError>(String)` | `Result<NonZeroI16,ParseIntError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI32.fromStr` | `Result<NonZeroI32, ParseIntError>(String)` | `Result<NonZeroI32,ParseIntError>(String)` | same |
@@ -19103,6 +19397,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::str::Utf8Chunk::valid` | `dev.rjc.rust.core.str.Utf8Chunk.valid` | `String()` | `String()` | same |
 | `core::str::Utf8Error::error_len` | `dev.rjc.rust.core.str.Utf8Error.errorLen` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::str::Utf8Error::valid_up_to` | `dev.rjc.rust.core.str.Utf8Error.validUpTo` | `long()` | `long()` | same |
+| `core::str::from_utf8` | `dev.rjc.rust.primitive.Str.fromUtf8` | `Result<String, Utf8Error>(SliceU8)` | `Result<String,Utf8Error>(SliceU8)` | same |
 | `core::sync::atomic::AtomicBool::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchange` | `Result<Boolean, Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | `Result<Boolean,Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicBool::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchangeWeak` | `Result<Boolean, Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | `Result<Boolean,Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicBool::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchAnd` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
@@ -22524,6 +22819,113 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::hash_map::VacantEntry::insert_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.insertEntry` | `HashMapOccupiedEntry<K, V>(V)` | `HashMapOccupiedEntry<K,V>(V)` | same |
 | `std::collections::hash_map::VacantEntry::into_key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `std::collections::hash_map::VacantEntry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.key` | `K()` | `K()` | same |
+| `str::as_bytes` | `dev.rjc.rust.primitive.Str.asBytes` | `SliceU8(String)` | `SliceU8(String)` | same |
+| `str::bytes` | `dev.rjc.rust.primitive.Str.bytes` | `StrBytes(String)` | `StrBytes(String)` | same |
+| `str::ceil_char_boundary` | `dev.rjc.rust.primitive.Str.ceilCharBoundary` | `long(String, long)` | `long(String, long)` | same |
+| `str::char_indices` | `dev.rjc.rust.primitive.Str.charIndices` | `StrCharIndices(String)` | `StrCharIndices(String)` | same |
+| `str::chars` | `dev.rjc.rust.primitive.Str.chars` | `StrChars(String)` | `StrChars(String)` | same |
+| `str::contains` | `dev.rjc.rust.primitive.Str.contains` | `boolean(String, P)` | `boolean(String, String)` | differs, stated |
+| `str::contains` | `dev.rjc.rust.primitive.Str.containsBy` | `boolean(String, P)` | `boolean(String, Predicate<Integer>)` | differs, stated |
+| `str::contains` | `dev.rjc.rust.primitive.Str.containsChar` | `boolean(String, P)` | `boolean(String, int)` | differs, stated |
+| `str::encode_utf16` | `dev.rjc.rust.primitive.Str.encodeUtf16` | `StrEncodeUtf16(String)` | `StrEncodeUtf16(String)` | same |
+| `str::ends_with` | `dev.rjc.rust.primitive.Str.endsWith` | `boolean(String, P)` | `boolean(String, String)` | differs, stated |
+| `str::ends_with` | `dev.rjc.rust.primitive.Str.endsWithBy` | `boolean(String, P)` | `boolean(String, Predicate<Integer>)` | differs, stated |
+| `str::ends_with` | `dev.rjc.rust.primitive.Str.endsWithChar` | `boolean(String, P)` | `boolean(String, int)` | differs, stated |
+| `str::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Str.eqIgnoreAsciiCase` | `boolean(String, String)` | `boolean(String, String)` | same |
+| `str::escape_debug` | `dev.rjc.rust.primitive.Str.escapeDebug` | `StrEscapeDebug(String)` | `StrEscapeDebug(String)` | same |
+| `str::escape_default` | `dev.rjc.rust.primitive.Str.escapeDefault` | `StrEscapeDefault(String)` | `StrEscapeDefault(String)` | same |
+| `str::escape_unicode` | `dev.rjc.rust.primitive.Str.escapeUnicode` | `StrEscapeUnicode(String)` | `StrEscapeUnicode(String)` | same |
+| `str::find` | `dev.rjc.rust.primitive.Str.find` | `Option<Long>(String, P)` | `Option<Long>(String, String)` | differs, stated |
+| `str::find` | `dev.rjc.rust.primitive.Str.findBy` | `Option<Long>(String, P)` | `Option<Long>(String, Predicate<Integer>)` | differs, stated |
+| `str::find` | `dev.rjc.rust.primitive.Str.findChar` | `Option<Long>(String, P)` | `Option<Long>(String, int)` | differs, stated |
+| `str::floor_char_boundary` | `dev.rjc.rust.primitive.Str.floorCharBoundary` | `long(String, long)` | `long(String, long)` | same |
+| `str::from_utf8` | `dev.rjc.rust.primitive.Str.fromUtf8` | `Result<String, Utf8Error>(SliceU8)` | `Result<String,Utf8Error>(SliceU8)` | same |
+| `str::get` | `dev.rjc.rust.primitive.Str.get` | `no rule: I::Output: associated type` | `Option<String>(String, Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `str::is_ascii` | `dev.rjc.rust.primitive.Str.isAscii` | `boolean(String)` | `boolean(String)` | same |
+| `str::is_char_boundary` | `dev.rjc.rust.primitive.Str.isCharBoundary` | `boolean(String, long)` | `boolean(String, long)` | same |
+| `str::is_empty` | `dev.rjc.rust.primitive.Str.isEmpty` | `boolean(String)` | `boolean(String)` | same |
+| `str::len` | `dev.rjc.rust.primitive.Str.len` | `long(String)` | `long(String)` | same |
+| `str::lines` | `dev.rjc.rust.primitive.Str.lines` | `StrLines(String)` | `StrLines(String)` | same |
+| `str::match_indices` | `dev.rjc.rust.primitive.Str.matchIndices` | `StrMatchIndices<P>(String, P)` | `StrMatchIndices(String, String)` | differs, stated |
+| `str::match_indices` | `dev.rjc.rust.primitive.Str.matchIndicesBy` | `StrMatchIndices<P>(String, P)` | `StrMatchIndices(String, Predicate<Integer>)` | differs, stated |
+| `str::match_indices` | `dev.rjc.rust.primitive.Str.matchIndicesChar` | `StrMatchIndices<P>(String, P)` | `StrMatchIndices(String, int)` | differs, stated |
+| `str::matches` | `dev.rjc.rust.primitive.Str.matches` | `StrMatches<P>(String, P)` | `StrMatches(String, String)` | differs, stated |
+| `str::matches` | `dev.rjc.rust.primitive.Str.matchesBy` | `StrMatches<P>(String, P)` | `StrMatches(String, Predicate<Integer>)` | differs, stated |
+| `str::matches` | `dev.rjc.rust.primitive.Str.matchesChar` | `StrMatches<P>(String, P)` | `StrMatches(String, int)` | differs, stated |
+| `str::repeat` | `dev.rjc.rust.primitive.Str.repeat` | `String(String, long)` | `RustString(String, long)` | differs, stated |
+| `str::replace` | `dev.rjc.rust.primitive.Str.replace` | `String(String, P, String)` | `RustString(String, String, String)` | differs, stated |
+| `str::replace` | `dev.rjc.rust.primitive.Str.replaceBy` | `String(String, P, String)` | `RustString(String, Predicate<Integer>, String)` | differs, stated |
+| `str::replace` | `dev.rjc.rust.primitive.Str.replaceChar` | `String(String, P, String)` | `RustString(String, int, String)` | differs, stated |
+| `str::replacen` | `dev.rjc.rust.primitive.Str.replacen` | `String(String, P, String, long)` | `RustString(String, String, String, long)` | differs, stated |
+| `str::replacen` | `dev.rjc.rust.primitive.Str.replacenBy` | `String(String, P, String, long)` | `RustString(String, Predicate<Integer>, String, long)` | differs, stated |
+| `str::replacen` | `dev.rjc.rust.primitive.Str.replacenChar` | `String(String, P, String, long)` | `RustString(String, int, String, long)` | differs, stated |
+| `str::rfind` | `dev.rjc.rust.primitive.Str.rfind` | `Option<Long>(String, P)` | `Option<Long>(String, String)` | differs, stated |
+| `str::rfind` | `dev.rjc.rust.primitive.Str.rfindBy` | `Option<Long>(String, P)` | `Option<Long>(String, Predicate<Integer>)` | differs, stated |
+| `str::rfind` | `dev.rjc.rust.primitive.Str.rfindChar` | `Option<Long>(String, P)` | `Option<Long>(String, int)` | differs, stated |
+| `str::rmatch_indices` | `dev.rjc.rust.primitive.Str.rmatchIndices` | `StrRMatchIndices<P>(String, P)` | `StrRMatchIndices(String, String)` | differs, stated |
+| `str::rmatch_indices` | `dev.rjc.rust.primitive.Str.rmatchIndicesBy` | `StrRMatchIndices<P>(String, P)` | `StrRMatchIndices(String, Predicate<Integer>)` | differs, stated |
+| `str::rmatch_indices` | `dev.rjc.rust.primitive.Str.rmatchIndicesChar` | `StrRMatchIndices<P>(String, P)` | `StrRMatchIndices(String, int)` | differs, stated |
+| `str::rmatches` | `dev.rjc.rust.primitive.Str.rmatches` | `StrRMatches<P>(String, P)` | `StrRMatches(String, String)` | differs, stated |
+| `str::rmatches` | `dev.rjc.rust.primitive.Str.rmatchesBy` | `StrRMatches<P>(String, P)` | `StrRMatches(String, Predicate<Integer>)` | differs, stated |
+| `str::rmatches` | `dev.rjc.rust.primitive.Str.rmatchesChar` | `StrRMatches<P>(String, P)` | `StrRMatches(String, int)` | differs, stated |
+| `str::rsplit` | `dev.rjc.rust.primitive.Str.rsplit` | `StrRSplit<P>(String, P)` | `StrRSplit(String, String)` | differs, stated |
+| `str::rsplit` | `dev.rjc.rust.primitive.Str.rsplitBy` | `StrRSplit<P>(String, P)` | `StrRSplit(String, Predicate<Integer>)` | differs, stated |
+| `str::rsplit` | `dev.rjc.rust.primitive.Str.rsplitChar` | `StrRSplit<P>(String, P)` | `StrRSplit(String, int)` | differs, stated |
+| `str::rsplit_once` | `dev.rjc.rust.primitive.Str.rsplitOnce` | `Option<Tuple2<String, String>>(String, P)` | `Option<Tuple2<String,String>>(String, String)` | differs, stated |
+| `str::rsplit_once` | `dev.rjc.rust.primitive.Str.rsplitOnceBy` | `Option<Tuple2<String, String>>(String, P)` | `Option<Tuple2<String,String>>(String, Predicate<Integer>)` | differs, stated |
+| `str::rsplit_once` | `dev.rjc.rust.primitive.Str.rsplitOnceChar` | `Option<Tuple2<String, String>>(String, P)` | `Option<Tuple2<String,String>>(String, int)` | differs, stated |
+| `str::rsplit_terminator` | `dev.rjc.rust.primitive.Str.rsplitTerminator` | `StrRSplitTerminator<P>(String, P)` | `StrRSplitTerminator(String, String)` | differs, stated |
+| `str::rsplit_terminator` | `dev.rjc.rust.primitive.Str.rsplitTerminatorBy` | `StrRSplitTerminator<P>(String, P)` | `StrRSplitTerminator(String, Predicate<Integer>)` | differs, stated |
+| `str::rsplit_terminator` | `dev.rjc.rust.primitive.Str.rsplitTerminatorChar` | `StrRSplitTerminator<P>(String, P)` | `StrRSplitTerminator(String, int)` | differs, stated |
+| `str::rsplitn` | `dev.rjc.rust.primitive.Str.rsplitn` | `StrRSplitN<P>(String, long, P)` | `StrRSplitN(String, long, String)` | differs, stated |
+| `str::rsplitn` | `dev.rjc.rust.primitive.Str.rsplitnBy` | `StrRSplitN<P>(String, long, P)` | `StrRSplitN(String, long, Predicate<Integer>)` | differs, stated |
+| `str::rsplitn` | `dev.rjc.rust.primitive.Str.rsplitnChar` | `StrRSplitN<P>(String, long, P)` | `StrRSplitN(String, long, int)` | differs, stated |
+| `str::split` | `dev.rjc.rust.primitive.Str.split` | `StrSplit<P>(String, P)` | `StrSplit(String, String)` | differs, stated |
+| `str::split` | `dev.rjc.rust.primitive.Str.splitBy` | `StrSplit<P>(String, P)` | `StrSplit(String, Predicate<Integer>)` | differs, stated |
+| `str::split` | `dev.rjc.rust.primitive.Str.splitChar` | `StrSplit<P>(String, P)` | `StrSplit(String, int)` | differs, stated |
+| `str::split_ascii_whitespace` | `dev.rjc.rust.primitive.Str.splitAsciiWhitespace` | `StrSplitAsciiWhitespace(String)` | `StrSplitAsciiWhitespace(String)` | same |
+| `str::split_at` | `dev.rjc.rust.primitive.Str.splitAt` | `Tuple2<String, String>(String, long)` | `Tuple2<String,String>(String, long)` | same |
+| `str::split_at_checked` | `dev.rjc.rust.primitive.Str.splitAtChecked` | `Option<Tuple2<String, String>>(String, long)` | `Option<Tuple2<String,String>>(String, long)` | same |
+| `str::split_inclusive` | `dev.rjc.rust.primitive.Str.splitInclusive` | `StrSplitInclusive<P>(String, P)` | `StrSplitInclusive(String, String)` | differs, stated |
+| `str::split_inclusive` | `dev.rjc.rust.primitive.Str.splitInclusiveBy` | `StrSplitInclusive<P>(String, P)` | `StrSplitInclusive(String, Predicate<Integer>)` | differs, stated |
+| `str::split_inclusive` | `dev.rjc.rust.primitive.Str.splitInclusiveChar` | `StrSplitInclusive<P>(String, P)` | `StrSplitInclusive(String, int)` | differs, stated |
+| `str::split_once` | `dev.rjc.rust.primitive.Str.splitOnce` | `Option<Tuple2<String, String>>(String, P)` | `Option<Tuple2<String,String>>(String, String)` | differs, stated |
+| `str::split_once` | `dev.rjc.rust.primitive.Str.splitOnceBy` | `Option<Tuple2<String, String>>(String, P)` | `Option<Tuple2<String,String>>(String, Predicate<Integer>)` | differs, stated |
+| `str::split_once` | `dev.rjc.rust.primitive.Str.splitOnceChar` | `Option<Tuple2<String, String>>(String, P)` | `Option<Tuple2<String,String>>(String, int)` | differs, stated |
+| `str::split_terminator` | `dev.rjc.rust.primitive.Str.splitTerminator` | `StrSplitTerminator<P>(String, P)` | `StrSplitTerminator(String, String)` | differs, stated |
+| `str::split_terminator` | `dev.rjc.rust.primitive.Str.splitTerminatorBy` | `StrSplitTerminator<P>(String, P)` | `StrSplitTerminator(String, Predicate<Integer>)` | differs, stated |
+| `str::split_terminator` | `dev.rjc.rust.primitive.Str.splitTerminatorChar` | `StrSplitTerminator<P>(String, P)` | `StrSplitTerminator(String, int)` | differs, stated |
+| `str::split_whitespace` | `dev.rjc.rust.primitive.Str.splitWhitespace` | `StrSplitWhitespace(String)` | `StrSplitWhitespace(String)` | same |
+| `str::splitn` | `dev.rjc.rust.primitive.Str.splitn` | `StrSplitN<P>(String, long, P)` | `StrSplitN(String, long, String)` | differs, stated |
+| `str::splitn` | `dev.rjc.rust.primitive.Str.splitnBy` | `StrSplitN<P>(String, long, P)` | `StrSplitN(String, long, Predicate<Integer>)` | differs, stated |
+| `str::splitn` | `dev.rjc.rust.primitive.Str.splitnChar` | `StrSplitN<P>(String, long, P)` | `StrSplitN(String, long, int)` | differs, stated |
+| `str::starts_with` | `dev.rjc.rust.primitive.Str.startsWith` | `boolean(String, P)` | `boolean(String, String)` | differs, stated |
+| `str::starts_with` | `dev.rjc.rust.primitive.Str.startsWithBy` | `boolean(String, P)` | `boolean(String, Predicate<Integer>)` | differs, stated |
+| `str::starts_with` | `dev.rjc.rust.primitive.Str.startsWithChar` | `boolean(String, P)` | `boolean(String, int)` | differs, stated |
+| `str::strip_prefix` | `dev.rjc.rust.primitive.Str.stripPrefix` | `Option<String>(String, P)` | `Option<String>(String, String)` | differs, stated |
+| `str::strip_prefix` | `dev.rjc.rust.primitive.Str.stripPrefixBy` | `Option<String>(String, P)` | `Option<String>(String, Predicate<Integer>)` | differs, stated |
+| `str::strip_prefix` | `dev.rjc.rust.primitive.Str.stripPrefixChar` | `Option<String>(String, P)` | `Option<String>(String, int)` | differs, stated |
+| `str::strip_suffix` | `dev.rjc.rust.primitive.Str.stripSuffix` | `Option<String>(String, P)` | `Option<String>(String, String)` | differs, stated |
+| `str::strip_suffix` | `dev.rjc.rust.primitive.Str.stripSuffixBy` | `Option<String>(String, P)` | `Option<String>(String, Predicate<Integer>)` | differs, stated |
+| `str::strip_suffix` | `dev.rjc.rust.primitive.Str.stripSuffixChar` | `Option<String>(String, P)` | `Option<String>(String, int)` | differs, stated |
+| `str::to_ascii_lowercase` | `dev.rjc.rust.primitive.Str.toAsciiLowercase` | `String(String)` | `RustString(String)` | differs, stated |
+| `str::to_ascii_uppercase` | `dev.rjc.rust.primitive.Str.toAsciiUppercase` | `String(String)` | `RustString(String)` | differs, stated |
+| `str::to_lowercase` | `dev.rjc.rust.primitive.Str.toLowercase` | `String(String)` | `RustString(String)` | differs, stated |
+| `str::to_uppercase` | `dev.rjc.rust.primitive.Str.toUppercase` | `String(String)` | `RustString(String)` | differs, stated |
+| `str::trim` | `dev.rjc.rust.primitive.Str.trim` | `String(String)` | `String(String)` | same |
+| `str::trim_ascii` | `dev.rjc.rust.primitive.Str.trimAscii` | `String(String)` | `String(String)` | same |
+| `str::trim_ascii_end` | `dev.rjc.rust.primitive.Str.trimAsciiEnd` | `String(String)` | `String(String)` | same |
+| `str::trim_ascii_start` | `dev.rjc.rust.primitive.Str.trimAsciiStart` | `String(String)` | `String(String)` | same |
+| `str::trim_end` | `dev.rjc.rust.primitive.Str.trimEnd` | `String(String)` | `String(String)` | same |
+| `str::trim_end_matches` | `dev.rjc.rust.primitive.Str.trimEndMatches` | `String(String, P)` | `String(String, String)` | differs, stated |
+| `str::trim_end_matches` | `dev.rjc.rust.primitive.Str.trimEndMatchesBy` | `String(String, P)` | `String(String, Predicate<Integer>)` | differs, stated |
+| `str::trim_end_matches` | `dev.rjc.rust.primitive.Str.trimEndMatchesChar` | `String(String, P)` | `String(String, int)` | differs, stated |
+| `str::trim_matches` | `dev.rjc.rust.primitive.Str.trimMatchesBy` | `String(String, P)` | `String(String, Predicate<Integer>)` | differs, stated |
+| `str::trim_matches` | `dev.rjc.rust.primitive.Str.trimMatchesChar` | `String(String, P)` | `String(String, int)` | differs, stated |
+| `str::trim_start` | `dev.rjc.rust.primitive.Str.trimStart` | `String(String)` | `String(String)` | same |
+| `str::trim_start_matches` | `dev.rjc.rust.primitive.Str.trimStartMatches` | `String(String, P)` | `String(String, String)` | differs, stated |
+| `str::trim_start_matches` | `dev.rjc.rust.primitive.Str.trimStartMatchesBy` | `String(String, P)` | `String(String, Predicate<Integer>)` | differs, stated |
+| `str::trim_start_matches` | `dev.rjc.rust.primitive.Str.trimStartMatchesChar` | `String(String, P)` | `String(String, int)` | differs, stated |
 | `u128::abs_diff` | `dev.rjc.rust.primitive.U128.absDiff` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::borrowing_sub` | `dev.rjc.rust.primitive.U128.borrowingSub` | `Tuple2<U128, Boolean>(U128, U128, boolean)` | `Tuple2<U128,Boolean>(U128, U128, boolean)` | same |
 | `u128::carrying_add` | `dev.rjc.rust.primitive.U128.carryingAdd` | `Tuple2<U128, Boolean>(U128, U128, boolean)` | `Tuple2<U128,Boolean>(U128, U128, boolean)` | same |
@@ -23198,7 +23600,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1474 exactly and 3336 with notes; 15088 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1484 exactly and 3347 with notes; 15067 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

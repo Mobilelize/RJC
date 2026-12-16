@@ -786,7 +786,7 @@ final class RustRegionSource {
         if (closure.block() != null) {
             // The statements of a method body, as the function that yields a Result. `return`
             // leaves this function only, as Java's return leaves the lambda.
-            String function = flow("|| -> Result<" + result + ", JavaFault>", closure.block(),
+            String function = flow("|| -> Result<" + result + ", JavaFault>", closure.block(), closure.parameters(),
                     checkedCalls == null ? Set.of() : checkedCalls, true).stripTrailing();
             return head + "__rjc_raise((" + escaping(closure, function) + ")()) }";
         }
@@ -1025,9 +1025,18 @@ final class RustRegionSource {
     }
 
     static String flow(String declaration, ScalarFlow.Graph graph, Set<String> checkedCalls, boolean checked) {
+        return flow(declaration, graph, graph.parameters(), checkedCalls, checked);
+    }
+
+    /**
+     * A function from its statements. {@code own} are the parameters it may change for itself. For a
+     * lambda that leaves out the method's locals it reads: an array of the method that a lambda writes
+     * is the same array, and a copy would lose what it wrote.
+     */
+    private static String flow(String declaration, ScalarFlow.Graph graph, List<Local> own, Set<String> checkedCalls, boolean checked) {
         var assigned = graph.assigned();
         var code = new StringBuilder(declaration).append(" {\n");
-        for (var parameter : graph.parameters()) {
+        for (var parameter : own) {
             // A field of a native object is a place behind `this`, not a value the function owns.
             // Writing an element of a shared array goes through its reference, which stays the same.
             if (assigned.contains(parameter) && !member(parameter) && !shared(parameter.type())) {

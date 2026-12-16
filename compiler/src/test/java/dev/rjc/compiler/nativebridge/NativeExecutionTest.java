@@ -90,6 +90,7 @@ class NativeExecutionTest {
                 new Example("SliceArrays.java", "demo.nativejar.SliceArraysApp", List.of(), List.of("SliceArraysApp.java"), false),
                 new Example("TryFolds.java", "demo.nativejar.TryFoldsApp", List.of(), List.of("TryFoldsApp.java"), false),
                 new Example("CoreForms.java", "demo.nativejar.CoreFormsApp", List.of(), List.of("CoreFormsApp.java"), false),
+                new Example("TextForms.java", "demo.nativejar.TextFormsApp", List.of(), List.of("TextFormsApp.java"), false),
                 new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
                 new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
                         List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),
@@ -453,6 +454,18 @@ class NativeExecutionTest {
                 values.push(3);
                 return taken.next().unwrapOr(0) + values.len();""");
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
+    /** A lambda takes a copy of the array it reads when it may run after its method part: wrong once the array changes. */
+    @org.junit.jupiter.api.Test
+    void aLaterLambdaThatReadsAChangingArrayFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                int[] seen = {0};
+                return values.asSlice().iter().flatMap(v -> {
+                    seen[0]++;
+                    return dev.rjc.rust.core.option.Option.some(v).iter().map(held -> held + seen[0]);
+                }).count();""");
+        assertTrue(failure.getMessage().contains("reads the array seen and may run later"), failure::getMessage);
     }
 
     /** A function held in a variable has no native form: native code has no function values. */

@@ -5,26 +5,26 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `16ecfd9`.
-- **Uncommitted, finished:** small types and modules of core (D-2026-12-16-11 in
-  [ARCHITECTURE.md](ARCHITECTURE.md)). New files: `tools/generate_core.py`, `ControlFlow`, `Cell`, `OnceCell`, `Mem`,
-  `Cmp`, `Hint`, `RustCoreTest` with `rust-core.tsv`, and the example `CoreForms` with its `CoreFormsApp`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 488 tests, 0 failed, 5 min 3 s. After it only
+- Branch `guarantees`, last commit `235f1e9`.
+- **Uncommitted, finished:** the functions of `str` (D-2026-12-16-12 in [ARCHITECTURE.md](ARCHITECTURE.md)). New files:
+  `tools/generate_str.py`, `dev.rjc.runtime.RustText`, `Str`, 21 iterators `Str...`, `RustStrTest` with `rust-str.tsv`, and
+  the example `TextForms` with its `TextFormsApp`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 491 tests, 0 failed, 4 min 35 s. After it only
   documentation changed.
-- 10,423 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,583 members can be called from native code. Every function that the generated Java classes provide has a
   native form; `definitions/native-exclusions.tsv` lists any that does not (now one interface method).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
 
 ## What is left to port
 
-36 stable Rust functions have no Java form, and none can be ported with the rules as they are.
+54 stable Rust functions of types with a Java class have no Java form, and none can be ported with the rules as they are.
 `python tools/rjc_dev.py ports --missing all` gives the counts, `ports --missing <type>` the functions with
 their reason.
 
 | Group | Functions | What it needs |
 |---|---|---|
-| Reason recorded on the class (18) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `partition`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default`, `Clone` or `FromIterator` of a Java type parameter |
+| Reason recorded on the class (33) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `partition`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default`, `Clone` or `FromIterator` of a Java type parameter; for `Str` a `&mut str` |
 | A Java class for a Rust type (9) | `with_hasher`, `into_boxed_str`, `into_boxed_slice` and others | New classes, or a recorded reason |
 | Associated types (4) | `as_deref`, `as_deref_mut` of `Option` and `Result` | `Deref`: String to str, Vec to slice |
 | Other (8 entries) | `as_slice` of `Option` and `Drain`, `&mut str`, `Pin` receivers, `into_flattened` | Mixed |
@@ -32,9 +32,8 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`). The largest is `str`: about 60 functions (`chars`,
-`char_indices`, `contains`, `split`, `trim`, `parse` and others). A Java `String` is `&str` in native code, but
-most of its methods have no native form yet. After that: the addresses of `core::net` (about 50), `RefCell`.
+(`python tools/rjc_dev.py inventory`, status `open`): the addresses of `core::net` (about 50 functions), `Rc` and `Arc`,
+`RefCell` (its guards need an end of scope), `Poll`, `Layout`.
 
 ## How to add a function
 

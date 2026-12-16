@@ -541,11 +541,17 @@ public final class RustKernelEmitter {
             // called are collected in one pass: a search of the whole text for each of the thousands
             // of table entries took most of the packaging time of a large source.
             var called = calledNames(generated, 0);
-            for (var intrinsic : RustIntrinsic.values()) {
-                if (called.contains(intrinsic.rustName)) {
-                    int start = generated.length();
-                    generated.append(intrinsic.rustSource);
-                    called.addAll(calledNames(generated, start));     // a wrapper may call a later one, as before
+            // A wrapper may call another one, before or after it in the table, so the table is read
+            // again until a pass adds none.
+            var written = new HashSet<RustIntrinsic>();
+            for (int before = -1; before < written.size(); ) {
+                before = written.size();
+                for (var intrinsic : RustIntrinsic.values()) {
+                    if (called.contains(intrinsic.rustName) && written.add(intrinsic)) {
+                        int start = generated.length();
+                        generated.append(intrinsic.rustSource);
+                        called.addAll(calledNames(generated, start));
+                    }
                 }
             }
             JavaLibrary.write(generated, called);
@@ -2897,6 +2903,7 @@ public final class RustKernelEmitter {
             if (!(argument instanceof com.sun.source.tree.LambdaExpressionTree lambda) || lambda.getParameters().size() != locals.size()) {
                 throw unsupported(argument, "native code takes a function only as a lambda or a method reference written at the call");
             }
+            if (result instanceof RustValue value && value.owned()) refuseChangedArray(lambda);
             var scope = new LinkedHashMap<>(names);
             for (int index = 0; index < locals.size(); index++) scope.put(element(lambda.getParameters().get(index)), locals.get(index));
             if (lambda.getBody() instanceof BlockTree block) {
@@ -2907,6 +2914,74 @@ public final class RustKernelEmitter {
                         this::localType, "lambda" + names.size() + "_").lower(block));
             }
             return new Closure(locals, yielding(lambda, scalar((ExpressionTree) lambda.getBody(), scope, callees), result));
+        }
+
+        /**
+         * A lambda that yields an iterator: a lambda inside it may outlive the body and takes what it
+         * reads by value (RustRegionSource.escaping). For an array that is a copy, which is right only
+         * while nothing changes the array.
+         */
+        private void refuseChangedArray(com.sun.source.tree.LambdaExpressionTree outer) {
+            var inside = new HashSet<Element>();
+            var changed = new HashSet<Element>();
+            new com.sun.source.util.TreeScanner<Void, Integer>() {
+                @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree inner, Integer depth) {
+                    return super.visitLambdaExpression(inner, depth + 1);
+                }
+
+                @Override public Void visitArrayAccess(ArrayAccessTree access, Integer depth) {
+                    return array(access.getExpression()) == null ? super.visitArrayAccess(access, depth) : read(access.getExpression(), depth, access.getIndex());
+                }
+
+                @Override public Void visitMemberSelect(MemberSelectTree select, Integer depth) {
+                    return select.getIdentifier().contentEquals("length") && array(select.getExpression()) != null
+                            ? read(select.getExpression(), depth, null) : super.visitMemberSelect(select, depth);
+                }
+
+                @Override public Void visitAssignment(com.sun.source.tree.AssignmentTree tree, Integer depth) {
+                    written(tree.getVariable());
+                    return super.visitAssignment(tree, depth);
+                }
+
+                @Override public Void visitCompoundAssignment(com.sun.source.tree.CompoundAssignmentTree tree, Integer depth) {
+                    written(tree.getVariable());
+                    return super.visitCompoundAssignment(tree, depth);
+                }
+
+                @Override public Void visitUnary(com.sun.source.tree.UnaryTree tree, Integer depth) {
+                    written(tree.getExpression());
+                    return super.visitUnary(tree, depth);
+                }
+
+                // Any other use may lend the array to something that writes it.
+                @Override public Void visitIdentifier(IdentifierTree name, Integer depth) {
+                    if (array(name) != null) {
+                        changed.add(array(name));
+                        if (depth > 0) inside.add(array(name));
+                    }
+                    return null;
+                }
+
+                private Void read(Tree name, int depth, Tree index) {
+                    if (depth > 0) inside.add(array(name));
+                    return index == null ? null : scan(index, depth);
+                }
+
+                private void written(Tree target) {
+                    while (target instanceof ParenthesizedTree grouped) target = grouped.getExpression();
+                    if (target instanceof ArrayAccessTree access && array(access.getExpression()) != null) changed.add(array(access.getExpression()));
+                }
+
+                private Element array(Tree tree) {
+                    return tree instanceof IdentifierTree name && element(name) instanceof VariableElement variable
+                            && variable.asType().getKind() == TypeKind.ARRAY ? variable : null;
+                }
+            }.scan(outer.getBody(), 0);
+            inside.retainAll(changed);
+            if (!inside.isEmpty()) {
+                throw unsupported(outer, "a lambda inside this one reads the array " + inside.iterator().next().getSimpleName()
+                        + " and may run later, while the array changes: keep the value in a Cell");
+            }
         }
 
         /** The value of a function's body as the result type the Rust function expects. */

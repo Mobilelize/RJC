@@ -4,6 +4,13 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### The functions of str (2026-12-16)
+
+New in Java and in native code: the class `Str` with the functions of Rust's `str`, and the 21 iterators they return.
+A `String` is a `&str`, and positions count UTF-8 bytes. Tests: rustc's results in `RustStrTest`, and the example
+`TextForms` on both bridges. Native code gave wrong results for a lambda that wrote an array of the method; this is
+fixed. The limits are in D-2026-12-16-12.
+
 ### Small types and modules of core (2026-12-16)
 
 New in Java and in native code: `ControlFlow`, `Cell`, `OnceCell`, and the classes `Mem`, `Cmp` and `Hint` with
