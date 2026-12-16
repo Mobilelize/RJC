@@ -24,11 +24,6 @@ import generate_cases
 from generate_cases import Case
 import generate_families as families
 
-NOT_NATIVE = {
-    **{name: "the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form"
-       for name in ("slice::get_disjoint_mut", "std::collections::HashMap::get_disjoint_mut")},
-}
-
 TEST = families.TEST.with_name("RustDisjointTest.java")
 VECTORS = families.VECTORS.with_name("rust-disjoint.tsv")
 SLICE_ITEM = "slice::get_disjoint_mut"
@@ -188,6 +183,53 @@ def range_members(t, inclusive):
 """
 
 
+# ---- native form --------------------------------------------------------------------------------
+#
+# The Java varargs are Rust's [I; N], and the result is Rust's [&mut T; N]: a local of the array,
+# whose elements the compiler reads by index (RustRegionSource.ARRAYS). A function that takes
+# varargs is named with its element type, because the three overloads have one parameter each.
+
+def native_rows():
+    rows, written = [], set()
+
+    def add(owner, java_name, rust, source):
+        rows.append(families.Row(f"dev.rjc.rust.{owner}", java_name, 1, True, True, rust, "" if rust in written else source, "rest"))
+        written.add(rust)
+
+    refused = f"core::result::Result<[{{0}}; N], {ERROR}>"
+    for t in families.ELEMENTS:
+        owner = f"SliceMut{t.java_class}"
+        add(owner, "getDisjointMut<long>", "__rjc_slice_disjoint_places", families.wrapper(
+            "__rjc_slice_disjoint_places", ["'a", "T", "const N: usize"], ["a0: &'a mut [T]", "a1: [i64; N]"],
+            refused.format("<&'a mut T as RjcItem>::Java"),
+            "a0.get_disjoint_mut(a1.map(|index| index as usize)).map(|places| places.map(|place| RjcItem::java(place)))", True)
+            .replace(", JavaFault> {", ", JavaFault> where &'a mut T: RjcItem {", 1))
+        for java, kind in (("RangeUSize", "Range"), ("RangeInclusiveUSize", "RangeInclusive")):
+            rust = f"__rjc_slice_disjoint_{kind.lower()}"
+            add(owner, f"getDisjointMut<{java}>", rust, families.wrapper(
+                rust, ["T", "const N: usize"], ["a0: &mut [T]", f"a1: [core::ops::{kind}<usize>; N]"],
+                refused.format("&mut [T]"), "a0.get_disjoint_mut(a1)", True))
+    for t in families.INTEGERS:
+        rust = f"__rjc_hashmap_disjoint_{t.rust}"
+        carrier = families.carrier_type(families.rust_signature.parse_type(t.rust))
+        add(families_map(t), f"getDisjointMut<{t.carrier}>", rust, families.wrapper(
+            rust, ["V", "const N: usize"], [f"a0: &mut std::collections::HashMap<{t.rust}, V>", f"a1: [{carrier}; N]"],
+            "[Option<&mut V>; N]", f"{{ let keys = a1.map(|key| key as {t.rust}); a0.get_disjoint_mut(keys.each_ref()) }}"
+            if carrier != t.rust else "a0.get_disjoint_mut(a1.each_ref())", True))
+    rows.append(families.Row("dev.rjc.rust.GetDisjointMutError", "display", 0, True, False, "__rjc_disjoint_error_display", families.wrapper(
+        "__rjc_disjoint_error_display", [], [f"a0: {ERROR}"], "&'static str",
+        f"match a0 {{ {ERROR}::IndexOutOfBounds => \"an index is out of bounds\", {ERROR}::OverlappingIndices => \"there were overlapping indices\" }}", False)))
+    for name in ("IndexOutOfBounds", "OverlappingIndices"):
+        rust = f"__rjc_disjoint_error_{name.lower()}"
+        rows.append(families.Row("dev.rjc.rust.GetDisjointMutError", name, -1, False, False, rust,
+                                 families.wrapper(rust, [], [], ERROR, f"{ERROR}::{name}", False)))
+    return rows
+
+
+# Clone but not Copy, as ParseIntError: rustc refuses a second use of a moved error.
+NATIVE_TYPES = (("dev.rjc.rust.GetDisjointMutError", (ERROR, f"{ERROR}::IndexOutOfBounds", "copy")),)
+
+
 # ---- tests --------------------------------------------------------------------------------------
 
 DATA = [1, 2, 3, 4, 5]
@@ -286,6 +328,7 @@ class Generated:
         self.table = table()
         self.files = {families.JAVA / "GetDisjointMutError.java": ERROR_CLASS, TEST: self.table.test_class()}
         self.rust_types = {"GetDisjointMutError": ERROR}
+        self.rows, self.types = native_rows(), NATIVE_TYPES
 
     def rust_program(self):
         return self.table.rust_programs()

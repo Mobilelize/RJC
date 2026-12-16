@@ -598,6 +598,7 @@ public final class RustKernelEmitter {
             }
             if (generated.indexOf("__rjc_clear_upper();") >= 0) generated.append(RustRegionSource.CLEAR_UPPER);
             if (generated.indexOf("__rjc_view") >= 0) generated.append(RustRegionSource.VIEW);
+            if (generated.indexOf("__rjc_array_") >= 0) generated.append(RustRegionSource.ARRAYS);
             if (generated.indexOf("__rjc_text_put(") >= 0) generated.append(RustRegionSource.TEXT);
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
@@ -656,7 +657,7 @@ public final class RustKernelEmitter {
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
         if (imported.isStatic() && JavaLibrary.covers(name.substring(0, name.lastIndexOf('.')))) return true;
         return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, SHARED_ARRAY, SHARED_VIEW, "dev.rjc.runtime.NativeObject").contains(name)
-                || RustIntrinsic.OWNERS.contains(name));
+                || RustIntrinsic.OWNERS.contains(name) || RustIntrinsic.TYPES.containsKey(name));
     }
 
     /** Whether a method returns a java.lang.String: an entry of native code may, and returns its UTF-8. */
@@ -1826,6 +1827,8 @@ public final class RustKernelEmitter {
                     locals.add(new Let(array, borrow.array()));
                     value = new Borrow(new Read(array), borrow.type());
                 }
+                // Java's type does not tell an iterator from a reborrow of one (byRef): the value does.
+                if (value.type() instanceof RustValue given && !given.equals(type) && given.reborrows(type)) binding = new Local(binding.name(), given);
                 locals.add(new Let(binding, value));
                 names.put(symbol, binding);
             }
@@ -2003,7 +2006,21 @@ public final class RustKernelEmitter {
                     throw unsupported(expression, invalid.getMessage());
                 }
             }
-            if (typeOf(expression) instanceof ArrayType array) return arrayValue(expression, array, names, callees);
+            if (typeOf(expression) instanceof ArrayType array) {
+                if (!(valueType(array) instanceof RustValue)) return arrayValue(expression, array, names, callees);
+                var made = rustLibrary(expression, names, callees);
+                if (made != null) return made;
+                throw unsupported(expression, "an array of Places or slices has one local in native code: read its elements, but do not copy the reference");
+            }
+            // An element or the length of an array of references (getDisjointMut).
+            if (expression instanceof ArrayAccessTree access && referenceArray(access.getExpression(), names) instanceof Local array) {
+                return RustRegionSource.arrayElement(array, valueType(typeOf(access)),
+                        PrimitiveSemantics.convert(scalar(access.getIndex(), names, callees), Primitive.I32));
+            }
+            if (expression instanceof MemberSelectTree select && select.getIdentifier().contentEquals("length")
+                    && referenceArray(select.getExpression(), names) instanceof Local array) {
+                return RustRegionSource.arrayLength(array);
+            }
             var otherField = objectField(expression, names);
             if (otherField != null) return new Read(otherField);
             if (expression instanceof IdentifierTree || JavaScalarControlFlow.thisField(expression)) {
@@ -2360,6 +2377,57 @@ public final class RustKernelEmitter {
             return new Borrow(arrayOf(call, element, values.size(), values), slice);
         }
 
+        /** The local that holds an array of Rust values, when the expression names one; else null. */
+        private Local referenceArray(ExpressionTree expression, Map<Element, Local> names) {
+            var local = ownedLocal(expression, names);
+            return local != null && ((RustValue) local.type()).array() ? local : null;
+        }
+
+        /**
+         * Java's varargs of a Rust library function, which are Rust's {@code [I; N]}: the values
+         * given one by one, or an array of them made at the call. Primitives may also be an array local.
+         */
+        private Expr variable(MethodInvocationTree call, TypeMirror component, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            List<? extends ExpressionTree> given = call.getArguments();
+            var primitive = Primitive.from(component.getKind());
+            if (given.size() == 1 && typeOf(given.getFirst()) instanceof ArrayType array) {
+                ExpressionTree whole = given.getFirst();
+                if (primitive != null && whole instanceof IdentifierTree && names.get(element(whole)) instanceof Local local
+                        && local.type() instanceof OwnedArray owned && owned.fixed()) return new Read(local);
+                if (primitive != null) return arrayValue(whole, array, names, callees);
+                if (!(whole instanceof NewArrayTree made) || made.getInitializers() == null) {
+                    throw unsupported(whole, "write the ranges at the call: native code has no local for an array of them");
+                }
+                given = made.getInitializers();
+            }
+            var values = new ArrayList<Expr>();
+            if (primitive != null) {
+                for (var value : given) values.add(PrimitiveSemantics.convert(scalar(value, names, callees), primitive));
+                return arrayOf(call, primitive, values.size(), values);
+            }
+            if (!(valueType(component) instanceof RustValue item)) throw unsupported(call, "this parameter type has no native form");
+            for (var value : given) {
+                var local = ownedLocal(value, names);
+                var element = local != null ? new Read(local) : scalar(value, names, callees);
+                if (!item.equals(element.type())) throw unsupported(value, "argument type disagrees with the Rust library parameter");
+                values.add(element);
+            }
+            return new StaticCall(RustRegionSource.ARRAY_OF, new Signature(new RustValue("[" + item.rust() + "; _]", RustValue.ASSIGNED, RustValue.Access.OWNED),
+                    values.stream().map(Expr::type).toList()), values, false, StaticCall.Moves.ALL);
+        }
+
+        /**
+         * The result type of a call on a reborrowed iterator. javac's type names the iterator
+         * itself (Take of a Range); the Rust value holds the reborrow (Take of &mut Range).
+         */
+        private Type reborrowed(Type result, TypeMirror declared, Type actual, boolean receiver) {
+            if (!(result instanceof RustValue value) || !value.owned() || !(actual instanceof RustValue held) || !held.rust().contains(RustValue.BY_REF)
+                    || !(valueType(declared) instanceof RustValue named)) return result;
+            int at = receiver ? value.rust().indexOf(named.rust()) : value.rust().lastIndexOf(named.rust());
+            return at < 0 ? result : new RustValue(value.rust().substring(0, at) + held.rust() + value.rust().substring(at + named.rust().length()),
+                    RustValue.ASSIGNED, value.access());
+        }
+
         private Primitive primitiveOf(ExpressionTree expression) {
             return Primitive.from(typeOf(expression).getKind());
         }
@@ -2381,6 +2449,11 @@ public final class RustKernelEmitter {
             var primitive = Primitive.from(mirror.getKind());
             if (primitive != null) return primitive;
             if (mirror.getKind() == TypeKind.VOID) return UNIT;
+            // Rust's [&mut T; N]: the array of Places, slices or Options of a Place that a library function made.
+            if (mirror instanceof ArrayType array) {
+                return valueType(array.getComponentType()) instanceof RustValue part && part.access() != RustValue.Access.COPY
+                        ? new RustValue("[" + part.rust() + "; _]", RustValue.ASSIGNED, RustValue.Access.OWNED) : null;
+            }
             if (!(mirror instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)) return null;
             String name = type.getQualifiedName().toString();
             // A native object held by native code is a value: its struct, owned where it is stored.
@@ -2508,7 +2581,7 @@ public final class RustKernelEmitter {
             if (record(mirror) != null) return record(mirror).layout();
             if (mirror instanceof ArrayType array) {
                 var element = Primitive.from(array.getComponentType().getKind());
-                return element == null ? null : new OwnedArray(element, true);
+                return element == null ? valueType(mirror) : new OwnedArray(element, true);
             }
             return mirror.getKind().isPrimitive() || valueType(mirror) instanceof RustValue ? valueType(mirror) : null;
         }
@@ -2566,7 +2639,10 @@ public final class RustKernelEmitter {
             if (component != null) return new Read(component);
             var view = sliceOf(call, target, names, callees);
             if (view != null) return view;
-            var intrinsic = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName().toString(),
+            // Overloads that differ only in the element type of their varargs are named with it.
+            var variable = target.isVarArgs() ? ((ArrayType) target.getParameters().getLast().asType()).getComponentType() : null;
+            var intrinsic = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName() + (variable == null ? ""
+                    : "<" + (variable instanceof DeclaredType declared ? declared.asElement().getSimpleName() : variable.toString()) + ">"),
                     target.getParameters().size());
             if (intrinsic == null) {
                 throw unsupported(call, library.getSimpleName() + "." + target.getSimpleName()
@@ -2605,8 +2681,20 @@ public final class RustKernelEmitter {
                 if (intrinsic.moves.moves(0) && lent(valueType(typeOf(select.getExpression())), held)) throw consumesParameter(select);
                 arguments.add(receiver);
                 parameters.add(receiver.type());
+                if (library.getQualifiedName().contentEquals(ITERATOR) && target.getSimpleName().contentEquals("byRef")) {
+                    String iterator = held.rust();
+                    for (String borrow : List.of(RustValue.BY_REF, "&mut ")) if (iterator.startsWith(borrow)) iterator = iterator.substring(borrow.length());
+                    result = new RustValue(RustValue.BY_REF + iterator, RustValue.ASSIGNED, RustValue.Access.REBORROW);
+                } else {
+                    result = reborrowed(result, typeOf(select.getExpression()), held, true);
+                }
             }
-            for (int index = 0; index < call.getArguments().size(); index++) {
+            if (variable != null) {
+                var values = variable(call, variable, names, callees);
+                arguments.add(values);
+                parameters.add(values.type());
+            }
+            for (int index = 0; index < call.getArguments().size() && variable == null; index++) {
                 if (index == constant) continue;           // given as ::<N>, not as an argument
                 var function = closure(call.getArguments().get(index), method.getParameterTypes().get(index), names, callees);
                 if (function != null) {
@@ -2640,6 +2728,10 @@ public final class RustKernelEmitter {
                 }
                 // A helper's own parameter is already a reference to the value; it is passed on.
                 boolean passedOn = lent(expected, value.type());
+                if (anyIterable && value.type() instanceof RustValue iterator && iterator.reborrows(expected)) {
+                    result = reborrowed(result, typeOf(call.getArguments().get(index)), iterator, false);
+                    expected = iterator;
+                }
                 if (passedOn && intrinsic.moves.moves(arguments.size())) throw consumesParameter(call.getArguments().get(index));
                 if (!passedOn && !expected.equals(value.type())) {
                     throw unsupported(call.getArguments().get(index), "argument type disagrees with the Rust library parameter");
@@ -2662,7 +2754,7 @@ public final class RustKernelEmitter {
             return unsupported(tree, "this call uses up a value that the caller of this method still owns; make the call where the value is created");
         }
 
-        private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator";
+        private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator", ITERATOR = "dev.rjc.rust.core.iter.Iterator";
 
         /**
          * A call of a static helper method of the native sources whose result or a parameter is a
@@ -2727,6 +2819,30 @@ public final class RustKernelEmitter {
                 "java.util.function.Consumer", new int[] {0, -2}, "java.util.function.Supplier", new int[] {0},
                 "java.util.function.BiPredicate", new int[] {0, 1, -1}, "java.util.Comparator", new int[] {0, 0, -3});
 
+        /** {@code ? super T} and {@code ? extends T} of a function type: the T that javac inferred. */
+        private static TypeMirror bound(TypeMirror argument) {
+            if (!(argument instanceof javax.lang.model.type.WildcardType wildcard)) return argument;
+            return wildcard.getSuperBound() != null ? wildcard.getSuperBound() : wildcard.getExtendsBound() != null ? wildcard.getExtendsBound() : argument;
+        }
+
+        /** The type of the value a lambda or a method reference yields, from its body. */
+        private Type yielded(ExpressionTree function) {
+            if (function instanceof com.sun.source.tree.MemberReferenceTree reference) {
+                return element(reference) instanceof ExecutableElement target ? valueType(target.getReturnType()) : null;
+            }
+            var body = ((com.sun.source.tree.LambdaExpressionTree) function).getBody();
+            if (body instanceof ExpressionTree value) return valueType(typeOf(value));
+            var returned = new ArrayList<ExpressionTree>();
+            new com.sun.source.util.TreeScanner<Void, Void>() {
+                @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree inner, Void ignored) { return null; }
+                @Override public Void visitReturn(com.sun.source.tree.ReturnTree statement, Void ignored) {
+                    if (statement.getExpression() != null) returned.add(statement.getExpression());
+                    return null;
+                }
+            }.scan(body, null);
+            return returned.isEmpty() ? null : valueType(typeOf(returned.getFirst()));
+        }
+
         /**
          * A lambda or method reference passed to a Rust library function, as a Rust closure. Null
          * when the parameter is not a function. A lambda may read locals of the method: Java
@@ -2744,7 +2860,7 @@ public final class RustKernelEmitter {
             }
             var locals = new ArrayList<Local>();
             for (int index = 0; index < shape.length - 1; index++) {
-                var parameterType = declared.getTypeArguments().get(shape[index]);
+                var parameterType = bound(declared.getTypeArguments().get(shape[index]));
                 // A record of plain values is a Copy struct, which the closure receives by value.
                 Type item = valueType(parameterType) != null ? valueType(parameterType) : recordResult(parameterType);
                 if (item == null) throw unsupported(argument, "a parameter type of this function has no native form");
@@ -2752,7 +2868,13 @@ public final class RustKernelEmitter {
             }
             int last = shape[shape.length - 1];
             Type result = last == -1 ? Primitive.BOOL : last == -2 ? UNIT : last == -3 ? Primitive.I32
-                    : valueType(declared.getTypeArguments().get(last));
+                    : valueType(bound(declared.getTypeArguments().get(last)));
+            // flatMap's function yields any IntoIterator: the type is that of the value it yields.
+            if (result == null && bound(declared.getTypeArguments().get(last)) instanceof DeclaredType yields
+                    && ((TypeElement) yields.asElement()).getQualifiedName().contentEquals(INTO_ITERATOR)
+                    && (argument instanceof com.sun.source.tree.MemberReferenceTree || argument instanceof com.sun.source.tree.LambdaExpressionTree)) {
+                result = yielded(argument);
+            }
             if (result == null) throw unsupported(argument, "the result type of this function has no native form");
             if (argument instanceof com.sun.source.tree.MemberReferenceTree reference) {
                 return new Closure(locals, yielding(reference, referenced(reference, locals, names, callees), result));

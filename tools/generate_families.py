@@ -3769,6 +3769,9 @@ def extra_rows(items):
     rows.append(Row("dev.rjc.rust.Ordering", "thenWith", 1, True, True, "__rjc_ordering_then_with",
                     wrapper("__rjc_ordering_then_with", [], ["a0: core::cmp::Ordering", "a1: impl FnOnce() -> core::cmp::Ordering"],
                             "core::cmp::Ordering", "a0.then_with(a1)", True)))
+    rows.append(Row("dev.rjc.rust.Char", "encodeUtf16", 2, False, True, "__rjc_char_encode_utf16",
+                    wrapper("__rjc_char_encode_utf16", ["'a"], ["a0: i32", "a1: &'a mut [u16]"], "&'a mut [u16]",
+                            'char::from_u32(a0 as u32).expect("the int is not a Unicode scalar value").encode_utf16(a1)', True)))
     for wide in WIDES:
         java, low = f"dev.rjc.rust.{wide.java_class}", wide.rust
         for name in ("MIN", "MAX"):
@@ -4651,7 +4654,7 @@ def main():
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
-        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + entries.rows + iterators.rows + options.rows + texts.rows + generate_shrink.rows()
+        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + atomics.rows + disjoint.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + entries.rows + iterators.rows + options.rows + texts.rows + generate_shrink.rows()
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})
@@ -4725,10 +4728,10 @@ def main():
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
         expected[NATIVE_EXCLUSIONS] = native_exclusions(
             [groups, vec, slices, deques, heaps, btrees, maps, hash_sets, hash_maps, lists, sources, iterators, walks, options],
-            [generate_atomic.JVM_ONLY, *generate_option.NOT_NATIVE.items(), *generate_iter.NOT_NATIVE.items(),
-             *generate_heap.NOT_NATIVE.items(), *generate_slice.NOT_NATIVE.items(), *generate_disjoint.NOT_NATIVE.items()],
+            [*generate_iter.NOT_NATIVE.items(),
+             *generate_heap.NOT_NATIVE.items(), *generate_slice.NOT_NATIVE.items()],
             rows)
-        expected[TABLE] = table(rows, classes, vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + walks.types + slices.types + iterators.types + sources.types + entries.types + texts.types + tuple(struct_types().items()), len(probed))
+        expected[TABLE] = table(rows, classes, vec.types + atomics.types + disjoint.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + walks.types + slices.types + iterators.types + sources.types + entries.types + texts.types + tuple(struct_types().items()), len(probed))
         expected[TEST] = test_class(groups, items)
         expected[EXAMPLE] = example(probed)
         expected[EXAMPLE_APP] = example_app(probed)

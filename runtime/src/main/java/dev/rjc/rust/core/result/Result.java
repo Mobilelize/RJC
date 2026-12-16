@@ -92,7 +92,8 @@ public sealed interface Result<T, E> extends IntoIterator<T, ResultIntoIter<T>> 
      */
     @Rust(value = "core::result::Result::iter")
     default ResultIter<T> iter() {
-        return new ResultIter<>(Ends.indexed(index -> ((Ok<T, E>) this).value(), 0, this instanceof Ok ? 1 : 0));
+        Result<T, E> self = this;
+        return new ResultIter<>(Ends.indexed(index -> ((Ok<T, E>) self).value(), 0, this instanceof Ok ? 1 : 0));
     }
 
     /**
@@ -110,7 +111,8 @@ public sealed interface Result<T, E> extends IntoIterator<T, ResultIntoIter<T>> 
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "Result<T, E>", adapted = "Rust moves the value into the iterator; a Java record is immutable, so it stays as it was")
     @Override default ResultIntoIter<T> intoIter() {
-        return new ResultIntoIter<>(Ends.indexed(index -> ((Ok<T, E>) this).value(), 0, this instanceof Ok ? 1 : 0));
+        Result<T, E> self = this;
+        return new ResultIntoIter<>(Ends.indexed(index -> ((Ok<T, E>) self).value(), 0, this instanceof Ok ? 1 : 0));
     }
 
     /**

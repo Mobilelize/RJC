@@ -1275,12 +1275,7 @@ NATIVE_TYPES = {
     "RepeatN": ("core::iter::RepeatN<{0}>", "core::iter::repeat_n({0}, 0)"),
 }
 # core::iter functions without a native form, and why (definitions/native-exclusions.tsv).
-NOT_NATIVE = {
-    "core::iter::Iterator::by_ref": "returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet",
-    "core::iter::Iterator::flat_map": "FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet",
-    "core::iter::Sum::sum": "the Java form takes the function Rust picks by the result type, a closure over GenericShunt",
-    "core::iter::Product::product": "the Java form takes the function Rust picks by the result type, a closure over GenericShunt",
-}
+NOT_NATIVE = {}
 # The free functions core::iter::{chain, zip} (core/src/iter/adapters): Java class -> row as NATIVE_SOURCES.
 NATIVE_FREE = {
     "Chain": ("chain", 2, ["A: IntoIterator", "B: IntoIterator<Item = A::Item>"], ["a0: A", "a1: B"],
@@ -1415,7 +1410,15 @@ NATIVE_TYPES.update({
     "Map": ("core::iter::Map<{2}, _>", "unreachable!()"),
     "Scan": ("core::iter::Scan<{3}, {1}, _>", "unreachable!()"),
     "Filter": ("core::iter::Filter<{1}, _>", "unreachable!()"),
+    # The closure's IntoIterator and the closure are both left to rustc.
+    "FlatMap": ("core::iter::FlatMap<{3}, _, _>", "unreachable!()"),
+    # What Option and Result give the function of sum, product and fromIter (generate_option.SHUNT_NATIVE).
+    "GenericShunt": ("RjcShunt<'_, _, {0}, {1}>", "<assigned before use>"),
 })
+NATIVE_ITERATOR["flatMap"] = (1, True, [f"I: {ITEMS_OF}", "U: IntoIterator", f"F: FnMut({JAVA_ITEM}) -> U"], ["a0: I", "mut a1: F"],
+                              f"core::iter::FlatMap<I, U, impl FnMut(I::Item) -> U>", "a0.flat_map(move |item| a1(RjcItem::java(item)))")
+# The compiler gives the result its type: a reborrow of the receiver (RustKernelEmitter.byRef).
+NATIVE_ITERATOR["byRef"] = (0, False, ["I: Iterator"], ["a0: &mut I"], "&mut I", "a0.by_ref()")
 BACK = "DoubleEndedIterator<Item: RjcItem>"
 NATIVE_DOUBLE_ENDED = {
     "nextBack": (0, False, [f"I: {BACK}"], ["a0: &mut I"], SOME, f"a0.next_back(){CARRY}"),

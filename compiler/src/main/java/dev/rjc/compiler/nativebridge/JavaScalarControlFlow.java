@@ -186,6 +186,8 @@ final class JavaScalarControlFlow {
                 }
                 var body = new ArrayList<Statement>();
                 for (var item : block.getStatements()) statement(item, null, body);
+                // A declaration may have given its local the type of a reborrowed iterator.
+                declared.replaceAll(local -> locals.stream().filter(now -> now.name().equals(local.name())).findFirst().orElse(local));
                 scoped.addAll(declared);
                 output.add(new Scope(--blockLabels, declared, body));
             }
@@ -196,8 +198,16 @@ final class JavaScalarControlFlow {
             }
             case VariableTree declaration -> {
                 if (declaration.getInitializer() != null) {
-                    output.add(store(new Place(names.get(element.apply(declaration))), null,
-                            kept(expression(declaration.getInitializer()), output)));
+                    var value = kept(expression(declaration.getInitializer()), output);
+                    var local = names.get(element.apply(declaration));
+                    // Java's type does not tell an iterator from a reborrow of one (byRef): the value does.
+                    if (value.type() instanceof RustValue given && !given.equals(local.type()) && given.reborrows(local.type())) {
+                        var reborrow = new Local(local.name(), given);
+                        locals.set(locals.indexOf(local), reborrow);
+                        names.put(element.apply(declaration), reborrow);
+                        local = reborrow;
+                    }
+                    output.add(store(new Place(local), null, value));
                 }
             }
             case ExpressionStatementTree operation -> {
@@ -230,7 +240,12 @@ final class JavaScalarControlFlow {
                     output.add(new Return(nothing()));
                     break;
                 }
-                var value = expression(ret.getExpression());
+                // A lambda that yields an owned local gives it away, as Rust's closure does.
+                var value = resultType instanceof RustValue owned && owned.owned() && ret.getExpression() instanceof IdentifierTree
+                        && names.get(element.apply(ret.getExpression())) instanceof Local local && local.type().equals(resultType)
+                        ? new StaticCall("core::convert::identity", new Signature(resultType, List.of(resultType)), List.of(new Read(local)),
+                                false, StaticCall.Moves.ALL)
+                        : expression(ret.getExpression());
                 if (resultType instanceof Primitive primitive && value.type() instanceof Primitive) {
                     value = PrimitiveSemantics.convert(value, primitive);
                 } else if (resultType.equals(RustRegionSource.TEXT_RESULT)) {
@@ -301,7 +316,8 @@ final class JavaScalarControlFlow {
             var value = expression(source);
             if (value.type() instanceof OwnedArray) array = keep(value, output);
         }
-        if (array == null || !(array.type() instanceof OwnedArray || array.type() instanceof Slice slice && slice.stableStorage())) {
+        boolean references = array != null && array.type() instanceof RustValue held && held.array();
+        if (array == null || !(references || array.type() instanceof OwnedArray || array.type() instanceof Slice slice && slice.stableStorage())) {
             throw diagnostic.apply(repeat, "a native for-each loop goes over an array");
         }
         var index = new Local(prefix + "local" + locals.size(), Primitive.I32);
@@ -315,10 +331,11 @@ final class JavaScalarControlFlow {
             throw diagnostic.apply(repeat, "the body of a native for-each loop does not assign another array to the one it goes over");
         }
         var iteration = new ArrayList<Statement>();
-        iteration.add(new If(new Binary(PrimitiveOperator.LESS, new Read(index), new ArrayLength(array)),
+        iteration.add(new If(new Binary(PrimitiveOperator.LESS, new Read(index), references ? RustRegionSource.arrayLength(array) : new ArrayLength(array)),
                 List.of(), List.of(new Break(target.exit))));
-        iteration.add(store(new Place(names.get(element.apply(repeat.getVariable()))), null,
-                new Read(new Place(array).project(new Index(new Read(index))))));
+        var item = names.get(element.apply(repeat.getVariable()));
+        iteration.add(store(new Place(item), null, references ? RustRegionSource.arrayElement(array, item.type(), new Read(index))
+                : new Read(new Place(array).project(new Index(new Read(index))))));
         if (target.continued) iteration.add(new Scope(target.next, statements));
         else iteration.addAll(statements);
         iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));

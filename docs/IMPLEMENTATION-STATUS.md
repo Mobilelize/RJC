@@ -4,6 +4,15 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### The last native exclusions (2026-12-16)
+
+The table of functions excluded from native code is empty (14 entries before). About 90 Java methods still
+have no native form and no recorded reason, mostly `fromIter` and `extend` of collections. New in native code:
+`byRef`, `flatMap`, `iter`, `intoIter` and `asRef` of `Option` and `Result` with a Copy payload, their `fromIter`, `sum`
+and `product`, `Char.encodeUtf16`, `RustString.fromUtf16` and `fromUtf8Lossy`, the atomic classes in a
+local, and `getDisjointMut` of slices and `HashMap`. Tests: the examples `IterForms`, `TextForms`, `Atomics`
+and `Disjoint` on both bridges. The limits are in D-2026-12-16-07.
+
 ### Native heap top (2026-12-16)
 
 `peekMut` of every `BinaryHeap` class, and `get`, `set` and `pop` of its result, work in native code (14

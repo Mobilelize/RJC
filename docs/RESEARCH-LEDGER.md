@@ -49,6 +49,10 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Last exclusions (D-2026-12-16-07), rust-src 1.94.1: core/src/iter/adapters/mod.rs 144-229 (GenericShunt
+  and try_process), alloc/src/string.rs 619-645 (`from_utf8_lossy`) and 719-731 (`from_utf16`),
+  core/src/slice/mod.rs 4998 and 5470-5605 (`get_disjoint_mut`), core/src/sync/atomic.rs (the orderings
+  that panic).
 - PeekMut (D-2026-12-16-06), rust-src 1.94.1: alloc/src/collections/binary_heap/mod.rs 289-365 (`Drop`
   sifts only after `DerefMut`, which first sets the length to 1) and 617 (`peek_mut`).
 - Splice (D-2026-12-16-05), rust-src 1.94.1: alloc/src/vec/mod.rs 4001-4007, alloc/src/vec/splice.rs (the

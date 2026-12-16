@@ -13,8 +13,9 @@ final class NativeIr {
     /**
      * A value of a generated Rust library type, such as {@code Option<i32>}, a tuple or
      * {@code core::cmp::Ordering}, or an owned one such as {@code Vec<i32>}. It lives in locals and
-     * expressions of one native function. It has no Java layout: it cannot be an array element, a
-     * record field or part of an exported signature. rustc checks its uses.
+     * expressions of one native function. It has no Java layout: it cannot be a record field or
+     * part of an exported signature. An array of them is a Rust value too, {@code [&mut T; N]},
+     * which only a Rust library function makes. rustc checks its uses.
      *
      * <p>How a read of a local behaves depends on the access:
      * <ul>
@@ -46,6 +47,21 @@ final class NativeIr {
 
         /** The initial value of a type that has none: a local of it starts unassigned. */
         static final String ASSIGNED = "<assigned before use>";
+
+        /**
+         * How the type of a reborrowed iterator starts ({@code Iterator.byRef}). The written
+         * lifetime sets it apart from the {@code &mut} of a helper's parameter: this reference may
+         * be given to a function that takes the iterator by value, as Rust's {@code by_ref} is for.
+         */
+        static final String BY_REF = "&'_ mut ";
+
+        /** Whether this is the other type with an iterator in it reborrowed by {@code byRef}. */
+        boolean reborrows(Type type) {
+            return type instanceof RustValue value && rust.contains(BY_REF) && rust.replace(BY_REF, "").equals(value.rust().replace(BY_REF, ""));
+        }
+
+        /** Whether this is an array of Rust values, as {@code [&mut i32; _]}: rustc infers the length. */
+        boolean array() { return rust.endsWith("; _]"); }
 
         /** The type of a closure argument: what it takes and what it yields. */
         static RustValue function(List<Type> parameters, Type result) {

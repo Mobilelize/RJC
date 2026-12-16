@@ -114,7 +114,7 @@ class RustKernelEmitterTest {
                 "return values.pop().unwrapOr(-1);", "VecI32 alias = values; return (int) alias.len();",
                 "values.push(x);", "values.append(values);",
                 "values.push((int) values.len() + y);",
-                "values.asMutSlice().getDisjointMut(0L);").entrySet()) {
+                "values.toString();").entrySet()) {
             var failure = assertThrows(IllegalArgumentException.class, () -> emit(source.replace(rejected.getKey(), rejected.getValue())),
                     rejected.getValue());
             assertTrue(!failure.getMessage().contains("cannot"), failure.getMessage());     // refused by RJC, not by javac

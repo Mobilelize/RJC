@@ -8,7 +8,8 @@ sequentially consistent: at least as strong as any Rust ordering, so every order
 honored. An ordering Rust rejects panics with Rust's message (core/src/sync/atomic.rs of the pinned
 toolchain: atomic_load, atomic_store, atomic_compare_exchange).
 
-Rust's own atomics are a later native form; these classes run on the JVM.
+In native code an atomic is Rust's own, in a local of one native method (native_rows). The classes
+here are what JVM threads share.
 
 Run through tools/generate_families.py, which writes the files and compiles the Rust program.
 """
@@ -409,9 +410,53 @@ class RustAtomicTest {{
 """
 
 
-# Why no atomic has a native form yet, for every function of the module (native-exclusions.tsv).
-JVM_ONLY = ("core::sync::atomic::", "Rust's own atomics are a later native form; these classes run on the JVM "
-            "(a native atomic must be shared with JVM threads, which a native local is not)")
+# ---- native form: a local of Rust's own atomic type ---------------------------------------------
+#
+# The atomic belongs to one native method, so no other thread sees it: a native parameter or result
+# cannot be an atomic. An ordering Rust refuses panics in Rust itself.
+
+def native_rows():
+    rows = []
+    for name in ORDERS:
+        rust = f"__rjc_atomicordering_{name.lower()}"
+        rows.append(families.Row(f"dev.rjc.rust.{ORDERING_CLASS}", name, -1, False, False, rust,
+                                 families.wrapper(rust, [], [], ORDERING, f"{ORDERING}::{name}", False)))
+    for t in TYPES:
+        name, path = class_name(t), f"{MODULE}::{class_name(t)}"
+        carrier = "bool" if t is BOOL else families.carrier_type(families.rust_signature.parse_type(t.rust))
+        there, back = ("{0}", "{0}") if carrier == t.rust else (f"{{0}} as {t.rust}", f"{{0}} as {carrier}")
+        both = "" if carrier == t.rust else f".map(|value| value as {carrier}).map_err(|value| value as {carrier})"
+        value, pair = f"{carrier}", f"core::result::Result<{carrier}, {carrier}>"
+
+        def add(rust, parameters, receiver, generics, inputs, result, body, moves=False):
+            java = {"new": "new_"}.get(rust, camel(rust))
+            wrapper = f"__rjc_{name.lower()}_{rust}"
+            rows.append(families.Row(f"dev.rjc.rust.{name}", java, parameters, receiver, rust not in ("new", "into_inner"), wrapper,
+                                     families.wrapper(wrapper, generics, inputs, result, body, rust not in ("new", "into_inner")), moves))
+
+        this = f"a0: &{path}"
+        a1 = there.format("a1")
+        add("new", 1, False, [], [f"a0: {carrier}"], path, f"{path}::new({there.format('a0')})")
+        add("load", 1, True, [], [this, f"a1: {ORDERING}"], value, back.format("a0.load(a1)"))
+        add("store", 2, True, [], [this, f"a1: {carrier}", f"a2: {ORDERING}"], "()", f"a0.store({a1}, a2)")
+        for rust in ("swap", *updates(t)):
+            add(rust, 2, True, [], [this, f"a1: {carrier}", f"a2: {ORDERING}"], value, back.format(f"a0.{rust}({a1}, a2)"))
+        if t is BOOL:
+            add("fetch_not", 1, True, [], [this, f"a1: {ORDERING}"], value, "a0.fetch_not(a1)")
+        for rust in ("compare_exchange", "compare_exchange_weak"):
+            add(rust, 4, True, [], [this, f"a1: {carrier}", f"a2: {carrier}", f"a3: {ORDERING}", f"a4: {ORDERING}"], pair,
+                f"a0.{rust}({a1}, {there.format('a2')}, a3, a4){both}")
+        call = "a3(value)" if carrier == t.rust else f"a3(value as {carrier}).map(|value| value as {t.rust})"
+        add("fetch_update", 3, True, [f"F: FnMut({carrier}) -> Option<{carrier}>"],
+            [this, f"a1: {ORDERING}", f"a2: {ORDERING}", "mut a3: F"], pair, f"a0.fetch_update(a1, a2, |value| {call}){both}")
+        add("into_inner", 0, True, [], [f"a0: {path}"], value, back.format("a0.into_inner()"), True)
+    return rows
+
+
+def native_types():
+    return ((f"dev.rjc.rust.{ORDERING_CLASS}", (ORDERING, f"{ORDERING}::SeqCst", "copy")),
+            *((f"dev.rjc.rust.{class_name(t)}", (f"{MODULE}::{class_name(t)}", f"{MODULE}::{class_name(t)}::new({'false' if t is BOOL else 0})", "owned"))
+              for t in TYPES))
 
 
 class Generated:
@@ -440,7 +485,7 @@ class Generated:
             self.count += len(found)
         self.rules = len(members(families.INTEGERS[0])) + 1 + 1      # the integer rules, fetch_not, the enum
         self.classes = len(self.rust_types)
-        self.rows, self.types = [], ()
+        self.rows, self.types = native_rows(), native_types()
 
     def rust_program(self):
         return rust_program()

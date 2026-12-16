@@ -70,12 +70,12 @@ _MEMBERS = {
          " : new Tuple2<>(none(), none());"),
         ([f"{OPTION}<&T>::copied", f"{OPTION}<&mut T>::copied"], BORROW, "default Option<T> copied()", "return this;"),
         ([f"{OPTION}::iter"], "", "default OptionIter<T> iter()",
-         "return new OptionIter<>(Ends.indexed(index -> ((Some<T>) this).value(), 0, this instanceof Some ? 1 : 0));"),
+         "Option<T> self = this;\n        return new OptionIter<>(Ends.indexed(index -> ((Some<T>) self).value(), 0, this instanceof Some ? 1 : 0));"),
         ([f"{OPTION}::iter_mut"], PLACE + "; the item is a Place into the payload",
          "static <T> OptionIterMut<T> iterMut(Place<Option<T>> self)",
          f"return new OptionIterMut<>(Ends.indexed(index -> {OPTION_PAYLOAD}, 0, self.get() instanceof Some ? 1 : 0));"),
         ([INTO], INTO_NOTE, "@Override default OptionIntoIter<T> intoIter()",
-         "return new OptionIntoIter<>(Ends.indexed(index -> ((Some<T>) this).value(), 0, this instanceof Some ? 1 : 0));", "Option<T>"),
+         "Option<T> self = this;\n        return new OptionIntoIter<>(Ends.indexed(index -> ((Some<T>) self).value(), 0, this instanceof Some ? 1 : 0));", "Option<T>"),
     ],
     "Result": [
         ([f"{RESULT}::as_mut"], PLACE_RESULT, "static <T, E> Result<Place<T>, Place<E>> asMut(Place<Result<T, E>> self)",
@@ -91,12 +91,12 @@ _MEMBERS = {
          "return self instanceof Ok<Result<T, E>, E> held ? held.value() : err(((Err<Result<T, E>, E>) self).error());"),
         ([f"{RESULT}<&T, E>::copied", f"{RESULT}<&mut T, E>::copied"], BORROW_RESULT, "default Result<T, E> copied()", "return this;"),
         ([f"{RESULT}::iter"], "", "default ResultIter<T> iter()",
-         "return new ResultIter<>(Ends.indexed(index -> ((Ok<T, E>) this).value(), 0, this instanceof Ok ? 1 : 0));"),
+         "Result<T, E> self = this;\n        return new ResultIter<>(Ends.indexed(index -> ((Ok<T, E>) self).value(), 0, this instanceof Ok ? 1 : 0));"),
         ([f"{RESULT}::iter_mut"], PLACE_RESULT + "; the item is a Place into the Ok value",
          "static <T, E> ResultIterMut<T> iterMut(Place<Result<T, E>> self)",
          f"return new ResultIterMut<>(Ends.indexed(index -> {RESULT_PAYLOAD}, 0, self.get() instanceof Ok ? 1 : 0));"),
         ([INTO], INTO_NOTE, "@Override default ResultIntoIter<T> intoIter()",
-         "return new ResultIntoIter<>(Ends.indexed(index -> ((Ok<T, E>) this).value(), 0, this instanceof Ok ? 1 : 0));", "Result<T, E>"),
+         "Result<T, E> self = this;\n        return new ResultIntoIter<>(Ends.indexed(index -> ((Ok<T, E>) self).value(), 0, this instanceof Ok ? 1 : 0));", "Result<T, E>"),
     ],
 }
 
@@ -337,6 +337,15 @@ NATIVE = (
     ("Option", "unzip", False, "T, U", "Option<(T, U)>", "(Option<T>, Option<U>)", "a0.unzip()"),
     # Option<&T> is Option<T> in Java: native code holds the value, which copied returns as it is.
     ("Option", "copied", True, "T: Copy", "Option<T>", "Option<T>", "a0"),
+    # &self of a value whose payload is Copy: the payload itself stands for Rust's &T, as with copied.
+    # rustc refuses a payload that is not Copy (a String, a Place).
+    ("Option", "asRef", True, "T: Copy", "Option<T>", "Option<T>", "a0"),
+    ("Option", "iter", True, "T: Copy", "Option<T>", "core::option::IntoIter<T>", "a0.into_iter()"),
+    # Moved, so any payload: a String or a Place too.
+    ("Option", "intoIter", True, "T", "Option<T>", "core::option::IntoIter<T>", "a0.into_iter()"),
+    ("Result", "intoIter", True, "T, E", "core::result::Result<T, E>", "core::result::IntoIter<T>", "a0.into_iter()"),
+    ("Result", "asRef", True, "T: Copy, E: Copy", "core::result::Result<T, E>", "core::result::Result<T, E>", "a0"),
+    ("Result", "iter", True, "T: Copy, E: Copy", "core::result::Result<T, E>", "core::result::IntoIter<T>", "a0.into_iter()"),
     ("Result", "transpose", False, "T, E", "core::result::Result<Option<T>, E>", "Option<core::result::Result<T, E>>", "a0.transpose()"),
     ("Result", "flatten", False, "T, E", "core::result::Result<core::result::Result<T, E>, E>", "core::result::Result<T, E>", "a0.flatten()"),
     ("Result", "copied", True, "T: Copy, E", "core::result::Result<T, E>", "core::result::Result<T, E>", "a0"),
@@ -384,11 +393,51 @@ NATIVE_PLACES = (
     ("Result", "asMut", 1, "T, E", [], "core::result::Result<&mut T, &mut E>", "a0.as_mut()"),
     ("Result", "iterMut", 1, "T, E", [], "core::result::IterMut<'_, T>", "a0.iter_mut()"),
 )
-# Functions without a native form, and why (definitions/native-exclusions.tsv).
-NOT_NATIVE = {
-    f"{OPTION}::iter": "returns OptionIter, which has no native type yet",
-    f"{RESULT}::iter": "returns ResultIter, which has no native type yet",
+# Rust's GenericShunt is private to core, and collect, sum and product pick their function by the
+# result type. The Java form gives that function as a closure, so native code needs the shunt as a
+# type of its own: the same next and size_hint (core/src/iter/adapters/mod.rs 144-229).
+SHUNT_NATIVE = """/// One item of try_process: the payload, or the residual that ends the iteration.
+trait RjcTry<T, R> { fn branch(self) -> Result<T, R>; }
+impl<T> RjcTry<T, ()> for Option<T> { #[inline] fn branch(self) -> Result<T, ()> { self.ok_or(()) } }
+impl<T, E> RjcTry<T, E> for Result<T, E> { #[inline] fn branch(self) -> Result<T, E> { self } }
+/// Rust's GenericShunt: the payloads of `iter`, up to the first residual, which it keeps.
+pub struct RjcShunt<'a, I, T, R> { iter: &'a mut I, residual: &'a mut Option<R>, payload: std::marker::PhantomData<T> }
+impl<'a, I, T, R> RjcShunt<'a, I, T, R> {
+    #[inline] fn over(iter: &'a mut I, residual: &'a mut Option<R>) -> Self { RjcShunt { iter, residual, payload: std::marker::PhantomData } }
 }
+impl<I: Iterator<Item: RjcTry<T, R>>, T, R> Iterator for RjcShunt<'_, I, T, R> {
+    type Item = T;
+    #[inline] fn next(&mut self) -> Option<T> {
+        match self.iter.next()?.branch() {
+            Ok(payload) => Some(payload),
+            Err(residual) => { *self.residual = Some(residual); None }
+        }
+    }
+    #[inline] fn size_hint(&self) -> (usize, Option<usize>) {
+        if self.residual.is_some() { (0, Some(0)) } else { (0, self.iter.size_hint().1) }
+    }
+}
+"""
+# Java class -> (residual, extra generics, item, result, value with a residual, value without).
+SHUNT_RULES = {"Option": ("()", [], "Option<T>", "Option<V>", "None", "Some(value)"),
+               "Result": ("E", ["E"], "core::result::Result<T, E>", "core::result::Result<V, E>", "Err(residual)", "Ok(value)")}
+
+
+def shunt_rows():
+    """fromIter, sum and product of Option and Result, and after them the shunt they name."""
+    rows = []
+    for java_class, (residual, extra, item, result, stopped, done) in SHUNT_RULES.items():
+        for java_name in ("fromIter", "sum", "product"):
+            name = f"__rjc_{java_class.lower()}_{java_name.lower()}_shunt"
+            kept = "_" if java_class == "Option" else "residual"
+            body = ("{ let mut iter = a0.into_iter(); let mut residual = None; "
+                    "let value = a1(RjcShunt::over(&mut iter, &mut residual)); "
+                    f"match residual {{ Some({kept}) => {stopped}, None => {done} }} }}")
+            rows.append(families.Row(f"dev.rjc.runtime.{java_class}", java_name, 2, False, True, name, families.wrapper(
+                name, ["T", *extra, "V", f"I: IntoIterator<Item = {item}>", f"F: FnOnce(RjcShunt<'_, I::IntoIter, T, {residual}>) -> V"],
+                ["a0: I", "a1: F"], result, body, True), True))
+    rows.append(families.Row("dev.rjc.rust.GenericShunt", "<shunt>", -2, False, False, "RjcShunt::over", SHUNT_NATIVE))
+    return rows
 
 
 def split_generics(text):
@@ -423,7 +472,7 @@ def native_rows():
         own = "Option<T>" if java_class == "Option" else f"{R}<T, E>"
         rows.append(families.Row(f"dev.rjc.runtime.{java_class}", java_name, parameters, False, True, name,
                                  families.wrapper(name, split_generics(generics), [f"a0: &mut {own}"] + inputs, result, body, True)))
-    return rows
+    return rows + shunt_rows()
 
 
 class Generated:

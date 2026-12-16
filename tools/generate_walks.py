@@ -739,6 +739,9 @@ NATIVE_PLACES = {"VecDequeIterMut": "std::collections::vec_deque::IterMut<'_, _>
                  "LinkedListIterMut": "std::collections::linked_list::IterMut<'_, _>",
                  "BTreeMapRangeMut": "std::collections::btree_map::RangeMut<'_, _, {1}>",
                  "OptionIterMut": "core::option::IterMut<'_, {0}>", "ResultIterMut": "core::result::IterMut<'_, {0}>",
+                 # Iter of a Copy payload: the same one item by value (generate_option.NATIVE).
+                 "OptionIter": "core::option::IntoIter<{0}>", "ResultIter": "core::result::IntoIter<{0}>",
+                 "OptionIntoIter": "core::option::IntoIter<{0}>", "ResultIntoIter": "core::result::IntoIter<{0}>",
                  **{f"{prefix}{name}": f"std::collections::{module}::{name}<'_, _, {{1}}>"
                     for prefix, module in (("BTreeMap", "btree_map"), ("HashMap", "hash_map")) for name in ("IterMut", "ValuesMut")}}
 # The iterators of two sets. The element is left to rustc as above, and none has a Default.

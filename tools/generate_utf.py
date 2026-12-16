@@ -276,12 +276,10 @@ OWNED = "an owned Rust String is a RustString; java.lang.String stands for a bor
 ADAPTED = {"from_utf8": OWNED + "; Rust moves the Vec into the String, here its bytes are copied into a buffer of its capacity and the Vec is left empty",
            "from_utf16": OWNED,
            "from_utf8_lossy": "Rust returns a Cow, borrowed when the bytes are UTF-8 and owned otherwise; either is the text, a Java String here"}
-# from_utf16 makes its error only after with_capacity has allocated inside std (string.rs 719-722),
-# and FromUtf16Error has no other public maker: native code could not reserve that first.
-NOT_NATIVE = {"from_utf16": "Rust makes its error only inside from_utf16, which allocates inside std first",
-              "from_utf8_lossy": "returns a Cow, borrowed or owned, which has no native form"}
+NOT_NATIVE = {}
 # from_utf8 allocates nothing: the String takes the Vec's buffer, or the error takes the Vec.
-NATIVE_RESULTS = {"core::result::Result<String, FromUtf8Error>": "Result<String, std::string::FromUtf8Error>"}
+NATIVE_RESULTS = {"core::result::Result<String, FromUtf8Error>": "Result<String, std::string::FromUtf8Error>",
+                  "core::result::Result<String, FromUtf16Error>": "Result<String, std::string::FromUtf16Error>"}
 # Java class -> (Rust type, a local's first value, access). Only a Vec makes a FromUtf8Error and only
 # from_utf16 a FromUtf16Error, so a local of either starts unassigned (NativeIr.RustValue.ASSIGNED).
 NATIVE_TYPES = (("dev.rjc.rust.Utf8Error", ("core::str::Utf8Error", "core::str::from_utf8(&[0xFF_u8]).unwrap_err()", "copy")),
@@ -314,7 +312,34 @@ NATIVE_BODIES = {
                          "        __rjc_reserve_string(&mut string, c.len_utf8(), false)?;\n"
                          "        string.push(c);\n"
                          "    }\n    Ok(string)"),
+    # string.rs 719-731. Only std makes a FromUtf16Error, from units that are not UTF-16: one lone
+    # surrogate, for which std allocates one byte, after the larger buffer here was given back.
+    "from_utf16": ("let mut string = String::new();\n"
+                   "    __rjc_reserve_string(&mut string, a0.len(), true)?;\n"
+                   "    for c in char::decode_utf16(a0.iter().cloned()) {\n"
+                   "        let Ok(c) = c else {\n"
+                   "            drop(string);\n"
+                   "            return Ok(String::from_utf16(&[0xD800]));\n"
+                   "        };\n"
+                   "        __rjc_reserve_string(&mut string, c.len_utf8(), false)?;\n"
+                   "        string.push(c);\n"
+                   "    }\n    Ok(Ok(string))"),
 }
+# Rust's Cow: borrowed text is the bytes themselves; owned text is written to a String of the calling
+# method, which the compiler declares for this call (RustRegionSource.textStores).
+NATIVE_LOSSY = """#[inline]
+fn __rjc_rust_string_from_utf8_lossy<'a>(a0: &'a [u8], text_store: &'a mut String) -> Result<&'a str, JavaFault> {
+    if let Ok(text) = core::str::from_utf8(a0) { return Ok(text); }
+    text_store.clear();
+    __rjc_reserve_string(text_store, a0.len(), true)?;
+    for chunk in a0.utf8_chunks() {
+        __rjc_reserve_string(text_store, chunk.valid().len() + 3, false)?;
+        text_store.push_str(chunk.valid());
+        if !chunk.invalid().is_empty() { text_store.push(char::REPLACEMENT_CHARACTER); }
+    }
+    Ok(text_store)
+}
+"""
 
 # Test inputs: bytes as hex, ':' between; UTF-16 units as hex, ';' between; "-" for none (an empty field is no argument).
 BYTES = ["-", "61:62:63", "c3:a9", "e2:82:ac", "f0:9f:98:80", "80", "c0:80", "c2", "e2:82", "e0:80:80", "e0:a0:80",

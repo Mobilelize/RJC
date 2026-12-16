@@ -333,6 +333,49 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-07 — the last native exclusions: by_ref, flat_map, sums of Options, atomics, get_disjoint_mut
+
+Every one of the 14 entries left in `definitions/native-exclusions.tsv` has a native form, within the
+limits below. The table is now empty, but it lists only functions whose generator gives a reason. A
+comparison of the `@Rust` tags with the native rows shows about 90 more Java methods without a native row
+and without a recorded reason: `fromIter` and `extend` of the collections other than Vec, `start` and `end`
+of the ranges, the sources that hold a function (`FromFn`, `OnceWith`, `RepeatWith`, `Successors`) and some
+`RustString` functions. They come next. (The SharedArray methods in that list are native by another way,
+`SharedSlices`.)
+
+- **`Option` and `Result`: `iter`, `as_ref`.** Only with a Copy payload. Native code holds the payload
+  itself, as with `copied`, so the iterator is `IntoIter`, which gives the same one item. rustc refuses a
+  String payload. `into_iter` moves the value and takes any payload. The Java bodies of these functions
+  failed on Java 8 (a lambda that reads `this` in an interface, IncompatibleClassChangeError); fixed.
+- **`char::encode_utf16`** is Rust's own function on the caller's `&mut [u16]`.
+- **`String::from_utf16`** decodes in the wrapper, with the capacity and growth of Rust's, so that a
+  refused allocation is `OutOfMemoryError`. std alone can make a `FromUtf16Error`; the wrapper lets it fail
+  on one lone surrogate, for which std allocates one byte.
+- **`String::from_utf8_lossy`** gives the bytes themselves when they are UTF-8 (Rust's borrowed Cow). Other
+  text is written to a String that the compiler declares in the calling method, one for each call
+  (`RustRegionSource.textStores`). A text kept over the next run of the same call is refused (E0499).
+- **`by_ref`** gives a reborrow (`RustValue.BY_REF`). Java's type of `it.byRef().take(2)` names the
+  iterator and not the borrow, so the type of a local is taken from the value. The iterator can be used
+  again after the last use of the borrow, as in Rust. A helper method may call it on its parameter.
+- **`flat_map`** takes a lambda that yields any native IntoIterator: a range, a chain, a vector it made.
+  The result type is the type of the lambda's value. Lambdas inside such a lambda take what they read by
+  value (`RustRegionSource.escaping`), because they can leave with the iterator.
+- **`fromIter`, `sum`, `product` of `Option` and `Result`**: Rust's GenericShunt is private, so
+  `generate_option.SHUNT_NATIVE` is the same iterator with the same `next` and `size_hint`.
+- **Atomics** are Rust's own types in a local of one native method. No other thread sees them: an atomic
+  cannot be a parameter or a result. What threads share stays the JVM class. Rust's panic for an ordering
+  it has not is Java's `Panic`. `compare_exchange_weak` is Rust's and may fail spuriously on processors
+  that do so; the Java class never does.
+- **`get_disjoint_mut`** of slices and of `HashMap` returns `[&mut T; N]`: a local whose elements are read by
+  index or by for-each, with Java's index check. `a[i].set(a[j].get())` works. The varargs are written at
+  the call, or are an array with a constant length.
+- **Limits, all refused at build time:** two elements of such an array in two locals; two elements that are
+  Options in one expression; a lambda inside a `flatMap` lambda that reads a vector of the method; a range
+  argument that reads the length of the same vector in the call. A lambda for `forEach` whose body is a
+  call with a result needs a block.
+
+No speed was measured.
+
 ### D-2026-12-16-06 — peek_mut and PeekMut::pop in native code
 
 `peek_mut` of the ten BinaryHeap classes, and `get`, `set` and `pop` of the PeekMut, are Rust's own in
@@ -1511,7 +1554,7 @@ Implemented 2026-12-10: `generate_families.native_exclusions` writes
   `copied` returns.
 - **Recorded as without a native form:** the `&mut self` functions (`take`, `replace`, `insert`,
   `get_or_insert`, `as_mut`, `iter_mut`), which take the Place of an Option; and `iter`, whose
-  OptionIter/ResultIter has no native type yet.
+  OptionIter/ResultIter had no native type then (native since D-2026-12-16-07).
 - **Verified by execution:** `RustCollections.optionShapes` over Some/None and Ok/Err of three
   values each; native equals plain Java over FFM and JNI on Java 8, 11, 17 and 21. Native
   members: 7,040.
@@ -1972,7 +2015,7 @@ source generators).
   `ports --reach` item "const generic parameters"). An element is a Place (D-2026-12-09-20), a range
   a `SliceMut*` view. The three index types are overloads of one Java name, each tagged with its
   instance (`::<usize>`, `::<Range<usize>>`, `::<RangeInclusive<usize>>`). HashMap gives
-  `Option<Place<V>>[]`. `GetDisjointMutError` is a Java enum (no native form: Rust's is Clone, not
+  `Option<Place<V>>[]`. `GetDisjointMutError` is a Java enum (native since D-2026-12-16-07; Rust's is Clone, not
   Copy). Ranges got Rust's accessors: Range's public fields `start`/`end` as methods,
   RangeInclusive `start`, `end`, `into_inner`; `exhausted()` (not Rust) gives the slice an
   exhausted inclusive range selects, as Rust's SliceIndex does.

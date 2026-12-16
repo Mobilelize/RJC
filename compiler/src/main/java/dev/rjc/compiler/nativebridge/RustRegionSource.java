@@ -235,6 +235,68 @@ final class RustRegionSource {
             }
             """;
 
+    /** {@code [a, b]} of Rust values given by value: the varargs of a Rust library function. */
+    static final String ARRAY_OF = "<array>";
+    static final String ARRAY_PLACE = "__rjc_array_place", ARRAY_VALUE = "__rjc_array_value", ARRAY_LENGTH = "__rjc_array_length";
+
+    /**
+     * Added once to a library that reads an array of mutable references, the [&mut T; N] of
+     * get_disjoint_mut. An index is checked as Java checks it.
+     */
+    static final String ARRAYS = """
+
+            /** One reference of the array, reborrowed. */
+            #[allow(dead_code)]
+            #[inline]
+            fn __rjc_array_place<'a, T: ?Sized, const N: usize>(values: &'a mut [&mut T; N], index: i32) -> Result<&'a mut T, JavaFault> {
+                values.get_mut(index as usize).map(|value| &mut **value).ok_or(JavaFault::IndexOutOfBounds(index, N as i32))
+            }
+            /** One Option of a reference, reborrowed. */
+            #[allow(dead_code)]
+            #[inline]
+            fn __rjc_array_value<'a, T, const N: usize>(values: &'a mut [Option<&mut T>; N], index: i32) -> Result<Option<&'a mut T>, JavaFault> {
+                values.get_mut(index as usize).map(|value| value.as_deref_mut()).ok_or(JavaFault::IndexOutOfBounds(index, N as i32))
+            }
+            #[allow(dead_code)]
+            #[inline]
+            fn __rjc_array_check<T, const N: usize>(_: &[T; N], index: i32) -> Result<(), JavaFault> {
+                if (index as usize) < N { Ok(()) } else { Err(JavaFault::IndexOutOfBounds(index, N as i32)) }
+            }
+            #[allow(dead_code)]
+            #[inline]
+            fn __rjc_array_length<T, const N: usize>(_: &[T; N]) -> i32 { N as i32 }
+            """;
+
+    /** Element {@code index} of a local that holds an array of Rust values: the reference, or the Option of one. */
+    static Expr arrayElement(Local array, Type element, Expr index) {
+        boolean place = element instanceof RustValue value && value.access() == RustValue.Access.REBORROW;
+        return new StaticCall(place ? ARRAY_PLACE : ARRAY_VALUE, new Signature(element, List.of(array.type(), Primitive.I32)),
+                List.of(new Read(array), index), true);
+    }
+
+    static Expr arrayLength(Local array) {
+        return new StaticCall(ARRAY_LENGTH, new Signature(Primitive.I32, List.of(array.type())), List.of(new Read(array)));
+    }
+
+    /** The wrapper that may write its text to a String of the calling method, and the argument that stands for it. */
+    private static final String TEXT_STORE = "__rjc_rust_string_from_utf8_lossy", TEXT_SLOT = "&mut __rjc_text_slot";
+
+    /**
+     * Declares a String for each call that may need one, at the start of the function: the text
+     * lives as long as the function's locals, and rustc refuses a use of it after the same call
+     * wrote the next one.
+     */
+    private static String textStores(String function) {
+        if (!function.contains(TEXT_SLOT)) return function;
+        int body = function.indexOf(" {\n") + 3, count = 0;
+        var declared = new StringBuilder();
+        for (; function.contains(TEXT_SLOT); count++) {
+            function = function.replaceFirst(TEXT_SLOT, "&mut text_store" + count);
+            declared.append("    let mut text_store").append(count).append(" = String::new();\n");
+        }
+        return function.substring(0, body) + declared + function.substring(body);
+    }
+
     /**
      * Added once to a library that exports a method with slice parameters, which are the exports
      * that call it. Besides those exports, only it and VIEW are unsafe code in this class.
@@ -707,21 +769,35 @@ final class RustRegionSource {
      */
     private static String closure(Closure closure, Set<String> checkedCalls) {
         String result = type(closure.result());
-        String head = "|" + closure.parameters().stream().map(local -> local.name() + ": " + type(local.type()))
+        String head = "|" + closure.parameters().stream()
+                .map(local -> (local.type() instanceof RustValue value && value.owned() ? "mut " : "") + local.name() + ": " + type(local.type()))
                 .collect(Collectors.joining(", ")) + "| -> " + result + " { ";
         if (closure.block() != null) {
             // The statements of a method body, as the function that yields a Result. `return`
             // leaves this function only, as Java's return leaves the lambda.
             String function = flow("|| -> Result<" + result + ", JavaFault>", closure.block(),
                     checkedCalls == null ? Set.of() : checkedCalls, true).stripTrailing();
-            return head + "__rjc_raise((" + function + ")()) }";
+            return head + "__rjc_raise((" + escaping(closure, function) + ")()) }";
         }
         String body = expression(closure.body(), checkedCalls == null ? Set.of() : checkedCalls);
         // The body leaves early when an operation of its own may fail (a checked division or read,
         // a fallible Rust function), or when it calls a method of the program that may: that call
         // is written with `?`, which nothing else in an expression is.
         if (ScalarRegion.mayFail(closure.body()) || body.contains("?")) body = "__rjc_raise((|| -> Result<" + result + ", JavaFault> { Ok(" + body + ") })())";
-        return head + body + " }";
+        return head + escaping(closure, body) + " }";
+    }
+
+    /** The start of a closure that takes parameters: closure() names each one lambda, its depth and its position. */
+    private static final Pattern CLOSURE = Pattern.compile("(?<!move )\\|(?=(?:mut )?lambda\\d+_\\d+: )");
+
+    /**
+     * The body of a closure that yields an iterator. A closure inside it may be part of that
+     * iterator (the map of a flatMap's inner iterator) and outlive the body, so it takes the
+     * variables it reads by value, as Java's lambda does. rustc refuses it when one of them is
+     * owned by the method.
+     */
+    private static String escaping(Closure closure, String body) {
+        return closure.result() instanceof RustValue value && value.owned() ? CLOSURE.matcher(body).replaceAll("move |") : body;
     }
 
     /** An argument that borrows a value for the call: an owned value, or a mutable reference that is reborrowed. */
@@ -743,15 +819,26 @@ final class RustRegionSource {
     private static String call(StaticCall call, Set<String> checkedCalls) {
         String suffix = call.fallible() || checkedCalls != null && checkedCalls.contains(call.target()) ? "?" : "";
         var arguments = call.arguments();
-        if (call.moves() != StaticCall.Moves.NONE || arguments.stream().noneMatch(RustRegionSource::borrowsOwned)) {
+        String store = call.target().equals(TEXT_STORE) ? ", " + TEXT_SLOT : "";
+        if (call.target().equals(ARRAY_OF)) {
+            return arguments.stream().map(value -> argument(true, value, checkedCalls)).collect(Collectors.joining(", ", "[", "]"));
+        }
+        // array[i].set(array[j].get()): the reference is taken after the other arguments, which may
+        // borrow the same array; the index is checked first, as Java checks it.
+        var element = arguments.size() > 1 && call.moves() == StaticCall.Moves.NONE ? heldElement(arguments.getFirst()) : null;
+        if (element == null && (call.moves() != StaticCall.Moves.NONE || arguments.stream().noneMatch(RustRegionSource::borrowsOwned))) {
             return call.target() + "(" + IntStream.range(0, arguments.size())
                     .mapToObj(index -> argument(call.moves().moves(index), arguments.get(index), checkedCalls))
-                    .collect(Collectors.joining(", ")) + ")" + suffix;
+                    .collect(Collectors.joining(", ")) + store + ")" + suffix;
         }
         var block = new StringBuilder("{ ");
         var passed = new java.util.ArrayList<String>();
         for (int index = 0; index < arguments.size(); index++) {
-            if (borrowsOwned(arguments.get(index))) {
+            if (index == 0 && element != null) {
+                block.append("__rjc_array_check(&").append(((Read) element.arguments().get(0)).place().base().name()).append(", ")
+                        .append(expression(element.arguments().get(1), checkedCalls)).append(")?; ");
+                passed.add(expression(element, checkedCalls));
+            } else if (borrowsOwned(arguments.get(index))) {
                 String lent = argument(false, arguments.get(index), checkedCalls);
                 // A function that only reads the value takes it shared, so other readers may hold it too.
                 passed.add(lent.startsWith("&mut ") && RustIntrinsic.shares(call.target(), index) ? "&" + lent.substring(5) : lent);
@@ -768,7 +855,14 @@ final class RustRegionSource {
                 passed.add("argument" + index);
             }
         }
-        return block.append(call.target()).append("(").append(String.join(", ", passed)).append(")").append(suffix).append(" }").toString();
+        return block.append(call.target()).append("(").append(String.join(", ", passed)).append(store).append(")").append(suffix).append(" }").toString();
+    }
+
+    /** The element of an array of references that an argument is, when its index is a constant or a local; else null. */
+    private static StaticCall heldElement(Expr argument) {
+        return argument instanceof StaticCall call && call.target().equals(ARRAY_PLACE)
+                && (call.arguments().get(1) instanceof Constant
+                    || call.arguments().get(1) instanceof Read read && read.place().projections().isEmpty()) ? call : null;
     }
 
     /**
@@ -899,7 +993,7 @@ final class RustRegionSource {
                     .append(" = ").append(expression(local.value(), checkedCalls)).append(";\n");
         }
         String result = expression(region.result(), checkedCalls);
-        return code.append("    ").append(checked ? "Ok(" + result + ")" : result).append("\n}\n").toString();
+        return textStores(code.append("    ").append(checked ? "Ok(" + result + ")" : result).append("\n}\n").toString());
     }
 
     static String flow(String declaration, ScalarFlow.Graph graph, Set<String> checkedCalls, boolean checked) {
@@ -914,7 +1008,7 @@ final class RustRegionSource {
         }
         declare(code, graph.locals(), assigned, "    ");
         statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked, assigned);
-        return code.append("}\n").toString();
+        return textStores(code.append("}\n").toString());
     }
 
     /** A [T; N]: its length comes from the value it is assigned, so its local starts without one. */

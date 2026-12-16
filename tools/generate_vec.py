@@ -1026,6 +1026,9 @@ class StringMember:
     def row(self):
         """The table entry and Rust wrapper for an owned String operation."""
         rust_name = f"__rjc_rust_string_{self.name}"
+        if self.name == "from_utf8_lossy":
+            return families.Row(f"dev.rjc.rust.{STRING_CLASS}", self.translation.name, 1, False, True, rust_name,
+                                generate_utf.NATIVE_LOSSY, False)
         parameters, arguments, chars, generics = [], [], [], []
         consumes = self.signature.receiver == "self"
         if self.signature.receiver:

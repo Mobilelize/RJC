@@ -166,7 +166,8 @@ public sealed interface Option<T> extends IntoIterator<T, OptionIntoIter<T>> per
      */
     @Rust(value = "core::option::Option::iter")
     default OptionIter<T> iter() {
-        return new OptionIter<>(Ends.indexed(index -> ((Some<T>) this).value(), 0, this instanceof Some ? 1 : 0));
+        Option<T> self = this;
+        return new OptionIter<>(Ends.indexed(index -> ((Some<T>) self).value(), 0, this instanceof Some ? 1 : 0));
     }
 
     /**
@@ -184,7 +185,8 @@ public sealed interface Option<T> extends IntoIterator<T, OptionIntoIter<T>> per
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "Option<T>", adapted = "Rust moves the value into the iterator; a Java record is immutable, so it stays as it was")
     @Override default OptionIntoIter<T> intoIter() {
-        return new OptionIntoIter<>(Ends.indexed(index -> ((Some<T>) this).value(), 0, this instanceof Some ? 1 : 0));
+        Option<T> self = this;
+        return new OptionIntoIter<>(Ends.indexed(index -> ((Some<T>) self).value(), 0, this instanceof Some ? 1 : 0));
     }
 
     /**
