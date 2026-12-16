@@ -4,6 +4,15 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Native shrinking (2026-12-15)
+
+`shrinkTo` and `shrinkToFit` of every `Vec`, `VecDeque`, `BinaryHeap`, `HashSet`, `HashMap` class and of
+`RustString` work in native code (110 functions; 175 exclusions left). When memory is refused they throw
+`OutOfMemoryError` and the collection is unchanged. Tests:
+`NativeExecutionTest#shrinkingMatchesStdAndSurvivesAFailedAllocation` (against std, and with an allocator
+that refuses) and the `Shrinking` example on both bridges. After removals a hash table's capacity may
+differ from std's (D-2026-12-15-15).
+
 ### Small arrays in native code (2026-12-15)
 
 A Java array of primitives with a constant length (up to 4096 bytes) is Rust's `[T; N]` on the stack:

@@ -832,7 +832,7 @@ of every `u8` function, including the ones without a rule yet.
 - A use without a row is a build error in native code, never a JVM
   call. Without a row today: functions that take a closure or a string,
   `Ord::max`/`min` (their `where Self: Sized` clause has no rule),
-  `Vec::shrink_to_fit`/`shrink_to`, and `Vec` functions with a slice or
+  and `Vec` functions with a slice or
   closure parameter.
 - Only the class from the RJC runtime on the compiler's restricted class
   path is the Rust library. A source file that declares a class with the
@@ -904,8 +904,8 @@ Rules the compiler enforces:
   compares them.
 - `with_capacity` and `split_off` allocate inside std, so their native
   form is written in `NATIVE_BODIES` from `try_reserve_exact`, `drain`
-  and `extend`. `shrink_to_fit` and `shrink_to` reallocate inside std
-  and have no native form.
+  and `extend`. `shrink_to_fit` and `shrink_to` reallocate inside std;
+  their native forms are in `tools/generate_shrink.py` (D-2026-12-15-15).
 
 #### Verification
 

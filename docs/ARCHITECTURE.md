@@ -333,6 +333,34 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-15 — `shrink_to` and `shrink_to_fit` report a refused allocation in native code
+
+The 110 functions (`Vec`, `VecDeque`, `BinaryHeap`, `HashSet`, `HashMap`, `String`) had no native form,
+because std reallocates inside them and aborts the process when that fails. Native code now shrinks by
+functions of its own (`tools/generate_shrink.py`), which throw `OutOfMemoryError` and leave the
+collection as it was. Native exclusions from 285 to 175.
+
+- **Vec, String:** `realloc` of the buffer, as std does it (raw_vec `shrink_unchecked`), so no second
+  buffer is needed and shrinking works when memory is short. This is `unsafe` code: the buffer of a
+  `Vec` comes from the global allocator with the layout of its capacity, and `from_raw_parts` takes the
+  new one, or the old one again when `realloc` fails.
+- **BinaryHeap:** the same on its buffer. Putting the buffer back compares the elements once more, O(n)
+  where std does nothing, and moves none, because they are in heap order.
+- **VecDeque:** its buffer as a `Vec`, which neither conversion reallocates, then laid out as std lays
+  it out, because `as_slices` shows where the elements wrap.
+- **HashSet, HashMap:** a new table of the size std takes, reserved first, with the same hasher.
+
+**Difference from std, hash tables only.** std compares numbers of buckets, which are not public; here
+`capacity()` decides. The two agree unless removed elements still take places in the table. Then the
+table may be rebuilt at its size, which frees those places, and rarely a smaller size is not taken: in
+180,000 random tables 115 ended larger than std's and none smaller. Rust promises only that the capacity
+stays at least the length and the requested minimum, which holds. After a removal the JVM classes do not
+follow Rust's capacity either (D-2026-12-10-14).
+
+**Found on the way:** `VecDeque.shrinkTo` on the JVM failed with `NegativeArraySizeException` for a
+minimum above `Long.MAX_VALUE` (a usize), where Rust does nothing. Fixed; rustc cases for such sizes
+were added to every collection. No speed was measured.
+
 ### D-2026-12-15-14 — Small Java arrays are Rust's `[T; N]` in native code
 
 The 84 functions `to_be_bytes`, `to_le_bytes`, `to_ne_bytes` and `from_*_bytes` of the twelve
@@ -1038,7 +1066,7 @@ in `tools/generate_vec.py`.
     allocates it.
   - A char argument is checked inside the catch.
 - **Not native, each with a recorded reason:** `into_bytes` (consumes the receiver), `retain`
-  (closure), `shrink_to_fit` and `shrink_to` (reallocate inside std).
+  (closure). `shrink_to_fit` and `shrink_to` are native since D-2026-12-15-15.
 - **Example.** `RustVectors.text` uses `push`, `push_str`, `insert`,
   `insert_str`, `as_bytes`, `remove`, `pop`, `truncate`, `split_off`,
   `is_empty`, `clear` and `reserve` with a Java `String` argument
@@ -1701,7 +1729,7 @@ Implemented 2026-12-10: `NativeForm.valued` (tools/generate_deque.py), `native_r
   out as a pointer (D-2026-12-10-03), so its entry is always 4 bytes or more; natively the entry is
   the real `(K, V)`, so a `HashMap<u8, bool>` (2 bytes) starts at a larger capacity there, which is
   what Rust gives that type.
-- **Not native:** `get_mut` (a Place), closures, iterators, entries, `try_reserve`, shrinking.
+- **Not native:** `get_mut` (a Place), closures, iterators, entries, `try_reserve`. Shrinking is native since D-2026-12-15-15.
 - **Verified by execution:** `RustCollections.map` (`HashMapI64<Integer>`: insert returning the old
   value, capacities under several `with_capacity`, `reserve` and capacity overflow, then
   `get_key_value`, `remove`, `remove_entry`, `contains_key`, `get`) and `orderedMap`
@@ -1802,7 +1830,7 @@ every collection generator that subclasses its Member), `native_row` and `native
   self is the shorter, so the reservation is made on the longer one. `with_capacity` and
   `split_off` allocate their collection inside std, so the wrapper makes it empty, reserves
   exactly (`with_capacity_in` is exact) and fills it.
-- **Not native:** `shrink_to`/`shrink_to_fit` (reallocate inside std), `try_reserve*`
+- **Not native** (`shrink_to`/`shrink_to_fit` are since D-2026-12-15-15): `try_reserve*`
   (`TryReserveError` has no native form), closures, iterators, `Place` results (`get_mut`,
   `front_mut`), `as_slices` (a tuple of slices), `binary_search` (`Result<usize, usize>`), and
   BinaryHeap `into_vec`/`into_sorted_vec` (they consume the heap; the JVM class keeps its

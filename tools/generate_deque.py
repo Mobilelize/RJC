@@ -20,6 +20,7 @@ import re
 from dataclasses import dataclass
 
 import generate_families as families
+import generate_shrink
 import generate_slice
 import generate_vec
 import generate_entries as entries
@@ -117,9 +118,9 @@ RULES = {
         head = 0;""",
     "reserve": "if (required(additional) > data.length) increased(checked(Math.max(Math.max(data.length * 2L, required(additional)), MIN_CAPACITY)));",
     "reserve_exact": "if (required(additional) > data.length) increased(checked(required(additional)));",
-    "shrink_to": """int target = Long.compareUnsigned(minCapacity, length) > 0 ? (int) Math.min(minCapacity, Integer.MAX_VALUE) : length;
-        int capacity = data.length;
-        if (capacity <= target) return;
+    "shrink_to": """int capacity = data.length;
+        if (Long.compareUnsigned(minCapacity, capacity) >= 0 || length == capacity) return;
+        int target = Math.max((int) minCapacity, length);
         boolean tailOutside = head + length >= target + 1 && head + length <= capacity;
         int next = head;
         if (length == 0) next = 0;
@@ -292,7 +293,7 @@ class NativeForm:
         return f"__rjc_reserved::<{{T}}>(a0.len(), {additional}, a0.{method}({additional}))?;"
 
 
-NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std"}
+NOT_NATIVE = {}
 # try_reserve and try_reserve_exact give Rust's Result; native code holds its TryReserveError.
 NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]", generate_vec.TRY_RESERVE_RESULT,
                   "core::result::Result<usize, usize>", "Option<&mut T>", "(&[T], &[T])", "(&mut [T], &mut [T])")
@@ -316,7 +317,8 @@ NATIVE_FORMS = {
                           "    __rjc_reserved::<{T}>(0, a0 as usize, deque.try_reserve_exact(a0 as usize))?;\n    Ok(deque)",
          "split_off": "let mut tail = std::collections::VecDeque::new();\n    let length = a0.len().saturating_sub(a1 as usize);\n"
                       "    __rjc_reserved::<{T}>(0, length, tail.try_reserve_exact(length))?;\n"
-                      "    __rjc_catch(move || { tail.extend(a0.drain(a1 as usize..)); tail })"},
+                      "    __rjc_catch(move || { tail.extend(a0.drain(a1 as usize..)); tail })",
+         **generate_shrink.DEQUE_BODIES},
         NOT_NATIVE, NATIVE_RESULTS + ("VecDeque<T>",)),
 }
 
@@ -567,7 +569,7 @@ class Member:
                 if kind != "state":
                     arguments.append(("&mut " if kind == "other" else "&") + name)
             elif kind == "size":
-                sizes = RESERVE_SIZES if self.name.startswith("try_reserve") else SIZES
+                sizes = RESERVE_SIZES if self.name.startswith(("try_reserve", "shrink_to")) else SIZES
                 code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in sizes)}] {{\n"
                 arguments.append(name)
             elif kind == "element":

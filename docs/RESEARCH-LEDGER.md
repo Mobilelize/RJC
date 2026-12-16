@@ -49,6 +49,11 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Shrinking (D-2026-12-15-15), rust-src 1.94.1: alloc/src/raw_vec/mod.rs `shrink_unchecked` 800-834;
+  alloc/src/collections/vec_deque/mod.rs `shrink_to` 1204-1303, `From<VecDeque> for Vec` 3756 (no
+  reallocation); hashbrown 0.16.1 src/raw/mod.rs `shrink_to` 889-949, `resize_inner` 2923. Prototype
+  against std: 64,008 Vec and VecDeque cases equal in contents, capacity and halves; 180,000 random hash
+  tables (inserts, removals), capacity never below the promise, 115 larger than std's after removals.
 - Small arrays (D-2026-12-15-14), rustc 1.94.1, found by tests: `let a: [i32; _];` assigned later infers N.
   A slice of a temporary array in a plain assignment is dropped too early (E0716), so each gets a
   local. `[T; N]` is Copy: rustc accepts `b = a`, so the frontend must refuse it.
@@ -2214,7 +2219,7 @@ is MIT OR Apache-2.0; no implementation was copied.
     functions have no rule (result not fixed by Rust); `abs`, `pow` and
     `next_power_of_two` for integers have none (overflow depends on the
     build profile); `shrink_to_fit` and `shrink_to` have no native form
-    (reallocation inside std); native `Vec` growth is outside the native
+    (reallocation inside std; resolved by D-2026-12-15-15); native `Vec` growth is outside the native
     memory budget; the cost of `catch_unwind` per fallible call is not
     measured, so no performance claim is made for the native library.
 - D053 (verified finding, 2026-12-07): slices. `library/core/src/slice/mod.rs`

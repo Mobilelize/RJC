@@ -4583,6 +4583,7 @@ def main():
     USE_CACHE = not args.no_cache
     try:
         import generate_vec     # it imports this module, so it is loaded here and not at the top
+        import generate_shrink
         _, items, _ = rust_snapshot.load()
         unicode = load_unicode(args.rustc)
         groups = build(items, rust_effects.load())
@@ -4621,7 +4622,7 @@ def main():
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
-        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + entries.rows + iterators.rows + options.rows + texts.rows
+        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + entries.rows + iterators.rows + options.rows + texts.rows + generate_shrink.rows()
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})

@@ -236,7 +236,7 @@ final class RustRegionSource {
 
     /**
      * Added once to a library that exports a method with slice parameters, which are the exports
-     * that call it. Besides those exports, only it and VIEW are unsafe code here.
+     * that call it. Besides those exports, only it and VIEW are unsafe code in this class.
      */
     static final String CLEAR_UPPER = """
 

@@ -25,6 +25,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 import generate_deque as deque
 import generate_disjoint
 import generate_families as families
+import generate_shrink
 import generate_slice
 import generate_walks as walks
 import generate_vec
@@ -543,7 +544,8 @@ deque.NATIVE_FORMS[SET] = deque.NativeForm(
     {"with_capacity": "let mut set = std::collections::HashSet::new();\n"
                       "    __rjc_reserved::<{T}>(0, a0 as usize, set.try_reserve(a0 as usize))?;\n    Ok(set)",
      "insert": _SET_INSERT.format(call="insert(value)"),
-     "replace": _SET_INSERT.format(call="replace(value).map(|old| old as {C})")},
+     "replace": _SET_INSERT.format(call="replace(value).map(|old| old as {C})"),
+     **generate_shrink.SET_BODIES},
     deque.NOT_NATIVE, deque.NATIVE_RESULTS + ("std::collections::HashSet<T, RandomState>",),
     ("usize", "T", "&Q", "&std::collections::HashSet<T, S, A>"))
 
@@ -560,7 +562,8 @@ deque.NATIVE_FORMS[MAP] = deque.NativeForm(
      # hashbrown 0.16.1 rustc_entry.rs 34-53: a missing key reserves one place before the vacant entry.
      "entry": "let key = a1 as {T};\n"
               "    if !a0.contains_key(&key) { __rjc_reserved::<({T}, V)>(a0.len(), 1, a0.try_reserve(1))?; }\n"
-              "    __rjc_catch(move || a0.entry(key))"},
+              "    __rjc_catch(move || a0.entry(key))",
+     **generate_shrink.MAP_BODIES},
     deque.NOT_NATIVE,
     deque.MAP_RESULTS + ("std::collections::HashMap<K, V, RandomState>",),
     ("usize", "K", "V", "&Q"), valued=True)

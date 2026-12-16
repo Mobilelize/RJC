@@ -14,6 +14,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 import re
 
 import generate_families as families
+import generate_shrink
 import generate_sources
 import rust_signature
 
@@ -104,8 +105,8 @@ NATIVE_BODIES = {
     "split_off": ("let mut tail = Vec::new();\n    __rjc_reserve(&mut tail, a0.len().saturating_sub(a1 as usize), true)?;\n"
                   "    __rjc_catch(move || { tail.extend(a0.drain(a1 as usize..)); tail })"),
 }
-# No native form: shrinking reallocates inside std and a failure there aborts the process.
-NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std"}
+NATIVE_BODIES.update(generate_shrink.VEC_BODIES)
+NOT_NATIVE = {}
 
 # Test inputs. A vector state is written capacity:elements.
 STATES = [("0:", 0, []), ("1:5", 1, [5]), ("3:1;2;3", 3, [1, 2, 3]), ("8:7;7;9", 8, [7, 7, 9])]
@@ -118,6 +119,7 @@ def states(element):
     return STATES + (FLOAT_STATES if families.is_float(element) else [])
 
 SIZES = [0, 1, 2, 3, 5, 9]
+HUGE = [2 ** 63 - 1, 2 ** 64 - 1]     # shrink_to a capacity above the present one does nothing
 SLICES = [[], [4], [4, 5, 6]]
 PREDICATES = {"gt2": ("*x > TWO", "x > 2"), "even": ("*x % TWO == ZERO", "x % 2 == 0")}
 
@@ -442,7 +444,7 @@ class Member:
                 if name != "v":
                     arguments.append(f"&mut {name}")
             elif kind == "size":
-                code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in SIZES)}] {{\n"
+                code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in SIZES + (HUGE if self.name == 'shrink_to' else []))}] {{\n"
                 arguments.append(name)
             elif kind == "element":
                 rows = ", ".join(f'("{families.element_text(self.integer, value)}", {literal(value)})' for value in self.elements())
@@ -498,7 +500,7 @@ class Member:
                 if name != "v":
                     arguments.append(name)
             elif kind == "size":
-                arguments.append(f"Long.parseLong({text})")
+                arguments.append(f"Long.parseUnsignedLong({text})")
             elif kind == "element":
                 arguments.append(families.java_parse(carrier, text))
             elif kind == "slice":
@@ -921,9 +923,9 @@ STRING_NATIVE_BODIES = {
                   "    let mut tail = String::new();\n    __rjc_reserve_string(&mut tail, a0.len() - a1 as usize, true)?;\n"
                   "    __rjc_catch(move || { tail.push_str(&a0[a1 as usize..]); a0.truncate(a1 as usize); tail })"),
 }
-STRING_NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std",
-                     **generate_utf.NOT_NATIVE}
+STRING_NOT_NATIVE = dict(generate_utf.NOT_NATIVE)
 STRING_NATIVE_BODIES.update(generate_utf.NATIVE_BODIES)
+STRING_NATIVE_BODIES.update(generate_shrink.STRING_BODIES)
 STRING_RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
 STRING_ADAPTED = {"try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError",
                   "try_reserve_exact": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError",
@@ -1100,7 +1102,7 @@ class StringMember:
                 setup += f"            let mut {name} = make_string(c_{name}, i_{name});\n"
             elif kind == "size":
                 import generate_deque
-                sizes = generate_deque.RESERVE_SIZES if self.name.startswith("try_reserve") else SIZES
+                sizes = generate_deque.RESERVE_SIZES if self.name.startswith(("try_reserve", "shrink_to")) else SIZES
                 code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in sizes)}] {{\n"
                 arguments.append(name)
             elif kind == "bounds":

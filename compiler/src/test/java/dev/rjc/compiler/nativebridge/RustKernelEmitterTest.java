@@ -113,7 +113,9 @@ class RustKernelEmitterTest {
         for (var rejected : java.util.Map.of(
                 "return values.pop().unwrapOr(-1);", "VecI32 alias = values; return (int) alias.len();",
                 "values.push(x);", "values.append(values);",
-                "values.push((int) values.len() + y);", "values.shrinkToFit();").entrySet()) {
+                "values.push((int) values.len() + y);",
+                "values.splice(new dev.rjc.rust.primitive.Tuple2<>("
+                        + "dev.rjc.rust.core.ops.Bound.included(0L), dev.rjc.rust.core.ops.Bound.unbounded()), VecI32.withCapacity(1));").entrySet()) {
             assertThrows(IllegalArgumentException.class, () -> emit(source.replace(rejected.getKey(), rejected.getValue())),
                     rejected.getValue());
         }

@@ -90,8 +90,10 @@ compiler's runtime. The inventory records audited effects and test references.
 
 <!-- rjc-dev: interop end -->
 
-Generated native regions use one explicit unsafe Rust operation, construction
+A generated native region uses one explicit unsafe Rust operation, construction
 of a raw slice in the existing read-only integer array export. Zero length
 uses an empty slice directly. All owned arrays and record values use checked
-Rust library operations. The allocator fixture has its own test-only
+Rust library operations. Support code and wrappers add their own, each with its
+reason beside it, among them the `realloc` of `__rjc_shrink_vec`
+(`tools/generate_shrink.py`, D-2026-12-15-15). The allocator fixture has its own test-only
 `GlobalAlloc` delegation, with the original system pointer and layout.

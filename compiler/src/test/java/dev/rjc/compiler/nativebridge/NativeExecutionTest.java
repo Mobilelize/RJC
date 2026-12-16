@@ -75,6 +75,7 @@ class NativeExecutionTest {
                 new Example("SliceMethods.java", "demo.nativejar.SliceMethodsApp", List.of(), List.of("SliceMethodsApp.java"), false),
                 new Example("Places.java", "demo.nativejar.PlacesApp", List.of(), List.of("PlacesApp.java"), false),
                 new Example("ByteArrays.java", "demo.nativejar.ByteArraysApp", List.of(), List.of("ByteArraysApp.java"), false),
+                new Example("Shrinking.java", "demo.nativejar.ShrinkingApp", List.of(), List.of("ShrinkingApp.java"), false),
                 new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
                 new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
                         List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),
@@ -547,6 +548,36 @@ class NativeExecutionTest {
         if (rustc.isBlank()) rustc = run(directory, 0, List.of("rustup", "which", "--toolchain", "stable", "rustc")).strip();
         run(directory, 0, List.of(rustc, "--edition=2021", "--crate-type=lib", "--emit=metadata", "-A", "warnings",
                 "-o", directory.resolve("all.rmeta").toString(), all.toString()));
+    }
+
+    /**
+     * The shrinking functions against std's own: equal elements, capacity and, for a deque, halves.
+     * With an allocator that refuses, they report it and the collection is as before; std aborts there.
+     */
+    @org.junit.jupiter.api.Test
+    void shrinkingMatchesStdAndSurvivesAFailedAllocation(@TempDir Path directory) throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        Path source = Files.writeString(directory.resolve("Nothing.java"), "public final class Nothing { "
+                + "public static int one(int x) { return dev.rjc.rust.primitive.I32.add(x, 1); } }");
+        var rust = new StringBuilder(RustKernelEmitter.translate(source, true).rust());
+        var wanted = java.util.Set.of("__rjc_vecu16_shrink_to", "__rjc_vecdequei32_shrink_to", "__rjc_binaryheapu8_shrink_to",
+                "__rjc_rust_string_shrink_to", "__rjc_hashsetu8_shrink_to", "__rjc_hashmapi64_shrink_to",
+                "__rjc_shrink_vec", "__rjc_shrink_deque");
+        var found = new java.util.HashSet<String>();
+        for (var row : RustIntrinsic.values()) {
+            if (wanted.contains(row.rustName) && found.add(row.rustName)) rust.append(row.rustSource).append('\n');
+        }
+        assertEquals(wanted, found);
+        try (var program = NativeExecutionTest.class.getResourceAsStream("/shrink_check.rs")) {
+            rust.append(new String(program.readAllBytes(), StandardCharsets.UTF_8));
+        }
+        Path program = Files.writeString(directory.resolve("shrink.rs"), rust);
+        String rustc = System.getProperty("rjc.rustc", "");
+        if (rustc.isBlank()) rustc = run(directory, 0, List.of("rustup", "which", "--toolchain", "stable", "rustc")).strip();
+        Path made = directory.resolve("shrink.exe");
+        run(directory, 0, List.of(rustc, "--edition=2021", "-C", "debug-assertions=on", "-C", "opt-level=1", "-A", "warnings",
+                "-o", made.toString(), program.toString()));
+        assertEquals("equal", run(directory, 0, List.of(made.toString())).strip());
     }
 
     private static RuntimeException iteratorBuildFailure(Path directory, String body) {

@@ -425,9 +425,9 @@ public final class VecDequeF32 implements IntoIterator<Float, VecDequeIntoIter<F
      */
     @Rust(value = "#shrink_to", part = "VecDeque<f32>")
     public void shrinkTo(long minCapacity) {
-        int target = Long.compareUnsigned(minCapacity, length) > 0 ? (int) Math.min(minCapacity, Integer.MAX_VALUE) : length;
         int capacity = data.length;
-        if (capacity <= target) return;
+        if (Long.compareUnsigned(minCapacity, capacity) >= 0 || length == capacity) return;
+        int target = Math.max((int) minCapacity, length);
         boolean tailOutside = head + length >= target + 1 && head + length <= capacity;
         int next = head;
         if (length == 0) next = 0;
