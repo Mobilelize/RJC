@@ -217,6 +217,9 @@ def closure_argument(name, shape, element, carrier, held=False):
     return f"{'move ' if held else ''}|{', '.join(names)}| {call}", bound + (" + 'a" if held else "")
 
 
+PEEK_RESULT = re.compile(r"Option<(?:(?:alloc|std)::collections::binary_heap::)?PeekMut<'_, T(?:, A)?>>")
+
+
 def splice_row(member, t):
     """Vec::splice. Rust's Splice replaces the range when it is dropped (vec/splice.rs 56-104). In
     native code that would run the replacement iterator's lambdas, and their faults, outside the
@@ -342,6 +345,8 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         kind, call = f"Option<&mut {carrier}>", call if carrier == element else f"{call}.map(|item| RjcItem::java(item))"
     elif result.text in ("(&[T], &[T])", "(&mut [T], &mut [T])"):
         kind = result.text.replace("T", element)
+    elif PEEK_RESULT.fullmatch(result.text):
+        kind = f"Option<std::collections::binary_heap::PeekMut<'_, {element}>>"
     elif result.text in ("Vec<T>", "Vec<T, A>"):
         kind = f"Vec<{element}>"
     elif result.text == "usize":

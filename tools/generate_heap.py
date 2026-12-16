@@ -21,7 +21,7 @@ import generate_slice
 import generate_walks as walks
 import generate_vec
 
-NOT_NATIVE = {"alloc::collections::binary_heap::PeekMut::pop": "a PeekMut comes only from peek_mut, which has no native form"}
+NOT_NATIVE = {}
 
 JAVA = families.JAVA
 TEST = families.TEST.with_name("RustHeapTest.java")
@@ -387,9 +387,29 @@ deque.NATIVE_FORMS[HEAP] = deque.NativeForm(
                "    __rjc_reserved::<{T}>(longer.len(), extra, longer.try_reserve(extra))?;\n"
                "    __rjc_catch(move || std::collections::BinaryHeap::append(a0, a1))",
      **generate_shrink.HEAP_BODIES},
-    {**deque.NOT_NATIVE,
-     "peek_mut": "Rust sifts the heap when the PeekMut is dropped; a native local lives to the end of its method, Java's sift comes at the heap's next use"},
-    deque.NATIVE_RESULTS + ("BinaryHeap<T>", "Vec<T>", "Vec<T, A>"))
+    deque.NOT_NATIVE, deque.NATIVE_RESULTS + ("BinaryHeap<T>", "Vec<T>", "Vec<T, A>", "Option<alloc::collections::binary_heap::PeekMut<'_, T, A>>"))
+
+# Native code holds Rust's own PeekMut, which sifts the heap when it is dropped. Java sifts at the
+# heap's next use. No program sees the difference: the PeekMut borrows the heap, and as it has a
+# Drop, rustc refuses any use of the heap before it is dropped. The element is left to rustc: Java
+# names its carrier. It has no Default, so its local starts unassigned.
+PEEK_TYPE = ("dev.rjc.rust.BinaryHeapPeekMut", ("std::collections::binary_heap::PeekMut<'_, _>", "<assigned before use>", "owned"))
+
+
+def peek_rows():
+    """The functions of a PeekMut: Deref, DerefMut (which marks the heap to be sifted) and pop."""
+    peek = "std::collections::binary_heap::PeekMut<'_, T>"
+    element = "T: Ord + Copy + RjcItem"
+    row = lambda name, parameters, instance, generics, inputs, result, body, moves=False: families.Row(
+        PEEK_TYPE[0], name, parameters, instance, True, f"__rjc_peekmut_{name}",
+        families.wrapper(f"__rjc_peekmut_{name}", generics, inputs, result, body, True), moves)
+    return [row("get", 0, True, [element], [f"a0: &{peek}"], "T::Java", "RjcItem::java(**a0)"),
+            families.Row(PEEK_TYPE[0], "set", 1, True, True, "__rjc_peekmut_set",
+                         f"#[inline]\nfn __rjc_peekmut_set<T: Ord, J>(a0: &mut {peek}, a1: J) -> Result<(), JavaFault>\n"
+                         "where for<'b> &'b mut T: RjcItem<Java = &'b mut J> {\n"
+                         "    __rjc_catch(move || *RjcItem::java(&mut **a0) = a1)\n}\n"),
+            row("pop", 1, False, [element], [f"a0: {peek}"], "T::Java",
+                "RjcItem::java(std::collections::binary_heap::PeekMut::pop(a0))", True)]
 
 
 class Generated:
@@ -413,8 +433,8 @@ class Generated:
         self.count = sum(len(group) for group in self.groups.values())
         self.rules = len(RULES) + 1
         self.classes = len(self.groups) + 1
-        self.rows = deque.native_rows(self.groups)
-        self.types = deque.native_types(self.groups, class_name, deque.NATIVE_FORMS[HEAP])
+        self.rows = deque.native_rows(self.groups) + peek_rows()
+        self.types = deque.native_types(self.groups, class_name, deque.NATIVE_FORMS[HEAP]) + (PEEK_TYPE,)
 
     def rust_program(self):
         return deque.rust_program(self.groups, SPEC)

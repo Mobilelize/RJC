@@ -4,6 +4,12 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Native heap top (2026-12-16)
+
+`peekMut` of every `BinaryHeap` class, and `get`, `set` and `pop` of its result, work in native code (14
+exclusions left). Test: the `HeapTop` example on both bridges: lowering the top in a loop, taking or
+replacing it, a written top that is popped, unsigned elements (D-2026-12-16-06).
+
 ### Native Vec::splice (2026-12-16)
 
 `splice` of every `Vec` class works in native code (12 functions; 25 exclusions left), with any native

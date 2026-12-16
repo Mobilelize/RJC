@@ -333,6 +333,22 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-06 — peek_mut and PeekMut::pop in native code
+
+`peek_mut` of the ten BinaryHeap classes, and `get`, `set` and `pop` of the PeekMut, are Rust's own in
+native code. Native exclusions from 25 to 14.
+
+- They were excluded because Rust sifts the heap when the PeekMut is dropped and Java at the heap's next
+  use. No program that compiles sees the difference: the PeekMut borrows the heap and has a `Drop`, so
+  rustc refuses any use of the heap before the drop. Native code holds Rust's own type.
+- The local of a PeekMut stands in a block of its own (or is popped) before the heap is used again, as in
+  Rust; otherwise the build fails (E0502). Use after `pop` is E0382.
+- **Left:** `BinaryHeapPeekMut.pop(heap.peekMut().unwrap()) + heap.len()` in one expression is refused,
+  because the generated `?` keeps a temporary to the end of the statement. With a local for the popped
+  value it compiles.
+
+No speed was measured.
+
 ### D-2026-12-16-05 — Vec::splice in native code
 
 `splice` of the twelve Vec classes calls Rust's own `Vec::splice` in native code. Native exclusions from 37
@@ -517,8 +533,7 @@ refuses the same half twice (E0499).
 
 **Not provided.** Functions whose Rust closure gets `&Item` (`filter`, `inspect`, `peek`,
 `max_by`) need a Copy item, which a `&mut` is not: rustc refuses them over `iter_mut`.
-`BinaryHeap::peek_mut`: Rust sifts the heap when the PeekMut is dropped, and a native local lives to
-the end of its method. `get_disjoint_mut`: an array of Places.
+`BinaryHeap::peek_mut`: native since D-2026-12-16-06. `get_disjoint_mut`: an array of Places.
 
 **All rows are compiled.** `everyNativeRustFunctionCompiles` gives rustc the whole table (4 s),
 also the functions no example calls.
@@ -1394,7 +1409,7 @@ Implemented 2026-12-10: `generate_iter.NATIVE_FREE` and `NOT_NATIVE`; `NOT_NATIV
 - **Recorded, not native yet:** `Iterator::by_ref` (a reborrowed iterator local),
   `Iterator::flat_map` (FlatMap holds the closure's IntoIterator), `Sum::sum`/`Product::product` on
   Option and Result (the Java form takes the closure Rust picks by result type), `PeekMut::pop`
-  (`peek_mut` has no native form), `into_remainder` of the `&mut` exact-chunk iterators,
+  (native since D-2026-12-16-06), `into_remainder` of the `&mut` exact-chunk iterators,
   `get_disjoint_mut` on slices and HashMap (`[&mut T; N]`, N a const generic).
 - **Result:** the inventory's "native row not generated, no reason recorded" group is empty: every
   function with Java is native or names why not.

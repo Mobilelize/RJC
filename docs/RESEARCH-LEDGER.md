@@ -49,6 +49,8 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- PeekMut (D-2026-12-16-06), rust-src 1.94.1: alloc/src/collections/binary_heap/mod.rs 289-365 (`Drop`
+  sifts only after `DerefMut`, which first sets the length to 1) and 617 (`peek_mut`).
 - Splice (D-2026-12-16-05), rust-src 1.94.1: alloc/src/vec/mod.rs 4001-4007, alloc/src/vec/splice.rs (the
   work is in `Drop`; a panic of the replacement there still lets `Drain::drop` restore the tail).
 - Heap to Vec (D-2026-12-16-04), rust-src 1.94.1: alloc/src/collections/binary_heap/mod.rs 713-731
