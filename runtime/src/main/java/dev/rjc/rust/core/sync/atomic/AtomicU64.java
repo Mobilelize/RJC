@@ -4,6 +4,7 @@ package dev.rjc.rust.core.sync.atomic;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 
 /**
@@ -208,6 +209,14 @@ public final class AtomicU64 {
             if (exchanged.isOk()) return exchanged;
             previous = exchanged.err().unwrap();
         }
+    }
+
+    /**
+     * {@code core::sync::atomic::get_mut}.
+     */
+    @Rust(value = "#get_mut", adapted = "the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does")
+    public Place<Long> getMut() {
+        return Place.<Long>of(() -> cell.get(), value -> cell.set(value));
     }
 
     /**

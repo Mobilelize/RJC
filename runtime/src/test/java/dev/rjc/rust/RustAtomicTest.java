@@ -67,7 +67,7 @@ class RustAtomicTest {
                 cases++;
             }
         }
-        assertEquals(45914, cases);
+        assertEquals(47184, cases);
     }
 
     /** Runs body on several threads at once, each the given number of times, and waits for all. */
@@ -135,6 +135,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicBool.new_(v); String r = showBool(x.load(o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicBool.new_(v); x.store(a, o); String r = "()"; yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicBool.new_(v); String r = showBool(x.swap(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicBool.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showBool(old) + " " + showBool(place.get()) + " " + showBool(x.load(o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicBool.new_(v); String r = showBool(x.fetchAnd(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_nand" -> { var x = AtomicBool.new_(v); String r = showBool(x.fetchNand(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_or" -> { var x = AtomicBool.new_(v); String r = showBool(x.fetchOr(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
@@ -171,6 +172,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicI8.new_(v); String r = showI8(x.load(o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicI8.new_(v); x.store(a, o); String r = "()"; yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicI8.new_(v); String r = showI8(x.swap(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicI8.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI8(old) + " " + showI8(place.get()) + " " + showI8(x.load(o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchAdd(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchSub(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchAnd(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
@@ -210,6 +212,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicI16.new_(v); String r = showI16(x.load(o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicI16.new_(v); x.store(a, o); String r = "()"; yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicI16.new_(v); String r = showI16(x.swap(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicI16.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI16(old) + " " + showI16(place.get()) + " " + showI16(x.load(o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchAdd(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchSub(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchAnd(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
@@ -249,6 +252,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicI32.new_(v); String r = showI32(x.load(o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicI32.new_(v); x.store(a, o); String r = "()"; yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicI32.new_(v); String r = showI32(x.swap(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicI32.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI32(old) + " " + showI32(place.get()) + " " + showI32(x.load(o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchAdd(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchSub(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchAnd(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
@@ -288,6 +292,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicI64.new_(v); String r = showI64(x.load(o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicI64.new_(v); x.store(a, o); String r = "()"; yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicI64.new_(v); String r = showI64(x.swap(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicI64.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI64(old) + " " + showI64(place.get()) + " " + showI64(x.load(o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchAdd(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchSub(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchAnd(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
@@ -327,6 +332,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicIsize.new_(v); String r = showISize(x.load(o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicIsize.new_(v); x.store(a, o); String r = "()"; yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicIsize.new_(v); String r = showISize(x.swap(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicIsize.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showISize(old) + " " + showISize(place.get()) + " " + showISize(x.load(o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchAdd(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchSub(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchAnd(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
@@ -366,6 +372,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicU8.new_(v); String r = showU8(x.load(o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicU8.new_(v); x.store(a, o); String r = "()"; yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicU8.new_(v); String r = showU8(x.swap(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicU8.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU8(old) + " " + showU8(place.get()) + " " + showU8(x.load(o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchAdd(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchSub(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchAnd(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
@@ -405,6 +412,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicU16.new_(v); String r = showU16(x.load(o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicU16.new_(v); x.store(a, o); String r = "()"; yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicU16.new_(v); String r = showU16(x.swap(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicU16.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU16(old) + " " + showU16(place.get()) + " " + showU16(x.load(o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchAdd(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchSub(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchAnd(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
@@ -444,6 +452,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicU32.new_(v); String r = showU32(x.load(o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicU32.new_(v); x.store(a, o); String r = "()"; yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicU32.new_(v); String r = showU32(x.swap(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicU32.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU32(old) + " " + showU32(place.get()) + " " + showU32(x.load(o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchAdd(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchSub(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchAnd(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
@@ -483,6 +492,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicU64.new_(v); String r = showU64(x.load(o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicU64.new_(v); x.store(a, o); String r = "()"; yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicU64.new_(v); String r = showU64(x.swap(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicU64.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU64(old) + " " + showU64(place.get()) + " " + showU64(x.load(o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchAdd(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchSub(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchAnd(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
@@ -522,6 +532,7 @@ class RustAtomicTest {
             case "load" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.load(o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
             case "store" -> { var x = AtomicUsize.new_(v); x.store(a, o); String r = "()"; yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
             case "swap" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.swap(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = AtomicUsize.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showUSize(old) + " " + showUSize(place.get()) + " " + showUSize(x.load(o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_add" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchAdd(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_sub" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchSub(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
             case "fetch_and" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchAnd(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }

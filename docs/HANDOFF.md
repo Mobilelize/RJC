@@ -5,38 +5,34 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `eee4237 70 missing implementations`.
-- **Uncommitted, finished:** the remaining functions of a slice (D-2026-12-16-09 in
-  [ARCHITECTURE.md](ARCHITECTURE.md)). It includes new files: `tools/generate_arrays.py`,
-  `ArrayWindows.java`, the 24 `Arrays*` classes, the example `SliceArrays` with its `SliceArraysApp`, and this file.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 485 tests, 0 failed, 4 min 26 s. After it only
+- Branch `guarantees`, last commit `a752406 slice functions`.
+- **Uncommitted, finished:** a `&mut` to a primitive, the rest of `Peekable`, and `try_fold` with its relatives
+  (D-2026-12-16-10 in [ARCHITECTURE.md](ARCHITECTURE.md)). It includes new files: `Try.java` in
+  `dev.rjc.runtime`, and the example `TryFolds` with its `TryFoldsApp`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 486 tests, 0 failed, 4 min 29 s. After it only
   documentation changed.
-- 10,362 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,388 members can be called from native code. Every function that the generated Java classes provide has a
   native form; `definitions/native-exclusions.tsv` lists any that does not (now one interface method).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
 
 ## What is left to port
 
-59 stable Rust functions have no Java form, and none can be ported with the rules as they are.
+36 stable Rust functions have no Java form, and none can be ported with the rules as they are.
 `python tools/rjc_dev.py ports --missing all` gives the counts, `ports --missing <type>` the functions with
 their reason.
 
 | Group | Functions | What it needs |
 |---|---|---|
-| `&mut` to a primitive (15) | `get_mut` of the 11 atomic classes; `make_ascii_lowercase` and `make_ascii_uppercase` of `u8` and `char` | `Place`, see below |
-| Reason recorded on the class (17) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default` or `Clone` of a Java type parameter |
-| Associated types (13) | `Peekable::peek_mut`, `next_if_eq`, `next_if_map`; `try_fold`, `try_for_each`, `try_rfold`; `rposition`, `partition`; `as_deref` | A rule for each trait |
+| Reason recorded on the class (18) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `partition`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default`, `Clone` or `FromIterator` of a Java type parameter |
 | A Java class for a Rust type (9) | `with_hasher`, `into_boxed_str`, `into_boxed_slice` and others | New classes, or a recorded reason |
+| Associated types (4) | `as_deref`, `as_deref_mut` of `Option` and `Result` | `Deref`: String to str, Vec to slice |
 | Other (8 entries) | `as_slice` of `Option` and `Drain`, `&mut str`, `Pin` receivers, `into_flattened` | Mixed |
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** the first group. `Place.holding(value)` is new and makes a `&mut` to a local
-variable. `Option.take(Place<Option<T>> self)` and `SliceI32.splitOffFirst(Place<SliceI32> self)` show the
-form for a `&mut self` on a value Java cannot change. `get_mut` of an atomic is different: the atomic itself is
-the receiver, so it can return a `Place` as `getMut` of a slice does. After that, `Peekable` and the `try_`
-functions.
+**Suggested next step:** types that have no Java class at all, which this list does not show. `ControlFlow`
+belongs with `try_fold` (implement `dev.rjc.runtime.Try`). `python tools/rjc_dev.py inventory` lists the rest.
 
 ## How to add a function
 

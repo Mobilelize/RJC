@@ -28,9 +28,20 @@ ITEM = "Java has no associated type: the item type is the type parameter T, and 
 MISSING = {"#collect": "B: FromIterator, chosen by the type the result goes to, which Java does not infer from; "
                        "each collection's fromIter takes the iterator",
            "#cycle": "Self: Clone: Cycle starts again from a copy of the iterator, and the Java iterators have no clone yet",
+           "#partition": "B: Default + Extend, chosen by the type the result goes to, as for collect; filter keeps one of the two halves",
            "#unzip": "FromA and FromB: Default + Extend, chosen by the type the result goes to, as for collect"}
 MOVED = "Rust moves the iterator into the result; here the result reads from it"
 
+# try_fold, try_for_each and try_rfold: the function's result says whether to go on (Try.output).
+TRY_LOOP = """R result = init;
+        for (Option<B> accumulated = Try.output(result); accumulated.isSome(); accumulated = Try.output(result)) {{
+            Option<T> item = {step}();
+            if (item.isNone()) return result;
+            result = {call};
+        }}
+        return result;"""
+TRY_NOTE = ("Rust starts from init and wraps it as Some or Ok where the iterator ends; Java cannot know which of the two R is, "
+            "so init is given wrapped: Option.some(0) or Result.ok(0). A None or an Err as init is returned at once")
 # Rust function of Iterator -> (Java declaration, Java body). The body only calls next().
 CONSUMERS = {
     "count": ("long count()", """long count = 0;
@@ -139,9 +150,14 @@ CONSUMERS = {
         }
         return true;"""),
     "by_ref": ("S byRef()", "return self();"),
+    # Rust: `accum = f(accum, x)?` until an item is missing, then from_output(accum).
+    "try_fold": ("<B, R extends Try<B>> R tryFold(R init, BiFunction<B, T, R> f)", TRY_LOOP.format(step="next", call="f.apply(accumulated.unwrap(), item.unwrap())")),
+    "try_for_each": ("<R extends Try<Tuple0>> R tryForEach(R init, Function<T, R> f)", TRY_LOOP.replace("<B>", "<Tuple0>").format(step="next", call="f.apply(item.unwrap())")),
 }
 # What a consumer does differently from Rust, beyond the item type.
 CONSUMER_NOTES = {
+    "try_fold": TRY_NOTE,
+    "try_for_each": TRY_NOTE,
     "by_ref": "Rust returns a &mut to the iterator; here the iterator itself, which an adapter made from it then reads",
     "is_sorted_by_key": "Rust's key is any PartialOrd; here a Comparable, compared as Rust's partial_cmp (a NaN key is unordered)",
 }
@@ -361,6 +377,56 @@ ADAPTERS = [
         peeked = item;
         return Option.none();
     }
+
+    /**
+     * {@code core::iter::Peekable::peek_mut}: the place of the next item, without taking it.
+     */
+    @Rust(value = "#peek_mut", adapted = "the &mut to the item is a Place over the item read ahead")
+    public Option<Place<T>> peekMut() {
+        if (peek().isNone()) return Option.none();
+        return Option.some(Place.<T>of(() -> peeked.unwrap(), value -> peeked = Option.some(value)));
+    }
+
+    /**
+     * {@code core::iter::Peekable::next_if_eq}: the next item if it equals the expected one; else it stays.
+     */
+    @Rust(value = "#next_if_eq", adapted = "Rust compares with any type the item compares with; here with another item")
+    public Option<T> nextIfEq(T expected) {
+        return nextIf(item -> RustItems.equal(item, expected));
+    }
+
+    /**
+     * {@code core::iter::Peekable::next_if_map}: takes the next item and gives the function's Ok; the
+     * item of an Err becomes the next one again.
+     */
+    @Rust("#next_if_map")
+    public <R> Option<R> nextIfMap(Function<T, Result<R, T>> f) {
+        Option<T> item = next();
+        if (item.isSome()) {
+            Result<R, T> mapped = f.apply(item.unwrap());
+            if (mapped.isOk()) return mapped.ok();
+            item = mapped.err();
+        }
+        peeked = item;
+        return Option.none();
+    }
+
+    /**
+     * {@code core::iter::Peekable::next_if_map_mut}: takes the next item if the function gives Some;
+     * else the item, as the function left it, is the next one again.
+     */
+    @Rust(value = "#next_if_map_mut", adapted = "the &mut to the item is a Place")
+    public <R> Option<R> nextIfMapMut(Function<Place<T>, Option<R>> f) {
+        Option<T> item = next();
+        if (item.isSome()) {
+            Place<T> place = Place.holding(item.unwrap());
+            Option<R> mapped = f.apply(place);
+            if (mapped.isSome()) return mapped;
+            item = Option.some(place.get());
+        }
+        peeked = item;
+        return Option.none();
+    }
 """),
 ]
 # Rust's size_hint of each adapter (core/src/iter/adapters/<name>.rs, 1.94.1): skip.rs 91, take.rs
@@ -540,7 +606,9 @@ public final class SizeHint {{
 ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B", "FlatMap": "U", "Flatten": "U", "Scan": "B"}
 IMPORTS = """import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.Result;
 import dev.rjc.runtime.RustItems;
+import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -767,19 +835,20 @@ public interface IntoIterator<T, I extends Iterator<T, I>> {{
 
 
 def double_ended_interface(items):
-    for name in ("next_back", "nth_back", "rfind", "rfold"):
+    for name in ("next_back", "nth_back", "rfind", "rfold", "try_rfold"):
         if not families.usable(items, f"{DOUBLE_ENDED}::{name}"):
             raise ValueError(f"{DOUBLE_ENDED}::{name} has a rule but is not a stable function on every packaged target")
-    if not families.usable(items, f"{ITERATOR}::rev"):
-        raise ValueError(f"{ITERATOR}::rev has a rule but is not a stable function on every packaged target")
+    for name in ("rev", "rposition"):
+        if not families.usable(items, f"{ITERATOR}::{name}"):
+            raise ValueError(f"{ITERATOR}::{name} has a rule but is not a stable function on every packaged target")
     return f"""{families.HEADER}package dev.rjc.rust;
 
 {IMPORTS}
 /**
  * Rust's {{@code core::iter::DoubleEndedIterator}}: an iterator that also yields from its end.
  *
- * <p>{{@code rev}} is a function of {{@code Iterator}} in Rust, with the bound
- * {{@code Self: DoubleEndedIterator}}; Java has no such bound on one method, so it is here. Of the
+ * <p>{{@code rev}} and {{@code rposition}} are functions of {{@code Iterator}} in Rust, with the bound
+ * {{@code Self: DoubleEndedIterator}}; Java has no such bound on one method, so they are here. Of the
  * adapters only {{@code Rev}} is double-ended here; in Rust most are when their source is.
  */
 @Rust(value = "{DOUBLE_ENDED}", adapted = "{ITEM}")
@@ -801,6 +870,15 @@ public interface DoubleEndedIterator<T, S extends DoubleEndedIterator<T, S>> ext
 {method(f"{DOUBLE_ENDED}::rfold", "<B> B rfold(B init, BiFunction<B, T, B> f)", '''B accumulated = init;
         for (Option<T> item = nextBack(); item.isSome(); item = nextBack()) accumulated = f.apply(accumulated, item.unwrap());
         return accumulated;''')}
+{method(f"{DOUBLE_ENDED}::try_rfold", "<B, R extends Try<B>> R tryRfold(R init, BiFunction<B, T, R> f)", TRY_LOOP.format(step="nextBack", call="f.apply(accumulated.unwrap(), item.unwrap())"), TRY_NOTE)}
+{method(f"{ITERATOR}::rposition", "Option<Long> rposition(Predicate<T> predicate)", '''Tuple2<Long, Option<Long>> hint = sizeHint();
+        long index = hint._0();
+        if (hint._1().isNone() || hint._1().unwrap() != index) throw new Panic("rposition needs an iterator of known length");
+        for (Option<T> item = nextBack(); item.isSome(); item = nextBack()) {
+            index--;
+            if (predicate.test(item.unwrap())) return Option.some(index);
+        }
+        return Option.none();''', "Rust has the bound ExactSizeIterator; here an iterator whose size_hint is not exact panics")}
 {method(f"{ITERATOR}::rev", "Rev<T, S> rev()", "return new Rev<>(self());", MOVED)}}}
 """
 
@@ -967,6 +1045,14 @@ ENDS = [
                "format!(\"{:?} {:?}\", first, it.count()) }", "byRef(PIPE)"),
     ("is_sorted_by", "format!(\"{:?}\", PIPE.is_sorted_by(|a, b| a.val() <= b.val()))", "show(PIPE.isSortedBy((a, b) -> val(a) <= val(b)))"),
     ("is_sorted_by_key", "format!(\"{:?}\", PIPE.is_sorted_by_key(|v| v.val() % 4))", "show(PIPE.isSortedByKey(v -> val(v) % 4))"),
+    # Stopped by an item and not, and what is left; then with a Result.
+    ("try_fold", "{ let mut it = PIPE; let a = it.try_fold(0i64, |sum, v| if v.val() == 2 { None } else { Some(sum.wrapping_mul(3).wrapping_add(v.val())) }); "
+                 "let b: Result<i64, i64> = it.try_fold(1i64, |sum, v| if v.val() > 7 { Err(v.val()) } else { Ok(sum.wrapping_mul(5).wrapping_add(v.val())) }); "
+                 "format!(\"{:?} {:?} {:?}\", a, b, it.count()) }", "tryFold(PIPE)"),
+    ("try_for_each", "{ let mut it = PIPE; let mut sum = 0i64; "
+                     "let a = it.try_for_each(|v| { sum = sum.wrapping_mul(3).wrapping_add(v.val()); if v.val() == 2 { None } else { Some(()) } }); "
+                     "let b: Result<(), i64> = it.try_for_each(|v| if v.val() > 7 { Err(v.val()) } else { Ok(()) }); "
+                     "format!(\"{:?} {:?} {:?} {:?}\", a, b, sum, it.count()) }", "tryForEach(PIPE)"),
     # size_hint before any item, after one, and after two more.
     ("size_hint", "{ let mut it = PIPE; let a = it.size_hint(); it.next(); let b = it.size_hint(); let _ = it.nth(1); "
                   "format!(\"{:?} {:?} {:?}\", a, b, it.size_hint()) }", "hints(PIPE)"),
@@ -979,6 +1065,24 @@ SPECIAL_ENDS = [
     ("peek", "{ let mut it = PIPE; let first = format!(\"{:?}\", it.peek()); let again = format!(\"{:?}\", it.peek()); "
              "format!(\"{} {} {:?} {:?} {:?} {:?}\", first, again, it.next_if(|v| v.val() > 2), it.next_if(|v| v.val() > 2), it.next(), it.count()) }",
      "peeked(PIPE)", "peekable"),
+    ("next_if_eq", "{ let mut it = PIPE; let first = it.clone().next(); let other = it.clone().nth(1); let mut out = String::new(); "
+                   "if let Some(v) = other { out += &format!(\"{:?} \", it.next_if_eq(&v)); } "
+                   "if let Some(v) = first { out += &format!(\"{:?} \", it.next_if_eq(&v)); out += &format!(\"{:?} \", it.next_if_eq(&v)); } "
+                   "format!(\"{}{:?}\", out, it.count()) }", "nextIfEq(PIPE, PIPE, PIPE)", "peekable"),
+    ("next_if_map", "{ let mut it = PIPE; let mut out = String::new(); for _ in 0..3 { "
+                    "out += &format!(\"{:?} \", it.next_if_map(|v| if v.val() % 2 != 0 { Ok(v.val() * 2) } else { Err(v) })); } "
+                    "format!(\"{}{:?} {:?}\", out, it.next(), it.count()) }", "nextIfMap(PIPE)", "peekable"),
+    # The place gets the second item, so that what is written shows in the item that stays.
+    ("peek_mut", "{ let mut it = PIPE; let other = it.clone().nth(1); let mut out = String::new(); "
+                 "if let (Some(place), Some(v)) = (it.peek_mut(), other.clone()) { out += &format!(\"{:?} \", place); *place = v; } "
+                 "out += &format!(\"{:?} \", it.peek()); out += &format!(\"{:?} \", it.next()); out += &format!(\"{:?} \", it.peek_mut()); "
+                 "out += &format!(\"{:?} \", it.next_if_map_mut(|p| { let old = p.val(); if let Some(v) = other.clone() { *p = v; } if old % 2 != 0 { Some(old) } else { None } })); "
+                 "format!(\"{}{:?} {:?}\", out, it.next(), it.count()) }", "peekMut(PIPE, PIPE)", "peekable"),
+    ("try_rfold", "{ let mut it = PIPE; let a = it.try_rfold(0i64, |sum, v| if v.val() == 2 { None } else { Some(sum.wrapping_mul(3).wrapping_add(v.val())) }); "
+                  "let b: Result<i64, i64> = it.try_rfold(1i64, |sum, v| if v.val() > 7 { Err(v.val()) } else { Ok(sum.wrapping_mul(5).wrapping_add(v.val())) }); "
+                  "format!(\"{:?} {:?} {:?}\", a, b, it.count()) }", "tryRfold(PIPE)", "ends"),
+    ("rposition", "{ let mut it = PIPE; let a = it.rposition(|v| v.val() < 3); let b = it.rposition(|v| v.val() > 100); format!(\"{:?} {:?} {:?}\", a, b, it.count()) }",
+     "rposition(PIPE)", "ends"),
 ]
 
 
@@ -1079,6 +1183,8 @@ def test_class():
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
+import dev.rjc.runtime.Result;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -1152,6 +1258,76 @@ class RustIterTest {{
                 + " " + show(iterator.next()) + " " + show(iterator.count());
     }}
 
+    private static Option<Long> foldOption(Long sum, Object item) {{
+        return when(val(item) != 2, sum * 3 + val(item));
+    }}
+
+    private static Result<Long, Long> foldResult(Long sum, Object item) {{
+        return val(item) > 7 ? Result.err(val(item)) : Result.ok(sum * 5 + val(item));
+    }}
+
+    private static <T, I extends Iterator<T, I>> String tryFold(Iterator<T, I> iterator) {{
+        Option<Long> a = iterator.tryFold(Option.some(0L), (sum, v) -> foldOption(sum, v));
+        Result<Long, Long> b = iterator.tryFold(Result.ok(1L), (sum, v) -> foldResult(sum, v));
+        return show(a) + " " + show(b) + " " + iterator.count();
+    }}
+
+    private static <T, I extends DoubleEndedIterator<T, I>> String tryRfold(DoubleEndedIterator<T, I> iterator) {{
+        Option<Long> a = iterator.tryRfold(Option.some(0L), (sum, v) -> foldOption(sum, v));
+        Result<Long, Long> b = iterator.tryRfold(Result.ok(1L), (sum, v) -> foldResult(sum, v));
+        return show(a) + " " + show(b) + " " + iterator.count();
+    }}
+
+    private static <T, I extends Iterator<T, I>> String tryForEach(Iterator<T, I> iterator) {{
+        long[] sum = {{0}};
+        Option<Tuple0> a = iterator.tryForEach(Option.some(Tuple0.UNIT), v -> {{
+            sum[0] = sum[0] * 3 + val(v);
+            return val(v) == 2 ? Option.none() : Option.some(Tuple0.UNIT);
+        }});
+        Result<Tuple0, Long> b = iterator.tryForEach(Result.ok(Tuple0.UNIT), v -> val(v) > 7 ? Result.err(val(v)) : Result.ok(Tuple0.UNIT));
+        return show(a) + " " + show(b) + " " + sum[0] + " " + iterator.count();
+    }}
+
+    private static <T, I extends DoubleEndedIterator<T, I>> String rposition(DoubleEndedIterator<T, I> iterator) {{
+        return show(iterator.rposition(v -> val(v) < 3)) + " " + show(iterator.rposition(v -> val(v) > 100)) + " " + iterator.count();
+    }}
+
+    private static <T, I extends Iterator<T, I>> String nextIfEq(Peekable<T, I> iterator, Peekable<T, I> again, Peekable<T, I> other) {{
+        Option<T> first = again.next();
+        Option<T> second = other.nth(1L);
+        String out = "";
+        if (second.isSome()) out += show(iterator.nextIfEq(second.unwrap())) + " ";
+        if (first.isSome()) out += show(iterator.nextIfEq(first.unwrap())) + " " + show(iterator.nextIfEq(first.unwrap())) + " ";
+        return out + iterator.count();
+    }}
+
+    private static <T, I extends Iterator<T, I>> String nextIfMap(Peekable<T, I> iterator) {{
+        String out = "";
+        for (int turn = 0; turn < 3; turn++) {{
+            Option<Long> mapped = iterator.nextIfMap(v -> val(v) % 2 != 0 ? Result.ok(val(v) * 2) : Result.err(v));
+            out += show(mapped) + " ";
+        }}
+        return out + show(iterator.next()) + " " + iterator.count();
+    }}
+
+    private static <T, I extends Iterator<T, I>> String peekMut(Peekable<T, I> iterator, Peekable<T, I> again) {{
+        Option<T> other = again.nth(1L);
+        String out = "";
+        Option<Place<T>> place = iterator.peekMut();
+        if (place.isSome() && other.isSome()) {{
+            out += show(place.unwrap().get()) + " ";
+            place.unwrap().set(other.unwrap());
+        }}
+        out += show(iterator.peek()) + " " + show(iterator.next()) + " ";
+        out += show(iterator.peekMut().map(next -> next.get())) + " ";
+        Option<Long> mapped = iterator.nextIfMapMut(p -> {{
+            long old = val(p.get());
+            if (other.isSome()) p.set(other.unwrap());
+            return when(old % 2 != 0, old);
+        }});
+        return out + show(mapped) + " " + show(iterator.next()) + " " + iterator.count();
+    }}
+
     private static IterI32 source(int[] data) {{
         return new IterI32(data, 0, data.length);
     }}
@@ -1171,6 +1347,8 @@ class RustIterTest {{
     private static String show(Object value) {{
         if (value instanceof Option.Some<?> some) return "Some(" + show(some.value()) + ")";
         if (value instanceof Option.None<?> none) return "None";
+        if (value instanceof Result.Ok<?, ?> ok) return "Ok(" + show(ok.value()) + ")";
+        if (value instanceof Result.Err<?, ?> err) return "Err(" + show(err.error()) + ")";
         if (value instanceof Tuple2<?, ?> pair) return "(" + show(pair._0()) + ", " + show(pair._1()) + ")";
         return String.valueOf(value);
     }}
@@ -1230,6 +1408,7 @@ class RustIterTest {{
 
 # What a Java value of an iterator's item is: a reference is read, an unsigned integer is carried
 # by the signed Java type of its width, usize and isize by long.
+SIGNED = (("u8", "i8"), ("u32", "i32"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"))     # carried by another type of the same bits
 ITEM_TRAIT = """/// The Java value of an item a Rust iterator yields.
 #[allow(dead_code)]
 trait RjcItem { type Java; fn java(self) -> Self::Java; }
@@ -1255,7 +1434,28 @@ impl<'a, T: RjcSame> RjcItem for &'a mut T { type Java = &'a mut T; #[inline] fn
 // the reference is given up for the new one, which has its lifetime.
 const _: () = assert!(size_of::<{rust}>() == size_of::<{java}>() && align_of::<{rust}>() == align_of::<{java}>());
 impl<'a> RjcItem for &'a mut {rust} {{ type Java = &'a mut {java}; #[inline] fn java(self) -> &'a mut {java} {{ unsafe {{ &mut *(self as *mut {rust} as *mut {java}) }} }} }}
-""" for rust, java in (("u8", "i8"), ("u32", "i32"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"))) + """impl<A: RjcItem, B: RjcItem> RjcItem for (A, B) { type Java = (A::Java, B::Java); #[inline] fn java(self) -> Self::Java { (RjcItem::java(self.0), RjcItem::java(self.1)) } }
+""" for rust, java in SIGNED) + """impl<A: RjcItem, B: RjcItem> RjcItem for (A, B) { type Java = (A::Java, B::Java); #[inline] fn java(self) -> Self::Java { (RjcItem::java(self.0), RjcItem::java(self.1)) } }
+"""
+# What Peekable needs of an item beside its Java value. The first is part of the item trait's row, as it calls nothing of it.
+BACK_TRAIT = """/// A type whose Java value gives the type back: the item a function returns to the iterator.
+#[allow(dead_code)]
+trait RjcBack: RjcItem { fn rust(value: Self::Java) -> Self; }
+impl<T: RjcSame + RjcItem<Java = T>> RjcBack for T { #[inline] fn rust(value: T) -> T { value } }
+""" + "".join(f"impl RjcBack for {rust} {{ #[inline] fn rust(value: {java}) -> {rust} {{ value as {rust} }} }}\n" for rust, java in SIGNED) + """\
+impl RjcBack for char { #[inline] fn rust(value: i32) -> char { char::from_u32(value as u32).expect("the int is not a Unicode scalar value") } }
+impl RjcBack for String { #[inline] fn rust(value: String) -> String { value } }
+impl<'a> RjcBack for &'a str { #[inline] fn rust(value: &'a str) -> &'a str { value } }
+"""
+SLOT_TRAIT = """/// A type whose memory is that of its Java value, so that a &mut of it is a Place.
+trait RjcSlot { type Java; fn slot(&mut self) -> &mut Self::Java; }
+impl<T: RjcSame> RjcSlot for T { type Java = T; #[inline] fn slot(&mut self) -> &mut T { self } }
+""" + "".join(f"impl RjcSlot for {rust} {{ type Java = {java}; #[inline] fn slot(&mut self) -> &mut {java} {{ RjcItem::java(self) }} }}\n" for rust, java in SIGNED)
+# What try_fold and its relatives ask of Option and Result: core::ops::Try is unstable, so the
+# function's answer is turned into a Result whose error is the answer itself.
+TRY_TRAIT = """/// What the unstable core::ops::Try says of Option and Result.
+trait RjcAnswer: Sized { type Output; fn answer(self) -> Result<Self::Output, Self>; fn output(value: Self::Output) -> Self; }
+impl<B> RjcAnswer for Option<B> { type Output = B; #[inline] fn answer(self) -> Result<B, Self> { self.ok_or(None) } #[inline] fn output(value: B) -> Self { Some(value) } }
+impl<B, E> RjcAnswer for Result<B, E> { type Output = B; #[inline] fn answer(self) -> Result<B, Self> { self.map_err(Err) } #[inline] fn output(value: B) -> Self { Ok(value) } }
 """
 ITEMS_OF = "Iterator<Item: RjcItem>"
 SOME = "Option<<I::Item as RjcItem>::Java>"
@@ -1402,6 +1602,16 @@ NATIVE_OWN = {
         "peek": (0, False, [f"I: {COPIED}"], ["a0: &mut core::iter::Peekable<I>"], SOME, f"a0.peek().map(|item| RjcItem::java(*item))"),
         "nextIf": (1, False, [f"I: {COPIED}", PREDICATE], ["a0: &mut core::iter::Peekable<I>", "mut a1: F"], SOME,
                    f"a0.next_if(|item| a1(RjcItem::java(*item))){CARRY}"),
+        # The Java value compares as Rust's item does: the same bits, or the same f32, str or slice.
+        "nextIfEq": (1, False, ["I: Iterator<Item: RjcItem<Java: PartialEq> + Copy>"], ["a0: &mut core::iter::Peekable<I>", f"a1: {JAVA_ITEM}"], SOME,
+                     f"a0.next_if(|item| RjcItem::java(*item) == a1){CARRY}"),
+        "nextIfMap": (1, False, ["I: Iterator<Item: RjcBack>", "R", f"F: FnOnce({JAVA_ITEM}) -> core::result::Result<R, {JAVA_ITEM}>"],
+                      ["a0: &mut core::iter::Peekable<I>", "a1: F"], "Option<R>",
+                      "a0.next_if_map(|item| a1(RjcItem::java(item)).map_err(|item| RjcBack::rust(item)))"),
+        "nextIfMapMut": (1, False, ["I: Iterator<Item: RjcSlot>", "R", "F: FnOnce(&mut <I::Item as RjcSlot>::Java) -> Option<R>"],
+                         ["a0: &mut core::iter::Peekable<I>", "a1: F"], "Option<R>", "a0.next_if_map_mut(|item| a1(RjcSlot::slot(item)))"),
+        "peekMut": (0, False, ["I: Iterator<Item: RjcSlot>"], ["a0: &mut core::iter::Peekable<I>"], "Option<&mut <I::Item as RjcSlot>::Java>",
+                    "a0.peek_mut().map(|item| RjcSlot::slot(item))"),
     },
 }
 NATIVE_TYPES.update({
@@ -1430,6 +1640,18 @@ NATIVE_ITERATOR["flatMap"] = (1, True, [f"I: {ITEMS_OF}", "U: IntoIterator", f"F
                               f"core::iter::FlatMap<I, U, impl FnMut(I::Item) -> U>", "a0.flat_map(move |item| a1(RjcItem::java(item)))")
 # The compiler gives the result its type: a reborrow of the receiver (RustKernelEmitter.byRef).
 NATIVE_ITERATOR["byRef"] = (0, False, ["I: Iterator"], ["a0: &mut I"], "&mut I", "a0.by_ref()")
+
+
+def try_rule(rust, step, bound=ITEMS_OF, output="", taken="R::Output, "):
+    """try_fold and its relatives: Rust's own function over the answers turned into Results."""
+    call = "a2(RjcItem::java(item))" if not taken else "a2(accumulated, RjcItem::java(item))"
+    return (2, "rest", [f"I: {bound}", f"R: RjcAnswer{output}", f"F: FnMut({taken}{JAVA_ITEM}) -> R"], ["a0: &mut I", "a1: R", "mut a2: F"], "R",
+            f"match RjcAnswer::answer(a1) {{ Err(stopped) => stopped, Ok({'first' if taken else '()'}) => match a0.{rust}({step} RjcAnswer::answer({call})) "
+            "{ Ok(value) => R::output(value), Err(stopped) => stopped } }")
+
+
+NATIVE_ITERATOR["tryFold"] = try_rule("try_fold", "first, |accumulated, item|")
+NATIVE_ITERATOR["tryForEach"] = try_rule("try_for_each", "|item|", output="<Output = ()>", taken="")
 BACK = "DoubleEndedIterator<Item: RjcItem>"
 NATIVE_DOUBLE_ENDED = {
     "nextBack": (0, False, [f"I: {BACK}"], ["a0: &mut I"], SOME, f"a0.next_back(){CARRY}"),
@@ -1439,6 +1661,9 @@ NATIVE_DOUBLE_ENDED = {
               ["a0: &mut I", "mut a1: F"], SOME, f"a0.rfind(|item| a1(RjcItem::java(*item))){CARRY}"),
     "rfold": (2, True, [f"I: {BACK}", "B", "F: FnMut(B, <I::Item as RjcItem>::Java) -> B"], ["a0: I", "a1: B", "mut a2: F"], "B",
               "a0.rfold(a1, |accumulated, item| a2(accumulated, RjcItem::java(item)))"),
+    "tryRfold": try_rule("try_rfold", "first, |accumulated, item|", BACK),
+    "rposition": (1, False, [f"I: {BACK} + ExactSizeIterator", PREDICATE], ["a0: &mut I", "mut a1: F"], "Option<i64>",
+                  "a0.rposition(|item| a1(RjcItem::java(item))).map(|index| index as i64)"),
 }
 
 
@@ -1491,8 +1716,11 @@ def native_rows(slice_iterators):
             parameters, moves, generics, inputs, result, body = NATIVE_ITERATOR[java_name]
             rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, True, True,
                                      f"__rjc_iterator_{java_name}", "", moves))
-    # After the wrappers: the compiler adds a table entry when the code before it names it.
-    rows.append(families.Row("dev.rjc.rust.Iterator", "<item>", -2, False, False, "RjcItem::java", ITEM_TRAIT + generate_text_iter.ITEM_IMPLS))
+    # After the wrappers: the compiler adds a table entry when the code before it names it,
+    # so this one, which calls the item trait, stands before it.
+    rows.append(families.Row("dev.rjc.rust.Peekable", "<slot>", -2, False, False, "RjcSlot::slot", SLOT_TRAIT))
+    rows.append(families.Row("dev.rjc.rust.Iterator", "<item>", -2, False, False, "RjcItem::java", ITEM_TRAIT + BACK_TRAIT + generate_text_iter.ITEM_IMPLS))
+    rows.append(families.Row("dev.rjc.rust.Iterator", "<answer>", -2, False, False, "RjcAnswer::answer", TRY_TRAIT))
     return rows
 
 
@@ -1549,7 +1777,7 @@ class Generated:
         sourced = sum(2 + source.back for source in SOURCES_ITER)
         # ... and into_iter, of the trait and of every iterator.
         # ... and size_hint: the default, each adapter's, Rev's and the sources'.
-        self.rules = len(CONSUMERS) + len(ADAPTERS) + 5 + len(ADAPTERS) + 2 + own + 2 + sourced + 1 + len(HINTS) + 1 + len(SOURCE_HINTS)
+        self.rules = len(CONSUMERS) + len(ADAPTERS) + 7 + len(ADAPTERS) + 2 + own + 2 + sourced + 1 + len(HINTS) + 1 + len(SOURCE_HINTS)
         self.count = self.rules + 1         # next of Iterator itself
         self.classes = len(self.rust_types)
         self.rows, self.types = native_rows(slice_iterators), native_types()

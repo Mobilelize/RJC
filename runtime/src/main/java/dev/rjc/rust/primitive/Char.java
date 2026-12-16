@@ -949,4 +949,20 @@ public final class Char {
     public static <I extends Iterator<Character, I>> DecodeUtf16<I> decodeUtf16(IntoIterator<Character, I> iter) {
         return new DecodeUtf16<>(iter.intoIter());
     }
+
+    /**
+     * {@code char::make_ascii_uppercase}: {@code const fn(&mut self)}.
+     */
+    @Rust(value = "#make_ascii_uppercase", adapted = "a Java primitive has no reference; the &mut to it is the Place that holds it")
+    public static void makeAsciiUppercase(dev.rjc.runtime.Place<Integer> self) {
+        self.set(toAsciiUppercase(self.get()));
+    }
+
+    /**
+     * {@code char::make_ascii_lowercase}: {@code const fn(&mut self)}.
+     */
+    @Rust(value = "#make_ascii_lowercase", adapted = "a Java primitive has no reference; the &mut to it is the Place that holds it")
+    public static void makeAsciiLowercase(dev.rjc.runtime.Place<Integer> self) {
+        self.set(toAsciiLowercase(self.get()));
+    }
 }

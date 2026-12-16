@@ -81,7 +81,7 @@ class RustTextIterTest {
                 cases++;
             }
         }
-        assertEquals(1914, cases);
+        assertEquals(2172, cases);
     }
 
     @Test void anIntThatIsNoCharIsRefused() {
@@ -108,6 +108,9 @@ class RustTextIterTest {
             case "escape_byte ends" -> ends(U8.escapeAscii((byte) code(argument)));
             case "escape_ascii" -> escapes(bytes(argument));
             case "escape_ascii ends" -> ends(bytes(argument).escapeAscii());
+            case "make_ascii_byte" -> madeAscii((byte) code(argument));
+            case "make_ascii_uppercase all" -> allMade(Char::makeAsciiUppercase);
+            case "make_ascii_lowercase all" -> allMade(Char::makeAsciiLowercase);
             case "utf8_chunks" -> chunks(bytes(argument));
             case "utf8_chunks random" -> random(Integer.parseInt(argument));
             case "decode_utf16" -> decoded(argument);
@@ -173,6 +176,25 @@ class RustTextIterTest {
             I it = function.apply(c);
             for (Option<Integer> item = it.next(); item.isSome(); item = it.next()) sum = sum * 31 + item.unwrap();
             sum = sum * 31 + 1;
+        }
+        return String.valueOf(sum);
+    }
+
+    private static String madeAscii(byte value) {
+        Place<Byte> upper = Place.holding(value), lower = Place.holding(value);
+        U8.makeAsciiUppercase(upper);
+        U8.makeAsciiLowercase(lower);
+        return item(upper.get()) + " " + item(lower.get());
+    }
+
+    /** Every char after a function changed it, as the Rust program sums them. */
+    private static String allMade(java.util.function.Consumer<Place<Integer>> function) {
+        long sum = 0;
+        for (int c = 0; c <= 0x10FFFF; c++) {
+            if (c == 0xD800) c = 0xE000;
+            Place<Integer> made = Place.holding(c);
+            function.accept(made);
+            sum = sum * 31 + made.get();
         }
         return String.valueOf(sum);
     }

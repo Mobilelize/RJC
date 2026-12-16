@@ -5,7 +5,9 @@ import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.RustItems;
+import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -72,6 +74,56 @@ public final class Peekable<T, I extends Iterator<T, I>> implements Iterator<T, 
     public Option<T> nextIf(Predicate<T> func) {
         Option<T> item = next();
         if (item.isSome() && func.test(item.unwrap())) return item;
+        peeked = item;
+        return Option.none();
+    }
+
+    /**
+     * {@code core::iter::Peekable::peek_mut}: the place of the next item, without taking it.
+     */
+    @Rust(value = "#peek_mut", adapted = "the &mut to the item is a Place over the item read ahead")
+    public Option<Place<T>> peekMut() {
+        if (peek().isNone()) return Option.none();
+        return Option.some(Place.<T>of(() -> peeked.unwrap(), value -> peeked = Option.some(value)));
+    }
+
+    /**
+     * {@code core::iter::Peekable::next_if_eq}: the next item if it equals the expected one; else it stays.
+     */
+    @Rust(value = "#next_if_eq", adapted = "Rust compares with any type the item compares with; here with another item")
+    public Option<T> nextIfEq(T expected) {
+        return nextIf(item -> RustItems.equal(item, expected));
+    }
+
+    /**
+     * {@code core::iter::Peekable::next_if_map}: takes the next item and gives the function's Ok; the
+     * item of an Err becomes the next one again.
+     */
+    @Rust("#next_if_map")
+    public <R> Option<R> nextIfMap(Function<T, Result<R, T>> f) {
+        Option<T> item = next();
+        if (item.isSome()) {
+            Result<R, T> mapped = f.apply(item.unwrap());
+            if (mapped.isOk()) return mapped.ok();
+            item = mapped.err();
+        }
+        peeked = item;
+        return Option.none();
+    }
+
+    /**
+     * {@code core::iter::Peekable::next_if_map_mut}: takes the next item if the function gives Some;
+     * else the item, as the function left it, is the next one again.
+     */
+    @Rust(value = "#next_if_map_mut", adapted = "the &mut to the item is a Place")
+    public <R> Option<R> nextIfMapMut(Function<Place<T>, Option<R>> f) {
+        Option<T> item = next();
+        if (item.isSome()) {
+            Place<T> place = Place.holding(item.unwrap());
+            Option<R> mapped = f.apply(place);
+            if (mapped.isSome()) return mapped;
+            item = Option.some(place.get());
+        }
         peeked = item;
         return Option.none();
     }

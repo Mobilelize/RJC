@@ -2,10 +2,13 @@
 package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.RustItems;
+import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -25,6 +28,7 @@ import java.util.function.Supplier;
 @Rust(value = {"core::iter::Iterator", "core::iter::Iterator::Item"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type",
       missing = {"#collect: B: FromIterator, chosen by the type the result goes to, which Java does not infer from; each collection's fromIter takes the iterator",
                  "#cycle: Self: Clone: Cycle starts again from a copy of the iterator, and the Java iterators have no clone yet",
+                 "#partition: B: Default + Extend, chosen by the type the result goes to, as for collect; filter keeps one of the two halves",
                  "#unzip: FromA and FromB: Default + Extend, chosen by the type the result goes to, as for collect"})
 public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S> {
     /**
@@ -325,6 +329,36 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
     @Rust("core::iter::Iterator::by_ref")
     default S byRef() {
         return self();
+    }
+
+    /**
+     * {@code core::iter::Iterator::try_fold}.
+     * <p>Rust starts from init and wraps it as Some or Ok where the iterator ends; Java cannot know which of the two R is, so init is given wrapped: Option.some(0) or Result.ok(0). A None or an Err as init is returned at once.
+     */
+    @Rust("core::iter::Iterator::try_fold")
+    default <B, R extends Try<B>> R tryFold(R init, BiFunction<B, T, R> f) {
+        R result = init;
+        for (Option<B> accumulated = Try.output(result); accumulated.isSome(); accumulated = Try.output(result)) {
+            Option<T> item = next();
+            if (item.isNone()) return result;
+            result = f.apply(accumulated.unwrap(), item.unwrap());
+        }
+        return result;
+    }
+
+    /**
+     * {@code core::iter::Iterator::try_for_each}.
+     * <p>Rust starts from init and wraps it as Some or Ok where the iterator ends; Java cannot know which of the two R is, so init is given wrapped: Option.some(0) or Result.ok(0). A None or an Err as init is returned at once.
+     */
+    @Rust("core::iter::Iterator::try_for_each")
+    default <R extends Try<Tuple0>> R tryForEach(R init, Function<T, R> f) {
+        R result = init;
+        for (Option<Tuple0> accumulated = Try.output(result); accumulated.isSome(); accumulated = Try.output(result)) {
+            Option<T> item = next();
+            if (item.isNone()) return result;
+            result = f.apply(item.unwrap());
+        }
+        return result;
     }
 
     /**

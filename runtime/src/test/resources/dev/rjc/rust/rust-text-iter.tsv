@@ -570,518 +570,776 @@ escape_debug	1f1e6	1f1e6 1 (1, Some(1))|1f1e6 1f1e6 0|true
 escape_debug	e0100	5c.75.7b.65.30.31.30.30.7d 9 (9, Some(9))|5c 75.7b.65.30.31.30.30.7d 8|75 7b.65.30.31.30.30.7d 7|7b 65.30.31.30.30.7d 6|65 30.31.30.30.7d 5|30 31.30.30.7d 4|31 30.30.7d 3|30 30.7d 2|30 7d 1|7d  0|true
 escape_debug	378	5c.75.7b.33.37.38.7d 7 (7, Some(7))|5c 75.7b.33.37.38.7d 6|75 7b.33.37.38.7d 5|7b 33.37.38.7d 4|33 37.38.7d 3|37 38.7d 2|38 7d 1|7d  0|true
 escape_debug all	-	8937346394687847763
+make_ascii_uppercase all	-	-2118263719491129344
+make_ascii_lowercase all	-	4363679882112059392
 escape_byte	0	5c.78.30.30 4 (4, Some(4))|5c 78.30.30 3|78 30.30 2|30 30 1|30  0|true
 escape_byte ends	0	5c.78.30.30 (4, Some(4))|30 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	0	0 0
 escape_byte	1	5c.78.30.31 4 (4, Some(4))|5c 78.30.31 3|78 30.31 2|30 31 1|31  0|true
 escape_byte ends	1	5c.78.30.31 (4, Some(4))|31 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	1	1 1
 escape_byte	2	5c.78.30.32 4 (4, Some(4))|5c 78.30.32 3|78 30.32 2|30 32 1|32  0|true
 escape_byte ends	2	5c.78.30.32 (4, Some(4))|32 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	2	2 2
 escape_byte	3	5c.78.30.33 4 (4, Some(4))|5c 78.30.33 3|78 30.33 2|30 33 1|33  0|true
 escape_byte ends	3	5c.78.30.33 (4, Some(4))|33 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	3	3 3
 escape_byte	4	5c.78.30.34 4 (4, Some(4))|5c 78.30.34 3|78 30.34 2|30 34 1|34  0|true
 escape_byte ends	4	5c.78.30.34 (4, Some(4))|34 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	4	4 4
 escape_byte	5	5c.78.30.35 4 (4, Some(4))|5c 78.30.35 3|78 30.35 2|30 35 1|35  0|true
 escape_byte ends	5	5c.78.30.35 (4, Some(4))|35 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	5	5 5
 escape_byte	6	5c.78.30.36 4 (4, Some(4))|5c 78.30.36 3|78 30.36 2|30 36 1|36  0|true
 escape_byte ends	6	5c.78.30.36 (4, Some(4))|36 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	6	6 6
 escape_byte	7	5c.78.30.37 4 (4, Some(4))|5c 78.30.37 3|78 30.37 2|30 37 1|37  0|true
 escape_byte ends	7	5c.78.30.37 (4, Some(4))|37 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	7	7 7
 escape_byte	8	5c.78.30.38 4 (4, Some(4))|5c 78.30.38 3|78 30.38 2|30 38 1|38  0|true
 escape_byte ends	8	5c.78.30.38 (4, Some(4))|38 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	8	8 8
 escape_byte	9	5c.74 2 (2, Some(2))|5c 74 1|74  0|true
 escape_byte ends	9	5c.74 (2, Some(2))|74 5c (1, Some(1))|5c  (0, Some(0))|true true
+make_ascii_byte	9	9 9
 escape_byte	a	5c.6e 2 (2, Some(2))|5c 6e 1|6e  0|true
 escape_byte ends	a	5c.6e (2, Some(2))|6e 5c (1, Some(1))|5c  (0, Some(0))|true true
+make_ascii_byte	a	a a
 escape_byte	b	5c.78.30.62 4 (4, Some(4))|5c 78.30.62 3|78 30.62 2|30 62 1|62  0|true
 escape_byte ends	b	5c.78.30.62 (4, Some(4))|62 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b	b b
 escape_byte	c	5c.78.30.63 4 (4, Some(4))|5c 78.30.63 3|78 30.63 2|30 63 1|63  0|true
 escape_byte ends	c	5c.78.30.63 (4, Some(4))|63 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c	c c
 escape_byte	d	5c.72 2 (2, Some(2))|5c 72 1|72  0|true
 escape_byte ends	d	5c.72 (2, Some(2))|72 5c (1, Some(1))|5c  (0, Some(0))|true true
+make_ascii_byte	d	d d
 escape_byte	e	5c.78.30.65 4 (4, Some(4))|5c 78.30.65 3|78 30.65 2|30 65 1|65  0|true
 escape_byte ends	e	5c.78.30.65 (4, Some(4))|65 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e	e e
 escape_byte	f	5c.78.30.66 4 (4, Some(4))|5c 78.30.66 3|78 30.66 2|30 66 1|66  0|true
 escape_byte ends	f	5c.78.30.66 (4, Some(4))|66 5c.78.30 (3, Some(3))|5c 78.30 (2, Some(2))|30 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f	f f
 escape_byte	10	5c.78.31.30 4 (4, Some(4))|5c 78.31.30 3|78 31.30 2|31 30 1|30  0|true
 escape_byte ends	10	5c.78.31.30 (4, Some(4))|30 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	10	10 10
 escape_byte	11	5c.78.31.31 4 (4, Some(4))|5c 78.31.31 3|78 31.31 2|31 31 1|31  0|true
 escape_byte ends	11	5c.78.31.31 (4, Some(4))|31 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	11	11 11
 escape_byte	12	5c.78.31.32 4 (4, Some(4))|5c 78.31.32 3|78 31.32 2|31 32 1|32  0|true
 escape_byte ends	12	5c.78.31.32 (4, Some(4))|32 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	12	12 12
 escape_byte	13	5c.78.31.33 4 (4, Some(4))|5c 78.31.33 3|78 31.33 2|31 33 1|33  0|true
 escape_byte ends	13	5c.78.31.33 (4, Some(4))|33 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	13	13 13
 escape_byte	14	5c.78.31.34 4 (4, Some(4))|5c 78.31.34 3|78 31.34 2|31 34 1|34  0|true
 escape_byte ends	14	5c.78.31.34 (4, Some(4))|34 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	14	14 14
 escape_byte	15	5c.78.31.35 4 (4, Some(4))|5c 78.31.35 3|78 31.35 2|31 35 1|35  0|true
 escape_byte ends	15	5c.78.31.35 (4, Some(4))|35 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	15	15 15
 escape_byte	16	5c.78.31.36 4 (4, Some(4))|5c 78.31.36 3|78 31.36 2|31 36 1|36  0|true
 escape_byte ends	16	5c.78.31.36 (4, Some(4))|36 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	16	16 16
 escape_byte	17	5c.78.31.37 4 (4, Some(4))|5c 78.31.37 3|78 31.37 2|31 37 1|37  0|true
 escape_byte ends	17	5c.78.31.37 (4, Some(4))|37 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	17	17 17
 escape_byte	18	5c.78.31.38 4 (4, Some(4))|5c 78.31.38 3|78 31.38 2|31 38 1|38  0|true
 escape_byte ends	18	5c.78.31.38 (4, Some(4))|38 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	18	18 18
 escape_byte	19	5c.78.31.39 4 (4, Some(4))|5c 78.31.39 3|78 31.39 2|31 39 1|39  0|true
 escape_byte ends	19	5c.78.31.39 (4, Some(4))|39 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	19	19 19
 escape_byte	1a	5c.78.31.61 4 (4, Some(4))|5c 78.31.61 3|78 31.61 2|31 61 1|61  0|true
 escape_byte ends	1a	5c.78.31.61 (4, Some(4))|61 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	1a	1a 1a
 escape_byte	1b	5c.78.31.62 4 (4, Some(4))|5c 78.31.62 3|78 31.62 2|31 62 1|62  0|true
 escape_byte ends	1b	5c.78.31.62 (4, Some(4))|62 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	1b	1b 1b
 escape_byte	1c	5c.78.31.63 4 (4, Some(4))|5c 78.31.63 3|78 31.63 2|31 63 1|63  0|true
 escape_byte ends	1c	5c.78.31.63 (4, Some(4))|63 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	1c	1c 1c
 escape_byte	1d	5c.78.31.64 4 (4, Some(4))|5c 78.31.64 3|78 31.64 2|31 64 1|64  0|true
 escape_byte ends	1d	5c.78.31.64 (4, Some(4))|64 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	1d	1d 1d
 escape_byte	1e	5c.78.31.65 4 (4, Some(4))|5c 78.31.65 3|78 31.65 2|31 65 1|65  0|true
 escape_byte ends	1e	5c.78.31.65 (4, Some(4))|65 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	1e	1e 1e
 escape_byte	1f	5c.78.31.66 4 (4, Some(4))|5c 78.31.66 3|78 31.66 2|31 66 1|66  0|true
 escape_byte ends	1f	5c.78.31.66 (4, Some(4))|66 5c.78.31 (3, Some(3))|5c 78.31 (2, Some(2))|31 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	1f	1f 1f
 escape_byte	20	20 1 (1, Some(1))|20  0|true
 escape_byte ends	20	20 (1, Some(1))|20  (0, Some(0))|true true
+make_ascii_byte	20	20 20
 escape_byte	21	21 1 (1, Some(1))|21  0|true
 escape_byte ends	21	21 (1, Some(1))|21  (0, Some(0))|true true
+make_ascii_byte	21	21 21
 escape_byte	22	5c.22 2 (2, Some(2))|5c 22 1|22  0|true
 escape_byte ends	22	5c.22 (2, Some(2))|22 5c (1, Some(1))|5c  (0, Some(0))|true true
+make_ascii_byte	22	22 22
 escape_byte	23	23 1 (1, Some(1))|23  0|true
 escape_byte ends	23	23 (1, Some(1))|23  (0, Some(0))|true true
+make_ascii_byte	23	23 23
 escape_byte	24	24 1 (1, Some(1))|24  0|true
 escape_byte ends	24	24 (1, Some(1))|24  (0, Some(0))|true true
+make_ascii_byte	24	24 24
 escape_byte	25	25 1 (1, Some(1))|25  0|true
 escape_byte ends	25	25 (1, Some(1))|25  (0, Some(0))|true true
+make_ascii_byte	25	25 25
 escape_byte	26	26 1 (1, Some(1))|26  0|true
 escape_byte ends	26	26 (1, Some(1))|26  (0, Some(0))|true true
+make_ascii_byte	26	26 26
 escape_byte	27	5c.27 2 (2, Some(2))|5c 27 1|27  0|true
 escape_byte ends	27	5c.27 (2, Some(2))|27 5c (1, Some(1))|5c  (0, Some(0))|true true
+make_ascii_byte	27	27 27
 escape_byte	28	28 1 (1, Some(1))|28  0|true
 escape_byte ends	28	28 (1, Some(1))|28  (0, Some(0))|true true
+make_ascii_byte	28	28 28
 escape_byte	29	29 1 (1, Some(1))|29  0|true
 escape_byte ends	29	29 (1, Some(1))|29  (0, Some(0))|true true
+make_ascii_byte	29	29 29
 escape_byte	2a	2a 1 (1, Some(1))|2a  0|true
 escape_byte ends	2a	2a (1, Some(1))|2a  (0, Some(0))|true true
+make_ascii_byte	2a	2a 2a
 escape_byte	2b	2b 1 (1, Some(1))|2b  0|true
 escape_byte ends	2b	2b (1, Some(1))|2b  (0, Some(0))|true true
+make_ascii_byte	2b	2b 2b
 escape_byte	2c	2c 1 (1, Some(1))|2c  0|true
 escape_byte ends	2c	2c (1, Some(1))|2c  (0, Some(0))|true true
+make_ascii_byte	2c	2c 2c
 escape_byte	2d	2d 1 (1, Some(1))|2d  0|true
 escape_byte ends	2d	2d (1, Some(1))|2d  (0, Some(0))|true true
+make_ascii_byte	2d	2d 2d
 escape_byte	2e	2e 1 (1, Some(1))|2e  0|true
 escape_byte ends	2e	2e (1, Some(1))|2e  (0, Some(0))|true true
+make_ascii_byte	2e	2e 2e
 escape_byte	2f	2f 1 (1, Some(1))|2f  0|true
 escape_byte ends	2f	2f (1, Some(1))|2f  (0, Some(0))|true true
+make_ascii_byte	2f	2f 2f
 escape_byte	30	30 1 (1, Some(1))|30  0|true
 escape_byte ends	30	30 (1, Some(1))|30  (0, Some(0))|true true
+make_ascii_byte	30	30 30
 escape_byte	31	31 1 (1, Some(1))|31  0|true
 escape_byte ends	31	31 (1, Some(1))|31  (0, Some(0))|true true
+make_ascii_byte	31	31 31
 escape_byte	32	32 1 (1, Some(1))|32  0|true
 escape_byte ends	32	32 (1, Some(1))|32  (0, Some(0))|true true
+make_ascii_byte	32	32 32
 escape_byte	33	33 1 (1, Some(1))|33  0|true
 escape_byte ends	33	33 (1, Some(1))|33  (0, Some(0))|true true
+make_ascii_byte	33	33 33
 escape_byte	34	34 1 (1, Some(1))|34  0|true
 escape_byte ends	34	34 (1, Some(1))|34  (0, Some(0))|true true
+make_ascii_byte	34	34 34
 escape_byte	35	35 1 (1, Some(1))|35  0|true
 escape_byte ends	35	35 (1, Some(1))|35  (0, Some(0))|true true
+make_ascii_byte	35	35 35
 escape_byte	36	36 1 (1, Some(1))|36  0|true
 escape_byte ends	36	36 (1, Some(1))|36  (0, Some(0))|true true
+make_ascii_byte	36	36 36
 escape_byte	37	37 1 (1, Some(1))|37  0|true
 escape_byte ends	37	37 (1, Some(1))|37  (0, Some(0))|true true
+make_ascii_byte	37	37 37
 escape_byte	38	38 1 (1, Some(1))|38  0|true
 escape_byte ends	38	38 (1, Some(1))|38  (0, Some(0))|true true
+make_ascii_byte	38	38 38
 escape_byte	39	39 1 (1, Some(1))|39  0|true
 escape_byte ends	39	39 (1, Some(1))|39  (0, Some(0))|true true
+make_ascii_byte	39	39 39
 escape_byte	3a	3a 1 (1, Some(1))|3a  0|true
 escape_byte ends	3a	3a (1, Some(1))|3a  (0, Some(0))|true true
+make_ascii_byte	3a	3a 3a
 escape_byte	3b	3b 1 (1, Some(1))|3b  0|true
 escape_byte ends	3b	3b (1, Some(1))|3b  (0, Some(0))|true true
+make_ascii_byte	3b	3b 3b
 escape_byte	3c	3c 1 (1, Some(1))|3c  0|true
 escape_byte ends	3c	3c (1, Some(1))|3c  (0, Some(0))|true true
+make_ascii_byte	3c	3c 3c
 escape_byte	3d	3d 1 (1, Some(1))|3d  0|true
 escape_byte ends	3d	3d (1, Some(1))|3d  (0, Some(0))|true true
+make_ascii_byte	3d	3d 3d
 escape_byte	3e	3e 1 (1, Some(1))|3e  0|true
 escape_byte ends	3e	3e (1, Some(1))|3e  (0, Some(0))|true true
+make_ascii_byte	3e	3e 3e
 escape_byte	3f	3f 1 (1, Some(1))|3f  0|true
 escape_byte ends	3f	3f (1, Some(1))|3f  (0, Some(0))|true true
+make_ascii_byte	3f	3f 3f
 escape_byte	40	40 1 (1, Some(1))|40  0|true
 escape_byte ends	40	40 (1, Some(1))|40  (0, Some(0))|true true
+make_ascii_byte	40	40 40
 escape_byte	41	41 1 (1, Some(1))|41  0|true
 escape_byte ends	41	41 (1, Some(1))|41  (0, Some(0))|true true
+make_ascii_byte	41	41 61
 escape_byte	42	42 1 (1, Some(1))|42  0|true
 escape_byte ends	42	42 (1, Some(1))|42  (0, Some(0))|true true
+make_ascii_byte	42	42 62
 escape_byte	43	43 1 (1, Some(1))|43  0|true
 escape_byte ends	43	43 (1, Some(1))|43  (0, Some(0))|true true
+make_ascii_byte	43	43 63
 escape_byte	44	44 1 (1, Some(1))|44  0|true
 escape_byte ends	44	44 (1, Some(1))|44  (0, Some(0))|true true
+make_ascii_byte	44	44 64
 escape_byte	45	45 1 (1, Some(1))|45  0|true
 escape_byte ends	45	45 (1, Some(1))|45  (0, Some(0))|true true
+make_ascii_byte	45	45 65
 escape_byte	46	46 1 (1, Some(1))|46  0|true
 escape_byte ends	46	46 (1, Some(1))|46  (0, Some(0))|true true
+make_ascii_byte	46	46 66
 escape_byte	47	47 1 (1, Some(1))|47  0|true
 escape_byte ends	47	47 (1, Some(1))|47  (0, Some(0))|true true
+make_ascii_byte	47	47 67
 escape_byte	48	48 1 (1, Some(1))|48  0|true
 escape_byte ends	48	48 (1, Some(1))|48  (0, Some(0))|true true
+make_ascii_byte	48	48 68
 escape_byte	49	49 1 (1, Some(1))|49  0|true
 escape_byte ends	49	49 (1, Some(1))|49  (0, Some(0))|true true
+make_ascii_byte	49	49 69
 escape_byte	4a	4a 1 (1, Some(1))|4a  0|true
 escape_byte ends	4a	4a (1, Some(1))|4a  (0, Some(0))|true true
+make_ascii_byte	4a	4a 6a
 escape_byte	4b	4b 1 (1, Some(1))|4b  0|true
 escape_byte ends	4b	4b (1, Some(1))|4b  (0, Some(0))|true true
+make_ascii_byte	4b	4b 6b
 escape_byte	4c	4c 1 (1, Some(1))|4c  0|true
 escape_byte ends	4c	4c (1, Some(1))|4c  (0, Some(0))|true true
+make_ascii_byte	4c	4c 6c
 escape_byte	4d	4d 1 (1, Some(1))|4d  0|true
 escape_byte ends	4d	4d (1, Some(1))|4d  (0, Some(0))|true true
+make_ascii_byte	4d	4d 6d
 escape_byte	4e	4e 1 (1, Some(1))|4e  0|true
 escape_byte ends	4e	4e (1, Some(1))|4e  (0, Some(0))|true true
+make_ascii_byte	4e	4e 6e
 escape_byte	4f	4f 1 (1, Some(1))|4f  0|true
 escape_byte ends	4f	4f (1, Some(1))|4f  (0, Some(0))|true true
+make_ascii_byte	4f	4f 6f
 escape_byte	50	50 1 (1, Some(1))|50  0|true
 escape_byte ends	50	50 (1, Some(1))|50  (0, Some(0))|true true
+make_ascii_byte	50	50 70
 escape_byte	51	51 1 (1, Some(1))|51  0|true
 escape_byte ends	51	51 (1, Some(1))|51  (0, Some(0))|true true
+make_ascii_byte	51	51 71
 escape_byte	52	52 1 (1, Some(1))|52  0|true
 escape_byte ends	52	52 (1, Some(1))|52  (0, Some(0))|true true
+make_ascii_byte	52	52 72
 escape_byte	53	53 1 (1, Some(1))|53  0|true
 escape_byte ends	53	53 (1, Some(1))|53  (0, Some(0))|true true
+make_ascii_byte	53	53 73
 escape_byte	54	54 1 (1, Some(1))|54  0|true
 escape_byte ends	54	54 (1, Some(1))|54  (0, Some(0))|true true
+make_ascii_byte	54	54 74
 escape_byte	55	55 1 (1, Some(1))|55  0|true
 escape_byte ends	55	55 (1, Some(1))|55  (0, Some(0))|true true
+make_ascii_byte	55	55 75
 escape_byte	56	56 1 (1, Some(1))|56  0|true
 escape_byte ends	56	56 (1, Some(1))|56  (0, Some(0))|true true
+make_ascii_byte	56	56 76
 escape_byte	57	57 1 (1, Some(1))|57  0|true
 escape_byte ends	57	57 (1, Some(1))|57  (0, Some(0))|true true
+make_ascii_byte	57	57 77
 escape_byte	58	58 1 (1, Some(1))|58  0|true
 escape_byte ends	58	58 (1, Some(1))|58  (0, Some(0))|true true
+make_ascii_byte	58	58 78
 escape_byte	59	59 1 (1, Some(1))|59  0|true
 escape_byte ends	59	59 (1, Some(1))|59  (0, Some(0))|true true
+make_ascii_byte	59	59 79
 escape_byte	5a	5a 1 (1, Some(1))|5a  0|true
 escape_byte ends	5a	5a (1, Some(1))|5a  (0, Some(0))|true true
+make_ascii_byte	5a	5a 7a
 escape_byte	5b	5b 1 (1, Some(1))|5b  0|true
 escape_byte ends	5b	5b (1, Some(1))|5b  (0, Some(0))|true true
+make_ascii_byte	5b	5b 5b
 escape_byte	5c	5c.5c 2 (2, Some(2))|5c 5c 1|5c  0|true
 escape_byte ends	5c	5c.5c (2, Some(2))|5c 5c (1, Some(1))|5c  (0, Some(0))|true true
+make_ascii_byte	5c	5c 5c
 escape_byte	5d	5d 1 (1, Some(1))|5d  0|true
 escape_byte ends	5d	5d (1, Some(1))|5d  (0, Some(0))|true true
+make_ascii_byte	5d	5d 5d
 escape_byte	5e	5e 1 (1, Some(1))|5e  0|true
 escape_byte ends	5e	5e (1, Some(1))|5e  (0, Some(0))|true true
+make_ascii_byte	5e	5e 5e
 escape_byte	5f	5f 1 (1, Some(1))|5f  0|true
 escape_byte ends	5f	5f (1, Some(1))|5f  (0, Some(0))|true true
+make_ascii_byte	5f	5f 5f
 escape_byte	60	60 1 (1, Some(1))|60  0|true
 escape_byte ends	60	60 (1, Some(1))|60  (0, Some(0))|true true
+make_ascii_byte	60	60 60
 escape_byte	61	61 1 (1, Some(1))|61  0|true
 escape_byte ends	61	61 (1, Some(1))|61  (0, Some(0))|true true
+make_ascii_byte	61	41 61
 escape_byte	62	62 1 (1, Some(1))|62  0|true
 escape_byte ends	62	62 (1, Some(1))|62  (0, Some(0))|true true
+make_ascii_byte	62	42 62
 escape_byte	63	63 1 (1, Some(1))|63  0|true
 escape_byte ends	63	63 (1, Some(1))|63  (0, Some(0))|true true
+make_ascii_byte	63	43 63
 escape_byte	64	64 1 (1, Some(1))|64  0|true
 escape_byte ends	64	64 (1, Some(1))|64  (0, Some(0))|true true
+make_ascii_byte	64	44 64
 escape_byte	65	65 1 (1, Some(1))|65  0|true
 escape_byte ends	65	65 (1, Some(1))|65  (0, Some(0))|true true
+make_ascii_byte	65	45 65
 escape_byte	66	66 1 (1, Some(1))|66  0|true
 escape_byte ends	66	66 (1, Some(1))|66  (0, Some(0))|true true
+make_ascii_byte	66	46 66
 escape_byte	67	67 1 (1, Some(1))|67  0|true
 escape_byte ends	67	67 (1, Some(1))|67  (0, Some(0))|true true
+make_ascii_byte	67	47 67
 escape_byte	68	68 1 (1, Some(1))|68  0|true
 escape_byte ends	68	68 (1, Some(1))|68  (0, Some(0))|true true
+make_ascii_byte	68	48 68
 escape_byte	69	69 1 (1, Some(1))|69  0|true
 escape_byte ends	69	69 (1, Some(1))|69  (0, Some(0))|true true
+make_ascii_byte	69	49 69
 escape_byte	6a	6a 1 (1, Some(1))|6a  0|true
 escape_byte ends	6a	6a (1, Some(1))|6a  (0, Some(0))|true true
+make_ascii_byte	6a	4a 6a
 escape_byte	6b	6b 1 (1, Some(1))|6b  0|true
 escape_byte ends	6b	6b (1, Some(1))|6b  (0, Some(0))|true true
+make_ascii_byte	6b	4b 6b
 escape_byte	6c	6c 1 (1, Some(1))|6c  0|true
 escape_byte ends	6c	6c (1, Some(1))|6c  (0, Some(0))|true true
+make_ascii_byte	6c	4c 6c
 escape_byte	6d	6d 1 (1, Some(1))|6d  0|true
 escape_byte ends	6d	6d (1, Some(1))|6d  (0, Some(0))|true true
+make_ascii_byte	6d	4d 6d
 escape_byte	6e	6e 1 (1, Some(1))|6e  0|true
 escape_byte ends	6e	6e (1, Some(1))|6e  (0, Some(0))|true true
+make_ascii_byte	6e	4e 6e
 escape_byte	6f	6f 1 (1, Some(1))|6f  0|true
 escape_byte ends	6f	6f (1, Some(1))|6f  (0, Some(0))|true true
+make_ascii_byte	6f	4f 6f
 escape_byte	70	70 1 (1, Some(1))|70  0|true
 escape_byte ends	70	70 (1, Some(1))|70  (0, Some(0))|true true
+make_ascii_byte	70	50 70
 escape_byte	71	71 1 (1, Some(1))|71  0|true
 escape_byte ends	71	71 (1, Some(1))|71  (0, Some(0))|true true
+make_ascii_byte	71	51 71
 escape_byte	72	72 1 (1, Some(1))|72  0|true
 escape_byte ends	72	72 (1, Some(1))|72  (0, Some(0))|true true
+make_ascii_byte	72	52 72
 escape_byte	73	73 1 (1, Some(1))|73  0|true
 escape_byte ends	73	73 (1, Some(1))|73  (0, Some(0))|true true
+make_ascii_byte	73	53 73
 escape_byte	74	74 1 (1, Some(1))|74  0|true
 escape_byte ends	74	74 (1, Some(1))|74  (0, Some(0))|true true
+make_ascii_byte	74	54 74
 escape_byte	75	75 1 (1, Some(1))|75  0|true
 escape_byte ends	75	75 (1, Some(1))|75  (0, Some(0))|true true
+make_ascii_byte	75	55 75
 escape_byte	76	76 1 (1, Some(1))|76  0|true
 escape_byte ends	76	76 (1, Some(1))|76  (0, Some(0))|true true
+make_ascii_byte	76	56 76
 escape_byte	77	77 1 (1, Some(1))|77  0|true
 escape_byte ends	77	77 (1, Some(1))|77  (0, Some(0))|true true
+make_ascii_byte	77	57 77
 escape_byte	78	78 1 (1, Some(1))|78  0|true
 escape_byte ends	78	78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	78	58 78
 escape_byte	79	79 1 (1, Some(1))|79  0|true
 escape_byte ends	79	79 (1, Some(1))|79  (0, Some(0))|true true
+make_ascii_byte	79	59 79
 escape_byte	7a	7a 1 (1, Some(1))|7a  0|true
 escape_byte ends	7a	7a (1, Some(1))|7a  (0, Some(0))|true true
+make_ascii_byte	7a	5a 7a
 escape_byte	7b	7b 1 (1, Some(1))|7b  0|true
 escape_byte ends	7b	7b (1, Some(1))|7b  (0, Some(0))|true true
+make_ascii_byte	7b	7b 7b
 escape_byte	7c	7c 1 (1, Some(1))|7c  0|true
 escape_byte ends	7c	7c (1, Some(1))|7c  (0, Some(0))|true true
+make_ascii_byte	7c	7c 7c
 escape_byte	7d	7d 1 (1, Some(1))|7d  0|true
 escape_byte ends	7d	7d (1, Some(1))|7d  (0, Some(0))|true true
+make_ascii_byte	7d	7d 7d
 escape_byte	7e	7e 1 (1, Some(1))|7e  0|true
 escape_byte ends	7e	7e (1, Some(1))|7e  (0, Some(0))|true true
+make_ascii_byte	7e	7e 7e
 escape_byte	7f	5c.78.37.66 4 (4, Some(4))|5c 78.37.66 3|78 37.66 2|37 66 1|66  0|true
 escape_byte ends	7f	5c.78.37.66 (4, Some(4))|66 5c.78.37 (3, Some(3))|5c 78.37 (2, Some(2))|37 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	7f	7f 7f
 escape_byte	80	5c.78.38.30 4 (4, Some(4))|5c 78.38.30 3|78 38.30 2|38 30 1|30  0|true
 escape_byte ends	80	5c.78.38.30 (4, Some(4))|30 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	80	80 80
 escape_byte	81	5c.78.38.31 4 (4, Some(4))|5c 78.38.31 3|78 38.31 2|38 31 1|31  0|true
 escape_byte ends	81	5c.78.38.31 (4, Some(4))|31 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	81	81 81
 escape_byte	82	5c.78.38.32 4 (4, Some(4))|5c 78.38.32 3|78 38.32 2|38 32 1|32  0|true
 escape_byte ends	82	5c.78.38.32 (4, Some(4))|32 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	82	82 82
 escape_byte	83	5c.78.38.33 4 (4, Some(4))|5c 78.38.33 3|78 38.33 2|38 33 1|33  0|true
 escape_byte ends	83	5c.78.38.33 (4, Some(4))|33 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	83	83 83
 escape_byte	84	5c.78.38.34 4 (4, Some(4))|5c 78.38.34 3|78 38.34 2|38 34 1|34  0|true
 escape_byte ends	84	5c.78.38.34 (4, Some(4))|34 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	84	84 84
 escape_byte	85	5c.78.38.35 4 (4, Some(4))|5c 78.38.35 3|78 38.35 2|38 35 1|35  0|true
 escape_byte ends	85	5c.78.38.35 (4, Some(4))|35 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	85	85 85
 escape_byte	86	5c.78.38.36 4 (4, Some(4))|5c 78.38.36 3|78 38.36 2|38 36 1|36  0|true
 escape_byte ends	86	5c.78.38.36 (4, Some(4))|36 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	86	86 86
 escape_byte	87	5c.78.38.37 4 (4, Some(4))|5c 78.38.37 3|78 38.37 2|38 37 1|37  0|true
 escape_byte ends	87	5c.78.38.37 (4, Some(4))|37 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	87	87 87
 escape_byte	88	5c.78.38.38 4 (4, Some(4))|5c 78.38.38 3|78 38.38 2|38 38 1|38  0|true
 escape_byte ends	88	5c.78.38.38 (4, Some(4))|38 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	88	88 88
 escape_byte	89	5c.78.38.39 4 (4, Some(4))|5c 78.38.39 3|78 38.39 2|38 39 1|39  0|true
 escape_byte ends	89	5c.78.38.39 (4, Some(4))|39 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	89	89 89
 escape_byte	8a	5c.78.38.61 4 (4, Some(4))|5c 78.38.61 3|78 38.61 2|38 61 1|61  0|true
 escape_byte ends	8a	5c.78.38.61 (4, Some(4))|61 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	8a	8a 8a
 escape_byte	8b	5c.78.38.62 4 (4, Some(4))|5c 78.38.62 3|78 38.62 2|38 62 1|62  0|true
 escape_byte ends	8b	5c.78.38.62 (4, Some(4))|62 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	8b	8b 8b
 escape_byte	8c	5c.78.38.63 4 (4, Some(4))|5c 78.38.63 3|78 38.63 2|38 63 1|63  0|true
 escape_byte ends	8c	5c.78.38.63 (4, Some(4))|63 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	8c	8c 8c
 escape_byte	8d	5c.78.38.64 4 (4, Some(4))|5c 78.38.64 3|78 38.64 2|38 64 1|64  0|true
 escape_byte ends	8d	5c.78.38.64 (4, Some(4))|64 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	8d	8d 8d
 escape_byte	8e	5c.78.38.65 4 (4, Some(4))|5c 78.38.65 3|78 38.65 2|38 65 1|65  0|true
 escape_byte ends	8e	5c.78.38.65 (4, Some(4))|65 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	8e	8e 8e
 escape_byte	8f	5c.78.38.66 4 (4, Some(4))|5c 78.38.66 3|78 38.66 2|38 66 1|66  0|true
 escape_byte ends	8f	5c.78.38.66 (4, Some(4))|66 5c.78.38 (3, Some(3))|5c 78.38 (2, Some(2))|38 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	8f	8f 8f
 escape_byte	90	5c.78.39.30 4 (4, Some(4))|5c 78.39.30 3|78 39.30 2|39 30 1|30  0|true
 escape_byte ends	90	5c.78.39.30 (4, Some(4))|30 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	90	90 90
 escape_byte	91	5c.78.39.31 4 (4, Some(4))|5c 78.39.31 3|78 39.31 2|39 31 1|31  0|true
 escape_byte ends	91	5c.78.39.31 (4, Some(4))|31 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	91	91 91
 escape_byte	92	5c.78.39.32 4 (4, Some(4))|5c 78.39.32 3|78 39.32 2|39 32 1|32  0|true
 escape_byte ends	92	5c.78.39.32 (4, Some(4))|32 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	92	92 92
 escape_byte	93	5c.78.39.33 4 (4, Some(4))|5c 78.39.33 3|78 39.33 2|39 33 1|33  0|true
 escape_byte ends	93	5c.78.39.33 (4, Some(4))|33 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	93	93 93
 escape_byte	94	5c.78.39.34 4 (4, Some(4))|5c 78.39.34 3|78 39.34 2|39 34 1|34  0|true
 escape_byte ends	94	5c.78.39.34 (4, Some(4))|34 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	94	94 94
 escape_byte	95	5c.78.39.35 4 (4, Some(4))|5c 78.39.35 3|78 39.35 2|39 35 1|35  0|true
 escape_byte ends	95	5c.78.39.35 (4, Some(4))|35 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	95	95 95
 escape_byte	96	5c.78.39.36 4 (4, Some(4))|5c 78.39.36 3|78 39.36 2|39 36 1|36  0|true
 escape_byte ends	96	5c.78.39.36 (4, Some(4))|36 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	96	96 96
 escape_byte	97	5c.78.39.37 4 (4, Some(4))|5c 78.39.37 3|78 39.37 2|39 37 1|37  0|true
 escape_byte ends	97	5c.78.39.37 (4, Some(4))|37 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	97	97 97
 escape_byte	98	5c.78.39.38 4 (4, Some(4))|5c 78.39.38 3|78 39.38 2|39 38 1|38  0|true
 escape_byte ends	98	5c.78.39.38 (4, Some(4))|38 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	98	98 98
 escape_byte	99	5c.78.39.39 4 (4, Some(4))|5c 78.39.39 3|78 39.39 2|39 39 1|39  0|true
 escape_byte ends	99	5c.78.39.39 (4, Some(4))|39 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	99	99 99
 escape_byte	9a	5c.78.39.61 4 (4, Some(4))|5c 78.39.61 3|78 39.61 2|39 61 1|61  0|true
 escape_byte ends	9a	5c.78.39.61 (4, Some(4))|61 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	9a	9a 9a
 escape_byte	9b	5c.78.39.62 4 (4, Some(4))|5c 78.39.62 3|78 39.62 2|39 62 1|62  0|true
 escape_byte ends	9b	5c.78.39.62 (4, Some(4))|62 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	9b	9b 9b
 escape_byte	9c	5c.78.39.63 4 (4, Some(4))|5c 78.39.63 3|78 39.63 2|39 63 1|63  0|true
 escape_byte ends	9c	5c.78.39.63 (4, Some(4))|63 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	9c	9c 9c
 escape_byte	9d	5c.78.39.64 4 (4, Some(4))|5c 78.39.64 3|78 39.64 2|39 64 1|64  0|true
 escape_byte ends	9d	5c.78.39.64 (4, Some(4))|64 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	9d	9d 9d
 escape_byte	9e	5c.78.39.65 4 (4, Some(4))|5c 78.39.65 3|78 39.65 2|39 65 1|65  0|true
 escape_byte ends	9e	5c.78.39.65 (4, Some(4))|65 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	9e	9e 9e
 escape_byte	9f	5c.78.39.66 4 (4, Some(4))|5c 78.39.66 3|78 39.66 2|39 66 1|66  0|true
 escape_byte ends	9f	5c.78.39.66 (4, Some(4))|66 5c.78.39 (3, Some(3))|5c 78.39 (2, Some(2))|39 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	9f	9f 9f
 escape_byte	a0	5c.78.61.30 4 (4, Some(4))|5c 78.61.30 3|78 61.30 2|61 30 1|30  0|true
 escape_byte ends	a0	5c.78.61.30 (4, Some(4))|30 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a0	a0 a0
 escape_byte	a1	5c.78.61.31 4 (4, Some(4))|5c 78.61.31 3|78 61.31 2|61 31 1|31  0|true
 escape_byte ends	a1	5c.78.61.31 (4, Some(4))|31 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a1	a1 a1
 escape_byte	a2	5c.78.61.32 4 (4, Some(4))|5c 78.61.32 3|78 61.32 2|61 32 1|32  0|true
 escape_byte ends	a2	5c.78.61.32 (4, Some(4))|32 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a2	a2 a2
 escape_byte	a3	5c.78.61.33 4 (4, Some(4))|5c 78.61.33 3|78 61.33 2|61 33 1|33  0|true
 escape_byte ends	a3	5c.78.61.33 (4, Some(4))|33 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a3	a3 a3
 escape_byte	a4	5c.78.61.34 4 (4, Some(4))|5c 78.61.34 3|78 61.34 2|61 34 1|34  0|true
 escape_byte ends	a4	5c.78.61.34 (4, Some(4))|34 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a4	a4 a4
 escape_byte	a5	5c.78.61.35 4 (4, Some(4))|5c 78.61.35 3|78 61.35 2|61 35 1|35  0|true
 escape_byte ends	a5	5c.78.61.35 (4, Some(4))|35 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a5	a5 a5
 escape_byte	a6	5c.78.61.36 4 (4, Some(4))|5c 78.61.36 3|78 61.36 2|61 36 1|36  0|true
 escape_byte ends	a6	5c.78.61.36 (4, Some(4))|36 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a6	a6 a6
 escape_byte	a7	5c.78.61.37 4 (4, Some(4))|5c 78.61.37 3|78 61.37 2|61 37 1|37  0|true
 escape_byte ends	a7	5c.78.61.37 (4, Some(4))|37 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a7	a7 a7
 escape_byte	a8	5c.78.61.38 4 (4, Some(4))|5c 78.61.38 3|78 61.38 2|61 38 1|38  0|true
 escape_byte ends	a8	5c.78.61.38 (4, Some(4))|38 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a8	a8 a8
 escape_byte	a9	5c.78.61.39 4 (4, Some(4))|5c 78.61.39 3|78 61.39 2|61 39 1|39  0|true
 escape_byte ends	a9	5c.78.61.39 (4, Some(4))|39 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	a9	a9 a9
 escape_byte	aa	5c.78.61.61 4 (4, Some(4))|5c 78.61.61 3|78 61.61 2|61 61 1|61  0|true
 escape_byte ends	aa	5c.78.61.61 (4, Some(4))|61 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	aa	aa aa
 escape_byte	ab	5c.78.61.62 4 (4, Some(4))|5c 78.61.62 3|78 61.62 2|61 62 1|62  0|true
 escape_byte ends	ab	5c.78.61.62 (4, Some(4))|62 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ab	ab ab
 escape_byte	ac	5c.78.61.63 4 (4, Some(4))|5c 78.61.63 3|78 61.63 2|61 63 1|63  0|true
 escape_byte ends	ac	5c.78.61.63 (4, Some(4))|63 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ac	ac ac
 escape_byte	ad	5c.78.61.64 4 (4, Some(4))|5c 78.61.64 3|78 61.64 2|61 64 1|64  0|true
 escape_byte ends	ad	5c.78.61.64 (4, Some(4))|64 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ad	ad ad
 escape_byte	ae	5c.78.61.65 4 (4, Some(4))|5c 78.61.65 3|78 61.65 2|61 65 1|65  0|true
 escape_byte ends	ae	5c.78.61.65 (4, Some(4))|65 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ae	ae ae
 escape_byte	af	5c.78.61.66 4 (4, Some(4))|5c 78.61.66 3|78 61.66 2|61 66 1|66  0|true
 escape_byte ends	af	5c.78.61.66 (4, Some(4))|66 5c.78.61 (3, Some(3))|5c 78.61 (2, Some(2))|61 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	af	af af
 escape_byte	b0	5c.78.62.30 4 (4, Some(4))|5c 78.62.30 3|78 62.30 2|62 30 1|30  0|true
 escape_byte ends	b0	5c.78.62.30 (4, Some(4))|30 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b0	b0 b0
 escape_byte	b1	5c.78.62.31 4 (4, Some(4))|5c 78.62.31 3|78 62.31 2|62 31 1|31  0|true
 escape_byte ends	b1	5c.78.62.31 (4, Some(4))|31 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b1	b1 b1
 escape_byte	b2	5c.78.62.32 4 (4, Some(4))|5c 78.62.32 3|78 62.32 2|62 32 1|32  0|true
 escape_byte ends	b2	5c.78.62.32 (4, Some(4))|32 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b2	b2 b2
 escape_byte	b3	5c.78.62.33 4 (4, Some(4))|5c 78.62.33 3|78 62.33 2|62 33 1|33  0|true
 escape_byte ends	b3	5c.78.62.33 (4, Some(4))|33 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b3	b3 b3
 escape_byte	b4	5c.78.62.34 4 (4, Some(4))|5c 78.62.34 3|78 62.34 2|62 34 1|34  0|true
 escape_byte ends	b4	5c.78.62.34 (4, Some(4))|34 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b4	b4 b4
 escape_byte	b5	5c.78.62.35 4 (4, Some(4))|5c 78.62.35 3|78 62.35 2|62 35 1|35  0|true
 escape_byte ends	b5	5c.78.62.35 (4, Some(4))|35 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b5	b5 b5
 escape_byte	b6	5c.78.62.36 4 (4, Some(4))|5c 78.62.36 3|78 62.36 2|62 36 1|36  0|true
 escape_byte ends	b6	5c.78.62.36 (4, Some(4))|36 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b6	b6 b6
 escape_byte	b7	5c.78.62.37 4 (4, Some(4))|5c 78.62.37 3|78 62.37 2|62 37 1|37  0|true
 escape_byte ends	b7	5c.78.62.37 (4, Some(4))|37 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b7	b7 b7
 escape_byte	b8	5c.78.62.38 4 (4, Some(4))|5c 78.62.38 3|78 62.38 2|62 38 1|38  0|true
 escape_byte ends	b8	5c.78.62.38 (4, Some(4))|38 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b8	b8 b8
 escape_byte	b9	5c.78.62.39 4 (4, Some(4))|5c 78.62.39 3|78 62.39 2|62 39 1|39  0|true
 escape_byte ends	b9	5c.78.62.39 (4, Some(4))|39 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	b9	b9 b9
 escape_byte	ba	5c.78.62.61 4 (4, Some(4))|5c 78.62.61 3|78 62.61 2|62 61 1|61  0|true
 escape_byte ends	ba	5c.78.62.61 (4, Some(4))|61 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ba	ba ba
 escape_byte	bb	5c.78.62.62 4 (4, Some(4))|5c 78.62.62 3|78 62.62 2|62 62 1|62  0|true
 escape_byte ends	bb	5c.78.62.62 (4, Some(4))|62 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	bb	bb bb
 escape_byte	bc	5c.78.62.63 4 (4, Some(4))|5c 78.62.63 3|78 62.63 2|62 63 1|63  0|true
 escape_byte ends	bc	5c.78.62.63 (4, Some(4))|63 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	bc	bc bc
 escape_byte	bd	5c.78.62.64 4 (4, Some(4))|5c 78.62.64 3|78 62.64 2|62 64 1|64  0|true
 escape_byte ends	bd	5c.78.62.64 (4, Some(4))|64 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	bd	bd bd
 escape_byte	be	5c.78.62.65 4 (4, Some(4))|5c 78.62.65 3|78 62.65 2|62 65 1|65  0|true
 escape_byte ends	be	5c.78.62.65 (4, Some(4))|65 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	be	be be
 escape_byte	bf	5c.78.62.66 4 (4, Some(4))|5c 78.62.66 3|78 62.66 2|62 66 1|66  0|true
 escape_byte ends	bf	5c.78.62.66 (4, Some(4))|66 5c.78.62 (3, Some(3))|5c 78.62 (2, Some(2))|62 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	bf	bf bf
 escape_byte	c0	5c.78.63.30 4 (4, Some(4))|5c 78.63.30 3|78 63.30 2|63 30 1|30  0|true
 escape_byte ends	c0	5c.78.63.30 (4, Some(4))|30 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c0	c0 c0
 escape_byte	c1	5c.78.63.31 4 (4, Some(4))|5c 78.63.31 3|78 63.31 2|63 31 1|31  0|true
 escape_byte ends	c1	5c.78.63.31 (4, Some(4))|31 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c1	c1 c1
 escape_byte	c2	5c.78.63.32 4 (4, Some(4))|5c 78.63.32 3|78 63.32 2|63 32 1|32  0|true
 escape_byte ends	c2	5c.78.63.32 (4, Some(4))|32 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c2	c2 c2
 escape_byte	c3	5c.78.63.33 4 (4, Some(4))|5c 78.63.33 3|78 63.33 2|63 33 1|33  0|true
 escape_byte ends	c3	5c.78.63.33 (4, Some(4))|33 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c3	c3 c3
 escape_byte	c4	5c.78.63.34 4 (4, Some(4))|5c 78.63.34 3|78 63.34 2|63 34 1|34  0|true
 escape_byte ends	c4	5c.78.63.34 (4, Some(4))|34 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c4	c4 c4
 escape_byte	c5	5c.78.63.35 4 (4, Some(4))|5c 78.63.35 3|78 63.35 2|63 35 1|35  0|true
 escape_byte ends	c5	5c.78.63.35 (4, Some(4))|35 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c5	c5 c5
 escape_byte	c6	5c.78.63.36 4 (4, Some(4))|5c 78.63.36 3|78 63.36 2|63 36 1|36  0|true
 escape_byte ends	c6	5c.78.63.36 (4, Some(4))|36 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c6	c6 c6
 escape_byte	c7	5c.78.63.37 4 (4, Some(4))|5c 78.63.37 3|78 63.37 2|63 37 1|37  0|true
 escape_byte ends	c7	5c.78.63.37 (4, Some(4))|37 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c7	c7 c7
 escape_byte	c8	5c.78.63.38 4 (4, Some(4))|5c 78.63.38 3|78 63.38 2|63 38 1|38  0|true
 escape_byte ends	c8	5c.78.63.38 (4, Some(4))|38 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c8	c8 c8
 escape_byte	c9	5c.78.63.39 4 (4, Some(4))|5c 78.63.39 3|78 63.39 2|63 39 1|39  0|true
 escape_byte ends	c9	5c.78.63.39 (4, Some(4))|39 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	c9	c9 c9
 escape_byte	ca	5c.78.63.61 4 (4, Some(4))|5c 78.63.61 3|78 63.61 2|63 61 1|61  0|true
 escape_byte ends	ca	5c.78.63.61 (4, Some(4))|61 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ca	ca ca
 escape_byte	cb	5c.78.63.62 4 (4, Some(4))|5c 78.63.62 3|78 63.62 2|63 62 1|62  0|true
 escape_byte ends	cb	5c.78.63.62 (4, Some(4))|62 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	cb	cb cb
 escape_byte	cc	5c.78.63.63 4 (4, Some(4))|5c 78.63.63 3|78 63.63 2|63 63 1|63  0|true
 escape_byte ends	cc	5c.78.63.63 (4, Some(4))|63 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	cc	cc cc
 escape_byte	cd	5c.78.63.64 4 (4, Some(4))|5c 78.63.64 3|78 63.64 2|63 64 1|64  0|true
 escape_byte ends	cd	5c.78.63.64 (4, Some(4))|64 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	cd	cd cd
 escape_byte	ce	5c.78.63.65 4 (4, Some(4))|5c 78.63.65 3|78 63.65 2|63 65 1|65  0|true
 escape_byte ends	ce	5c.78.63.65 (4, Some(4))|65 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ce	ce ce
 escape_byte	cf	5c.78.63.66 4 (4, Some(4))|5c 78.63.66 3|78 63.66 2|63 66 1|66  0|true
 escape_byte ends	cf	5c.78.63.66 (4, Some(4))|66 5c.78.63 (3, Some(3))|5c 78.63 (2, Some(2))|63 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	cf	cf cf
 escape_byte	d0	5c.78.64.30 4 (4, Some(4))|5c 78.64.30 3|78 64.30 2|64 30 1|30  0|true
 escape_byte ends	d0	5c.78.64.30 (4, Some(4))|30 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d0	d0 d0
 escape_byte	d1	5c.78.64.31 4 (4, Some(4))|5c 78.64.31 3|78 64.31 2|64 31 1|31  0|true
 escape_byte ends	d1	5c.78.64.31 (4, Some(4))|31 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d1	d1 d1
 escape_byte	d2	5c.78.64.32 4 (4, Some(4))|5c 78.64.32 3|78 64.32 2|64 32 1|32  0|true
 escape_byte ends	d2	5c.78.64.32 (4, Some(4))|32 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d2	d2 d2
 escape_byte	d3	5c.78.64.33 4 (4, Some(4))|5c 78.64.33 3|78 64.33 2|64 33 1|33  0|true
 escape_byte ends	d3	5c.78.64.33 (4, Some(4))|33 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d3	d3 d3
 escape_byte	d4	5c.78.64.34 4 (4, Some(4))|5c 78.64.34 3|78 64.34 2|64 34 1|34  0|true
 escape_byte ends	d4	5c.78.64.34 (4, Some(4))|34 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d4	d4 d4
 escape_byte	d5	5c.78.64.35 4 (4, Some(4))|5c 78.64.35 3|78 64.35 2|64 35 1|35  0|true
 escape_byte ends	d5	5c.78.64.35 (4, Some(4))|35 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d5	d5 d5
 escape_byte	d6	5c.78.64.36 4 (4, Some(4))|5c 78.64.36 3|78 64.36 2|64 36 1|36  0|true
 escape_byte ends	d6	5c.78.64.36 (4, Some(4))|36 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d6	d6 d6
 escape_byte	d7	5c.78.64.37 4 (4, Some(4))|5c 78.64.37 3|78 64.37 2|64 37 1|37  0|true
 escape_byte ends	d7	5c.78.64.37 (4, Some(4))|37 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d7	d7 d7
 escape_byte	d8	5c.78.64.38 4 (4, Some(4))|5c 78.64.38 3|78 64.38 2|64 38 1|38  0|true
 escape_byte ends	d8	5c.78.64.38 (4, Some(4))|38 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d8	d8 d8
 escape_byte	d9	5c.78.64.39 4 (4, Some(4))|5c 78.64.39 3|78 64.39 2|64 39 1|39  0|true
 escape_byte ends	d9	5c.78.64.39 (4, Some(4))|39 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	d9	d9 d9
 escape_byte	da	5c.78.64.61 4 (4, Some(4))|5c 78.64.61 3|78 64.61 2|64 61 1|61  0|true
 escape_byte ends	da	5c.78.64.61 (4, Some(4))|61 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	da	da da
 escape_byte	db	5c.78.64.62 4 (4, Some(4))|5c 78.64.62 3|78 64.62 2|64 62 1|62  0|true
 escape_byte ends	db	5c.78.64.62 (4, Some(4))|62 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	db	db db
 escape_byte	dc	5c.78.64.63 4 (4, Some(4))|5c 78.64.63 3|78 64.63 2|64 63 1|63  0|true
 escape_byte ends	dc	5c.78.64.63 (4, Some(4))|63 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	dc	dc dc
 escape_byte	dd	5c.78.64.64 4 (4, Some(4))|5c 78.64.64 3|78 64.64 2|64 64 1|64  0|true
 escape_byte ends	dd	5c.78.64.64 (4, Some(4))|64 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	dd	dd dd
 escape_byte	de	5c.78.64.65 4 (4, Some(4))|5c 78.64.65 3|78 64.65 2|64 65 1|65  0|true
 escape_byte ends	de	5c.78.64.65 (4, Some(4))|65 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	de	de de
 escape_byte	df	5c.78.64.66 4 (4, Some(4))|5c 78.64.66 3|78 64.66 2|64 66 1|66  0|true
 escape_byte ends	df	5c.78.64.66 (4, Some(4))|66 5c.78.64 (3, Some(3))|5c 78.64 (2, Some(2))|64 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	df	df df
 escape_byte	e0	5c.78.65.30 4 (4, Some(4))|5c 78.65.30 3|78 65.30 2|65 30 1|30  0|true
 escape_byte ends	e0	5c.78.65.30 (4, Some(4))|30 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e0	e0 e0
 escape_byte	e1	5c.78.65.31 4 (4, Some(4))|5c 78.65.31 3|78 65.31 2|65 31 1|31  0|true
 escape_byte ends	e1	5c.78.65.31 (4, Some(4))|31 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e1	e1 e1
 escape_byte	e2	5c.78.65.32 4 (4, Some(4))|5c 78.65.32 3|78 65.32 2|65 32 1|32  0|true
 escape_byte ends	e2	5c.78.65.32 (4, Some(4))|32 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e2	e2 e2
 escape_byte	e3	5c.78.65.33 4 (4, Some(4))|5c 78.65.33 3|78 65.33 2|65 33 1|33  0|true
 escape_byte ends	e3	5c.78.65.33 (4, Some(4))|33 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e3	e3 e3
 escape_byte	e4	5c.78.65.34 4 (4, Some(4))|5c 78.65.34 3|78 65.34 2|65 34 1|34  0|true
 escape_byte ends	e4	5c.78.65.34 (4, Some(4))|34 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e4	e4 e4
 escape_byte	e5	5c.78.65.35 4 (4, Some(4))|5c 78.65.35 3|78 65.35 2|65 35 1|35  0|true
 escape_byte ends	e5	5c.78.65.35 (4, Some(4))|35 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e5	e5 e5
 escape_byte	e6	5c.78.65.36 4 (4, Some(4))|5c 78.65.36 3|78 65.36 2|65 36 1|36  0|true
 escape_byte ends	e6	5c.78.65.36 (4, Some(4))|36 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e6	e6 e6
 escape_byte	e7	5c.78.65.37 4 (4, Some(4))|5c 78.65.37 3|78 65.37 2|65 37 1|37  0|true
 escape_byte ends	e7	5c.78.65.37 (4, Some(4))|37 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e7	e7 e7
 escape_byte	e8	5c.78.65.38 4 (4, Some(4))|5c 78.65.38 3|78 65.38 2|65 38 1|38  0|true
 escape_byte ends	e8	5c.78.65.38 (4, Some(4))|38 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e8	e8 e8
 escape_byte	e9	5c.78.65.39 4 (4, Some(4))|5c 78.65.39 3|78 65.39 2|65 39 1|39  0|true
 escape_byte ends	e9	5c.78.65.39 (4, Some(4))|39 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	e9	e9 e9
 escape_byte	ea	5c.78.65.61 4 (4, Some(4))|5c 78.65.61 3|78 65.61 2|65 61 1|61  0|true
 escape_byte ends	ea	5c.78.65.61 (4, Some(4))|61 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ea	ea ea
 escape_byte	eb	5c.78.65.62 4 (4, Some(4))|5c 78.65.62 3|78 65.62 2|65 62 1|62  0|true
 escape_byte ends	eb	5c.78.65.62 (4, Some(4))|62 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	eb	eb eb
 escape_byte	ec	5c.78.65.63 4 (4, Some(4))|5c 78.65.63 3|78 65.63 2|65 63 1|63  0|true
 escape_byte ends	ec	5c.78.65.63 (4, Some(4))|63 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ec	ec ec
 escape_byte	ed	5c.78.65.64 4 (4, Some(4))|5c 78.65.64 3|78 65.64 2|65 64 1|64  0|true
 escape_byte ends	ed	5c.78.65.64 (4, Some(4))|64 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ed	ed ed
 escape_byte	ee	5c.78.65.65 4 (4, Some(4))|5c 78.65.65 3|78 65.65 2|65 65 1|65  0|true
 escape_byte ends	ee	5c.78.65.65 (4, Some(4))|65 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ee	ee ee
 escape_byte	ef	5c.78.65.66 4 (4, Some(4))|5c 78.65.66 3|78 65.66 2|65 66 1|66  0|true
 escape_byte ends	ef	5c.78.65.66 (4, Some(4))|66 5c.78.65 (3, Some(3))|5c 78.65 (2, Some(2))|65 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ef	ef ef
 escape_byte	f0	5c.78.66.30 4 (4, Some(4))|5c 78.66.30 3|78 66.30 2|66 30 1|30  0|true
 escape_byte ends	f0	5c.78.66.30 (4, Some(4))|30 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f0	f0 f0
 escape_byte	f1	5c.78.66.31 4 (4, Some(4))|5c 78.66.31 3|78 66.31 2|66 31 1|31  0|true
 escape_byte ends	f1	5c.78.66.31 (4, Some(4))|31 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f1	f1 f1
 escape_byte	f2	5c.78.66.32 4 (4, Some(4))|5c 78.66.32 3|78 66.32 2|66 32 1|32  0|true
 escape_byte ends	f2	5c.78.66.32 (4, Some(4))|32 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f2	f2 f2
 escape_byte	f3	5c.78.66.33 4 (4, Some(4))|5c 78.66.33 3|78 66.33 2|66 33 1|33  0|true
 escape_byte ends	f3	5c.78.66.33 (4, Some(4))|33 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f3	f3 f3
 escape_byte	f4	5c.78.66.34 4 (4, Some(4))|5c 78.66.34 3|78 66.34 2|66 34 1|34  0|true
 escape_byte ends	f4	5c.78.66.34 (4, Some(4))|34 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f4	f4 f4
 escape_byte	f5	5c.78.66.35 4 (4, Some(4))|5c 78.66.35 3|78 66.35 2|66 35 1|35  0|true
 escape_byte ends	f5	5c.78.66.35 (4, Some(4))|35 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f5	f5 f5
 escape_byte	f6	5c.78.66.36 4 (4, Some(4))|5c 78.66.36 3|78 66.36 2|66 36 1|36  0|true
 escape_byte ends	f6	5c.78.66.36 (4, Some(4))|36 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f6	f6 f6
 escape_byte	f7	5c.78.66.37 4 (4, Some(4))|5c 78.66.37 3|78 66.37 2|66 37 1|37  0|true
 escape_byte ends	f7	5c.78.66.37 (4, Some(4))|37 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f7	f7 f7
 escape_byte	f8	5c.78.66.38 4 (4, Some(4))|5c 78.66.38 3|78 66.38 2|66 38 1|38  0|true
 escape_byte ends	f8	5c.78.66.38 (4, Some(4))|38 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f8	f8 f8
 escape_byte	f9	5c.78.66.39 4 (4, Some(4))|5c 78.66.39 3|78 66.39 2|66 39 1|39  0|true
 escape_byte ends	f9	5c.78.66.39 (4, Some(4))|39 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	f9	f9 f9
 escape_byte	fa	5c.78.66.61 4 (4, Some(4))|5c 78.66.61 3|78 66.61 2|66 61 1|61  0|true
 escape_byte ends	fa	5c.78.66.61 (4, Some(4))|61 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	fa	fa fa
 escape_byte	fb	5c.78.66.62 4 (4, Some(4))|5c 78.66.62 3|78 66.62 2|66 62 1|62  0|true
 escape_byte ends	fb	5c.78.66.62 (4, Some(4))|62 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	fb	fb fb
 escape_byte	fc	5c.78.66.63 4 (4, Some(4))|5c 78.66.63 3|78 66.63 2|66 63 1|63  0|true
 escape_byte ends	fc	5c.78.66.63 (4, Some(4))|63 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	fc	fc fc
 escape_byte	fd	5c.78.66.64 4 (4, Some(4))|5c 78.66.64 3|78 66.64 2|66 64 1|64  0|true
 escape_byte ends	fd	5c.78.66.64 (4, Some(4))|64 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	fd	fd fd
 escape_byte	fe	5c.78.66.65 4 (4, Some(4))|5c 78.66.65 3|78 66.65 2|66 65 1|65  0|true
 escape_byte ends	fe	5c.78.66.65 (4, Some(4))|65 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	fe	fe fe
 escape_byte	ff	5c.78.66.66 4 (4, Some(4))|5c 78.66.66 3|78 66.66 2|66 66 1|66  0|true
 escape_byte ends	ff	5c.78.66.66 (4, Some(4))|66 5c.78.66 (3, Some(3))|5c 78.66 (2, Some(2))|66 78 (1, Some(1))|78  (0, Some(0))|true true
+make_ascii_byte	ff	ff ff
 escape_ascii ends	-	 (0, Some(0))|true true
 escape_ascii	-	
 utf8_chunks	-	(0, None)

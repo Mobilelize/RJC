@@ -333,6 +333,34 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-10 — a &mut to a primitive, the rest of Peekable, and try_fold with its relatives
+
+23 Rust functions that had no Java form have one now, on the JVM and in native code. Members callable from
+native code: 10,362 to 10,388.
+
+- **`get_mut` of the 11 atomics** gives the `Place` of the value. The atomic is the receiver, so rustc refuses
+  any other use while the place is live. On the JVM nothing stops another thread meanwhile, which the
+  `adapted` note states.
+- **`make_ascii_lowercase` and `make_ascii_uppercase` of `u8` and `char`** are static functions over the
+  `Place` that holds the value, the form of `Option.take`.
+- **`Peekable`**: `peekMut`, `nextIfEq`, `nextIfMap`, `nextIfMapMut`. Native code needs to turn a Java value back
+  into the item (`RjcBack`) or to see the item's memory as the Java value (`RjcSlot`). An item that is a
+  reference has neither, so `iter().peekable()` needs `copied()` first for all of these but `nextIfEq`.
+- **`try_fold`, `try_for_each`, `try_rfold`**: Rust wraps `init` as Some or Ok when the iterator ends, by the
+  result type. Java has no such type at run time, and an empty iterator gives no value to read it from. So
+  `init` is given wrapped: `items.tryFold(Option.some(0), (sum, x) -> I32.checkedAdd(sum, x))`. Two functions
+  named for Option and Result were rejected, because one signature serves both. `Option` and `Result`
+  implement the Java interface `dev.rjc.runtime.Try`, which stands for Rust's unstable trait of that name. Native code runs
+  Rust's own `try_fold`.
+- **`rposition`** is on `DoubleEndedIterator`. Rust also asks for `ExactSizeIterator`: rustc refuses any other
+  iterator in native code, and the JVM body panics where `size_hint` is not exact.
+- **`partition`** carries its reason beside `collect` and `unzip`: the collection is chosen by the result type.
+- **Checked:** against rustc for every chain of `RustIterTest`, every atomic type, every u8 and every char;
+  the example `TryFolds` equals plain Java over FFM and over JNI on Java 8; misuse (two places at once, an
+  atomic used or moved while its place is live) fails the build.
+
+No speed was measured.
+
 ### D-2026-12-16-09 — the remaining functions of a slice, slices of arrays, and Place.holding
 
 Of the 21 functions of a slice without a Java form, 19 have one now, on the JVM and in native code, for every

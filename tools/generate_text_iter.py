@@ -229,6 +229,25 @@ public final class {java} implements {'DoubleEndedIterator' if double else 'Iter
 """
 
 
+# Rust's &mut self of a primitive is the Place that holds it: Java name -> Rust name.
+MAKE_ASCII = {"makeAsciiUppercase": "make_ascii_uppercase", "makeAsciiLowercase": "make_ascii_lowercase"}
+MAKE_NOTE = "a Java primitive has no reference; the &mut to it is the Place that holds it"
+
+
+def make_methods(kind, box, items):
+    """The functions of u8 and char that change the value itself, for the classes U8 and Char."""
+    text = ""
+    for java_name, name in MAKE_ASCII.items():
+        identifier = f"{kind}::{name}"
+        if not families.usable(items, identifier):
+            raise ValueError(f"{identifier} has a rule but is not a stable function on every packaged target")
+        text += "\n" + (f"    /**\n     * {{@code {identifier}}}: {{@code {items[identifier]['signature']}}}.\n     */\n"
+                        f"    @Rust(value = \"#{name}\", adapted = \"{MAKE_NOTE}\")\n"
+                        f"    public static void {java_name}(dev.rjc.runtime.Place<{box}> self) {{\n"
+                        f"        self.set({java_name.replace('make', 'to', 1)}(self.get()));\n    }}\n")
+    return text
+
+
 def char_methods(items):
     """The functions of char that return an iterator, for the class Char."""
     text = ""
@@ -244,7 +263,7 @@ def char_methods(items):
                         f"    @Rust(value = {{\"#decode_utf16\", \"core::char::decode_utf16\"}}, adapted = \"{adapted}\")\n"
                         f"    public static <I extends Iterator<Character, I>> DecodeUtf16<I> {name}(IntoIterator<Character, I> iter) {{\n"
                         f"        return new DecodeUtf16<>(iter.intoIter());\n    }}\n")
-    return text
+    return text + make_methods("char", "Integer", items)
 
 
 # ---- bytes --------------------------------------------------------------------------------------------
@@ -436,10 +455,10 @@ def slice_methods(element, name, mutable, items):
 
 
 def byte_method(items):
-    """u8::escape_ascii, for the class U8."""
+    """u8::escape_ascii and the functions that change a u8, for the class U8."""
     return ("\n    /**\n     * {@code u8::escape_ascii}: {@code " + items["u8::escape_ascii"]["signature"] + "}, also {@code core::ascii::escape_default}.\n     */\n"
             "    @Rust({\"#escape_ascii\", \"core::ascii::escape_default\"})\n    public static AsciiEscapeDefault escapeAscii(byte self) {\n"
-            "        return new AsciiEscapeDefault(self);\n    }\n")
+            "        return new AsciiEscapeDefault(self);\n    }\n" + make_methods("u8", "Byte", items))
 
 
 # ---- UTF-16 ---------------------------------------------------------------------------------------------
@@ -617,6 +636,10 @@ def native_rows():
     add("Char", "decodeUtf16", 1, ["I: IntoIterator<Item = u16>"], ["a0: I"], "core::char::DecodeUtf16<I::IntoIter>",
         "char::decode_utf16(a0)", receiver=False, moves=True)
     add("U8", "escapeAscii", 1, [], ["a0: i8"], "core::ascii::EscapeDefault", "(a0 as u8).escape_ascii()", receiver=False)
+    for java, carrier, value, kind in (("U8", "i8", "*a0 as u8", "u8"), ("Char", "i32", SCALAR.replace("a0", "*a0"), "char")):
+        for java_name, name in MAKE_ASCII.items():
+            add(java, java_name, 1, [], [f"a0: &mut {carrier}"], "()",
+                f"{{ let mut value = {value}; {kind}::{name}(&mut value); *a0 = value as {carrier}; }}", receiver=False)
     for java, kind in (("SliceU8", "&[u8]"), ("SliceMutU8", "&mut [u8]")):
         add(java, "escapeAscii", 0, [], [f"a0: {kind}"], "core::slice::EscapeAscii<'_>", "<[u8]>::escape_ascii(a0)")
         add(java, "utf8Chunks", 0, [], [f"a0: {kind}"], "core::str::Utf8Chunks<'_>", "<[u8]>::utf8_chunks(a0)")
@@ -764,9 +787,17 @@ fn main() {
         program += (f"    {{ let mut sum = 0u64; for c in '\\0'..=char::MAX {{ for item in c.{name}() {{ "
                     f"sum = sum.wrapping_mul(31).wrapping_add(item as u64); }} sum = sum.wrapping_mul(31).wrapping_add(1); }}\n"
                     f'      println!("{name} all\\t-\\t{{}}", sum as i64); }}\n')
+    for name in MAKE_ASCII.values():
+        program += (f"    {{ let mut sum = 0u64; for c in '\\0'..=char::MAX {{ let mut made = c; made.{name}(); "
+                    f"sum = sum.wrapping_mul(31).wrapping_add(made as u64); }}\n"
+                    f'      println!("{name} all\\t-\\t{{}}", sum as i64); }}\n')
     program += """    for byte in 0..=255u8 {
         println!("escape_byte\\t{:x}\\t{}", byte, walk(byte.escape_ascii(), |b| b as u32));
         println!("escape_byte ends\\t{:x}\\t{}", byte, ends(byte.escape_ascii(), |b| b as u32));
+        let (mut upper, mut lower) = (byte, byte);
+        upper.make_ascii_uppercase();
+        lower.make_ascii_lowercase();
+        println!("make_ascii_byte\\t{:x}\\t{:x} {:x}", byte, upper, lower);
     }
 """
     program += f"    for text in [{', '.join(f'{chr(34)}{text}{chr(34)}' for text in BYTES)}] {{\n"
@@ -858,7 +889,7 @@ def test_class():
         return out.append(rest).append('|').append(Slice{element.java_class}.of(data)).toString();
     }}
 """
-    cases = len(CHARS) * sum(1 + double for _, _, double in CHAR_ITERATORS.values()) + len(CHAR_ITERATORS) + 512 + 3 * len(BYTES) + len(UNITS) \
+    cases = len(CHARS) * sum(1 + double for _, _, double in CHAR_ITERATORS.values()) + len(CHAR_ITERATORS) + len(MAKE_ASCII) + 768 + 3 * len(BYTES) + len(UNITS) \
         + ROUNDS // 100 + len(families.ELEMENTS) * len(MUT_STATES) * len(SCRIPTS)
     return f"""{families.HEADER}package dev.rjc.rust;
 
@@ -907,6 +938,9 @@ class RustTextIterTest {{
             case "escape_byte ends" -> ends(U8.escapeAscii((byte) code(argument)));
             case "escape_ascii" -> escapes(bytes(argument));
             case "escape_ascii ends" -> ends(bytes(argument).escapeAscii());
+            case "make_ascii_byte" -> madeAscii((byte) code(argument));
+            case "make_ascii_uppercase all" -> allMade(Char::makeAsciiUppercase);
+            case "make_ascii_lowercase all" -> allMade(Char::makeAsciiLowercase);
             case "utf8_chunks" -> chunks(bytes(argument));
             case "utf8_chunks random" -> random(Integer.parseInt(argument));
             case "decode_utf16" -> decoded(argument);
@@ -954,6 +988,25 @@ class RustTextIterTest {{
             I it = function.apply(c);
             for (Option<Integer> item = it.next(); item.isSome(); item = it.next()) sum = sum * 31 + item.unwrap();
             sum = sum * 31 + 1;
+        }}
+        return String.valueOf(sum);
+    }}
+
+    private static String madeAscii(byte value) {{
+        Place<Byte> upper = Place.holding(value), lower = Place.holding(value);
+        U8.makeAsciiUppercase(upper);
+        U8.makeAsciiLowercase(lower);
+        return item(upper.get()) + " " + item(lower.get());
+    }}
+
+    /** Every char after a function changed it, as the Rust program sums them. */
+    private static String allMade(java.util.function.Consumer<Place<Integer>> function) {{
+        long sum = 0;
+        for (int c = 0; c <= 0x10FFFF; c++) {{
+            if (c == 0xD800) c = 0xE000;
+            Place<Integer> made = Place.holding(c);
+            function.accept(made);
+            sum = sum * 31 + made.get();
         }}
         return String.valueOf(sum);
     }}

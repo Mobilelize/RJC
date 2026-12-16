@@ -2248,9 +2248,9 @@ SUMS = [
     static <T> Option<T> fromNullable(T value) {
         return value == null ? none() : some(value);
     }
-""", OPTION_RULES, "Option<i32>", "IntoIterator<T, OptionIntoIter<T>>", SUM_IMPLS),
+""", OPTION_RULES, "Option<i32>", "IntoIterator<T, OptionIntoIter<T>>, Try<T>", SUM_IMPLS),
     Sum(RESULT, "Result", ("T", "E"), {"Ok": ["value"], "Err": ["error"]}, "payloads are non-null Java references", "",
-        RESULT_RULES, f"{RESULT}<i32, i32>", "IntoIterator<T, ResultIntoIter<T>>", SUM_IMPLS),
+        RESULT_RULES, f"{RESULT}<i32, i32>", "IntoIterator<T, ResultIntoIter<T>>, Try<T>", SUM_IMPLS),
 ]
 BY_SUM = {sum_type.rust: sum_type for sum_type in SUMS}
 
@@ -3710,6 +3710,7 @@ def sum_class(sum_type, group, items, rules):
 import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RjcMustUse;
+import dev.rjc.runtime.Try;
 import dev.rjc.rust.IntoIterator;
 import dev.rjc.rust.{sum_type.java_class}IntoIter;
 import dev.rjc.rust.{sum_type.java_class}Iter;
@@ -3785,6 +3786,7 @@ def extra_rows(items):
         rows.append(Row(f"dev.rjc.rust.{java_class}", "variant", 0, True, False, rust,
                         wrapper(rust, [], [f"a0: {identifier}"], "i32",
                                 f"match a0 {{ {arms}#[allow(unreachable_patterns)] _ => -1 }}", False)))
+    rows.append(Row("dev.rjc.rust.Tuple0", "UNIT", -1, False, False, "__rjc_tuple0_unit", wrapper("__rjc_tuple0_unit", [], [], "()", "()", False)))
     # bool::then and Ordering::then_with call their closure only when Rust does.
     rows.append(Row("dev.rjc.rust.Bool", "then", 2, False, True, "__rjc_bool_then",
                     wrapper("__rjc_bool_then", ["T"], ["a0: bool", "a1: impl FnOnce() -> T"], "Option<T>", "a0.then(a1)", True)))

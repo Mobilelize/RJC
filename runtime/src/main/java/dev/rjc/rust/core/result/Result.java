@@ -7,6 +7,7 @@ import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RjcMustUse;
+import dev.rjc.runtime.Try;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.result.ResultIntoIter;
 import dev.rjc.rust.core.result.ResultIter;
@@ -29,7 +30,7 @@ import java.util.function.Supplier;
                  "core::result::Result<&T, E>::cloned: T: Clone; Java has no Clone of a type parameter, and a Java class with a clone of its own (a Vec) is not copied by returning the same value, as copied does",
                  "core::result::Result<&mut T, E>::cloned: T: Clone; Java has no Clone of a type parameter, and a Java class with a clone of its own (a Vec) is not copied by returning the same value, as copied does"})
 @RjcMustUse
-public sealed interface Result<T, E> extends IntoIterator<T, ResultIntoIter<T>> permits Result.Ok, Result.Err {
+public sealed interface Result<T, E> extends IntoIterator<T, ResultIntoIter<T>>, Try<T> permits Result.Ok, Result.Err {
     /** {@code core::result::Result::Ok}. */
     @Rust("#Ok")
     @RjcMustUse

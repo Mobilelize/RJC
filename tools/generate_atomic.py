@@ -25,6 +25,7 @@ ORDERING_CLASS = "AtomicOrdering"       # core::cmp::Ordering is Ordering
 ORDERS = ["Relaxed", "Release", "Acquire", "AcqRel", "SeqCst"]
 CONSUMED = "Rust consumes the atomic; here it stays usable"
 NEVER_SPURIOUS = "Rust may fail spuriously; here it fails only when the value differs, which Rust allows"
+PLACED = "the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does"
 SAME_TYPE = "the closure is a java.util.function.Function"
 
 # Rust's panics for orderings an operation cannot have (rust-src core/src/sync/atomic.rs, 1.94.1).
@@ -146,6 +147,8 @@ def members(t):
             if (exchanged.isOk()) return exchanged;
             previous = exchanged.err().unwrap();
         }}""", SAME_TYPE)))
+    found.append(("get_mut", method("#get_mut", f"Place<{w}> getMut()",
+                                    f"return Place.<{w}>of(() -> {from_cell(t, 'cell.get()')}, value -> cell.set({to_cell(t, 'value')}));", PLACED)))
     found.append(("into_inner", method("#into_inner", f"{c} intoInner()", f"return {from_cell(t, 'cell.get()')};", CONSUMED)))
     return found
 
@@ -156,6 +159,7 @@ def atomic_class(t):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 
 /**
@@ -227,6 +231,8 @@ def operations(t):
         ("load", False, "format!(\"{:?}\", x.load(ORD1))", "String r = SHOW(x.load(o));"),
         ("store", False, "{ x.store(a, ORD1); String::from(\"()\") }", "x.store(a, o); String r = \"()\";"),
         ("swap", False, "format!(\"{:?}\", x.swap(a, ORD1))", "String r = SHOW(x.swap(a, o));"),
+        ("get_mut", False, "{ let p = x.get_mut(); let old = *p; *p = a; let new = *p; format!(\"{:?} {:?} {:?}\", old, new, x.load(ORD1)) }",
+         "var place = x.getMut(); var old = place.get(); place.set(a); String r = SHOW(old) + \" \" + SHOW(place.get()) + \" \" + SHOW(x.load(o));"),
     ] + [(rust, False, f"format!(\"{{:?}}\", x.{rust}(a, ORD1))", f"String r = SHOW(x.{camel(rust)}(a, o));") for rust in updates(t)]
     if t is BOOL:
         found.append(("fetch_not", False, "format!(\"{:?}\", x.fetch_not(ORD1))", "String r = SHOW(x.fetchNot(o));"))
@@ -256,7 +262,7 @@ def rust_program():
             rust = rust.replace("ORD1", "order").replace("ORD2", "other")
             guard = "" if pair else "if p == 0 "
             code += (f"        {guard}{{ let x = core::sync::atomic::{name}::new(v); "
-                     f"let out = catch_unwind(AssertUnwindSafe(|| {{ let r = {rust}; format!(\"{{}} {{:?}}\", r, x.load(Ordering::SeqCst)) }}))"
+                     f"let out = catch_unwind(AssertUnwindSafe(|| {{ {'let mut x = x; ' if op == 'get_mut' else ''}let r = {rust}; format!(\"{{}} {{:?}}\", r, x.load(Ordering::SeqCst)) }}))"
                      f".unwrap_or_else(|_| String::from(\"panic\")); println!(\"{t.rust}|{op}\\t{{}},{{}},{{}},{{}}\\t{{}}\", i, j, o, p, out); }}\n")
         code += (f"        if o == 0 && p == 0 {{ let x = core::sync::atomic::{name}::new(v); "
                  f"println!(\"{t.rust}|into_inner\\t{{}},{{}},{{}},{{}}\\t{{:?}}\", i, j, o, p, x.into_inner()); }}\n")
@@ -449,6 +455,8 @@ def native_rows():
         call = "a3(value)" if carrier == t.rust else f"a3(value as {carrier}).map(|value| value as {t.rust})"
         add("fetch_update", 3, True, [f"F: FnMut({carrier}) -> Option<{carrier}>"],
             [this, f"a1: {ORDERING}", f"a2: {ORDERING}", "mut a3: F"], pair, f"a0.fetch_update(a1, a2, |value| {call}){both}")
+        # The place is the atomic's own memory: the items of the iterators convert a &mut u32 the same way.
+        add("get_mut", 0, True, [], [f"a0: &mut {path}"], f"&mut {carrier}", "a0.get_mut()" if carrier == t.rust else "RjcItem::java(a0.get_mut())")
         add("into_inner", 0, True, [], [f"a0: {path}"], value, back.format("a0.into_inner()"), True)
     return rows
 

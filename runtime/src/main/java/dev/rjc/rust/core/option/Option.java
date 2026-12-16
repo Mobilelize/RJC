@@ -8,6 +8,7 @@ import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RjcMustUse;
+import dev.rjc.runtime.Try;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.option.OptionIntoIter;
 import dev.rjc.rust.core.option.OptionIter;
@@ -31,7 +32,7 @@ import java.util.function.Supplier;
                  "core::option::Option<&T>::cloned: T: Clone; Java has no Clone of a type parameter, and a Java class with a clone of its own (a Vec) is not copied by returning the same value, as copied does",
                  "core::option::Option<&mut T>::cloned: T: Clone; Java has no Clone of a type parameter, and a Java class with a clone of its own (a Vec) is not copied by returning the same value, as copied does"})
 @RjcMustUse
-public sealed interface Option<T> extends IntoIterator<T, OptionIntoIter<T>> permits Option.None, Option.Some {
+public sealed interface Option<T> extends IntoIterator<T, OptionIntoIter<T>>, Try<T> permits Option.None, Option.Some {
     /** {@code core::option::Option::None}. */
     @Rust("#None")
     @RjcMustUse

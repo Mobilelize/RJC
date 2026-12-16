@@ -1779,4 +1779,20 @@ public final class U8 {
     public static AsciiEscapeDefault escapeAscii(byte self) {
         return new AsciiEscapeDefault(self);
     }
+
+    /**
+     * {@code u8::make_ascii_uppercase}: {@code const fn(&mut self)}.
+     */
+    @Rust(value = "#make_ascii_uppercase", adapted = "a Java primitive has no reference; the &mut to it is the Place that holds it")
+    public static void makeAsciiUppercase(dev.rjc.runtime.Place<Byte> self) {
+        self.set(toAsciiUppercase(self.get()));
+    }
+
+    /**
+     * {@code u8::make_ascii_lowercase}: {@code const fn(&mut self)}.
+     */
+    @Rust(value = "#make_ascii_lowercase", adapted = "a Java primitive has no reference; the &mut to it is the Place that holds it")
+    public static void makeAsciiLowercase(dev.rjc.runtime.Place<Byte> self) {
+        self.set(toAsciiLowercase(self.get()));
+    }
 }

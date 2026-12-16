@@ -4,6 +4,14 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### A &mut to a primitive, Peekable and try_fold (2026-12-16)
+
+New in Java and in native code: `getMut` of the 11 atomics, `makeAsciiLowercase` and `makeAsciiUppercase` of
+`U8` and `Char`, `peekMut`, `nextIfEq`, `nextIfMap` and `nextIfMapMut` of `Peekable`, and `tryFold`,
+`tryForEach`, `tryRfold` and `rposition` of every iterator. The start value of the `try` functions is given
+wrapped (`Option.some(0)`). Tests: rustc's results in `RustIterTest`, `RustAtomicTest` and `RustTextIterTest`,
+and the example `TryFolds` on both bridges. The limits are in D-2026-12-16-10.
+
 ### The remaining functions of a slice (2026-12-16)
 
 Every safe stable function of Rust's slice has a Java form and a native form, except `element_offset` and

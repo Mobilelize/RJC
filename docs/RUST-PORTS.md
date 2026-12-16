@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4561 | provided | has a Java counterpart (@Rust) |
+| 4584 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3893 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 7827 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2612 | open | stable, safe, on every target, no Java counterpart yet |
+| 2589 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -77,7 +77,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::vec::Splice` | 0 of 0 | 0 of 0 |
 | `alloc::vec::Vec` | 35 of 44 | 35 of 66 |
 | `bool` | 2 of 2 | 2 of 4 |
-| `char` | 39 of 44 | 39 of 47 |
+| `char` | 41 of 44 | 41 of 47 |
 | `core::ascii::EscapeDefault` | 0 of 0 | 0 of 0 |
 | `core::char::DecodeUtf16` | 0 of 0 | 0 of 0 |
 | `core::char::DecodeUtf16Error` | 1 of 1 | 1 of 1 |
@@ -91,7 +91,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
 | `core::iter::Cloned` | 0 of 0 | 0 of 0 |
 | `core::iter::Copied` | 0 of 0 | 0 of 0 |
-| `core::iter::DoubleEndedIterator` | 4 of 5 | 4 of 6 |
+| `core::iter::DoubleEndedIterator` | 5 of 5 | 5 of 6 |
 | `core::iter::Empty` | 0 of 0 | 0 of 0 |
 | `core::iter::Enumerate` | 0 of 0 | 0 of 1 |
 | `core::iter::Filter` | 0 of 0 | 0 of 0 |
@@ -102,12 +102,12 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::Fuse` | 0 of 0 | 0 of 0 |
 | `core::iter::Inspect` | 0 of 0 | 0 of 0 |
 | `core::iter::IntoIterator` | 3 of 3 | 3 of 3 |
-| `core::iter::Iterator` | 55 of 62 | 55 of 77 |
+| `core::iter::Iterator` | 58 of 62 | 58 of 77 |
 | `core::iter::Map` | 0 of 0 | 0 of 0 |
 | `core::iter::MapWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Once` | 0 of 0 | 0 of 0 |
 | `core::iter::OnceWith` | 0 of 0 | 0 of 0 |
-| `core::iter::Peekable` | 2 of 6 | 2 of 6 |
+| `core::iter::Peekable` | 6 of 6 | 6 of 6 |
 | `core::iter::Repeat` | 0 of 0 | 0 of 0 |
 | `core::iter::RepeatN` | 0 of 0 | 0 of 0 |
 | `core::iter::RepeatWith` | 0 of 0 | 0 of 0 |
@@ -169,17 +169,17 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::str::Utf8Chunk` | 2 of 2 | 2 of 2 |
 | `core::str::Utf8Chunks` | 0 of 0 | 0 of 0 |
 | `core::str::Utf8Error` | 2 of 2 | 2 of 2 |
-| `core::sync::atomic::AtomicBool` | 13 of 17 | 13 of 22 |
-| `core::sync::atomic::AtomicI16` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicI32` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicI64` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicI8` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicIsize` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicU16` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicU32` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicU64` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicU8` | 16 of 20 | 16 of 25 |
-| `core::sync::atomic::AtomicUsize` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicBool` | 14 of 17 | 14 of 22 |
+| `core::sync::atomic::AtomicI16` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicI32` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicI64` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicI8` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicIsize` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicU16` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicU32` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicU64` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicU8` | 17 of 20 | 17 of 25 |
+| `core::sync::atomic::AtomicUsize` | 17 of 20 | 17 of 25 |
 | `core::sync::atomic::Ordering` | 5 of 5 | 5 of 5 |
 | `core::time::Duration` | 38 of 38 | 38 of 48 |
 | `core::time::TryFromFloatSecsError` | 0 of 0 | 0 of 0 |
@@ -220,7 +220,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `u16` | 112 of 117 | 112 of 141 |
 | `u32` | 112 of 117 | 112 of 140 |
 | `u64` | 112 of 117 | 112 of 140 |
-| `u8` | 127 of 134 | 127 of 160 |
+| `u8` | 129 of 134 | 129 of 160 |
 | `usize` | 112 of 117 | 112 of 140 |
 
 List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
@@ -2522,6 +2522,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::is_whitespace` | `dev.rjc.rust.primitive.Char.isWhitespace` |  |
 | `char::len_utf16` | `dev.rjc.rust.primitive.Char.lenUtf16` |  |
 | `char::len_utf8` | `dev.rjc.rust.primitive.Char.lenUtf8` |  |
+| `char::make_ascii_lowercase` | `dev.rjc.rust.primitive.Char.makeAsciiLowercase` | adapted: a Java primitive has no reference; the &mut to it is the Place that holds it |
+| `char::make_ascii_uppercase` | `dev.rjc.rust.primitive.Char.makeAsciiUppercase` | adapted: a Java primitive has no reference; the &mut to it is the Place that holds it |
 | `char::to_ascii_lowercase` | `dev.rjc.rust.primitive.Char.toAsciiLowercase` |  |
 | `char::to_ascii_uppercase` | `dev.rjc.rust.primitive.Char.toAsciiUppercase` |  |
 | `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` |  |
@@ -3751,6 +3753,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterMutUSize.nthBack` | part: core::slice::IterMut<usize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `core::iter::DoubleEndedIterator::rfind` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rfind` |  |
 | `core::iter::DoubleEndedIterator::rfold` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rfold` |  |
+| `core::iter::DoubleEndedIterator::try_rfold` | `dev.rjc.rust.core.iter.DoubleEndedIterator.tryRfold` |  |
 | `core::iter::Empty` | `dev.rjc.rust.core.iter.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Enumerate` | `dev.rjc.rust.core.iter.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.char_.EscapeDebug.len` | part: EscapeDebug |
@@ -4798,6 +4801,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::product` | `dev.rjc.rust.core.slice.IterUSize.product` | part: core::slice::Iter<usize>; adapted: Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::reduce` | `dev.rjc.rust.core.iter.Iterator.reduce` |  |
 | `core::iter::Iterator::rev` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rev` |  |
+| `core::iter::Iterator::rposition` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rposition` |  |
 | `core::iter::Iterator::scan` | `dev.rjc.rust.core.iter.Iterator.scan` |  |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Iterator.sizeHint` |  |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ArrayWindows.sizeHint` | part: ArrayWindows |
@@ -5018,6 +5022,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::sum` | `dev.rjc.rust.core.slice.IterUSize.sum` | part: core::slice::Iter<usize>; adapted: Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::take` | `dev.rjc.rust.core.iter.Iterator.take` |  |
 | `core::iter::Iterator::take_while` | `dev.rjc.rust.core.iter.Iterator.takeWhile` |  |
+| `core::iter::Iterator::try_fold` | `dev.rjc.rust.core.iter.Iterator.tryFold` |  |
+| `core::iter::Iterator::try_for_each` | `dev.rjc.rust.core.iter.Iterator.tryForEach` |  |
 | `core::iter::Iterator::zip` | `dev.rjc.rust.core.iter.Iterator.zip` |  |
 | `core::iter::Map` | `dev.rjc.rust.core.iter.Map` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::MapWhile` | `dev.rjc.rust.core.iter.MapWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -5025,7 +5031,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::OnceWith` | `dev.rjc.rust.core.iter.OnceWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Peekable` | `dev.rjc.rust.core.iter.Peekable` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Peekable::next_if` | `dev.rjc.rust.core.iter.Peekable.nextIf` |  |
+| `core::iter::Peekable::next_if_eq` | `dev.rjc.rust.core.iter.Peekable.nextIfEq` | adapted: Rust compares with any type the item compares with; here with another item |
+| `core::iter::Peekable::next_if_map` | `dev.rjc.rust.core.iter.Peekable.nextIfMap` |  |
+| `core::iter::Peekable::next_if_map_mut` | `dev.rjc.rust.core.iter.Peekable.nextIfMapMut` | adapted: the &mut to the item is a Place |
 | `core::iter::Peekable::peek` | `dev.rjc.rust.core.iter.Peekable.peek` |  |
+| `core::iter::Peekable::peek_mut` | `dev.rjc.rust.core.iter.Peekable.peekMut` | adapted: the &mut to the item is a Place over the item read ahead |
 | `core::iter::Product::product` | `dev.rjc.rust.core.option.Option.product` | part: Option<T>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
 | `core::iter::Product::product` | `dev.rjc.rust.core.result.Result.product` | part: Result<T, E>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
 | `core::iter::Repeat` | `dev.rjc.rust.core.iter.Repeat` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -6708,6 +6718,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicBool::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchOr` |  |
 | `core::sync::atomic::AtomicBool::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicBool::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchXor` |  |
+| `core::sync::atomic::AtomicBool::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicBool.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicBool::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicBool.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicBool::load` | `dev.rjc.rust.core.sync.atomic.AtomicBool.load` |  |
 | `core::sync::atomic::AtomicBool::new` | `dev.rjc.rust.core.sync.atomic.AtomicBool.new_` |  |
@@ -6725,6 +6736,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicI16::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchSub` |  |
 | `core::sync::atomic::AtomicI16::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicI16::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchXor` |  |
+| `core::sync::atomic::AtomicI16::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI16.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicI16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI16.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicI16::load` | `dev.rjc.rust.core.sync.atomic.AtomicI16.load` |  |
 | `core::sync::atomic::AtomicI16::new` | `dev.rjc.rust.core.sync.atomic.AtomicI16.new_` |  |
@@ -6742,6 +6754,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicI32::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchSub` |  |
 | `core::sync::atomic::AtomicI32::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicI32::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchXor` |  |
+| `core::sync::atomic::AtomicI32::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI32.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicI32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI32.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicI32::load` | `dev.rjc.rust.core.sync.atomic.AtomicI32.load` |  |
 | `core::sync::atomic::AtomicI32::new` | `dev.rjc.rust.core.sync.atomic.AtomicI32.new_` |  |
@@ -6759,6 +6772,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicI64::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchSub` |  |
 | `core::sync::atomic::AtomicI64::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicI64::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchXor` |  |
+| `core::sync::atomic::AtomicI64::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI64.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicI64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI64.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicI64::load` | `dev.rjc.rust.core.sync.atomic.AtomicI64.load` |  |
 | `core::sync::atomic::AtomicI64::new` | `dev.rjc.rust.core.sync.atomic.AtomicI64.new_` |  |
@@ -6776,6 +6790,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicI8::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchSub` |  |
 | `core::sync::atomic::AtomicI8::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicI8::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchXor` |  |
+| `core::sync::atomic::AtomicI8::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI8.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicI8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI8.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicI8::load` | `dev.rjc.rust.core.sync.atomic.AtomicI8.load` |  |
 | `core::sync::atomic::AtomicI8::new` | `dev.rjc.rust.core.sync.atomic.AtomicI8.new_` |  |
@@ -6793,6 +6808,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicIsize::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchSub` |  |
 | `core::sync::atomic::AtomicIsize::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicIsize::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchXor` |  |
+| `core::sync::atomic::AtomicIsize::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicIsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicIsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.load` |  |
 | `core::sync::atomic::AtomicIsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.new_` |  |
@@ -6810,6 +6826,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicU16::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchSub` |  |
 | `core::sync::atomic::AtomicU16::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicU16::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchXor` |  |
+| `core::sync::atomic::AtomicU16::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU16.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicU16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU16.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicU16::load` | `dev.rjc.rust.core.sync.atomic.AtomicU16.load` |  |
 | `core::sync::atomic::AtomicU16::new` | `dev.rjc.rust.core.sync.atomic.AtomicU16.new_` |  |
@@ -6827,6 +6844,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicU32::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchSub` |  |
 | `core::sync::atomic::AtomicU32::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicU32::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchXor` |  |
+| `core::sync::atomic::AtomicU32::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU32.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicU32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU32.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicU32::load` | `dev.rjc.rust.core.sync.atomic.AtomicU32.load` |  |
 | `core::sync::atomic::AtomicU32::new` | `dev.rjc.rust.core.sync.atomic.AtomicU32.new_` |  |
@@ -6844,6 +6862,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicU64::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchSub` |  |
 | `core::sync::atomic::AtomicU64::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicU64::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchXor` |  |
+| `core::sync::atomic::AtomicU64::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU64.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicU64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU64.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicU64::load` | `dev.rjc.rust.core.sync.atomic.AtomicU64.load` |  |
 | `core::sync::atomic::AtomicU64::new` | `dev.rjc.rust.core.sync.atomic.AtomicU64.new_` |  |
@@ -6861,6 +6880,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicU8::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchSub` |  |
 | `core::sync::atomic::AtomicU8::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicU8::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchXor` |  |
+| `core::sync::atomic::AtomicU8::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU8.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicU8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU8.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicU8::load` | `dev.rjc.rust.core.sync.atomic.AtomicU8.load` |  |
 | `core::sync::atomic::AtomicU8::new` | `dev.rjc.rust.core.sync.atomic.AtomicU8.new_` |  |
@@ -6878,6 +6898,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicUsize::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchSub` |  |
 | `core::sync::atomic::AtomicUsize::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchUpdate` | adapted: the closure is a java.util.function.Function |
 | `core::sync::atomic::AtomicUsize::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchXor` |  |
+| `core::sync::atomic::AtomicUsize::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicUsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicUsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.load` |  |
 | `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.new_` |  |
@@ -12743,6 +12764,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u8::isqrt` | `dev.rjc.rust.primitive.U8.isqrt` |  |
 | `u8::leading_ones` | `dev.rjc.rust.primitive.U8.leadingOnes` |  |
 | `u8::leading_zeros` | `dev.rjc.rust.primitive.U8.leadingZeros` |  |
+| `u8::make_ascii_lowercase` | `dev.rjc.rust.primitive.U8.makeAsciiLowercase` | adapted: a Java primitive has no reference; the &mut to it is the Place that holds it |
+| `u8::make_ascii_uppercase` | `dev.rjc.rust.primitive.U8.makeAsciiUppercase` | adapted: a Java primitive has no reference; the &mut to it is the Place that holds it |
 | `u8::max_value` | `dev.rjc.rust.primitive.U8.maxValue` |  |
 | `u8::midpoint` | `dev.rjc.rust.primitive.U8.midpoint` |  |
 | `u8::min_value` | `dev.rjc.rust.primitive.U8.minValue` |  |
@@ -15097,6 +15120,8 @@ the method or its class; an unstated difference fails the gate.
 | `char::is_whitespace` | `dev.rjc.rust.primitive.Char.isWhitespace` | `boolean(int)` | `boolean(int)` | same |
 | `char::len_utf16` | `dev.rjc.rust.primitive.Char.lenUtf16` | `long(int)` | `long(int)` | same |
 | `char::len_utf8` | `dev.rjc.rust.primitive.Char.lenUtf8` | `long(int)` | `long(int)` | same |
+| `char::make_ascii_lowercase` | `dev.rjc.rust.primitive.Char.makeAsciiLowercase` | `no rule: &mut self on a primitive: Java has no reference to a primitive` | `void(dev.rjc.runtime.Place<Integer>)` | differs, stated |
+| `char::make_ascii_uppercase` | `dev.rjc.rust.primitive.Char.makeAsciiUppercase` | `no rule: &mut self on a primitive: Java has no reference to a primitive` | `void(dev.rjc.runtime.Place<Integer>)` | differs, stated |
 | `char::to_ascii_lowercase` | `dev.rjc.rust.primitive.Char.toAsciiLowercase` | `int(int)` | `int(int)` | same |
 | `char::to_ascii_uppercase` | `dev.rjc.rust.primitive.Char.toAsciiUppercase` | `int(int)` | `int(int)` | same |
 | `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
@@ -16309,6 +16334,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterUSize.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::DoubleEndedIterator::rfind` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rfind` | `Option<T>(Predicate<T>)` | `Option<T>(Predicate<T>)` | same |
 | `core::iter::DoubleEndedIterator::rfold` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rfold` | `B(B, BiFunction<B, T, B>)` | `B(B, BiFunction<B,T,B>)` | same |
+| `core::iter::DoubleEndedIterator::try_rfold` | `dev.rjc.rust.core.iter.DoubleEndedIterator.tryRfold` | `R(B, BiFunction<B, T, R>)` | `R(R, BiFunction<B,T,R>)` | differs, stated |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.len` | `long()` | `long()` | same |
@@ -17342,6 +17368,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::product` | `dev.rjc.rust.core.slice.IterUSize.product` | `P()` | `long()` | differs, stated |
 | `core::iter::Iterator::reduce` | `dev.rjc.rust.core.iter.Iterator.reduce` | `Option<T>(BiFunction<T, T, T>)` | `Option<T>(BiFunction<T,T,T>)` | same |
 | `core::iter::Iterator::rev` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rev` | `Rev<DoubleEndedIterator>()` | `Rev<T,S>()` | differs, stated |
+| `core::iter::Iterator::rposition` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rposition` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<T>)` | differs, stated |
 | `core::iter::Iterator::scan` | `dev.rjc.rust.core.iter.Iterator.scan` | `Scan<S, St, BiFunction<St, T, Option<B>>>(St, BiFunction<St, T, Option<B>>)` | `Scan<T,St,B,S>(St, BiFunction<Place<St>,T,Option<B>>)` | differs, stated |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -17562,9 +17589,15 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::sum` | `dev.rjc.rust.core.slice.IterUSize.sum` | `S()` | `long()` | differs, stated |
 | `core::iter::Iterator::take` | `dev.rjc.rust.core.iter.Iterator.take` | `Take<S>(long)` | `Take<T,S>(long)` | differs, stated |
 | `core::iter::Iterator::take_while` | `dev.rjc.rust.core.iter.Iterator.takeWhile` | `TakeWhile<S, Predicate<T>>(Predicate<T>)` | `TakeWhile<T,S>(Predicate<T>)` | differs, stated |
+| `core::iter::Iterator::try_fold` | `dev.rjc.rust.core.iter.Iterator.tryFold` | `R(B, BiFunction<B, T, R>)` | `R(R, BiFunction<B,T,R>)` | differs, stated |
+| `core::iter::Iterator::try_for_each` | `dev.rjc.rust.core.iter.Iterator.tryForEach` | `R(Function<T, R>)` | `R(R, Function<T,R>)` | differs, stated |
 | `core::iter::Iterator::zip` | `dev.rjc.rust.core.iter.Iterator.zip` | `no rule: U::IntoIter: associated type` | `Zip<T,U,S,J>(IntoIterator<U,J>)` | differs, stated |
 | `core::iter::Peekable::next_if` | `dev.rjc.rust.core.iter.Peekable.nextIf` | `no rule: I::Item: associated type; I::Item: associated type` | `Option<T>(Predicate<T>)` | differs, stated |
+| `core::iter::Peekable::next_if_eq` | `dev.rjc.rust.core.iter.Peekable.nextIfEq` | `no rule: I::Item: associated type` | `Option<T>(T)` | differs, stated |
+| `core::iter::Peekable::next_if_map` | `dev.rjc.rust.core.iter.Peekable.nextIfMap` | `no rule: I::Item: associated type; I::Item: associated type` | `Option<R>(Function<T,Result<R,T>>)` | differs, stated |
+| `core::iter::Peekable::next_if_map_mut` | `dev.rjc.rust.core.iter.Peekable.nextIfMapMut` | `no rule: I::Item: associated type` | `Option<R>(Function<Place<T>,Option<R>>)` | differs, stated |
 | `core::iter::Peekable::peek` | `dev.rjc.rust.core.iter.Peekable.peek` | `no rule: I::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Peekable::peek_mut` | `dev.rjc.rust.core.iter.Peekable.peekMut` | `no rule: I::Item: associated type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::Product::product` | `dev.rjc.rust.core.option.Option.product` | `Option(I)` | `Option<V>(IntoIterator<Option<A>,S>, Function<?superGenericShunt<A,Tuple0>,?extendsV>)` | differs, stated |
 | `core::iter::Product::product` | `dev.rjc.rust.core.result.Result.product` | `Result(I)` | `Result<V,E>(IntoIterator<Result<A,E>,S>, Function<?superGenericShunt<A,E>,?extendsV>)` | differs, stated |
 | `core::iter::Sum::sum` | `dev.rjc.rust.core.option.Option.sum` | `Option(I)` | `Option<V>(IntoIterator<Option<A>,S>, Function<?superGenericShunt<A,Tuple0>,?extendsV>)` | differs, stated |
@@ -19001,6 +19034,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicBool::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchOr` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicBool::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchUpdate` | `Result<Boolean, Boolean>(AtomicOrdering, AtomicOrdering, Function<Boolean, Option<Boolean>>)` | `Result<Boolean,Boolean>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Boolean,Option<Boolean>>)` | same |
 | `core::sync::atomic::AtomicBool::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchXor` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicBool::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicBool.getMut` | `no rule: &mut bool: Java has no reference to a primitive` | `Place<Boolean>()` | differs, stated |
 | `core::sync::atomic::AtomicBool::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicBool.intoInner` | `boolean()` | `boolean()` | same |
 | `core::sync::atomic::AtomicBool::load` | `dev.rjc.rust.core.sync.atomic.AtomicBool.load` | `boolean(AtomicOrdering)` | `boolean(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicBool::new` | `dev.rjc.rust.core.sync.atomic.AtomicBool.new_` | `AtomicBool(boolean)` | `AtomicBool(boolean)` | same |
@@ -19017,6 +19051,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicI16::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchSub` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI16::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchUpdate` | `Result<Short, Short>(AtomicOrdering, AtomicOrdering, Function<Short, Option<Short>>)` | `Result<Short,Short>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Short,Option<Short>>)` | same |
 | `core::sync::atomic::AtomicI16::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchXor` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI16.getMut` | `no rule: &mut i16: Java has no reference to a primitive` | `Place<Short>()` | differs, stated |
 | `core::sync::atomic::AtomicI16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI16.intoInner` | `short()` | `short()` | same |
 | `core::sync::atomic::AtomicI16::load` | `dev.rjc.rust.core.sync.atomic.AtomicI16.load` | `short(AtomicOrdering)` | `short(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI16::new` | `dev.rjc.rust.core.sync.atomic.AtomicI16.new_` | `AtomicI16(short)` | `AtomicI16(short)` | same |
@@ -19033,6 +19068,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicI32::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchSub` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI32::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchUpdate` | `Result<Integer, Integer>(AtomicOrdering, AtomicOrdering, Function<Integer, Option<Integer>>)` | `Result<Integer,Integer>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Integer,Option<Integer>>)` | same |
 | `core::sync::atomic::AtomicI32::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchXor` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI32.getMut` | `no rule: &mut i32: Java has no reference to a primitive` | `Place<Integer>()` | differs, stated |
 | `core::sync::atomic::AtomicI32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI32.intoInner` | `int()` | `int()` | same |
 | `core::sync::atomic::AtomicI32::load` | `dev.rjc.rust.core.sync.atomic.AtomicI32.load` | `int(AtomicOrdering)` | `int(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI32::new` | `dev.rjc.rust.core.sync.atomic.AtomicI32.new_` | `AtomicI32(int)` | `AtomicI32(int)` | same |
@@ -19049,6 +19085,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicI64::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchSub` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI64::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchUpdate` | `Result<Long, Long>(AtomicOrdering, AtomicOrdering, Function<Long, Option<Long>>)` | `Result<Long,Long>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Long,Option<Long>>)` | same |
 | `core::sync::atomic::AtomicI64::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchXor` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI64.getMut` | `no rule: &mut i64: Java has no reference to a primitive` | `Place<Long>()` | differs, stated |
 | `core::sync::atomic::AtomicI64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI64.intoInner` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicI64::load` | `dev.rjc.rust.core.sync.atomic.AtomicI64.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI64::new` | `dev.rjc.rust.core.sync.atomic.AtomicI64.new_` | `AtomicI64(long)` | `AtomicI64(long)` | same |
@@ -19065,6 +19102,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicI8::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchSub` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI8::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchUpdate` | `Result<Byte, Byte>(AtomicOrdering, AtomicOrdering, Function<Byte, Option<Byte>>)` | `Result<Byte,Byte>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Byte,Option<Byte>>)` | same |
 | `core::sync::atomic::AtomicI8::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchXor` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI8.getMut` | `no rule: &mut i8: Java has no reference to a primitive` | `Place<Byte>()` | differs, stated |
 | `core::sync::atomic::AtomicI8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI8.intoInner` | `byte()` | `byte()` | same |
 | `core::sync::atomic::AtomicI8::load` | `dev.rjc.rust.core.sync.atomic.AtomicI8.load` | `byte(AtomicOrdering)` | `byte(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI8::new` | `dev.rjc.rust.core.sync.atomic.AtomicI8.new_` | `AtomicI8(byte)` | `AtomicI8(byte)` | same |
@@ -19081,6 +19119,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicIsize::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchSub` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicIsize::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchUpdate` | `Result<Long, Long>(AtomicOrdering, AtomicOrdering, Function<Long, Option<Long>>)` | `Result<Long,Long>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Long,Option<Long>>)` | same |
 | `core::sync::atomic::AtomicIsize::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchXor` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.getMut` | `no rule: &mut isize: Java has no reference to a primitive` | `Place<Long>()` | differs, stated |
 | `core::sync::atomic::AtomicIsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.intoInner` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicIsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicIsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.new_` | `AtomicIsize(long)` | `AtomicIsize(long)` | same |
@@ -19097,6 +19136,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicU16::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchSub` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU16::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchUpdate` | `Result<Character, Character>(AtomicOrdering, AtomicOrdering, Function<Character, Option<Character>>)` | `Result<Character,Character>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Character,Option<Character>>)` | same |
 | `core::sync::atomic::AtomicU16::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchXor` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU16.getMut` | `no rule: &mut u16: Java has no reference to a primitive` | `Place<Character>()` | differs, stated |
 | `core::sync::atomic::AtomicU16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU16.intoInner` | `char()` | `char()` | same |
 | `core::sync::atomic::AtomicU16::load` | `dev.rjc.rust.core.sync.atomic.AtomicU16.load` | `char(AtomicOrdering)` | `char(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU16::new` | `dev.rjc.rust.core.sync.atomic.AtomicU16.new_` | `AtomicU16(char)` | `AtomicU16(char)` | same |
@@ -19113,6 +19153,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicU32::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchSub` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU32::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchUpdate` | `Result<Integer, Integer>(AtomicOrdering, AtomicOrdering, Function<Integer, Option<Integer>>)` | `Result<Integer,Integer>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Integer,Option<Integer>>)` | same |
 | `core::sync::atomic::AtomicU32::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchXor` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU32.getMut` | `no rule: &mut u32: Java has no reference to a primitive` | `Place<Integer>()` | differs, stated |
 | `core::sync::atomic::AtomicU32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU32.intoInner` | `int()` | `int()` | same |
 | `core::sync::atomic::AtomicU32::load` | `dev.rjc.rust.core.sync.atomic.AtomicU32.load` | `int(AtomicOrdering)` | `int(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU32::new` | `dev.rjc.rust.core.sync.atomic.AtomicU32.new_` | `AtomicU32(int)` | `AtomicU32(int)` | same |
@@ -19129,6 +19170,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicU64::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchSub` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU64::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchUpdate` | `Result<Long, Long>(AtomicOrdering, AtomicOrdering, Function<Long, Option<Long>>)` | `Result<Long,Long>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Long,Option<Long>>)` | same |
 | `core::sync::atomic::AtomicU64::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchXor` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU64.getMut` | `no rule: &mut u64: Java has no reference to a primitive` | `Place<Long>()` | differs, stated |
 | `core::sync::atomic::AtomicU64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU64.intoInner` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicU64::load` | `dev.rjc.rust.core.sync.atomic.AtomicU64.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU64::new` | `dev.rjc.rust.core.sync.atomic.AtomicU64.new_` | `AtomicU64(long)` | `AtomicU64(long)` | same |
@@ -19145,6 +19187,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicU8::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchSub` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU8::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchUpdate` | `Result<Byte, Byte>(AtomicOrdering, AtomicOrdering, Function<Byte, Option<Byte>>)` | `Result<Byte,Byte>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Byte,Option<Byte>>)` | same |
 | `core::sync::atomic::AtomicU8::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchXor` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU8.getMut` | `no rule: &mut u8: Java has no reference to a primitive` | `Place<Byte>()` | differs, stated |
 | `core::sync::atomic::AtomicU8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU8.intoInner` | `byte()` | `byte()` | same |
 | `core::sync::atomic::AtomicU8::load` | `dev.rjc.rust.core.sync.atomic.AtomicU8.load` | `byte(AtomicOrdering)` | `byte(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU8::new` | `dev.rjc.rust.core.sync.atomic.AtomicU8.new_` | `AtomicU8(byte)` | `AtomicU8(byte)` | same |
@@ -19161,6 +19204,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicUsize::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchSub` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicUsize::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchUpdate` | `Result<Long, Long>(AtomicOrdering, AtomicOrdering, Function<Long, Option<Long>>)` | `Result<Long,Long>(AtomicOrdering, AtomicOrdering, java.util.function.Function<Long,Option<Long>>)` | same |
 | `core::sync::atomic::AtomicUsize::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchXor` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.getMut` | `no rule: &mut usize: Java has no reference to a primitive` | `Place<Long>()` | differs, stated |
 | `core::sync::atomic::AtomicUsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.intoInner` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicUsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.new_` | `AtomicUsize(long)` | `AtomicUsize(long)` | same |
@@ -22895,6 +22939,8 @@ the method or its class; an unstated difference fails the gate.
 | `u8::isqrt` | `dev.rjc.rust.primitive.U8.isqrt` | `byte(byte)` | `byte(byte)` | same |
 | `u8::leading_ones` | `dev.rjc.rust.primitive.U8.leadingOnes` | `int(byte)` | `int(byte)` | same |
 | `u8::leading_zeros` | `dev.rjc.rust.primitive.U8.leadingZeros` | `int(byte)` | `int(byte)` | same |
+| `u8::make_ascii_lowercase` | `dev.rjc.rust.primitive.U8.makeAsciiLowercase` | `no rule: &mut self on a primitive: Java has no reference to a primitive` | `void(dev.rjc.runtime.Place<Byte>)` | differs, stated |
+| `u8::make_ascii_uppercase` | `dev.rjc.rust.primitive.U8.makeAsciiUppercase` | `no rule: &mut self on a primitive: Java has no reference to a primitive` | `void(dev.rjc.runtime.Place<Byte>)` | differs, stated |
 | `u8::max_value` | `dev.rjc.rust.primitive.U8.maxValue` | `byte()` | `byte()` | same |
 | `u8::midpoint` | `dev.rjc.rust.primitive.U8.midpoint` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::min_value` | `dev.rjc.rust.primitive.U8.minValue` | `byte()` | `byte()` | same |
