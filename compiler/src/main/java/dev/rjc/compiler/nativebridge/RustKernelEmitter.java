@@ -2739,9 +2739,24 @@ public final class RustKernelEmitter {
                 arguments.add(value);
                 parameters.add(passedOn ? value.type() : expected);
             }
+            if (target.getSimpleName().contentEquals("fromIter") && arguments.size() == 1 && ownBuffer(result, parameters.getFirst())) {
+                var own = RustIntrinsic.find(library.getQualifiedName().toString(), "fromIter<own>", 1);
+                if (own != null) called = own.rustName;
+            }
             // The component of a tuple that another call made: the tuple is given by value.
             return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible,
                     tupleAccessor(target) ? StaticCall.Moves.ALL : intrinsic.moves);
+        }
+
+        /**
+         * Whether fromIter of a Vec or a VecDeque gets such a collection, or the iterator that owns one, of the
+         * same Rust element: Rust then keeps the buffer, which an adapter in between would hide.
+         */
+        private static boolean ownBuffer(Type collection, Type given) {
+            if (!(collection instanceof RustValue made) || !(given instanceof RustValue value) || !made.rust().endsWith(">")) return false;
+            String element = made.rust().substring(made.rust().indexOf('<'));
+            return value.rust().equals(made.rust()) || value.rust().equals("Vec" + element) || value.rust().equals("std::vec::IntoIter" + element)
+                || value.rust().equals("std::collections::vec_deque::IntoIter" + element);
         }
 
         /** Whether the value is a helper's own parameter: the caller's value of this owned type, lent as {@code &mut}. */

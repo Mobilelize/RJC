@@ -115,8 +115,8 @@ class NativeJarPackagingTest {
                 "native code calls @Jvm method managed");
         cases.put("@Jvm @NativeOnly public static int both(int x) { return x; }", "@Jvm and @NativeOnly cannot both apply");
         // A Rust library function without a native form is an error in native code, never a JVM call.
-        cases.put("public static int borrowed(int x, int y) { return new dev.rjc.rust.core.ops.RangeI32(x, y).start(); }",
-                "RangeI32.start has no native form yet");
+        cases.put("public static int borrowed(String text) { return text.length(); }",
+                "String.length has no native form yet");
         // Rust library values stay inside one native function, and Java reference semantics are not given a value meaning.
         cases.put("public static boolean same(int x, int y) { return dev.rjc.rust.primitive.I32.checkedAdd(x, y).unwrap() == dev.rjc.rust.primitive.I32.checkedSub(x, y).unwrap(); }",
                 "native operators require primitive operands");

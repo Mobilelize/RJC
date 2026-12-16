@@ -4,10 +4,19 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Java methods without a native form (2026-12-16)
+
+Every function the generated Java classes provide of Rust now has a native form (70 more). New: `fromIter`
+and `extend` of every `VecDeque` class and of `RustString`, the iterators that hold a function (`FromFn`,
+`OnceWith`, `RepeatWith`, `Successors`), `start` and `end` of the ranges, `Bound.map`, `StringDrain.asStr`,
+and `eq`, `ne` and `clone` of `Utf8Error` and `DecodeUtf16Error`. The generator now lists a method with
+neither a native form nor a reason in `definitions/native-exclusions.tsv`. Tests: the examples
+`FunctionSources` and `Collected` on both bridges. The limits are in D-2026-12-16-08.
+
 ### The last native exclusions (2026-12-16)
 
-The table of functions excluded from native code is empty (14 entries before). About 90 Java methods still
-have no native form and no recorded reason, mostly `fromIter` and `extend` of collections. New in native code:
+The table of functions excluded from native code is empty (14 entries before). The Java methods
+that had neither a native form nor a recorded reason came next (above). New in native code:
 `byRef`, `flatMap`, `iter`, `intoIter` and `asRef` of `Option` and `Result` with a Copy payload, their `fromIter`, `sum`
 and `product`, `Char.encodeUtf16`, `RustString.fromUtf16` and `fromUtf8Lossy`, the atomic classes in a
 local, and `getDisjointMut` of slices and `HashMap`. Tests: the examples `IterForms`, `TextForms`, `Atomics`

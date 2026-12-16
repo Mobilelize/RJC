@@ -634,6 +634,8 @@ def native_rows():
             add(java, "len", 0, ["I: ExactSizeIterator"], ["a0: &I"], "i64", "a0.len() as i64")
     add("Utf8Chunk", "valid", 0, ["'a"], ["a0: &core::str::Utf8Chunk<'a>"], "&'a str", "a0.valid()", fallible=False)
     add("Utf8Chunk", "invalid", 0, ["'a"], ["a0: &core::str::Utf8Chunk<'a>"], "&'a [u8]", "a0.invalid()", fallible=False)
+    for name, parameters in (("eq", 1), ("ne", 1), ("clone", 0)):
+        rows.append(families.Row("dev.rjc.rust.DecodeUtf16Error", name, parameters, True, False, f"__rjc_{name}", ""))
     add("DecodeUtf16Error", "unpairedSurrogate", 0, [], ["a0: &core::char::DecodeUtf16Error"], "u16", "a0.unpaired_surrogate()", fallible=False)
     # slice::IterMut: one generic Rust function each, which every element's class names.
     own = {java: (f"__rjc_itermut_{java.lower()}", *rule) for java, rule in {

@@ -333,6 +333,36 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-08 — every provided function has a native form: sources with a function, fromIter and extend
+
+The 70 Java methods with a `@Rust` tag, no native row and no recorded reason have native forms. Members
+callable from native code: 9,894 to 9,988, of which 24 are the second form of `fromIter` below.
+
+- **The table cannot miss one again.** `generate_families.tagged_methods` reads the `@Rust` methods of the
+  generated classes; one without a native row or a reason gets a row "no native form yet" in
+  `definitions/native-exclusions.tsv`. `IntoIterator.intoIter` is the only entry: it is the method of an
+  interface, and native code calls `intoIter` of the class. `SharedArray` is not generated and not covered;
+  it is native by another way (`SharedSlices`).
+- **`from_fn`, `once_with`, `repeat_with`, `successors`** are Rust's own and hold the lambda. Such a lambda
+  borrows the vector or iterator it takes from until the source was last used, as in Rust. `successors` gives
+  Rust's closure the value and not the reference, so its items are Copy.
+- **`from_iter` of Vec and VecDeque.** The items pass through a Map to their Java value, which hides Rust's
+  rule for an iterator that owns its buffer. A Vec, a VecDeque or the iterator that owns one therefore goes to
+  `fromIter<own>`, without the Map, when the element type is the same (`RustKernelEmitter.ownBuffer`). The
+  capacity then equals Rust's and the JVM's; for a Vec this was recorded as a difference before.
+- **`String`** has Rust's own `extend` and `from_iter` for char, `&str` and String. An int that is no Unicode
+  scalar value is a `Panic`, as on the JVM.
+- **A lambda that yields a `RustString`** by several statements was refused, because its Rust type is also that
+  of a Java String result; fixed in `RustRegionSource.ownText`.
+- **Limits.** Refused at build time: `successors` over a String; `repeatWith` whose items are Options; a helper
+  method that returns an owned Vec (as before). `extend` and `from_iter` allocate inside std, as Vec's already
+  did: when memory runs out, for example with an iterator without end, the process aborts as in Rust, where the
+  JVM class throws.
+- **Checked:** `FunctionSources` and `Collected` equal plain Java over FFM and over JNI on Java 8. Of 35 edge
+  cases, those that build equal plain Java, except the abort above.
+
+No speed was measured.
+
 ### D-2026-12-16-07 — the last native exclusions: by_ref, flat_map, sums of Options, atomics, get_disjoint_mut
 
 Every one of the 14 entries left in `definitions/native-exclusions.tsv` has a native form, within the

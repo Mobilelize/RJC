@@ -686,6 +686,60 @@ VIEW_ROWS = {
 }
 
 
+# Range's public fields, which Java reads through methods: what is left of a range that was iterated.
+FIELD_ROWS = {name: (f"__rjc_range_{name}", families.wrapper(f"__rjc_range_{name}", ["T: RjcItem + Copy"], ["a0: &core::ops::Range<T>"],
+                                                             "T::Java", f"RjcItem::java(a0.{name})", False)) for name in ("start", "end")}
+
+
+def field_rows(owner, first):
+    return [families.Row(owner, name, 0, True, False, rust, source if first else "") for name, (rust, source) in FIELD_ROWS.items()]
+
+
+def collect_rows(owner, path, t):
+    """fromIter and extend of a Vec or a VecDeque: Rust's own, over the items' Java values.
+
+    The items pass through a Map, which hides a bare vec::IntoIter or VecDeque from the rule Rust has
+    for it (the same buffer). `fromIter<own>` takes those as they are; the compiler picks it by the
+    argument's type (RustKernelEmitter.ownBuffer)."""
+    java, rust = carrier(t), t.rust
+    cast = "" if java == rust else f" as {rust}"
+    lower = owner.rsplit(".", 1)[-1].lower()
+    items = f"I: IntoIterator<Item: RjcItem<Java = {java}>>"
+    extend, collect = f"__rjc_{lower}_extend", f"__rjc_{lower}_from_iter"
+    source = path.split("<")[0]
+    return [families.Row(owner, "fromIter", 1, False, True, collect, f"""#[inline]
+fn {collect}<{items}>(a0: I) -> Result<{path}, JavaFault> {{
+    let a0 = a0.into_iter();
+    __rjc_catch(move || {source}::from_iter(a0.map(|item| RjcItem::java(item){cast})))
+}}
+""", True),
+            families.Row(owner, "fromIter<own>", 1, False, True, f"{collect}_own", families.wrapper(
+                f"{collect}_own", [f"I: IntoIterator<Item = {rust}>"], ["a0: I"], path, f"{source}::from_iter(a0)", True), True),
+            families.Row(owner, "extend", 1, True, True, extend, f"""#[inline]
+fn {extend}<{items}>(a0: &mut {path}, a1: I) -> Result<(), JavaFault> {{
+    let a1 = a1.into_iter();
+    __rjc_catch(move || a0.extend(a1.map(|item| RjcItem::java(item){cast})))
+}}
+""", "rest")]
+
+
+def string_rows():
+    """String's Extend and FromIterator. A char is the int of its code point, refused when it is none."""
+    rows = []
+    char = 'char::from_u32(RjcItem::java(item) as u32).expect("the int is not a Unicode scalar value")'
+    for rust, _, suffix, _ in STRING_ITEMS:
+        generics = [["I: IntoIterator<Item: RjcItem<Java = i32>>"], ["'a", "I: IntoIterator<Item = &'a str>"], ["I: IntoIterator<Item = String>"]][
+            ["char", "&str", "String"].index(rust)]
+        items = f".into_iter().map(|item| {char})" if rust == "char" else ""
+        name = f"__rjc_rust_string_{{}}{'_' + suffix.lower() if suffix else ''}"
+        extend, collect = name.format("extend"), name.format("from_iter")
+        rows.append(families.Row("dev.rjc.rust.RustString", f"extend{suffix}", 1, True, True, extend, families.wrapper(
+            extend, generics, ["a0: &mut String", "a1: I"], "()", f"a0.extend(a1{items})", True), "rest"))
+        rows.append(families.Row("dev.rjc.rust.RustString", f"fromIter{suffix}", 1, False, True, collect, families.wrapper(
+            collect, generics, ["a0: I"], "String", f"String::from_iter(a0{items})", True), True))
+    return rows
+
+
 def bound_rows(owner, first):
     return [families.Row(owner, name, parameters, True, False, rust,
                          families.wrapper(rust, generics, inputs, result, body, False) if first else "", moves)
@@ -743,6 +797,7 @@ def native_rows():
             rows += trait_rows(t, True)
             for name, (parameters, moves, function) in RANGE_NATIVE.items():
                 rows.append(families.Row(owner, name, parameters, True, True, function, "", moves))
+            rows += field_rows(f"dev.rjc.rust.{range_class(t)}", not any(row.rust_name == "__rjc_range_start" for row in rows))
             rows += order_rows(f"dev.rjc.rust.{range_class(t)}", False) + order_rows(owner, False)
             rows += bound_rows(owner, not any(row.rust_name == "__rjc_rangeinclusive_start" for row in rows))
         rows += order_rows(f"dev.rjc.rust.{into_class(t)}", families.is_float(t))
@@ -762,26 +817,11 @@ def native_rows():
         rows.append(families.Row(vec, "default_", 0, False, False, f"__rjc_{vec_class(t).lower()}_default", families.wrapper(
             f"__rjc_{vec_class(t).lower()}_default", [], [], f"Vec<{rust}>", "Vec::new()", False)))
         rows.append(families.Row(vec, "intoIter", 0, True, False, "__rjc_vec_into_iter", "", True))
-        items = f"I: IntoIterator<Item: RjcItem<Java = {java}>>"
-        extend, collect = f"__rjc_{vec_class(t).lower()}_extend", f"__rjc_{vec_class(t).lower()}_from_iter"
-        # from_iter before extend: the compiler adds a function when the code before it names it.
-        # Both call Rust's own Vec functions, so the capacity is Rust's: Map keeps TrustedLen and is
-        # InPlaceIterable, so adapters over a vec::IntoIter collect in place as on the JVM. A bare
-        # vec::IntoIter also goes through the Map, so it collects in place where the JVM follows
-        # Rust's rule for a bare IntoIter (the same buffer unless it has advanced past half of it).
+        # Rust's own functions, so the capacity is Rust's: Map keeps TrustedLen and is
+        # InPlaceIterable, so adapters over a vec::IntoIter collect in place as on the JVM.
         # A panic of the iterator, or Rust's capacity overflow, is a fault.
-        rows.append(families.Row(vec, "fromIter", 1, False, True, collect, f"""#[inline]
-fn {collect}<{items}>(a0: I) -> Result<Vec<{rust}>, JavaFault> {{
-    let a0 = a0.into_iter();
-    __rjc_catch(move || Vec::from_iter(a0.map(|item| RjcItem::java(item){cast})))
-}}
-""", True))
-        rows.append(families.Row(vec, "extend", 1, True, True, extend, f"""#[inline]
-fn {extend}<{items}>(a0: &mut Vec<{rust}>, a1: I) -> Result<(), JavaFault> {{
-    let a1 = a1.into_iter();
-    __rjc_catch(move || a0.extend(a1.map(|item| RjcItem::java(item){cast})))
-}}
-""", "rest"))
+        rows += collect_rows(vec, f"Vec<{rust}>", t)
+        rows += collect_rows(f"dev.rjc.rust.VecDeque{t.java_class}", f"std::collections::VecDeque<{rust}>", t)
     for t in families.ELEMENTS:
         java, rust = carrier(t), t.rust
         cast = "" if java == rust else f" as {java}"
@@ -795,6 +835,7 @@ fn {function}<I: Iterator>(a0: I) -> Result<{java}, JavaFault> where {rust}: cor
     __rjc_catch(move || a0.{name}::<{rust}>(){cast})
 }}
 """))
+    rows += string_rows()
     for name, function, source in SHARED:
         rows.append(families.Row("dev.rjc.rust.Iterator", name, -2, False, False, function, source))
     return rows

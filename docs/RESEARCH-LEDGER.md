@@ -49,6 +49,10 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Functions without a native form or a reason (D-2026-12-16-08), rust-src 1.94.1:
+  alloc/src/collections/vec_deque/spec_from_iter.rs 8-34 (a `vec::IntoIter` and a VecDeque's IntoIter keep
+  their buffer), alloc/src/string.rs 2366-2411 and 2467-2564, core/src/iter/sources/{from_fn,once_with,
+  repeat_with,successors}.rs, core/src/ops/range.rs 751 (`Bound::map`).
 - Last exclusions (D-2026-12-16-07), rust-src 1.94.1: core/src/iter/adapters/mod.rs 144-229 (GenericShunt
   and try_process), alloc/src/string.rs 619-645 (`from_utf8_lossy`) and 719-731 (`from_utf16`),
   core/src/slice/mod.rs 4998 and 5470-5605 (`get_disjoint_mut`), core/src/sync/atomic.rs (the orderings

@@ -1349,6 +1349,9 @@ def string_drain_rows():
         name = f"__rjc_stringdrain_{java_name.lower()}"
         rows.append(families.Row("dev.rjc.rust.StringDrain", java_name, parameters, True, True, name,
                                  families.wrapper(name, generics, inputs, result, body, True), moves))
+    name = "__rjc_stringdrain_asstr"
+    rows.append(families.Row("dev.rjc.rust.StringDrain", "asStr", 0, True, False, name,
+                             families.wrapper(name, ["'a"], ["a0: &'a std::string::Drain<'_>"], "&'a str", "a0.as_str()", False)))
     return rows
 
 

@@ -1237,6 +1237,8 @@ trait RjcItem { type Java; fn java(self) -> Self::Java; }
               for rust, java in (("i8", "i8"), ("u8", "i8"), ("i16", "i16"), ("u16", "u16"), ("i32", "i32"), ("u32", "i32"),
                                  ("i64", "i64"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"), ("f32", "f32"),
                                  ("f64", "f64"), ("bool", "bool"), ("char", "i32"))) + """impl<T: RjcItem + Copy> RjcItem for &T { type Java = T::Java; #[inline] fn java(self) -> T::Java { RjcItem::java(*self) } }
+impl<'a> RjcItem for &'a str { type Java = &'a str; #[inline] fn java(self) -> &'a str { self } }
+impl RjcItem for String { type Java = String; #[inline] fn java(self) -> String { self } }
 impl<'a, T> RjcItem for &'a [T] { type Java = &'a [T]; #[inline] fn java(self) -> &'a [T] { self } }
 impl<'a, T> RjcItem for &'a mut [T] { type Java = &'a mut [T]; #[inline] fn java(self) -> &'a mut [T] { self } }
 /// A type native code holds as Java's value of it, so that a &mut of it is a Place as it is.
@@ -1288,6 +1290,12 @@ NATIVE_SOURCES = {
     "Empty": ("empty", 0, ["T"], [], "core::iter::Empty<T>", "core::iter::empty()"),
     "Once": ("once", 1, ["T"], ["a0: T"], "core::iter::Once<T>", "core::iter::once(a0)"),
     "Repeat": ("repeat", 1, ["T: Clone"], ["a0: T"], "core::iter::Repeat<T>", "core::iter::repeat(a0)"),
+    # A source that holds a function; the items are the Java values the function gives.
+    "FromFn": ("fromFn", 1, ["T", "F: FnMut() -> Option<T>"], ["a0: F"], "core::iter::FromFn<F>", "core::iter::from_fn(a0)"),
+    "OnceWith": ("onceWith", 1, ["T", "F: FnOnce() -> T"], ["a0: F"], "core::iter::OnceWith<F>", "core::iter::once_with(a0)"),
+    "RepeatWith": ("repeatWith", 1, ["T", "F: FnMut() -> T"], ["a0: F"], "core::iter::RepeatWith<F>", "core::iter::repeat_with(a0)"),
+    "Successors": ("successors", 2, ["T: Copy", "F: FnMut(T) -> Option<T>"], ["a0: Option<T>", "mut a1: F"],
+                   "core::iter::Successors<T, impl FnMut(&T) -> Option<T>>", "core::iter::successors(a0, move |item: &T| a1(*item))"),
     "RepeatN": ("repeatN", 2, ["T: Clone"], ["a0: T", "a1: i64"], "core::iter::RepeatN<T>", "core::iter::repeat_n(a0, a1 as usize)"),
 }
 # Function of the Java interface -> (Java parameter count, moves, generics, Rust parameters, result, body).
@@ -1410,6 +1418,8 @@ NATIVE_TYPES.update({
     "Map": ("core::iter::Map<{2}, _>", "unreachable!()"),
     "Scan": ("core::iter::Scan<{3}, {1}, _>", "unreachable!()"),
     "Filter": ("core::iter::Filter<{1}, _>", "unreachable!()"),
+    **{name: (f"core::iter::{name}<_>", "<assigned before use>") for name in ("FromFn", "OnceWith", "RepeatWith")},
+    "Successors": ("core::iter::Successors<{0}, _>", "unreachable!()"),
     # The closure's IntoIterator and the closure are both left to rustc.
     "FlatMap": ("core::iter::FlatMap<{3}, _, _>", "unreachable!()"),
     # What Option and Result give the function of sum, product and fromIter (generate_option.SHUNT_NATIVE).
@@ -1455,11 +1465,14 @@ def native_rows(slice_iterators):
         add(name, "next", NATIVE_ITERATOR["next"])
     add("Rev", "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
     for name, (java_name, parameters, generics, inputs, result, body) in NATIVE_SOURCES.items():
-        # A source class declares next_back too; it is made by a static function of its class.
-        add(name, "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
+        # A source class declares next_back too, where Rust has it; it is made by a static function of
+        # its class, which is fallible when it takes a function (a fault in one leaves through a call).
+        holds = any("Fn" in generic for generic in generics)
+        if name not in ("FromFn", "RepeatWith", "Successors"):
+            add(name, "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
         rust = f"__rjc_{name.lower()}_{java_name.lower()}"
-        rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, False, False, rust,
-                                 families.wrapper(rust, generics, inputs, result, body, False)))
+        rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, False, holds, rust,
+                                 families.wrapper(rust, generics, inputs, result, body, holds)))
     for name, (java_name, parameters, generics, inputs, result, body) in NATIVE_FREE.items():
         # Both arguments move; IntoIterator::into_iter may panic, and no proof says it does not.
         rust = f"__rjc_{name.lower()}_{java_name.lower()}_free"

@@ -357,6 +357,8 @@ final class RustRegionSource {
 
     /** The owned String of a returned str, or null when the value is no str. */
     static Expr ownText(Expr value) {
+        // A RustString that a lambda yields is an owned String already.
+        if (value.type().equals(TEXT_RESULT)) return value;
         if (!value.type().equals(NativeIr.Text.TYPE)) return null;
         return new NativeIr.StaticCall("String::from", new Signature(TEXT_RESULT, List.of(NativeIr.Text.TYPE)), List.of(value));
     }

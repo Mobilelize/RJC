@@ -85,6 +85,8 @@ class NativeExecutionTest {
                 new Example("TextForms.java", "demo.nativejar.TextFormsApp", List.of(), List.of("TextFormsApp.java"), false),
                 new Example("Atomics.java", "demo.nativejar.AtomicsApp", List.of(), List.of("AtomicsApp.java"), false),
                 new Example("Disjoint.java", "demo.nativejar.DisjointApp", List.of(), List.of("DisjointApp.java"), false),
+                new Example("FunctionSources.java", "demo.nativejar.FunctionSourcesApp", List.of(), List.of("FunctionSourcesApp.java"), false),
+                new Example("Collected.java", "demo.nativejar.CollectedApp", List.of(), List.of("CollectedApp.java"), false),
                 new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
                 new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
                         List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),

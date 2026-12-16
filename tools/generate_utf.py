@@ -302,6 +302,12 @@ def native_rows():
         name = f"__rjc_{java.lower()}_{rust}"
         rows.append(families.Row(f"dev.rjc.rust.{java}", java_name, 0, True, False, name,
                                  families.wrapper(name, [], [f"a0: {receiver}"], result, body, False), moves))
+    # Utf8Error is Copy, so native code gives both values and not references.
+    for name, parameters, inputs, result, body in (("eq", 1, ["a0", "a1"], "bool", "a0 == a1"), ("ne", 1, ["a0", "a1"], "bool", "a0 != a1"),
+                                                   ("clone", 0, ["a0"], "core::str::Utf8Error", "a0")):
+        rust = f"__rjc_utf8error_{name}"
+        rows.append(families.Row("dev.rjc.rust.Utf8Error", name, parameters, True, False, rust, families.wrapper(
+            rust, [], [f"{value}: core::str::Utf8Error" for value in inputs], result, body, False)))
     return rows
 # Native: the same steps, each growth reserved first by the rule String::push grows by.
 NATIVE_BODIES = {
