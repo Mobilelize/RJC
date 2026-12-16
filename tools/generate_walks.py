@@ -761,6 +761,8 @@ NATIVE_INTO = {walk.java: f"std::collections::{walk.path.split('::')[-2]}::IntoI
 # generic key names only its carrier. The shared iterator rows convert items at the point of use.
 MAP_PROJECTIONS = {f"{walk.path}<K, V, A>": (walk, f"std::collections::{walk.module.rsplit('::', 1)[-1]}::{walk.name}")
                    for walk in WALKS if walk.name in ("IntoKeys", "IntoValues")}
+# The elements that a splice removed, which the wrapper gives as their own iterator (generate_vec.splice_row).
+NATIVE_INTO["VecSplice"] = "std::vec::IntoIter<{0}>"
 NATIVE_INTO.update({walk.java: f"{path}<_, {{1}}>"
                     for walk, path in MAP_PROJECTIONS.values()})
 

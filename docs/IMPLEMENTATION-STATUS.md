@@ -4,6 +4,12 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Native Vec::splice (2026-12-16)
+
+`splice` of every `Vec` class works in native code (12 functions; 25 exclusions left), with any native
+iterator as the replacement. Test: the `Splicing` example on both bridges: empty, growing, shrinking and
+impossible ranges, capacities, a replacement of unknown length and one that fails (D-2026-12-16-05).
+
 ### Native heap to Vec (2026-12-16)
 
 `intoVec` and `intoSortedVec` of every `BinaryHeap` class work in native code (20 functions; 37 exclusions

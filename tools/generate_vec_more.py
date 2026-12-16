@@ -286,6 +286,12 @@ deque.NATIVE_FORMS[VEC] = deque.NativeForm(
 class VecMember(deque.Member):
     PATH, SHORT = VEC, "Vec"
 
+    def native_reason(self):
+        return None if self.name == "splice" else super().native_reason()
+
+    def row(self):
+        return generate_vec.splice_row(self, self.t) if self.name == "splice" else super().row()
+
     def __init__(self, t, name, items, rules):
         if name == "splice":    # the result names I::IntoIter, whose item is this element type
             for key in ("alloc::vec::Splice<I::IntoIter, A>", "Splice<I::IntoIter, A>"):
@@ -407,7 +413,7 @@ class Generated:
 
     def native_rows(self):
         """The native table entries of these members: try_reserve, try_reserve_exact,
-        extend_from_within and drain (the others take closures or replacement iterators)."""
+        extend_from_within, drain, splice and those that take closures."""
         return deque.native_rows(self.groups)
 
     def java(self, t):

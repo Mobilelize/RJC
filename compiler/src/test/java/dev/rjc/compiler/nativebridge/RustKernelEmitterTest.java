@@ -114,10 +114,10 @@ class RustKernelEmitterTest {
                 "return values.pop().unwrapOr(-1);", "VecI32 alias = values; return (int) alias.len();",
                 "values.push(x);", "values.append(values);",
                 "values.push((int) values.len() + y);",
-                "values.splice(new dev.rjc.rust.primitive.Tuple2<>("
-                        + "dev.rjc.rust.core.ops.Bound.included(0L), dev.rjc.rust.core.ops.Bound.unbounded()), VecI32.withCapacity(1));").entrySet()) {
-            assertThrows(IllegalArgumentException.class, () -> emit(source.replace(rejected.getKey(), rejected.getValue())),
+                "values.asMutSlice().getDisjointMut(0L);").entrySet()) {
+            var failure = assertThrows(IllegalArgumentException.class, () -> emit(source.replace(rejected.getKey(), rejected.getValue())),
                     rejected.getValue());
+            assertTrue(!failure.getMessage().contains("cannot"), failure.getMessage());     // refused by RJC, not by javac
         }
     }
 

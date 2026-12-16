@@ -13,18 +13,6 @@ alloc::collections::BinaryHeap::peek_mut	BinaryHeapUSize	peekMut	Rust sifts the 
 alloc::collections::binary_heap::PeekMut::pop	*	*	a PeekMut comes only from peek_mut, which has no native form
 alloc::string::String::from_utf16	RustString	fromUtf16	Rust makes its error only inside from_utf16, which allocates inside std first
 alloc::string::String::from_utf8_lossy	RustString	fromUtf8Lossy	returns a Cow, borrowed or owned, which has no native form
-alloc::vec::Vec::splice	VecF32	splice	parameter of type I
-alloc::vec::Vec::splice	VecF64	splice	parameter of type I
-alloc::vec::Vec::splice	VecI16	splice	parameter of type I
-alloc::vec::Vec::splice	VecI32	splice	parameter of type I
-alloc::vec::Vec::splice	VecI64	splice	parameter of type I
-alloc::vec::Vec::splice	VecI8	splice	parameter of type I
-alloc::vec::Vec::splice	VecISize	splice	parameter of type I
-alloc::vec::Vec::splice	VecU16	splice	parameter of type I
-alloc::vec::Vec::splice	VecU32	splice	parameter of type I
-alloc::vec::Vec::splice	VecU64	splice	parameter of type I
-alloc::vec::Vec::splice	VecU8	splice	parameter of type I
-alloc::vec::Vec::splice	VecUSize	splice	parameter of type I
 char::encode_utf16	Char	encodeUtf16	takes a slice
 core::iter::Iterator::by_ref	*	*	returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet
 core::iter::Iterator::flat_map	*	*	FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet

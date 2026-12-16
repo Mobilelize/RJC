@@ -79,6 +79,7 @@ class NativeExecutionTest {
                 new Example("SetOperations.java", "demo.nativejar.SetOperationsApp", List.of(), List.of("SetOperationsApp.java"), false),
                 new Example("KeySearch.java", "demo.nativejar.KeySearchApp", List.of(), List.of("KeySearchApp.java"), false),
                 new Example("HeapVectors.java", "demo.nativejar.HeapVectorsApp", List.of(), List.of("HeapVectorsApp.java"), false),
+                new Example("Splicing.java", "demo.nativejar.SplicingApp", List.of(), List.of("SplicingApp.java"), false),
                 new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
                 new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
                         List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),

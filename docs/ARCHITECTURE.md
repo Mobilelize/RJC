@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-05 — Vec::splice in native code
+
+`splice` of the twelve Vec classes calls Rust's own `Vec::splice` in native code. Native exclusions from 37
+to 25. The replacement is anything that is an IntoIterator in native code: a range, a slice, a vector, an
+iterator with lambdas.
+
+- Rust replaces the range when the `Splice` is dropped. At the end of a native method that would run the
+  replacement's lambdas, and their faults, outside the call that catches faults. The wrapper therefore
+  takes the removed elements out and drops the Splice itself, inside the catch
+  (`generate_vec.splice_row`). The Java class already works this way.
+- The result owns the removed elements (`std::vec::IntoIter`) and borrows nothing: the vector can be used
+  at once, as on the JVM. Rust would refuse that while the Splice lives.
+- Cost: one allocation for the removed elements when the range is not empty, also when the result is not
+  used. It is reserved before the vector changes; a refusal is `OutOfMemoryError`. When the vector itself
+  grows, a failed allocation aborts, as in `Vec::extend`.
+
+No speed was measured.
+
 ### D-2026-12-16-04 — A heap becomes a Vec in native code
 
 `into_vec` and `into_sorted_vec` of the ten BinaryHeap classes are Rust's own in native code (20

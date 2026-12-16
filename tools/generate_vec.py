@@ -217,6 +217,30 @@ def closure_argument(name, shape, element, carrier, held=False):
     return f"{'move ' if held else ''}|{', '.join(names)}| {call}", bound + (" + 'a" if held else "")
 
 
+def splice_row(member, t):
+    """Vec::splice. Rust's Splice replaces the range when it is dropped (vec/splice.rs 56-104). In
+    native code that would run the replacement iterator's lambdas, and their faults, outside the
+    call that catches them. So the wrapper takes the removed elements out and drops the Splice
+    itself, as the Java class does: the result owns the removed elements and borrows nothing.
+    Room for them is reserved before anything changes; a range outside the vector is left to
+    Rust's own panic. Growth inside std is Vec::extend's (generate_sources.py)."""
+    element, carrier = t.rust, families.CARRIER[t.carrier][0]
+    cast = "" if carrier == element else f" as {element}"
+    rust_name = f"__rjc_{member.java_class.lower()}_splice"
+    source = (f"#[inline]\nfn {rust_name}<I: IntoIterator<Item: RjcItem<Java = {carrier}>>>(a0: &mut Vec<{element}>, "
+              f"a1: (core::ops::Bound<i64>, core::ops::Bound<i64>), a2: I) -> Result<std::vec::IntoIter<{element}>, JavaFault> {{\n"
+              f"    let range = (a1.0.map(|v| v as usize), a1.1.map(|v| v as usize));\n"
+              f"    let mut removed: Vec<{element}> = Vec::new();\n"
+              f"    __rjc_reserve(&mut removed, a0.get(range).map_or(0, |found| found.len()), true)?;\n"
+              f"    __rjc_catch(move || {{\n"
+              f"        let mut splice = a0.splice(range, a2.into_iter().map(|item| RjcItem::java(item){cast}));\n"
+              f"        removed.extend(splice.by_ref());\n"
+              f"        drop(splice);\n"
+              f"        removed.into_iter()\n"
+              f"    }})\n}}\n")
+    return families.Row(f"dev.rjc.rust.{member.java_class}", "splice", 2, True, True, rust_name, source, "rest")
+
+
 def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
     """The native table entry of a function of an owned collection of primitives (Vec<T>,
     VecDeque<T>) and the Rust function native code calls. The collection is passed as Rust's
