@@ -284,7 +284,7 @@ class NativeForm:
     bodies: dict
     not_native: dict
     results: tuple
-    parameters: tuple = ("usize", "T", "&T", "&mut Self", "R")     # R: a RangeBounds
+    parameters: tuple = ("usize", "T", "&T", "&mut Self", "R", "&B")     # R: a RangeBounds; &B: a key
     valued: bool = False        # a map: the key is the primitive, the value the Java type parameter V
 
     def reserving(self, additional, exact):

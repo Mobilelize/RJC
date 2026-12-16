@@ -49,6 +49,8 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Search by a key and lazy lambdas (D-2026-12-16-02), rust-src 1.94.1: core/src/slice/mod.rs 3071,
+  alloc/src/collections/vec_deque/mod.rs 3220 (`b: &B`, `B: Ord`), core/src/bool.rs 61, core/src/cmp.rs 644.
 - Set operations (D-2026-12-16-01), rust-src 1.94.1: std/src/collections/hash/set.rs 651-748 and the
   structs 1518-1630 (hasher and allocator parameters); alloc/src/collections/btree/set.rs 183-311, 426-566.
   None has a Default, so a local starts unassigned. Found by tests: a wrapper that takes `&mut` for a

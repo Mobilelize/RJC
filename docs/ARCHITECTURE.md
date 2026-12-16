@@ -333,6 +333,23 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-02 — Search by a key, and lambdas that run only when needed, in native code
+
+`binary_search_by_key` of the 24 slice classes and the 12 VecDeque classes, `bool::then` and
+`Ordering::then_with` are Rust's own in native code. Native exclusions from 95 to 57.
+
+- The key searched for is passed by value and the wrapper borrows it (`&B`); Java evaluates it before the
+  call, as Rust does. The lambda gets the element's Java carrier, so the key of an unsigned element is
+  computed from Java's value of the same bits, on the JVM and in native code alike.
+- A key is what Rust's `B: Ord` accepts: an integer, a char, a boolean, an Ordering. A float or double key
+  is refused by rustc (E0277), although the Java method accepts it on the JVM, because Rust's floats are
+  not Ord. `SharedSlices` (views of Java arrays) does take float keys, by `total_cmp`.
+- `bool::then` and `Ordering::then_with` run the lambda only when its value is used. The lambda may change
+  a collection of the method; a fault in it ends the method, as the Java exception would. A lambda that
+  returns an owned value (a Vec) is refused, as for every other function.
+
+No speed was measured.
+
 ### D-2026-12-16-01 — Set operations in native code; a function that only reads takes a shared borrow
 
 **Set operations.** `union`, `intersection`, `difference` and `symmetric_difference` of the ten HashSet

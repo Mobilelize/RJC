@@ -4,6 +4,13 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Native search by a key (2026-12-16)
+
+`binarySearchByKey` of every slice and `VecDeque` class works in native code, and so do `Bool.then` and
+`Ordering.thenWith`, whose lambda runs only when needed (38 functions; 57 exclusions left). Test: the
+`KeySearch` example on both bridges, with keys present, missing and repeated, a wrapped deque, unsigned
+elements and a lambda that fails. Float keys fail the build, as in Rust (D-2026-12-16-02).
+
 ### Native set operations and shared borrows (2026-12-16)
 
 `union`, `intersection`, `difference` and `symmetricDifference` of every `HashSet` and `BTreeSet` class work

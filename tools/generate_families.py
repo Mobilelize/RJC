@@ -3763,6 +3763,12 @@ def extra_rows(items):
         rows.append(Row(f"dev.rjc.rust.{java_class}", "variant", 0, True, False, rust,
                         wrapper(rust, [], [f"a0: {identifier}"], "i32",
                                 f"match a0 {{ {arms}#[allow(unreachable_patterns)] _ => -1 }}", False)))
+    # bool::then and Ordering::then_with call their closure only when Rust does.
+    rows.append(Row("dev.rjc.rust.Bool", "then", 2, False, True, "__rjc_bool_then",
+                    wrapper("__rjc_bool_then", ["T"], ["a0: bool", "a1: impl FnOnce() -> T"], "Option<T>", "a0.then(a1)", True)))
+    rows.append(Row("dev.rjc.rust.Ordering", "thenWith", 1, True, True, "__rjc_ordering_then_with",
+                    wrapper("__rjc_ordering_then_with", [], ["a0: core::cmp::Ordering", "a1: impl FnOnce() -> core::cmp::Ordering"],
+                            "core::cmp::Ordering", "a0.then_with(a1)", True)))
     for wide in WIDES:
         java, low = f"dev.rjc.rust.{wide.java_class}", wide.rust
         for name in ("MIN", "MAX"):

@@ -271,6 +271,9 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         elif kind.text == "V" and valued:
             parameters.append(f"{name}: V")
             arguments.append(name)
+        elif kind.text == "&B":             # the key binary_search_by_key looks for, which Rust borrows
+            parameters.append(f"{name}: B")
+            arguments.append(f"&{name}")
         elif kind.text in ("&T", "&Q"):
             parameters.append(f"{name}: {carrier}")
             arguments.append(f"&({value})")

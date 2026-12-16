@@ -688,7 +688,10 @@ class Member:
         holds_closure = part is not None and part.holds_closure
         for entry in self.inputs():
             kind, name = entry[0], entry[1]
-            if kind == "closure":
+            if kind == "closure" and entry[2] == "b":
+                parameters.append(f"{name}: B")             # the key searched for, which Rust borrows
+                arguments.append(f"&{name}")
+            elif kind == "closure":
                 # The Java function gets each element as its Java carrier and gives back a value
                 # Rust's closure returns; a produced element goes back from the carrier.
                 items, value, bound = NATIVE_CLOSURES[part.predicate_method if holds_closure else self.name]
@@ -771,6 +774,7 @@ NATIVE_CLOSURES = {
     "split": (["&T"], "bool", []), "rsplit": (["&T"], "bool", []), "splitn": (["&T"], "bool", []),
     "rsplitn": (["&T"], "bool", []), "split_inclusive": (["&T"], "bool", []), "chunk_by": (["&T", "&T"], "bool", []),
     "binary_search_by": (["&T"], "core::cmp::Ordering", []),
+    "binary_search_by_key": (["&T"], "B", ["B: Ord"]),
     "partition_point": (["&T"], "bool", []),
     "is_sorted_by": (["&T", "&T"], "bool", []),
     "is_sorted_by_key": (["&T"], "K", ["K: PartialOrd"]),

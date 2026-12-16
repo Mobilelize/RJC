@@ -30,18 +30,6 @@ alloc::collections::BinaryHeap::peek_mut	BinaryHeapU32	peekMut	Rust sifts the he
 alloc::collections::BinaryHeap::peek_mut	BinaryHeapU64	peekMut	Rust sifts the heap when the PeekMut is dropped; a native local lives to the end of its method, Java's sift comes at the heap's next use
 alloc::collections::BinaryHeap::peek_mut	BinaryHeapU8	peekMut	Rust sifts the heap when the PeekMut is dropped; a native local lives to the end of its method, Java's sift comes at the heap's next use
 alloc::collections::BinaryHeap::peek_mut	BinaryHeapUSize	peekMut	Rust sifts the heap when the PeekMut is dropped; a native local lives to the end of its method, Java's sift comes at the heap's next use
-alloc::collections::VecDeque::binary_search_by_key	VecDequeF32	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeF64	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeI16	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeI32	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeI64	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeI8	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeISize	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeU16	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeU32	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeU64	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeU8	binarySearchByKey	parameter of type &B
-alloc::collections::VecDeque::binary_search_by_key	VecDequeUSize	binarySearchByKey	parameter of type &B
 alloc::collections::binary_heap::PeekMut::pop	*	*	a PeekMut comes only from peek_mut, which has no native form
 alloc::string::String::from_utf16	RustString	fromUtf16	Rust makes its error only inside from_utf16, which allocates inside std first
 alloc::string::String::from_utf8_lossy	RustString	fromUtf8Lossy	returns a Cow, borrowed or owned, which has no native form
@@ -57,9 +45,7 @@ alloc::vec::Vec::splice	VecU32	splice	parameter of type I
 alloc::vec::Vec::splice	VecU64	splice	parameter of type I
 alloc::vec::Vec::splice	VecU8	splice	parameter of type I
 alloc::vec::Vec::splice	VecUSize	splice	parameter of type I
-bool::then	Bool	then	takes a closure
 char::encode_utf16	Char	encodeUtf16	takes a slice
-core::cmp::Ordering::then_with	Ordering	thenWith	takes a closure
 core::iter::Iterator::by_ref	*	*	returns &mut Self as the same Java object; a reborrowed iterator local has no native form yet
 core::iter::Iterator::flat_map	*	*	FlatMap holds the closure's IntoIterator, whose Rust type a native local cannot name yet
 core::iter::Product::product	*	*	the Java form takes the function Rust picks by the result type, a closure over GenericShunt
@@ -69,29 +55,5 @@ core::option::Option::iter	*	*	returns OptionIter, which has no native type yet
 core::result::Result::as_ref	Result	asRef	returns a borrow inside a value
 core::result::Result::iter	*	*	returns ResultIter, which has no native type yet
 core::sync::atomic::	*	*	Rust's own atomics are a later native form; these classes run on the JVM (a native atomic must be shared with JVM threads, which a native local is not)
-slice::binary_search_by_key	SliceF32	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceF64	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceI16	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceI32	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceI64	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceI8	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceISize	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutF32	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutF64	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutI16	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutI32	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutI64	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutI8	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutISize	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutU16	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutU32	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutU64	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutU8	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceMutUSize	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceU16	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceU32	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceU64	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceU8	binarySearchByKey	a closure argument of a slice function has no native form yet
-slice::binary_search_by_key	SliceUSize	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
 std::collections::HashMap::get_disjoint_mut	*	*	the result is [&mut T; N] with N a const generic; a Java varargs array of Places has no native form
