@@ -499,6 +499,12 @@ public final class RustKernelEmitter {
             }
             for (var declared : emitter.objects().values()) generated.append(emitter.objectStruct(declared));
             var kernels = new LinkedHashMap<ExecutableElement, Kernel>();
+            boolean handles = false, countsRead = false;
+            for (int index = 0; index < nativeUnits; index++) {
+                if (!CountedHandles.uses(units.get(index).getSourceFile().getCharContent(true))) continue;
+                handles = true;
+                countsRead |= CountedHandles.reads(units.get(index), emitter.in(units.get(index))::element);
+            }
             for (int index = 0; index < pending.size(); index++) {
                 var symbol = pending.get(index);
                 if (emitter.calls().putIfAbsent(symbol, new ArrayList<>()) != null) continue;
@@ -507,6 +513,10 @@ public final class RustKernelEmitter {
                 var owner = emitter.in(path.getCompilationUnit());
                 boolean entry = exports.contains(symbol);
                 try {
+                    if (handles) {
+                        new CountedHandles(owner::element, owner::typeOf, owner::unsupported, type -> emitter.trees().getPath(type) != null, countsRead)
+                                .check(method, entry && symbol.getModifiers().contains(Modifier.STATIC));
+                    }
                     kernels.put(symbol, owner.method(method, packaged, entry));
                 } catch (UnsupportedJava unsupported) {
                     // Native-designated code compiles to native code or the build fails. Nothing moves to the JVM silently.
@@ -1144,6 +1154,10 @@ public final class RustKernelEmitter {
                         || declaration.getInitializer() != null || !declaration.getModifiers().getAnnotations().isEmpty() || !stored) {
                     throw unsupported(declaration, "a field of a native object is private, not static, has no initializer, "
                             + "and holds a primitive, a record of plain values, a Rust library value that owns its data (such as VecF64) or a native object");
+                }
+                if (value instanceof RustValue unmade && unmade.inferred()) {
+                    throw unsupported(declaration, "a field of a native object holds a value before the constructor runs, and a "
+                            + symbol.asType() + " has none: keep it in a local of the method that uses it");
                 }
                 members.put(symbol, new Local("this.f" + count++, value));
                 edits.add(new SourceEdit(Math.toIntExact(positions.getStartPosition(unit, declaration)),
@@ -2568,12 +2582,15 @@ public final class RustKernelEmitter {
          * str, a slice) is refused too: its lifetime would have to be named.
          */
         private RustValue helperValue(TypeMirror mirror, boolean parameter) {
-            if (mirror.getKind().isPrimitive() || !(valueType(mirror) instanceof RustValue value) || value.inferred()) return null;
+            if (mirror.getKind().isPrimitive() || !(valueType(mirror) instanceof RustValue value) || value.inferred() && UNNAMED.matcher(value.rust()).find()) return null;
             // A borrow (a str, a slice) as a result would need a lifetime the signature does not name.
             if (value.access() == RustValue.Access.COPY && (parameter || !value.rust().startsWith("&"))) return value;
             if (parameter && value.owned()) return new RustValue("&mut " + value.rust(), "<borrowed parameter>", RustValue.Access.REBORROW);
             return null;
         }
+
+        /** A part of a type that only rustc knows, or a borrow of something else: a signature cannot name it. */
+        private static final java.util.regex.Pattern UNNAMED = java.util.regex.Pattern.compile("(?<![\\w:])_(?!\\w)|'_");
 
         /** The {@code &mut T} of a Place parameter of a helper method, which the caller reborrows; else null. */
         private RustValue placeParameter(TypeMirror mirror) {

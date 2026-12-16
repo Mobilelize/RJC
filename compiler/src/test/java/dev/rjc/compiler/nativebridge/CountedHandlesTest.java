@@ -1,0 +1,100 @@
+package dev.rjc.compiler.nativebridge;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** Where Rust ends a handle by itself and a count could show it, the build fails; where nothing shows it, it does not. */
+class CountedHandlesTest {
+    @TempDir Path directory;
+
+    private void translate(String body) throws IOException {
+        var source = directory.resolve("Handles.java");
+        Files.writeString(source, """
+                import dev.rjc.rust.alloc.rc.Rc;
+                import dev.rjc.rust.alloc.rc.RcWeak;
+                import dev.rjc.rust.alloc.vec.VecI32;
+                import dev.rjc.rust.core.cell.Cell;
+                import dev.rjc.rust.core.cell.OnceCell;
+                import dev.rjc.rust.core.mem.Mem;
+                import dev.rjc.rust.core.option.Option;
+                import dev.rjc.rust.core.result.Result;
+                import dev.rjc.rust.primitive.Tuple0;
+                public final class Handles {
+                    private Handles() {}
+                    public static long run(int x) {
+                        Rc<Integer> a = Rc.new_(x);
+                        %s
+                    }
+                    private static int helper(Rc<Integer> held, int x) {
+                        Rc<Integer> more = held.clone();
+                        int value = more.get() + x;
+                        Mem.drop(more);
+                        return value;
+                    }
+                }
+                """.formatted(body));
+        RustKernelEmitter.translate(source, true, List.of());
+    }
+
+    private void refused(String reason, String body) {
+        var failure = assertThrows(UnsupportedJava.class, () -> translate(body), body);
+        assertTrue(failure.getMessage().contains(reason), failure.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "if (x > 0) { Rc<Integer> b = a.clone(); } return Rc.strongCount(a);",
+            "if (x > 0) { Rc<Integer> b = a.clone(); if (x > 1) Mem.drop(b); } return Rc.strongCount(a);",
+            "for (int i = 0; i < x; i++) { Rc<Integer> b = a.clone(); if (i == 2) continue; Mem.drop(b); } return Rc.strongCount(a);",
+            "for (int i = 0; i < x; i++) { Option<RcWeak<Integer>> b = Option.some(Rc.downgrade(a)); if (b.isSome() && i > 1) Mem.drop(b); } return Rc.weakCount(a);",
+            "int[] n = {x}; Cell<Integer> c = Cell.new_(1); c.update(v -> { Rc<Integer> b = a.clone(); return b.get(); }); return Rc.strongCount(a);",
+    })
+    void aHandleThatItsBlockEnds(String body) {
+        refused("at the end of this block", body);
+    }
+
+    @Test void aHandleUsedOnce() {
+        refused("ends at once", "return Rc.strongCount(a.clone());");
+        refused("ends at once", "a.clone(); return Rc.strongCount(a);");
+        refused("ends at once", "RcWeak<Integer> w = Rc.downgrade(a); return w.upgrade().isSome() ? 1 : 0;");
+    }
+
+    @Test void aHandleThatIsWrittenOver() {
+        refused("the handle that was there before", "Rc<Integer> b = a.clone(); b = Rc.new_(1); return Rc.strongCount(a);");
+        assertDoesNotThrow(() -> translate("Rc<Integer> b = a.clone(); Mem.drop(b); b = Rc.new_(1); return Rc.strongCount(a) + b.get();"));
+    }
+
+    @Test void aLibraryFunctionThatMayEndAHandle() {
+        refused("map may end a handle", "return Option.some(a.clone()).map(b -> b.get()).unwrapOr(1) + Rc.strongCount(a);");
+        refused("set may end a handle", "Cell<Rc<Integer>> c = Cell.new_(a.clone()); c.set(a.clone()); return Rc.strongCount(a);");
+    }
+
+    @Test void theWeakOfNewCyclicIsLent() {
+        refused("lent to this lambda", "OnceCell<RcWeak<Integer>> k = OnceCell.new_(); Rc<Integer> b = Rc.newCyclic(w -> {"
+                + " Result<Tuple0, RcWeak<Integer>> r = k.set(w); Mem.drop(r); return 1; }); return Rc.weakCount(b);");
+    }
+
+    @Test void theValueIsLentToOneReader() {
+        refused("only reads it", "Rc<VecI32> v = Rc.new_(new VecI32()); v.asRef().push(1); return 1;");
+        refused("only reads it", "return a.asRef() + 1;");
+    }
+
+    @Test void whatNothingCanSee() {
+        // No count is read; or the method ends; or every path gives the handle away.
+        assertDoesNotThrow(() -> translate("if (x > 0) { Rc<Integer> b = a.clone(); return b.get(); } return helper(a, x);"));
+        assertDoesNotThrow(() -> translate("Rc<Integer> b = a.clone(); if (x > 1) return b.get(); return Rc.strongCount(a);"));
+        assertDoesNotThrow(() -> translate("if (x > 0) { Rc<Integer> b = a.clone(); if (x > 1) Mem.drop(b); else Rc.intoInner(b); } return Rc.strongCount(a) + helper(a, x);"));
+        assertDoesNotThrow(() -> translate("RcWeak<Integer> w = Rc.downgrade(a); for (int i = 0; i < x; i++) { Option<Rc<Integer>> u = w.upgrade();"
+                + " if (u.isNone()) break; Rc<Integer> b = u.unwrap(); Mem.drop(b); } return Rc.strongCount(a);"));
+    }
+}

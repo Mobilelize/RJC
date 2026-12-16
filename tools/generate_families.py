@@ -4018,12 +4018,15 @@ final class RustIntrinsic {{
 
     /** Wrapper -> the arguments it takes as a shared reference, where it takes any. */
     private static final Map<String, Set<Integer>> SHARED = new java.util.HashMap<>();
+    /** The wrappers that return a shared reference to a value of any type, as {{@code Rc::as_ref}}. */
+    private static final Set<String> LENDING = new java.util.HashSet<>();
 
     static {{
         var parameter = java.util.regex.Pattern.compile("\\\\ba(\\\\d+): &(?:'\\\\w+ )?(?!mut\\\\b|'|\\\\[|str\\\\b)");
         for (var intrinsic : VALUES) {{
             int body = intrinsic.rustSource.indexOf(" {{\\n");
             if (body < 0) continue;
+            if (intrinsic.rustSource.startsWith(") -> &T", body - 7)) LENDING.add(intrinsic.rustName);
             var matcher = parameter.matcher(intrinsic.rustSource).region(0, body);
             while (matcher.find()) SHARED.computeIfAbsent(intrinsic.rustName, name -> new java.util.HashSet<>()).add(Integer.parseInt(matcher.group(1)));
         }}
@@ -4035,6 +4038,11 @@ final class RustIntrinsic {{
      */
     static boolean shares(String rustName, int argument) {{
         return SHARED.getOrDefault(rustName, Set.of()).contains(argument);
+    }}
+
+    /** Whether the result is already a {{@code &T}}: it is given on as it is, and only to a function that reads. */
+    static boolean lends(String rustName) {{
+        return LENDING.contains(rustName);
     }}
 
     static RustIntrinsic find(String javaOwner, String javaName, int parameters) {{
@@ -4688,12 +4696,14 @@ def main():
         strs = generate_str.Generated(items, UNICODE_TABLES)
         import generate_net
         nets = generate_net.Generated(items)
+        import generate_rc
+        counted = generate_rc.Generated(items)
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
-        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + atomics.rows + disjoint.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + entries.rows + iterators.rows + options.rows + texts.rows + cores.rows + strs.rows + nets.rows + generate_shrink.rows()
+        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + atomics.rows + disjoint.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + entries.rows + iterators.rows + options.rows + texts.rows + cores.rows + strs.rows + nets.rows + counted.rows + generate_shrink.rows()
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})
@@ -4735,6 +4745,7 @@ def main():
         expected.update(cores.files)
         expected.update(strs.files)
         expected.update(nets.files)
+        expected.update(counted.files)
         rows += generate_iter.size_hint_rows(expected, rows)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
@@ -4769,6 +4780,7 @@ def main():
         types.update(cores.rust_types)
         types.update(strs.rust_types)
         types.update(nets.rust_types)
+        types.update(counted.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
         natives_of = {(row.java_class.rsplit(".", 1)[-1], re.sub("<.*", "", row.java_name) or row.java_name) for row in rows}
@@ -4779,7 +4791,7 @@ def main():
             [*generate_iter.NOT_NATIVE.items(),
              *generate_heap.NOT_NATIVE.items(), *generate_slice.NOT_NATIVE.items()],
             rows, unrecorded)
-        expected[TABLE] = table(rows, classes, vec.types + atomics.types + disjoint.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + walks.types + slices.types + iterators.types + sources.types + entries.types + texts.types + cores.types + strs.types + nets.types + tuple(struct_types().items()), len(probed))
+        expected[TABLE] = table(rows, classes, vec.types + atomics.types + disjoint.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + walks.types + slices.types + iterators.types + sources.types + entries.types + texts.types + cores.types + strs.types + nets.types + counted.types + tuple(struct_types().items()), len(probed))
         expected[TEST] = test_class(groups, items)
         expected[EXAMPLE] = example(probed)
         expected[EXAMPLE_APP] = example_app(probed)
@@ -4807,6 +4819,7 @@ def main():
                 generate_core.VECTORS: ("core", cores.rust_program()),
                 generate_str.VECTORS: ("str", strs.rust_program()),
                 generate_net.VECTORS: ("net", nets.rust_program()),
+                generate_rc.VECTORS: ("rc", counted.rust_program()),
             }))
             check_wrappers(args.rustc, rows)
         tag_implementations(expected, items)
@@ -4833,10 +4846,10 @@ def main():
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) + sum(len(rules) for rules in DURATION_TRAIT_RULES.values()) \
             + sum(len(wide_rules(wide)) + sum(len(rules) for rules in wide_trait_rules(wide).values()) for wide in WIDES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) + vec.more.rules \
-            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules + atomics.rules + deques.rules + heaps.rules + btrees.rules + maps.rules + hash_sets.rules + hash_maps.rules + lists.rules + walks.rules + entries.rules + options.rules + texts.rules + cores.rules + strs.rules + nets.rules
-        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS, generate_atomic.VECTORS, generate_deque.VECTORS, generate_heap.VECTORS, generate_btree.VECTORS, generate_btree.MAP_VECTORS, generate_hash.SET_VECTORS, generate_hash.MAP_VECTORS, generate_linked.VECTORS, generate_vec_more.VECTORS, generate_walks.BOUND_VECTORS, generate_option.VECTORS, generate_disjoint.VECTORS, generate_text_iter.VECTORS, generate_core.VECTORS, generate_str.VECTORS, generate_net.VECTORS)) if args.rustc else 0
-        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count + atomics.count + deques.count + heaps.count + btrees.count + maps.count + hash_sets.count + hash_maps.count + lists.count + walks.count + entries.count + options.count + texts.count + cores.count + strs.count + nets.count} functions in "
-              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes + sources.classes + atomics.classes + deques.classes + heaps.classes + btrees.classes + maps.classes + hash_sets.classes + hash_maps.classes + lists.classes + walks.classes + entries.classes + texts.classes + cores.classes + strs.classes + nets.classes} types from "
+            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules + atomics.rules + deques.rules + heaps.rules + btrees.rules + maps.rules + hash_sets.rules + hash_maps.rules + lists.rules + walks.rules + entries.rules + options.rules + texts.rules + cores.rules + strs.rules + nets.rules + counted.rules
+        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS, generate_atomic.VECTORS, generate_deque.VECTORS, generate_heap.VECTORS, generate_btree.VECTORS, generate_btree.MAP_VECTORS, generate_hash.SET_VECTORS, generate_hash.MAP_VECTORS, generate_linked.VECTORS, generate_vec_more.VECTORS, generate_walks.BOUND_VECTORS, generate_option.VECTORS, generate_disjoint.VECTORS, generate_text_iter.VECTORS, generate_core.VECTORS, generate_str.VECTORS, generate_net.VECTORS, generate_rc.VECTORS)) if args.rustc else 0
+        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count + atomics.count + deques.count + heaps.count + btrees.count + maps.count + hash_sets.count + hash_maps.count + lists.count + walks.count + entries.count + options.count + texts.count + cores.count + strs.count + nets.count + counted.count} functions in "
+              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes + sources.classes + atomics.classes + deques.classes + heaps.classes + btrees.classes + maps.classes + hash_sets.classes + hash_maps.classes + lists.classes + walks.classes + entries.classes + texts.classes + cores.classes + strs.classes + nets.classes + counted.classes} types from "
               f"{rule_count} rules; {len(rows)} members callable from native code, {len(probed)} run by the native example"
               + (f"; {cases} cases from rustc" if args.rustc else ""))
     except (OSError, ValueError, KeyError) as failure:

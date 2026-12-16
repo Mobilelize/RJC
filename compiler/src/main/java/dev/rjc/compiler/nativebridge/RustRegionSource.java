@@ -851,7 +851,8 @@ final class RustRegionSource {
                 passed.add(expression(element, checkedCalls));
             } else if (borrowsOwned(arguments.get(index))) {
                 passed.add(lentArgument(call, index, checkedCalls));
-            } else if (arguments.get(index).type() instanceof RustValue value && value.owned()) {
+            } else if (arguments.get(index).type() instanceof RustValue value && value.owned()
+                    && !(arguments.get(index) instanceof StaticCall lent && RustIntrinsic.lends(lent.target()))) {
                 block.append("let mut argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("&mut argument" + index);
             } else if (arguments.get(index) instanceof Borrow borrow && !(borrow.array() instanceof Read)) {
@@ -900,6 +901,7 @@ final class RustRegionSource {
      */
     private static String argument(boolean moved, Expr argument, Set<String> checkedCalls) {
         if (!(argument.type() instanceof RustValue value) || !value.owned()) return expression(argument, checkedCalls);
+        if (argument instanceof StaticCall lent && RustIntrinsic.lends(lent.target())) return expression(argument, checkedCalls);
         if (argument instanceof Read read && component(read.place())) return (moved ? "" : "&mut ") + componentName(read.place());
         if (argument instanceof Read read) return moved ? read.place().base().name() : expression(argument, checkedCalls);
         return moved ? expression(argument, checkedCalls) : "&mut " + expression(argument, checkedCalls);

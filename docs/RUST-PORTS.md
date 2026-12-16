@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4880 | provided | has a Java counterpart (@Rust) |
+| 4938 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7730 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7710 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2391 | open | stable, safe, on every target, no Java counterpart yet |
+| 2353 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -67,10 +67,14 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::collections::vec_deque::IntoIter` | 0 of 0 | 0 of 0 |
 | `alloc::collections::vec_deque::Iter` | 0 of 0 | 0 of 1 |
 | `alloc::collections::vec_deque::IterMut` | 0 of 0 | 0 of 3 |
+| `alloc::rc::Rc` | 11 of 24 | 11 of 51 |
+| `alloc::rc::Weak` | 5 of 8 | 5 of 12 |
 | `alloc::string::Drain` | 1 of 1 | 1 of 1 |
 | `alloc::string::FromUtf16Error` | 0 of 0 | 0 of 0 |
 | `alloc::string::FromUtf8Error` | 3 of 3 | 3 of 4 |
 | `alloc::string::String` | 31 of 38 | 31 of 48 |
+| `alloc::sync::Arc` | 11 of 24 | 11 of 54 |
+| `alloc::sync::Weak` | 5 of 8 | 5 of 12 |
 | `alloc::vec::Drain` | 0 of 1 | 0 of 3 |
 | `alloc::vec::ExtractIf` | 0 of 0 | 0 of 1 |
 | `alloc::vec::IntoIter` | 2 of 2 | 2 of 3 |
@@ -2007,6 +2011,24 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::vec_deque::IntoIter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::vec_deque::Iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::vec_deque::IterMut` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `alloc::rc::Rc` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `alloc::rc::Rc::downgrade` | `dev.rjc.rust.alloc.rc.Rc.downgrade` |  |
+| `alloc::rc::Rc::get_mut` | `dev.rjc.rust.alloc.rc.Rc.getMut` | adapted: the &mut is a Place over the value |
+| `alloc::rc::Rc::into_inner` | `dev.rjc.rust.alloc.rc.Rc.intoInner` |  |
+| `alloc::rc::Rc::make_mut` | `dev.rjc.rust.alloc.rc.Rc.makeMut` | adapted: the &mut is a Place over the value; T: Clone is the clone of a library value; a class of the program has none |
+| `alloc::rc::Rc::new` | `dev.rjc.rust.alloc.rc.Rc.new_` |  |
+| `alloc::rc::Rc::new_cyclic` | `dev.rjc.rust.alloc.rc.Rc.newCyclic` | adapted: the &Weak is a handle that ends with the function: keep a clone |
+| `alloc::rc::Rc::ptr_eq` | `dev.rjc.rust.alloc.rc.Rc.ptrEq` |  |
+| `alloc::rc::Rc::strong_count` | `dev.rjc.rust.alloc.rc.Rc.strongCount` |  |
+| `alloc::rc::Rc::try_unwrap` | `dev.rjc.rust.alloc.rc.Rc.tryUnwrap` |  |
+| `alloc::rc::Rc::unwrap_or_clone` | `dev.rjc.rust.alloc.rc.Rc.unwrapOrClone` | adapted: T: Clone is the clone of a library value; a class of the program has none |
+| `alloc::rc::Rc::weak_count` | `dev.rjc.rust.alloc.rc.Rc.weakCount` |  |
+| `alloc::rc::Weak` | `dev.rjc.rust.alloc.rc.RcWeak` |  |
+| `alloc::rc::Weak::new` | `dev.rjc.rust.alloc.rc.RcWeak.new_` |  |
+| `alloc::rc::Weak::ptr_eq` | `dev.rjc.rust.alloc.rc.RcWeak.ptrEq` |  |
+| `alloc::rc::Weak::strong_count` | `dev.rjc.rust.alloc.rc.RcWeak.strongCount` |  |
+| `alloc::rc::Weak::upgrade` | `dev.rjc.rust.alloc.rc.RcWeak.upgrade` |  |
+| `alloc::rc::Weak::weak_count` | `dev.rjc.rust.alloc.rc.RcWeak.weakCount` |  |
 | `alloc::string::Drain` | `dev.rjc.rust.alloc.string.StringDrain` | adapted: the chars leave the String when the Drain is made, which Rust does when it is dropped; nothing can read the String in between |
 | `alloc::string::Drain::as_str` | `dev.rjc.rust.alloc.string.StringDrain.asStr` |  |
 | `alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
@@ -2052,6 +2074,24 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddr.toRustString` | part: core::net::SocketAddr; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
 | `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddrV4.toRustString` | part: core::net::SocketAddrV4; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
 | `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddrV6.toRustString` | part: core::net::SocketAddrV6; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
+| `alloc::sync::Arc` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `alloc::sync::Arc::downgrade` | `dev.rjc.rust.alloc.sync.Arc.downgrade` |  |
+| `alloc::sync::Arc::get_mut` | `dev.rjc.rust.alloc.sync.Arc.getMut` | adapted: the &mut is a Place over the value |
+| `alloc::sync::Arc::into_inner` | `dev.rjc.rust.alloc.sync.Arc.intoInner` |  |
+| `alloc::sync::Arc::make_mut` | `dev.rjc.rust.alloc.sync.Arc.makeMut` | adapted: the &mut is a Place over the value; T: Clone is the clone of a library value; a class of the program has none |
+| `alloc::sync::Arc::new` | `dev.rjc.rust.alloc.sync.Arc.new_` |  |
+| `alloc::sync::Arc::new_cyclic` | `dev.rjc.rust.alloc.sync.Arc.newCyclic` | adapted: the &Weak is a handle that ends with the function: keep a clone |
+| `alloc::sync::Arc::ptr_eq` | `dev.rjc.rust.alloc.sync.Arc.ptrEq` |  |
+| `alloc::sync::Arc::strong_count` | `dev.rjc.rust.alloc.sync.Arc.strongCount` |  |
+| `alloc::sync::Arc::try_unwrap` | `dev.rjc.rust.alloc.sync.Arc.tryUnwrap` |  |
+| `alloc::sync::Arc::unwrap_or_clone` | `dev.rjc.rust.alloc.sync.Arc.unwrapOrClone` | adapted: T: Clone is the clone of a library value; a class of the program has none |
+| `alloc::sync::Arc::weak_count` | `dev.rjc.rust.alloc.sync.Arc.weakCount` |  |
+| `alloc::sync::Weak` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
+| `alloc::sync::Weak::new` | `dev.rjc.rust.alloc.sync.ArcWeak.new_` |  |
+| `alloc::sync::Weak::ptr_eq` | `dev.rjc.rust.alloc.sync.ArcWeak.ptrEq` |  |
+| `alloc::sync::Weak::strong_count` | `dev.rjc.rust.alloc.sync.ArcWeak.strongCount` |  |
+| `alloc::sync::Weak::upgrade` | `dev.rjc.rust.alloc.sync.ArcWeak.upgrade` |  |
+| `alloc::sync::Weak::weak_count` | `dev.rjc.rust.alloc.sync.ArcWeak.weakCount` |  |
 | `alloc::vec::Drain` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::ExtractIf` | `dev.rjc.rust.alloc.vec.VecExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterF32` | adapted: Java has no associated type: the item is the boxed element type |
@@ -2665,6 +2705,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU64.clone` | part: Wrapping<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU8.clone` | part: Wrapping<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingUSize.clone` | part: Wrapping<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.Rc.clone` | part: alloc::rc::Rc |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.RcWeak.clone` | part: alloc::rc::Weak |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.Arc.clone` | part: alloc::sync::Arc |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.ArcWeak.clone` | part: alloc::sync::Weak |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | part: core::char::DecodeUtf16Error |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | part: core::char::ParseCharError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.ParseFloatError.clone` | part: core::num::ParseFloatError |
@@ -2772,6 +2816,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU64.cmp` | part: Wrapping<u64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU8.cmp` | part: Wrapping<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingUSize.cmp` | part: Wrapping<usize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.rc.Rc.cmp` | part: alloc::rc::Rc |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.sync.Arc.cmp` | part: alloc::sync::Arc |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | part: core::cmp::Ordering |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.IpAddr.cmp` | part: core::net::IpAddr |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.Ipv4Addr.cmp` | part: core::net::Ipv4Addr |
@@ -2998,6 +3044,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU64.eq` | part: Wrapping<u64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU8.eq` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingUSize.eq` | part: Wrapping<usize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.rc.Rc.eq` | part: alloc::rc::Rc |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.sync.Arc.eq` | part: alloc::sync::Arc |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | part: core::char::DecodeUtf16Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | part: core::char::ParseCharError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | part: core::cmp::Ordering |
@@ -3408,6 +3456,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::min` | `dev.rjc.rust.core.cmp.Cmp.min` |  |
 | `core::cmp::min_by` | `dev.rjc.rust.core.cmp.Cmp.minBy` |  |
 | `core::cmp::min_by_key` | `dev.rjc.rust.core.cmp.Cmp.minByKey` |  |
+| `core::convert::AsRef::as_ref` | `dev.rjc.rust.alloc.rc.Rc.asRef` | part: alloc::rc::Rc; adapted: a reference to a Java value is the value |
+| `core::convert::AsRef::as_ref` | `dev.rjc.rust.alloc.sync.Arc.asRef` | part: alloc::sync::Arc; adapted: a reference to a Java value is the value |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI16` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI32` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI64` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
@@ -5193,7 +5243,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::repeat_with` | `dev.rjc.rust.core.iter.RepeatWith.repeatWith` |  |
 | `core::iter::successors` | `dev.rjc.rust.core.iter.Successors.successors` |  |
 | `core::iter::zip` | `dev.rjc.rust.core.iter.Zip.zip` |  |
-| `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | adapted: native code frees the value here; on the JVM the garbage collector frees it, and Java does not refuse a later use |
+| `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | adapted: native code frees the value here; on the JVM it ends the handles of an Rc or an Arc in the value, the garbage collector frees the memory, and Java does not refuse a later use |
 | `core::mem::replace` | `dev.rjc.rust.core.mem.Mem.replace` | adapted: the &mut is a Place |
 | `core::mem::swap` | `dev.rjc.rust.core.mem.Mem.swap` | adapted: each &mut is a Place |
 | `core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
@@ -6005,6 +6055,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::ControlFlow::is_continue` | `dev.rjc.rust.core.ops.ControlFlow.isContinue` |  |
 | `core::ops::ControlFlow::map_break` | `dev.rjc.rust.core.ops.ControlFlow.mapBreak` |  |
 | `core::ops::ControlFlow::map_continue` | `dev.rjc.rust.core.ops.ControlFlow.mapContinue` |  |
+| `core::ops::Deref::deref` | `dev.rjc.rust.alloc.rc.Rc.get` | part: alloc::rc::Rc; adapted: the copy of a Copy value: Java has no * on an object |
+| `core::ops::Deref::deref` | `dev.rjc.rust.alloc.sync.Arc.get` | part: alloc::sync::Arc; adapted: the copy of a Copy value: Java has no * on an object |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | part: Saturating<i128> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | part: Saturating<i16> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | part: Saturating<i32> |
@@ -7948,6 +8000,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::wrapping_shr` | `dev.rjc.rust.primitive.I8.wrappingShr` |  |
 | `i8::wrapping_sub` | `dev.rjc.rust.primitive.I8.wrappingSub` |  |
 | `i8::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I8.wrappingSubUnsigned` |  |
+| `impl core::clone::Clone for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::clone::Clone for alloc::rc::Weak<T, A>` | `dev.rjc.rust.alloc.rc.RcWeak` |  |
+| `impl core::clone::Clone for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::clone::Clone for alloc::sync::Weak<T, A>` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecF32` | part: Vec<f32> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecF64` | part: Vec<f64> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecI16` | part: Vec<i16> |
@@ -8044,6 +8100,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::clone::Clone for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::clone::Clone for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::cmp::Eq for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::cmp::Eq for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::cmp::Eq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
 | `impl core::cmp::Eq for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::cmp::Eq for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
@@ -8052,6 +8110,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
 | `impl core::cmp::Eq for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::cmp::Eq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
+| `impl core::cmp::Ord for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::cmp::Ord for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::cmp::Ord for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::cmp::Ord for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
 | `impl core::cmp::Ord for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
@@ -8107,6 +8167,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::cmp::Ord for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::Ord for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::cmp::PartialEq for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::cmp::PartialEq for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::cmp::PartialEq for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::cmp::PartialEq for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
 | `impl core::cmp::PartialEq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
@@ -8194,6 +8256,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::cmp::PartialEq<ByteStr> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
 | `impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
+| `impl core::cmp::PartialOrd for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::cmp::PartialOrd for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::cmp::PartialOrd for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::cmp::PartialOrd for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
 | `impl core::cmp::PartialOrd for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
@@ -8251,6 +8315,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialOrd for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::cmp::PartialOrd for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::PartialOrd for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::convert::AsRef<T> for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::convert::AsRef<T> for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::convert::From<Ipv4Addr> for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::convert::From<Ipv6Addr> for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::convert::From<NonZero<i16>> for core::num::NonZero<i128>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
@@ -9399,6 +9465,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::BitXor for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::ops::BitXor for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::ops::BitXor for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::ops::Deref for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::ops::Deref for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::ops::Div for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::Div for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::Div for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -9443,6 +9511,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Div<NonZero<u8>> for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::ops::Div<NonZero<usize>> for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::ops::Div<u32> for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
+| `impl core::ops::Drop for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::ops::Drop for alloc::rc::Weak<T, A>` | `dev.rjc.rust.alloc.rc.RcWeak` |  |
+| `impl core::ops::Drop for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::ops::Drop for alloc::sync::Weak<T, A>` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
 | `impl core::ops::Mul for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::Mul for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::Mul for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -15055,7 +15127,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::VecDeque::with_capacity` | `dev.rjc.rust.alloc.collections.VecDequeU8.withCapacity` | `VecDequeU8(long)` | `VecDequeU8(long)` | same |
 | `alloc::collections::VecDeque::with_capacity` | `dev.rjc.rust.alloc.collections.VecDequeUSize.withCapacity` | `VecDequeUSize(long)` | `VecDequeUSize(long)` | same |
 | `alloc::collections::binary_heap::PeekMut::pop` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapPeekMut.pop` | `T(BinaryHeapPeekMut<T>)` | `T(BinaryHeapPeekMut<T>)` | same |
-| `alloc::collections::btree_map::Entry::and_modify` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry.andModify` | `BTreeMapEntry<K, V, A>(Consumer<V>)` | `BTreeMapEntry<K,V>(Consumer<Place<V>>)` | differs, stated |
+| `alloc::collections::btree_map::Entry::and_modify` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry.andModify` | `BTreeMapEntry<K, V>(Consumer<V>)` | `BTreeMapEntry<K,V>(Consumer<Place<V>>)` | differs, stated |
 | `alloc::collections::btree_map::Entry::insert_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry.insertEntry` | `BTreeMapOccupiedEntry<K, V>(V)` | `BTreeMapOccupiedEntry<K,V>(V)` | same |
 | `alloc::collections::btree_map::Entry::key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry.key` | `K()` | `K()` | same |
 | `alloc::collections::btree_map::Entry::or_insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry.orInsert` | `V(V)` | `Place<V>(V)` | differs, stated |
@@ -15072,6 +15144,22 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::btree_map::VacantEntry::insert_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapVacantEntry.insertEntry` | `BTreeMapOccupiedEntry<K, V>(V)` | `BTreeMapOccupiedEntry<K,V>(V)` | same |
 | `alloc::collections::btree_map::VacantEntry::into_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `alloc::collections::btree_map::VacantEntry::key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapVacantEntry.key` | `K()` | `K()` | same |
+| `alloc::rc::Rc::downgrade` | `dev.rjc.rust.alloc.rc.Rc.downgrade` | `RcWeak<T>(Rc<T>)` | `RcWeak<T>(Rc<T>)` | same |
+| `alloc::rc::Rc::get_mut` | `dev.rjc.rust.alloc.rc.Rc.getMut` | `Option<T>(Rc<T>)` | `Option<Place<T>>(Rc<T>)` | differs, stated |
+| `alloc::rc::Rc::into_inner` | `dev.rjc.rust.alloc.rc.Rc.intoInner` | `Option<T>(Rc<T>)` | `Option<T>(Rc<T>)` | same |
+| `alloc::rc::Rc::make_mut` | `dev.rjc.rust.alloc.rc.Rc.makeMut` | `T(Rc<T>)` | `Place<T>(Rc<T>)` | differs, stated |
+| `alloc::rc::Rc::new` | `dev.rjc.rust.alloc.rc.Rc.new_` | `Rc<T>(T)` | `Rc<T>(T)` | same |
+| `alloc::rc::Rc::new_cyclic` | `dev.rjc.rust.alloc.rc.Rc.newCyclic` | `Rc<T>(Function<RcWeak<T>, T>)` | `Rc<T>(Function<RcWeak<T>,T>)` | same |
+| `alloc::rc::Rc::ptr_eq` | `dev.rjc.rust.alloc.rc.Rc.ptrEq` | `boolean(Rc<T>, Rc<T>)` | `boolean(Rc<T>, Rc<T>)` | same |
+| `alloc::rc::Rc::strong_count` | `dev.rjc.rust.alloc.rc.Rc.strongCount` | `long(Rc<T>)` | `long(Rc<T>)` | same |
+| `alloc::rc::Rc::try_unwrap` | `dev.rjc.rust.alloc.rc.Rc.tryUnwrap` | `Result<T, Rc<T>>(Rc<T>)` | `Result<T,Rc<T>>(Rc<T>)` | same |
+| `alloc::rc::Rc::unwrap_or_clone` | `dev.rjc.rust.alloc.rc.Rc.unwrapOrClone` | `T(Rc<T>)` | `T(Rc<T>)` | same |
+| `alloc::rc::Rc::weak_count` | `dev.rjc.rust.alloc.rc.Rc.weakCount` | `long(Rc<T>)` | `long(Rc<T>)` | same |
+| `alloc::rc::Weak::new` | `dev.rjc.rust.alloc.rc.RcWeak.new_` | `RcWeak<T>()` | `RcWeak<T>()` | same |
+| `alloc::rc::Weak::ptr_eq` | `dev.rjc.rust.alloc.rc.RcWeak.ptrEq` | `boolean(RcWeak<T>)` | `boolean(RcWeak<T>)` | same |
+| `alloc::rc::Weak::strong_count` | `dev.rjc.rust.alloc.rc.RcWeak.strongCount` | `long()` | `long()` | same |
+| `alloc::rc::Weak::upgrade` | `dev.rjc.rust.alloc.rc.RcWeak.upgrade` | `Option<Rc<T>>()` | `Option<Rc<T>>()` | same |
+| `alloc::rc::Weak::weak_count` | `dev.rjc.rust.alloc.rc.RcWeak.weakCount` | `long()` | `long()` | same |
 | `alloc::string::Drain::as_str` | `dev.rjc.rust.alloc.string.StringDrain.asStr` | `String()` | `String()` | same |
 | `alloc::string::FromUtf8Error::as_bytes` | `dev.rjc.rust.alloc.string.FromUtf8Error.asBytes` | `SliceU8()` | `SliceU8()` | same |
 | `alloc::string::FromUtf8Error::into_bytes` | `dev.rjc.rust.alloc.string.FromUtf8Error.intoBytes` | `VecU8()` | `VecU8()` | same |
@@ -15113,6 +15201,22 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddr.toRustString` | `String()` | `RustString()` | differs, stated |
 | `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddrV4.toRustString` | `String()` | `RustString()` | differs, stated |
 | `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddrV6.toRustString` | `String()` | `RustString()` | differs, stated |
+| `alloc::sync::Arc::downgrade` | `dev.rjc.rust.alloc.sync.Arc.downgrade` | `ArcWeak<T>(Arc<T>)` | `ArcWeak<T>(Arc<T>)` | same |
+| `alloc::sync::Arc::get_mut` | `dev.rjc.rust.alloc.sync.Arc.getMut` | `Option<T>(Arc<T>)` | `Option<Place<T>>(Arc<T>)` | differs, stated |
+| `alloc::sync::Arc::into_inner` | `dev.rjc.rust.alloc.sync.Arc.intoInner` | `Option<T>(Arc<T>)` | `Option<T>(Arc<T>)` | same |
+| `alloc::sync::Arc::make_mut` | `dev.rjc.rust.alloc.sync.Arc.makeMut` | `T(Arc<T>)` | `Place<T>(Arc<T>)` | differs, stated |
+| `alloc::sync::Arc::new` | `dev.rjc.rust.alloc.sync.Arc.new_` | `Arc<T>(T)` | `Arc<T>(T)` | same |
+| `alloc::sync::Arc::new_cyclic` | `dev.rjc.rust.alloc.sync.Arc.newCyclic` | `Arc<T>(Function<ArcWeak<T>, T>)` | `Arc<T>(Function<ArcWeak<T>,T>)` | same |
+| `alloc::sync::Arc::ptr_eq` | `dev.rjc.rust.alloc.sync.Arc.ptrEq` | `boolean(Arc<T>, Arc<T>)` | `boolean(Arc<T>, Arc<T>)` | same |
+| `alloc::sync::Arc::strong_count` | `dev.rjc.rust.alloc.sync.Arc.strongCount` | `long(Arc<T>)` | `long(Arc<T>)` | same |
+| `alloc::sync::Arc::try_unwrap` | `dev.rjc.rust.alloc.sync.Arc.tryUnwrap` | `Result<T, Arc<T>>(Arc<T>)` | `Result<T,Arc<T>>(Arc<T>)` | same |
+| `alloc::sync::Arc::unwrap_or_clone` | `dev.rjc.rust.alloc.sync.Arc.unwrapOrClone` | `T(Arc<T>)` | `T(Arc<T>)` | same |
+| `alloc::sync::Arc::weak_count` | `dev.rjc.rust.alloc.sync.Arc.weakCount` | `long(Arc<T>)` | `long(Arc<T>)` | same |
+| `alloc::sync::Weak::new` | `dev.rjc.rust.alloc.sync.ArcWeak.new_` | `ArcWeak<T>()` | `ArcWeak<T>()` | same |
+| `alloc::sync::Weak::ptr_eq` | `dev.rjc.rust.alloc.sync.ArcWeak.ptrEq` | `boolean(ArcWeak<T>)` | `boolean(ArcWeak<T>)` | same |
+| `alloc::sync::Weak::strong_count` | `dev.rjc.rust.alloc.sync.ArcWeak.strongCount` | `long()` | `long()` | same |
+| `alloc::sync::Weak::upgrade` | `dev.rjc.rust.alloc.sync.ArcWeak.upgrade` | `Option<Arc<T>>()` | `Option<Arc<T>>()` | same |
+| `alloc::sync::Weak::weak_count` | `dev.rjc.rust.alloc.sync.ArcWeak.weakCount` | `long()` | `long()` | same |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterF32.asMutSlice` | `SliceMutF32()` | `SliceMutF32()` | same |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterF64.asMutSlice` | `SliceMutF64()` | `SliceMutF64()` | same |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterI16.asMutSlice` | `SliceMutI16()` | `SliceMutI16()` | same |
@@ -15613,6 +15717,10 @@ the method or its class; an unstated difference fails the gate.
 | `core::cell::OnceCell::take` | `dev.rjc.rust.core.cell.OnceCell.take` | `Option<T>()` | `Option<T>()` | same |
 | `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` | `char()` | `char()` | same |
 | `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | `no rule: I::IntoIter: associated type` | `DecodeUtf16<I>(IntoIterator<Character,I>)` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.Rc.clone` | `Rc<T>()` | `Rc<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.RcWeak.clone` | `RcWeak<T>()` | `RcWeak<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.Arc.clone` | `Arc<T>()` | `Arc<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.ArcWeak.clone` | `ArcWeak<T>()` | `ArcWeak<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF32.clone` | `VecF32()` | `VecF32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF64.clone` | `VecF64()` | `VecF64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecI16.clone` | `VecI16()` | `VecI16()` | same |
@@ -15752,6 +15860,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U64.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U8.clamp` | `byte(byte, byte, byte)` | `byte(byte, byte, byte)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.USize.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.rc.Rc.cmp` | `Ordering(Rc<T>)` | `Ordering(Rc<T>)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.sync.Arc.cmp` | `Ordering(Arc<T>)` | `Ordering(Arc<T>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.IpAddr.cmp` | `Ordering(IpAddr)` | `Ordering(IpAddr)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.Ipv4Addr.cmp` | `Ordering(Ipv4Addr)` | `Ordering(Ipv4Addr)` | same |
@@ -15918,6 +16028,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ordering::reverse` | `dev.rjc.rust.core.cmp.Ordering.reverse` | `Ordering()` | `Ordering()` | same |
 | `core::cmp::Ordering::then` | `dev.rjc.rust.core.cmp.Ordering.then` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ordering::then_with` | `dev.rjc.rust.core.cmp.Ordering.thenWith` | `Ordering(Supplier<Ordering>)` | `Ordering(Supplier<Ordering>)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.rc.Rc.eq` | `boolean(Rc<T>)` | `boolean(Rc<T>)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.sync.Arc.eq` | `boolean(Arc<T>)` | `boolean(Arc<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecF32.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecF64.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecI16.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI16)` | differs, stated |
@@ -16420,6 +16532,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::min` | `dev.rjc.rust.core.cmp.Cmp.min` | `T(T, T)` | `T(T, T)` | same |
 | `core::cmp::min_by` | `dev.rjc.rust.core.cmp.Cmp.minBy` | `T(T, T, BiFunction<T, T, Ordering>)` | `T(T, T, BiFunction<T,T,Ordering>)` | same |
 | `core::cmp::min_by_key` | `dev.rjc.rust.core.cmp.Cmp.minByKey` | `T(T, T, Function<T, K>)` | `T(T, T, Function<T,K>)` | same |
+| `core::convert::AsRef::as_ref` | `dev.rjc.rust.alloc.rc.Rc.asRef` | `T()` | `T()` | same |
+| `core::convert::AsRef::as_ref` | `dev.rjc.rust.alloc.sync.Arc.asRef` | `T()` | `T()` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.net.IpAddr.fromIpv4Addr` | `IpAddr(Ipv4Addr)` | `IpAddr(Ipv4Addr)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.net.IpAddr.fromIpv6Addr` | `IpAddr(Ipv6Addr)` | `IpAddr(Ipv6Addr)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.net.Ipv4Addr.fromU32` | `Ipv4Addr(int)` | `Ipv4Addr(int)` | same |
@@ -18834,6 +18948,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::ControlFlow::is_continue` | `dev.rjc.rust.core.ops.ControlFlow.isContinue` | `boolean()` | `boolean()` | same |
 | `core::ops::ControlFlow::map_break` | `dev.rjc.rust.core.ops.ControlFlow.mapBreak` | `ControlFlow<T, C>(Function<B, T>)` | `ControlFlow<T,C>(Function<B,T>)` | same |
 | `core::ops::ControlFlow::map_continue` | `dev.rjc.rust.core.ops.ControlFlow.mapContinue` | `ControlFlow<B, T>(Function<C, T>)` | `ControlFlow<B,T>(Function<C,T>)` | same |
+| `core::ops::Deref::deref` | `dev.rjc.rust.alloc.rc.Rc.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.alloc.sync.Arc.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
@@ -23070,7 +23186,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.HashSetU64.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU64(long)` | differs, stated |
 | `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.HashSetU8.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU8(long)` | differs, stated |
 | `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.HashSetUSize.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUSize(long)` | differs, stated |
-| `std::collections::hash_map::Entry::and_modify` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.andModify` | `HashMapEntry<K, V, A>(Consumer<V>)` | `HashMapEntry<K,V>(Consumer<Place<V>>)` | differs, stated |
+| `std::collections::hash_map::Entry::and_modify` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.andModify` | `HashMapEntry<K, V>(Consumer<V>)` | `HashMapEntry<K,V>(Consumer<Place<V>>)` | differs, stated |
 | `std::collections::hash_map::Entry::insert_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.insertEntry` | `HashMapOccupiedEntry<K, V>(V)` | `HashMapOccupiedEntry<K,V>(V)` | same |
 | `std::collections::hash_map::Entry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.key` | `K()` | `K()` | same |
 | `std::collections::hash_map::Entry::or_insert` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.orInsert` | `V(V)` | `Place<V>(V)` | differs, stated |
@@ -23868,7 +23984,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1505 exactly and 3354 with notes; 15039 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1527 exactly and 3360 with notes; 15011 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -23892,9 +24008,9 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `int16x8_t` | 17 |
 | `int32x4_t` | 17 |
 | `process::Command` | 17 |
-| `Arc` | 16 |
-| `Rc` | 16 |
 | `int16x4_t` | 16 |
+| `int32x2_t` | 16 |
+| `core::fmt::Result` | 15 |
 
 ## Tags the snapshot does not contain
 

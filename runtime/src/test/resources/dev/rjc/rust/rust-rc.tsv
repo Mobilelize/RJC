@@ -1,0 +1,58 @@
+alloc::rc::Rc::new	Rc i32	5 1 0
+alloc::rc::Rc::new_cyclic	Rc value	0 0 true 0 1 4
+alloc::rc::Rc::make_mut	Rc unique	6 1
+alloc::rc::Rc::make_mut	Rc handles inside	3 2
+alloc::rc::Rc::unwrap_or_clone	Rc cell	6 5
+core::ops::Drop::drop	Rc S inside another	2 1
+core::cmp::Ord::cmp	Rc 3 3	Equal true
+core::ops::Drop::drop	Rc used when taken	panic
+core::clone::Clone::clone	Arc W counts	2 1 0 0
+alloc::sync::Arc::get_mut	Arc unique	6 false true false
+alloc::sync::Arc::make_mut	Arc vector	3 2
+alloc::sync::Arc::unwrap_or_clone	Arc both	5 1 5
+alloc::sync::Weak::ptr_eq	Arc values	true false
+core::cmp::Ord::cmp	Arc 2 1	Greater false
+core::ops::Drop::drop	Arc used when dropped twice	panic
+core::clone::Clone::clone	Rc S counts	3 2 5
+alloc::rc::Rc::new_cyclic	Rc kept weak	1 2 true
+alloc::rc::Rc::make_mut	Rc shared	6 5 1 1 0 1
+alloc::rc::Rc::try_unwrap	Rc both	true Ok(5) 0 true
+alloc::rc::Rc::downgrade	Rc upgrade	2 5 true 0
+core::ops::Drop::drop	Rc S in values	3 1 1 0
+core::cmp::PartialEq::eq	Rc NaN	false true
+alloc::sync::Arc::new	Arc i32	5 1 0
+alloc::sync::Arc::new_cyclic	Arc value	0 0 true 0 1 4
+alloc::sync::Arc::make_mut	Arc unique	6 1
+alloc::sync::Arc::make_mut	Arc handles inside	3 2
+alloc::sync::Arc::unwrap_or_clone	Arc cell	6 5
+core::ops::Drop::drop	Arc S inside another	2 1
+core::cmp::Ord::cmp	Arc 3 3	Equal true
+core::ops::Drop::drop	Arc used when taken	panic
+core::clone::Clone::clone	Rc S shares a cell	7
+alloc::rc::Rc::ptr_eq	Rc handles	false true true
+alloc::rc::Rc::make_mut	Rc weak only	6 0 true 0
+alloc::rc::Rc::into_inner	Rc both	None 1 Some(5)
+alloc::rc::Weak::new	Rc empty	true 0 0 true false 0
+core::cmp::Ord::cmp	Rc 1 2	Less false
+core::ops::Drop::drop	Rc used when dropped	panic
+core::clone::Clone::clone	Arc S counts	3 2 5
+alloc::sync::Arc::new_cyclic	Arc kept weak	1 2 true
+alloc::sync::Arc::make_mut	Arc shared	6 5 1 1 0 1
+alloc::sync::Arc::try_unwrap	Arc both	true Ok(5) 0 true
+alloc::sync::Arc::downgrade	Arc upgrade	2 5 true 0
+core::ops::Drop::drop	Arc S in values	3 1 1 0
+core::cmp::PartialEq::eq	Arc NaN	false true
+core::clone::Clone::clone	Rc W counts	2 1 0 0
+alloc::rc::Rc::get_mut	Rc unique	6 false true false
+alloc::rc::Rc::make_mut	Rc vector	3 2
+alloc::rc::Rc::unwrap_or_clone	Rc both	5 1 5
+alloc::rc::Weak::ptr_eq	Rc values	true false
+core::cmp::Ord::cmp	Rc 2 1	Greater false
+core::ops::Drop::drop	Rc used when dropped twice	panic
+core::clone::Clone::clone	Arc S shares a cell	7
+alloc::sync::Arc::ptr_eq	Arc handles	false true true
+alloc::sync::Arc::make_mut	Arc weak only	6 0 true 0
+alloc::sync::Arc::into_inner	Arc both	None 1 Some(5)
+alloc::sync::Weak::new	Arc empty	true 0 0 true false 0
+core::cmp::Ord::cmp	Arc 1 2	Less false
+core::ops::Drop::drop	Arc used when dropped	panic

@@ -603,6 +603,20 @@ def trait_reach(ports, items):
     return result
 
 
+def implementing_classes(items):
+    """(trait, type) -> its type parameters without the allocator, for each impl of a trait for a generic type."""
+    found = {}
+    for identifier, item in items.items():
+        header = re.fullmatch(r"impl ([\w:]+) for ([\w:]+)<(.*)>", identifier)
+        if not header:
+            continue
+        arguments = [argument for argument in header.group(3).split(", ")
+                     if not re.search(rf"\b{re.escape(argument)}: (?:~const )?Allocator\b", item["signature"])]
+        if arguments and all(re.fullmatch(r"[A-Z]\w*", argument) for argument in arguments):
+            found.setdefault(header.group(1, 2), arguments)
+    return found
+
+
 def structure(ports, items):
     """Compares each tagged Java method with the translation of its Rust item.
 
@@ -610,6 +624,7 @@ def structure(ports, items):
     class states a difference with adapted or revisit, so a difference is on record.
     """
     rules = translator(ports, items)
+    generic = implementing_classes(items)
     # The owner is the class's type tag, not the trait implementations listed after it.
     owners = {}
     for port in ports:
@@ -627,6 +642,10 @@ def structure(ports, items):
         # The method's own instance says which instance of a generic function it is: get::<usize>.
         fixed = rust_signature.fixed_types(items, port.item, items[port.item], implementor, owner.instance if owner else "", port.instance)
         self_class, parameters = owner.java.rsplit(".", 1)[-1] if owner and owner.instance else "", ()
+        if implementor and not owner.instance:
+            # Self in a generic Java class: Rc<T> for `impl Clone for Rc<T, A>`.
+            named = generic.get((port.item.rsplit("::", 1)[0], implementor))
+            self_class = f"{owner.java.rsplit('.', 1)[-1]}<{', '.join(named)}>" if named else ""
         if trait_function and owner and owner.item == port.item.rsplit("::", 1)[0]:
             # The Java interface of the trait itself: by convention its type parameter T is
             # Self::Item and S is Self (tools/generate_iter.py).

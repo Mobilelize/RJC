@@ -4,6 +4,13 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Rc, Arc and their Weak (2026-12-16)
+
+New in Java and in native code: `Rc`, `RcWeak`, `Arc` and `ArcWeak`. A handle ends with `Mem.drop` or with a function
+that takes it. Native code refuses a handle that Rust would end by itself where a count could show it. Helper methods
+now take cells and handles. Tests: rustc's results in `RustRcTest`, `CountedHandlesTest`, and the example `RcForms`
+on both bridges. The limits are in D-2026-12-16-14.
+
 ### The addresses of core::net (2026-12-16)
 
 New in Java and in native code: `Ipv4Addr`, `Ipv6Addr`, `IpAddr`, `SocketAddrV4`, `SocketAddrV6`, `SocketAddr` and

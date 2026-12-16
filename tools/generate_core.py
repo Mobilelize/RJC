@@ -73,8 +73,8 @@ _MEMBERS = {
          "T held = x.get();\n        x.set(y.get());\n        y.set(held);"),
         (["core::mem::replace"], "the &mut is a Place", "public static <T> T replace(Place<T> dest, T src)",
          "T old = dest.get();\n        dest.set(src);\n        return old;"),
-        (["core::mem::drop"], "native code frees the value here; on the JVM the garbage collector frees it, and Java does not refuse a later use",
-         "public static <T> void drop(T _x)", ""),
+        (["core::mem::drop"], "native code frees the value here; on the JVM it ends the handles of an Rc or an Arc in the value, the garbage collector frees the memory, and Java does not refuse a later use",
+         "public static <T> void drop(T _x)", "Counted.drop(_x);"),
     ],
     "Cmp": [
         (["core::cmp::min"], "", "public static <T extends Comparable<? super T>> T min(T v1, T v2)",
@@ -108,7 +108,7 @@ def body(name):
 
 
 def module_class(name, module, about):
-    imports = {"Mem": ["dev.rjc.runtime.Place"], "Hint": [],
+    imports = {"Mem": ["dev.rjc.runtime.Counted", "dev.rjc.runtime.Place"], "Hint": [],
                "Cmp": ["dev.rjc.runtime.RustItems"]}[name] + ["dev.rjc.upstream.Rust"] \
         + (["java.util.function.BiFunction", "java.util.function.Function"] if name == "Cmp" else [])
     return HEAD + "".join(f"import {item};\n" for item in imports) + f"""

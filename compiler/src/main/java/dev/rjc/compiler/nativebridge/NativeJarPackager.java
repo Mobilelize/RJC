@@ -679,7 +679,7 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SharedArray.class, dev.rjc.runtime.SharedView.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.RustEq.class, dev.rjc.runtime.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
-                dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.RustText.class));
+                dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.RustText.class, dev.rjc.runtime.Counted.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)
                 : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.NativeSlices.class));
         for (Class<?> helper : helpers) {

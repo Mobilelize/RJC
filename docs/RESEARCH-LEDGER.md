@@ -49,6 +49,9 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Rc, Arc and their Weak (D-2026-12-16-14), rust-src 1.94.1: alloc/src/rc.rs (`try_unwrap` 1047, `weak_count` 1777 without
+  the Weak that all handles share, `get_mut` 1917, `make_mut` 2065: a clone when shared, a move when only Weaks are left,
+  `Weak::upgrade` 3517, `Weak::weak_count` 3547: 0 once the value is gone), alloc/src/sync.rs (the same functions).
 - The addresses of core::net (D-2026-12-16-13), rust-src 1.94.1: core/src/net/ip_addr.rs (the kinds of address, the
   conversions, `Display` with the first longest run of zero segments, the order), core/src/net/socket_addr.rs (`set_ip`
   keeps the flow and the scope only for the same version), core/src/net/parser.rs (`read_number`, `read_groups`,

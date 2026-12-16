@@ -505,8 +505,9 @@ class Translator:
         self.self_type = (parse_type("&str") if owner == "str" else Type("primitive", name=owner)) if primitive_owner             else Type("path", name=owner)
         self.self_java = self.self_class or self.owner_class(owner)
         if not self.self_class and not self.instance and signature.outer and "trait" not in item["kind"]:
-            # Self in a generic type is the type with its parameters: Option<T>.
-            self.self_java += "<" + ", ".join(signature.outer) + ">"
+            # Self in a generic type is the type with its parameters, without the allocator: Option<T>, Rc<T>.
+            named = [parameter for parameter, bounds in signature.outer.items() if not any(re.match(r"(?:~const )?Allocator\b", bound) for bound in bounds)]
+            self.self_java += f"<{', '.join(named)}>" if named else ""
         method = item["kind"].endswith("method") or item["kind"].endswith("assoc fn")
         if signature.receiver.startswith("self:"):
             out.reasons.append(f"receiver {signature.receiver}")

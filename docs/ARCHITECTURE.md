@@ -333,6 +333,38 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-14 — Rc, Arc and their Weak
+
+`Rc`, `RcWeak`, `Arc` and `ArcWeak` with 22 functions of Rust for each pair, on the JVM and in native code
+(`tools/generate_rc.py`). Members callable from native code: 10,691 to 10,735.
+
+- **Native code** holds Rust's own `std::rc::Rc` and `std::sync::Arc`. Rust has two types named Weak, so the Java
+  names are `RcWeak` and `ArcWeak`.
+- **The end of a handle:** Rust ends a handle with its variable, and a count goes down. The JVM does not see the end of
+  a variable. There a handle ends with `Mem.drop`, or with a function that takes it (`tryUnwrap`, `intoInner`,
+  `unwrapOrClone`). `Mem.drop` also ends the handles inside an Option, a Result, a tuple, a cell or another Rc. A use
+  after the end is a Panic on the JVM and fails the build in native code.
+- **New check (`CountedHandles`):** native code and the JVM must give the same result. When the native sources read a
+  count (`strongCount`, `weakCount`, `tryUnwrap`, `intoInner`, `getMut`, `upgrade`), the build refuses every handle
+  that Rust would end by itself where that could show: one left in a nested block, a lambda or a helper, a value used
+  once and not kept, a variable that is written over, and a library function that may drop what it takes. The locals
+  of the outer block of a static method that Java calls need no `Mem.drop`. The check is stricter than needed.
+- **Reading the value:** `get()` copies a Copy value (Rust's `*rc`). `asRef()` lends any other value to one function that
+  only reads it: `shared.asRef().len()`. The emitter now passes such a `&T` on as it is (`RustIntrinsic.lends`).
+- **Changing the value:** through a `Cell` inside, or with `getMut` and `makeMut`, which give a Place. `makeMut` and
+  `unwrapOrClone` need a clone: on the JVM `Counted.cloned` knows the values of the library, and is a Panic for others.
+- **Threads:** on the JVM the counts of an Arc change under a lock. Native code starts no threads.
+- **Fixed on the way:** a helper method can now take a `Cell`, an `OnceCell`, an `Rc` or another owned value without a
+  first value. A field of such a type in a native object gave Rust that did not parse; it is now refused with the reason.
+- **Fixed on the way:** `RustItems.equal` compares cells by their values, as Rust does.
+- **Limits:** `downcast` (needs `dyn Any`), `pin`, raw pointers, uninitialized memory, the conversions from a slice, a
+  text or a Box, and printing. A handle cannot be a field of a native object or the result of a helper. Too little
+  memory for a new Rc ends the process, as in Rust.
+- **Checked:** 58 cases against rustc (`RustRcTest`), `CountedHandlesTest` for what is refused and accepted, and the
+  example `RcForms`, which equals plain Java over FFM and over JNI on Java 8.
+
+No speed was measured.
+
 ### D-2026-12-16-13 — The addresses of core::net
 
 `Ipv4Addr`, `Ipv6Addr`, `IpAddr`, `SocketAddrV4`, `SocketAddrV6`, `SocketAddr` and `AddrParseError`, on the JVM and in
