@@ -49,6 +49,10 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Set operations (D-2026-12-16-01), rust-src 1.94.1: std/src/collections/hash/set.rs 651-748 and the
+  structs 1518-1630 (hasher and allocator parameters); alloc/src/collections/btree/set.rs 183-311, 426-566.
+  None has a Default, so a local starts unassigned. Found by tests: a wrapper that takes `&mut` for a
+  `&self` function keeps the exclusive borrow for the result's lifetime, although it only reads.
 - Shrinking (D-2026-12-15-15), rust-src 1.94.1: alloc/src/raw_vec/mod.rs `shrink_unchecked` 800-834;
   alloc/src/collections/vec_deque/mod.rs `shrink_to` 1204-1303, `From<VecDeque> for Vec` 3756 (no
   reallocation); hashbrown 0.16.1 src/raw/mod.rs `shrink_to` 889-949, `resize_inner` 2923. Prototype

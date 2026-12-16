@@ -3972,6 +3972,27 @@ final class RustIntrinsic {{
         return rustSource.startsWith("#[inline]\\nfn " + rustName + "<const N: usize");
     }}
 
+    /** Wrapper -> the arguments it takes as a shared reference, where it takes any. */
+    private static final Map<String, Set<Integer>> SHARED = new java.util.HashMap<>();
+
+    static {{
+        var parameter = java.util.regex.Pattern.compile("\\\\ba(\\\\d+): &(?:'\\\\w+ )?(?!mut\\\\b|'|\\\\[|str\\\\b)");
+        for (var intrinsic : VALUES) {{
+            int body = intrinsic.rustSource.indexOf(" {{\\n");
+            if (body < 0) continue;
+            var matcher = parameter.matcher(intrinsic.rustSource).region(0, body);
+            while (matcher.find()) SHARED.computeIfAbsent(intrinsic.rustName, name -> new java.util.HashSet<>()).add(Integer.parseInt(matcher.group(1)));
+        }}
+    }}
+
+    /**
+     * Whether a Rust function only reads this argument (the receiver is 0), as {{@code &self}} does: it is
+     * then lent as {{@code &}}, beside other shared borrows of the same value, as rustc allows.
+     */
+    static boolean shares(String rustName, int argument) {{
+        return SHARED.getOrDefault(rustName, Set.of()).contains(argument);
+    }}
+
     static RustIntrinsic find(String javaOwner, String javaName, int parameters) {{
         return BY_MEMBER.get(key(javaOwner, javaName, parameters));
     }}

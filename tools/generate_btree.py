@@ -242,7 +242,7 @@ ELEMENTS = [t for t in families.ELEMENTS if not families.is_float(t)]
 # process, as in Rust (owner decision 2026-12-10, D-2026-12-10-15): no reservation is made first.
 deque.NATIVE_FORMS[SET] = deque.NativeForm(
     "std::collections::BTreeSet", {}, {}, {}, deque.NATIVE_RESULTS + ("BTreeSet<T>",),
-    ("T", "&Q", "&mut Self", "&BTreeSet<T, A>", "R"))
+    ("T", "&Q", "&mut Self", "&BTreeSet<T, A>", "&'a BTreeSet<T, A>", "R"))
 
 
 class Generated:

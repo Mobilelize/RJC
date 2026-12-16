@@ -648,14 +648,14 @@ SHARED = [
     ("<min>", "__rjc_iterator_min", families.wrapper("__rjc_iterator_min", ["I: Iterator<Item: RjcItem + Ord>"], ["a0: I"],
                                                      "Option<<I::Item as RjcItem>::Java>", "a0.min().map(|item| RjcItem::java(item))", True)),
     ("<range_is_empty>", "__rjc_range_is_empty",
-     families.wrapper("__rjc_range_is_empty", ["T: PartialOrd"], ["a0: &mut core::ops::Range<T>"], "bool", "a0.is_empty()", False)),
+     families.wrapper("__rjc_range_is_empty", ["T: PartialOrd"], ["a0: &core::ops::Range<T>"], "bool", "a0.is_empty()", False)),
     ("<range_inclusive_is_empty>", "__rjc_rangeinclusive_is_empty",
-     families.wrapper("__rjc_rangeinclusive_is_empty", ["T: PartialOrd"], ["a0: &mut core::ops::RangeInclusive<T>"], "bool",
+     families.wrapper("__rjc_rangeinclusive_is_empty", ["T: PartialOrd"], ["a0: &core::ops::RangeInclusive<T>"], "bool",
                       "a0.is_empty()", False)),
-    ("<clone>", "__rjc_clone", families.wrapper("__rjc_clone", ["T: Clone"], ["a0: &mut T"], "T", "a0.clone()", False)),
-    ("<eq>", "__rjc_eq", families.wrapper("__rjc_eq", ["T: PartialEq"], ["a0: &mut T", "a1: &mut T"], "bool", "*a0 == *a1", False)),
-    ("<ne>", "__rjc_ne", families.wrapper("__rjc_ne", ["T: PartialEq"], ["a0: &mut T", "a1: &mut T"], "bool", "*a0 != *a1", False)),
-    ("<len>", "__rjc_exact_len", families.wrapper("__rjc_exact_len", ["I: ExactSizeIterator"], ["a0: &mut I"], "i64", "a0.len() as i64", False)),
+    ("<clone>", "__rjc_clone", families.wrapper("__rjc_clone", ["T: Clone"], ["a0: &T"], "T", "a0.clone()", False)),
+    ("<eq>", "__rjc_eq", families.wrapper("__rjc_eq", ["T: PartialEq"], ["a0: &T", "a1: &T"], "bool", "*a0 == *a1", False)),
+    ("<ne>", "__rjc_ne", families.wrapper("__rjc_ne", ["T: PartialEq"], ["a0: &T", "a1: &T"], "bool", "*a0 != *a1", False)),
+    ("<len>", "__rjc_exact_len", families.wrapper("__rjc_exact_len", ["I: ExactSizeIterator"], ["a0: &I"], "i64", "a0.len() as i64", False)),
     ("<vec_into_iter>", "__rjc_vec_into_iter",
      families.wrapper("__rjc_vec_into_iter", ["T"], ["a0: Vec<T>"], "std::vec::IntoIter<T>", "a0.into_iter()", False)),
 ]
@@ -673,9 +673,9 @@ ORDER_NATIVE = {"partialCmp": 1, "cmp": 1, "lt": 1, "le": 1, "gt": 1, "ge": 1, "
 # RangeInclusive's bounds (core/src/ops/range.rs) and IntoIter's view of what it has left
 # (alloc/src/vec/into_iter.rs): Rust's own, the bound crossing as its Java carrier.
 BOUND_ROWS = {
-    "start": (0, False, "__rjc_rangeinclusive_start", ["T: RjcItem + Copy"], ["a0: &mut core::ops::RangeInclusive<T>"],
+    "start": (0, False, "__rjc_rangeinclusive_start", ["T: RjcItem + Copy"], ["a0: &core::ops::RangeInclusive<T>"],
               "T::Java", "RjcItem::java(*a0.start())"),
-    "end": (0, False, "__rjc_rangeinclusive_end", ["T: RjcItem + Copy"], ["a0: &mut core::ops::RangeInclusive<T>"],
+    "end": (0, False, "__rjc_rangeinclusive_end", ["T: RjcItem + Copy"], ["a0: &core::ops::RangeInclusive<T>"],
             "T::Java", "RjcItem::java(*a0.end())"),
     "intoInner": (0, True, "__rjc_rangeinclusive_into_inner", ["T: RjcItem"], ["a0: core::ops::RangeInclusive<T>"],
                   "(T::Java, T::Java)", "{ let (start, end) = a0.into_inner(); (RjcItem::java(start), RjcItem::java(end)) }"),
@@ -712,7 +712,7 @@ def trait_rows(t, inclusive):
     rows = [families.Row(owner, "clone", 0, True, False, "__rjc_clone", ""),
             families.Row(owner, "eq", 1, True, False, "__rjc_eq", ""), families.Row(owner, "ne", 1, True, False, "__rjc_ne", ""),
             families.Row(owner, "contains", 1, True, False, f"__rjc_{lower}_contains", families.wrapper(
-                f"__rjc_{lower}_contains", [], [f"a0: &mut core::ops::{kind}<{rust}>", f"a1: {java}"], "bool", f"a0.contains(&(a1{cast}))", False))]
+                f"__rjc_{lower}_contains", [], [f"a0: &core::ops::{kind}<{rust}>", f"a1: {java}"], "bool", f"a0.contains(&(a1{cast}))", False))]
     if rust in EXACT[inclusive]:
         rows.append(families.Row(owner, "len", 0, True, False, "__rjc_exact_len", ""))
     if not inclusive:

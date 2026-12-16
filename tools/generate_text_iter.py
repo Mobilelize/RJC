@@ -631,15 +631,15 @@ def native_rows():
             parameters, moves, generics, inputs, result, body = generate_iter.NATIVE_DOUBLE_ENDED["nextBack"]
             add(java, "nextBack", parameters, generics, inputs, result, body)
         if java in exact:
-            add(java, "len", 0, ["I: ExactSizeIterator"], ["a0: &mut I"], "i64", "a0.len() as i64")
-    add("Utf8Chunk", "valid", 0, ["'a"], ["a0: &mut core::str::Utf8Chunk<'a>"], "&'a str", "a0.valid()", fallible=False)
-    add("Utf8Chunk", "invalid", 0, ["'a"], ["a0: &mut core::str::Utf8Chunk<'a>"], "&'a [u8]", "a0.invalid()", fallible=False)
-    add("DecodeUtf16Error", "unpairedSurrogate", 0, [], ["a0: &mut core::char::DecodeUtf16Error"], "u16", "a0.unpaired_surrogate()", fallible=False)
+            add(java, "len", 0, ["I: ExactSizeIterator"], ["a0: &I"], "i64", "a0.len() as i64")
+    add("Utf8Chunk", "valid", 0, ["'a"], ["a0: &core::str::Utf8Chunk<'a>"], "&'a str", "a0.valid()", fallible=False)
+    add("Utf8Chunk", "invalid", 0, ["'a"], ["a0: &core::str::Utf8Chunk<'a>"], "&'a [u8]", "a0.invalid()", fallible=False)
+    add("DecodeUtf16Error", "unpairedSurrogate", 0, [], ["a0: &core::char::DecodeUtf16Error"], "u16", "a0.unpaired_surrogate()", fallible=False)
     # slice::IterMut: one generic Rust function each, which every element's class names.
     own = {java: (f"__rjc_itermut_{java.lower()}", *rule) for java, rule in {
         "next": generate_iter.NATIVE_ITERATOR["next"], "nth": generate_iter.NATIVE_ITERATOR["nth"],
         "nextBack": generate_iter.NATIVE_DOUBLE_ENDED["nextBack"], "nthBack": generate_iter.NATIVE_DOUBLE_ENDED["nthBack"],
-        "len": (0, False, ["I: ExactSizeIterator"], ["a0: &mut I"], "i64", "a0.len() as i64"),
+        "len": (0, False, ["I: ExactSizeIterator"], ["a0: &I"], "i64", "a0.len() as i64"),
         "asSlice": (0, False, ["'b", "T"], [f"a0: &'b mut {ITER_MUT}<'_, T>"], "&'b [T]", "a0.as_slice()"),
         "intoSlice": (0, True, ["'a", "T"], [f"a0: {ITER_MUT}<'a, T>"], "&'a mut [T]", "a0.into_slice()")}.items()}
     made = families.wrapper("__rjc_slice_iter_mut", ["T"], ["a0: &mut [T]"], f"{ITER_MUT}<'_, T>", "a0.iter_mut()", True)

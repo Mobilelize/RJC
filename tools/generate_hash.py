@@ -547,7 +547,7 @@ deque.NATIVE_FORMS[SET] = deque.NativeForm(
      "replace": _SET_INSERT.format(call="replace(value).map(|old| old as {C})"),
      **generate_shrink.SET_BODIES},
     deque.NOT_NATIVE, deque.NATIVE_RESULTS + ("std::collections::HashSet<T, RandomState>",),
-    ("usize", "T", "&Q", "&std::collections::HashSet<T, S, A>"))
+    ("usize", "T", "&Q", "&std::collections::HashSet<T, S, A>", "&'a std::collections::HashSet<T, S, A>"))
 
 
 # The native form of HashMap: as HashSet's, keyed by the primitive, generic in a Copy value V.

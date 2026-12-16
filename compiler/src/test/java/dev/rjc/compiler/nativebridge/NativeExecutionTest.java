@@ -76,6 +76,7 @@ class NativeExecutionTest {
                 new Example("Places.java", "demo.nativejar.PlacesApp", List.of(), List.of("PlacesApp.java"), false),
                 new Example("ByteArrays.java", "demo.nativejar.ByteArraysApp", List.of(), List.of("ByteArraysApp.java"), false),
                 new Example("Shrinking.java", "demo.nativejar.ShrinkingApp", List.of(), List.of("ShrinkingApp.java"), false),
+                new Example("SetOperations.java", "demo.nativejar.SetOperationsApp", List.of(), List.of("SetOperationsApp.java"), false),
                 new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
                 new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
                         List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),
@@ -330,7 +331,7 @@ class NativeExecutionTest {
         var failure = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
                 () -> NativeJarPackager.build(source, directory.resolve("packaged"), System.getProperty("rjc.rustc", ""),
                         List.of(host), "StaleApp", false, List.of(), List.of(app)));
-        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+        assertTrue(failure.getMessage().contains("E0502"), failure::getMessage);
     }
 
     /**
@@ -548,6 +549,22 @@ class NativeExecutionTest {
         if (rustc.isBlank()) rustc = run(directory, 0, List.of("rustup", "which", "--toolchain", "stable", "rustc")).strip();
         run(directory, 0, List.of(rustc, "--edition=2021", "--crate-type=lib", "--emit=metadata", "-A", "warnings",
                 "-o", directory.resolve("all.rmeta").toString(), all.toString()));
+    }
+
+    /** A function that only reads takes a shared borrow, which a live iterator allows; a change does not. */
+    @org.junit.jupiter.api.Test
+    void aSetChangedWhileASetOperationReadsItFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                var left = dev.rjc.rust.alloc.collections.BTreeSetI32.new_();
+                var right = dev.rjc.rust.alloc.collections.BTreeSetI32.new_();
+                var union = left.union(right);
+                long before = right.len();
+                right.insert(x);
+                return before + union.count();
+                """);
+        assertTrue(failure.getMessage().contains("E0502"), failure.getMessage());
+        // The only error: reading right.len() beside the iterator is allowed.
+        assertEquals(1, failure.getMessage().split("error\\[E", -1).length - 1, failure.getMessage());
     }
 
     /**

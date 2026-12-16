@@ -1,8 +1,17 @@
 # RJC implementation status
 
-Updated: 2026-12-14
+Updated: 2026-12-16
 
 ## Current checkpoint
+
+### Native set operations and shared borrows (2026-12-16)
+
+`union`, `intersection`, `difference` and `symmetricDifference` of every `HashSet` and `BTreeSet` class work
+in native code (80 functions; 95 exclusions left). A collection can be read while an iterator of it is in
+use, and one set can be both sides of an operation; changing it then fails the build (E0502). Locals that
+hold an iterator of an unsigned collection now compile. Tests: the `SetOperations` example on both bridges,
+`NativeExecutionTest#aSetChangedWhileASetOperationReadsItFailsTheBuild`. One collection still cannot be
+passed twice to a helper method (D-2026-12-16-01).
 
 ### Native shrinking (2026-12-15)
 

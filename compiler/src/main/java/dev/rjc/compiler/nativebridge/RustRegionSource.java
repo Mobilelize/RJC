@@ -4,6 +4,7 @@ import dev.rjc.runtime.NativeSignature;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import static dev.rjc.compiler.nativebridge.NativeIr.*;
@@ -751,7 +752,9 @@ final class RustRegionSource {
         var passed = new java.util.ArrayList<String>();
         for (int index = 0; index < arguments.size(); index++) {
             if (borrowsOwned(arguments.get(index))) {
-                passed.add(argument(false, arguments.get(index), checkedCalls));
+                String lent = argument(false, arguments.get(index), checkedCalls);
+                // A function that only reads the value takes it shared, so other readers may hold it too.
+                passed.add(lent.startsWith("&mut ") && RustIntrinsic.shares(call.target(), index) ? "&" + lent.substring(5) : lent);
             } else if (arguments.get(index).type() instanceof RustValue value && value.owned()) {
                 block.append("let mut argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("&mut argument" + index);
@@ -919,11 +922,17 @@ final class RustRegionSource {
         return type instanceof OwnedArray array && array.fixed();
     }
 
+    /**
+     * The element or key of a collection's iterator in a local's type. Java names only its carrier,
+     * Byte for an i8 and a u8, so it is left to rustc, which takes it from the value assigned.
+     */
+    private static final Pattern ELEMENT = Pattern.compile("(std::(?:vec|collections::[a-z_]+)::[A-Z]\\w*<(?:'_, )?)(?:i8|i16|i32|i64)\\b");
+
     private static void declare(StringBuilder code, List<Local> locals, Set<Local> assigned, String indent) {
         for (var local : locals) {
             code.append(indent).append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned() || fixedArray(local.type())
                             ? "let mut " : "let ").append(local.name())
-                    .append(": ").append(type(local.type()));
+                    .append(": ").append(ELEMENT.matcher(type(local.type())).replaceAll("$1_"));
             // A type with a part rustc infers has no value to start with: rustc checks it is assigned before use.
             if (!(local.type() instanceof RustValue value && value.inferred()) && !fixedArray(local.type())) code.append(" = ").append(initial(local.type()));
             code.append(";\n");

@@ -333,6 +333,31 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-01 — Set operations in native code; a function that only reads takes a shared borrow
+
+**Set operations.** `union`, `intersection`, `difference` and `symmetric_difference` of the ten HashSet
+and ten BTreeSet classes are Rust's own in native code (80 functions and the `next` and `size_hint` of
+eight iterator classes). The iterator borrows both sets for one lifetime, `&'a self` and `&'a other`;
+nothing is copied. Native exclusions from 175 to 95.
+
+**Shared borrows.** Native code lent every collection as `&mut`, also to a function that takes `&self`.
+rustc therefore refused what it allows in Rust: `set.len()` beside a live iterator of the set, two
+iterators of one set, `a.union(a)`. The wrappers now take `&` where Rust's receiver or argument is `&`, and
+the compiler lends accordingly (`RustIntrinsic.shares` reads it from the wrapper's signature;
+`RustRegionSource.call`). This holds for Vec, VecDeque, BinaryHeap, the sets, the maps, LinkedList,
+String, ranges and iterator lengths. One value may be passed twice to a call that only reads it. A change
+while a reader lives is still refused by rustc, as E0502 where it was E0499.
+
+**Two gaps closed on the way.**
+- A helper may pass its own collection parameter on as an argument (`left.union(right)`,
+  `left.append(right)`), not only as a receiver.
+- A local that holds the iterator of an unsigned collection did not compile (`BTreeSetIter<Byte>` from a
+  `BTreeSetU8`: declared with i8 elements, E0308). Java names only the carrier, so the element type of a
+  local iterator is now left to rustc (`RustRegionSource.ELEMENT`).
+
+**Left.** A helper method still receives each collection as `&mut`, so one collection cannot be passed
+twice to a helper, also when the helper only reads. No speed was measured.
+
 ### D-2026-12-15-15 — `shrink_to` and `shrink_to_fit` report a refused allocation in native code
 
 The 110 functions (`Vec`, `VecDeque`, `BinaryHeap`, `HashSet`, `HashMap`, `String`) had no native form,
@@ -1442,7 +1467,8 @@ Implemented 2026-12-10: `RustKernelEmitter.helperValue`, `helperCall` and the si
   and return Rust library values, besides primitives and slices, and may return nothing:
   - a Copy value (an Option of a primitive, a Bound, a tuple of them, a Utf8Error) is passed and
     returned by value: Java passes a reference to an immutable object, which has the same meaning;
-  - an owned value (a Vec, a String, a collection) is a parameter only, lent as `&mut`: Java
+  - an owned value (a Vec, a String, a collection) is a parameter only, lent as `&mut` (a helper; a
+    library function that only reads takes `&` since D-2026-12-16-01): Java
     passes the reference, so the callee's changes are the caller's, as they are through the
     borrow, and rustc refuses keeping the borrow beyond the call; one value lent twice to one call
     is refused, as two `&mut` are;
@@ -1466,7 +1492,7 @@ from a type argument to the whole); the Option/Result wrappers in tools/generate
 tools/generate_utf.py.
 
 - **Decision:** a value whose type argument is owned is owned: `Result<RustString,
-  FromUtf8Error>` is lent as `&mut` to a function that takes `&self` and moved into one that
+  FromUtf8Error>` is lent to a function that takes `&self` (`&mut` at first, see D-2026-12-16-01) and moved into one that
   takes `self`, never copied, as Rust does. An Option or Result wrapper for `&self` takes
   `A0: Borrow<Option<T>>` (or Result), which a Copy value passed by value and an owned one passed
   as `&mut` both satisfy, rustc inferring T from the one impl that applies (checked with a

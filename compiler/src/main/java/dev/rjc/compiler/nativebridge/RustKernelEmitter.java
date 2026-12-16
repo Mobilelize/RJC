@@ -2580,7 +2580,7 @@ public final class RustKernelEmitter {
             if (result == null) throw unsupported(call, "the result type of this Rust library call has no native form");
             var arguments = new ArrayList<Expr>();
             var parameters = new ArrayList<Type>();
-            var borrowed = new HashSet<Local>();
+            var borrowed = new java.util.HashMap<Local, Boolean>();        // -> whether only to read it
             // Rust's const N (first_chunk::<N>): the first Java argument, a compile-time constant.
             String called = intrinsic.rustName;
             int constant = intrinsic.constArgument() ? 0 : -1;
@@ -2600,7 +2600,7 @@ public final class RustKernelEmitter {
                 }
                 var owner = ownedLocal(select.getExpression(), names);
                 var receiver = owner != null ? new Read(owner) : scalar(select.getExpression(), names, callees);
-                if (owner != null) borrowed.add(owner);
+                if (owner != null) borrowed.put(owner, RustIntrinsic.shares(called, 0));
                 if (!(receiver.type() instanceof RustValue)) throw unsupported(select, "the receiver is not a Rust library value");
                 arguments.add(receiver);
                 parameters.add(receiver.type());
@@ -2627,19 +2627,24 @@ public final class RustKernelEmitter {
                 var expected = valueType(anyIterable ? typeOf(call.getArguments().get(index)) : declaredParameter);
                 if (expected == null) throw unsupported(call.getArguments().get(index), "this parameter type has no native form");
                 var passed = ownedLocal(call.getArguments().get(index), names);
-                if (passed != null && !borrowed.add(passed)) {
-                    throw unsupported(call.getArguments().get(index), "an owned Rust value is passed twice to one call");
+                boolean reads = RustIntrinsic.shares(called, arguments.size());
+                Boolean before = passed == null ? null : borrowed.put(passed, reads);
+                if (before != null && !(before && reads)) {
+                    throw unsupported(call.getArguments().get(index), "an owned Rust value is passed twice to one call that changes it");
                 }
                 var value = passed != null ? new Read(passed) : scalar(call.getArguments().get(index), names, callees);
                 if (expected instanceof Primitive primitive && value.type() instanceof Primitive
                         && target.getParameters().get(index).asType().getKind().isPrimitive()) {
                     value = PrimitiveSemantics.convert(value, primitive);
                 }
-                if (!expected.equals(value.type())) {
+                // A helper's own parameter is already a reference to the value; it is passed on.
+                boolean passedOn = expected instanceof RustValue owned && owned.owned() && value.type() instanceof RustValue held
+                        && held.access() == RustValue.Access.REBORROW && held.rust().equals("&mut " + owned.rust());
+                if (!passedOn && !expected.equals(value.type())) {
                     throw unsupported(call.getArguments().get(index), "argument type disagrees with the Rust library parameter");
                 }
                 arguments.add(value);
-                parameters.add(expected);
+                parameters.add(passedOn ? value.type() : expected);
             }
             // The component of a tuple that another call made: the tuple is given by value.
             return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible,

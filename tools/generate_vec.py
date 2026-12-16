@@ -129,6 +129,8 @@ PREDICATES = {"gt2": ("*x > TWO", "x > 2"), "even": ("*x % TWO == ZERO", "x % 2 
 ITERATOR_RESULT = re.compile(r"(?:alloc|std)::collections::(vec_deque|binary_heap|btree_set|hash_set|linked_list)::(Iter|IterMut|Range|Drain)<'_, T(?:, A)?>"
                              r"|(?:alloc|std)::collections::(btree_map|hash_map)::(Iter|IterMut|Keys|Values|ValuesMut|Range|Drain|Entry)<'_, K, V(?:, A)?>"
                              r"|(?:alloc|std)::vec::(Drain)<'_, T(?:, A)?>|(RangeMut)<'_, K, V>")
+# The iterator of a set operation, which borrows both sets for one lifetime.
+SET_OPERATION = re.compile(r"(?:alloc|std)::collections::(btree_set|hash_set)::(Union|Intersection|Difference|SymmetricDifference)<'a, T(?:, \w+)*>")
 # try_reserve's result: in native code the Rust Result itself, its error a native TryReserveError.
 TRY_RESERVE_RESULT = "core::result::Result<(), alloc::collections::TryReserveError>"
 
@@ -217,7 +219,8 @@ def closure_argument(name, shape, element, carrier, held=False):
 
 def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
     """The native table entry of a function of an owned collection of primitives (Vec<T>,
-    VecDeque<T>) and the Rust function native code calls. The collection is passed as &mut.
+    VecDeque<T>) and the Rust function native code calls. The collection is passed as Rust's
+    receiver is, & or &mut (RustIntrinsic.shares tells the compiler which).
 
     A function that would allocate inside std, where a failed allocation aborts the process,
     first reserves by the growth rule the function uses (`reserve`: name -> (additional, exact);
@@ -236,7 +239,7 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
     rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
     parameters, arguments, generics = [], [], ["V: Copy"] if valued else []
     if member.signature.receiver:
-        parameters.append(f"a0: &mut {collection}")
+        parameters.append(f"a0: {'&' if member.signature.receiver == '&self' else '&mut '}{collection}")
         arguments.append("a0")
     result = member.signature.result
     extracting = result is not None and EXTRACT_RESULT.fullmatch(result.text)
@@ -244,6 +247,10 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         # The iterator borrows the collection and holds the closure for 'a.
         generics.insert(0, "'a")
         parameters[0] = parameters[0].replace("&mut", "&'a mut", 1)
+    combined = result is not None and SET_OPERATION.fullmatch(result.text)
+    if combined:
+        generics.insert(0, "'a")
+        parameters[0] = parameters[0].replace("&", "&'a ", 1)
     held, ranged = None, ""
     for _, kind in member.signature.parameters:
         name = f"a{len(parameters)}"
@@ -284,9 +291,9 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
             ranged = f"(core::ops::Bound<{element}>, core::ops::Bound<{element}>)"
             arguments.append(f"({name}.0.map(|v| v as {element}), {name}.1.map(|v| v as {element}))" if carrier != element else name)
         elif kind.text.startswith("&") and own(kind.text):
-            # Another collection of the same type, borrowed shared: native code lends its locals as &mut.
-            parameters.append(f"{name}: &mut {collection}")
-            arguments.append(f"&*{name}")
+            # Another collection of the same type, borrowed shared.
+            parameters.append(f"{name}: &{chr(39) + 'a ' if combined else ''}{collection}")
+            arguments.append(name)
         else:
             raise ValueError(f"{member.identifier}: no native parameter of type {kind.text}")
     call = f"{rust_type}::<{element}{', V' if valued else ''}>::{member.name}({', '.join(arguments)})"
@@ -332,6 +339,9 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
     elif extracting:
         middle = EXTRACT_MIDDLE[extracting.group(1)].replace("{R}", ranged)
         kind = f"std::{extracting.group(1)}::ExtractIf<'a, {element}{middle}, {held}>"
+    elif combined:
+        hasher = ", std::collections::hash_map::RandomState" if combined.group(1) == "hash_set" else ""
+        kind = f"std::collections::{combined.group(1)}::{combined.group(2)}<'a, {element}{hasher}>"
     elif result.text == TRY_RESERVE_RESULT:
         kind = "Result<(), std::collections::TryReserveError>"
     elif ITERATOR_RESULT.fullmatch(result.text):
@@ -984,7 +994,7 @@ class StringMember:
         parameters, arguments, chars, generics = [], [], [], []
         consumes = self.signature.receiver == "self"
         if self.signature.receiver:
-            parameters.append("a0: String" if consumes else "a0: &mut String")
+            parameters.append("a0: String" if consumes else f"a0: {'&' if self.signature.receiver == '&self' else '&mut '}String")
             arguments.append("a0")
         for _, kind in self.signature.parameters:
             name = f"a{len(parameters)}"

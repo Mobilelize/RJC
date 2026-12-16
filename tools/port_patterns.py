@@ -101,7 +101,7 @@ PATTERNS = (
             lambda row: bool(re.search(r"::(?:Iter|Keys|Values|Range|Chars|Bytes)<'", result(row))),
             "A walk class: an entry in NATIVE_WALKS (tools/generate_walks.py) with initial Default::default(); "
             "rows next, nextBack when DoubleEndedIterator, len when ExactSizeIterator, from the impl rows. "
-            "ITERATOR_RESULT (tools/generate_vec.py) maps the result to the std type.",
+            "ITERATOR_RESULT (tools/generate_vec.py) maps the result to the std type; SET_OPERATION one that borrows two collections.",
             "Collection iterators (D-2026-12-10-20); ranges (D-2026-12-10-21); slice chunks and windows, "
             "typed `core::slice::Chunks<'_, _>` and unassigned (D-2026-12-10-29).",
             "The iterator borrows its collection: the collection is not changed while it lives (rustc E0502)."),

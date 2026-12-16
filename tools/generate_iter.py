@@ -1488,7 +1488,7 @@ def size_hint_rows(files, rows):
     wrapper = "__rjc_iterator_sizehint"
     result = "(i64, Option<i64>)"
     body = "{ let (lower, upper) = a0.size_hint(); (lower as i64, upper.map(|size| size as i64)) }"
-    source = families.wrapper(wrapper, ["I: Iterator"], ["a0: &mut I"], result, body, True)
+    source = families.wrapper(wrapper, ["I: Iterator"], ["a0: &I"], result, body, True)
     interface = "dev.rjc.rust.Iterator"
     hint = re.compile(r"\bpublic\s+(?:final\s+)?Tuple2<\s*Long\s*,\s*Option<\s*Long\s*>\s*>\s+sizeHint\s*\(\s*\)")
     owners = sorted({row.java_class for row in rows if row.receiver and row.java_name == "next"} - {interface})

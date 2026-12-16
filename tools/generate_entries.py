@@ -375,7 +375,7 @@ def native_rows():
                                                       [f"a0: {path}::Entry<'a, K, V>", "a1: F"],
                                                       result.replace("{P}", path), body, True), True))
     rows.append(families.Row("dev.rjc.runtime.Place", "get", 0, True, False, "__rjc_place_get",
-                             "#[inline]\nfn __rjc_place_get<T: Copy>(a0: &mut T) -> T {\n    *a0\n}\n"))
+                             "#[inline]\nfn __rjc_place_get<T: Copy>(a0: &T) -> T {\n    *a0\n}\n"))
     rows.append(families.Row("dev.rjc.runtime.Place", "set", 1, True, False, "__rjc_place_set",
                              "#[inline]\nfn __rjc_place_set<T>(a0: &mut T, a1: T) {\n    *a0 = a1;\n}\n"))
     return rows
