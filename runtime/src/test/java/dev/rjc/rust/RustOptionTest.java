@@ -3,7 +3,6 @@ package dev.rjc.rust;
 
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.core.iter.FromFn;
-import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.primitive.Tuple2;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

@@ -23,10 +23,13 @@ JAVA = families.JAVA
 TEST = families.TEST.with_name("RustCoreTest.java")
 VECTORS = families.VECTORS.with_name("rust-core.tsv")
 FLOW, CELL, ONCE = "core::ops::ControlFlow", "core::cell::Cell", "core::cell::OnceCell"
+POLL = "core::task::Poll"
+POLL_RESULT, POLL_OPTION = f"{POLL}<core::result::Result<T, E>>", f"{POLL}<Option<core::result::Result<T, E>>>"
 
 REFERENCE = "a reference to a Java value is the value"
 CONSUMED = "Rust consumes the cell; here it stays usable"
 PLACED = "the &mut is a Place over the value"
+STATIC = "a function of some Polls only: a static function, as a default method cannot constrain the type argument"
 DEFAULT = "T: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of T"
 NO_VIEW = "a &Cell made from a &mut or from a slice of one is a view of memory that a Java object does not have"
 
@@ -43,6 +46,20 @@ _MEMBERS = {
          "return this instanceof Break<B, C> held ? break_(f.apply(held.value())) : continue_(((Continue<B, C>) this).value());"),
         ([f"{FLOW}::map_continue"], "", "default <T> ControlFlow<B, T> mapContinue(Function<C, T> f)",
          "return this instanceof Continue<B, C> held ? continue_(f.apply(held.value())) : break_(((Break<B, C>) this).value());"),
+    ],
+    "Poll": [
+        ([f"{POLL}::is_ready"], "", "default boolean isReady()", "return this instanceof Ready;"),
+        ([f"{POLL}::is_pending"], "", "default boolean isPending()", "return this instanceof Pending;"),
+        ([f"{POLL}::map"], "", "default <U> Poll<U> map(Function<T, U> f)",
+         "return this instanceof Ready<T> held ? ready(f.apply(held.value())) : pending();"),
+        ([f"{POLL_RESULT}::map_ok"], STATIC, "static <T, E, U> Poll<Result<U, E>> mapOk(Poll<Result<T, E>> self, Function<T, U> f)",
+         "return self.map(result -> result.map(f));"),
+        ([f"{POLL_RESULT}::map_err"], STATIC, "static <T, E, U> Poll<Result<T, U>> mapErr(Poll<Result<T, E>> self, Function<E, U> f)",
+         "return self.map(result -> result.mapErr(f));"),
+        ([f"{POLL_OPTION}::map_ok"], STATIC, "static <T, E, U> Poll<Option<Result<U, E>>> mapOkOption(Poll<Option<Result<T, E>>> self, Function<T, U> f)",
+         "return self.map(item -> item.map(result -> result.map(f)));"),
+        ([f"{POLL_OPTION}::map_err"], STATIC, "static <T, E, U> Poll<Option<Result<T, U>>> mapErrOption(Poll<Option<Result<T, E>>> self, Function<E, U> f)",
+         "return self.map(item -> item.map(result -> result.mapErr(f)));"),
     ],
     "Cell": [
         ([f"{CELL}::new"], "", "public static <T> Cell<T> new_(T value)", "return new Cell<>(value);"),
@@ -167,6 +184,49 @@ public sealed interface ControlFlow<B, C> extends Try<C> permits ControlFlow.Con
 {body("ControlFlow")}
 }}
 """,
+        JAVA / "Poll.java": HEAD + f"""import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Result;
+import dev.rjc.runtime.RjcMustUse;
+import dev.rjc.upstream.Rust;
+import java.util.Objects;
+import java.util.function.Function;
+
+/**
+ * Rust's {{@code {POLL}}}: a value that is ready, or is not there yet.
+ */
+{families.rust_tag([POLL] + families.impl_ids(items, POLL + "<T>", ("core::clone::Clone", "core::cmp::PartialEq", "core::cmp::Eq", "core::convert::From<T>")), "payloads are non-null Java references")}
+@RjcMustUse
+public sealed interface Poll<T> permits Poll.Ready, Poll.Pending {{
+    /** {{@code {POLL}::Ready}}. */
+    @Rust("#Ready")
+    @RjcMustUse
+    record Ready<T>(T value) implements Poll<T> {{
+        public Ready {{ Objects.requireNonNull(value, "value"); }}
+    }}
+
+    /** {{@code {POLL}::Pending}}. */
+    @Rust("#Pending")
+    @RjcMustUse
+    record Pending<T>() implements Poll<T> {{}}
+
+    /** The variant Ready. */
+    static <T> Poll<T> ready(T value) {{
+        return new Ready<>(value);
+    }}
+
+    /** The variant Pending. */
+    static <T> Poll<T> pending() {{
+        return new Pending<>();
+    }}
+
+    /** The value if it is ready. Not a Rust function: Rust writes a {{@code match}}, which native code does not take from Java. */
+    default Option<T> readyValue() {{
+        return this instanceof Ready<T> held ? Option.some(held.value()) : Option.none();
+    }}
+
+{body("Poll")}
+}}
+""",
         JAVA / "Cell.java": HEAD + f"""import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.Objects;
@@ -231,6 +291,16 @@ NATIVE = (
     ("ControlFlow", "continueValue", 0, True, ["B", "C"], [f"a0: {FLOW}<B, C>"], "Option<C>", "a0.continue_value()", True),
     ("ControlFlow", "mapBreak", 1, True, ["B", "C", "T", "F: FnOnce(B) -> T"], [f"a0: {FLOW}<B, C>", "a1: F"], f"{FLOW}<T, C>", "a0.map_break(a1)", True),
     ("ControlFlow", "mapContinue", 1, True, ["B", "C", "T", "F: FnOnce(C) -> T"], [f"a0: {FLOW}<B, C>", "a1: F"], f"{FLOW}<B, T>", "a0.map_continue(a1)", True),
+    ("Poll", "ready", 1, False, ["T"], ["a0: T"], f"{POLL}<T>", f"{POLL}::Ready(a0)", True),
+    ("Poll", "pending", 0, False, ["T"], [], f"{POLL}<T>", f"{POLL}::Pending", False),
+    ("Poll", "isReady", 0, True, ["T", f"A0: core::borrow::Borrow<{POLL}<T>>"], ["a0: A0"], "bool", "a0.borrow().is_ready()", False),
+    ("Poll", "isPending", 0, True, ["T", f"A0: core::borrow::Borrow<{POLL}<T>>"], ["a0: A0"], "bool", "a0.borrow().is_pending()", False),
+    ("Poll", "readyValue", 0, True, ["T"], [f"a0: {POLL}<T>"], "Option<T>", f"if let {POLL}::Ready(value) = a0 {{ Some(value) }} else {{ None }}", True),
+    ("Poll", "map", 1, True, ["T", "U", "F: FnOnce(T) -> U"], [f"a0: {POLL}<T>", "a1: F"], f"{POLL}<U>", "a0.map(a1)", True),
+    ("Poll", "mapOk", 2, False, ["T", "E", "U", "F: FnOnce(T) -> U"], [f"a0: {POLL_RESULT}", "a1: F"], f"{POLL}<core::result::Result<U, E>>", "a0.map_ok(a1)", True),
+    ("Poll", "mapErr", 2, False, ["T", "E", "U", "F: FnOnce(E) -> U"], [f"a0: {POLL_RESULT}", "a1: F"], f"{POLL}<core::result::Result<T, U>>", "a0.map_err(a1)", True),
+    ("Poll", "mapOkOption", 2, False, ["T", "E", "U", "F: FnOnce(T) -> U"], [f"a0: {POLL_OPTION}", "a1: F"], f"{POLL}<Option<core::result::Result<U, E>>>", "a0.map_ok(a1)", True),
+    ("Poll", "mapErrOption", 2, False, ["T", "E", "U", "F: FnOnce(E) -> U"], [f"a0: {POLL_OPTION}", "a1: F"], f"{POLL}<Option<core::result::Result<T, U>>>", "a0.map_err(a1)", True),
     ("Cell", "new_", 1, False, ["T"], ["a0: T"], f"{CELL}<T>", f"{CELL}::new(a0)", True),
     ("Cell", "get", 0, True, ["T: Copy"], [_C], "T", "a0.get()", False),
     ("Cell", "set", 1, True, ["T"], [_C, "a1: T"], "()", "a0.set(a1)", "rest"),
@@ -265,7 +335,8 @@ NATIVE = (
 )
 # Functions that only move or read a value: nothing in them panics. The others run a closure, an
 # order of the program's own type, or drop a value.
-PLAIN = {"continue_", "break_", "isBreak", "isContinue", "new_", "get", "getMut", "swap", "blackBox", "spinLoop"}
+PLAIN = {"continue_", "break_", "isBreak", "isContinue", "new_", "get", "getMut", "swap", "blackBox", "spinLoop",
+         "ready", "pending", "isReady", "isPending"}
 
 
 def native_rows():
@@ -280,6 +351,7 @@ def native_rows():
 
 def native_types():
     return (("dev.rjc.rust.ControlFlow", (f"{FLOW}<{{0}}, {{1}}>", f"{FLOW}::Break({{0}})", "copy")),
+            ("dev.rjc.rust.Poll", (f"{POLL}<{{0}}>", f"{POLL}::Pending", "copy")),
             ("dev.rjc.rust.Cell", (f"{CELL}<{{0}}>", "<assigned before use>", "owned")),
             ("dev.rjc.rust.OnceCell", (f"{ONCE}<{{0}}>", "<assigned before use>", "owned")))
 
@@ -289,6 +361,10 @@ def native_types():
 JAVA_HELPERS = """
     private static String f(ControlFlow<?, ?> flow) {
         return flow instanceof ControlFlow.Break<?, ?> held ? "Break(" + d(held.value()) + ")" : "Continue(" + d(((ControlFlow.Continue<?, ?>) flow).value()) + ")";
+    }
+
+    private static String p(Poll<?> poll) {
+        return poll.isReady() ? "Ready(" + d(poll.readyValue().unwrap()) + ")" : "Pending";
     }
 
     private static Ordering order(int left, int right) {
@@ -311,6 +387,24 @@ def cases():
             add(f"{FLOW}::{name}", label, f"format!(\"{{:?}}\", {rust}.{name}(|v| v as i64 * 10))", f"return f({java}.{java_name}(v -> v * 10L));")
         add("core::cmp::PartialEq::eq", label, f"format!(\"{{}} {{}}\", {rust} == {rust}, {rust} == core::ops::ControlFlow::Break(4))",
             f"return {java}.equals({java}) + \" \" + {java}.equals(ControlFlow.<Integer, Integer>break_(4));")
+    ready, pending = ("std::task::Poll::Ready(4)", "Poll.ready(4)"), ("std::task::Poll::<i32>::Pending", "Poll.<Integer>pending()")
+    for label, (rust, java) in (("ready", ready), ("pending", pending)):
+        add(f"{POLL}::is_ready", label, f"{rust}.is_ready().to_string()", f"return String.valueOf({java}.isReady());")
+        add(f"{POLL}::is_pending", label, f"{rust}.is_pending().to_string()", f"return String.valueOf({java}.isPending());")
+        add(f"{POLL}::map", label, f"format!(\"{{:?}}\", {rust}.map(|v| v as i64 * 10))", f"return p({java}.map(v -> v * 10L));")
+        add("core::cmp::PartialEq::eq", f"poll {label}", f"format!(\"{{}} {{}} {{}}\", {rust} == {rust}, {rust} == {ready[0]}, {rust} == {pending[0]})",
+            f"return {java}.equals({java}) + \" \" + {java}.equals({ready[1]}) + \" \" + {java}.equals({pending[1]});")
+    for label, rust, java in (("ok", "Ready(Ok(4))", "Poll.<Result<Integer, Integer>>ready(Result.ok(4))"), ("err", "Ready(Err(5))", "Poll.<Result<Integer, Integer>>ready(Result.err(5))"),
+                              ("pending", "Pending", "Poll.<Result<Integer, Integer>>pending()")):
+        for name, java_name in (("map_ok", "mapOk"), ("map_err", "mapErr")):
+            add(f"{POLL_RESULT}::{name}", label, f"let p: std::task::Poll<Result<i32, i32>> = std::task::Poll::{rust}; format!(\"{{:?}}\", p.{name}(|v| v as i64 * 10))",
+                f"return p(Poll.{java_name}({java}, v -> v * 10L));")
+    for label, rust, java in (("ok", "Ready(Some(Ok(4)))", "Poll.<Option<Result<Integer, Integer>>>ready(Option.some(Result.ok(4)))"),
+                              ("err", "Ready(Some(Err(5)))", "Poll.<Option<Result<Integer, Integer>>>ready(Option.some(Result.err(5)))"),
+                              ("none", "Ready(None)", "Poll.<Option<Result<Integer, Integer>>>ready(Option.none())"), ("pending", "Pending", "Poll.<Option<Result<Integer, Integer>>>pending()")):
+        for name, java_name in (("map_ok", "mapOkOption"), ("map_err", "mapErrOption")):
+            add(f"{POLL_OPTION}::{name}", label, f"let p: std::task::Poll<Option<Result<i32, i32>>> = std::task::Poll::{rust}; format!(\"{{:?}}\", p.{name}(|v| v as i64 * 10))",
+                f"return p(Poll.{java_name}({java}, v -> v * 10L));")
     # The answer of try_fold's function: stopped with a value, at the end, and over no item.
     for label, values in (("stopped", "3, 1, 9, 2"), ("to the end", "3, 1, 2"), ("empty", "")):
         for name, java_name in (("try_fold", "tryFold"), ("try_rfold", "tryRfold")):
@@ -392,7 +486,7 @@ class Generated:
         everything = [member for group in MEMBERS.values() for member in group]
         generate_cases.check_usable(items, everything)
         self.files = {TEST: TABLE.test_class(), **files(items)}
-        self.rust_types = {"ControlFlow": FLOW, "Cell": CELL, "OnceCell": ONCE,
+        self.rust_types = {"ControlFlow": FLOW, "Poll": POLL, "Cell": CELL, "OnceCell": ONCE,
                            "Mem": "core::mem::Mem", "Cmp": "core::cmp::Cmp", "Hint": "core::hint::Hint"}
         self.count = self.rules = len(everything)
         self.classes = len(self.rust_types)

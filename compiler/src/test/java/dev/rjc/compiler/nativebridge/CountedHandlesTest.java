@@ -20,6 +20,8 @@ class CountedHandlesTest {
     private void translate(String body) throws IOException {
         var source = directory.resolve("Handles.java");
         Files.writeString(source, """
+                import dev.rjc.rust.alloc.boxed.Box;
+                import dev.rjc.rust.core.task.Poll;
                 import dev.rjc.rust.alloc.rc.Rc;
                 import dev.rjc.rust.alloc.rc.RcWeak;
                 import dev.rjc.rust.alloc.vec.VecI32;
@@ -119,6 +121,15 @@ class CountedHandlesTest {
         assertDoesNotThrow(() -> translate(cell + "write(c); Ref<Integer> r = c.borrow(); return read(c, c) + r.get();"));
         // A borrow does not make the rules of the counts apply: no count is read here.
         assertDoesNotThrow(() -> translate(cell + "if (x > 0) { Rc<Integer> b = a.clone(); } Ref<Integer> r = c.borrow(); return r.get();"));
+    }
+
+    @Test void aHandleInABoxOrAPoll() {
+        refused("at the end of this block", "if (x > 0) { Box<Rc<Integer>> b = Box.new_(a.clone()); } return Rc.strongCount(a);");
+        refused("set may end a handle", "Box<Rc<Integer>> b = Box.new_(a.clone()); b.set(Rc.new_(2)); return Rc.strongCount(a);");
+        refused("only reads it", "Box<VecI32> b = Box.new_(new VecI32()); b.asRef().push(1); return 1;");
+        assertDoesNotThrow(() -> translate("if (x > 0) { Box<Rc<Integer>> b = Box.new_(a.clone()); Mem.drop(b); } return Rc.strongCount(a);"));
+        assertDoesNotThrow(() -> translate("if (x > 0) { Poll<Rc<Integer>> p = Poll.ready(a.clone()); if (p.isReady()) { Rc<Integer> b = p.readyValue().unwrap();"
+                + " Mem.drop(b); } } return Rc.strongCount(a);"));
     }
 
     @Test void whatNothingCanSee() {

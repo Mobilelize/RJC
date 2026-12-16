@@ -2,53 +2,11 @@ core::ops::ControlFlow::is_break	Break(3)	true
 core::ops::ControlFlow::map_break	Break(3)	Break(30)
 core::ops::ControlFlow::is_continue	Continue(4)	true
 core::ops::ControlFlow::map_continue	Continue(4)	Continue(40)
-core::iter::Iterator::try_fold	to the end	Continue(6) 0
-core::cell::Cell::new	1 2	1 2
-core::cell::Cell::swap	1 2	2 1 2
-core::mem::swap	1 2	2 1
-core::cmp::min_by_key	1 2	(1, 1) 21
-core::hint::select_unpredictable	true 1 2	1
-core::cell::Cell::get	5 5	5
-core::cell::Cell::update	5 5	15 5
-core::mem::replace	5 5	5 5
-core::cmp::max	5 5	5
-core::hint::select_unpredictable	false 5 5	5
-core::cell::Cell::set	-3 -8	-8 9
-core::cell::Cell::get_mut	-3 -8	-11
-core::cmp::min	-3 -8	-8
-core::cmp::max_by	-3 -8	-31
-core::hint::black_box	-3 -8	-3
-core::cell::OnceCell::new	empty	true
-core::cell::OnceCell::get_or_init	empty	8 8 1
-core::cell::OnceCell::get	set	Some(5)
-core::cell::OnceCell::into_inner	set	Some(5)
-core::ops::ControlFlow::is_continue	Break(3)	false
-core::ops::ControlFlow::map_continue	Break(3)	Break(3)
-core::ops::ControlFlow::break_value	Continue(4)	None
-core::cmp::PartialEq::eq	Continue(4)	true false
-core::iter::DoubleEndedIterator::try_rfold	to the end	Continue(6) 0
-core::cell::Cell::get	1 2	1
-core::cell::Cell::update	1 2	3 1
-core::mem::replace	1 2	1 2
-core::cmp::max	1 2	2
-core::hint::select_unpredictable	false 1 2	2
-core::cell::Cell::set	5 5	5 9
-core::cell::Cell::get_mut	5 5	10
-core::cmp::min	5 5	5
-core::cmp::max_by	5 5	52
-core::hint::black_box	5 5	5
-core::cell::Cell::replace	-3 -8	-3 8
-core::cell::Cell::into_inner	-3 -8	5
-core::cmp::min_by	-3 -8	-82
-core::cmp::max_by_key	-3 -8	(-3, 1) 21
-core::cmp::min	text a b	1 97
-core::cell::OnceCell::get	empty	None
-core::cell::OnceCell::into_inner	empty	None
-core::cell::OnceCell::get_mut	set	Some(7)
-core::cell::OnceCell::take	set	Some(5) None Ok(())
-core::ops::ControlFlow::break_value	Break(3)	Some(3)
-core::cmp::PartialEq::eq	Break(3)	true false
-core::ops::ControlFlow::continue_value	Continue(4)	Some(4)
+core::task::Poll::map	ready	Ready(40)
+core::task::Poll::map	pending	Pending
+core::task::Poll<core::result::Result<T, E>>::map_ok	err	Ready(Err(5))
+core::task::Poll<Option<core::result::Result<T, E>>>::map_ok	ok	Ready(Some(Ok(40)))
+core::task::Poll<Option<core::result::Result<T, E>>>::map_ok	none	Ready(None)
 core::iter::Iterator::try_fold	stopped	Break(409) 1
 core::iter::Iterator::try_fold	empty	Continue(0) 0
 core::cell::Cell::set	1 2	2 9
@@ -70,9 +28,15 @@ core::cell::OnceCell::get_mut	empty	None
 core::cell::OnceCell::take	empty	None None Ok(())
 core::cell::OnceCell::set	set	false Some(7)Some(5)
 core::cell::OnceCell::get_or_init	reentrant	panic
-core::ops::ControlFlow::continue_value	Break(3)	None
-core::ops::ControlFlow::is_break	Continue(4)	false
-core::ops::ControlFlow::map_break	Continue(4)	Continue(4)
+core::ops::ControlFlow::is_continue	Break(3)	false
+core::ops::ControlFlow::map_continue	Break(3)	Break(3)
+core::ops::ControlFlow::break_value	Continue(4)	None
+core::cmp::PartialEq::eq	Continue(4)	true false
+core::cmp::PartialEq::eq	poll ready	true true false
+core::cmp::PartialEq::eq	poll pending	true false true
+core::task::Poll<core::result::Result<T, E>>::map_err	err	Ready(Err(50))
+core::task::Poll<Option<core::result::Result<T, E>>>::map_err	ok	Ready(Some(Ok(4)))
+core::task::Poll<Option<core::result::Result<T, E>>>::map_err	none	Ready(None)
 core::iter::DoubleEndedIterator::try_rfold	stopped	Break(209) 2
 core::iter::DoubleEndedIterator::try_rfold	empty	Continue(0) 0
 core::cell::Cell::replace	1 2	1 8
@@ -93,3 +57,61 @@ core::cmp::min	text ab a	1 97
 core::cell::OnceCell::set	empty	true NoneSome(7)
 core::cell::OnceCell::new	set	false
 core::cell::OnceCell::get_or_init	set	5 5 0
+core::ops::ControlFlow::break_value	Break(3)	Some(3)
+core::cmp::PartialEq::eq	Break(3)	true false
+core::ops::ControlFlow::continue_value	Continue(4)	Some(4)
+core::task::Poll::is_ready	ready	true
+core::task::Poll::is_ready	pending	false
+core::task::Poll<core::result::Result<T, E>>::map_ok	ok	Ready(Ok(40))
+core::task::Poll<core::result::Result<T, E>>::map_ok	pending	Pending
+core::task::Poll<Option<core::result::Result<T, E>>>::map_ok	err	Ready(Some(Err(5)))
+core::task::Poll<Option<core::result::Result<T, E>>>::map_ok	pending	Pending
+core::iter::Iterator::try_fold	to the end	Continue(6) 0
+core::cell::Cell::new	1 2	1 2
+core::cell::Cell::swap	1 2	2 1 2
+core::mem::swap	1 2	2 1
+core::cmp::min_by_key	1 2	(1, 1) 21
+core::hint::select_unpredictable	true 1 2	1
+core::cell::Cell::get	5 5	5
+core::cell::Cell::update	5 5	15 5
+core::mem::replace	5 5	5 5
+core::cmp::max	5 5	5
+core::hint::select_unpredictable	false 5 5	5
+core::cell::Cell::set	-3 -8	-8 9
+core::cell::Cell::get_mut	-3 -8	-11
+core::cmp::min	-3 -8	-8
+core::cmp::max_by	-3 -8	-31
+core::hint::black_box	-3 -8	-3
+core::cell::OnceCell::new	empty	true
+core::cell::OnceCell::get_or_init	empty	8 8 1
+core::cell::OnceCell::get	set	Some(5)
+core::cell::OnceCell::into_inner	set	Some(5)
+core::ops::ControlFlow::continue_value	Break(3)	None
+core::ops::ControlFlow::is_break	Continue(4)	false
+core::ops::ControlFlow::map_break	Continue(4)	Continue(4)
+core::task::Poll::is_pending	ready	false
+core::task::Poll::is_pending	pending	true
+core::task::Poll<core::result::Result<T, E>>::map_err	ok	Ready(Ok(4))
+core::task::Poll<core::result::Result<T, E>>::map_err	pending	Pending
+core::task::Poll<Option<core::result::Result<T, E>>>::map_err	err	Ready(Some(Err(50)))
+core::task::Poll<Option<core::result::Result<T, E>>>::map_err	pending	Pending
+core::iter::DoubleEndedIterator::try_rfold	to the end	Continue(6) 0
+core::cell::Cell::get	1 2	1
+core::cell::Cell::update	1 2	3 1
+core::mem::replace	1 2	1 2
+core::cmp::max	1 2	2
+core::hint::select_unpredictable	false 1 2	2
+core::cell::Cell::set	5 5	5 9
+core::cell::Cell::get_mut	5 5	10
+core::cmp::min	5 5	5
+core::cmp::max_by	5 5	52
+core::hint::black_box	5 5	5
+core::cell::Cell::replace	-3 -8	-3 8
+core::cell::Cell::into_inner	-3 -8	5
+core::cmp::min_by	-3 -8	-82
+core::cmp::max_by_key	-3 -8	(-3, 1) 21
+core::cmp::min	text a b	1 97
+core::cell::OnceCell::get	empty	None
+core::cell::OnceCell::into_inner	empty	None
+core::cell::OnceCell::get_mut	set	Some(7)
+core::cell::OnceCell::take	set	Some(5) None Ok(())

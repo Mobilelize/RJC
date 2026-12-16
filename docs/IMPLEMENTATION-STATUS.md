@@ -4,6 +4,11 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Box and Poll (2026-12-16)
+
+New in Java and in native code: `Box` of one value, and `Poll`. Tests: rustc's results in `RustBoxTest` and `RustCoreTest`,
+`CountedHandlesTest`, and the example `BoxForms` on both bridges. The limits are in D-2026-12-16-16.
+
 ### RefCell and its guards (2026-12-16)
 
 New in Java and in native code: `RefCell`, `Ref`, `RefMut`, `BorrowError` and `BorrowMutError`. A borrow ends with

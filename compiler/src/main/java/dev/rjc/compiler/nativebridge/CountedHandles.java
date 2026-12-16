@@ -73,12 +73,14 @@ final class CountedHandles {
     private static final Set<String> BORROWS = Set.of("borrow", "borrowMut", "tryBorrow", "tryBorrowMut");
     /** The functions whose result depends on how many handles there are. */
     private static final Set<String> READERS = Set.of("strongCount", "weakCount", "tryUnwrap", "intoInner", "getMut", "upgrade");
+    private static final String POLL = "dev.rjc.rust.core.task.Poll", BOX = "dev.rjc.rust.alloc.boxed.Box";
     private static final String OPTION = "dev.rjc.rust.core.option.Option", RESULT = "dev.rjc.rust.core.result.Result",
             CELL = "dev.rjc.rust.core.cell.Cell", ONCE = "dev.rjc.rust.core.cell.OnceCell", MEM = "dev.rjc.rust.core.mem.Mem";
     /** Functions that take a handle and pass it on, or end it on the JVM too. Any other may drop it unseen. */
     private static final Set<String> KEEPS = Set.of(MEM + ".drop", MEM + ".replace", OPTION + ".some", OPTION + ".unwrap", OPTION + ".expect",
             RESULT + ".unwrap", RESULT + ".unwrapErr", RESULT + ".expect", RESULT + ".expectErr", CELL + ".new_", CELL + ".replace", CELL + ".intoInner",
-            ONCE + ".new_", ONCE + ".set", ONCE + ".intoInner", REFCELL + ".new_", REFCELL + ".replace", REFCELL + ".intoInner");
+            ONCE + ".new_", ONCE + ".set", ONCE + ".intoInner", REFCELL + ".new_", REFCELL + ".replace", REFCELL + ".intoInner",
+            POLL + ".ready", POLL + ".readyValue", BOX + ".new_", BOX + ".from", BOX + ".intoInner");
 
     private final Function<Tree, Element> element;
     private final Function<Tree, TypeMirror> type;
@@ -99,10 +101,10 @@ final class CountedHandles {
         this.tracked = tracked;
     }
 
-    /** Whether a source may use the handles or the guards at all: they are in three packages. */
+    /** Whether a source may use the handles or the guards at all: they and Box, which lends as they do, are in four packages. */
     static boolean uses(CharSequence source) {
         String text = source.toString();
-        return text.contains("alloc.rc.") || text.contains("alloc.sync.") || text.contains("core.cell.");
+        return text.contains("alloc.rc.") || text.contains("alloc.sync.") || text.contains("core.cell.") || text.contains("alloc.boxed.");
     }
 
     /** Adds the types whose end a source can see: it calls a function whose result depends on a count or a borrow. */
@@ -172,7 +174,7 @@ final class CountedHandles {
     /** {@code rc.asRef()}: a borrow of the value, which Java writes as the value. */
     private boolean borrow(ExpressionTree expression) {
         return expression instanceof MethodInvocationTree call && element.apply(call) instanceof ExecutableElement target
-                && target.getSimpleName().contentEquals("asRef") && (HANDLES.contains(owner(target)) || GUARDS.contains(owner(target)));
+                && target.getSimpleName().contentEquals("asRef") && (HANDLES.contains(owner(target)) || GUARDS.contains(owner(target)) || owner(target).equals(BOX));
     }
 
     /** The receiver (first, or null for a static method) and the arguments of a call. */
@@ -359,8 +361,8 @@ final class CountedHandles {
         }
 
         /**
-         * Whether a condition asks an Option or a Result for its handle: true for isSome, false for isNone, the same for
-         * isOk and isErr where only one of the two values holds a handle, else null.
+         * Whether a condition asks an Option, a Poll or a Result for its handle: true for isSome, false for isNone, the same
+         * for isReady and isPending, and for isOk and isErr where only one of the two values holds a handle, else null.
          */
         private Boolean asks(ExpressionTree condition, Element local) {
             var asked = plain(condition);
@@ -375,6 +377,7 @@ final class CountedHandles {
                 if (ok == err || !Set.of("isOk", "isErr").contains(target.getSimpleName().toString())) return null;
                 return target.getSimpleName().contentEquals("isOk") == ok;
             }
+            if (owner(target).equals(POLL)) return target.getSimpleName().contentEquals("isReady") ? Boolean.TRUE : target.getSimpleName().contentEquals("isPending") ? Boolean.FALSE : null;
             if (!owner(target).equals(OPTION)) return null;
             return target.getSimpleName().contentEquals("isSome") ? Boolean.TRUE : target.getSimpleName().contentEquals("isNone") ? Boolean.FALSE : null;
         }

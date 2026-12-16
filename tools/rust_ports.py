@@ -604,10 +604,12 @@ def trait_reach(ports, items):
 
 
 def implementing_classes(items):
-    """(trait, type) -> its type parameters without the allocator, for each impl of a trait for a generic type."""
+    """(trait, type) -> its type parameters without the allocator, for each impl of a trait for a generic type.
+
+    A trait with arguments is named with them: core::convert::From<T>."""
     found = {}
     for identifier, item in items.items():
-        header = re.fullmatch(r"impl ([\w:]+) for ([\w:]+)<(.*)>", identifier)
+        header = re.fullmatch(r"impl ([\w:]+(?:<\w+>)?) for ([\w:]+)<(.*)>", identifier)
         if not header:
             continue
         arguments = [argument for argument in header.group(3).split(", ")
@@ -644,7 +646,8 @@ def structure(ports, items):
         self_class, parameters = owner.java.rsplit(".", 1)[-1] if owner and owner.instance else "", ()
         if implementor and not owner.instance:
             # Self in a generic Java class: Rc<T> for `impl Clone for Rc<T, A>`.
-            named = generic.get((port.item.rsplit("::", 1)[0], implementor))
+            arguments = port.instance[port.instance.index("<"):] if "<" in (port.instance or "") else ""
+            named = generic.get((port.item.rsplit("::", 1)[0] + arguments, implementor))
             self_class = f"{owner.java.rsplit('.', 1)[-1]}<{', '.join(named)}>" if named else ""
         if trait_function and owner and owner.item == port.item.rsplit("::", 1)[0]:
             # The Java interface of the trait itself: by convention its type parameter T is

@@ -1,9 +1,13 @@
 package dev.rjc.runtime;
 
+import dev.rjc.rust.alloc.boxed.Box;
+import dev.rjc.rust.alloc.rc.Rc;
+import dev.rjc.rust.alloc.sync.Arc;
 import dev.rjc.rust.core.cell.Cell;
 import dev.rjc.rust.core.cell.OnceCell;
 import dev.rjc.rust.core.cell.RefCell;
 import dev.rjc.rust.core.ops.ControlFlow;
+import dev.rjc.rust.core.task.Poll;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.Tuple2;
@@ -58,6 +62,7 @@ public final class RustItems {
             ControlFlow<?, ?> a = (ControlFlow<?, ?>) left, b = (ControlFlow<?, ?>) right;
             return equal(a.breakValue(), b.breakValue()) && equal(a.continueValue(), b.continueValue());
         }
+        if (left instanceof Poll && right instanceof Poll) return equal(((Poll<?>) left).readyValue(), ((Poll<?>) right).readyValue());
         if (left instanceof Cell && right instanceof Cell) return equal(((Cell<?>) left).get(), ((Cell<?>) right).get());
         if (left instanceof OnceCell && right instanceof OnceCell) return equal(((OnceCell<?>) left).get(), ((OnceCell<?>) right).get());
         if (left instanceof RefCell && right instanceof RefCell) return ((RefCell<Object>) left).eq((RefCell<Object>) right);
@@ -89,6 +94,27 @@ public final class RustItems {
             return lexicographic(new Object[] {a._0(), a._1(), a._2(), a._3()}, new Object[] {b._0(), b._1(), b._2(), b._3()});
         }
         if (left instanceof String && right instanceof String) return compareText((String) left, (String) right);
+        // An enum's variants come in the order in which Rust declares them, then their values.
+        if (left instanceof Option && right instanceof Option) {
+            Option<?> a = (Option<?>) left, b = (Option<?>) right;
+            if (a.isSome() != b.isSome()) return a.isSome() ? 1 : -1;
+            return a.isSome() ? partialCompare(a.unwrap(), b.unwrap()) : 0;
+        }
+        if (left instanceof Result && right instanceof Result) {
+            Result<?, ?> a = (Result<?, ?>) left, b = (Result<?, ?>) right;
+            if (a.isOk() != b.isOk()) return a.isOk() ? -1 : 1;
+            return a.isOk() ? partialCompare(a.ok().unwrap(), b.ok().unwrap()) : partialCompare(a.err().unwrap(), b.err().unwrap());
+        }
+        if (left instanceof Poll && right instanceof Poll) {
+            Poll<?> a = (Poll<?>) left, b = (Poll<?>) right;
+            if (a.isReady() != b.isReady()) return a.isReady() ? -1 : 1;
+            return a.isReady() ? partialCompare(a.readyValue().unwrap(), b.readyValue().unwrap()) : 0;
+        }
+        if (left instanceof Cell && right instanceof Cell) return partialCompare(((Cell<?>) left).get(), ((Cell<?>) right).get());
+        if (left instanceof RefCell && right instanceof RefCell) return ((RefCell<Object>) left).cmp((RefCell<Object>) right).ordinal() - 1;
+        if (left instanceof Box && right instanceof Box) return partialCompare(((Box<?>) left).asRef(), ((Box<?>) right).asRef());
+        if (left instanceof Rc && right instanceof Rc) return partialCompare(((Rc<?>) left).asRef(), ((Rc<?>) right).asRef());
+        if (left instanceof Arc && right instanceof Arc) return partialCompare(((Arc<?>) left).asRef(), ((Arc<?>) right).asRef());
         if (left instanceof Comparable) return Integer.signum(((Comparable) left).compareTo(right));
         throw new IllegalArgumentException("no order for " + (left == null ? "null" : left.getClass().getName()));
     }

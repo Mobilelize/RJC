@@ -1,6 +1,7 @@
 package dev.rjc.runtime;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.boxed.Box;
 import dev.rjc.rust.alloc.rc.Rc;
 import dev.rjc.rust.alloc.rc.RcWeak;
 import dev.rjc.rust.alloc.string.RustString;
@@ -9,8 +10,10 @@ import dev.rjc.rust.alloc.sync.ArcWeak;
 import dev.rjc.rust.core.cell.Cell;
 import dev.rjc.rust.core.cell.OnceCell;
 import dev.rjc.rust.core.cell.RefCell;
+import dev.rjc.rust.core.ops.ControlFlow;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.core.task.Poll;
 import dev.rjc.rust.primitive.Str;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.Tuple3;
@@ -20,7 +23,7 @@ import java.lang.reflect.InvocationTargetException;
 /**
  * A value whose end other values see: Rust's {@code Rc}, {@code Arc} and their {@code Weak}, which a count
  * knows, and {@code Ref} and {@code RefMut}, which borrow a {@code RefCell}. The JVM sees no end of a variable,
- * so {@code Mem.drop} tells the value that it ends. Not a Rust item.
+ * so {@code Mem.drop} tells the value that it ends. A {@code Box} ends the value that it holds. Not a Rust item.
  */
 public interface Counted {
     /** The end of this handle: the count goes down or the borrow ends, and any later use is a Panic. */
@@ -35,6 +38,11 @@ public interface Counted {
         } else if (value instanceof Result) {
             Result<?, ?> result = (Result<?, ?>) value;
             drop(result.isOk() ? result.ok().unwrap() : result.err().unwrap());
+        } else if (value instanceof Poll) {
+            drop(((Poll<?>) value).readyValue());
+        } else if (value instanceof ControlFlow) {
+            drop(((ControlFlow<?, ?>) value).breakValue());
+            drop(((ControlFlow<?, ?>) value).continueValue());
         } else if (value instanceof Cell) {
             drop(((Cell<?>) value).get());
         } else if (value instanceof OnceCell) {
@@ -73,10 +81,16 @@ public interface Counted {
         if (value instanceof Arc) return ((Arc<?>) value).clone();
         if (value instanceof ArcWeak) return ((ArcWeak<?>) value).clone();
         if (value instanceof RefCell) return ((RefCell<?>) value).clone();
+        if (value instanceof Box) return ((Box<?>) value).clone();
         if (value instanceof Option) return ((Option<?>) value).isSome() ? Option.some(copy(((Option<?>) value).unwrap())) : value;
         if (value instanceof Result) {
             Result<?, ?> result = (Result<?, ?>) value;
             return result.isOk() ? Result.ok(copy(result.ok().unwrap())) : Result.err(copy(result.err().unwrap()));
+        }
+        if (value instanceof Poll) return ((Poll<?>) value).isReady() ? Poll.ready(copy(((Poll<?>) value).readyValue().unwrap())) : value;
+        if (value instanceof ControlFlow) {
+            ControlFlow<?, ?> flow = (ControlFlow<?, ?>) value;
+            return flow.isBreak() ? ControlFlow.break_(copy(flow.breakValue().unwrap())) : ControlFlow.continue_(copy(flow.continueValue().unwrap()));
         }
         if (value instanceof Cell) return Cell.new_(copy(((Cell<?>) value).get()));
         if (value instanceof OnceCell) {

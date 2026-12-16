@@ -5,13 +5,13 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `55d2aae`.
-- **Uncommitted, finished:** `RefCell` and its guards (D-2026-12-16-15 in [ARCHITECTURE.md](ARCHITECTURE.md)). New files:
-  `tools/generate_refcell.py`, five classes in `dev.rjc.rust.core.cell`, `RustRefCellTest` with `rust-refcell.tsv`, and the
-  example `RefCellForms`. Changed by hand: `CountedHandles`, `RustKernelEmitter`, `RustRegionSource`, `NativeIr`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 513 tests, 0 failed, 6 min 41 s (the machine was slow: the commit before took as long that day). After it only
+- Branch `guarantees`, last commit `3e3c7a0`.
+- **Uncommitted, finished:** `Box` and `Poll` (D-2026-12-16-16 in [ARCHITECTURE.md](ARCHITECTURE.md)). New files:
+  `tools/generate_box.py`, the classes `dev.rjc.rust.alloc.boxed.Box` and `dev.rjc.rust.core.task.Poll`, `RustBoxTest` with
+  `rust-box.tsv`, and the example `BoxForms`. Changed by hand: `Counted`, `RustItems`, `CountedHandles`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 517 tests, 0 failed, 3 min 22 s. After it only
   documentation changed.
-- 10,755 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,775 members can be called from native code. Every function that the generated Java classes provide has a
   native form; `definitions/native-exclusions.tsv` lists any that does not (now one interface method).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
@@ -32,7 +32,8 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): `Box`, `Poll`, `Layout`, `LazyCell`.
+(`python tools/rjc_dev.py inventory`, status `open`): `Layout`, `OnceLock`, `Mutex` and `RwLock` (their guards end as those of a
+RefCell), `Instant`.
 
 ## How to add a function
 

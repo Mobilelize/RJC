@@ -6,10 +6,9 @@ import dev.rjc.rust.core.cell.OnceCell;
 import dev.rjc.rust.core.cmp.Cmp;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.hint.Hint;
-import dev.rjc.rust.core.iter.DoubleEndedIterator;
-import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.mem.Mem;
 import dev.rjc.rust.core.ops.ControlFlow;
+import dev.rjc.rust.core.task.Poll;
 import dev.rjc.rust.primitive.SliceI32;
 import dev.rjc.rust.primitive.Tuple2;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
  */
 class RustCoreTest {
-    static final int FUNCTIONS = 34;
+    static final int FUNCTIONS = 41;
 
     @Test void everyCaseAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -45,7 +44,7 @@ class RustCoreTest {
             }
         }
         assertEquals(FUNCTIONS, seen.size());
-        assertEquals(95, cases);
+        assertEquals(117, cases);
     }
 
     private static <T> Place<T> cell(T value) {
@@ -78,6 +77,10 @@ class RustCoreTest {
         return flow instanceof ControlFlow.Break<?, ?> held ? "Break(" + d(held.value()) + ")" : "Continue(" + d(((ControlFlow.Continue<?, ?>) flow).value()) + ")";
     }
 
+    private static String p(Poll<?> poll) {
+        return poll.isReady() ? "Ready(" + d(poll.readyValue().unwrap()) + ")" : "Pending";
+    }
+
     private static Ordering order(int left, int right) {
         return left < right ? Ordering.Less : left > right ? Ordering.Greater : Ordering.Equal;
     }
@@ -98,6 +101,28 @@ class RustCoreTest {
             case "core::ops::ControlFlow::map_break|Continue(4)" -> guard(() -> { return f(ControlFlow.<Integer, Integer>continue_(4).mapBreak(v -> v * 10L)); });
             case "core::ops::ControlFlow::map_continue|Continue(4)" -> guard(() -> { return f(ControlFlow.<Integer, Integer>continue_(4).mapContinue(v -> v * 10L)); });
             case "core::cmp::PartialEq::eq|Continue(4)" -> guard(() -> { return ControlFlow.<Integer, Integer>continue_(4).equals(ControlFlow.<Integer, Integer>continue_(4)) + " " + ControlFlow.<Integer, Integer>continue_(4).equals(ControlFlow.<Integer, Integer>break_(4)); });
+            case "core::task::Poll::is_ready|ready" -> guard(() -> { return String.valueOf(Poll.ready(4).isReady()); });
+            case "core::task::Poll::is_pending|ready" -> guard(() -> { return String.valueOf(Poll.ready(4).isPending()); });
+            case "core::task::Poll::map|ready" -> guard(() -> { return p(Poll.ready(4).map(v -> v * 10L)); });
+            case "core::cmp::PartialEq::eq|poll ready" -> guard(() -> { return Poll.ready(4).equals(Poll.ready(4)) + " " + Poll.ready(4).equals(Poll.ready(4)) + " " + Poll.ready(4).equals(Poll.<Integer>pending()); });
+            case "core::task::Poll::is_ready|pending" -> guard(() -> { return String.valueOf(Poll.<Integer>pending().isReady()); });
+            case "core::task::Poll::is_pending|pending" -> guard(() -> { return String.valueOf(Poll.<Integer>pending().isPending()); });
+            case "core::task::Poll::map|pending" -> guard(() -> { return p(Poll.<Integer>pending().map(v -> v * 10L)); });
+            case "core::cmp::PartialEq::eq|poll pending" -> guard(() -> { return Poll.<Integer>pending().equals(Poll.<Integer>pending()) + " " + Poll.<Integer>pending().equals(Poll.ready(4)) + " " + Poll.<Integer>pending().equals(Poll.<Integer>pending()); });
+            case "core::task::Poll<core::result::Result<T, E>>::map_ok|ok" -> guard(() -> { return p(Poll.mapOk(Poll.<Result<Integer, Integer>>ready(Result.ok(4)), v -> v * 10L)); });
+            case "core::task::Poll<core::result::Result<T, E>>::map_err|ok" -> guard(() -> { return p(Poll.mapErr(Poll.<Result<Integer, Integer>>ready(Result.ok(4)), v -> v * 10L)); });
+            case "core::task::Poll<core::result::Result<T, E>>::map_ok|err" -> guard(() -> { return p(Poll.mapOk(Poll.<Result<Integer, Integer>>ready(Result.err(5)), v -> v * 10L)); });
+            case "core::task::Poll<core::result::Result<T, E>>::map_err|err" -> guard(() -> { return p(Poll.mapErr(Poll.<Result<Integer, Integer>>ready(Result.err(5)), v -> v * 10L)); });
+            case "core::task::Poll<core::result::Result<T, E>>::map_ok|pending" -> guard(() -> { return p(Poll.mapOk(Poll.<Result<Integer, Integer>>pending(), v -> v * 10L)); });
+            case "core::task::Poll<core::result::Result<T, E>>::map_err|pending" -> guard(() -> { return p(Poll.mapErr(Poll.<Result<Integer, Integer>>pending(), v -> v * 10L)); });
+            case "core::task::Poll<Option<core::result::Result<T, E>>>::map_ok|ok" -> guard(() -> { return p(Poll.mapOkOption(Poll.<Option<Result<Integer, Integer>>>ready(Option.some(Result.ok(4))), v -> v * 10L)); });
+            case "core::task::Poll<Option<core::result::Result<T, E>>>::map_err|ok" -> guard(() -> { return p(Poll.mapErrOption(Poll.<Option<Result<Integer, Integer>>>ready(Option.some(Result.ok(4))), v -> v * 10L)); });
+            case "core::task::Poll<Option<core::result::Result<T, E>>>::map_ok|err" -> guard(() -> { return p(Poll.mapOkOption(Poll.<Option<Result<Integer, Integer>>>ready(Option.some(Result.err(5))), v -> v * 10L)); });
+            case "core::task::Poll<Option<core::result::Result<T, E>>>::map_err|err" -> guard(() -> { return p(Poll.mapErrOption(Poll.<Option<Result<Integer, Integer>>>ready(Option.some(Result.err(5))), v -> v * 10L)); });
+            case "core::task::Poll<Option<core::result::Result<T, E>>>::map_ok|none" -> guard(() -> { return p(Poll.mapOkOption(Poll.<Option<Result<Integer, Integer>>>ready(Option.none()), v -> v * 10L)); });
+            case "core::task::Poll<Option<core::result::Result<T, E>>>::map_err|none" -> guard(() -> { return p(Poll.mapErrOption(Poll.<Option<Result<Integer, Integer>>>ready(Option.none()), v -> v * 10L)); });
+            case "core::task::Poll<Option<core::result::Result<T, E>>>::map_ok|pending" -> guard(() -> { return p(Poll.mapOkOption(Poll.<Option<Result<Integer, Integer>>>pending(), v -> v * 10L)); });
+            case "core::task::Poll<Option<core::result::Result<T, E>>>::map_err|pending" -> guard(() -> { return p(Poll.mapErrOption(Poll.<Option<Result<Integer, Integer>>>pending(), v -> v * 10L)); });
             case "core::iter::Iterator::try_fold|stopped" -> guard(() -> { var it = SliceI32.of(3, 1, 9, 2).iter(); ControlFlow<Integer, Integer> r = it.tryFold(ControlFlow.continue_(0), (sum, x) -> x > 5 ? ControlFlow.break_(sum * 100 + x) : ControlFlow.continue_(sum + x)); return f(r) + " " + it.count(); });
             case "core::iter::DoubleEndedIterator::try_rfold|stopped" -> guard(() -> { var it = SliceI32.of(3, 1, 9, 2).iter(); ControlFlow<Integer, Integer> r = it.tryRfold(ControlFlow.continue_(0), (sum, x) -> x > 5 ? ControlFlow.break_(sum * 100 + x) : ControlFlow.continue_(sum + x)); return f(r) + " " + it.count(); });
             case "core::iter::Iterator::try_fold|to the end" -> guard(() -> { var it = SliceI32.of(3, 1, 2).iter(); ControlFlow<Integer, Integer> r = it.tryFold(ControlFlow.continue_(0), (sum, x) -> x > 5 ? ControlFlow.break_(sum * 100 + x) : ControlFlow.continue_(sum + x)); return f(r) + " " + it.count(); });

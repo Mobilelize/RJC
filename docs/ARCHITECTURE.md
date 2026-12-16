@@ -333,6 +333,30 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-16 — Box and Poll
+
+`Box` of one value (`tools/generate_box.py`) and `Poll` with its 7 functions (`tools/generate_core.py`), on the JVM and in
+native code. Members callable from native code: 10,755 to 10,775.
+
+- **Box** is Rust's own `Box<T>` in native code. It reads and writes as an Rc and a RefMut do: `get()`, `asRef()`,
+  `set()` and `asMut()`. It ends with `Mem.drop`, and ends a handle inside it.
+- **Two functions that are not Rust's:** `Box.intoInner` is Rust's `*boxed`, which moves the value out
+  (`Box::into_inner` is unstable). `Poll.readyValue` gives the value as an Option, where Rust writes a `match`.
+- **Poll:** Rust has `map_ok` and `map_err` twice, for a Poll of a Result and for a Poll of an Option of a Result. The
+  second pair is `mapOkOption` and `mapErrOption` in Java.
+- **Fixed on the way:** `cmp` of an Rc, a RefCell or a tuple that holds an Option, a Result, a cell or a handle threw
+  IllegalArgumentException on the JVM, where native code gave Rust's order. `RustItems.partialCompare` knows them now.
+  `Mem.drop` and the clone of `Counted` now look into a ControlFlow.
+- **Fixed on the way:** the generators imported a class that only a string of `@Rust` names. The signature check knows
+  `From<T>` of a generic Java class.
+- **Limits:** Box of a slice, a text or a trait object, `pin`, `leak`, raw pointers, uninitialized memory. `tryFold` takes
+  no Poll as an answer. A Box cannot be a field of a native object. Too little memory for a new Box ends the process, as
+  in Rust.
+- **Checked:** 27 cases of Box (`RustBoxTest`) and 22 of Poll (`RustCoreTest`) against rustc, `CountedHandlesTest`, and the
+  example `BoxForms`, which equals plain Java over FFM and over JNI on Java 8.
+
+No speed was measured.
+
 ### D-2026-12-16-15 — RefCell and its guards
 
 `RefCell` with 13 functions of Rust, its guards `Ref` and `RefMut`, `BorrowError` and `BorrowMutError`, on the JVM and in

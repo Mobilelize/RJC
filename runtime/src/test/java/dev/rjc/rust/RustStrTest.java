@@ -5,7 +5,6 @@ import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
-import dev.rjc.rust.primitive.Char;
 import dev.rjc.rust.primitive.SliceU8;
 import dev.rjc.rust.primitive.Str;
 import dev.rjc.rust.primitive.Tuple2;

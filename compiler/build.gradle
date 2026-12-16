@@ -346,7 +346,7 @@ tasks.register('compileOldJvmCases', JavaCompile) {
         }
         mainClass = 'dev.rjc.rust.OldJvmCases'
         args 'dev.rjc.rust.RustCoreTest', 'dev.rjc.rust.RustFamiliesTest', 'dev.rjc.rust.RustIterTest',
-                'dev.rjc.rust.RustNetTest', 'dev.rjc.rust.RustRcTest', 'dev.rjc.rust.RustRefCellTest', 'dev.rjc.rust.RustSliceTest', 'dev.rjc.rust.RustSourcesTest',
+                'dev.rjc.rust.RustNetTest', 'dev.rjc.rust.RustRcTest', 'dev.rjc.rust.RustBoxTest', 'dev.rjc.rust.RustRefCellTest', 'dev.rjc.rust.RustSliceTest', 'dev.rjc.rust.RustSourcesTest',
                 'dev.rjc.rust.RustStrTest', 'dev.rjc.rust.RustVecTest'
         inputs.dir rootProject.file('runtime/src/test/resources')
         def marker = oldJvmCases.map { it.file("java${version}.passed") }

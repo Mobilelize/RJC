@@ -49,6 +49,9 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Box and Poll (D-2026-12-16-16), rust-src 1.94.1: alloc/src/boxed.rs (`new` 264, the unstable `into_inner` 699, `leak` 1825,
+  `clone` 1956, `eq` 2050, `cmp` 2086), core/src/task/poll.rs (the order of the variants: Ready before Pending; `map_ok` and
+  `map_err` of both kinds; the unstable `Try`, whose output is again a Poll).
 - RefCell and its guards (D-2026-12-16-15), rust-src 1.94.1: core/src/cell.rs (`replace_with` 1026: the writer lasts while the
   function runs, `swap` 1056: two writers, so a cell cannot be swapped with itself, `try_borrow` 1135, `try_borrow_mut` 1232,
   `clone` 1419, `eq` 1450 and `cmp` 1507 borrow both cells to read, the messages of the errors 847 and 873).

@@ -7,7 +7,6 @@ import dev.rjc.rust.core.num.NonZeroU32;
 import dev.rjc.rust.core.num.ParseIntError;
 import dev.rjc.rust.core.num.TryFromIntError;
 import dev.rjc.rust.core.result.Result;
-import dev.rjc.rust.core.time.Duration;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
