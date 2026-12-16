@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.ops.ControlFlow;
 import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
@@ -333,7 +334,7 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
 
     /**
      * {@code core::iter::Iterator::try_fold}.
-     * <p>Rust starts from init and wraps it as Some or Ok where the iterator ends; Java cannot know which of the two R is, so init is given wrapped: Option.some(0) or Result.ok(0). A None or an Err as init is returned at once.
+     * <p>Rust starts from init and wraps it as Some, Ok or Continue where the iterator ends; Java cannot know which type R is, so init is given wrapped: Option.some(0), Result.ok(0) or ControlFlow.continue_(0). An init that says to stop is returned at once.
      */
     @Rust("core::iter::Iterator::try_fold")
     default <B, R extends Try<B>> R tryFold(R init, BiFunction<B, T, R> f) {
@@ -348,7 +349,7 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
 
     /**
      * {@code core::iter::Iterator::try_for_each}.
-     * <p>Rust starts from init and wraps it as Some or Ok where the iterator ends; Java cannot know which of the two R is, so init is given wrapped: Option.some(0) or Result.ok(0). A None or an Err as init is returned at once.
+     * <p>Rust starts from init and wraps it as Some, Ok or Continue where the iterator ends; Java cannot know which type R is, so init is given wrapped: Option.some(0), Result.ok(0) or ControlFlow.continue_(0). An init that says to stop is returned at once.
      */
     @Rust("core::iter::Iterator::try_for_each")
     default <R extends Try<Tuple0>> R tryForEach(R init, Function<T, R> f) {

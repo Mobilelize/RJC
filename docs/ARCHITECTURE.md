@@ -333,6 +333,35 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-11 — ControlFlow, Cell, OnceCell, and functions of core::mem, core::cmp and core::hint
+
+33 Rust functions of types and modules that had no Java class, on the JVM and in native code
+(`tools/generate_core.py`). Members callable from native code: 10,388 to 10,423.
+
+- **`ControlFlow<B, C>`** is a sealed interface with a record per variant, as `Option` is. It implements
+  `dev.rjc.runtime.Try`, so `tryFold` and its relatives accept it. `break` and `continue` are Java keywords:
+  the factories are `break_` and `continue_`.
+- **`Cell<T>` and `OnceCell<T>`** change through a shared reference. In native code two lambdas may hold one
+  cell, which a captured Java variable does not allow. `get`, `update` and `getOrInit` need a Copy type.
+- **A module has no Java form.** Its functions are static functions of a class named after it: `Mem` (`swap`,
+  `replace`, `drop`), `Cmp` (`min`, `max` and their `By` and `ByKey` forms), `Hint` (`blackBox`,
+  `selectUnpredictable`, `spinLoop`). A `&mut` argument is a `Place`. `Mem.drop` frees a native value early.
+- **Fixed in the compiler:** a call that moves one of its arguments lent every other owned value as `&mut`,
+  also when the Rust function takes `&self`. `cell.set(cell.get() + 1)` was refused. The rule of
+  `RustIntrinsic.shares` now holds for every call (`RustRegionSource.lentArgument`).
+- **Fixed on the JVM:** `RustItems.partialCompare` ordered strings by UTF-16 units. Rust orders them by their
+  UTF-8 bytes, which differs for chars above U+FFFF. `isSortedByKey` used it.
+- **Differences:** `Cmp.min` and `max` order an unsigned value as the signed Java type that carries it (the
+  classes `U8` to `USize` have the unsigned forms). They accept floats on the JVM, and native code refuses
+  them, as Rust does. `blackBox` is no barrier on the JVM.
+- **Not provided:** `Cell.take` and `mem::take` need `Default`; `Cell::from_mut` and the slices of cells are views
+  of memory; `RefCell` needs a guard that ends its borrow at the end of a scope; `mem::forget` leaks.
+- **Checked:** 95 cases against rustc (`RustCoreTest`); the example `CoreForms` equals plain Java over FFM and
+  over JNI on Java 8; misuse (a value used after `drop`, one place given twice, a cell changed while its place
+  is live) fails the build.
+
+No speed was measured.
+
 ### D-2026-12-16-10 — a &mut to a primitive, the rest of Peekable, and try_fold with its relatives
 
 23 Rust functions that had no Java form have one now, on the JVM and in native code. Members callable from

@@ -4,6 +4,13 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Small types and modules of core (2026-12-16)
+
+New in Java and in native code: `ControlFlow`, `Cell`, `OnceCell`, and the classes `Mem`, `Cmp` and `Hint` with
+functions of `core::mem`, `core::cmp` and `core::hint`. `tryFold` and its relatives accept a `ControlFlow`. Tests:
+rustc's results in `RustCoreTest`, and the example `CoreForms` on both bridges. The limits are in
+D-2026-12-16-11.
+
 ### A &mut to a primitive, Peekable and try_fold (2026-12-16)
 
 New in Java and in native code: `getMut` of the 11 atomics, `makeAsciiLowercase` and `makeAsciiUppercase` of

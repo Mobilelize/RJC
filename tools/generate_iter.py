@@ -40,8 +40,8 @@ TRY_LOOP = """R result = init;
             result = {call};
         }}
         return result;"""
-TRY_NOTE = ("Rust starts from init and wraps it as Some or Ok where the iterator ends; Java cannot know which of the two R is, "
-            "so init is given wrapped: Option.some(0) or Result.ok(0). A None or an Err as init is returned at once")
+TRY_NOTE = ("Rust starts from init and wraps it as Some, Ok or Continue where the iterator ends; Java cannot know which type R is, "
+            "so init is given wrapped: Option.some(0), Result.ok(0) or ControlFlow.continue_(0). An init that says to stop is returned at once")
 # Rust function of Iterator -> (Java declaration, Java body). The body only calls next().
 CONSUMERS = {
     "count": ("long count()", """long count = 0;
@@ -1450,12 +1450,13 @@ SLOT_TRAIT = """/// A type whose memory is that of its Java value, so that a &mu
 trait RjcSlot { type Java; fn slot(&mut self) -> &mut Self::Java; }
 impl<T: RjcSame> RjcSlot for T { type Java = T; #[inline] fn slot(&mut self) -> &mut T { self } }
 """ + "".join(f"impl RjcSlot for {rust} {{ type Java = {java}; #[inline] fn slot(&mut self) -> &mut {java} {{ RjcItem::java(self) }} }}\n" for rust, java in SIGNED)
-# What try_fold and its relatives ask of Option and Result: core::ops::Try is unstable, so the
+# What try_fold and its relatives ask of Option, Result and ControlFlow: core::ops::Try is unstable, so the
 # function's answer is turned into a Result whose error is the answer itself.
-TRY_TRAIT = """/// What the unstable core::ops::Try says of Option and Result.
+TRY_TRAIT = """/// What the unstable core::ops::Try says of Option, Result and ControlFlow.
 trait RjcAnswer: Sized { type Output; fn answer(self) -> Result<Self::Output, Self>; fn output(value: Self::Output) -> Self; }
 impl<B> RjcAnswer for Option<B> { type Output = B; #[inline] fn answer(self) -> Result<B, Self> { self.ok_or(None) } #[inline] fn output(value: B) -> Self { Some(value) } }
 impl<B, E> RjcAnswer for Result<B, E> { type Output = B; #[inline] fn answer(self) -> Result<B, Self> { self.map_err(Err) } #[inline] fn output(value: B) -> Self { Ok(value) } }
+impl<B, C> RjcAnswer for core::ops::ControlFlow<B, C> { type Output = C; #[inline] fn answer(self) -> Result<C, Self> { match self { Self::Continue(value) => Ok(value), stopped => Err(stopped) } } #[inline] fn output(value: C) -> Self { Self::Continue(value) } }
 """
 ITEMS_OF = "Iterator<Item: RjcItem>"
 SOME = "Option<<I::Item as RjcItem>::Java>"

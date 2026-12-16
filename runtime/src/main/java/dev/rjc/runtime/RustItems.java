@@ -1,5 +1,6 @@
 package dev.rjc.runtime;
 
+import dev.rjc.rust.core.ops.ControlFlow;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.Tuple2;
@@ -50,6 +51,10 @@ public final class RustItems {
             if (a.isOk() != b.isOk()) return false;
             return a.isOk() ? equal(a.ok().unwrap(), b.ok().unwrap()) : equal(a.err().unwrap(), b.err().unwrap());
         }
+        if (left instanceof ControlFlow && right instanceof ControlFlow) {
+            ControlFlow<?, ?> a = (ControlFlow<?, ?>) left, b = (ControlFlow<?, ?>) right;
+            return equal(a.breakValue(), b.breakValue()) && equal(a.continueValue(), b.continueValue());
+        }
         if (left instanceof RustEq && right != null && left.getClass() == right.getClass()) return ((RustEq) left).eq(right);
         return Objects.equals(left, right);
     }
@@ -77,8 +82,22 @@ public final class RustItems {
             Tuple4<?, ?, ?, ?> a = (Tuple4<?, ?, ?, ?>) left, b = (Tuple4<?, ?, ?, ?>) right;
             return lexicographic(new Object[] {a._0(), a._1(), a._2(), a._3()}, new Object[] {b._0(), b._1(), b._2(), b._3()});
         }
+        if (left instanceof String && right instanceof String) return compareText((String) left, (String) right);
         if (left instanceof Comparable) return Integer.signum(((Comparable) left).compareTo(right));
         throw new IllegalArgumentException("no order for " + (left == null ? "null" : left.getClass().getName()));
+    }
+
+    /** The order of Rust's str, by its UTF-8 bytes, which is that of its chars; String.compareTo orders UTF-16 units. */
+    private static int compareText(String left, String right) {
+        int length = Math.min(left.length(), right.length());
+        for (int index = 0; index < length; index++) {
+            char a = left.charAt(index), b = right.charAt(index);
+            if (a == b) continue;
+            // A surrogate is half of a char above U+FFFF, so it comes after every other unit.
+            if (Character.isSurrogate(a) != Character.isSurrogate(b)) return Character.isSurrogate(a) ? 1 : -1;
+            return a < b ? -1 : 1;
+        }
+        return Integer.compare(left.length(), right.length());
     }
 
     private static int lexicographic(Object[] left, Object[] right) {

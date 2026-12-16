@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.ops.ControlFlow;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
@@ -65,7 +66,7 @@ public interface DoubleEndedIterator<T, S extends DoubleEndedIterator<T, S>> ext
 
     /**
      * {@code core::iter::DoubleEndedIterator::try_rfold}.
-     * <p>Rust starts from init and wraps it as Some or Ok where the iterator ends; Java cannot know which of the two R is, so init is given wrapped: Option.some(0) or Result.ok(0). A None or an Err as init is returned at once.
+     * <p>Rust starts from init and wraps it as Some, Ok or Continue where the iterator ends; Java cannot know which type R is, so init is given wrapped: Option.some(0), Result.ok(0) or ControlFlow.continue_(0). An init that says to stop is returned at once.
      */
     @Rust("core::iter::DoubleEndedIterator::try_rfold")
     default <B, R extends Try<B>> R tryRfold(R init, BiFunction<B, T, R> f) {

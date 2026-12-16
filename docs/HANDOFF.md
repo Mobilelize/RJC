@@ -5,13 +5,13 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `a752406 slice functions`.
-- **Uncommitted, finished:** a `&mut` to a primitive, the rest of `Peekable`, and `try_fold` with its relatives
-  (D-2026-12-16-10 in [ARCHITECTURE.md](ARCHITECTURE.md)). It includes new files: `Try.java` in
-  `dev.rjc.runtime`, and the example `TryFolds` with its `TryFoldsApp`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 486 tests, 0 failed, 4 min 29 s. After it only
+- Branch `guarantees`, last commit `16ecfd9`.
+- **Uncommitted, finished:** small types and modules of core (D-2026-12-16-11 in
+  [ARCHITECTURE.md](ARCHITECTURE.md)). New files: `tools/generate_core.py`, `ControlFlow`, `Cell`, `OnceCell`, `Mem`,
+  `Cmp`, `Hint`, `RustCoreTest` with `rust-core.tsv`, and the example `CoreForms` with its `CoreFormsApp`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 488 tests, 0 failed, 5 min 3 s. After it only
   documentation changed.
-- 10,388 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,423 members can be called from native code. Every function that the generated Java classes provide has a
   native form; `definitions/native-exclusions.tsv` lists any that does not (now one interface method).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
@@ -31,8 +31,10 @@ their reason.
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** types that have no Java class at all, which this list does not show. `ControlFlow`
-belongs with `try_fold` (implement `dev.rjc.runtime.Try`). `python tools/rjc_dev.py inventory` lists the rest.
+**Suggested next step:** Rust types without any Java class, which this list does not show
+(`python tools/rjc_dev.py inventory`, status `open`). The largest is `str`: about 60 functions (`chars`,
+`char_indices`, `contains`, `split`, `trim`, `parse` and others). A Java `String` is `&str` in native code, but
+most of its methods have no native form yet. After that: the addresses of `core::net` (about 50), `RefCell`.
 
 ## How to add a function
 

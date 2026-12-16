@@ -49,6 +49,10 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Small types and modules of core (D-2026-12-16-11), rust-src 1.94.1: core/src/ops/control_flow.rs 82-400,
+  core/src/cell.rs 401-582, core/src/cell/once.rs (`try_init` and its panic "reentrant init"), core/src/mem/mod.rs
+  (`swap`, `replace`, `drop`), core/src/cmp.rs 1566-1742 (which value wins a tie, and the order of the calls),
+  core/src/hint.rs 268, 478, 782.
 - A &mut to a primitive, Peekable and try_fold (D-2026-12-16-10), rust-src 1.94.1: core/src/sync/atomic.rs 598
   and 2784 (`get_mut`), core/src/num/mod.rs 617 and 643, core/src/char/methods.rs 1386 and 1412
   (`make_ascii_*`), core/src/iter/adapters/peekable.rs 256, 313, 410, 447, core/src/iter/traits/iterator.rs 2426

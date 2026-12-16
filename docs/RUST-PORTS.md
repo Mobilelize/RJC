@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4584 | provided | has a Java counterpart (@Rust) |
+| 4625 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3893 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7827 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7824 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2589 | open | stable, safe, on every target, no Java counterpart yet |
+| 2551 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -79,6 +79,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `bool` | 2 of 2 | 2 of 4 |
 | `char` | 41 of 44 | 41 of 47 |
 | `core::ascii::EscapeDefault` | 0 of 0 | 0 of 0 |
+| `core::cell::Cell` | 8 of 13 | 8 of 14 |
+| `core::cell::OnceCell` | 7 of 7 | 7 of 11 |
 | `core::char::DecodeUtf16` | 0 of 0 | 0 of 0 |
 | `core::char::DecodeUtf16Error` | 1 of 1 | 1 of 1 |
 | `core::char::EscapeDebug` | 0 of 0 | 0 of 0 |
@@ -129,6 +131,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::num::TryFromIntError` | 0 of 0 | 0 of 0 |
 | `core::num::Wrapping` | 12 of 12 | 12 of 228 |
 | `core::ops::Bound` | 6 of 6 | 6 of 8 |
+| `core::ops::ControlFlow` | 8 of 8 | 8 of 11 |
 | `core::ops::Range` | 4 of 4 | 4 of 4 |
 | `core::ops::RangeInclusive` | 6 of 6 | 6 of 6 |
 | `core::option::IntoIter` | 0 of 0 | 0 of 0 |
@@ -2531,6 +2534,23 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::to_uppercase` | `dev.rjc.rust.primitive.Char.toUppercase` |  |
 | `core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
 | `core::ascii::escape_default` | `dev.rjc.rust.primitive.U8.escapeAscii` |  |
+| `core::cell::Cell` | `dev.rjc.rust.core.cell.Cell` |  |
+| `core::cell::Cell::get` | `dev.rjc.rust.core.cell.Cell.get` |  |
+| `core::cell::Cell::get_mut` | `dev.rjc.rust.core.cell.Cell.getMut` | adapted: the &mut is a Place over the value |
+| `core::cell::Cell::into_inner` | `dev.rjc.rust.core.cell.Cell.intoInner` | adapted: Rust consumes the cell; here it stays usable |
+| `core::cell::Cell::new` | `dev.rjc.rust.core.cell.Cell.new_` |  |
+| `core::cell::Cell::replace` | `dev.rjc.rust.core.cell.Cell.replace` |  |
+| `core::cell::Cell::set` | `dev.rjc.rust.core.cell.Cell.set` |  |
+| `core::cell::Cell::swap` | `dev.rjc.rust.core.cell.Cell.swap` |  |
+| `core::cell::Cell::update` | `dev.rjc.rust.core.cell.Cell.update` |  |
+| `core::cell::OnceCell` | `dev.rjc.rust.core.cell.OnceCell` |  |
+| `core::cell::OnceCell::get` | `dev.rjc.rust.core.cell.OnceCell.get` | adapted: a reference to a Java value is the value |
+| `core::cell::OnceCell::get_mut` | `dev.rjc.rust.core.cell.OnceCell.getMut` | adapted: the &mut is a Place over the value |
+| `core::cell::OnceCell::get_or_init` | `dev.rjc.rust.core.cell.OnceCell.getOrInit` | adapted: a reference to a Java value is the value |
+| `core::cell::OnceCell::into_inner` | `dev.rjc.rust.core.cell.OnceCell.intoInner` | adapted: Rust consumes the cell; here it stays usable |
+| `core::cell::OnceCell::new` | `dev.rjc.rust.core.cell.OnceCell.new_` |  |
+| `core::cell::OnceCell::set` | `dev.rjc.rust.core.cell.OnceCell.set` |  |
+| `core::cell::OnceCell::take` | `dev.rjc.rust.core.cell.OnceCell.take` |  |
 | `core::char::DecodeUtf16` | `dev.rjc.rust.core.char_.DecodeUtf16` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` |  |
@@ -3331,6 +3351,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U64.partialCmp` | part: u64 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U8.partialCmp` | part: u8 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.USize.partialCmp` | part: usize |
+| `core::cmp::max` | `dev.rjc.rust.core.cmp.Cmp.max` |  |
+| `core::cmp::max_by` | `dev.rjc.rust.core.cmp.Cmp.maxBy` |  |
+| `core::cmp::max_by_key` | `dev.rjc.rust.core.cmp.Cmp.maxByKey` |  |
+| `core::cmp::min` | `dev.rjc.rust.core.cmp.Cmp.min` |  |
+| `core::cmp::min_by` | `dev.rjc.rust.core.cmp.Cmp.minBy` |  |
+| `core::cmp::min_by_key` | `dev.rjc.rust.core.cmp.Cmp.minByKey` |  |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI16` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI32` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI64` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
@@ -3585,6 +3611,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | part: u64 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | part: u8 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | part: usize |
+| `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | adapted: the JVM has no such barrier: there the value is returned and the JIT may see through it |
+| `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` |  |
+| `core::hint::spin_loop` | `dev.rjc.rust.core.hint.Hint.spinLoop` | adapted: Java 8 has no such hint: on the JVM this does nothing |
 | `core::iter::Chain` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Cloned` | `dev.rjc.rust.core.iter.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Copied` | `dev.rjc.rust.core.iter.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -5062,6 +5091,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::repeat_with` | `dev.rjc.rust.core.iter.RepeatWith.repeatWith` |  |
 | `core::iter::successors` | `dev.rjc.rust.core.iter.Successors.successors` |  |
 | `core::iter::zip` | `dev.rjc.rust.core.iter.Zip.zip` |  |
+| `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | adapted: native code frees the value here; on the JVM the garbage collector frees it, and Java does not refuse a later use |
+| `core::mem::replace` | `dev.rjc.rust.core.mem.Mem.replace` | adapted: the &mut is a Place |
+| `core::mem::swap` | `dev.rjc.rust.core.mem.Mem.swap` | adapted: each &mut is a Place |
 | `core::num::FpCategory` | `dev.rjc.rust.core.num.FpCategory` |  |
 | `core::num::FpCategory::Infinite` | `dev.rjc.rust.core.num.FpCategory.Infinite` |  |
 | `core::num::FpCategory::Nan` | `dev.rjc.rust.core.num.FpCategory.Nan` |  |
@@ -5784,6 +5816,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Bound::as_ref` | `dev.rjc.rust.core.ops.Bound.asRef` | adapted: a reference to the value is the value: the same bound |
 | `core::ops::Bound::cloned` | `dev.rjc.rust.core.ops.Bound.cloned` | adapted: a reference to the value is the value: the same bound |
 | `core::ops::Bound::map` | `dev.rjc.rust.core.ops.Bound.map` |  |
+| `core::ops::ControlFlow` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
+| `core::ops::ControlFlow::Break` | `dev.rjc.rust.core.ops.ControlFlow.Break` |  |
+| `core::ops::ControlFlow::Continue` | `dev.rjc.rust.core.ops.ControlFlow.Continue` |  |
+| `core::ops::ControlFlow::break_value` | `dev.rjc.rust.core.ops.ControlFlow.breakValue` |  |
+| `core::ops::ControlFlow::continue_value` | `dev.rjc.rust.core.ops.ControlFlow.continueValue` |  |
+| `core::ops::ControlFlow::is_break` | `dev.rjc.rust.core.ops.ControlFlow.isBreak` |  |
+| `core::ops::ControlFlow::is_continue` | `dev.rjc.rust.core.ops.ControlFlow.isContinue` |  |
+| `core::ops::ControlFlow::map_break` | `dev.rjc.rust.core.ops.ControlFlow.mapBreak` |  |
+| `core::ops::ControlFlow::map_continue` | `dev.rjc.rust.core.ops.ControlFlow.mapContinue` |  |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | part: Saturating<i128> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | part: Saturating<i16> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | part: Saturating<i32> |
@@ -7744,6 +7785,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.WrappingU64` |  |
 | `impl core::clone::Clone for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.WrappingU8` |  |
 | `impl core::clone::Clone for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.WrappingUSize` |  |
+| `impl core::clone::Clone for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
 | `impl core::clone::Clone for core::ops::Range<Idx>` | `dev.rjc.rust.core.ops.RangeI16` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for core::ops::Range<Idx>` | `dev.rjc.rust.core.ops.RangeI32` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for core::ops::Range<Idx>` | `dev.rjc.rust.core.ops.RangeI64` | adapted: Java has no associated type: the item is the boxed element type |
@@ -7782,6 +7824,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::clone::Clone for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::clone::Clone for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::cmp::Eq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Ord for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::cmp::Ord for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
 | `impl core::cmp::Ord for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI32` |  |
@@ -7870,6 +7913,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.WrappingU64` |  |
 | `impl core::cmp::PartialEq for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.WrappingU8` |  |
 | `impl core::cmp::PartialEq for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.WrappingUSize` |  |
+| `impl core::cmp::PartialEq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
 | `impl core::cmp::PartialEq for core::ops::Range<Idx>` | `dev.rjc.rust.core.ops.RangeI16` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::cmp::PartialEq for core::ops::Range<Idx>` | `dev.rjc.rust.core.ops.RangeI32` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::cmp::PartialEq for core::ops::Range<Idx>` | `dev.rjc.rust.core.ops.RangeI64` | adapted: Java has no associated type: the item is the boxed element type |
@@ -15128,6 +15172,21 @@ the method or its class; an unstated difference fails the gate.
 | `char::to_lowercase` | `dev.rjc.rust.primitive.Char.toLowercase` | `ToLowercase(int)` | `ToLowercase(int)` | same |
 | `char::to_uppercase` | `dev.rjc.rust.primitive.Char.toUppercase` | `ToUppercase(int)` | `ToUppercase(int)` | same |
 | `core::ascii::escape_default` | `dev.rjc.rust.primitive.U8.escapeAscii` | `AsciiEscapeDefault(byte)` | `AsciiEscapeDefault(byte)` | same |
+| `core::cell::Cell::get` | `dev.rjc.rust.core.cell.Cell.get` | `T()` | `T()` | same |
+| `core::cell::Cell::get_mut` | `dev.rjc.rust.core.cell.Cell.getMut` | `T()` | `Place<T>()` | differs, stated |
+| `core::cell::Cell::into_inner` | `dev.rjc.rust.core.cell.Cell.intoInner` | `T()` | `T()` | same |
+| `core::cell::Cell::new` | `dev.rjc.rust.core.cell.Cell.new_` | `Cell<T>(T)` | `Cell<T>(T)` | same |
+| `core::cell::Cell::replace` | `dev.rjc.rust.core.cell.Cell.replace` | `T(T)` | `T(T)` | same |
+| `core::cell::Cell::set` | `dev.rjc.rust.core.cell.Cell.set` | `void(T)` | `void(T)` | same |
+| `core::cell::Cell::swap` | `dev.rjc.rust.core.cell.Cell.swap` | `void(Cell<T>)` | `void(Cell<T>)` | same |
+| `core::cell::Cell::update` | `dev.rjc.rust.core.cell.Cell.update` | `void(Function<T, T>)` | `void(Function<T,T>)` | same |
+| `core::cell::OnceCell::get` | `dev.rjc.rust.core.cell.OnceCell.get` | `Option<T>()` | `Option<T>()` | same |
+| `core::cell::OnceCell::get_mut` | `dev.rjc.rust.core.cell.OnceCell.getMut` | `Option<T>()` | `Option<Place<T>>()` | differs, stated |
+| `core::cell::OnceCell::get_or_init` | `dev.rjc.rust.core.cell.OnceCell.getOrInit` | `T(Supplier<T>)` | `T(Supplier<T>)` | same |
+| `core::cell::OnceCell::into_inner` | `dev.rjc.rust.core.cell.OnceCell.intoInner` | `Option<T>()` | `Option<T>()` | same |
+| `core::cell::OnceCell::new` | `dev.rjc.rust.core.cell.OnceCell.new_` | `OnceCell<T>()` | `OnceCell<T>()` | same |
+| `core::cell::OnceCell::set` | `dev.rjc.rust.core.cell.OnceCell.set` | `Result<Tuple0, T>(T)` | `Result<Tuple0,T>(T)` | same |
+| `core::cell::OnceCell::take` | `dev.rjc.rust.core.cell.OnceCell.take` | `Option<T>()` | `Option<T>()` | same |
 | `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` | `char()` | `char()` | same |
 | `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | `no rule: I::IntoIter: associated type` | `DecodeUtf16<I>(IntoIterator<Character,I>)` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF32.clone` | `VecF32()` | `VecF32()` | same |
@@ -15916,6 +15975,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U64.partialCmp` | `Option<Ordering>(long, long)` | `Option<Ordering>(long, long)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U8.partialCmp` | `Option<Ordering>(byte, byte)` | `Option<Ordering>(byte, byte)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.USize.partialCmp` | `Option<Ordering>(long, long)` | `Option<Ordering>(long, long)` | same |
+| `core::cmp::max` | `dev.rjc.rust.core.cmp.Cmp.max` | `T(T, T)` | `T(T, T)` | same |
+| `core::cmp::max_by` | `dev.rjc.rust.core.cmp.Cmp.maxBy` | `T(T, T, BiFunction<T, T, Ordering>)` | `T(T, T, BiFunction<T,T,Ordering>)` | same |
+| `core::cmp::max_by_key` | `dev.rjc.rust.core.cmp.Cmp.maxByKey` | `T(T, T, Function<T, K>)` | `T(T, T, Function<T,K>)` | same |
+| `core::cmp::min` | `dev.rjc.rust.core.cmp.Cmp.min` | `T(T, T)` | `T(T, T)` | same |
+| `core::cmp::min_by` | `dev.rjc.rust.core.cmp.Cmp.minBy` | `T(T, T, BiFunction<T, T, Ordering>)` | `T(T, T, BiFunction<T,T,Ordering>)` | same |
+| `core::cmp::min_by_key` | `dev.rjc.rust.core.cmp.Cmp.minByKey` | `T(T, T, Function<T, K>)` | `T(T, T, Function<T,K>)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI16` | `NonZeroI128(NonZeroI16)` | `NonZeroI128(NonZeroI16)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI32` | `NonZeroI128(NonZeroI32)` | `NonZeroI128(NonZeroI32)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI64` | `NonZeroI128(NonZeroI64)` | `NonZeroI128(NonZeroI64)` | same |
@@ -16170,6 +16235,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | `long()` | `long()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | `byte()` | `byte()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | `long()` | `long()` | same |
+| `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | `T(T)` | `T(T)` | same |
+| `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` | `T(boolean, T, T)` | `T(boolean, T, T)` | same |
+| `core::hint::spin_loop` | `dev.rjc.rust.core.hint.Hint.spinLoop` | `void()` | `void()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -17612,6 +17680,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::repeat_with` | `dev.rjc.rust.core.iter.RepeatWith.repeatWith` | `RepeatWith<Supplier<A>>(Supplier<A>)` | `RepeatWith<T>(Supplier<T>)` | differs, stated |
 | `core::iter::successors` | `dev.rjc.rust.core.iter.Successors.successors` | `Successors<T, Function<T, Option<T>>>(Option<T>, Function<T, Option<T>>)` | `Successors<T>(Option<T>, Function<T,Option<T>>)` | differs, stated |
 | `core::iter::zip` | `dev.rjc.rust.core.iter.Zip.zip` | `no rule: A::IntoIter: associated type; B::IntoIter: associated type` | `Zip<T,U,A,B>(IntoIterator<T,A>, IntoIterator<U,B>)` | differs, stated |
+| `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | `void(T)` | `void(T)` | same |
+| `core::mem::replace` | `dev.rjc.rust.core.mem.Mem.replace` | `T(T, T)` | `T(Place<T>, T)` | differs, stated |
+| `core::mem::swap` | `dev.rjc.rust.core.mem.Mem.swap` | `void(T, T)` | `void(Place<T>, Place<T>)` | differs, stated |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI128.get` | `I128()` | `I128()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | `short()` | `short()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | `int()` | `int()` | same |
@@ -18207,6 +18278,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Bound::as_ref` | `dev.rjc.rust.core.ops.Bound.asRef` | `Bound<T>()` | `Bound<T>()` | same |
 | `core::ops::Bound::cloned` | `dev.rjc.rust.core.ops.Bound.cloned` | `Bound<T>()` | `Bound<T>()` | same |
 | `core::ops::Bound::map` | `dev.rjc.rust.core.ops.Bound.map` | `Bound<U>(Function<T, U>)` | `Bound<U>(Function<T,U>)` | same |
+| `core::ops::ControlFlow::break_value` | `dev.rjc.rust.core.ops.ControlFlow.breakValue` | `Option<B>()` | `Option<B>()` | same |
+| `core::ops::ControlFlow::continue_value` | `dev.rjc.rust.core.ops.ControlFlow.continueValue` | `Option<C>()` | `Option<C>()` | same |
+| `core::ops::ControlFlow::is_break` | `dev.rjc.rust.core.ops.ControlFlow.isBreak` | `boolean()` | `boolean()` | same |
+| `core::ops::ControlFlow::is_continue` | `dev.rjc.rust.core.ops.ControlFlow.isContinue` | `boolean()` | `boolean()` | same |
+| `core::ops::ControlFlow::map_break` | `dev.rjc.rust.core.ops.ControlFlow.mapBreak` | `ControlFlow<T, C>(Function<B, T>)` | `ControlFlow<T,C>(Function<B,T>)` | same |
+| `core::ops::ControlFlow::map_continue` | `dev.rjc.rust.core.ops.ControlFlow.mapContinue` | `ControlFlow<B, T>(Function<C, T>)` | `ControlFlow<B,T>(Function<C,T>)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
@@ -23121,7 +23198,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1472 exactly and 3333 with notes; 15093 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1474 exactly and 3336 with notes; 15088 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

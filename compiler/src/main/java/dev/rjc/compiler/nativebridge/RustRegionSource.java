@@ -839,7 +839,7 @@ final class RustRegionSource {
         var element = arguments.size() > 1 && call.moves() == StaticCall.Moves.NONE ? heldElement(arguments.getFirst()) : null;
         if (element == null && (call.moves() != StaticCall.Moves.NONE || arguments.stream().noneMatch(RustRegionSource::borrowsOwned))) {
             return call.target() + "(" + IntStream.range(0, arguments.size())
-                    .mapToObj(index -> reader(call.target(), index, arguments.get(index)) + argument(call.moves().moves(index), arguments.get(index), checkedCalls))
+                    .mapToObj(index -> reader(call.target(), index, arguments.get(index)) + lentArgument(call, index, checkedCalls))
                     .collect(Collectors.joining(", ")) + store + ")" + suffix;
         }
         var block = new StringBuilder("{ ");
@@ -850,9 +850,7 @@ final class RustRegionSource {
                         .append(expression(element.arguments().get(1), checkedCalls)).append(")?; ");
                 passed.add(expression(element, checkedCalls));
             } else if (borrowsOwned(arguments.get(index))) {
-                String lent = argument(false, arguments.get(index), checkedCalls);
-                // A function that only reads the value takes it shared, so other readers may hold it too.
-                passed.add(lent.startsWith("&mut ") && RustIntrinsic.shares(call.target(), index) ? "&" + lent.substring(5) : lent);
+                passed.add(lentArgument(call, index, checkedCalls));
             } else if (arguments.get(index).type() instanceof RustValue value && value.owned()) {
                 block.append("let mut argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("&mut argument" + index);
@@ -867,6 +865,16 @@ final class RustRegionSource {
             }
         }
         return block.append(call.target()).append("(").append(String.join(", ", passed)).append(store).append(")").append(suffix).append(" }").toString();
+    }
+
+    /**
+     * An argument as the function takes it. A function that only reads an owned value takes it
+     * shared, so that other readers may hold it too.
+     */
+    private static String lentArgument(StaticCall call, int index, Set<String> checkedCalls) {
+        var value = call.arguments().get(index);
+        String text = argument(call.moves().moves(index), value, checkedCalls);
+        return borrowsOwned(value) && text.startsWith("&mut ") && RustIntrinsic.shares(call.target(), index) ? "&" + text.substring(5) : text;
     }
 
     /**
