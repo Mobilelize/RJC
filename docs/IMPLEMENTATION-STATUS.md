@@ -4,6 +4,14 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Native heap to Vec (2026-12-16)
+
+`intoVec` and `intoSortedVec` of every `BinaryHeap` class work in native code (20 functions; 37 exclusions
+left). The heap's memory becomes the Vec's. Using the heap afterwards, or using up a helper's parameter,
+fails the build. Tests: the `HeapVectors` example on both bridges,
+`NativeExecutionTest#aHeapUsedAfterItBecameAVecFailsTheBuild`,
+`RustKernelEmitterTest#aHelperDoesNotUseUpItsCallersCollection` (D-2026-12-16-04).
+
 ### Native search by a key (2026-12-16)
 
 `binarySearchByKey` of every slice and `VecDeque` class works in native code, and so do `Bool.then` and

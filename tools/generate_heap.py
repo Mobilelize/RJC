@@ -376,7 +376,8 @@ class PeekPopCase:
 # The native form (tools/generate_deque.py NativeForm). push grows the inner Vec by its amortized
 # rule (binary_heap/mod.rs push 686 -> Vec::push), reserve and reserve_exact are the Vec's. append
 # swaps the heaps when self is the shorter one and then appends to the longer one (938-946), so the
-# reservation is on that one. into_vec and into_sorted_vec consume the heap, which a &mut cannot give.
+# reservation is on that one. into_vec and into_sorted_vec take the heap by value and keep its memory
+# (713-731, 1325), so nothing is reserved.
 deque.NATIVE_FORMS[HEAP] = deque.NativeForm(
     "std::collections::BinaryHeap",
     {"push": ("1", False), "reserve": ("a1 as usize", False), "reserve_exact": ("a1 as usize", True)},
@@ -387,9 +388,8 @@ deque.NATIVE_FORMS[HEAP] = deque.NativeForm(
                "    __rjc_catch(move || std::collections::BinaryHeap::append(a0, a1))",
      **generate_shrink.HEAP_BODIES},
     {**deque.NOT_NATIVE,
-     "peek_mut": "Rust sifts the heap when the PeekMut is dropped; a native local lives to the end of its method, Java's sift comes at the heap's next use",
-     "into_vec": "consumes the receiver", "into_sorted_vec": "consumes the receiver"},
-    deque.NATIVE_RESULTS + ("BinaryHeap<T>",))
+     "peek_mut": "Rust sifts the heap when the PeekMut is dropped; a native local lives to the end of its method, Java's sift comes at the heap's next use"},
+    deque.NATIVE_RESULTS + ("BinaryHeap<T>", "Vec<T>", "Vec<T, A>"))
 
 
 class Generated:

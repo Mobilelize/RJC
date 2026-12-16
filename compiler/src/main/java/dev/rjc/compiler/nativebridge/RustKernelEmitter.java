@@ -2601,7 +2601,8 @@ public final class RustKernelEmitter {
                 var owner = ownedLocal(select.getExpression(), names);
                 var receiver = owner != null ? new Read(owner) : scalar(select.getExpression(), names, callees);
                 if (owner != null) borrowed.put(owner, RustIntrinsic.shares(called, 0));
-                if (!(receiver.type() instanceof RustValue)) throw unsupported(select, "the receiver is not a Rust library value");
+                if (!(receiver.type() instanceof RustValue held)) throw unsupported(select, "the receiver is not a Rust library value");
+                if (intrinsic.moves.moves(0) && lent(valueType(typeOf(select.getExpression())), held)) throw consumesParameter(select);
                 arguments.add(receiver);
                 parameters.add(receiver.type());
             }
@@ -2638,8 +2639,8 @@ public final class RustKernelEmitter {
                     value = PrimitiveSemantics.convert(value, primitive);
                 }
                 // A helper's own parameter is already a reference to the value; it is passed on.
-                boolean passedOn = expected instanceof RustValue owned && owned.owned() && value.type() instanceof RustValue held
-                        && held.access() == RustValue.Access.REBORROW && held.rust().equals("&mut " + owned.rust());
+                boolean passedOn = lent(expected, value.type());
+                if (passedOn && intrinsic.moves.moves(arguments.size())) throw consumesParameter(call.getArguments().get(index));
                 if (!passedOn && !expected.equals(value.type())) {
                     throw unsupported(call.getArguments().get(index), "argument type disagrees with the Rust library parameter");
                 }
@@ -2649,6 +2650,16 @@ public final class RustKernelEmitter {
             // The component of a tuple that another call made: the tuple is given by value.
             return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible,
                     tupleAccessor(target) ? StaticCall.Moves.ALL : intrinsic.moves);
+        }
+
+        /** Whether the value is a helper's own parameter: the caller's value of this owned type, lent as {@code &mut}. */
+        private static boolean lent(Type type, Type value) {
+            return type instanceof RustValue owned && owned.owned() && value instanceof RustValue held
+                    && held.access() == RustValue.Access.REBORROW && held.rust().equals("&mut " + owned.rust());
+        }
+
+        private UnsupportedJava consumesParameter(Tree tree) {
+            return unsupported(tree, "this call uses up a value that the caller of this method still owns; make the call where the value is created");
         }
 
         private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator";

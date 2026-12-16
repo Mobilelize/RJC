@@ -151,6 +151,22 @@ class RustKernelEmitterTest {
                 .replace("fill(values, count);", "fill(values, count); same(values);")));
     }
 
+    /** A helper's collection belongs to its caller: a call that uses it up is refused before rustc sees it. */
+    @Test void aHelperDoesNotUseUpItsCallersCollection() {
+        var failure = assertThrows(IllegalArgumentException.class, () -> emit("""
+                import dev.rjc.rust.alloc.collections.BinaryHeapI32;
+                class Kernels {
+                    private static long drain(BinaryHeapI32 heap) { return heap.intoSortedVec().len(); }
+                    public static long run(int x) {
+                        BinaryHeapI32 heap = BinaryHeapI32.new_();
+                        heap.push(x);
+                        return drain(heap);
+                    }
+                }
+                """));
+        assertTrue(failure.getMessage().contains("uses up a value that the caller"), failure.getMessage());
+    }
+
     private String emit(String source) throws Exception {
         return RustKernelEmitter.emit(Files.writeString(dir.resolve("Kernels.java"), source));
     }

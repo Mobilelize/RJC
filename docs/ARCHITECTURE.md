@@ -333,6 +333,23 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-04 — A heap becomes a Vec in native code
+
+`into_vec` and `into_sorted_vec` of the ten BinaryHeap classes are Rust's own in native code (20
+functions). Native exclusions from 57 to 37. The table generator passes a collection by value when Rust's
+receiver is `self` (`generate_vec.native_row`), as `intoIter` and `intoBytes` already did by rules of
+their own.
+
+- The heap's memory becomes the Vec's: nothing is allocated or copied. The JVM class copies the elements
+  into a new Vec of the same capacity.
+- **Difference from plain Java:** there the heap is empty after the call and can be used again. In native
+  code a use after the call is rustc's E0382 and the build fails. A new heap may be assigned to the same
+  local. No program gives two different answers.
+- A helper method borrows its collection parameters from the caller, so it cannot use one up. The compiler
+  now says so at the call; before, `intoIter` on such a parameter was rustc's E0308, "mismatched types".
+
+No speed was measured.
+
 ### D-2026-12-16-03 — The gate: cached code for the guarantee check, runs side by side
 
 The `RustIntegers` native test was reported at 135 s and later 171 s. Packaging the same example with the
@@ -1892,7 +1909,7 @@ every collection generator that subclasses its Member), `native_row` and `native
   self is the shorter, so the reservation is made on the longer one. `with_capacity` and
   `split_off` allocate their collection inside std, so the wrapper makes it empty, reserves
   exactly (`with_capacity_in` is exact) and fills it.
-- **Not native** (`shrink_to`/`shrink_to_fit` are since D-2026-12-15-15): `try_reserve*`
+- **Not native** (`shrink_to`/`shrink_to_fit` are since D-2026-12-15-15, the heap's `into_vec` since D-2026-12-16-04): `try_reserve*`
   (`TryReserveError` has no native form), closures, iterators, `Place` results (`get_mut`,
   `front_mut`), `as_slices` (a tuple of slices), `binary_search` (`Result<usize, usize>`), and
   BinaryHeap `into_vec`/`into_sorted_vec` (they consume the heap; the JVM class keeps its

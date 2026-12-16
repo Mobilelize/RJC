@@ -220,7 +220,7 @@ def closure_argument(name, shape, element, carrier, held=False):
 def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
     """The native table entry of a function of an owned collection of primitives (Vec<T>,
     VecDeque<T>) and the Rust function native code calls. The collection is passed as Rust's
-    receiver is, & or &mut (RustIntrinsic.shares tells the compiler which).
+    receiver is, & or &mut (RustIntrinsic.shares tells the compiler which), or moved for self.
 
     A function that would allocate inside std, where a failed allocation aborts the process,
     first reserves by the growth rule the function uses (`reserve`: name -> (additional, exact);
@@ -239,7 +239,8 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
     rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
     parameters, arguments, generics = [], [], ["V: Copy"] if valued else []
     if member.signature.receiver:
-        parameters.append(f"a0: {'&' if member.signature.receiver == '&self' else '&mut '}{collection}")
+        lent = {"&self": "&", "&mut self": "&mut ", "self": ""}[member.signature.receiver]
+        parameters.append(f"a0: {lent}{collection}")
         arguments.append("a0")
     result = member.signature.result
     extracting = result is not None and EXTRACT_RESULT.fullmatch(result.text)
@@ -317,6 +318,8 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         kind, call = f"Option<&mut {carrier}>", call if carrier == element else f"{call}.map(|item| RjcItem::java(item))"
     elif result.text in ("(&[T], &[T])", "(&mut [T], &mut [T])"):
         kind = result.text.replace("T", element)
+    elif result.text in ("Vec<T>", "Vec<T, A>"):
+        kind = f"Vec<{element}>"
     elif result.text == "usize":
         kind, call = "i64", f"{call} as i64"
     elif result.text == "bool":
@@ -369,7 +372,7 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
               f"    {body}\n}}\n")
     java_name = "<init>" if member.translation.constructor else member.translation.name
     return families.Row(f"dev.rjc.rust.{member.java_class}", java_name, len(member.translation.parameters),
-                        bool(member.signature.receiver), True, rust_name, source)
+                        bool(member.signature.receiver), True, rust_name, source, member.signature.receiver == "self")
 
 
 def class_name(integer):
