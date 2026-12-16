@@ -1,0 +1,1605 @@
+core::net::Ipv4Addr::new	0.0.0.0	0.0.0.0
+core::net::Ipv4Addr::is_documentation	0.0.0.0	false
+core::cmp::Ord::cmp	Ipv4Addr 0.0.0.0 0.0.0.0	Equal true
+core::net::IpAddr::is_loopback	Ipv4Addr 0.0.0.0	false
+core::net::Ipv4Addr::is_loopback	7f.0.0.1	true
+core::net::Ipv4Addr::to_bits	7f.0.0.1	2130706433 127.0.0.4
+core::cmp::Ord::cmp	Ipv4Addr 7f.0.0.1 a9.fe.3.4	Less false
+core::net::IpAddr::is_ipv6	Ipv4Addr 7f.0.0.1	false
+core::net::Ipv4Addr::is_multicast	a.1.2.3	false
+core::ops::BitAnd::bitand	Ipv4Addr a.1.2.3	8.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr a.1.2.3 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr ac.f.0.1	10172.15.0.1
+core::net::Ipv4Addr::to_ipv6_compatible	ac.f.0.1	::ac0f:1
+core::cmp::Ord::cmp	Ipv4Addr ac.f.0.1 ac.f.0.1	Equal true
+core::net::IpAddr::is_multicast	Ipv4Addr ac.f.0.1	false
+core::net::Ipv4Addr::is_private	ac.10.0.1	true
+core::net::Ipv4Addr::octets	ac.10.0.1	[-84, 16, 0, 1] 172.16.0.1
+core::cmp::Ord::cmp	Ipv4Addr ac.10.0.1 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr ac.10.0.1	172.16.0.1
+core::net::Ipv4Addr::is_broadcast	ac.1f.ff.ff	false
+core::ops::BitOr::bitor	Ipv4Addr ac.1f.ff.ff	172.31.255.255
+core::net::IpAddr::is_unspecified	Ipv4Addr ac.1f.ff.ff	false
+core::net::Ipv4Addr::is_unspecified	ac.20.0.0	false
+core::net::Ipv4Addr::to_ipv6_mapped	ac.20.0.0	::ffff:172.32.0.0
+core::cmp::Ord::cmp	Ipv4Addr ac.20.0.0 ac.20.0.0	Equal true
+core::net::IpAddr::is_ipv4	Ipv4Addr ac.20.0.0	true
+core::net::Ipv4Addr::is_link_local	c0.a8.1.1	false
+core::ops::Not::not	Ipv4Addr c0.a8.1.1	63.87.254.254
+core::cmp::Ord::cmp	Ipv4Addr c0.a8.1.1 c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	c0.a9.0.0	192.169.0.0
+core::net::Ipv4Addr::is_documentation	c0.a9.0.0	false
+core::cmp::Ord::cmp	Ipv4Addr c0.a9.0.0 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr c0.a9.0.0	false
+core::net::Ipv4Addr::is_loopback	a9.fe.3.4	false
+core::net::Ipv4Addr::to_bits	a9.fe.3.4	-1442970876 169.254.3.1
+core::cmp::Ord::cmp	Ipv4Addr a9.fe.3.4 a9.fe.3.4	Equal true
+core::net::IpAddr::is_ipv6	Ipv4Addr a9.fe.3.4	false
+core::net::Ipv4Addr::is_multicast	df.ff.ff.ff	false
+core::ops::BitAnd::bitand	Ipv4Addr df.ff.ff.ff	140.16.0.1
+core::cmp::Ord::cmp	Ipv4Addr df.ff.ff.ff 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr e0.0.0.1	9224.0.0.1
+core::net::Ipv4Addr::to_ipv6_compatible	e0.0.0.1	::e000:1
+core::cmp::Ord::cmp	Ipv4Addr e0.0.0.1 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr e0.0.0.1	true
+core::net::Ipv4Addr::is_private	ef.ff.ff.ff	false
+core::net::Ipv4Addr::octets	ef.ff.ff.ff	[-17, -1, -1, -1] 239.255.255.255
+core::cmp::Ord::cmp	Ipv4Addr ef.ff.ff.ff ef.ff.ff.ff	Equal true
+core::net::IpAddr::to_canonical	Ipv4Addr ef.ff.ff.ff	239.255.255.255
+core::net::Ipv4Addr::is_broadcast	f0.0.0.0	false
+core::ops::BitOr::bitor	Ipv4Addr f0.0.0.0	252.16.0.1
+core::net::IpAddr::is_unspecified	Ipv4Addr f0.0.0.0	false
+core::net::Ipv4Addr::is_unspecified	ff.ff.ff.ff	false
+core::net::Ipv4Addr::to_ipv6_mapped	ff.ff.ff.ff	::ffff:255.255.255.255
+core::cmp::Ord::cmp	Ipv4Addr ff.ff.ff.ff ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr ff.ff.ff.ff	true
+core::net::Ipv4Addr::is_link_local	c0.0.2.1	false
+core::ops::Not::not	Ipv4Addr c0.0.2.1	63.255.253.254
+core::cmp::Ord::cmp	Ipv4Addr c0.0.2.1 c0.0.2.1	Equal true
+core::net::Ipv4Addr::new	c6.33.64.7	198.51.100.7
+core::net::Ipv4Addr::is_documentation	c6.33.64.7	true
+core::cmp::Ord::cmp	Ipv4Addr c6.33.64.7 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr c6.33.64.7	false
+core::net::Ipv4Addr::is_loopback	cb.0.71.9	false
+core::net::Ipv4Addr::to_bits	cb.0.71.9	-889163511 203.0.113.12
+core::cmp::Ord::cmp	Ipv4Addr cb.0.71.9 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr cb.0.71.9	false
+core::net::Ipv4Addr::is_multicast	1.2.3.4	false
+core::ops::BitAnd::bitand	Ipv4Addr 1.2.3.4	0.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr 1.2.3.4 1.2.3.4	Equal true
+core::net::Ipv4Addr::new	UNSPECIFIED	0.0.0.0 32
+core::net::Ipv6Addr::is_multicast	0.0.0.0.0.0.0.0	false
+core::ops::BitOr::bitor	Ipv6Addr 0.0.0.0.0.0.0.0	::102:304
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.0 0.0.1.2.3.4.5.6	Less false
+alloc::string::ToString::to_string	Ipv6Addr 0.0.0.0.0.0.0.1	3::1
+core::net::Ipv6Addr::to_canonical	0.0.0.0.0.0.0.1	::1
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.1 0.0.0.0.0.ffff.102.304	Less false
+core::net::IpAddr::is_multicast	Ipv6Addr 0.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unique_local	0.0.0.0.0.0.0.2	false
+core::ops::Not::not	Ipv6Addr 0.0.0.0.0.0.0.2	ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffd
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.2 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 0.0.0.0.0.0.0.2	::2
+core::net::Ipv6Addr::to_ipv4_mapped	0.0.0.0.0.ffff.102.304	Some(1.2.3.4)
+core::net::Ipv6Addr::segments	0.0.0.0.0.ffff.102.304	[0, 0, 0, 0, 0, 65535, 258, 772] ::ffff:1.2.3.4
+core::net::IpAddr::is_unspecified	Ipv6Addr 0.0.0.0.0.ffff.102.304	false
+core::net::Ipv6Addr::is_unspecified	0.0.0.0.0.0.102.304	false
+core::net::Ipv6Addr::to_bits	0.0.0.0.0.0.102.304	16909060 ::102:301
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.102.304 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 0.0.0.0.0.0.102.304	false
+core::net::Ipv6Addr::is_unicast_link_local	0.0.0.0.1.ffff.1.2	false
+core::ops::BitAnd::bitand	Ipv6Addr 0.0.0.0.1.ffff.1.2	::
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.1.ffff.1.2 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	fe80.0.0.0.0.0.0.1	fe80::1
+core::net::Ipv6Addr::to_ipv4	fe80.0.0.0.0.0.0.1	None
+core::cmp::Ord::cmp	Ipv6Addr fe80.0.0.0.0.0.0.1 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr fe80.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_loopback	febf.1.0.0.0.0.0.0	false
+core::net::Ipv6Addr::octets	febf.1.0.0.0.0.0.0	[-2, -65, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] febf:1::
+core::cmp::Ord::cmp	Ipv6Addr febf.1.0.0.0.0.0.0 fc00.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_ipv6	Ipv6Addr febf.1.0.0.0.0.0.0	true
+core::net::Ipv6Addr::is_multicast	fec0.0.0.0.0.0.0.0	false
+core::ops::BitOr::bitor	Ipv6Addr fec0.0.0.0.0.0.0.0	fec0::102:304
+core::cmp::Ord::cmp	Ipv6Addr fec0.0.0.0.0.0.0.0 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr fc00.0.0.0.0.0.0.0	6fc00::
+core::net::Ipv6Addr::to_canonical	fc00.0.0.0.0.0.0.0	fc00::
+core::cmp::Ord::cmp	Ipv6Addr fc00.0.0.0.0.0.0.0 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr fc00.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unique_local	fdff.0.0.1.0.0.0.1	true
+core::ops::Not::not	Ipv6Addr fdff.0.0.1.0.0.0.1	200:ffff:ffff:fffe:ffff:ffff:ffff:fffe
+core::cmp::Ord::cmp	Ipv6Addr fdff.0.0.1.0.0.0.1 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr fdff.0.0.1.0.0.0.1	fdff:0:0:1::1
+core::net::Ipv6Addr::to_ipv4_mapped	fe00.0.0.0.0.0.0.1	None
+core::net::Ipv6Addr::segments	fe00.0.0.0.0.0.0.1	[65024, 0, 0, 0, 0, 0, 0, 1] fe00::1
+core::net::IpAddr::is_unspecified	Ipv6Addr fe00.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unspecified	ff02.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::to_bits	ff02.0.0.0.0.0.0.1	338963523518870617245727861364146307073 ff02::4
+core::cmp::Ord::cmp	Ipv6Addr ff02.0.0.0.0.0.0.1 fe80.0.0.0.0.0.0.1	Greater false
+core::net::IpAddr::is_ipv4	Ipv6Addr ff02.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unicast_link_local	2001.db8.0.0.1.0.0.1	false
+core::ops::BitAnd::bitand	Ipv6Addr 2001.db8.0.0.1.0.0.1	::
+core::cmp::Ord::cmp	Ipv6Addr 2001.db8.0.0.1.0.0.1 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	1.0.0.2.0.0.0.3	1:0:0:2::3
+core::net::Ipv6Addr::to_ipv4	1.0.0.2.0.0.0.3	None
+core::cmp::Ord::cmp	Ipv6Addr 1.0.0.2.0.0.0.3 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 1.0.0.2.0.0.0.3	false
+core::net::Ipv6Addr::is_loopback	1.2.3.4.5.6.7.8	false
+core::net::Ipv6Addr::octets	1.2.3.4.5.6.7.8	[0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0, 7, 0, 8] 1:2:3:4:5:6:7:8
+core::cmp::Ord::cmp	Ipv6Addr 1.2.3.4.5.6.7.8 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 1.2.3.4.5.6.7.8	true
+core::net::Ipv6Addr::is_multicast	0.1.0.1.0.1.0.1	false
+core::ops::BitOr::bitor	Ipv6Addr 0.1.0.1.0.1.0.1	0:1:0:1:0:1:102:305
+core::cmp::Ord::cmp	Ipv6Addr 0.1.0.1.0.1.0.1 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr 1.0.2.3.4.5.6.7	151:0:2:3:4:5:6:7
+core::net::Ipv6Addr::to_canonical	1.0.2.3.4.5.6.7	1:0:2:3:4:5:6:7
+core::cmp::Ord::cmp	Ipv6Addr 1.0.2.3.4.5.6.7 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr 1.0.2.3.4.5.6.7	false
+core::net::Ipv6Addr::is_unique_local	0.0.1.2.3.4.5.6	false
+core::ops::Not::not	Ipv6Addr 0.0.1.2.3.4.5.6	ffff:ffff:fffe:fffd:fffc:fffb:fffa:fff9
+core::cmp::Ord::cmp	Ipv6Addr 0.0.1.2.3.4.5.6 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 0.0.1.2.3.4.5.6	::1:2:3:4:5:6
+core::net::Ipv6Addr::to_ipv4_mapped	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	None
+core::net::Ipv6Addr::segments	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	[65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535] ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::net::IpAddr::is_unspecified	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	false
+core::cmp::Ord::cmp	IpAddr 0 0	Equal true
+core::cmp::Ord::cmp	IpAddr 2 0	Greater false
+core::net::SocketAddr::new	0	10.1.2.3:80 10.1.2.3 80
+core::cmp::Ord::cmp	SocketAddr 0 1	Less false
+core::net::SocketAddr::set_ip	1 1	[fe80::1%4294967295]:65535 fe80::1 65535 7
+core::net::SocketAddr::new	2	[fe80::1%3]:65535 fe80::1 65535 -1
+core::cmp::Ord::cmp	SocketAddr 2 1	Greater false
+core::net::SocketAddr::set_ip	3 1	[fe80::1]:0 fe80::1 0 0
+core::net::SocketAddr::new	4	[fe80::1]:65535 fe80::1 65535 0
+core::cmp::Ord::cmp	SocketAddr 4 1	Less false
+core::str::FromStr::from_str	Ipv6Addr 0	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 1	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 2	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 4	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 5	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 6	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 8	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 9	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 10	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 12	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 13	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 14	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 16	::1
+core::str::FromStr::from_str	SocketAddrV4 17	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 18	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 20	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 21	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 22	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 24	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 25	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 26	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 28	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 29	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 30	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 32	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 33	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 34	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 36	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 37	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 38	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 40	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 41	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 42	1.2.3.4:80
+core::str::FromStr::from_str	Ipv6Addr 44	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 45	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 46	1.2.3.4:80
+core::str::FromStr::from_str	Ipv6Addr 48	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 49	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 50	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 52	::1:80
+core::str::FromStr::from_str	SocketAddrV4 53	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 54	[::1%4294967295]:1
+core::str::FromStr::from_str	Ipv6Addr 56	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 57	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 58	[::1%7]:65535
+core::str::FromStr::from_str	Ipv6Addr 60	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 61	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 62	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 64	invalid IPv6 address syntax
+alloc::string::ToString::to_string	Ipv4Addr 0.0.0.0	70.0.0.0
+core::net::Ipv4Addr::to_ipv6_compatible	0.0.0.0	::
+core::cmp::Ord::cmp	Ipv4Addr 0.0.0.0 ac.f.0.1	Less false
+core::net::IpAddr::is_multicast	Ipv4Addr 0.0.0.0	false
+core::net::Ipv4Addr::is_private	7f.0.0.1	false
+core::net::Ipv4Addr::octets	7f.0.0.1	[127, 0, 0, 1] 127.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr 7f.0.0.1 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr 7f.0.0.1	127.0.0.1
+core::net::Ipv4Addr::is_broadcast	a.1.2.3	false
+core::ops::BitOr::bitor	Ipv4Addr a.1.2.3	174.17.2.3
+core::net::IpAddr::is_unspecified	Ipv4Addr a.1.2.3	false
+core::net::Ipv4Addr::is_unspecified	ac.f.0.1	false
+core::net::Ipv4Addr::to_ipv6_mapped	ac.f.0.1	::ffff:172.15.0.1
+core::cmp::Ord::cmp	Ipv4Addr ac.f.0.1 ac.20.0.0	Less false
+core::net::IpAddr::is_ipv4	Ipv4Addr ac.f.0.1	true
+core::net::Ipv4Addr::is_link_local	ac.10.0.1	false
+core::ops::Not::not	Ipv4Addr ac.10.0.1	83.239.255.254
+core::cmp::Ord::cmp	Ipv4Addr ac.10.0.1 c0.0.2.1	Less false
+core::net::Ipv4Addr::new	ac.1f.ff.ff	172.31.255.255
+core::net::Ipv4Addr::is_documentation	ac.1f.ff.ff	false
+core::cmp::Ord::cmp	Ipv4Addr ac.1f.ff.ff 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr ac.1f.ff.ff	false
+core::net::Ipv4Addr::is_loopback	ac.20.0.0	false
+core::net::Ipv4Addr::to_bits	ac.20.0.0	-1407188992 172.32.0.5
+core::cmp::Ord::cmp	Ipv4Addr ac.20.0.0 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr ac.20.0.0	false
+core::net::Ipv4Addr::is_multicast	c0.a8.1.1	false
+core::ops::BitAnd::bitand	Ipv4Addr c0.a8.1.1	128.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr c0.a8.1.1 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr c0.a9.0.0	11192.169.0.0
+core::net::Ipv4Addr::to_ipv6_compatible	c0.a9.0.0	::c0a9:0
+core::cmp::Ord::cmp	Ipv4Addr c0.a9.0.0 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr c0.a9.0.0	false
+core::net::Ipv4Addr::is_private	a9.fe.3.4	false
+core::net::Ipv4Addr::octets	a9.fe.3.4	[-87, -2, 3, 4] 169.254.3.4
+core::cmp::Ord::cmp	Ipv4Addr a9.fe.3.4 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr a9.fe.3.4	169.254.3.4
+core::net::Ipv4Addr::is_broadcast	df.ff.ff.ff	false
+core::ops::BitOr::bitor	Ipv4Addr df.ff.ff.ff	255.255.255.255
+core::net::IpAddr::is_unspecified	Ipv4Addr df.ff.ff.ff	false
+core::net::Ipv4Addr::is_unspecified	e0.0.0.1	false
+core::net::Ipv4Addr::to_ipv6_mapped	e0.0.0.1	::ffff:224.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr e0.0.0.1 ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr e0.0.0.1	true
+core::net::Ipv4Addr::is_link_local	ef.ff.ff.ff	false
+core::ops::Not::not	Ipv4Addr ef.ff.ff.ff	16.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr ef.ff.ff.ff c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	f0.0.0.0	240.0.0.0
+core::net::Ipv4Addr::is_documentation	f0.0.0.0	false
+core::cmp::Ord::cmp	Ipv4Addr f0.0.0.0 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr f0.0.0.0	false
+core::net::Ipv4Addr::is_loopback	ff.ff.ff.ff	false
+core::net::Ipv4Addr::to_bits	ff.ff.ff.ff	-1 255.255.255.250
+core::cmp::Ord::cmp	Ipv4Addr ff.ff.ff.ff a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr ff.ff.ff.ff	false
+core::net::Ipv4Addr::is_multicast	c0.0.2.1	false
+core::ops::BitAnd::bitand	Ipv4Addr c0.0.2.1	128.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr c0.0.2.1 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr c6.33.64.7	12198.51.100.7
+core::net::Ipv4Addr::to_ipv6_compatible	c6.33.64.7	::c633:6407
+core::cmp::Ord::cmp	Ipv4Addr c6.33.64.7 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr c6.33.64.7	false
+core::net::Ipv4Addr::is_private	cb.0.71.9	false
+core::net::Ipv4Addr::octets	cb.0.71.9	[-53, 0, 113, 9] 203.0.113.9
+core::cmp::Ord::cmp	Ipv4Addr cb.0.71.9 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr cb.0.71.9	203.0.113.9
+core::net::Ipv4Addr::is_broadcast	1.2.3.4	false
+core::ops::BitOr::bitor	Ipv4Addr 1.2.3.4	173.18.3.5
+core::net::IpAddr::is_unspecified	Ipv4Addr 1.2.3.4	false
+core::net::Ipv4Addr::new	BROADCAST	255.255.255.255 32
+core::net::Ipv6Addr::to_ipv4_mapped	0.0.0.0.0.0.0.0	None
+core::net::Ipv6Addr::segments	0.0.0.0.0.0.0.0	[0, 0, 0, 0, 0, 0, 0, 0] ::
+core::net::IpAddr::is_unspecified	Ipv6Addr 0.0.0.0.0.0.0.0	true
+core::net::Ipv6Addr::is_unspecified	0.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::to_bits	0.0.0.0.0.0.0.1	1 ::4
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.1 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 0.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unicast_link_local	0.0.0.0.0.0.0.2	false
+core::ops::BitAnd::bitand	Ipv6Addr 0.0.0.0.0.0.0.2	::
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.2 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	0.0.0.0.0.ffff.102.304	::ffff:1.2.3.4
+core::net::Ipv6Addr::to_ipv4	0.0.0.0.0.ffff.102.304	Some(1.2.3.4)
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.ffff.102.304 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 0.0.0.0.0.ffff.102.304	false
+core::net::Ipv6Addr::is_loopback	0.0.0.0.0.0.102.304	false
+core::net::Ipv6Addr::octets	0.0.0.0.0.0.102.304	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4] ::102:304
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.102.304 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 0.0.0.0.0.0.102.304	true
+core::net::Ipv6Addr::is_multicast	0.0.0.0.1.ffff.1.2	false
+core::ops::BitOr::bitor	Ipv6Addr 0.0.0.0.1.ffff.1.2	::1:ffff:103:306
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.1.ffff.1.2 0.0.1.2.3.4.5.6	Less false
+alloc::string::ToString::to_string	Ipv6Addr fe80.0.0.0.0.0.0.1	7fe80::1
+core::net::Ipv6Addr::to_canonical	fe80.0.0.0.0.0.0.1	fe80::1
+core::cmp::Ord::cmp	Ipv6Addr fe80.0.0.0.0.0.0.1 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr fe80.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unique_local	febf.1.0.0.0.0.0.0	false
+core::ops::Not::not	Ipv6Addr febf.1.0.0.0.0.0.0	140:fffe:ffff:ffff:ffff:ffff:ffff:ffff
+core::cmp::Ord::cmp	Ipv6Addr febf.1.0.0.0.0.0.0 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr febf.1.0.0.0.0.0.0	febf:1::
+core::net::Ipv6Addr::to_ipv4_mapped	fec0.0.0.0.0.0.0.0	None
+core::net::Ipv6Addr::segments	fec0.0.0.0.0.0.0.0	[65216, 0, 0, 0, 0, 0, 0, 0] fec0::
+core::net::IpAddr::is_unspecified	Ipv6Addr fec0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unspecified	fc00.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::to_bits	fc00.0.0.0.0.0.0.0	334965454937798799971759379190646833152 fc00::5
+core::cmp::Ord::cmp	Ipv6Addr fc00.0.0.0.0.0.0.0 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr fc00.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unicast_link_local	fdff.0.0.1.0.0.0.1	false
+core::ops::BitAnd::bitand	Ipv6Addr fdff.0.0.1.0.0.0.1	::
+core::cmp::Ord::cmp	Ipv6Addr fdff.0.0.1.0.0.0.1 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	fe00.0.0.0.0.0.0.1	fe00::1
+core::net::Ipv6Addr::to_ipv4	fe00.0.0.0.0.0.0.1	None
+core::cmp::Ord::cmp	Ipv6Addr fe00.0.0.0.0.0.0.1 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr fe00.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_loopback	ff02.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::octets	ff02.0.0.0.0.0.0.1	[-1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] ff02::1
+core::cmp::Ord::cmp	Ipv6Addr ff02.0.0.0.0.0.0.1 fc00.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_ipv6	Ipv6Addr ff02.0.0.0.0.0.0.1	true
+core::net::Ipv6Addr::is_multicast	2001.db8.0.0.1.0.0.1	false
+core::ops::BitOr::bitor	Ipv6Addr 2001.db8.0.0.1.0.0.1	2001:db8::1:0:102:305
+core::cmp::Ord::cmp	Ipv6Addr 2001.db8.0.0.1.0.0.1 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr 1.0.0.2.0.0.0.3	101:0:0:2::3
+core::net::Ipv6Addr::to_canonical	1.0.0.2.0.0.0.3	1:0:0:2::3
+core::cmp::Ord::cmp	Ipv6Addr 1.0.0.2.0.0.0.3 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr 1.0.0.2.0.0.0.3	false
+core::net::Ipv6Addr::is_unique_local	1.2.3.4.5.6.7.8	false
+core::ops::Not::not	Ipv6Addr 1.2.3.4.5.6.7.8	fffe:fffd:fffc:fffb:fffa:fff9:fff8:fff7
+core::cmp::Ord::cmp	Ipv6Addr 1.2.3.4.5.6.7.8 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 1.2.3.4.5.6.7.8	1:2:3:4:5:6:7:8
+core::net::Ipv6Addr::to_ipv4_mapped	0.1.0.1.0.1.0.1	None
+core::net::Ipv6Addr::segments	0.1.0.1.0.1.0.1	[0, 1, 0, 1, 0, 1, 0, 1] 0:1:0:1:0:1:0:1
+core::net::IpAddr::is_unspecified	Ipv6Addr 0.1.0.1.0.1.0.1	false
+core::net::Ipv6Addr::is_unspecified	1.0.2.3.4.5.6.7	false
+core::net::Ipv6Addr::to_bits	1.0.2.3.4.5.6.7	5192296860952734609117897189359623 1:0:2:3:4:5:6:2
+core::cmp::Ord::cmp	Ipv6Addr 1.0.2.3.4.5.6.7 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 1.0.2.3.4.5.6.7	false
+core::net::Ipv6Addr::is_unicast_link_local	0.0.1.2.3.4.5.6	false
+core::ops::BitAnd::bitand	Ipv6Addr 0.0.1.2.3.4.5.6	::4
+core::cmp::Ord::cmp	Ipv6Addr 0.0.1.2.3.4.5.6 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::net::Ipv6Addr::to_ipv4	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	None
+core::cmp::Ord::cmp	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	false
+core::cmp::Ord::cmp	IpAddr 0 1	Less false
+core::cmp::Ord::cmp	IpAddr 2 1	Less false
+core::net::SocketAddr::is_ipv4	0	true false
+core::cmp::Ord::cmp	SocketAddr 0 2	Less false
+core::net::SocketAddr::set_ip	1 2	255.255.255.255:65535 255.255.255.255 65535
+core::net::SocketAddr::is_ipv4	2	false true
+core::cmp::Ord::cmp	SocketAddr 2 2	Equal true
+core::net::SocketAddr::set_ip	3 2	255.255.255.255:0 255.255.255.255 0
+core::net::SocketAddr::is_ipv4	4	false true
+core::cmp::Ord::cmp	SocketAddr 4 2	Less false
+core::str::FromStr::from_str	IpAddr 0	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 1	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 3	0.0.0.0
+core::str::FromStr::from_str	IpAddr 4	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 5	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 7	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 8	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 9	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 11	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 12	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 13	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 15	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 16	::1
+core::str::FromStr::from_str	SocketAddrV6 17	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 19	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 20	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 21	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 23	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 24	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 25	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 27	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 28	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 29	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 31	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 32	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 33	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 35	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 36	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 37	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 39	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 40	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 41	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 43	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 44	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 45	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 47	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 48	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 49	[::1]:80
+core::str::FromStr::from_str	Ipv4Addr 51	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 52	::1:80
+core::str::FromStr::from_str	SocketAddrV6 53	[::1%5]:80
+core::str::FromStr::from_str	Ipv4Addr 55	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 56	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 57	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 59	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 60	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 61	[::ffff:1.2.3.4%2]:9
+core::str::FromStr::from_str	Ipv4Addr 63	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 64	invalid IP address syntax
+core::net::Ipv4Addr::is_unspecified	0.0.0.0	true
+core::net::Ipv4Addr::to_ipv6_mapped	0.0.0.0	::ffff:0.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr 0.0.0.0 ac.20.0.0	Less false
+core::net::IpAddr::is_ipv4	Ipv4Addr 0.0.0.0	true
+core::net::Ipv4Addr::is_link_local	7f.0.0.1	false
+core::ops::Not::not	Ipv4Addr 7f.0.0.1	128.255.255.254
+core::cmp::Ord::cmp	Ipv4Addr 7f.0.0.1 c0.0.2.1	Less false
+core::net::Ipv4Addr::new	a.1.2.3	10.1.2.3
+core::net::Ipv4Addr::is_documentation	a.1.2.3	false
+core::cmp::Ord::cmp	Ipv4Addr a.1.2.3 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr a.1.2.3	false
+core::net::Ipv4Addr::is_loopback	ac.f.0.1	false
+core::net::Ipv4Addr::to_bits	ac.f.0.1	-1408303103 172.15.0.4
+core::cmp::Ord::cmp	Ipv4Addr ac.f.0.1 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr ac.f.0.1	false
+core::net::Ipv4Addr::is_multicast	ac.10.0.1	false
+core::ops::BitAnd::bitand	Ipv4Addr ac.10.0.1	172.16.0.1
+core::cmp::Ord::cmp	Ipv4Addr ac.10.0.1 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr ac.1f.ff.ff	14172.31.255.255
+core::net::Ipv4Addr::to_ipv6_compatible	ac.1f.ff.ff	::ac1f:ffff
+core::cmp::Ord::cmp	Ipv4Addr ac.1f.ff.ff ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr ac.1f.ff.ff	false
+core::net::Ipv4Addr::is_private	ac.20.0.0	false
+core::net::Ipv4Addr::octets	ac.20.0.0	[-84, 32, 0, 0] 172.32.0.0
+core::cmp::Ord::cmp	Ipv4Addr ac.20.0.0 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr ac.20.0.0	172.32.0.0
+core::net::Ipv4Addr::is_broadcast	c0.a8.1.1	false
+core::ops::BitOr::bitor	Ipv4Addr c0.a8.1.1	236.184.1.1
+core::net::IpAddr::is_unspecified	Ipv4Addr c0.a8.1.1	false
+core::net::Ipv4Addr::is_unspecified	c0.a9.0.0	false
+core::net::Ipv4Addr::to_ipv6_mapped	c0.a9.0.0	::ffff:192.169.0.0
+core::cmp::Ord::cmp	Ipv4Addr c0.a9.0.0 ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr c0.a9.0.0	true
+core::net::Ipv4Addr::is_link_local	a9.fe.3.4	true
+core::ops::Not::not	Ipv4Addr a9.fe.3.4	86.1.252.251
+core::cmp::Ord::cmp	Ipv4Addr a9.fe.3.4 c0.0.2.1	Less false
+core::net::Ipv4Addr::new	df.ff.ff.ff	223.255.255.255
+core::net::Ipv4Addr::is_documentation	df.ff.ff.ff	false
+core::cmp::Ord::cmp	Ipv4Addr df.ff.ff.ff 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr df.ff.ff.ff	false
+core::net::Ipv4Addr::is_loopback	e0.0.0.1	false
+core::net::Ipv4Addr::to_bits	e0.0.0.1	-536870911 224.0.0.4
+core::cmp::Ord::cmp	Ipv4Addr e0.0.0.1 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr e0.0.0.1	false
+core::net::Ipv4Addr::is_multicast	ef.ff.ff.ff	true
+core::ops::BitAnd::bitand	Ipv4Addr ef.ff.ff.ff	172.16.0.1
+core::cmp::Ord::cmp	Ipv4Addr ef.ff.ff.ff 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr f0.0.0.0	9240.0.0.0
+core::net::Ipv4Addr::to_ipv6_compatible	f0.0.0.0	::f000:0
+core::cmp::Ord::cmp	Ipv4Addr f0.0.0.0 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr f0.0.0.0	false
+core::net::Ipv4Addr::is_private	ff.ff.ff.ff	false
+core::net::Ipv4Addr::octets	ff.ff.ff.ff	[-1, -1, -1, -1] 255.255.255.255
+core::cmp::Ord::cmp	Ipv4Addr ff.ff.ff.ff ef.ff.ff.ff	Greater false
+core::net::IpAddr::to_canonical	Ipv4Addr ff.ff.ff.ff	255.255.255.255
+core::net::Ipv4Addr::is_broadcast	c0.0.2.1	false
+core::ops::BitOr::bitor	Ipv4Addr c0.0.2.1	236.16.2.1
+core::net::IpAddr::is_unspecified	Ipv4Addr c0.0.2.1	false
+core::net::Ipv4Addr::is_unspecified	c6.33.64.7	false
+core::net::Ipv4Addr::to_ipv6_mapped	c6.33.64.7	::ffff:198.51.100.7
+core::cmp::Ord::cmp	Ipv4Addr c6.33.64.7 ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr c6.33.64.7	true
+core::net::Ipv4Addr::is_link_local	cb.0.71.9	false
+core::ops::Not::not	Ipv4Addr cb.0.71.9	52.255.142.246
+core::cmp::Ord::cmp	Ipv4Addr cb.0.71.9 c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	1.2.3.4	1.2.3.4
+core::net::Ipv4Addr::is_documentation	1.2.3.4	false
+core::cmp::Ord::cmp	Ipv4Addr 1.2.3.4 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr 1.2.3.4	false
+core::net::Ipv6Addr::new	0.0.0.0.0.0.0.0	::
+core::net::Ipv6Addr::to_ipv4	0.0.0.0.0.0.0.0	Some(0.0.0.0)
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.0 0.0.0.0.0.0.0.0	Equal true
+core::net::IpAddr::is_loopback	Ipv6Addr 0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_loopback	0.0.0.0.0.0.0.1	true
+core::net::Ipv6Addr::octets	0.0.0.0.0.0.0.1	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] ::1
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.1 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 0.0.0.0.0.0.0.1	true
+core::net::Ipv6Addr::is_multicast	0.0.0.0.0.0.0.2	false
+core::ops::BitOr::bitor	Ipv6Addr 0.0.0.0.0.0.0.2	::102:306
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.2 0.0.1.2.3.4.5.6	Less false
+alloc::string::ToString::to_string	Ipv6Addr 0.0.0.0.0.ffff.102.304	14::ffff:1.2.3.4
+core::net::Ipv6Addr::to_canonical	0.0.0.0.0.ffff.102.304	1.2.3.4
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.ffff.102.304 0.0.0.0.0.ffff.102.304	Equal true
+core::net::IpAddr::is_multicast	Ipv6Addr 0.0.0.0.0.ffff.102.304	false
+core::net::Ipv6Addr::is_unique_local	0.0.0.0.0.0.102.304	false
+core::ops::Not::not	Ipv6Addr 0.0.0.0.0.0.102.304	ffff:ffff:ffff:ffff:ffff:ffff:fefd:fcfb
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.102.304 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 0.0.0.0.0.0.102.304	::102:304
+core::net::Ipv6Addr::to_ipv4_mapped	0.0.0.0.1.ffff.1.2	None
+core::net::Ipv6Addr::segments	0.0.0.0.1.ffff.1.2	[0, 0, 0, 0, 1, 65535, 1, 2] ::1:ffff:1:2
+core::net::IpAddr::is_unspecified	Ipv6Addr 0.0.0.0.1.ffff.1.2	false
+core::net::Ipv6Addr::is_unspecified	fe80.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::to_bits	fe80.0.0.0.0.0.0.1	338288524927261089654018896841347694593 fe80::4
+core::cmp::Ord::cmp	Ipv6Addr fe80.0.0.0.0.0.0.1 fe80.0.0.0.0.0.0.1	Equal true
+core::net::IpAddr::is_ipv4	Ipv6Addr fe80.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unicast_link_local	febf.1.0.0.0.0.0.0	true
+core::ops::BitAnd::bitand	Ipv6Addr febf.1.0.0.0.0.0.0	::
+core::cmp::Ord::cmp	Ipv6Addr febf.1.0.0.0.0.0.0 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	fec0.0.0.0.0.0.0.0	fec0::
+core::net::Ipv6Addr::to_ipv4	fec0.0.0.0.0.0.0.0	None
+core::cmp::Ord::cmp	Ipv6Addr fec0.0.0.0.0.0.0.0 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr fec0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_loopback	fc00.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::octets	fc00.0.0.0.0.0.0.0	[-4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] fc00::
+core::cmp::Ord::cmp	Ipv6Addr fc00.0.0.0.0.0.0.0 fc00.0.0.0.0.0.0.0	Equal true
+core::net::IpAddr::is_ipv6	Ipv6Addr fc00.0.0.0.0.0.0.0	true
+core::net::Ipv6Addr::is_multicast	fdff.0.0.1.0.0.0.1	false
+core::ops::BitOr::bitor	Ipv6Addr fdff.0.0.1.0.0.0.1	fdff::1:0:0:102:305
+core::cmp::Ord::cmp	Ipv6Addr fdff.0.0.1.0.0.0.1 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr fe00.0.0.0.0.0.0.1	7fe00::1
+core::net::Ipv6Addr::to_canonical	fe00.0.0.0.0.0.0.1	fe00::1
+core::cmp::Ord::cmp	Ipv6Addr fe00.0.0.0.0.0.0.1 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr fe00.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unique_local	ff02.0.0.0.0.0.0.1	false
+core::ops::Not::not	Ipv6Addr ff02.0.0.0.0.0.0.1	fd:ffff:ffff:ffff:ffff:ffff:ffff:fffe
+core::cmp::Ord::cmp	Ipv6Addr ff02.0.0.0.0.0.0.1 ff02.0.0.0.0.0.0.1	Equal true
+core::net::IpAddr::to_canonical	Ipv6Addr ff02.0.0.0.0.0.0.1	ff02::1
+core::net::Ipv6Addr::to_ipv4_mapped	2001.db8.0.0.1.0.0.1	None
+core::net::Ipv6Addr::segments	2001.db8.0.0.1.0.0.1	[8193, 3512, 0, 0, 1, 0, 0, 1] 2001:db8::1:0:0:1
+core::net::IpAddr::is_unspecified	Ipv6Addr 2001.db8.0.0.1.0.0.1	false
+core::net::Ipv6Addr::is_unspecified	1.0.0.2.0.0.0.3	false
+core::net::Ipv6Addr::to_bits	1.0.0.2.0.0.0.3	5192296858534864522018643748323331 1:0:0:2::6
+core::cmp::Ord::cmp	Ipv6Addr 1.0.0.2.0.0.0.3 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 1.0.0.2.0.0.0.3	false
+core::net::Ipv6Addr::is_unicast_link_local	1.2.3.4.5.6.7.8	false
+core::ops::BitAnd::bitand	Ipv6Addr 1.2.3.4.5.6.7.8	::2:0
+core::cmp::Ord::cmp	Ipv6Addr 1.2.3.4.5.6.7.8 1.2.3.4.5.6.7.8	Equal true
+core::net::Ipv6Addr::new	0.1.0.1.0.1.0.1	0:1:0:1:0:1:0:1
+core::net::Ipv6Addr::to_ipv4	0.1.0.1.0.1.0.1	None
+core::cmp::Ord::cmp	Ipv6Addr 0.1.0.1.0.1.0.1 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 0.1.0.1.0.1.0.1	false
+core::net::Ipv6Addr::is_loopback	1.0.2.3.4.5.6.7	false
+core::net::Ipv6Addr::octets	1.0.2.3.4.5.6.7	[0, 1, 0, 0, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0, 7] 1:0:2:3:4:5:6:7
+core::cmp::Ord::cmp	Ipv6Addr 1.0.2.3.4.5.6.7 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 1.0.2.3.4.5.6.7	true
+core::net::Ipv6Addr::is_multicast	0.0.1.2.3.4.5.6	false
+core::ops::BitOr::bitor	Ipv6Addr 0.0.1.2.3.4.5.6	::1:2:3:4:107:306
+core::cmp::Ord::cmp	Ipv6Addr 0.0.1.2.3.4.5.6 0.0.1.2.3.4.5.6	Equal true
+alloc::string::ToString::to_string	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	39ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::net::Ipv6Addr::to_canonical	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::cmp::Ord::cmp	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	true
+core::cmp::Ord::cmp	IpAddr 0 2	Less false
+core::cmp::Ord::cmp	IpAddr 2 2	Equal true
+core::net::SocketAddr::set_port	0	10.1.2.3:99 10.1.2.3 99
+core::cmp::Ord::cmp	SocketAddr 0 3	Less false
+core::net::SocketAddr::set_ip	1 3	[::%4294967295]:65535 :: 65535 7
+core::net::SocketAddr::set_port	2	[fe80::1%3]:99 fe80::1 99 -1
+core::cmp::Ord::cmp	SocketAddr 2 3	Greater false
+core::net::SocketAddr::set_ip	3 3	[::]:0 :: 0 0
+core::net::SocketAddr::set_port	4	[fe80::1]:99 fe80::1 99 0
+core::cmp::Ord::cmp	SocketAddr 4 3	Greater false
+core::str::FromStr::from_str	SocketAddrV4 0	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 1	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 3	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 4	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 5	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 7	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 8	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 9	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 11	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 12	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 13	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 15	::
+core::str::FromStr::from_str	SocketAddrV4 16	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 17	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 19	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 20	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 21	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 23	1:2:3:4:5:6:7:8
+core::str::FromStr::from_str	SocketAddrV4 24	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 25	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 27	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 28	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 29	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 31	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 32	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 33	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 35	1:2:3:4:5:6:102:304
+core::str::FromStr::from_str	SocketAddrV4 36	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 37	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 39	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 40	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 41	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 43	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 44	1.2.3.4:65535
+core::str::FromStr::from_str	SocketAddr 45	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 47	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 48	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 49	[::1]:80
+core::str::FromStr::from_str	Ipv6Addr 51	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 52	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 53	[::1%5]:80
+core::str::FromStr::from_str	Ipv6Addr 55	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 56	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 57	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 59	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 60	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 61	[::ffff:1.2.3.4%2]:9
+core::str::FromStr::from_str	Ipv6Addr 63	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 64	invalid IPv4 socket address syntax
+core::net::Ipv4Addr::is_loopback	0.0.0.0	false
+core::net::Ipv4Addr::to_bits	0.0.0.0	0 0.0.0.5
+core::cmp::Ord::cmp	Ipv4Addr 0.0.0.0 a9.fe.3.4	Less false
+core::net::IpAddr::is_ipv6	Ipv4Addr 0.0.0.0	false
+core::net::Ipv4Addr::is_multicast	7f.0.0.1	false
+core::ops::BitAnd::bitand	Ipv4Addr 7f.0.0.1	44.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr 7f.0.0.1 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr a.1.2.3	810.1.2.3
+core::net::Ipv4Addr::to_ipv6_compatible	a.1.2.3	::a01:203
+core::cmp::Ord::cmp	Ipv4Addr a.1.2.3 ac.f.0.1	Less false
+core::net::IpAddr::is_multicast	Ipv4Addr a.1.2.3	false
+core::net::Ipv4Addr::is_private	ac.f.0.1	false
+core::net::Ipv4Addr::octets	ac.f.0.1	[-84, 15, 0, 1] 172.15.0.1
+core::cmp::Ord::cmp	Ipv4Addr ac.f.0.1 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr ac.f.0.1	172.15.0.1
+core::net::Ipv4Addr::is_broadcast	ac.10.0.1	false
+core::ops::BitOr::bitor	Ipv4Addr ac.10.0.1	172.16.0.1
+core::net::IpAddr::is_unspecified	Ipv4Addr ac.10.0.1	false
+core::net::Ipv4Addr::is_unspecified	ac.1f.ff.ff	false
+core::net::Ipv4Addr::to_ipv6_mapped	ac.1f.ff.ff	::ffff:172.31.255.255
+core::cmp::Ord::cmp	Ipv4Addr ac.1f.ff.ff ac.20.0.0	Less false
+core::net::IpAddr::is_ipv4	Ipv4Addr ac.1f.ff.ff	true
+core::net::Ipv4Addr::is_link_local	ac.20.0.0	false
+core::ops::Not::not	Ipv4Addr ac.20.0.0	83.223.255.255
+core::cmp::Ord::cmp	Ipv4Addr ac.20.0.0 c0.0.2.1	Less false
+core::net::Ipv4Addr::new	c0.a8.1.1	192.168.1.1
+core::net::Ipv4Addr::is_documentation	c0.a8.1.1	false
+core::cmp::Ord::cmp	Ipv4Addr c0.a8.1.1 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr c0.a8.1.1	false
+core::net::Ipv4Addr::is_loopback	c0.a9.0.0	false
+core::net::Ipv4Addr::to_bits	c0.a9.0.0	-1062666240 192.169.0.5
+core::cmp::Ord::cmp	Ipv4Addr c0.a9.0.0 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr c0.a9.0.0	false
+core::net::Ipv4Addr::is_multicast	a9.fe.3.4	false
+core::ops::BitAnd::bitand	Ipv4Addr a9.fe.3.4	168.16.0.0
+core::cmp::Ord::cmp	Ipv4Addr a9.fe.3.4 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr df.ff.ff.ff	15223.255.255.255
+core::net::Ipv4Addr::to_ipv6_compatible	df.ff.ff.ff	::dfff:ffff
+core::cmp::Ord::cmp	Ipv4Addr df.ff.ff.ff ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr df.ff.ff.ff	false
+core::net::Ipv4Addr::is_private	e0.0.0.1	false
+core::net::Ipv4Addr::octets	e0.0.0.1	[-32, 0, 0, 1] 224.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr e0.0.0.1 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr e0.0.0.1	224.0.0.1
+core::net::Ipv4Addr::is_broadcast	ef.ff.ff.ff	false
+core::ops::BitOr::bitor	Ipv4Addr ef.ff.ff.ff	239.255.255.255
+core::net::IpAddr::is_unspecified	Ipv4Addr ef.ff.ff.ff	false
+core::net::Ipv4Addr::is_unspecified	f0.0.0.0	false
+core::net::Ipv4Addr::to_ipv6_mapped	f0.0.0.0	::ffff:240.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr f0.0.0.0 ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr f0.0.0.0	true
+core::net::Ipv4Addr::is_link_local	ff.ff.ff.ff	false
+core::ops::Not::not	Ipv4Addr ff.ff.ff.ff	0.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr ff.ff.ff.ff c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	c0.0.2.1	192.0.2.1
+core::net::Ipv4Addr::is_documentation	c0.0.2.1	true
+core::cmp::Ord::cmp	Ipv4Addr c0.0.2.1 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr c0.0.2.1	false
+core::net::Ipv4Addr::is_loopback	c6.33.64.7	false
+core::net::Ipv4Addr::to_bits	c6.33.64.7	-969710585 198.51.100.2
+core::cmp::Ord::cmp	Ipv4Addr c6.33.64.7 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr c6.33.64.7	false
+core::net::Ipv4Addr::is_multicast	cb.0.71.9	false
+core::ops::BitAnd::bitand	Ipv4Addr cb.0.71.9	136.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr cb.0.71.9 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr 1.2.3.4	71.2.3.4
+core::net::Ipv4Addr::to_ipv6_compatible	1.2.3.4	::102:304
+core::cmp::Ord::cmp	Ipv4Addr 1.2.3.4 ac.f.0.1	Less false
+core::net::IpAddr::is_multicast	Ipv4Addr 1.2.3.4	false
+alloc::string::ToString::to_string	Ipv6Addr 0.0.0.0.0.0.0.0	2::
+core::net::Ipv6Addr::to_canonical	0.0.0.0.0.0.0.0	::
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.0 0.0.0.0.0.ffff.102.304	Less false
+core::net::IpAddr::is_multicast	Ipv6Addr 0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unique_local	0.0.0.0.0.0.0.1	false
+core::ops::Not::not	Ipv6Addr 0.0.0.0.0.0.0.1	ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffe
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.1 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 0.0.0.0.0.0.0.1	::1
+core::net::Ipv6Addr::to_ipv4_mapped	0.0.0.0.0.0.0.2	None
+core::net::Ipv6Addr::segments	0.0.0.0.0.0.0.2	[0, 0, 0, 0, 0, 0, 0, 2] ::2
+core::net::IpAddr::is_unspecified	Ipv6Addr 0.0.0.0.0.0.0.2	false
+core::net::Ipv6Addr::is_unspecified	0.0.0.0.0.ffff.102.304	false
+core::net::Ipv6Addr::to_bits	0.0.0.0.0.ffff.102.304	281470698652420 ::ffff:1.2.3.1
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.ffff.102.304 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 0.0.0.0.0.ffff.102.304	false
+core::net::Ipv6Addr::is_unicast_link_local	0.0.0.0.0.0.102.304	false
+core::ops::BitAnd::bitand	Ipv6Addr 0.0.0.0.0.0.102.304	::102:304
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.102.304 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	0.0.0.0.1.ffff.1.2	::1:ffff:1:2
+core::net::Ipv6Addr::to_ipv4	0.0.0.0.1.ffff.1.2	None
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.1.ffff.1.2 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 0.0.0.0.1.ffff.1.2	false
+core::net::Ipv6Addr::is_loopback	fe80.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::octets	fe80.0.0.0.0.0.0.1	[-2, -128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] fe80::1
+core::cmp::Ord::cmp	Ipv6Addr fe80.0.0.0.0.0.0.1 fc00.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_ipv6	Ipv6Addr fe80.0.0.0.0.0.0.1	true
+core::net::Ipv6Addr::is_multicast	febf.1.0.0.0.0.0.0	false
+core::ops::BitOr::bitor	Ipv6Addr febf.1.0.0.0.0.0.0	febf:1::102:304
+core::cmp::Ord::cmp	Ipv6Addr febf.1.0.0.0.0.0.0 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr fec0.0.0.0.0.0.0.0	6fec0::
+core::net::Ipv6Addr::to_canonical	fec0.0.0.0.0.0.0.0	fec0::
+core::cmp::Ord::cmp	Ipv6Addr fec0.0.0.0.0.0.0.0 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr fec0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unique_local	fc00.0.0.0.0.0.0.0	true
+core::ops::Not::not	Ipv6Addr fc00.0.0.0.0.0.0.0	3ff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::cmp::Ord::cmp	Ipv6Addr fc00.0.0.0.0.0.0.0 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr fc00.0.0.0.0.0.0.0	fc00::
+core::net::Ipv6Addr::to_ipv4_mapped	fdff.0.0.1.0.0.0.1	None
+core::net::Ipv6Addr::segments	fdff.0.0.1.0.0.0.1	[65023, 0, 0, 1, 0, 0, 0, 1] fdff:0:0:1::1
+core::net::IpAddr::is_unspecified	Ipv6Addr fdff.0.0.1.0.0.0.1	false
+core::net::Ipv6Addr::is_unspecified	fe00.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::to_bits	fe00.0.0.0.0.0.0.1	337623910929368631717566993311207522305 fe00::4
+core::cmp::Ord::cmp	Ipv6Addr fe00.0.0.0.0.0.0.1 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr fe00.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unicast_link_local	ff02.0.0.0.0.0.0.1	false
+core::ops::BitAnd::bitand	Ipv6Addr ff02.0.0.0.0.0.0.1	::
+core::cmp::Ord::cmp	Ipv6Addr ff02.0.0.0.0.0.0.1 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	2001.db8.0.0.1.0.0.1	2001:db8::1:0:0:1
+core::net::Ipv6Addr::to_ipv4	2001.db8.0.0.1.0.0.1	None
+core::cmp::Ord::cmp	Ipv6Addr 2001.db8.0.0.1.0.0.1 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 2001.db8.0.0.1.0.0.1	false
+core::net::Ipv6Addr::is_loopback	1.0.0.2.0.0.0.3	false
+core::net::Ipv6Addr::octets	1.0.0.2.0.0.0.3	[0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3] 1:0:0:2::3
+core::cmp::Ord::cmp	Ipv6Addr 1.0.0.2.0.0.0.3 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 1.0.0.2.0.0.0.3	true
+core::net::Ipv6Addr::is_multicast	1.2.3.4.5.6.7.8	false
+core::ops::BitOr::bitor	Ipv6Addr 1.2.3.4.5.6.7.8	1:2:3:4:5:6:107:30c
+core::cmp::Ord::cmp	Ipv6Addr 1.2.3.4.5.6.7.8 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr 0.1.0.1.0.1.0.1	150:1:0:1:0:1:0:1
+core::net::Ipv6Addr::to_canonical	0.1.0.1.0.1.0.1	0:1:0:1:0:1:0:1
+core::cmp::Ord::cmp	Ipv6Addr 0.1.0.1.0.1.0.1 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr 0.1.0.1.0.1.0.1	false
+core::net::Ipv6Addr::is_unique_local	1.0.2.3.4.5.6.7	false
+core::ops::Not::not	Ipv6Addr 1.0.2.3.4.5.6.7	fffe:ffff:fffd:fffc:fffb:fffa:fff9:fff8
+core::cmp::Ord::cmp	Ipv6Addr 1.0.2.3.4.5.6.7 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 1.0.2.3.4.5.6.7	1:0:2:3:4:5:6:7
+core::net::Ipv6Addr::to_ipv4_mapped	0.0.1.2.3.4.5.6	None
+core::net::Ipv6Addr::segments	0.0.1.2.3.4.5.6	[0, 0, 1, 2, 3, 4, 5, 6] ::1:2:3:4:5:6
+core::net::IpAddr::is_unspecified	Ipv6Addr 0.0.1.2.3.4.5.6	false
+core::net::Ipv6Addr::is_unspecified	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	false
+core::net::Ipv6Addr::to_bits	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	340282366920938463463374607431768211455 ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffa
+core::cmp::Ord::cmp	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff fe80.0.0.0.0.0.0.1	Greater false
+core::net::IpAddr::is_ipv4	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	false
+core::cmp::Ord::cmp	IpAddr 0 3	Less false
+core::cmp::Ord::cmp	IpAddr 2 3	Less false
+core::net::SocketAddr::set_ip	0 0	10.1.2.3:80 10.1.2.3 80
+core::cmp::Ord::cmp	SocketAddr 0 4	Less false
+core::cmp::Ord::cmp	SocketAddr 1 0	Greater false
+core::net::SocketAddr::set_ip	2 0	10.1.2.3:65535 10.1.2.3 65535
+core::cmp::Ord::cmp	SocketAddr 2 4	Greater false
+core::cmp::Ord::cmp	SocketAddr 3 0	Greater false
+core::net::SocketAddr::set_ip	4 0	10.1.2.3:65535 10.1.2.3 65535
+core::cmp::Ord::cmp	SocketAddr 4 4	Equal true
+core::str::FromStr::from_str	SocketAddrV6 0	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 2	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 3	0.0.0.0
+core::str::FromStr::from_str	SocketAddrV6 4	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 6	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 7	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 8	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 10	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 11	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 12	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 14	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 15	::
+core::str::FromStr::from_str	SocketAddrV6 16	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 18	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 19	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 20	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 22	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 23	1:2:3:4:5:6:7:8
+core::str::FromStr::from_str	SocketAddrV6 24	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 26	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 27	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 28	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 30	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 31	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 32	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 34	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 35	1:2:3:4:5:6:102:304
+core::str::FromStr::from_str	SocketAddrV6 36	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 38	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 39	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 40	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 42	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 43	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 44	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 46	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 47	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 48	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 50	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 51	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 52	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 54	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 55	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 56	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 58	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 59	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 60	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 62	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 63	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 64	invalid IPv6 socket address syntax
+core::net::Ipv4Addr::is_private	0.0.0.0	false
+core::net::Ipv4Addr::octets	0.0.0.0	[0, 0, 0, 0] 0.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr 0.0.0.0 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr 0.0.0.0	0.0.0.0
+core::net::Ipv4Addr::is_broadcast	7f.0.0.1	false
+core::ops::BitOr::bitor	Ipv4Addr 7f.0.0.1	255.16.0.1
+core::net::IpAddr::is_unspecified	Ipv4Addr 7f.0.0.1	false
+core::net::Ipv4Addr::is_unspecified	a.1.2.3	false
+core::net::Ipv4Addr::to_ipv6_mapped	a.1.2.3	::ffff:10.1.2.3
+core::cmp::Ord::cmp	Ipv4Addr a.1.2.3 ac.20.0.0	Less false
+core::net::IpAddr::is_ipv4	Ipv4Addr a.1.2.3	true
+core::net::Ipv4Addr::is_link_local	ac.f.0.1	false
+core::ops::Not::not	Ipv4Addr ac.f.0.1	83.240.255.254
+core::cmp::Ord::cmp	Ipv4Addr ac.f.0.1 c0.0.2.1	Less false
+core::net::Ipv4Addr::new	ac.10.0.1	172.16.0.1
+core::net::Ipv4Addr::is_documentation	ac.10.0.1	false
+core::cmp::Ord::cmp	Ipv4Addr ac.10.0.1 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr ac.10.0.1	false
+core::net::Ipv4Addr::is_loopback	ac.1f.ff.ff	false
+core::net::Ipv4Addr::to_bits	ac.1f.ff.ff	-1407188993 172.31.255.250
+core::cmp::Ord::cmp	Ipv4Addr ac.1f.ff.ff a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr ac.1f.ff.ff	false
+core::net::Ipv4Addr::is_multicast	ac.20.0.0	false
+core::ops::BitAnd::bitand	Ipv4Addr ac.20.0.0	172.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr ac.20.0.0 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr c0.a8.1.1	11192.168.1.1
+core::net::Ipv4Addr::to_ipv6_compatible	c0.a8.1.1	::c0a8:101
+core::cmp::Ord::cmp	Ipv4Addr c0.a8.1.1 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr c0.a8.1.1	false
+core::net::Ipv4Addr::is_private	c0.a9.0.0	false
+core::net::Ipv4Addr::octets	c0.a9.0.0	[-64, -87, 0, 0] 192.169.0.0
+core::cmp::Ord::cmp	Ipv4Addr c0.a9.0.0 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr c0.a9.0.0	192.169.0.0
+core::net::Ipv4Addr::is_broadcast	a9.fe.3.4	false
+core::ops::BitOr::bitor	Ipv4Addr a9.fe.3.4	173.254.3.5
+core::net::IpAddr::is_unspecified	Ipv4Addr a9.fe.3.4	false
+core::net::Ipv4Addr::is_unspecified	df.ff.ff.ff	false
+core::net::Ipv4Addr::to_ipv6_mapped	df.ff.ff.ff	::ffff:223.255.255.255
+core::cmp::Ord::cmp	Ipv4Addr df.ff.ff.ff ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr df.ff.ff.ff	true
+core::net::Ipv4Addr::is_link_local	e0.0.0.1	false
+core::ops::Not::not	Ipv4Addr e0.0.0.1	31.255.255.254
+core::cmp::Ord::cmp	Ipv4Addr e0.0.0.1 c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	ef.ff.ff.ff	239.255.255.255
+core::net::Ipv4Addr::is_documentation	ef.ff.ff.ff	false
+core::cmp::Ord::cmp	Ipv4Addr ef.ff.ff.ff 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr ef.ff.ff.ff	false
+core::net::Ipv4Addr::is_loopback	f0.0.0.0	false
+core::net::Ipv4Addr::to_bits	f0.0.0.0	-268435456 240.0.0.5
+core::cmp::Ord::cmp	Ipv4Addr f0.0.0.0 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr f0.0.0.0	false
+core::net::Ipv4Addr::is_multicast	ff.ff.ff.ff	false
+core::ops::BitAnd::bitand	Ipv4Addr ff.ff.ff.ff	172.16.0.1
+core::cmp::Ord::cmp	Ipv4Addr ff.ff.ff.ff 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr c0.0.2.1	9192.0.2.1
+core::net::Ipv4Addr::to_ipv6_compatible	c0.0.2.1	::c000:201
+core::cmp::Ord::cmp	Ipv4Addr c0.0.2.1 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr c0.0.2.1	false
+core::net::Ipv4Addr::is_private	c6.33.64.7	false
+core::net::Ipv4Addr::octets	c6.33.64.7	[-58, 51, 100, 7] 198.51.100.7
+core::cmp::Ord::cmp	Ipv4Addr c6.33.64.7 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr c6.33.64.7	198.51.100.7
+core::net::Ipv4Addr::is_broadcast	cb.0.71.9	false
+core::ops::BitOr::bitor	Ipv4Addr cb.0.71.9	239.16.113.9
+core::net::IpAddr::is_unspecified	Ipv4Addr cb.0.71.9	false
+core::net::Ipv4Addr::is_unspecified	1.2.3.4	false
+core::net::Ipv4Addr::to_ipv6_mapped	1.2.3.4	::ffff:1.2.3.4
+core::cmp::Ord::cmp	Ipv4Addr 1.2.3.4 ac.20.0.0	Less false
+core::net::IpAddr::is_ipv4	Ipv4Addr 1.2.3.4	true
+core::net::Ipv6Addr::is_unspecified	0.0.0.0.0.0.0.0	true
+core::net::Ipv6Addr::to_bits	0.0.0.0.0.0.0.0	0 ::5
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.0 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unicast_link_local	0.0.0.0.0.0.0.1	false
+core::ops::BitAnd::bitand	Ipv6Addr 0.0.0.0.0.0.0.1	::
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.1 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	0.0.0.0.0.0.0.2	::2
+core::net::Ipv6Addr::to_ipv4	0.0.0.0.0.0.0.2	Some(0.0.0.2)
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.2 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 0.0.0.0.0.0.0.2	false
+core::net::Ipv6Addr::is_loopback	0.0.0.0.0.ffff.102.304	false
+core::net::Ipv6Addr::octets	0.0.0.0.0.ffff.102.304	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 1, 2, 3, 4] ::ffff:1.2.3.4
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.ffff.102.304 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 0.0.0.0.0.ffff.102.304	true
+core::net::Ipv6Addr::is_multicast	0.0.0.0.0.0.102.304	false
+core::ops::BitOr::bitor	Ipv6Addr 0.0.0.0.0.0.102.304	::102:304
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.102.304 0.0.1.2.3.4.5.6	Less false
+alloc::string::ToString::to_string	Ipv6Addr 0.0.0.0.1.ffff.1.2	12::1:ffff:1:2
+core::net::Ipv6Addr::to_canonical	0.0.0.0.1.ffff.1.2	::1:ffff:1:2
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.1.ffff.1.2 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr 0.0.0.0.1.ffff.1.2	false
+core::net::Ipv6Addr::is_unique_local	fe80.0.0.0.0.0.0.1	false
+core::ops::Not::not	Ipv6Addr fe80.0.0.0.0.0.0.1	17f:ffff:ffff:ffff:ffff:ffff:ffff:fffe
+core::cmp::Ord::cmp	Ipv6Addr fe80.0.0.0.0.0.0.1 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr fe80.0.0.0.0.0.0.1	fe80::1
+core::net::Ipv6Addr::to_ipv4_mapped	febf.1.0.0.0.0.0.0	None
+core::net::Ipv6Addr::segments	febf.1.0.0.0.0.0.0	[65215, 1, 0, 0, 0, 0, 0, 0] febf:1::
+core::net::IpAddr::is_unspecified	Ipv6Addr febf.1.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unspecified	fec0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::to_bits	fec0.0.0.0.0.0.0.0	338620831926207318622244848606417780736 fec0::5
+core::cmp::Ord::cmp	Ipv6Addr fec0.0.0.0.0.0.0.0 fe80.0.0.0.0.0.0.1	Greater false
+core::net::IpAddr::is_ipv4	Ipv6Addr fec0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unicast_link_local	fc00.0.0.0.0.0.0.0	false
+core::ops::BitAnd::bitand	Ipv6Addr fc00.0.0.0.0.0.0.0	::
+core::cmp::Ord::cmp	Ipv6Addr fc00.0.0.0.0.0.0.0 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	fdff.0.0.1.0.0.0.1	fdff:0:0:1::1
+core::net::Ipv6Addr::to_ipv4	fdff.0.0.1.0.0.0.1	None
+core::cmp::Ord::cmp	Ipv6Addr fdff.0.0.1.0.0.0.1 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr fdff.0.0.1.0.0.0.1	false
+core::net::Ipv6Addr::is_loopback	fe00.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::octets	fe00.0.0.0.0.0.0.1	[-2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] fe00::1
+core::cmp::Ord::cmp	Ipv6Addr fe00.0.0.0.0.0.0.1 fc00.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_ipv6	Ipv6Addr fe00.0.0.0.0.0.0.1	true
+core::net::Ipv6Addr::is_multicast	ff02.0.0.0.0.0.0.1	true
+core::ops::BitOr::bitor	Ipv6Addr ff02.0.0.0.0.0.0.1	ff02::102:305
+core::cmp::Ord::cmp	Ipv6Addr ff02.0.0.0.0.0.0.1 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr 2001.db8.0.0.1.0.0.1	172001:db8::1:0:0:1
+core::net::Ipv6Addr::to_canonical	2001.db8.0.0.1.0.0.1	2001:db8::1:0:0:1
+core::cmp::Ord::cmp	Ipv6Addr 2001.db8.0.0.1.0.0.1 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr 2001.db8.0.0.1.0.0.1	false
+core::net::Ipv6Addr::is_unique_local	1.0.0.2.0.0.0.3	false
+core::ops::Not::not	Ipv6Addr 1.0.0.2.0.0.0.3	fffe:ffff:ffff:fffd:ffff:ffff:ffff:fffc
+core::cmp::Ord::cmp	Ipv6Addr 1.0.0.2.0.0.0.3 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 1.0.0.2.0.0.0.3	1:0:0:2::3
+core::net::Ipv6Addr::to_ipv4_mapped	1.2.3.4.5.6.7.8	None
+core::net::Ipv6Addr::segments	1.2.3.4.5.6.7.8	[1, 2, 3, 4, 5, 6, 7, 8] 1:2:3:4:5:6:7:8
+core::net::IpAddr::is_unspecified	Ipv6Addr 1.2.3.4.5.6.7.8	false
+core::net::Ipv6Addr::is_unspecified	0.1.0.1.0.1.0.1	false
+core::net::Ipv6Addr::to_bits	0.1.0.1.0.1.0.1	79228162532711081671548469249 0:1:0:1:0:1:0:4
+core::cmp::Ord::cmp	Ipv6Addr 0.1.0.1.0.1.0.1 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 0.1.0.1.0.1.0.1	false
+core::net::Ipv6Addr::is_unicast_link_local	1.0.2.3.4.5.6.7	false
+core::ops::BitAnd::bitand	Ipv6Addr 1.0.2.3.4.5.6.7	::2:4
+core::cmp::Ord::cmp	Ipv6Addr 1.0.2.3.4.5.6.7 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	0.0.1.2.3.4.5.6	::1:2:3:4:5:6
+core::net::Ipv6Addr::to_ipv4	0.0.1.2.3.4.5.6	None
+core::cmp::Ord::cmp	Ipv6Addr 0.0.1.2.3.4.5.6 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 0.0.1.2.3.4.5.6	false
+core::net::Ipv6Addr::is_loopback	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	false
+core::net::Ipv6Addr::octets	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	[-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1] ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::cmp::Ord::cmp	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff fc00.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_ipv6	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	true
+core::cmp::Ord::cmp	IpAddr 1 0	Greater false
+core::cmp::Ord::cmp	IpAddr 3 0	Greater false
+core::net::SocketAddr::set_ip	0 1	[fe80::1]:80 fe80::1 80 0
+core::net::SocketAddr::new	1	[fe80::1%4294967295]:65535 fe80::1 65535 7
+core::cmp::Ord::cmp	SocketAddr 1 1	Equal true
+core::net::SocketAddr::set_ip	2 1	[fe80::1%3]:65535 fe80::1 65535 -1
+core::net::SocketAddr::new	3	255.255.255.255:0 255.255.255.255 0
+core::cmp::Ord::cmp	SocketAddr 3 1	Less false
+core::net::SocketAddr::set_ip	4 1	[fe80::1]:65535 fe80::1 65535 0
+core::net::SocketAddrV4::set_ip	all	127.0.0.1:81 10.1.2.3:80 127.0.0.1 81
+core::str::FromStr::from_str	SocketAddr 0	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 2	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 3	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 4	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 6	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 7	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 8	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 10	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 11	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 12	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 14	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 15	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 16	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 18	1::2
+core::str::FromStr::from_str	SocketAddrV4 19	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 20	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 22	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 23	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 24	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 26	0:2:3:4:5:6:7:8
+core::str::FromStr::from_str	SocketAddrV4 27	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 28	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 30	1::ff
+core::str::FromStr::from_str	SocketAddrV4 31	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 32	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 34	::102:304
+core::str::FromStr::from_str	SocketAddrV4 35	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 36	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 38	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 39	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 40	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 42	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 43	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 44	1.2.3.4:65535
+core::str::FromStr::from_str	Ipv6Addr 46	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 47	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 48	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 50	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 51	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 52	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 54	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 55	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 56	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 58	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 59	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 60	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 62	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 63	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 64	invalid socket address syntax
+core::net::Ipv4Addr::is_link_local	0.0.0.0	false
+core::ops::Not::not	Ipv4Addr 0.0.0.0	255.255.255.255
+core::cmp::Ord::cmp	Ipv4Addr 0.0.0.0 c0.0.2.1	Less false
+core::net::Ipv4Addr::new	7f.0.0.1	127.0.0.1
+core::net::Ipv4Addr::is_documentation	7f.0.0.1	false
+core::cmp::Ord::cmp	Ipv4Addr 7f.0.0.1 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr 7f.0.0.1	true
+core::net::Ipv4Addr::is_loopback	a.1.2.3	false
+core::net::Ipv4Addr::to_bits	a.1.2.3	167838211 10.1.2.6
+core::cmp::Ord::cmp	Ipv4Addr a.1.2.3 a9.fe.3.4	Less false
+core::net::IpAddr::is_ipv6	Ipv4Addr a.1.2.3	false
+core::net::Ipv4Addr::is_multicast	ac.f.0.1	false
+core::ops::BitAnd::bitand	Ipv4Addr ac.f.0.1	172.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr ac.f.0.1 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr ac.10.0.1	10172.16.0.1
+core::net::Ipv4Addr::to_ipv6_compatible	ac.10.0.1	::ac10:1
+core::cmp::Ord::cmp	Ipv4Addr ac.10.0.1 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr ac.10.0.1	false
+core::net::Ipv4Addr::is_private	ac.1f.ff.ff	true
+core::net::Ipv4Addr::octets	ac.1f.ff.ff	[-84, 31, -1, -1] 172.31.255.255
+core::cmp::Ord::cmp	Ipv4Addr ac.1f.ff.ff ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr ac.1f.ff.ff	172.31.255.255
+core::net::Ipv4Addr::is_broadcast	ac.20.0.0	false
+core::ops::BitOr::bitor	Ipv4Addr ac.20.0.0	172.48.0.1
+core::net::IpAddr::is_unspecified	Ipv4Addr ac.20.0.0	false
+core::net::Ipv4Addr::is_unspecified	c0.a8.1.1	false
+core::net::Ipv4Addr::to_ipv6_mapped	c0.a8.1.1	::ffff:192.168.1.1
+core::cmp::Ord::cmp	Ipv4Addr c0.a8.1.1 ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr c0.a8.1.1	true
+core::net::Ipv4Addr::is_link_local	c0.a9.0.0	false
+core::ops::Not::not	Ipv4Addr c0.a9.0.0	63.86.255.255
+core::cmp::Ord::cmp	Ipv4Addr c0.a9.0.0 c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	a9.fe.3.4	169.254.3.4
+core::net::Ipv4Addr::is_documentation	a9.fe.3.4	false
+core::cmp::Ord::cmp	Ipv4Addr a9.fe.3.4 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr a9.fe.3.4	false
+core::net::Ipv4Addr::is_loopback	df.ff.ff.ff	false
+core::net::Ipv4Addr::to_bits	df.ff.ff.ff	-536870913 223.255.255.250
+core::cmp::Ord::cmp	Ipv4Addr df.ff.ff.ff a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr df.ff.ff.ff	false
+core::net::Ipv4Addr::is_multicast	e0.0.0.1	true
+core::ops::BitAnd::bitand	Ipv4Addr e0.0.0.1	160.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr e0.0.0.1 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr ef.ff.ff.ff	15239.255.255.255
+core::net::Ipv4Addr::to_ipv6_compatible	ef.ff.ff.ff	::efff:ffff
+core::cmp::Ord::cmp	Ipv4Addr ef.ff.ff.ff ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr ef.ff.ff.ff	true
+core::net::Ipv4Addr::is_private	f0.0.0.0	false
+core::net::Ipv4Addr::octets	f0.0.0.0	[-16, 0, 0, 0] 240.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr f0.0.0.0 ef.ff.ff.ff	Greater false
+core::net::IpAddr::to_canonical	Ipv4Addr f0.0.0.0	240.0.0.0
+core::net::Ipv4Addr::is_broadcast	ff.ff.ff.ff	true
+core::ops::BitOr::bitor	Ipv4Addr ff.ff.ff.ff	255.255.255.255
+core::net::IpAddr::is_unspecified	Ipv4Addr ff.ff.ff.ff	false
+core::net::Ipv4Addr::is_unspecified	c0.0.2.1	false
+core::net::Ipv4Addr::to_ipv6_mapped	c0.0.2.1	::ffff:192.0.2.1
+core::cmp::Ord::cmp	Ipv4Addr c0.0.2.1 ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr c0.0.2.1	true
+core::net::Ipv4Addr::is_link_local	c6.33.64.7	false
+core::ops::Not::not	Ipv4Addr c6.33.64.7	57.204.155.248
+core::cmp::Ord::cmp	Ipv4Addr c6.33.64.7 c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	cb.0.71.9	203.0.113.9
+core::net::Ipv4Addr::is_documentation	cb.0.71.9	true
+core::cmp::Ord::cmp	Ipv4Addr cb.0.71.9 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr cb.0.71.9	false
+core::net::Ipv4Addr::is_loopback	1.2.3.4	false
+core::net::Ipv4Addr::to_bits	1.2.3.4	16909060 1.2.3.1
+core::cmp::Ord::cmp	Ipv4Addr 1.2.3.4 a9.fe.3.4	Less false
+core::net::IpAddr::is_ipv6	Ipv4Addr 1.2.3.4	false
+core::net::Ipv6Addr::is_loopback	0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::octets	0.0.0.0.0.0.0.0	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] ::
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.0 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 0.0.0.0.0.0.0.0	true
+core::net::Ipv6Addr::is_multicast	0.0.0.0.0.0.0.1	false
+core::ops::BitOr::bitor	Ipv6Addr 0.0.0.0.0.0.0.1	::102:305
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.1 0.0.1.2.3.4.5.6	Less false
+alloc::string::ToString::to_string	Ipv6Addr 0.0.0.0.0.0.0.2	3::2
+core::net::Ipv6Addr::to_canonical	0.0.0.0.0.0.0.2	::2
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.2 0.0.0.0.0.ffff.102.304	Less false
+core::net::IpAddr::is_multicast	Ipv6Addr 0.0.0.0.0.0.0.2	false
+core::net::Ipv6Addr::is_unique_local	0.0.0.0.0.ffff.102.304	false
+core::ops::Not::not	Ipv6Addr 0.0.0.0.0.ffff.102.304	ffff:ffff:ffff:ffff:ffff:0:fefd:fcfb
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.ffff.102.304 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 0.0.0.0.0.ffff.102.304	1.2.3.4
+core::net::Ipv6Addr::to_ipv4_mapped	0.0.0.0.0.0.102.304	None
+core::net::Ipv6Addr::segments	0.0.0.0.0.0.102.304	[0, 0, 0, 0, 0, 0, 258, 772] ::102:304
+core::net::IpAddr::is_unspecified	Ipv6Addr 0.0.0.0.0.0.102.304	false
+core::net::Ipv6Addr::is_unspecified	0.0.0.0.1.ffff.1.2	false
+core::net::Ipv6Addr::to_bits	0.0.0.0.1.ffff.1.2	562945658519554 ::1:ffff:1:7
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.1.ffff.1.2 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 0.0.0.0.1.ffff.1.2	false
+core::net::Ipv6Addr::is_unicast_link_local	fe80.0.0.0.0.0.0.1	true
+core::ops::BitAnd::bitand	Ipv6Addr fe80.0.0.0.0.0.0.1	::
+core::cmp::Ord::cmp	Ipv6Addr fe80.0.0.0.0.0.0.1 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	febf.1.0.0.0.0.0.0	febf:1::
+core::net::Ipv6Addr::to_ipv4	febf.1.0.0.0.0.0.0	None
+core::cmp::Ord::cmp	Ipv6Addr febf.1.0.0.0.0.0.0 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr febf.1.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_loopback	fec0.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::octets	fec0.0.0.0.0.0.0.0	[-2, -64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] fec0::
+core::cmp::Ord::cmp	Ipv6Addr fec0.0.0.0.0.0.0.0 fc00.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_ipv6	Ipv6Addr fec0.0.0.0.0.0.0.0	true
+core::net::Ipv6Addr::is_multicast	fc00.0.0.0.0.0.0.0	false
+core::ops::BitOr::bitor	Ipv6Addr fc00.0.0.0.0.0.0.0	fc00::102:304
+core::cmp::Ord::cmp	Ipv6Addr fc00.0.0.0.0.0.0.0 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr fdff.0.0.1.0.0.0.1	13fdff:0:0:1::1
+core::net::Ipv6Addr::to_canonical	fdff.0.0.1.0.0.0.1	fdff:0:0:1::1
+core::cmp::Ord::cmp	Ipv6Addr fdff.0.0.1.0.0.0.1 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr fdff.0.0.1.0.0.0.1	false
+core::net::Ipv6Addr::is_unique_local	fe00.0.0.0.0.0.0.1	false
+core::ops::Not::not	Ipv6Addr fe00.0.0.0.0.0.0.1	1ff:ffff:ffff:ffff:ffff:ffff:ffff:fffe
+core::cmp::Ord::cmp	Ipv6Addr fe00.0.0.0.0.0.0.1 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr fe00.0.0.0.0.0.0.1	fe00::1
+core::net::Ipv6Addr::to_ipv4_mapped	ff02.0.0.0.0.0.0.1	None
+core::net::Ipv6Addr::segments	ff02.0.0.0.0.0.0.1	[65282, 0, 0, 0, 0, 0, 0, 1] ff02::1
+core::net::IpAddr::is_unspecified	Ipv6Addr ff02.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unspecified	2001.db8.0.0.1.0.0.1	false
+core::net::Ipv6Addr::to_bits	2001.db8.0.0.1.0.0.1	42540766411282592856904266426630537217 2001:db8::1:0:0:4
+core::cmp::Ord::cmp	Ipv6Addr 2001.db8.0.0.1.0.0.1 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 2001.db8.0.0.1.0.0.1	false
+core::net::Ipv6Addr::is_unicast_link_local	1.0.0.2.0.0.0.3	false
+core::ops::BitAnd::bitand	Ipv6Addr 1.0.0.2.0.0.0.3	::
+core::cmp::Ord::cmp	Ipv6Addr 1.0.0.2.0.0.0.3 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	1.2.3.4.5.6.7.8	1:2:3:4:5:6:7:8
+core::net::Ipv6Addr::to_ipv4	1.2.3.4.5.6.7.8	None
+core::cmp::Ord::cmp	Ipv6Addr 1.2.3.4.5.6.7.8 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 1.2.3.4.5.6.7.8	false
+core::net::Ipv6Addr::is_loopback	0.1.0.1.0.1.0.1	false
+core::net::Ipv6Addr::octets	0.1.0.1.0.1.0.1	[0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1] 0:1:0:1:0:1:0:1
+core::cmp::Ord::cmp	Ipv6Addr 0.1.0.1.0.1.0.1 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 0.1.0.1.0.1.0.1	true
+core::net::Ipv6Addr::is_multicast	1.0.2.3.4.5.6.7	false
+core::ops::BitOr::bitor	Ipv6Addr 1.0.2.3.4.5.6.7	1:0:2:3:4:5:106:307
+core::cmp::Ord::cmp	Ipv6Addr 1.0.2.3.4.5.6.7 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr 0.0.1.2.3.4.5.6	13::1:2:3:4:5:6
+core::net::Ipv6Addr::to_canonical	0.0.1.2.3.4.5.6	::1:2:3:4:5:6
+core::cmp::Ord::cmp	Ipv6Addr 0.0.1.2.3.4.5.6 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr 0.0.1.2.3.4.5.6	false
+core::net::Ipv6Addr::is_unique_local	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	false
+core::ops::Not::not	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	::
+core::cmp::Ord::cmp	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff ff02.0.0.0.0.0.0.1	Greater false
+core::net::IpAddr::to_canonical	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::cmp::Ord::cmp	IpAddr 1 1	Equal true
+core::cmp::Ord::cmp	IpAddr 3 1	Less false
+core::net::SocketAddr::set_ip	0 2	255.255.255.255:80 255.255.255.255 80
+core::net::SocketAddr::is_ipv4	1	false true
+core::cmp::Ord::cmp	SocketAddr 1 2	Less false
+core::net::SocketAddr::set_ip	2 2	255.255.255.255:65535 255.255.255.255 65535
+core::net::SocketAddr::is_ipv4	3	true false
+core::cmp::Ord::cmp	SocketAddr 3 2	Less false
+core::net::SocketAddr::set_ip	4 2	255.255.255.255:65535 255.255.255.255 65535
+core::net::SocketAddrV6::set_ip	all	[::1%9]:81 [fe80::1%2]:80 ::1 81 -1 9
+core::str::FromStr::from_str	Ipv4Addr 1	1.2.3.4
+core::str::FromStr::from_str	IpAddr 2	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 3	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 5	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 6	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 7	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 9	255.255.255.255
+core::str::FromStr::from_str	IpAddr 10	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 11	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 13	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 14	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 15	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 17	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 18	1::2
+core::str::FromStr::from_str	SocketAddrV6 19	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 21	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 22	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 23	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 25	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 26	0:2:3:4:5:6:7:8
+core::str::FromStr::from_str	SocketAddrV6 27	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 29	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 30	1::ff
+core::str::FromStr::from_str	SocketAddrV6 31	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 33	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 34	::102:304
+core::str::FromStr::from_str	SocketAddrV6 35	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 37	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 38	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 39	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 41	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 42	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 43	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 45	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 46	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 47	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 49	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 50	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 51	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 53	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 54	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 55	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 57	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 58	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 59	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 61	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 62	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 63	invalid IPv6 socket address syntax
+core::net::Ipv4Addr::is_multicast	0.0.0.0	false
+core::ops::BitAnd::bitand	Ipv4Addr 0.0.0.0	0.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr 0.0.0.0 1.2.3.4	Less false
+alloc::string::ToString::to_string	Ipv4Addr 7f.0.0.1	9127.0.0.1
+core::net::Ipv4Addr::to_ipv6_compatible	7f.0.0.1	::7f00:1
+core::cmp::Ord::cmp	Ipv4Addr 7f.0.0.1 ac.f.0.1	Less false
+core::net::IpAddr::is_multicast	Ipv4Addr 7f.0.0.1	false
+core::net::Ipv4Addr::is_private	a.1.2.3	true
+core::net::Ipv4Addr::octets	a.1.2.3	[10, 1, 2, 3] 10.1.2.3
+core::cmp::Ord::cmp	Ipv4Addr a.1.2.3 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr a.1.2.3	10.1.2.3
+core::net::Ipv4Addr::is_broadcast	ac.f.0.1	false
+core::ops::BitOr::bitor	Ipv4Addr ac.f.0.1	172.31.0.1
+core::net::IpAddr::is_unspecified	Ipv4Addr ac.f.0.1	false
+core::net::Ipv4Addr::is_unspecified	ac.10.0.1	false
+core::net::Ipv4Addr::to_ipv6_mapped	ac.10.0.1	::ffff:172.16.0.1
+core::cmp::Ord::cmp	Ipv4Addr ac.10.0.1 ac.20.0.0	Less false
+core::net::IpAddr::is_ipv4	Ipv4Addr ac.10.0.1	true
+core::net::Ipv4Addr::is_link_local	ac.1f.ff.ff	false
+core::ops::Not::not	Ipv4Addr ac.1f.ff.ff	83.224.0.0
+core::cmp::Ord::cmp	Ipv4Addr ac.1f.ff.ff c0.0.2.1	Less false
+core::net::Ipv4Addr::new	ac.20.0.0	172.32.0.0
+core::net::Ipv4Addr::is_documentation	ac.20.0.0	false
+core::cmp::Ord::cmp	Ipv4Addr ac.20.0.0 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr ac.20.0.0	false
+core::net::Ipv4Addr::is_loopback	c0.a8.1.1	false
+core::net::Ipv4Addr::to_bits	c0.a8.1.1	-1062731519 192.168.1.4
+core::cmp::Ord::cmp	Ipv4Addr c0.a8.1.1 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr c0.a8.1.1	false
+core::net::Ipv4Addr::is_multicast	c0.a9.0.0	false
+core::ops::BitAnd::bitand	Ipv4Addr c0.a9.0.0	128.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr c0.a9.0.0 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr a9.fe.3.4	11169.254.3.4
+core::net::Ipv4Addr::to_ipv6_compatible	a9.fe.3.4	::a9fe:304
+core::cmp::Ord::cmp	Ipv4Addr a9.fe.3.4 ac.f.0.1	Less false
+core::net::IpAddr::is_multicast	Ipv4Addr a9.fe.3.4	false
+core::net::Ipv4Addr::is_private	df.ff.ff.ff	false
+core::net::Ipv4Addr::octets	df.ff.ff.ff	[-33, -1, -1, -1] 223.255.255.255
+core::cmp::Ord::cmp	Ipv4Addr df.ff.ff.ff ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr df.ff.ff.ff	223.255.255.255
+core::net::Ipv4Addr::is_broadcast	e0.0.0.1	false
+core::ops::BitOr::bitor	Ipv4Addr e0.0.0.1	236.16.0.1
+core::net::IpAddr::is_unspecified	Ipv4Addr e0.0.0.1	false
+core::net::Ipv4Addr::is_unspecified	ef.ff.ff.ff	false
+core::net::Ipv4Addr::to_ipv6_mapped	ef.ff.ff.ff	::ffff:239.255.255.255
+core::cmp::Ord::cmp	Ipv4Addr ef.ff.ff.ff ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr ef.ff.ff.ff	true
+core::net::Ipv4Addr::is_link_local	f0.0.0.0	false
+core::ops::Not::not	Ipv4Addr f0.0.0.0	15.255.255.255
+core::cmp::Ord::cmp	Ipv4Addr f0.0.0.0 c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	ff.ff.ff.ff	255.255.255.255
+core::net::Ipv4Addr::is_documentation	ff.ff.ff.ff	false
+core::cmp::Ord::cmp	Ipv4Addr ff.ff.ff.ff 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr ff.ff.ff.ff	false
+core::net::Ipv4Addr::is_loopback	c0.0.2.1	false
+core::net::Ipv4Addr::to_bits	c0.0.2.1	-1073741311 192.0.2.4
+core::cmp::Ord::cmp	Ipv4Addr c0.0.2.1 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr c0.0.2.1	false
+core::net::Ipv4Addr::is_multicast	c6.33.64.7	false
+core::ops::BitAnd::bitand	Ipv4Addr c6.33.64.7	132.16.0.1
+core::cmp::Ord::cmp	Ipv4Addr c6.33.64.7 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr cb.0.71.9	11203.0.113.9
+core::net::Ipv4Addr::to_ipv6_compatible	cb.0.71.9	::cb00:7109
+core::cmp::Ord::cmp	Ipv4Addr cb.0.71.9 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr cb.0.71.9	false
+core::net::Ipv4Addr::is_private	1.2.3.4	false
+core::net::Ipv4Addr::octets	1.2.3.4	[1, 2, 3, 4] 1.2.3.4
+core::cmp::Ord::cmp	Ipv4Addr 1.2.3.4 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr 1.2.3.4	1.2.3.4
+core::net::Ipv6Addr::is_unique_local	0.0.0.0.0.0.0.0	false
+core::ops::Not::not	Ipv6Addr 0.0.0.0.0.0.0.0	ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.0 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 0.0.0.0.0.0.0.0	::
+core::net::Ipv6Addr::to_ipv4_mapped	0.0.0.0.0.0.0.1	None
+core::net::Ipv6Addr::segments	0.0.0.0.0.0.0.1	[0, 0, 0, 0, 0, 0, 0, 1] ::1
+core::net::IpAddr::is_unspecified	Ipv6Addr 0.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unspecified	0.0.0.0.0.0.0.2	false
+core::net::Ipv6Addr::to_bits	0.0.0.0.0.0.0.2	2 ::7
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.2 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 0.0.0.0.0.0.0.2	false
+core::net::Ipv6Addr::is_unicast_link_local	0.0.0.0.0.ffff.102.304	false
+core::ops::BitAnd::bitand	Ipv6Addr 0.0.0.0.0.ffff.102.304	::102:304
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.ffff.102.304 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	0.0.0.0.0.0.102.304	::102:304
+core::net::Ipv6Addr::to_ipv4	0.0.0.0.0.0.102.304	Some(1.2.3.4)
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.102.304 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 0.0.0.0.0.0.102.304	false
+core::net::Ipv6Addr::is_loopback	0.0.0.0.1.ffff.1.2	false
+core::net::Ipv6Addr::octets	0.0.0.0.1.ffff.1.2	[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1, -1, 0, 1, 0, 2] ::1:ffff:1:2
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.1.ffff.1.2 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 0.0.0.0.1.ffff.1.2	true
+core::net::Ipv6Addr::is_multicast	fe80.0.0.0.0.0.0.1	false
+core::ops::BitOr::bitor	Ipv6Addr fe80.0.0.0.0.0.0.1	fe80::102:305
+core::cmp::Ord::cmp	Ipv6Addr fe80.0.0.0.0.0.0.1 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr febf.1.0.0.0.0.0.0	8febf:1::
+core::net::Ipv6Addr::to_canonical	febf.1.0.0.0.0.0.0	febf:1::
+core::cmp::Ord::cmp	Ipv6Addr febf.1.0.0.0.0.0.0 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr febf.1.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unique_local	fec0.0.0.0.0.0.0.0	false
+core::ops::Not::not	Ipv6Addr fec0.0.0.0.0.0.0.0	13f:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::cmp::Ord::cmp	Ipv6Addr fec0.0.0.0.0.0.0.0 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr fec0.0.0.0.0.0.0.0	fec0::
+core::net::Ipv6Addr::to_ipv4_mapped	fc00.0.0.0.0.0.0.0	None
+core::net::Ipv6Addr::segments	fc00.0.0.0.0.0.0.0	[64512, 0, 0, 0, 0, 0, 0, 0] fc00::
+core::net::IpAddr::is_unspecified	Ipv6Addr fc00.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unspecified	fdff.0.0.1.0.0.0.1	false
+core::net::Ipv6Addr::to_bits	fdff.0.0.1.0.0.0.1	337618718632510096908385206888587853825 fdff:0:0:1::4
+core::cmp::Ord::cmp	Ipv6Addr fdff.0.0.1.0.0.0.1 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr fdff.0.0.1.0.0.0.1	false
+core::net::Ipv6Addr::is_unicast_link_local	fe00.0.0.0.0.0.0.1	false
+core::ops::BitAnd::bitand	Ipv6Addr fe00.0.0.0.0.0.0.1	::
+core::cmp::Ord::cmp	Ipv6Addr fe00.0.0.0.0.0.0.1 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	ff02.0.0.0.0.0.0.1	ff02::1
+core::net::Ipv6Addr::to_ipv4	ff02.0.0.0.0.0.0.1	None
+core::cmp::Ord::cmp	Ipv6Addr ff02.0.0.0.0.0.0.1 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr ff02.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_loopback	2001.db8.0.0.1.0.0.1	false
+core::net::Ipv6Addr::octets	2001.db8.0.0.1.0.0.1	[32, 1, 13, -72, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1] 2001:db8::1:0:0:1
+core::cmp::Ord::cmp	Ipv6Addr 2001.db8.0.0.1.0.0.1 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 2001.db8.0.0.1.0.0.1	true
+core::net::Ipv6Addr::is_multicast	1.0.0.2.0.0.0.3	false
+core::ops::BitOr::bitor	Ipv6Addr 1.0.0.2.0.0.0.3	1::2:0:0:102:307
+core::cmp::Ord::cmp	Ipv6Addr 1.0.0.2.0.0.0.3 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr 1.2.3.4.5.6.7.8	151:2:3:4:5:6:7:8
+core::net::Ipv6Addr::to_canonical	1.2.3.4.5.6.7.8	1:2:3:4:5:6:7:8
+core::cmp::Ord::cmp	Ipv6Addr 1.2.3.4.5.6.7.8 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr 1.2.3.4.5.6.7.8	false
+core::net::Ipv6Addr::is_unique_local	0.1.0.1.0.1.0.1	false
+core::ops::Not::not	Ipv6Addr 0.1.0.1.0.1.0.1	ffff:fffe:ffff:fffe:ffff:fffe:ffff:fffe
+core::cmp::Ord::cmp	Ipv6Addr 0.1.0.1.0.1.0.1 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 0.1.0.1.0.1.0.1	0:1:0:1:0:1:0:1
+core::net::Ipv6Addr::to_ipv4_mapped	1.0.2.3.4.5.6.7	None
+core::net::Ipv6Addr::segments	1.0.2.3.4.5.6.7	[1, 0, 2, 3, 4, 5, 6, 7] 1:0:2:3:4:5:6:7
+core::net::IpAddr::is_unspecified	Ipv6Addr 1.0.2.3.4.5.6.7	false
+core::net::Ipv6Addr::is_unspecified	0.0.1.2.3.4.5.6	false
+core::net::Ipv6Addr::to_bits	0.0.1.2.3.4.5.6	1208962713947218704138246 ::1:2:3:4:5:3
+core::cmp::Ord::cmp	Ipv6Addr 0.0.1.2.3.4.5.6 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 0.0.1.2.3.4.5.6	false
+core::net::Ipv6Addr::is_unicast_link_local	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	false
+core::ops::BitAnd::bitand	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	::102:304
+core::cmp::Ord::cmp	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	LOCALHOST	::1 128
+core::cmp::Ord::cmp	IpAddr 1 2	Greater false
+core::cmp::Ord::cmp	IpAddr 3 2	Greater false
+core::net::SocketAddr::set_ip	0 3	[::]:80 :: 80 0
+core::net::SocketAddr::set_port	1	[fe80::1%4294967295]:99 fe80::1 99 7
+core::cmp::Ord::cmp	SocketAddr 1 3	Greater false
+core::net::SocketAddr::set_ip	2 3	[::%3]:65535 :: 65535 -1
+core::net::SocketAddr::set_port	3	255.255.255.255:99 255.255.255.255 99
+core::cmp::Ord::cmp	SocketAddr 3 3	Equal true
+core::net::SocketAddr::set_ip	4 3	[::]:65535 :: 65535 0
+core::convert::From::from	integers	255.254.253.252 ::1:0:0:0:2
+core::str::FromStr::from_str	Ipv6Addr 1	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 2	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 3	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 5	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 6	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 7	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 9	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 10	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 11	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 13	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 14	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 15	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 17	1::
+core::str::FromStr::from_str	SocketAddrV4 18	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 19	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 21	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 22	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 23	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 25	1:2:3:4:5:6:7:0
+core::str::FromStr::from_str	SocketAddrV4 26	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 27	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 29	ffff::abcd
+core::str::FromStr::from_str	SocketAddrV4 30	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 31	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 33	::ffff:1.2.3.4
+core::str::FromStr::from_str	SocketAddrV4 34	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 35	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 37	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 38	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 39	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 41	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 42	1.2.3.4:80
+core::str::FromStr::from_str	SocketAddr 43	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 45	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 46	1.2.3.4:80
+core::str::FromStr::from_str	SocketAddr 47	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 49	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 50	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 51	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 53	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 54	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 55	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 57	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 58	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 59	invalid socket address syntax
+core::str::FromStr::from_str	Ipv6Addr 61	invalid IPv6 address syntax
+core::str::FromStr::from_str	SocketAddrV4 62	invalid IPv4 socket address syntax
+core::str::FromStr::from_str	SocketAddr 63	invalid socket address syntax
+core::net::Ipv4Addr::is_broadcast	0.0.0.0	false
+core::ops::BitOr::bitor	Ipv4Addr 0.0.0.0	172.16.0.1
+core::net::IpAddr::is_unspecified	Ipv4Addr 0.0.0.0	true
+core::net::Ipv4Addr::is_unspecified	7f.0.0.1	false
+core::net::Ipv4Addr::to_ipv6_mapped	7f.0.0.1	::ffff:127.0.0.1
+core::cmp::Ord::cmp	Ipv4Addr 7f.0.0.1 ac.20.0.0	Less false
+core::net::IpAddr::is_ipv4	Ipv4Addr 7f.0.0.1	true
+core::net::Ipv4Addr::is_link_local	a.1.2.3	false
+core::ops::Not::not	Ipv4Addr a.1.2.3	245.254.253.252
+core::cmp::Ord::cmp	Ipv4Addr a.1.2.3 c0.0.2.1	Less false
+core::net::Ipv4Addr::new	ac.f.0.1	172.15.0.1
+core::net::Ipv4Addr::is_documentation	ac.f.0.1	false
+core::cmp::Ord::cmp	Ipv4Addr ac.f.0.1 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr ac.f.0.1	false
+core::net::Ipv4Addr::is_loopback	ac.10.0.1	false
+core::net::Ipv4Addr::to_bits	ac.10.0.1	-1408237567 172.16.0.4
+core::cmp::Ord::cmp	Ipv4Addr ac.10.0.1 a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr ac.10.0.1	false
+core::net::Ipv4Addr::is_multicast	ac.1f.ff.ff	false
+core::ops::BitAnd::bitand	Ipv4Addr ac.1f.ff.ff	172.16.0.1
+core::cmp::Ord::cmp	Ipv4Addr ac.1f.ff.ff 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr ac.20.0.0	10172.32.0.0
+core::net::Ipv4Addr::to_ipv6_compatible	ac.20.0.0	::ac20:0
+core::cmp::Ord::cmp	Ipv4Addr ac.20.0.0 ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr ac.20.0.0	false
+core::net::Ipv4Addr::is_private	c0.a8.1.1	true
+core::net::Ipv4Addr::octets	c0.a8.1.1	[-64, -88, 1, 1] 192.168.1.1
+core::cmp::Ord::cmp	Ipv4Addr c0.a8.1.1 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr c0.a8.1.1	192.168.1.1
+core::net::Ipv4Addr::is_broadcast	c0.a9.0.0	false
+core::ops::BitOr::bitor	Ipv4Addr c0.a9.0.0	236.185.0.1
+core::net::IpAddr::is_unspecified	Ipv4Addr c0.a9.0.0	false
+core::net::Ipv4Addr::is_unspecified	a9.fe.3.4	false
+core::net::Ipv4Addr::to_ipv6_mapped	a9.fe.3.4	::ffff:169.254.3.4
+core::cmp::Ord::cmp	Ipv4Addr a9.fe.3.4 ac.20.0.0	Less false
+core::net::IpAddr::is_ipv4	Ipv4Addr a9.fe.3.4	true
+core::net::Ipv4Addr::is_link_local	df.ff.ff.ff	false
+core::ops::Not::not	Ipv4Addr df.ff.ff.ff	32.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr df.ff.ff.ff c0.0.2.1	Greater false
+core::net::Ipv4Addr::new	e0.0.0.1	224.0.0.1
+core::net::Ipv4Addr::is_documentation	e0.0.0.1	false
+core::cmp::Ord::cmp	Ipv4Addr e0.0.0.1 0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv4Addr e0.0.0.1	false
+core::net::Ipv4Addr::is_loopback	ef.ff.ff.ff	false
+core::net::Ipv4Addr::to_bits	ef.ff.ff.ff	-268435457 239.255.255.250
+core::cmp::Ord::cmp	Ipv4Addr ef.ff.ff.ff a9.fe.3.4	Greater false
+core::net::IpAddr::is_ipv6	Ipv4Addr ef.ff.ff.ff	false
+core::net::Ipv4Addr::is_multicast	f0.0.0.0	false
+core::ops::BitAnd::bitand	Ipv4Addr f0.0.0.0	160.0.0.0
+core::cmp::Ord::cmp	Ipv4Addr f0.0.0.0 1.2.3.4	Greater false
+alloc::string::ToString::to_string	Ipv4Addr ff.ff.ff.ff	15255.255.255.255
+core::net::Ipv4Addr::to_ipv6_compatible	ff.ff.ff.ff	::ffff:ffff
+core::cmp::Ord::cmp	Ipv4Addr ff.ff.ff.ff ac.f.0.1	Greater false
+core::net::IpAddr::is_multicast	Ipv4Addr ff.ff.ff.ff	false
+core::net::Ipv4Addr::is_private	c0.0.2.1	false
+core::net::Ipv4Addr::octets	c0.0.2.1	[-64, 0, 2, 1] 192.0.2.1
+core::cmp::Ord::cmp	Ipv4Addr c0.0.2.1 ef.ff.ff.ff	Less false
+core::net::IpAddr::to_canonical	Ipv4Addr c0.0.2.1	192.0.2.1
+core::net::Ipv4Addr::is_broadcast	c6.33.64.7	false
+core::ops::BitOr::bitor	Ipv4Addr c6.33.64.7	238.51.100.7
+core::net::IpAddr::is_unspecified	Ipv4Addr c6.33.64.7	false
+core::net::Ipv4Addr::is_unspecified	cb.0.71.9	false
+core::net::Ipv4Addr::to_ipv6_mapped	cb.0.71.9	::ffff:203.0.113.9
+core::cmp::Ord::cmp	Ipv4Addr cb.0.71.9 ac.20.0.0	Greater false
+core::net::IpAddr::is_ipv4	Ipv4Addr cb.0.71.9	true
+core::net::Ipv4Addr::is_link_local	1.2.3.4	false
+core::ops::Not::not	Ipv4Addr 1.2.3.4	254.253.252.251
+core::cmp::Ord::cmp	Ipv4Addr 1.2.3.4 c0.0.2.1	Less false
+core::net::Ipv4Addr::new	LOCALHOST	127.0.0.1 32
+core::net::Ipv6Addr::is_unicast_link_local	0.0.0.0.0.0.0.0	false
+core::ops::BitAnd::bitand	Ipv6Addr 0.0.0.0.0.0.0.0	::
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.0 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	0.0.0.0.0.0.0.1	::1
+core::net::Ipv6Addr::to_ipv4	0.0.0.0.0.0.0.1	Some(0.0.0.1)
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.1 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 0.0.0.0.0.0.0.1	true
+core::net::Ipv6Addr::is_loopback	0.0.0.0.0.0.0.2	false
+core::net::Ipv6Addr::octets	0.0.0.0.0.0.0.2	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2] ::2
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.0.2 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 0.0.0.0.0.0.0.2	true
+core::net::Ipv6Addr::is_multicast	0.0.0.0.0.ffff.102.304	false
+core::ops::BitOr::bitor	Ipv6Addr 0.0.0.0.0.ffff.102.304	::ffff:1.2.3.4
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.ffff.102.304 0.0.1.2.3.4.5.6	Less false
+alloc::string::ToString::to_string	Ipv6Addr 0.0.0.0.0.0.102.304	9::102:304
+core::net::Ipv6Addr::to_canonical	0.0.0.0.0.0.102.304	::102:304
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.0.0.102.304 0.0.0.0.0.ffff.102.304	Less false
+core::net::IpAddr::is_multicast	Ipv6Addr 0.0.0.0.0.0.102.304	false
+core::net::Ipv6Addr::is_unique_local	0.0.0.0.1.ffff.1.2	false
+core::ops::Not::not	Ipv6Addr 0.0.0.0.1.ffff.1.2	ffff:ffff:ffff:ffff:fffe:0:fffe:fffd
+core::cmp::Ord::cmp	Ipv6Addr 0.0.0.0.1.ffff.1.2 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 0.0.0.0.1.ffff.1.2	::1:ffff:1:2
+core::net::Ipv6Addr::to_ipv4_mapped	fe80.0.0.0.0.0.0.1	None
+core::net::Ipv6Addr::segments	fe80.0.0.0.0.0.0.1	[65152, 0, 0, 0, 0, 0, 0, 1] fe80::1
+core::net::IpAddr::is_unspecified	Ipv6Addr fe80.0.0.0.0.0.0.1	false
+core::net::Ipv6Addr::is_unspecified	febf.1.0.0.0.0.0.0	false
+core::net::Ipv6Addr::to_bits	febf.1.0.0.0.0.0.0	338615639708576946308880655703632510976 febf:1::5
+core::cmp::Ord::cmp	Ipv6Addr febf.1.0.0.0.0.0.0 fe80.0.0.0.0.0.0.1	Greater false
+core::net::IpAddr::is_ipv4	Ipv6Addr febf.1.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_unicast_link_local	fec0.0.0.0.0.0.0.0	false
+core::ops::BitAnd::bitand	Ipv6Addr fec0.0.0.0.0.0.0.0	::
+core::cmp::Ord::cmp	Ipv6Addr fec0.0.0.0.0.0.0.0 1.2.3.4.5.6.7.8	Greater false
+core::net::Ipv6Addr::new	fc00.0.0.0.0.0.0.0	fc00::
+core::net::Ipv6Addr::to_ipv4	fc00.0.0.0.0.0.0.0	None
+core::cmp::Ord::cmp	Ipv6Addr fc00.0.0.0.0.0.0.0 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr fc00.0.0.0.0.0.0.0	false
+core::net::Ipv6Addr::is_loopback	fdff.0.0.1.0.0.0.1	false
+core::net::Ipv6Addr::octets	fdff.0.0.1.0.0.0.1	[-3, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1] fdff:0:0:1::1
+core::cmp::Ord::cmp	Ipv6Addr fdff.0.0.1.0.0.0.1 fc00.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_ipv6	Ipv6Addr fdff.0.0.1.0.0.0.1	true
+core::net::Ipv6Addr::is_multicast	fe00.0.0.0.0.0.0.1	false
+core::ops::BitOr::bitor	Ipv6Addr fe00.0.0.0.0.0.0.1	fe00::102:305
+core::cmp::Ord::cmp	Ipv6Addr fe00.0.0.0.0.0.0.1 0.0.1.2.3.4.5.6	Greater false
+alloc::string::ToString::to_string	Ipv6Addr ff02.0.0.0.0.0.0.1	7ff02::1
+core::net::Ipv6Addr::to_canonical	ff02.0.0.0.0.0.0.1	ff02::1
+core::cmp::Ord::cmp	Ipv6Addr ff02.0.0.0.0.0.0.1 0.0.0.0.0.ffff.102.304	Greater false
+core::net::IpAddr::is_multicast	Ipv6Addr ff02.0.0.0.0.0.0.1	true
+core::net::Ipv6Addr::is_unique_local	2001.db8.0.0.1.0.0.1	false
+core::ops::Not::not	Ipv6Addr 2001.db8.0.0.1.0.0.1	dffe:f247:ffff:ffff:fffe:ffff:ffff:fffe
+core::cmp::Ord::cmp	Ipv6Addr 2001.db8.0.0.1.0.0.1 ff02.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::to_canonical	Ipv6Addr 2001.db8.0.0.1.0.0.1	2001:db8::1:0:0:1
+core::net::Ipv6Addr::to_ipv4_mapped	1.0.0.2.0.0.0.3	None
+core::net::Ipv6Addr::segments	1.0.0.2.0.0.0.3	[1, 0, 0, 2, 0, 0, 0, 3] 1:0:0:2::3
+core::net::IpAddr::is_unspecified	Ipv6Addr 1.0.0.2.0.0.0.3	false
+core::net::Ipv6Addr::is_unspecified	1.2.3.4.5.6.7.8	false
+core::net::Ipv6Addr::to_bits	1.2.3.4.5.6.7.8	5192455318486707404433266433261576 1:2:3:4:5:6:7:d
+core::cmp::Ord::cmp	Ipv6Addr 1.2.3.4.5.6.7.8 fe80.0.0.0.0.0.0.1	Less false
+core::net::IpAddr::is_ipv4	Ipv6Addr 1.2.3.4.5.6.7.8	false
+core::net::Ipv6Addr::is_unicast_link_local	0.1.0.1.0.1.0.1	false
+core::ops::BitAnd::bitand	Ipv6Addr 0.1.0.1.0.1.0.1	::
+core::cmp::Ord::cmp	Ipv6Addr 0.1.0.1.0.1.0.1 1.2.3.4.5.6.7.8	Less false
+core::net::Ipv6Addr::new	1.0.2.3.4.5.6.7	1:0:2:3:4:5:6:7
+core::net::Ipv6Addr::to_ipv4	1.0.2.3.4.5.6.7	None
+core::cmp::Ord::cmp	Ipv6Addr 1.0.2.3.4.5.6.7 0.0.0.0.0.0.0.0	Greater false
+core::net::IpAddr::is_loopback	Ipv6Addr 1.0.2.3.4.5.6.7	false
+core::net::Ipv6Addr::is_loopback	0.0.1.2.3.4.5.6	false
+core::net::Ipv6Addr::octets	0.0.1.2.3.4.5.6	[0, 0, 0, 0, 0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6] ::1:2:3:4:5:6
+core::cmp::Ord::cmp	Ipv6Addr 0.0.1.2.3.4.5.6 fc00.0.0.0.0.0.0.0	Less false
+core::net::IpAddr::is_ipv6	Ipv6Addr 0.0.1.2.3.4.5.6	true
+core::net::Ipv6Addr::is_multicast	ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	true
+core::ops::BitOr::bitor	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff	ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+core::cmp::Ord::cmp	Ipv6Addr ffff.ffff.ffff.ffff.ffff.ffff.ffff.ffff 0.0.1.2.3.4.5.6	Greater false
+core::net::Ipv6Addr::new	UNSPECIFIED	:: 128
+core::cmp::Ord::cmp	IpAddr 1 3	Greater false
+core::cmp::Ord::cmp	IpAddr 3 3	Equal true
+core::cmp::Ord::cmp	SocketAddr 0 0	Equal true
+core::net::SocketAddr::set_ip	1 0	10.1.2.3:65535 10.1.2.3 65535
+core::cmp::Ord::cmp	SocketAddr 1 4	Greater false
+core::cmp::Ord::cmp	SocketAddr 2 0	Greater false
+core::net::SocketAddr::set_ip	3 0	10.1.2.3:0 10.1.2.3 0
+core::cmp::Ord::cmp	SocketAddr 3 4	Less false
+core::cmp::Ord::cmp	SocketAddr 4 0	Greater false
+core::str::FromStr::from_str	Ipv4Addr 0	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 1	1.2.3.4
+core::str::FromStr::from_str	SocketAddrV6 2	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 4	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 5	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 6	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 8	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 9	255.255.255.255
+core::str::FromStr::from_str	SocketAddrV6 10	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 12	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 13	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 14	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 16	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 17	1::
+core::str::FromStr::from_str	SocketAddrV6 18	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 20	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 21	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 22	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 24	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 25	1:2:3:4:5:6:7:0
+core::str::FromStr::from_str	SocketAddrV6 26	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 28	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 29	ffff::abcd
+core::str::FromStr::from_str	SocketAddrV6 30	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 32	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 33	::ffff:1.2.3.4
+core::str::FromStr::from_str	SocketAddrV6 34	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 36	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 37	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 38	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 40	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 41	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 42	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 44	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 45	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 46	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 48	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 49	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 50	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 52	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 53	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 54	[::1%4294967295]:1
+core::str::FromStr::from_str	Ipv4Addr 56	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 57	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 58	[::1%7]:65535
+core::str::FromStr::from_str	Ipv4Addr 60	invalid IPv4 address syntax
+core::str::FromStr::from_str	IpAddr 61	invalid IP address syntax
+core::str::FromStr::from_str	SocketAddrV6 62	invalid IPv6 socket address syntax
+core::str::FromStr::from_str	Ipv4Addr 64	invalid IPv4 address syntax

@@ -345,8 +345,9 @@ tasks.register('compileOldJvmCases', JavaCompile) {
             it.name.startsWith('junit-') || it.name.startsWith('opentest4j') || it.name.startsWith('apiguardian')
         }
         mainClass = 'dev.rjc.rust.OldJvmCases'
-        args 'dev.rjc.rust.RustFamiliesTest', 'dev.rjc.rust.RustIterTest', 'dev.rjc.rust.RustSliceTest',
-                'dev.rjc.rust.RustSourcesTest', 'dev.rjc.rust.RustVecTest'
+        args 'dev.rjc.rust.RustCoreTest', 'dev.rjc.rust.RustFamiliesTest', 'dev.rjc.rust.RustIterTest',
+                'dev.rjc.rust.RustNetTest', 'dev.rjc.rust.RustSliceTest', 'dev.rjc.rust.RustSourcesTest',
+                'dev.rjc.rust.RustStrTest', 'dev.rjc.rust.RustVecTest'
         inputs.dir rootProject.file('runtime/src/test/resources')
         def marker = oldJvmCases.map { it.file("java${version}.passed") }
         outputs.file marker

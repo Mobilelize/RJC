@@ -4,6 +4,12 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### The addresses of core::net (2026-12-16)
+
+New in Java and in native code: `Ipv4Addr`, `Ipv6Addr`, `IpAddr`, `SocketAddrV4`, `SocketAddrV6`, `SocketAddr` and
+`AddrParseError`. They are values: a function that changes one takes a `Place`. Tests: rustc's results in
+`RustNetTest`, and the example `NetForms` on both bridges. The limits are in D-2026-12-16-13.
+
 ### The functions of str (2026-12-16)
 
 New in Java and in native code: the class `Str` with the functions of Rust's `str`, and the 21 iterators they return.

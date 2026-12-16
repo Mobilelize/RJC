@@ -5,13 +5,13 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `235f1e9`.
-- **Uncommitted, finished:** the functions of `str` (D-2026-12-16-12 in [ARCHITECTURE.md](ARCHITECTURE.md)). New files:
-  `tools/generate_str.py`, `dev.rjc.runtime.RustText`, `Str`, 21 iterators `Str...`, `RustStrTest` with `rust-str.tsv`, and
-  the example `TextForms` with its `TextFormsApp`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 491 tests, 0 failed, 4 min 35 s. After it only
+- Branch `guarantees`, last commit `0ed59e2`.
+- **Uncommitted, finished:** the addresses of `core::net` (D-2026-12-16-13 in [ARCHITECTURE.md](ARCHITECTURE.md)). New
+  files: `tools/generate_net.py`, the package `dev.rjc.rust.core.net`, `RustNetTest` with `rust-net.tsv`, and the example
+  `NetForms` with its `NetFormsApp`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 494 tests, 0 failed, 4 min 18 s. After it only
   documentation changed.
-- 10,583 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,691 members can be called from native code. Every function that the generated Java classes provide has a
   native form; `definitions/native-exclusions.tsv` lists any that does not (now one interface method).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
@@ -32,8 +32,8 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): the addresses of `core::net` (about 50 functions), `Rc` and `Arc`,
-`RefCell` (its guards need an end of scope), `Poll`, `Layout`.
+(`python tools/rjc_dev.py inventory`, status `open`): `Rc` and `Arc`, `RefCell` (its guards need an end of scope),
+`Poll`, `Layout`.
 
 ## How to add a function
 

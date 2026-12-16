@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4748 | provided | has a Java counterpart (@Rust) |
+| 4880 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7787 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7730 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2466 | open | stable, safe, on every target, no Java counterpart yet |
+| 2391 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -122,6 +122,13 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::Take` | 0 of 0 | 0 of 0 |
 | `core::iter::TakeWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Zip` | 0 of 0 | 0 of 0 |
+| `core::net::AddrParseError` | 0 of 0 | 0 of 0 |
+| `core::net::IpAddr` | 8 of 8 | 8 of 13 |
+| `core::net::Ipv4Addr` | 18 of 18 | 18 of 24 |
+| `core::net::Ipv6Addr` | 18 of 18 | 18 of 27 |
+| `core::net::SocketAddr` | 9 of 9 | 9 of 10 |
+| `core::net::SocketAddrV4` | 5 of 5 | 5 of 6 |
+| `core::net::SocketAddrV6` | 9 of 9 | 9 of 10 |
 | `core::num::FpCategory` | 5 of 5 | 5 of 5 |
 | `core::num::IntErrorKind` | 5 of 5 | 5 of 5 |
 | `core::num::NonZero` | 260 of 261 | 260 of 431 |
@@ -2039,6 +2046,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::string::String::try_reserve` | `dev.rjc.rust.alloc.string.RustString.tryReserve` | adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError |
 | `alloc::string::String::try_reserve_exact` | `dev.rjc.rust.alloc.string.RustString.tryReserveExact` | adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError |
 | `alloc::string::String::with_capacity` | `dev.rjc.rust.alloc.string.RustString.withCapacity` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.IpAddr.toRustString` | part: core::net::IpAddr; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.Ipv4Addr.toRustString` | part: core::net::Ipv4Addr; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.Ipv6Addr.toRustString` | part: core::net::Ipv6Addr; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddr.toRustString` | part: core::net::SocketAddr; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddrV4.toRustString` | part: core::net::SocketAddrV4; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddrV6.toRustString` | part: core::net::SocketAddrV6; adapted: an owned Rust String is a RustString; Java's toString returns a java.lang.String |
 | `alloc::vec::Drain` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::ExtractIf` | `dev.rjc.rust.alloc.vec.VecExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterF32` | adapted: Java has no associated type: the item is the boxed element type |
@@ -2760,6 +2773,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU8.cmp` | part: Wrapping<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingUSize.cmp` | part: Wrapping<usize> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | part: core::cmp::Ordering |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.IpAddr.cmp` | part: core::net::IpAddr |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.Ipv4Addr.cmp` | part: core::net::Ipv4Addr |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.Ipv6Addr.cmp` | part: core::net::Ipv6Addr |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddr.cmp` | part: core::net::SocketAddr |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddrV4.cmp` | part: core::net::SocketAddrV4 |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddrV6.cmp` | part: core::net::SocketAddrV6 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.time.Duration.cmp` | part: core::time::Duration |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I128.cmp` | part: i128 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I16.cmp` | part: i16 |
@@ -2982,6 +3001,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | part: core::char::DecodeUtf16Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | part: core::char::ParseCharError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | part: core::cmp::Ordering |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.AddrParseError.eq` | part: core::net::AddrParseError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.IpAddr.eq` | part: core::net::IpAddr |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.Ipv4Addr.eq` | part: core::net::Ipv4Addr |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.Ipv6Addr.eq` | part: core::net::Ipv6Addr |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddr.eq` | part: core::net::SocketAddr |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddrV4.eq` | part: core::net::SocketAddrV4 |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddrV6.eq` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.ParseFloatError.eq` | part: core::num::ParseFloatError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | part: core::str::ParseBoolError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | part: core::str::Utf8Error |
@@ -3417,6 +3443,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU64.fromU8` | part: NonZero<u64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroUSize.fromU16` | part: NonZero<usize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroUSize.fromU8` | part: NonZero<usize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.IpAddr.fromIpv4Addr` | part: core::net::IpAddr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.IpAddr.fromIpv6Addr` | part: core::net::IpAddr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.Ipv4Addr.fromU32` | part: core::net::Ipv4Addr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.Ipv6Addr.fromU128` | part: core::net::Ipv6Addr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.SocketAddr.fromSocketAddrV4` | part: core::net::SocketAddr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.SocketAddr.fromSocketAddrV6` | part: core::net::SocketAddr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromBool` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI16` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI8` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
@@ -5164,6 +5196,80 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | adapted: native code frees the value here; on the JVM the garbage collector frees it, and Java does not refuse a later use |
 | `core::mem::replace` | `dev.rjc.rust.core.mem.Mem.replace` | adapted: the &mut is a Place |
 | `core::mem::swap` | `dev.rjc.rust.core.mem.Mem.swap` | adapted: each &mut is a Place |
+| `core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
+| `core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `core::net::IpAddr::V4` | `dev.rjc.rust.core.net.IpAddr.V4` |  |
+| `core::net::IpAddr::V6` | `dev.rjc.rust.core.net.IpAddr.V6` |  |
+| `core::net::IpAddr::is_ipv4` | `dev.rjc.rust.core.net.IpAddr.isIpv4` |  |
+| `core::net::IpAddr::is_ipv6` | `dev.rjc.rust.core.net.IpAddr.isIpv6` |  |
+| `core::net::IpAddr::is_loopback` | `dev.rjc.rust.core.net.IpAddr.isLoopback` |  |
+| `core::net::IpAddr::is_multicast` | `dev.rjc.rust.core.net.IpAddr.isMulticast` |  |
+| `core::net::IpAddr::is_unspecified` | `dev.rjc.rust.core.net.IpAddr.isUnspecified` |  |
+| `core::net::IpAddr::to_canonical` | `dev.rjc.rust.core.net.IpAddr.toCanonical` |  |
+| `core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `core::net::Ipv4Addr::BITS` | `dev.rjc.rust.core.net.Ipv4Addr.BITS` |  |
+| `core::net::Ipv4Addr::BROADCAST` | `dev.rjc.rust.core.net.Ipv4Addr.BROADCAST` |  |
+| `core::net::Ipv4Addr::LOCALHOST` | `dev.rjc.rust.core.net.Ipv4Addr.LOCALHOST` |  |
+| `core::net::Ipv4Addr::UNSPECIFIED` | `dev.rjc.rust.core.net.Ipv4Addr.UNSPECIFIED` |  |
+| `core::net::Ipv4Addr::from_bits` | `dev.rjc.rust.core.net.Ipv4Addr.fromBits` |  |
+| `core::net::Ipv4Addr::from_octets` | `dev.rjc.rust.core.net.Ipv4Addr.fromOctets` |  |
+| `core::net::Ipv4Addr::is_broadcast` | `dev.rjc.rust.core.net.Ipv4Addr.isBroadcast` |  |
+| `core::net::Ipv4Addr::is_documentation` | `dev.rjc.rust.core.net.Ipv4Addr.isDocumentation` |  |
+| `core::net::Ipv4Addr::is_link_local` | `dev.rjc.rust.core.net.Ipv4Addr.isLinkLocal` |  |
+| `core::net::Ipv4Addr::is_loopback` | `dev.rjc.rust.core.net.Ipv4Addr.isLoopback` |  |
+| `core::net::Ipv4Addr::is_multicast` | `dev.rjc.rust.core.net.Ipv4Addr.isMulticast` |  |
+| `core::net::Ipv4Addr::is_private` | `dev.rjc.rust.core.net.Ipv4Addr.isPrivate` |  |
+| `core::net::Ipv4Addr::is_unspecified` | `dev.rjc.rust.core.net.Ipv4Addr.isUnspecified` |  |
+| `core::net::Ipv4Addr::new` | `dev.rjc.rust.core.net.Ipv4Addr.new_` |  |
+| `core::net::Ipv4Addr::octets` | `dev.rjc.rust.core.net.Ipv4Addr.octets` |  |
+| `core::net::Ipv4Addr::to_bits` | `dev.rjc.rust.core.net.Ipv4Addr.toBits` |  |
+| `core::net::Ipv4Addr::to_ipv6_compatible` | `dev.rjc.rust.core.net.Ipv4Addr.toIpv6Compatible` |  |
+| `core::net::Ipv4Addr::to_ipv6_mapped` | `dev.rjc.rust.core.net.Ipv4Addr.toIpv6Mapped` |  |
+| `core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
+| `core::net::Ipv6Addr::BITS` | `dev.rjc.rust.core.net.Ipv6Addr.BITS` |  |
+| `core::net::Ipv6Addr::LOCALHOST` | `dev.rjc.rust.core.net.Ipv6Addr.LOCALHOST` |  |
+| `core::net::Ipv6Addr::UNSPECIFIED` | `dev.rjc.rust.core.net.Ipv6Addr.UNSPECIFIED` |  |
+| `core::net::Ipv6Addr::from_bits` | `dev.rjc.rust.core.net.Ipv6Addr.fromBits` |  |
+| `core::net::Ipv6Addr::from_octets` | `dev.rjc.rust.core.net.Ipv6Addr.fromOctets` |  |
+| `core::net::Ipv6Addr::from_segments` | `dev.rjc.rust.core.net.Ipv6Addr.fromSegments` |  |
+| `core::net::Ipv6Addr::is_loopback` | `dev.rjc.rust.core.net.Ipv6Addr.isLoopback` |  |
+| `core::net::Ipv6Addr::is_multicast` | `dev.rjc.rust.core.net.Ipv6Addr.isMulticast` |  |
+| `core::net::Ipv6Addr::is_unicast_link_local` | `dev.rjc.rust.core.net.Ipv6Addr.isUnicastLinkLocal` |  |
+| `core::net::Ipv6Addr::is_unique_local` | `dev.rjc.rust.core.net.Ipv6Addr.isUniqueLocal` |  |
+| `core::net::Ipv6Addr::is_unspecified` | `dev.rjc.rust.core.net.Ipv6Addr.isUnspecified` |  |
+| `core::net::Ipv6Addr::new` | `dev.rjc.rust.core.net.Ipv6Addr.new_` |  |
+| `core::net::Ipv6Addr::octets` | `dev.rjc.rust.core.net.Ipv6Addr.octets` |  |
+| `core::net::Ipv6Addr::segments` | `dev.rjc.rust.core.net.Ipv6Addr.segments` |  |
+| `core::net::Ipv6Addr::to_bits` | `dev.rjc.rust.core.net.Ipv6Addr.toBits` |  |
+| `core::net::Ipv6Addr::to_canonical` | `dev.rjc.rust.core.net.Ipv6Addr.toCanonical` |  |
+| `core::net::Ipv6Addr::to_ipv4` | `dev.rjc.rust.core.net.Ipv6Addr.toIpv4` |  |
+| `core::net::Ipv6Addr::to_ipv4_mapped` | `dev.rjc.rust.core.net.Ipv6Addr.toIpv4Mapped` |  |
+| `core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `core::net::SocketAddr::V4` | `dev.rjc.rust.core.net.SocketAddr.V4` |  |
+| `core::net::SocketAddr::V6` | `dev.rjc.rust.core.net.SocketAddr.V6` |  |
+| `core::net::SocketAddr::ip` | `dev.rjc.rust.core.net.SocketAddr.ip` |  |
+| `core::net::SocketAddr::is_ipv4` | `dev.rjc.rust.core.net.SocketAddr.isIpv4` |  |
+| `core::net::SocketAddr::is_ipv6` | `dev.rjc.rust.core.net.SocketAddr.isIpv6` |  |
+| `core::net::SocketAddr::new` | `dev.rjc.rust.core.net.SocketAddr.new_` |  |
+| `core::net::SocketAddr::port` | `dev.rjc.rust.core.net.SocketAddr.port` |  |
+| `core::net::SocketAddr::set_ip` | `dev.rjc.rust.core.net.SocketAddr.setIp` | adapted: the &mut self is the Place that holds the value |
+| `core::net::SocketAddr::set_port` | `dev.rjc.rust.core.net.SocketAddr.setPort` | adapted: the &mut self is the Place that holds the value |
+| `core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
+| `core::net::SocketAddrV4::ip` | `dev.rjc.rust.core.net.SocketAddrV4.ip` | adapted: a reference to a Java value is the value |
+| `core::net::SocketAddrV4::new` | `dev.rjc.rust.core.net.SocketAddrV4.new_` |  |
+| `core::net::SocketAddrV4::port` | `dev.rjc.rust.core.net.SocketAddrV4.port` |  |
+| `core::net::SocketAddrV4::set_ip` | `dev.rjc.rust.core.net.SocketAddrV4.setIp` | adapted: the &mut self is the Place that holds the value |
+| `core::net::SocketAddrV4::set_port` | `dev.rjc.rust.core.net.SocketAddrV4.setPort` | adapted: the &mut self is the Place that holds the value |
+| `core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
+| `core::net::SocketAddrV6::flowinfo` | `dev.rjc.rust.core.net.SocketAddrV6.flowinfo` |  |
+| `core::net::SocketAddrV6::ip` | `dev.rjc.rust.core.net.SocketAddrV6.ip` | adapted: a reference to a Java value is the value |
+| `core::net::SocketAddrV6::new` | `dev.rjc.rust.core.net.SocketAddrV6.new_` |  |
+| `core::net::SocketAddrV6::port` | `dev.rjc.rust.core.net.SocketAddrV6.port` |  |
+| `core::net::SocketAddrV6::scope_id` | `dev.rjc.rust.core.net.SocketAddrV6.scopeId` |  |
+| `core::net::SocketAddrV6::set_flowinfo` | `dev.rjc.rust.core.net.SocketAddrV6.setFlowinfo` | adapted: the &mut self is the Place that holds the value |
+| `core::net::SocketAddrV6::set_ip` | `dev.rjc.rust.core.net.SocketAddrV6.setIp` | adapted: the &mut self is the Place that holds the value |
+| `core::net::SocketAddrV6::set_port` | `dev.rjc.rust.core.net.SocketAddrV6.setPort` | adapted: the &mut self is the Place that holds the value |
+| `core::net::SocketAddrV6::set_scope_id` | `dev.rjc.rust.core.net.SocketAddrV6.setScopeId` | adapted: the &mut self is the Place that holds the value |
 | `core::num::FpCategory` | `dev.rjc.rust.core.num.FpCategory` |  |
 | `core::num::FpCategory::Infinite` | `dev.rjc.rust.core.num.FpCategory.Infinite` |  |
 | `core::num::FpCategory::Nan` | `dev.rjc.rust.core.num.FpCategory.Nan` |  |
@@ -5795,6 +5901,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU64.bitand` | part: Wrapping<u64> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU8.bitand` | part: Wrapping<u8> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingUSize.bitand` | part: Wrapping<usize> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.net.Ipv4Addr.bitand` | part: core::net::Ipv4Addr |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.net.Ipv6Addr.bitand` | part: core::net::Ipv6Addr |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.I128.bitand` | part: i128 |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.I16.bitand` | part: i16 |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.I32.bitand` | part: i32 |
@@ -5831,6 +5939,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU64.bitor` | part: Wrapping<u64> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU8.bitor` | part: Wrapping<u8> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingUSize.bitor` | part: Wrapping<usize> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.net.Ipv4Addr.bitor` | part: core::net::Ipv4Addr |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.net.Ipv6Addr.bitor` | part: core::net::Ipv6Addr |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.I128.bitor` | part: i128 |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.I16.bitor` | part: i16 |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.I32.bitor` | part: i32 |
@@ -6071,6 +6181,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU64.not` | part: Wrapping<u64> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU8.not` | part: Wrapping<u8> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingUSize.not` | part: Wrapping<usize> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.net.Ipv4Addr.not` | part: core::net::Ipv4Addr |
+| `core::ops::Not::not` | `dev.rjc.rust.core.net.Ipv6Addr.not` | part: core::net::Ipv6Addr |
 | `core::ops::Not::not` | `dev.rjc.rust.primitive.I128.not` | part: i128 |
 | `core::ops::Not::not` | `dev.rjc.rust.primitive.I16.not` | part: i16 |
 | `core::ops::Not::not` | `dev.rjc.rust.primitive.I32.not` | part: i32 |
@@ -6809,6 +6921,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroUSize.fromStr` | part: NonZero<usize> |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.Bool.fromStr` | part: bool |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.Char.fromStr` | part: char |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.IpAddr.fromStr` | part: core::net::IpAddr |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.Ipv4Addr.fromStr` | part: core::net::Ipv4Addr |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.Ipv6Addr.fromStr` | part: core::net::Ipv6Addr |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.SocketAddr.fromStr` | part: core::net::SocketAddr |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.SocketAddrV4.fromStr` | part: core::net::SocketAddrV4 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.SocketAddrV6.fromStr` | part: core::net::SocketAddrV6 |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.F32.fromStr` | part: f32 |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.F64.fromStr` | part: f64 |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.I128.fromStr` | part: i128 |
@@ -7844,6 +7962,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecUSize` | part: Vec<usize> |
 | `impl core::clone::Clone for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::clone::Clone for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
+| `impl core::clone::Clone for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `impl core::clone::Clone for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::clone::Clone for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
+| `impl core::clone::Clone for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `impl core::clone::Clone for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
+| `impl core::clone::Clone for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::clone::Clone for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::clone::Clone for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
 | `impl core::clone::Clone for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI32` |  |
@@ -7920,7 +8044,20 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::clone::Clone for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::clone::Clone for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::cmp::Eq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
+| `impl core::cmp::Eq for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `impl core::cmp::Eq for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::cmp::Eq for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
+| `impl core::cmp::Eq for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `impl core::cmp::Eq for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
+| `impl core::cmp::Eq for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::cmp::Eq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
+| `impl core::cmp::Ord for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `impl core::cmp::Ord for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::cmp::Ord for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
+| `impl core::cmp::Ord for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `impl core::cmp::Ord for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
+| `impl core::cmp::Ord for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::cmp::Ord for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::cmp::Ord for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
 | `impl core::cmp::Ord for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI32` |  |
@@ -7972,6 +8109,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::cmp::PartialEq for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::cmp::PartialEq for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
+| `impl core::cmp::PartialEq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
+| `impl core::cmp::PartialEq for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `impl core::cmp::PartialEq for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::cmp::PartialEq for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
+| `impl core::cmp::PartialEq for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `impl core::cmp::PartialEq for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
+| `impl core::cmp::PartialEq for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::cmp::PartialEq for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::cmp::PartialEq for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
 | `impl core::cmp::PartialEq for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI32` |  |
@@ -8050,6 +8194,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::cmp::PartialEq<ByteStr> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
 | `impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
+| `impl core::cmp::PartialOrd for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `impl core::cmp::PartialOrd for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::cmp::PartialOrd for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
+| `impl core::cmp::PartialOrd for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `impl core::cmp::PartialOrd for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
+| `impl core::cmp::PartialOrd for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::cmp::PartialOrd for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::cmp::PartialOrd for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
 | `impl core::cmp::PartialOrd for core::num::NonZero<T>` | `dev.rjc.rust.core.num.NonZeroI32` |  |
@@ -8101,6 +8251,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialOrd for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::cmp::PartialOrd for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::PartialOrd for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::convert::From<Ipv4Addr> for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `impl core::convert::From<Ipv6Addr> for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::convert::From<NonZero<i16>> for core::num::NonZero<i128>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::convert::From<NonZero<i16>> for core::num::NonZero<i32>` | `dev.rjc.rust.core.num.NonZeroI32` |  |
 | `impl core::convert::From<NonZero<i16>> for core::num::NonZero<i64>` | `dev.rjc.rust.core.num.NonZeroI64` |  |
@@ -8136,6 +8288,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::convert::From<NonZero<u8>> for core::num::NonZero<u32>` | `dev.rjc.rust.core.num.NonZeroU32` |  |
 | `impl core::convert::From<NonZero<u8>> for core::num::NonZero<u64>` | `dev.rjc.rust.core.num.NonZeroU64` |  |
 | `impl core::convert::From<NonZero<u8>> for core::num::NonZero<usize>` | `dev.rjc.rust.core.num.NonZeroUSize` |  |
+| `impl core::convert::From<SocketAddrV4> for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `impl core::convert::From<SocketAddrV6> for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
 | `impl core::convert::From<bool> for f32` | `dev.rjc.rust.primitive.F32` |  |
 | `impl core::convert::From<bool> for f64` | `dev.rjc.rust.primitive.F64` |  |
 | `impl core::convert::From<bool> for i128` | `dev.rjc.rust.primitive.I128` |  |
@@ -8169,6 +8323,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::convert::From<i8> for i32` | `dev.rjc.rust.primitive.I32` |  |
 | `impl core::convert::From<i8> for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::convert::From<i8> for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::convert::From<u128> for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
 | `impl core::convert::From<u16> for f32` | `dev.rjc.rust.primitive.F32` |  |
 | `impl core::convert::From<u16> for f64` | `dev.rjc.rust.primitive.F64` |  |
 | `impl core::convert::From<u16> for i128` | `dev.rjc.rust.primitive.I128` |  |
@@ -8178,6 +8333,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::convert::From<u16> for u32` | `dev.rjc.rust.primitive.U32` |  |
 | `impl core::convert::From<u16> for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::convert::From<u16> for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::convert::From<u32> for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
 | `impl core::convert::From<u32> for f64` | `dev.rjc.rust.primitive.F64` |  |
 | `impl core::convert::From<u32> for i128` | `dev.rjc.rust.primitive.I128` |  |
 | `impl core::convert::From<u32> for i64` | `dev.rjc.rust.primitive.I64` |  |
@@ -8360,6 +8516,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
+| `impl core::fmt::Display for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
+| `impl core::fmt::Display for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `impl core::fmt::Display for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::fmt::Display for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
+| `impl core::fmt::Display for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `impl core::fmt::Display for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
+| `impl core::fmt::Display for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::fmt::Display for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9124,6 +9287,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Add for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::ops::Add for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::ops::Add for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::ops::BitAnd for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::ops::BitAnd for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
 | `impl core::ops::BitAnd for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::BitAnd for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::BitAnd for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -9160,6 +9325,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::BitAnd for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::ops::BitAnd for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::ops::BitAnd for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::ops::BitOr for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::ops::BitOr for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
 | `impl core::ops::BitOr for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::BitOr for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::BitOr for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -9348,6 +9515,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Neg for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::ops::Neg for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::ops::Neg for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::ops::Not for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::ops::Not for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
 | `impl core::ops::Not for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::Not for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::Not for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -9779,6 +9948,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Sub for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::ops::Sub for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::str::FromStr for bool` | `dev.rjc.rust.primitive.Bool` |  |
+| `impl core::str::FromStr for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
+| `impl core::str::FromStr for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
+| `impl core::str::FromStr for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
+| `impl core::str::FromStr for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
+| `impl core::str::FromStr for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
+| `impl core::str::FromStr for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::str::FromStr for core::num::NonZero<i128>` | `dev.rjc.rust.core.num.NonZeroI128` |  |
 | `impl core::str::FromStr for core::num::NonZero<i16>` | `dev.rjc.rust.core.num.NonZeroI16` |  |
 | `impl core::str::FromStr for core::num::NonZero<i32>` | `dev.rjc.rust.core.num.NonZeroI32` |  |
@@ -14932,6 +15107,12 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::string::String::try_reserve` | `dev.rjc.rust.alloc.string.RustString.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
 | `alloc::string::String::try_reserve_exact` | `dev.rjc.rust.alloc.string.RustString.tryReserveExact` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
 | `alloc::string::String::with_capacity` | `dev.rjc.rust.alloc.string.RustString.withCapacity` | `String(long)` | `RustString(long)` | differs, stated |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.IpAddr.toRustString` | `String()` | `RustString()` | differs, stated |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.Ipv4Addr.toRustString` | `String()` | `RustString()` | differs, stated |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.Ipv6Addr.toRustString` | `String()` | `RustString()` | differs, stated |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddr.toRustString` | `String()` | `RustString()` | differs, stated |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddrV4.toRustString` | `String()` | `RustString()` | differs, stated |
+| `alloc::string::ToString::to_string` | `dev.rjc.rust.core.net.SocketAddrV6.toRustString` | `String()` | `RustString()` | differs, stated |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterF32.asMutSlice` | `SliceMutF32()` | `SliceMutF32()` | same |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterF64.asMutSlice` | `SliceMutF64()` | `SliceMutF64()` | same |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterI16.asMutSlice` | `SliceMutI16()` | `SliceMutI16()` | same |
@@ -15572,6 +15753,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U8.clamp` | `byte(byte, byte, byte)` | `byte(byte, byte, byte)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.USize.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.IpAddr.cmp` | `Ordering(IpAddr)` | `Ordering(IpAddr)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.Ipv4Addr.cmp` | `Ordering(Ipv4Addr)` | `Ordering(Ipv4Addr)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.Ipv6Addr.cmp` | `Ordering(Ipv6Addr)` | `Ordering(Ipv6Addr)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddr.cmp` | `Ordering(SocketAddr)` | `Ordering(SocketAddr)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddrV4.cmp` | `Ordering(SocketAddrV4)` | `Ordering(SocketAddrV4)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddrV6.cmp` | `Ordering(SocketAddrV6)` | `Ordering(SocketAddrV6)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI128.cmp` | `Ordering(NonZeroI128)` | `Ordering(NonZeroI128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI16.cmp` | `Ordering(NonZeroI16)` | `Ordering(NonZeroI16)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI32.cmp` | `Ordering(NonZeroI32)` | `Ordering(NonZeroI32)` | same |
@@ -15746,6 +15933,13 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | `boolean(DecodeUtf16Error)` | `boolean(DecodeUtf16Error)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | `boolean(ParseCharError)` | `boolean(ParseCharError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.AddrParseError.eq` | `boolean(AddrParseError)` | `boolean(AddrParseError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.IpAddr.eq` | `boolean(IpAddr)` | `boolean(IpAddr)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.Ipv4Addr.eq` | `boolean(Ipv4Addr)` | `boolean(Ipv4Addr)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.Ipv6Addr.eq` | `boolean(Ipv6Addr)` | `boolean(Ipv6Addr)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddr.eq` | `boolean(SocketAddr)` | `boolean(SocketAddr)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddrV4.eq` | `boolean(SocketAddrV4)` | `boolean(SocketAddrV4)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddrV6.eq` | `boolean(SocketAddrV6)` | `boolean(SocketAddrV6)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI128.eq` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI16.eq` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI32.eq` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
@@ -16226,6 +16420,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::min` | `dev.rjc.rust.core.cmp.Cmp.min` | `T(T, T)` | `T(T, T)` | same |
 | `core::cmp::min_by` | `dev.rjc.rust.core.cmp.Cmp.minBy` | `T(T, T, BiFunction<T, T, Ordering>)` | `T(T, T, BiFunction<T,T,Ordering>)` | same |
 | `core::cmp::min_by_key` | `dev.rjc.rust.core.cmp.Cmp.minByKey` | `T(T, T, Function<T, K>)` | `T(T, T, Function<T,K>)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.IpAddr.fromIpv4Addr` | `IpAddr(Ipv4Addr)` | `IpAddr(Ipv4Addr)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.IpAddr.fromIpv6Addr` | `IpAddr(Ipv6Addr)` | `IpAddr(Ipv6Addr)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.Ipv4Addr.fromU32` | `Ipv4Addr(int)` | `Ipv4Addr(int)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.Ipv6Addr.fromU128` | `Ipv6Addr(U128)` | `Ipv6Addr(U128)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.SocketAddr.fromSocketAddrV4` | `SocketAddr(SocketAddrV4)` | `SocketAddr(SocketAddrV4)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.net.SocketAddr.fromSocketAddrV6` | `SocketAddr(SocketAddrV6)` | `SocketAddr(SocketAddrV6)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI16` | `NonZeroI128(NonZeroI16)` | `NonZeroI128(NonZeroI16)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI32` | `NonZeroI128(NonZeroI32)` | `NonZeroI128(NonZeroI32)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI64` | `NonZeroI128(NonZeroI64)` | `NonZeroI128(NonZeroI64)` | same |
@@ -17973,6 +18173,62 @@ the method or its class; an unstated difference fails the gate.
 | `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | `void(T)` | `void(T)` | same |
 | `core::mem::replace` | `dev.rjc.rust.core.mem.Mem.replace` | `T(T, T)` | `T(Place<T>, T)` | differs, stated |
 | `core::mem::swap` | `dev.rjc.rust.core.mem.Mem.swap` | `void(T, T)` | `void(Place<T>, Place<T>)` | differs, stated |
+| `core::net::IpAddr::is_ipv4` | `dev.rjc.rust.core.net.IpAddr.isIpv4` | `boolean()` | `boolean()` | same |
+| `core::net::IpAddr::is_ipv6` | `dev.rjc.rust.core.net.IpAddr.isIpv6` | `boolean()` | `boolean()` | same |
+| `core::net::IpAddr::is_loopback` | `dev.rjc.rust.core.net.IpAddr.isLoopback` | `boolean()` | `boolean()` | same |
+| `core::net::IpAddr::is_multicast` | `dev.rjc.rust.core.net.IpAddr.isMulticast` | `boolean()` | `boolean()` | same |
+| `core::net::IpAddr::is_unspecified` | `dev.rjc.rust.core.net.IpAddr.isUnspecified` | `boolean()` | `boolean()` | same |
+| `core::net::IpAddr::to_canonical` | `dev.rjc.rust.core.net.IpAddr.toCanonical` | `IpAddr()` | `IpAddr()` | same |
+| `core::net::Ipv4Addr::from_bits` | `dev.rjc.rust.core.net.Ipv4Addr.fromBits` | `Ipv4Addr(int)` | `Ipv4Addr(int)` | same |
+| `core::net::Ipv4Addr::from_octets` | `dev.rjc.rust.core.net.Ipv4Addr.fromOctets` | `Ipv4Addr(byte[])` | `Ipv4Addr(byte[])` | same |
+| `core::net::Ipv4Addr::is_broadcast` | `dev.rjc.rust.core.net.Ipv4Addr.isBroadcast` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv4Addr::is_documentation` | `dev.rjc.rust.core.net.Ipv4Addr.isDocumentation` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv4Addr::is_link_local` | `dev.rjc.rust.core.net.Ipv4Addr.isLinkLocal` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv4Addr::is_loopback` | `dev.rjc.rust.core.net.Ipv4Addr.isLoopback` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv4Addr::is_multicast` | `dev.rjc.rust.core.net.Ipv4Addr.isMulticast` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv4Addr::is_private` | `dev.rjc.rust.core.net.Ipv4Addr.isPrivate` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv4Addr::is_unspecified` | `dev.rjc.rust.core.net.Ipv4Addr.isUnspecified` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv4Addr::new` | `dev.rjc.rust.core.net.Ipv4Addr.new_` | `Ipv4Addr(byte, byte, byte, byte)` | `Ipv4Addr(byte, byte, byte, byte)` | same |
+| `core::net::Ipv4Addr::octets` | `dev.rjc.rust.core.net.Ipv4Addr.octets` | `byte[]()` | `byte[]()` | same |
+| `core::net::Ipv4Addr::to_bits` | `dev.rjc.rust.core.net.Ipv4Addr.toBits` | `int()` | `int()` | same |
+| `core::net::Ipv4Addr::to_ipv6_compatible` | `dev.rjc.rust.core.net.Ipv4Addr.toIpv6Compatible` | `Ipv6Addr()` | `Ipv6Addr()` | same |
+| `core::net::Ipv4Addr::to_ipv6_mapped` | `dev.rjc.rust.core.net.Ipv4Addr.toIpv6Mapped` | `Ipv6Addr()` | `Ipv6Addr()` | same |
+| `core::net::Ipv6Addr::from_bits` | `dev.rjc.rust.core.net.Ipv6Addr.fromBits` | `Ipv6Addr(U128)` | `Ipv6Addr(U128)` | same |
+| `core::net::Ipv6Addr::from_octets` | `dev.rjc.rust.core.net.Ipv6Addr.fromOctets` | `Ipv6Addr(byte[])` | `Ipv6Addr(byte[])` | same |
+| `core::net::Ipv6Addr::from_segments` | `dev.rjc.rust.core.net.Ipv6Addr.fromSegments` | `Ipv6Addr(char[])` | `Ipv6Addr(char[])` | same |
+| `core::net::Ipv6Addr::is_loopback` | `dev.rjc.rust.core.net.Ipv6Addr.isLoopback` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv6Addr::is_multicast` | `dev.rjc.rust.core.net.Ipv6Addr.isMulticast` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv6Addr::is_unicast_link_local` | `dev.rjc.rust.core.net.Ipv6Addr.isUnicastLinkLocal` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv6Addr::is_unique_local` | `dev.rjc.rust.core.net.Ipv6Addr.isUniqueLocal` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv6Addr::is_unspecified` | `dev.rjc.rust.core.net.Ipv6Addr.isUnspecified` | `boolean()` | `boolean()` | same |
+| `core::net::Ipv6Addr::new` | `dev.rjc.rust.core.net.Ipv6Addr.new_` | `Ipv6Addr(char, char, char, char, char, char, char, char)` | `Ipv6Addr(char, char, char, char, char, char, char, char)` | same |
+| `core::net::Ipv6Addr::octets` | `dev.rjc.rust.core.net.Ipv6Addr.octets` | `byte[]()` | `byte[]()` | same |
+| `core::net::Ipv6Addr::segments` | `dev.rjc.rust.core.net.Ipv6Addr.segments` | `char[]()` | `char[]()` | same |
+| `core::net::Ipv6Addr::to_bits` | `dev.rjc.rust.core.net.Ipv6Addr.toBits` | `U128()` | `U128()` | same |
+| `core::net::Ipv6Addr::to_canonical` | `dev.rjc.rust.core.net.Ipv6Addr.toCanonical` | `IpAddr()` | `IpAddr()` | same |
+| `core::net::Ipv6Addr::to_ipv4` | `dev.rjc.rust.core.net.Ipv6Addr.toIpv4` | `Option<Ipv4Addr>()` | `Option<Ipv4Addr>()` | same |
+| `core::net::Ipv6Addr::to_ipv4_mapped` | `dev.rjc.rust.core.net.Ipv6Addr.toIpv4Mapped` | `Option<Ipv4Addr>()` | `Option<Ipv4Addr>()` | same |
+| `core::net::SocketAddr::ip` | `dev.rjc.rust.core.net.SocketAddr.ip` | `IpAddr()` | `IpAddr()` | same |
+| `core::net::SocketAddr::is_ipv4` | `dev.rjc.rust.core.net.SocketAddr.isIpv4` | `boolean()` | `boolean()` | same |
+| `core::net::SocketAddr::is_ipv6` | `dev.rjc.rust.core.net.SocketAddr.isIpv6` | `boolean()` | `boolean()` | same |
+| `core::net::SocketAddr::new` | `dev.rjc.rust.core.net.SocketAddr.new_` | `SocketAddr(IpAddr, char)` | `SocketAddr(IpAddr, char)` | same |
+| `core::net::SocketAddr::port` | `dev.rjc.rust.core.net.SocketAddr.port` | `char()` | `char()` | same |
+| `core::net::SocketAddr::set_ip` | `dev.rjc.rust.core.net.SocketAddr.setIp` | `void(IpAddr)` | `void(Place<SocketAddr>, IpAddr)` | differs, stated |
+| `core::net::SocketAddr::set_port` | `dev.rjc.rust.core.net.SocketAddr.setPort` | `void(char)` | `void(Place<SocketAddr>, char)` | differs, stated |
+| `core::net::SocketAddrV4::ip` | `dev.rjc.rust.core.net.SocketAddrV4.ip` | `Ipv4Addr()` | `Ipv4Addr()` | same |
+| `core::net::SocketAddrV4::new` | `dev.rjc.rust.core.net.SocketAddrV4.new_` | `SocketAddrV4(Ipv4Addr, char)` | `SocketAddrV4(Ipv4Addr, char)` | same |
+| `core::net::SocketAddrV4::port` | `dev.rjc.rust.core.net.SocketAddrV4.port` | `char()` | `char()` | same |
+| `core::net::SocketAddrV4::set_ip` | `dev.rjc.rust.core.net.SocketAddrV4.setIp` | `void(Ipv4Addr)` | `void(Place<SocketAddrV4>, Ipv4Addr)` | differs, stated |
+| `core::net::SocketAddrV4::set_port` | `dev.rjc.rust.core.net.SocketAddrV4.setPort` | `void(char)` | `void(Place<SocketAddrV4>, char)` | differs, stated |
+| `core::net::SocketAddrV6::flowinfo` | `dev.rjc.rust.core.net.SocketAddrV6.flowinfo` | `int()` | `int()` | same |
+| `core::net::SocketAddrV6::ip` | `dev.rjc.rust.core.net.SocketAddrV6.ip` | `Ipv6Addr()` | `Ipv6Addr()` | same |
+| `core::net::SocketAddrV6::new` | `dev.rjc.rust.core.net.SocketAddrV6.new_` | `SocketAddrV6(Ipv6Addr, char, int, int)` | `SocketAddrV6(Ipv6Addr, char, int, int)` | same |
+| `core::net::SocketAddrV6::port` | `dev.rjc.rust.core.net.SocketAddrV6.port` | `char()` | `char()` | same |
+| `core::net::SocketAddrV6::scope_id` | `dev.rjc.rust.core.net.SocketAddrV6.scopeId` | `int()` | `int()` | same |
+| `core::net::SocketAddrV6::set_flowinfo` | `dev.rjc.rust.core.net.SocketAddrV6.setFlowinfo` | `void(int)` | `void(Place<SocketAddrV6>, int)` | differs, stated |
+| `core::net::SocketAddrV6::set_ip` | `dev.rjc.rust.core.net.SocketAddrV6.setIp` | `void(Ipv6Addr)` | `void(Place<SocketAddrV6>, Ipv6Addr)` | differs, stated |
+| `core::net::SocketAddrV6::set_port` | `dev.rjc.rust.core.net.SocketAddrV6.setPort` | `void(char)` | `void(Place<SocketAddrV6>, char)` | differs, stated |
+| `core::net::SocketAddrV6::set_scope_id` | `dev.rjc.rust.core.net.SocketAddrV6.setScopeId` | `void(int)` | `void(Place<SocketAddrV6>, int)` | differs, stated |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI128.get` | `I128()` | `I128()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | `short()` | `short()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | `int()` | `int()` | same |
@@ -18457,6 +18713,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U64.add` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U8.add` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.USize.add` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.net.Ipv4Addr.bitand` | `Ipv4Addr(Ipv4Addr)` | `Ipv4Addr(Ipv4Addr)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.net.Ipv6Addr.bitand` | `Ipv6Addr(Ipv6Addr)` | `Ipv6Addr(Ipv6Addr)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI128.bitand` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI16.bitand` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI32.bitand` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
@@ -18493,6 +18751,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.U64.bitand` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.U8.bitand` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.USize.bitand` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.net.Ipv4Addr.bitor` | `Ipv4Addr(Ipv4Addr)` | `Ipv4Addr(Ipv4Addr)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.net.Ipv6Addr.bitor` | `Ipv6Addr(Ipv6Addr)` | `Ipv6Addr(Ipv6Addr)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI128.bitor` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI16.bitor` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI32.bitor` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
@@ -18726,6 +18986,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.I64.neg` | `long(long)` | `long(long)` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.I8.neg` | `byte(byte)` | `byte(byte)` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.ISize.neg` | `long(long)` | `long(long)` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.net.Ipv4Addr.not` | `Ipv4Addr()` | `Ipv4Addr()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.net.Ipv6Addr.not` | `Ipv6Addr()` | `Ipv6Addr()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI128.not` | `SaturatingI128()` | `SaturatingI128()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI16.not` | `SaturatingI16()` | `SaturatingI16()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI32.not` | `SaturatingI32()` | `SaturatingI32()` | same |
@@ -19365,6 +19627,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::str::CharIndices::as_str` | `dev.rjc.rust.core.str.StrCharIndices.asStr` | `String()` | `String()` | same |
 | `core::str::CharIndices::offset` | `dev.rjc.rust.core.str.StrCharIndices.offset` | `long()` | `long()` | same |
 | `core::str::Chars::as_str` | `dev.rjc.rust.core.str.StrChars.asStr` | `String()` | `String()` | same |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.IpAddr.fromStr` | `Result<IpAddr, AddrParseError>(String)` | `Result<IpAddr,AddrParseError>(String)` | same |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.Ipv4Addr.fromStr` | `Result<Ipv4Addr, AddrParseError>(String)` | `Result<Ipv4Addr,AddrParseError>(String)` | same |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.Ipv6Addr.fromStr` | `Result<Ipv6Addr, AddrParseError>(String)` | `Result<Ipv6Addr,AddrParseError>(String)` | same |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.SocketAddr.fromStr` | `Result<SocketAddr, AddrParseError>(String)` | `Result<SocketAddr,AddrParseError>(String)` | same |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.SocketAddrV4.fromStr` | `Result<SocketAddrV4, AddrParseError>(String)` | `Result<SocketAddrV4,AddrParseError>(String)` | same |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.net.SocketAddrV6.fromStr` | `Result<SocketAddrV6, AddrParseError>(String)` | `Result<SocketAddrV6,AddrParseError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI128.fromStr` | `Result<NonZeroI128, ParseIntError>(String)` | `Result<NonZeroI128,ParseIntError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI16.fromStr` | `Result<NonZeroI16, ParseIntError>(String)` | `Result<NonZeroI16,ParseIntError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI32.fromStr` | `Result<NonZeroI32, ParseIntError>(String)` | `Result<NonZeroI32,ParseIntError>(String)` | same |
@@ -23600,14 +23868,14 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1484 exactly and 3347 with notes; 15067 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1505 exactly and 3354 with notes; 15039 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
 
 | Rust type | Functions |
 |---|---|
-| `std::io::Result` | 221 |
+| `std::io::Result` | 226 |
 | `__m128i` | 43 |
 | `__m128` | 37 |
 | `__m256i` | 36 |

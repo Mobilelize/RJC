@@ -49,6 +49,10 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- The addresses of core::net (D-2026-12-16-13), rust-src 1.94.1: core/src/net/ip_addr.rs (the kinds of address, the
+  conversions, `Display` with the first longest run of zero segments, the order), core/src/net/socket_addr.rs (`set_ip`
+  keeps the flow and the scope only for the same version), core/src/net/parser.rs (`read_number`, `read_groups`,
+  `read_scope_id`; every read goes back to its start when it fails).
 - The functions of str (D-2026-12-16-12), rust-src 1.94.1: core/src/str/mod.rs (the functions, `escape_debug` at 2997),
   core/src/str/iter.rs (`SplitInternal`, size hints), core/src/str/pattern.rs (`next_match`, `next_reject`, the empty
   pattern), alloc/src/str.rs (`replace` and its capacity, `to_lowercase` with `map_uppercase_sigma`). The tables `cased`,

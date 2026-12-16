@@ -333,6 +333,31 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-13 — The addresses of core::net
+
+`Ipv4Addr`, `Ipv6Addr`, `IpAddr`, `SocketAddrV4`, `SocketAddrV6`, `SocketAddr` and `AddrParseError`, on the JVM and in
+native code (`tools/generate_net.py`). Members callable from native code: 10,583 to 10,691.
+
+- **Values:** the six address types are Copy in Rust, so a Java value does not change and a second variable is a copy.
+  A Rust function with `&mut self` (`set_ip`, `set_port`, `set_flowinfo`, `set_scope_id`) is a static function over the
+  `Place` that holds the value.
+- **Enums:** `IpAddr` and `SocketAddr` are sealed interfaces with the records `V4` and `V6`. Native code cannot match on
+  a record yet, so `asV4()` and `asV6()` return an Option of the variant's value. They are not Rust functions.
+- **Carriers:** a u8 is a `byte`, a u16 (a port, a segment) is a `char`, a u32 is an `int`, a u128 is a `U128`.
+- **Reading a text:** Rust's parser is ported (`AddrParser`). It accepts other texts than `java.net`: no host names, no
+  leading zeros in an IPv4 part, and at most 15 bytes for an `Ipv4Addr`.
+- **Text:** `toString()` is Rust's `Display` on the JVM; native code calls `toRustString()`.
+- **From** an array is `fromOctets` and `fromSegments`; from an address and a port it is `SocketAddr.new_`.
+- **Limits:** the unstable functions (`is_global` and others), comparing an `IpAddr` with an `Ipv4Addr` or `Ipv6Addr`
+  without a conversion, the assigning operators, `java.net.InetAddress` conversions, and `toString`, `equals`,
+  `compareTo`, pattern matching and arrays of addresses in native code. Native code refuses these.
+- **Checked:** 1,605 cases against rustc (`RustNetTest`), 390 of them texts read as an address; the example `NetForms`
+  equals plain Java over FFM and over JNI on Java 8.
+- **Tests on older JVMs:** `RustCoreTest`, `RustStrTest` and `RustNetTest` now also run on Java 8, 11 and 17
+  (`rustCasesOnJava*`); the first two had been left out of that list.
+
+No speed was measured.
+
 ### D-2026-12-16-12 — The functions of str
 
 58 functions of `str` and the 21 iterators they return, on the JVM and in native code (`tools/generate_str.py`,
