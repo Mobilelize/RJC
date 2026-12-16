@@ -374,6 +374,9 @@ def native_rows():
                                      families.wrapper(rust, ["'a", bound, "V: Copy", closure],
                                                       [f"a0: {path}::Entry<'a, K, V>", "a1: F"],
                                                       result.replace("{P}", path), body, True), True))
+    # The variable is a hidden local of the calling method (RustRegionSource.stores).
+    rows.append(families.Row("dev.rjc.runtime.Place", "holding", 1, False, False, "__rjc_place_holding",
+                             "#[inline]\nfn __rjc_place_holding<T>(a0: T, store: &mut Option<T>) -> &mut T {\n    store.insert(a0)\n}\n", True))
     rows.append(families.Row("dev.rjc.runtime.Place", "get", 0, True, False, "__rjc_place_get",
                              "#[inline]\nfn __rjc_place_get<T: Copy>(a0: &T) -> T {\n    *a0\n}\n"))
     rows.append(families.Row("dev.rjc.runtime.Place", "set", 1, True, False, "__rjc_place_set",

@@ -1240,6 +1240,7 @@ trait RjcItem { type Java; fn java(self) -> Self::Java; }
 impl<'a> RjcItem for &'a str { type Java = &'a str; #[inline] fn java(self) -> &'a str { self } }
 impl RjcItem for String { type Java = String; #[inline] fn java(self) -> String { self } }
 impl<'a, T> RjcItem for &'a [T] { type Java = &'a [T]; #[inline] fn java(self) -> &'a [T] { self } }
+impl<'a, T, const N: usize> RjcItem for &'a [T; N] { type Java = &'a [T]; #[inline] fn java(self) -> &'a [T] { self } }
 impl<'a, T> RjcItem for &'a mut [T] { type Java = &'a mut [T]; #[inline] fn java(self) -> &'a mut [T] { self } }
 /// A type native code holds as Java's value of it, so that a &mut of it is a Place as it is.
 #[allow(dead_code)]

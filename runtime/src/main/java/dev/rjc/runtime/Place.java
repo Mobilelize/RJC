@@ -22,6 +22,25 @@ public interface Place<T> {
     /** Writes the place: Rust's {@code *place = value}. */
     void set(T value);
 
+    /**
+     * The place of a new variable that starts with the value: Rust's {@code let mut v = value; &mut v}.
+     * It gives a value that Java cannot change, such as an {@code Option} or a slice view, to a
+     * function that takes it as {@code &mut}.
+     */
+    static <T> Place<T> holding(T value) {
+        return new Place<T>() {
+            private T held = value;
+
+            @Override public T get() {
+                return held;
+            }
+
+            @Override public void set(T written) {
+                held = written;
+            }
+        };
+    }
+
     /** The place read and written by the given functions. */
     static <T> Place<T> of(Supplier<? extends T> get, Consumer<? super T> set) {
         return new Place<T>() {

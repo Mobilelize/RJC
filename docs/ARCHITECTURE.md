@@ -333,6 +333,40 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-09 — the remaining functions of a slice, slices of arrays, and Place.holding
+
+Of the 21 functions of a slice without a Java form, 19 have one now, on the JVM and in native code, for every
+element type that Rust has them for. Members callable from native code:
+9,988 to 10,362. `into_vec` and `element_offset` carry their reason on the slice classes.
+
+- **`get_mut`** gives `Option<Place<T>>`, as `first_mut` does.
+- **`split_off`, `split_off_first`, `split_off_last` and their `_mut` forms** have the receiver `&mut &[T]`: they
+  shorten the reference itself. A view is an immutable Java object, so these are static functions over the
+  `Place` that holds it, the form of `Option.take` (D-2026-12-10-06). A view with changing fields was
+  rejected: a second variable would see the change in Java and not in Rust. The range is a pair of bounds, as for
+  `drain`; one that is no `OneSidedRange` is a compile error in Rust and a `Panic` here.
+- **`Place.holding(value)`** is Rust's `let mut v = value; &mut v`. The variable is a hidden local of the
+  native method, by the mechanism of `fromUtf8Lossy` (`RustRegionSource.stores`). It also makes
+  `Option.take`, `replace` and the other functions of `&mut Option` usable on a local value.
+- **`&[[T; N]]` and `&mut [[T; N]]`** are the classes `ArraysI32`, `ArraysMutI32` and so on
+  (`tools/generate_arrays.py`). N is a field in Java. In native code the type of a local is `&[[i32; _]]` and
+  rustc finds N, so arrays of two sizes cannot share a variable. `iter` gives a `ChunksExact`, which yields the
+  same views in the same order as Rust's `Iter<[T; N]>`.
+- **`concat` and `join`** are functions of such a slice. Rust also has them for a slice of strings or of Vecs,
+  which have no Java class.
+- **`select_nth_unstable`** and its two variants give the two sides and the `Place` of the element. Rust
+  states no order for the sides. The JVM body sorts the slice, which is slower than Rust's selection; native
+  code is Rust's own. A program that depends on the order of a side can differ between the two.
+- **A reference made by a call and read at once** (`parts()._1().get()`) was refused by rustc for a generic `&T`;
+  the compiler now writes the shared reborrow.
+- **Limits, refused at build time:** two `getMut` places of one slice at the same time (use `splitAtMut` or
+  `getDisjointMut`); N that is no compile-time constant.
+- **Checked:** every function for every element type against rustc (`RustSliceTest`); the example
+  `SliceArrays` equals plain Java over FFM and over JNI on Java 8; of 30 edge cases, those that build equal
+  plain Java.
+
+No speed was measured.
+
 ### D-2026-12-16-08 — every provided function has a native form: sources with a function, fromIter and extend
 
 The 70 Java methods with a `@Rust` tag, no native row and no recorded reason have native forms. Members

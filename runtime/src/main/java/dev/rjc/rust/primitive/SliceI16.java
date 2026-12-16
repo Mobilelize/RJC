@@ -5,7 +5,9 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.vec.VecI16;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.core.slice.ArrayWindows;
 import dev.rjc.rust.core.slice.ChunkBy;
 import dev.rjc.rust.core.slice.Chunks;
 import dev.rjc.rust.core.slice.ChunksExact;
@@ -38,7 +40,8 @@ import java.util.function.Supplier;
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
 @Rust(value = "slice", instance = "[i16]", part = "&[i16]",
-      missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address"})
+      missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address",
+                 "#into_vec: takes a Box<[T]>, which has no Java class: a Vec owns its elements, and toVec copies a slice"})
 public final class SliceI16 implements IntoIterator<Short, IterI16>, RustEq<SliceI16> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final short[] data;
@@ -261,6 +264,78 @@ public final class SliceI16 implements IntoIterator<Short, IterI16>, RustEq<Slic
     }
 
     /**
+     * {@code slice::as_chunks}: {@code impl<T> const fn<const N: usize>(&self) -> (&[[T; N]], &[T])}.
+     */
+    @Rust(value = "#as_chunks", part = "&[i16]", adapted = "Rust's const N is the argument n, a compile-time constant in native code")
+    public Tuple2<ArraysI16, SliceI16> asChunks(long n) {
+        if (n == 0) throw new Panic("chunk size must be non-zero");
+        int size = SubSlice.size(n);
+        int count = length / size;
+        return new Tuple2<>(new ArraysI16(data, offset, count, size), new SliceI16(data, offset + count * size, length - count * size));
+    }
+
+    /**
+     * {@code slice::as_rchunks}: {@code impl<T> const fn<const N: usize>(&self) -> (&[T], &[[T; N]])}.
+     */
+    @Rust(value = "#as_rchunks", part = "&[i16]", adapted = "Rust's const N is the argument n, a compile-time constant in native code")
+    public Tuple2<SliceI16, ArraysI16> asRchunks(long n) {
+        if (n == 0) throw new Panic("chunk size must be non-zero");
+        int size = SubSlice.size(n);
+        int count = length / size;
+        return new Tuple2<>(new SliceI16(data, offset, length - count * size), new ArraysI16(data, offset + length - count * size, count, size));
+    }
+
+    /**
+     * {@code slice::split_off}: {@code impl<T> fn<R: OneSidedRange<usize>>(self: &mut &'a Self, range: R) -> Option<&'a Self>}.
+     */
+    @Rust(value = "#split_off", part = "&[i16]", adapted = "the view is an immutable object; the &mut to the reference is the Place that holds it; the range is a pair of bounds, and one that is no OneSidedRange is a Panic")
+    public static Option<SliceI16> splitOff(Place<SliceI16> self, Tuple2<Bound<Long>, Bound<Long>> range) {
+        Bound<Long> start = range._0(), end = range._1();
+        long at;
+        if (start instanceof Bound.Unbounded && end instanceof Bound.Excluded) {
+            at = Bound.endpoint(end);
+        } else if (start instanceof Bound.Unbounded && end instanceof Bound.Included) {
+            at = Bound.endpoint(end) + 1;
+            if (at == 0) return Option.none();
+        } else if (start instanceof Bound.Included && end instanceof Bound.Unbounded) {
+            at = Bound.endpoint(start);
+        } else {
+            throw new Panic("split_off takes a range with one end: a.., ..b or ..=b");
+        }
+        SliceI16 slice = self.get();
+        if (Long.compareUnsigned(at, slice.length) > 0) return Option.none();
+        var front = new SliceI16(slice.data, slice.offset, (int) at);
+        var back = new SliceI16(slice.data, slice.offset + (int) at, slice.length - (int) at);
+        boolean first = start instanceof Bound.Unbounded;
+        self.set(first ? back : front);
+        return Option.some(first ? front : back);
+    }
+
+    /**
+     * {@code slice::split_off_first}: {@code impl<T> const fn(self: &mut &'a Self) -> Option<&'a T>}.
+     */
+    @Rust(value = "#split_off_first", part = "&[i16]", adapted = "the view is an immutable object; the &mut to the reference is the Place that holds it")
+    public static Option<Short> splitOffFirst(Place<SliceI16> self) {
+        SliceI16 slice = self.get();
+        if (slice.length == 0) return Option.none();
+        int at = slice.offset;
+        self.set(new SliceI16(slice.data, slice.offset + 1, slice.length - 1));
+        return Option.some(slice.data[at]);
+    }
+
+    /**
+     * {@code slice::split_off_last}: {@code impl<T> const fn(self: &mut &'a Self) -> Option<&'a T>}.
+     */
+    @Rust(value = "#split_off_last", part = "&[i16]", adapted = "the view is an immutable object; the &mut to the reference is the Place that holds it")
+    public static Option<Short> splitOffLast(Place<SliceI16> self) {
+        SliceI16 slice = self.get();
+        if (slice.length == 0) return Option.none();
+        int at = slice.offset + slice.length - 1;
+        self.set(new SliceI16(slice.data, slice.offset + 0, slice.length - 1));
+        return Option.some(slice.data[at]);
+    }
+
+    /**
      * {@code slice::binary_search_by}: {@code impl<T> fn<F: FnMut(&'a T) -> core::cmp::Ordering>(self: &'a Self, f: F) -> core::result::Result<usize, usize>}.
      */
     @Rust(value = "#binary_search_by", part = "&[i16]")
@@ -424,6 +499,15 @@ public final class SliceI16 implements IntoIterator<Short, IterI16>, RustEq<Slic
     public Windows<SliceI16> windows(long size) {
         if (size == 0) throw new Panic("window size must be non-zero");
         return new Windows<>((from, to) -> new SliceI16(data, offset + from, to - from), length, SubSlice.size(size));
+    }
+
+    /**
+     * {@code slice::array_windows}: {@code impl<T> const fn<const N: usize>(&self) -> ArrayWindows<'_, T, N>}.
+     */
+    @Rust(value = "#array_windows", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type; Rust's const N is the argument n, a compile-time constant in native code")
+    public ArrayWindows<SliceI16> arrayWindows(long n) {
+        if (n == 0) throw new Panic("window size must be non-zero");
+        return new ArrayWindows<>((from, to) -> new SliceI16(data, offset + from, to - from), length, SubSlice.size(n));
     }
 
     /**

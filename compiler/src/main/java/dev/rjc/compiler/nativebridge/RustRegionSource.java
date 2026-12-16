@@ -278,23 +278,32 @@ final class RustRegionSource {
         return new StaticCall(ARRAY_LENGTH, new Signature(Primitive.I32, List.of(array.type())), List.of(new Read(array)));
     }
 
-    /** The wrapper that may write its text to a String of the calling method, and the argument that stands for it. */
-    private static final String TEXT_STORE = "__rjc_rust_string_from_utf8_lossy", TEXT_SLOT = "&mut __rjc_text_slot";
+    /**
+     * The wrappers that write to a variable of the calling method, with the value it starts with:
+     * the text of fromUtf8Lossy, and the variable that Place.holding makes.
+     */
+    private static final java.util.Map<String, String> STORES =
+            java.util.Map.of("__rjc_rust_string_from_utf8_lossy", "String::new()", "__rjc_place_holding", "None");
+    /** Stands for the variable until the function is written, with the value it starts with. */
+    private static final java.util.regex.Pattern SLOT = java.util.regex.Pattern.compile("&mut __rjc_slot<([^>]*)>");
 
     /**
-     * Declares a String for each call that may need one, at the start of the function: the text
-     * lives as long as the function's locals, and rustc refuses a use of it after the same call
-     * wrote the next one.
+     * Declares a variable for each call that writes to one, at the start of the function: what it
+     * holds lives as long as the function's locals, and rustc refuses a use of it after the same
+     * call wrote the next one.
      */
-    private static String textStores(String function) {
-        if (!function.contains(TEXT_SLOT)) return function;
+    private static String stores(String function) {
+        var slots = SLOT.matcher(function);
+        if (!slots.find()) return function;
         int body = function.indexOf(" {\n") + 3, count = 0;
         var declared = new StringBuilder();
-        for (; function.contains(TEXT_SLOT); count++) {
-            function = function.replaceFirst(TEXT_SLOT, "&mut text_store" + count);
-            declared.append("    let mut text_store").append(count).append(" = String::new();\n");
-        }
-        return function.substring(0, body) + declared + function.substring(body);
+        var written = new StringBuilder();
+        do {
+            slots.appendReplacement(written, "&mut store" + count);
+            declared.append("    let mut store").append(count++).append(" = ").append(slots.group(1)).append(";\n");
+        } while (slots.find());
+        slots.appendTail(written);
+        return written.substring(0, body) + declared + written.substring(body);
     }
 
     /**
@@ -821,7 +830,7 @@ final class RustRegionSource {
     private static String call(StaticCall call, Set<String> checkedCalls) {
         String suffix = call.fallible() || checkedCalls != null && checkedCalls.contains(call.target()) ? "?" : "";
         var arguments = call.arguments();
-        String store = call.target().equals(TEXT_STORE) ? ", " + TEXT_SLOT : "";
+        String store = STORES.containsKey(call.target()) ? ", &mut __rjc_slot<" + STORES.get(call.target()) + ">" : "";
         if (call.target().equals(ARRAY_OF)) {
             return arguments.stream().map(value -> argument(true, value, checkedCalls)).collect(Collectors.joining(", ", "[", "]"));
         }
@@ -830,7 +839,7 @@ final class RustRegionSource {
         var element = arguments.size() > 1 && call.moves() == StaticCall.Moves.NONE ? heldElement(arguments.getFirst()) : null;
         if (element == null && (call.moves() != StaticCall.Moves.NONE || arguments.stream().noneMatch(RustRegionSource::borrowsOwned))) {
             return call.target() + "(" + IntStream.range(0, arguments.size())
-                    .mapToObj(index -> argument(call.moves().moves(index), arguments.get(index), checkedCalls))
+                    .mapToObj(index -> reader(call.target(), index, arguments.get(index)) + argument(call.moves().moves(index), arguments.get(index), checkedCalls))
                     .collect(Collectors.joining(", ")) + store + ")" + suffix;
         }
         var block = new StringBuilder("{ ");
@@ -858,6 +867,15 @@ final class RustRegionSource {
             }
         }
         return block.append(call.target()).append("(").append(String.join(", ", passed)).append(store).append(")").append(suffix).append(" }").toString();
+    }
+
+    /**
+     * What goes before a mutable reference that another call made, when the function only reads
+     * through it: written out, because rustc does not infer it for a generic {@code &T}.
+     */
+    private static String reader(String target, int index, Expr argument) {
+        return argument instanceof StaticCall && argument.type() instanceof RustValue value && value.access() == RustValue.Access.REBORROW
+                && RustIntrinsic.shares(target, index) ? "&*" : "";
     }
 
     /** The element of an array of references that an argument is, when its index is a constant or a local; else null. */
@@ -995,7 +1013,7 @@ final class RustRegionSource {
                     .append(" = ").append(expression(local.value(), checkedCalls)).append(";\n");
         }
         String result = expression(region.result(), checkedCalls);
-        return textStores(code.append("    ").append(checked ? "Ok(" + result + ")" : result).append("\n}\n").toString());
+        return stores(code.append("    ").append(checked ? "Ok(" + result + ")" : result).append("\n}\n").toString());
     }
 
     static String flow(String declaration, ScalarFlow.Graph graph, Set<String> checkedCalls, boolean checked) {
@@ -1010,7 +1028,7 @@ final class RustRegionSource {
         }
         declare(code, graph.locals(), assigned, "    ");
         statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked, assigned);
-        return textStores(code.append("}\n").toString());
+        return stores(code.append("}\n").toString());
     }
 
     /** A [T; N]: its length comes from the value it is assigned, so its local starts without one. */

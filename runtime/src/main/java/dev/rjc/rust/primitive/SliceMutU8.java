@@ -5,9 +5,11 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.ops.RangeInclusiveUSize;
 import dev.rjc.rust.core.ops.RangeUSize;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.core.slice.ArrayWindows;
 import dev.rjc.rust.core.slice.ChunkBy;
 import dev.rjc.rust.core.slice.ChunkByMut;
 import dev.rjc.rust.core.slice.Chunks;
@@ -54,7 +56,8 @@ import java.util.function.Supplier;
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
 @Rust(value = "slice", instance = "[u8]", part = "&mut [u8]",
-      missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address"})
+      missing = {"#element_offset: compares the address of the element with the slice's (core/src/slice/mod.rs 5049); a Java element is a value with no address",
+                 "#into_vec: takes a Box<[T]>, which has no Java class: a Vec owns its elements, and toVec copies a slice"})
 public final class SliceMutU8 implements IntoIterator<Place<Byte>, IterMutU8>, RustEq<SliceMutU8> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final byte[] data;
@@ -249,6 +252,22 @@ public final class SliceMutU8 implements IntoIterator<Place<Byte>, IterMutU8>, R
     }
 
     /**
+     * {@code slice::as_chunks}: {@code impl<T> const fn<const N: usize>(&self) -> (&[[T; N]], &[T])}.
+     */
+    @Rust(value = "#as_chunks", part = "&mut [u8]", adapted = "Rust's const N is the argument n, a compile-time constant in native code")
+    public Tuple2<ArraysU8, SliceU8> asChunks(long n) {
+        return shared().asChunks(n);
+    }
+
+    /**
+     * {@code slice::as_rchunks}: {@code impl<T> const fn<const N: usize>(&self) -> (&[T], &[[T; N]])}.
+     */
+    @Rust(value = "#as_rchunks", part = "&mut [u8]", adapted = "Rust's const N is the argument n, a compile-time constant in native code")
+    public Tuple2<SliceU8, ArraysU8> asRchunks(long n) {
+        return shared().asRchunks(n);
+    }
+
+    /**
      * {@code slice::is_ascii}: {@code const fn(&self) -> bool}.
      */
     @Rust(value = "#is_ascii", part = "&mut [u8]")
@@ -438,6 +457,14 @@ public final class SliceMutU8 implements IntoIterator<Place<Byte>, IterMutU8>, R
     @Rust(value = "#windows", part = "&mut [u8]", adapted = "the iterator is generic over the view class it yields, not the element type")
     public Windows<SliceU8> windows(long size) {
         return shared().windows(size);
+    }
+
+    /**
+     * {@code slice::array_windows}: {@code impl<T> const fn<const N: usize>(&self) -> ArrayWindows<'_, T, N>}.
+     */
+    @Rust(value = "#array_windows", part = "&mut [u8]", adapted = "the iterator is generic over the view class it yields, not the element type; Rust's const N is the argument n, a compile-time constant in native code")
+    public ArrayWindows<SliceU8> arrayWindows(long n) {
+        return shared().arrayWindows(n);
     }
 
     /**
@@ -705,6 +732,124 @@ public final class SliceMutU8 implements IntoIterator<Place<Byte>, IterMutU8>, R
         for (int index = 0; index < length; index++) boxed[index] = data[offset + index];
         Arrays.sort(boxed, (a, b) -> f.apply(a).compareTo(f.apply(b)));
         for (int index = 0; index < length; index++) data[offset + index] = boxed[index];
+    }
+
+    /**
+     * {@code slice::as_chunks_mut}: {@code impl<T> const fn<const N: usize>(&mut self) -> (&mut [[T; N]], &mut [T])}.
+     */
+    @Rust(value = "#as_chunks_mut", part = "&mut [u8]", adapted = "Rust's const N is the argument n, a compile-time constant in native code")
+    public Tuple2<ArraysMutU8, SliceMutU8> asChunksMut(long n) {
+        if (n == 0) throw new Panic("chunk size must be non-zero");
+        int size = SubSlice.size(n);
+        int count = length / size;
+        return new Tuple2<>(new ArraysMutU8(data, offset, count, size), new SliceMutU8(data, offset + count * size, length - count * size));
+    }
+
+    /**
+     * {@code slice::as_rchunks_mut}: {@code impl<T> const fn<const N: usize>(&mut self) -> (&mut [T], &mut [[T; N]])}.
+     */
+    @Rust(value = "#as_rchunks_mut", part = "&mut [u8]", adapted = "Rust's const N is the argument n, a compile-time constant in native code")
+    public Tuple2<SliceMutU8, ArraysMutU8> asRchunksMut(long n) {
+        if (n == 0) throw new Panic("chunk size must be non-zero");
+        int size = SubSlice.size(n);
+        int count = length / size;
+        return new Tuple2<>(new SliceMutU8(data, offset, length - count * size), new ArraysMutU8(data, offset + length - count * size, count, size));
+    }
+
+    /**
+     * {@code slice::split_off_mut}: {@code impl<T> fn<R: OneSidedRange<usize>>(self: &mut &'a mut Self, range: R) -> Option<&'a mut Self>}.
+     */
+    @Rust(value = "#split_off_mut", part = "&mut [u8]", adapted = "the view is an immutable object; the &mut to the reference is the Place that holds it; the range is a pair of bounds, and one that is no OneSidedRange is a Panic")
+    public static Option<SliceMutU8> splitOffMut(Place<SliceMutU8> self, Tuple2<Bound<Long>, Bound<Long>> range) {
+        Bound<Long> start = range._0(), end = range._1();
+        long at;
+        if (start instanceof Bound.Unbounded && end instanceof Bound.Excluded) {
+            at = Bound.endpoint(end);
+        } else if (start instanceof Bound.Unbounded && end instanceof Bound.Included) {
+            at = Bound.endpoint(end) + 1;
+            if (at == 0) return Option.none();
+        } else if (start instanceof Bound.Included && end instanceof Bound.Unbounded) {
+            at = Bound.endpoint(start);
+        } else {
+            throw new Panic("split_off takes a range with one end: a.., ..b or ..=b");
+        }
+        SliceMutU8 slice = self.get();
+        if (Long.compareUnsigned(at, slice.length) > 0) return Option.none();
+        var front = new SliceMutU8(slice.data, slice.offset, (int) at);
+        var back = new SliceMutU8(slice.data, slice.offset + (int) at, slice.length - (int) at);
+        boolean first = start instanceof Bound.Unbounded;
+        self.set(first ? back : front);
+        return Option.some(first ? front : back);
+    }
+
+    /**
+     * {@code slice::split_off_first_mut}: {@code impl<T> const fn(self: &mut &'a mut Self) -> Option<&'a mut T>}.
+     */
+    @Rust(value = "#split_off_first_mut", part = "&mut [u8]", adapted = "the view is an immutable object; the &mut to the reference is the Place that holds it")
+    public static Option<Place<Byte>> splitOffFirstMut(Place<SliceMutU8> self) {
+        SliceMutU8 slice = self.get();
+        if (slice.length == 0) return Option.none();
+        int at = slice.offset;
+        self.set(new SliceMutU8(slice.data, slice.offset + 1, slice.length - 1));
+        return Option.some(Place.<Byte>of(() -> slice.data[at], value -> slice.data[at] = value));
+    }
+
+    /**
+     * {@code slice::split_off_last_mut}: {@code impl<T> const fn(self: &mut &'a mut Self) -> Option<&'a mut T>}.
+     */
+    @Rust(value = "#split_off_last_mut", part = "&mut [u8]", adapted = "the view is an immutable object; the &mut to the reference is the Place that holds it")
+    public static Option<Place<Byte>> splitOffLastMut(Place<SliceMutU8> self) {
+        SliceMutU8 slice = self.get();
+        if (slice.length == 0) return Option.none();
+        int at = slice.offset + slice.length - 1;
+        self.set(new SliceMutU8(slice.data, slice.offset + 0, slice.length - 1));
+        return Option.some(Place.<Byte>of(() -> slice.data[at], value -> slice.data[at] = value));
+    }
+
+    /**
+     * {@code slice::get_mut}: {@code impl<T> const fn<I: ~const SliceIndex<Self>>(&mut self, index: I) -> Option<&mut I::Output>}.
+     */
+    @Rust(value = "#get_mut", part = "&mut [u8]", instance = "::<usize>", adapted = "the &mut T is a Place over the element: Java has no reference into an array")
+    public Option<Place<Byte>> getMut(long index) {
+        if (Long.compareUnsigned(index, length) >= 0) return Option.none();
+        int at = offset + (int) index;
+        return Option.some(Place.<Byte>of(() -> data[at], value -> data[at] = value));
+    }
+
+    /**
+     * {@code slice::select_nth_unstable}: {@code impl<T> fn(&mut self, index: usize) -> (&mut [T], &mut T, &mut [T]) where T: Ord}.
+     */
+    @Rust(value = "#select_nth_unstable", part = "&mut [u8]", adapted = "the &mut T is a Place over the element; Rust leaves both sides in no stated order: the JVM body sorts them, native code has Rust's order")
+    public Tuple3<SliceMutU8, Place<Byte>, SliceMutU8> selectNthUnstable(long index) {
+        if (Long.compareUnsigned(index, length) >= 0) throw new Panic("partition_at_index index greater than length of slice");
+        sortUnstable();
+        int at = offset + (int) index;
+        return new Tuple3<>(new SliceMutU8(data, offset, (int) index), Place.<Byte>of(() -> data[at], value -> data[at] = value),
+            new SliceMutU8(data, at + 1, length - (int) index - 1));
+    }
+
+    /**
+     * {@code slice::select_nth_unstable_by}: {@code impl<T> fn<F: FnMut(&T, &T) -> core::cmp::Ordering>(&mut self, index: usize, compare: F) -> (&mut [T], &mut T, &mut [T])}.
+     */
+    @Rust(value = "#select_nth_unstable_by", part = "&mut [u8]", adapted = "the &mut T is a Place over the element; Rust leaves both sides in no stated order: the JVM body sorts them, native code has Rust's order")
+    public Tuple3<SliceMutU8, Place<Byte>, SliceMutU8> selectNthUnstableBy(long index, BiFunction<Byte, Byte, Ordering> compare) {
+        if (Long.compareUnsigned(index, length) >= 0) throw new Panic("partition_at_index index greater than length of slice");
+        sortUnstableBy(compare);
+        int at = offset + (int) index;
+        return new Tuple3<>(new SliceMutU8(data, offset, (int) index), Place.<Byte>of(() -> data[at], value -> data[at] = value),
+            new SliceMutU8(data, at + 1, length - (int) index - 1));
+    }
+
+    /**
+     * {@code slice::select_nth_unstable_by_key}: {@code impl<T> fn<K: Ord, F: FnMut(&T) -> K>(&mut self, index: usize, f: F) -> (&mut [T], &mut T, &mut [T])}.
+     */
+    @Rust(value = "#select_nth_unstable_by_key", part = "&mut [u8]", adapted = "the &mut T is a Place over the element; Rust leaves both sides in no stated order: the JVM body sorts them, native code has Rust's order")
+    public <K extends Comparable<? super K>> Tuple3<SliceMutU8, Place<Byte>, SliceMutU8> selectNthUnstableByKey(long index, Function<Byte, K> f) {
+        if (Long.compareUnsigned(index, length) >= 0) throw new Panic("partition_at_index index greater than length of slice");
+        sortUnstableByKey(f);
+        int at = offset + (int) index;
+        return new Tuple3<>(new SliceMutU8(data, offset, (int) index), Place.<Byte>of(() -> data[at], value -> data[at] = value),
+            new SliceMutU8(data, at + 1, length - (int) index - 1));
     }
 
     /**

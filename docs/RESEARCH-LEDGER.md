@@ -49,6 +49,11 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- The remaining functions of a slice (D-2026-12-16-09), rust-src 1.94.1: core/src/slice/mod.rs 86-99
+  (`split_point_of`), 1396 (`as_chunks`), 1443 (`as_rchunks`), 1646 (`array_windows`), 3516
+  (`select_nth_unstable`), 4695-4900 (`split_off` and its siblings), 5229 (`as_flattened`),
+  core/src/slice/iter.rs 2181-2285 (`ArrayWindows`), core/src/slice/sort/select.rs 17-60 (the panic, the order
+  of the sides), alloc/src/slice.rs 724-782 (`Concat` and `Join` of arrays, one allocation).
 - Functions without a native form or a reason (D-2026-12-16-08), rust-src 1.94.1:
   alloc/src/collections/vec_deque/spec_from_iter.rs 8-34 (a `vec::IntoIter` and a VecDeque's IntoIter keep
   their buffer), alloc/src/string.rs 2366-2411 and 2467-2564, core/src/iter/sources/{from_fn,once_with,

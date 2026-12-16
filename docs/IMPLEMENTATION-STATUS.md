@@ -4,6 +4,16 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### The remaining functions of a slice (2026-12-16)
+
+Every safe stable function of Rust's slice has a Java form and a native form, except `element_offset` and
+`into_vec`, whose reasons are on the classes. New, for every element type: `getMut`, `selectNthUnstable`,
+`selectNthUnstableBy` and `ByKey`, the six `splitOff` functions, `asChunks`, `asRchunks` and their `Mut`
+forms, `arrayWindows`, and `concat`, `join` and `asFlattened` of the arrays that `asChunks` gives.
+`Place.holding` makes a `&mut` to a new variable, so `Option.take` and its siblings now also work on a local.
+Tests: rustc's results in `RustSliceTest`, and the example `SliceArrays` on both bridges. The limits are in
+D-2026-12-16-09.
+
 ### Java methods without a native form (2026-12-16)
 
 Every function the generated Java classes provide of Rust now has a native form (70 more). New: `fromIter`

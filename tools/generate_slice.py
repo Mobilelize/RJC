@@ -12,6 +12,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 import itertools
 from dataclasses import dataclass
 
+import generate_arrays
 import generate_disjoint
 import generate_families as families
 import generate_iter
@@ -21,7 +22,8 @@ import rust_signature
 
 # Not provided yet: name -> what it waits for (written into each slice class's @Rust(missing)).
 MISSING = {"#element_offset": "compares the address of the element with the slice's (core/src/slice/mod.rs 5049); "
-                             "a Java element is a value with no address"}
+                             "a Java element is a value with no address",
+           "#into_vec": "takes a Box<[T]>, which has no Java class: a Vec owns its elements, and toVec copies a slice"}
 NOT_NATIVE = {}
 
 JAVA = families.JAVA
@@ -63,6 +65,56 @@ def unsigned_sort(t):
     flip = ("for (int index = offset; index < offset + length; index++) "
             f"data[index] ^= {t.wrapper}.MIN_VALUE;")
     return f"{flip}\n        Arrays.sort(data, offset, offset + length);\n        {flip}"
+
+
+def arrays_body(arrays, view, last):
+    """as_chunks, or as_rchunks (last: the elements left over come first)."""
+    rest, whole = ("offset", "offset + length - count * size") if last else ("offset + count * size", "offset")
+    parts = [f"new {arrays}(data, {whole}, count, size)", f"new {view}(data, {rest}, length - count * size)"]
+    return f"""if (n == 0) {panic('chunk size must be non-zero')};
+        int size = SubSlice.size(n);
+        int count = length / size;
+        return new Tuple2<>({', '.join(reversed(parts) if last else parts)});"""
+
+
+def end_body(view, at, skipped, result):
+    """split_off_first and split_off_last: the element, and the slice without it in the place."""
+    return f"""{view} slice = self.get();
+        if (slice.length == 0) return Option.none();
+        int at = {at};
+        self.set(new {view}(slice.data, slice.offset + {skipped}, slice.length - 1));
+        return {result};"""
+
+
+def split_off_body(view):
+    return f"""Bound<Long> start = range._0(), end = range._1();
+        long at;
+        if (start instanceof Bound.Unbounded && end instanceof Bound.Excluded) {{
+            at = Bound.endpoint(end);
+        }} else if (start instanceof Bound.Unbounded && end instanceof Bound.Included) {{
+            at = Bound.endpoint(end) + 1;
+            if (at == 0) return Option.none();
+        }} else if (start instanceof Bound.Included && end instanceof Bound.Unbounded) {{
+            at = Bound.endpoint(start);
+        }} else {{
+            {panic('split_off takes a range with one end: a.., ..b or ..=b')};
+        }}
+        {view} slice = self.get();
+        if (Long.compareUnsigned(at, slice.length) > 0) return Option.none();
+        var front = new {view}(slice.data, slice.offset, (int) at);
+        var back = new {view}(slice.data, slice.offset + (int) at, slice.length - (int) at);
+        boolean first = start instanceof Bound.Unbounded;
+        self.set(first ? back : front);
+        return Option.some(first ? front : back);"""
+
+
+def select_body(sorted_by):
+    """Rust leaves the elements on each side in no stated order; sorting them all is one such order."""
+    return f"""if (Long.compareUnsigned(index, length) >= 0) {panic('partition_at_index index greater than length of slice')};
+        {sorted_by};
+        int at = offset + (int) index;
+        return new Tuple3<>(new {{M}}(data, offset, (int) index), Place.<{{W}}>of(() -> data[at], value -> data[at] = value),
+            new {{M}}(data, at + 1, length - (int) index - 1));"""
 
 
 # Rust function -> rule(element type) giving the Java body. {C} is the element carrier, {S} the
@@ -126,6 +178,13 @@ SHARED_RULES = {
         return Option.some(new {S}(data, offset + prefix.length, length - prefix.length));""",
     "strip_suffix": lambda t: """if (!endsWith(suffix)) return Option.none();
         return Option.some(new {S}(data, offset, length - suffix.length));""",
+    # core/src/slice/mod.rs 1396 and 1443 at 1.94.1: the whole arrays of N elements, and the rest.
+    "as_chunks": lambda t: arrays_body("{A}", "{S}", False),
+    "as_rchunks": lambda t: arrays_body("{A}", "{S}", True),
+    # core/src/slice/mod.rs 4695-4900: the receiver is a &mut to the slice reference, a Place here.
+    "split_off": lambda t: split_off_body("{S}"),
+    "split_off_first": lambda t: end_body("{S}", "slice.offset", 1, "Option.some(slice.data[at])"),
+    "split_off_last": lambda t: end_body("{S}", "slice.offset + slice.length - 1", 0, "Option.some(slice.data[at])"),
     # Functions of [u8] only. Rust's ASCII whitespace is \t \n \x0C \r and space, not \x0B.
     "is_ascii": lambda t: """for (int index = 0; index < length; index++) {
             if (data[offset + index] < 0) return false;
@@ -207,6 +266,7 @@ ASCII_HELPERS = """
         return value == '\\t' || value == '\\n' || value == 0x0C || value == '\\r' || value == ' ';
     }
 """
+PLACE_AT = "Option.some(Place.<{W}>of(() -> slice.data[at], value -> slice.data[at] = value))"
 MUT_RULES = {
     "index_mut": lambda t: f"""if (Long.compareUnsigned(index, length) >= 0) {panic('index out of bounds')};
         data[offset + (int) index] = value;""",
@@ -275,6 +335,17 @@ MUT_RULES = {
         for (int index = 0; index < length; index++) boxed[index] = data[offset + index];
         Arrays.sort(boxed, (a, b) -> f.apply(a).compareTo(f.apply(b)));
         for (int index = 0; index < length; index++) data[offset + index] = boxed[index];""",
+    "as_chunks_mut": lambda t: arrays_body("{B}", "{M}", False),
+    "as_rchunks_mut": lambda t: arrays_body("{B}", "{M}", True),
+    "split_off_mut": lambda t: split_off_body("{M}"),
+    "split_off_first_mut": lambda t: end_body("{M}", "slice.offset", 1, PLACE_AT),
+    "split_off_last_mut": lambda t: end_body("{M}", "slice.offset + slice.length - 1", 0, PLACE_AT),
+    "get_mut": lambda t: """if (Long.compareUnsigned(index, length) >= 0) return Option.none();
+        int at = offset + (int) index;
+        return Option.some(Place.<{W}>of(() -> data[at], value -> data[at] = value));""",
+    "select_nth_unstable": lambda t: select_body("sortUnstable()"),
+    "select_nth_unstable_by": lambda t: select_body("sortUnstableBy(compare)"),
+    "select_nth_unstable_by_key": lambda t: select_body("sortUnstableByKey(f)"),
     # A &mut T into the slice is a Place over the element (core/src/slice/mod.rs first_mut, last_mut,
     # split_first_mut, split_last_mut at 1.94.1).
     "first_mut": lambda t: """if (length == 0) return Option.none();
@@ -302,7 +373,20 @@ CONST_N = {
     "split_first_chunk": "Option<Tuple2<{S}, {S}>>", "split_last_chunk": "Option<Tuple2<{S}, {S}>>",
     "as_mut_array": "Option<{M}>", "first_chunk_mut": "Option<{M}>", "last_chunk_mut": "Option<{M}>",
     "split_first_chunk_mut": "Option<Tuple2<{M}, {M}>>", "split_last_chunk_mut": "Option<Tuple2<{M}, {M}>>",
+    "as_chunks": "Tuple2<{A}, {S}>", "as_rchunks": "Tuple2<{S}, {A}>",
+    "as_chunks_mut": "Tuple2<{B}, {M}>", "as_rchunks_mut": "Tuple2<{M}, {B}>", "array_windows": "ArrayWindows<{S}>",
 }
+# Functions whose receiver is `self: &mut &'a Self` or `self: &mut &'a mut Self`: they shorten the
+# reference itself. The Java function is static and takes the Place that holds the view, as
+# Option.take does. Rust name -> the Java result.
+PLACED = {"split_off": "Option<{S}>", "split_off_first": "Option<{W}>", "split_off_last": "Option<{W}>",
+          "split_off_mut": "Option<{M}>", "split_off_first_mut": "Option<Place<{W}>>", "split_off_last_mut": "Option<Place<{W}>>"}
+SHARED_ONLY = ("split_off", "split_off_first", "split_off_last")       # a &mut &mut [T] is no &mut &[T]
+PLACED_NOTE = "the view is an immutable object; the &mut to the reference is the Place that holds it"
+RANGE_NOTE = PLACED_NOTE + "; the range is a pair of bounds, and one that is no OneSidedRange is a Panic"
+ARRAYS_NOTE = "Rust's const N is the argument n, a compile-time constant in native code"
+SELECT_NOTE = ("the &mut T is a Place over the element; Rust leaves both sides in no stated order: "
+               "the JVM body sorts them, native code has Rust's order")
 CONST_NOTE = ("Rust's const N is the argument n, which native code needs as a compile-time constant; "
               "the array [T; N] is a view of n elements")
 # The N of the test cases: each is its own Rust call, ::<N>.
@@ -310,7 +394,7 @@ CONST_SIZES = [0, 1, 2, 3, 5]
 # A Java method stands for one instance of a generic Rust function: `<[i32]>::get::<usize>`,
 # `<[i32] as Index<usize>>::index`. The types that follow (I::Output, Self::Output) come from the
 # snapshot's implementation rows, through rust_signature.fixed_types.
-CHOSEN = {"get": "::<usize>", "index": "Index<usize>", "index_mut": "IndexMut<usize>"}
+CHOSEN = {"get": "::<usize>", "get_mut": "::<usize>", "index": "Index<usize>", "index_mut": "IndexMut<usize>"}
 PATTERNS = ("strip_prefix", "strip_suffix")
 ADAPTED = {
     "eq": "Rust compares with any slice whose elements compare; here with a slice of the same elements",
@@ -321,6 +405,12 @@ ADAPTED = {
     "index": "the element is a reference in Rust, returned by value",
     "index_mut": "set(index, value) is slice[index] = value: Java has no assignment through a returned reference",
     **{name: CONST_NOTE for name in CONST_N},
+    **{name: ARRAYS_NOTE for name in ("as_chunks", "as_rchunks", "as_chunks_mut", "as_rchunks_mut")},
+    **{name: PLACED_NOTE for name in PLACED},
+    "split_off": RANGE_NOTE,
+    "split_off_mut": RANGE_NOTE,
+    **{name: SELECT_NOTE for name in ("select_nth_unstable", "select_nth_unstable_by", "select_nth_unstable_by_key")},
+    "get_mut": "the &mut T is a Place over the element: Java has no reference into an array",
     "first_mut": "the &mut T is a Place over the element: Java has no reference into an array",
     "last_mut": "the &mut T is a Place over the element: Java has no reference into an array",
     "split_first_mut": "the &mut T is a Place over the element: Java has no reference into an array",
@@ -332,7 +422,7 @@ ADAPTED = {
 STATES = [[], [5], [1, 2, 3], [3, 1, 2, 2], [7, 7, 9, 4, 1]]
 FLOAT_STATES = [["NaN", 1, -0.0, 0.0], [1, 2, "NaN"], [-0.0, 0.0, 1.5]]
 # Functions of T: Ord. A float has no total order, so its slice and iterator classes do not have them.
-ORD_ONLY = {"sort", "sort_unstable", "binary_search", "core::iter::Iterator::max", "core::iter::Iterator::min"}
+ORD_ONLY = {"sort", "sort_unstable", "select_nth_unstable", "binary_search", "core::iter::Iterator::max", "core::iter::Iterator::min"}
 
 
 # For [u8]: ASCII letters, Rust's whitespace (9 10 12 13 32), 11 (not whitespace) and bytes past ASCII.
@@ -380,8 +470,15 @@ class Member:
         if name == "index_mut":
             # Rust returns a &mut to the element, which the caller assigns through.
             self.translation = rust_signature.Translation(name="set", parameters=[("index", "long"), ("value", integer.carrier)])
+        elif name in PLACED:
+            self.translation = rust_signature.Translation(
+                name=rust_signature.java_name(name), static=True, result=self.fill(PLACED[name]),
+                parameters=[("self", f"Place<{self.java_class}>")] + [("range", "Tuple2<Bound<Long>, Bound<Long>>")] * self.ranged())
+        elif name == "get_mut":
+            # The fixed I::Output would read as the element itself, without the &mut around it.
+            self.translation = rust_signature.Translation(name="getMut", parameters=[("index", "long")], result=f"Option<Place<{integer.wrapper}>>")
         elif name in CONST_N:
-            result = CONST_N[name].replace("{S}", shared_class(integer)).replace("{M}", mut_class(integer))
+            result = self.fill(CONST_N[name])
             self.translation = rust_signature.Translation(name=rust_signature.java_name(name), parameters=[("n", "long")], result=result)
         elif name in EQUALITY:
             # The trait's parameter is &Rhs; a view stands for the reference, so it is the class of the receiver.
@@ -395,10 +492,15 @@ class Member:
             self.translation.type_parameters = [kind for kind in self.translation.type_parameters if kind.split()[0] != "P"]
         self.signature = rust_signature.parse(self.item["signature"])
 
+    def ranged(self):
+        """Whether a function of PLACED takes a range besides the receiver."""
+        return self.name in ("split_off", "split_off_mut")
+
     def fill(self, body):
         return body.replace("{C}", self.integer.carrier).replace("{W}", self.integer.wrapper).replace("{S}", shared_class(self.integer)) \
             .replace("{M}", mut_class(self.integer)).replace("{I}", iter_class(self.integer)) \
-            .replace("{V}", generate_vec.class_name(self.integer))
+            .replace("{V}", generate_vec.class_name(self.integer)).replace("{A}", generate_arrays.arrays_class(self.integer)) \
+            .replace("{B}", generate_arrays.arrays_mut_class(self.integer))
 
     def java(self):
         if self.mutable_class and not self.mutating:
@@ -424,6 +526,8 @@ class Member:
             return [("mutslice" if self.mutable_class else "slice", "a1")]
         if self.name in CONST_N:
             return [("const", "a1")]
+        if self.name in PLACED:
+            return [("closure", "a1", "range")] * self.ranged()
         inputs = []
         for index, (_, kind) in enumerate(self.signature.parameters):
             name = f"a{index + 1}"
@@ -451,6 +555,12 @@ class Member:
         """The Rust call, for the test program and for native code; const: Rust's N."""
         if const is not None:
             return f"<[{self.integer.rust}]>::{self.name}::<{const}>({', '.join([receiver] + arguments)})"
+        if self.name in PLACED:
+            # Only in the test program: what the function returns, and the reference afterwards.
+            shown = 'format!("{:?}", part)' if self.ranged() else families.rust_shown(self.integer, "*part")
+            write = f"*part = {families.element_literal(self.integer, 4)}; " if self.mutating and not self.ranged() else ""
+            return (f"{{ let mut rest: {self.reference} = {receiver}; let got = match <[{self.integer.rust}]>::{self.name}({', '.join(['&mut rest'] + arguments)}) "
+                    f'{{ Some(part) => {{ let shown = {shown}; {write}shown }} None => String::from("none") }}; format!("{{}}|{{:?}}", got, rest) }}')
         if self.name == "index_mut":
             return f"*core::ops::IndexMut::index_mut({receiver}, {arguments[0]}) = {arguments[1]}"
         if self.name == "index":
@@ -492,6 +602,13 @@ class Member:
                                   f"new java.util.function.Supplier<{t.wrapper}>() {{ int n; public {t.wrapper} get() {{ n += 3; return ({t.carrier}) n; }} }}")],
             ("binary_search_by_key", "b"): [(f"k{value}", f"&String::from(\"{value}\")", f"\"{value}\"") for value in (2, 7)],
         }
+        for name in ("split_off", "split_off_mut"):
+            options[(name, "range")] = [
+                (f"to{end}", f"..{end}usize", f"new Tuple2<>(Bound.unbounded(), Bound.excluded({end}L))") for end in (0, 2, 9)] + [
+                (f"through{end}", f"..={end}usize", f"new Tuple2<>(Bound.unbounded(), Bound.included({end}L))") for end in (0, 1)] + [
+                ("all", "..=usize::MAX", "new Tuple2<>(Bound.unbounded(), Bound.included(-1L))")] + [
+                (f"from{start}", f"{start}usize..", f"new Tuple2<>(Bound.included({start}L), Bound.unbounded())") for start in (0, 1, 3, 9)]
+        options[("select_nth_unstable_by", "compare")] = options[("sort_unstable_by", "compare")]
         for part in PART_ITERATORS:
             if part.kind in ("split", "rsplit", "splitn", "rsplitn", "inclusive"):
                 options[(part.method, "pred")] = [
@@ -501,7 +618,7 @@ class Member:
                 options[(part.method, "pred")] = [
                     ("le", "|a: &T, b: &T| a <= b", "(p, q) -> p <= q" if floating else f"(p, q) -> !({less('q', 'p')})"),
                     ("eq", "|a: &T, b: &T| a == b", f"(p, q) -> ({t.carrier}) p == ({t.carrier}) q" if floating else f"(p, q) -> {t.compare('p', 'q')} == 0")]
-        for name in ("is_sorted_by_key", "sort_unstable_by_key", "sort_by_key", "binary_search_by_key"):
+        for name in ("is_sorted_by_key", "sort_unstable_by_key", "sort_by_key", "binary_search_by_key", "select_nth_unstable_by_key"):
             options[(name, "f")] = [("debug",) + key]
         found = options.get((self.name, parameter))
         if not found:
@@ -575,6 +692,16 @@ class Member:
 
     def rust_result(self):
         kind = self.result_kind()
+        if self.name in PLACED:
+            return "r"
+        if "chunks" in self.name:
+            return generate_arrays.rust_shown(self.integer, self.mutating, "rchunks" in self.name)
+        if self.name.startswith("select_nth"):
+            # Each side by its elements' text, as their order is not stated.
+            key = "|x| (*x as u32).to_string()" if self.integer.rust == "char" else '|x| format!("{:?}", x)'
+            return (f'{{ let (low, item, high) = r; low.sort_unstable_by_key({key}); high.sort_unstable_by_key({key}); '
+                    f'let old = {families.rust_shown(self.integer, "*item")}; *item = {families.element_literal(self.integer, 4)}; '
+                    'format!("{:?}|{}|{:?}", low, old, high) }')
         carrier = families.CARRIER[self.integer.carrier][0]
         pair = 'format!("{:?}|{:?}", pair.0, pair.1)'
         formats = {
@@ -630,7 +757,9 @@ class Member:
             chosen = list(arguments)
             for (position, _), (_, _, java) in zip(closures, choice):
                 chosen[position - 1] = java
-            calls.append((",".join(label for label, _, _ in choice), f"v.{self.translation.name}({', '.join(chosen)})"))
+            owner = f"{self.java_class}.{self.translation.name}" if self.name in PLACED else f"v.{self.translation.name}"
+            chosen = (["place"] if self.name in PLACED else []) + chosen
+            calls.append((",".join(label for label, _, _ in choice), f"{owner}({', '.join(chosen)})"))
         if closures:
             # The closure is chosen by its label, so that each call gives its lambda a target type.
             selector = " + \",\" + ".join(f"a[{position}]" for position, _ in closures)
@@ -648,6 +777,8 @@ class Member:
             result = f"walk(r, a[{len(self.inputs()) + 1}])"
             if self.part().remainder:
                 result += f' + "#" + r.{rust_signature.java_name(self.part().remainder)}()'
+        if self.name in PLACED:
+            statement = "var place = Place.holding(v); " + statement
         return (f'            case "{self.identifier}" -> guard(() -> {{ var backing = middle{suffix}(a[0]); '
                 f"var v = new {self.java_class}(backing, 1, backing.length - 2); {statement}"
                 f"return {result} + \"~\" + new {shared_class(self.integer)}(backing, 0, backing.length); }});\n")
@@ -655,6 +786,15 @@ class Member:
     def java_result(self):
         """The Java text of the result r, as rust_result gives Rust's."""
         four = families.element_java(self.integer, 4)
+        suffix = self.integer.java_class
+        if self.name in PLACED:
+            got = f'(r.isSome() ? written(r.unwrap(), {four}) : "none")' if self.mutating and not self.ranged() else "show(r)"
+            return f'{got} + "|" + place.get()'
+        if "chunks" in self.name:
+            arrays, rest = ("_1", "_0") if "rchunks" in self.name else ("_0", "_1")
+            return f"arrays{'Mut' if self.mutating else ''}{suffix}(r.{arrays}(), r.{rest}())"
+        if self.name.startswith("select_nth"):
+            return f"selected{suffix}(r)"
         return {"Vec<T>": 'show(r) + "|" + r.capacity()', "Vec<u8>": 'show(r) + "|" + r.capacity()',
                 "Option<&mut T>": f'(r.isSome() ? written(r.unwrap(), {four}) : "none")',
                 "Option<(&mut T, &mut [T])>": f'(r.isSome() ? written(r.unwrap()._0(), {four}) + "|" + r.unwrap()._1() : "none")',
@@ -668,7 +808,7 @@ class Member:
     # -- native form --
 
     def native_reason(self):
-        if self.part():
+        if self.part() or self.name in PLACED:
             return None
         if any(entry[0] == "closure" for entry in self.inputs()) and self.name not in NATIVE_CLOSURES:
             return "a closure argument of a slice function has no native form yet"
@@ -681,6 +821,8 @@ class Member:
         """The table entry and the Rust function native code calls."""
         t, carrier = self.integer.rust, families.CARRIER[self.integer.carrier][0]
         rust_name = f"__rjc_{self.java_class.lower()}_{self.name}"
+        if self.name in PLACED:
+            return self.placed_row(t, carrier, rust_name)
         parameters = [f"a0: {self.reference}"]
         arguments = []
         generics = []
@@ -738,6 +880,11 @@ class Member:
             "Option<(&mut T, &mut [T])>": (f"Option<(&mut {carrier}, &mut [{t}])>",
                                            call if carrier == t else f"{call}.map(|(item, rest)| (RjcItem::java(item), rest))"),
             "(&mut [T], &mut [T])": (f"(&mut [{t}], &mut [{t}])", call),
+            "(&[[T; N]], &[T])": (f"(&[[{t}; N]], &[{t}])", call), "(&[T], &[[T; N]])": (f"(&[{t}], &[[{t}; N]])", call),
+            "(&mut [[T; N]], &mut [T])": (f"(&mut [[{t}; N]], &mut [{t}])", call),
+            "(&mut [T], &mut [[T; N]])": (f"(&mut [{t}], &mut [[{t}; N]])", call),
+            "(&mut [T], &mut T, &mut [T])": (f"(&mut [{t}], &mut {carrier}, &mut [{t}])",
+                                             call if carrier == t else f"{{ let (low, item, high) = {call}; (low, RjcItem::java(item), high) }}"),
             "Option<(&mut [T], &mut [T])>": (f"Option<(&mut [{t}], &mut [{t}])>", call),
             "Option<&mut [T; N]>": (f"Option<&mut [{t}]>", f"{call}.map(|array| &mut array[..])"),
             "Option<(&mut [T; N], &mut [T])>": (f"Option<(&mut [{t}], &mut [{t}])>", f"{call}.map(|(array, rest)| (&mut array[..], rest))"),
@@ -750,7 +897,7 @@ class Member:
             parameters[0] = parameters[0].replace("&", "&'a ", 1)
             generics.insert(0, "'a")
         elif part:
-            result, body = f"core::slice::{part.name}<'_, {t}>", call
+            result, body = f"core::slice::{part.name}<'_, {t}{', N' if self.name in CONST_N else ''}>", call
         else:
             result, body = results[kind]
         lifetime = ""
@@ -764,6 +911,24 @@ class Member:
                   f"    __rjc_catch(move || {body})\n}}\n")
         return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters),
                             True, True, rust_name, source)
+
+
+    def placed_row(self, t, carrier, rust_name):
+        """The receiver is the reference itself, a &mut to a local that Place.holding made."""
+        held = self.reference.replace("&", "&'a ", 1)
+        function = f"<[{t}]>::{self.name}"
+        if self.ranged():
+            parameters, result = ["a1: (core::ops::Bound<i64>, core::ops::Bound<i64>)"], held
+            body = (f"match a1 {{\n        (core::ops::Bound::Unbounded, core::ops::Bound::Excluded(end)) => {function}(a0, ..end as usize),\n"
+                    f"        (core::ops::Bound::Unbounded, core::ops::Bound::Included(end)) => {function}(a0, ..=end as usize),\n"
+                    f"        (core::ops::Bound::Included(start), core::ops::Bound::Unbounded) => {function}(a0, start as usize..),\n"
+                    "        _ => panic!(\"split_off takes a range with one end\"),\n    }")
+        elif self.mutating:
+            parameters, result, body = [], f"&'a mut {carrier}", f"{function}(a0)" + ("" if carrier == t else ".map(|item| RjcItem::java(item))")
+        else:
+            parameters, result, body = [], carrier, f"{function}(a0).map(|item| *item{'' if carrier == t else f' as {carrier}'})"
+        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters), False, True, rust_name,
+                            families.wrapper(rust_name, ["'a"], [f"a0: &mut {held}"] + parameters, f"Option<{result}>", body, True))
 
 
 # Slice functions with a closure that native code calls as Rust's own: Rust name -> (the closure's
@@ -781,19 +946,23 @@ NATIVE_CLOSURES = {
     "sort_unstable_by": (["&T", "&T"], "core::cmp::Ordering", []),
     "sort_unstable_by_key": (["&T"], "K", ["K: Ord"]),
     "sort_by_key": (["&T"], "K", ["K: Ord"]),
+    "select_nth_unstable_by": (["&T", "&T"], "core::cmp::Ordering", []),
+    "select_nth_unstable_by_key": (["&T"], "K", ["K: Ord"]),
     "fill_with": ([], "T", []),
 }
 NATIVE_RESULTS = {None, "usize", "bool", "&T", f"{ITER}<'_, T>", "Option<&T>", "(&[T], &[T])", "Option<(&[T], &[T])>", "&[u8]",
                   "core::result::Result<usize, usize>", "Option<&[T]>", "Option<(&T, &[T])>", "Vec<T>", "Vec<u8>",
                   "Option<&[T; N]>", "Option<(&[T; N], &[T])>", "Option<(&[T], &[T; N])>",
                   "Option<&mut T>", "Option<(&mut T, &mut [T])>", "(&mut [T], &mut [T])", "Option<(&mut [T], &mut [T])>",
-                  "Option<&mut [T; N]>", "Option<(&mut [T; N], &mut [T])>", "Option<(&mut [T], &mut [T; N])>"}
+                  "Option<&mut [T; N]>", "Option<(&mut [T; N], &mut [T])>", "Option<(&mut [T], &mut [T; N])>",
+                  "(&[[T; N]], &[T])", "(&[T], &[[T; N]])", "(&mut [[T; N]], &mut [T])", "(&mut [T], &mut [[T; N]])",
+                  "(&mut [T], &mut T, &mut [T])"}
 
 
 def part_types():
     """A local of a part iterator: Rust's type, its element inferred; it starts unassigned (no Default)."""
     return tuple((f"dev.rjc.rust.{part.name}",
-                  (f"core::slice::{part.name}<'_, _{', _' if part.holds_closure else ''}>", "<assigned before use>", "owned"))
+                  (f"core::slice::{part.name}<'_, _{', _' if part.holds_closure or part.method in CONST_N else ''}>", "<assigned before use>", "owned"))
                  for part in PART_ITERATORS)
 
 
@@ -844,9 +1013,16 @@ def build(items):
     groups = {}
     for integer in families.ELEMENTS:
         shared = [Member(integer, name, items, rules, False) for name in SHARED_RULES if provided(integer, name)]
-        mutable = [Member(integer, name, items, rules, True) for name in list(SHARED_RULES) + list(MUT_RULES) if provided(integer, name)]
+        mutable = [Member(integer, name, items, rules, True) for name in list(SHARED_RULES) + list(MUT_RULES)
+                   if provided(integer, name) and name not in SHARED_ONLY]
         groups[integer.rust] = (shared, mutable, iter_members(items, rules, integer))
     return groups
+
+
+def tested(group):
+    """The members whose cases run: those of the mutable view, those only the shared view has, and the iterator's."""
+    shared, mutable, iterator = group
+    return mutable + [member for member in shared if member.name in SHARED_ONLY] + iterator
 
 
 def slice_class(integer, group, mutable, items):
@@ -1345,7 +1521,7 @@ PART_ITERATORS = [
     PartIterator("ChunksExactMut", "exact", "chunks_exact_mut", True, "into_remainder"),
     PartIterator("RChunksExact", "rexact", "rchunks_exact", False, "remainder"),
     PartIterator("RChunksExactMut", "rexact", "rchunks_exact_mut", True, "into_remainder"),
-    PartIterator("Windows", "windows", "windows", False),
+    PartIterator("Windows", "windows", "windows", False), PartIterator("ArrayWindows", "windows", "array_windows", False),
     PartIterator("Split", "split", "split", False), PartIterator("SplitMut", "split", "split_mut", True),
     PartIterator("RSplit", "rsplit", "rsplit", False), PartIterator("RSplitMut", "rsplit", "rsplit_mut", True),
     PartIterator("SplitInclusive", "inclusive", "split_inclusive", False),
@@ -1366,8 +1542,9 @@ def part_rule(part):
         return lambda t: (f"if (chunkSize == 0) {panic('chunk size must be non-zero')};\n"
                           f"        return new {part.name}<>({slices}, length, SubSlice.size(chunkSize));")
     if part.kind == "windows":
-        return lambda t: (f"if (size == 0) {panic('window size must be non-zero')};\n"
-                          f"        return new {part.name}<>({slices}, length, SubSlice.size(size));")
+        size = "n" if part.method in CONST_N else "size"
+        return lambda t: (f"if ({size} == 0) {panic('window size must be non-zero')};\n"
+                          f"        return new {part.name}<>({slices}, length, SubSlice.size({size}));")
     if part.kind == "chunkby":
         return lambda t: f"return new {part.name}<>({slices}, length, index -> pred.test(data[offset + index], data[offset + index + 1]));"
     count = "n, " if part.kind in ("splitn", "rsplitn") else ""
@@ -1376,7 +1553,8 @@ def part_rule(part):
 
 for _part in PART_ITERATORS:
     (MUT_RULES if _part.mutable else SHARED_RULES)[_part.method] = part_rule(_part)
-    ADAPTED[_part.method] = "the iterator is generic over the view class it yields, not the element type"
+    ADAPTED[_part.method] = "the iterator is generic over the view class it yields, not the element type" \
+        + (f"; {ARRAYS_NOTE}" if _part.method in CONST_N else "")
 
 
 def part_file(part):
@@ -1480,7 +1658,7 @@ def test_class(groups):
     dispatch = "".join(f'                    case "[{rust}]" -> call{families.ELEMENT[rust].java_class}(fields[0], arguments);\n'
                        for rust in groups)
     methods = ""
-    for rust, (_, mutable, iterator) in groups.items():
+    for rust, group in groups.items():
         integer = families.ELEMENT[rust]
         suffix, carrier = integer.java_class, integer.carrier
         dispatch += f'                    case "Iter<{rust}>" -> call{suffix}(fields[0], arguments);\n'
@@ -1504,17 +1682,25 @@ def test_class(groups):
 
     private static String call{suffix}(String function, String[] a) {{
         return switch (function) {{
-{''.join(member.java_case() for member in mutable + iterator)}            default -> throw new AssertionError("no generated function for " + function);
+{''.join(member.java_case() for member in tested(group))}            default -> throw new AssertionError("no generated function for " + function);
         }};
     }}
-"""
-    count = sum(len(mutable) + len(iterator) for _, mutable, iterator in groups.values())
+
+    /** The sides of a selection by their elements' text, and the element, which is then written. */
+    private static String selected{suffix}(Tuple3<{mut_class(integer)}, dev.rjc.runtime.Place<{integer.wrapper}>, {mut_class(integer)}> r) {{
+        r._0().sortUnstableByKey(x -> String.valueOf({generate_vec.shown(integer, 'x')}));
+        r._2().sortUnstableByKey(x -> String.valueOf({generate_vec.shown(integer, 'x')}));
+        return r._0() + "|" + written(r._1(), {families.element_java(integer, 4)}) + "|" + r._2();
+    }}
+{generate_arrays.java_shown(integer)}"""
+    count = sum(len(tested(group)) for group in groups.values())
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -1620,7 +1806,7 @@ fn middle<T: Copy>(items: &[T], guard: T) -> Vec<T> {
     vector
 }
 
-""" + cases_functions([member for _, mutable, iterator in groups.values() for member in mutable + iterator]))
+""" + cases_functions([member for group in groups.values() for member in tested(group)]))
 
 
 def cases_functions(members):
@@ -1655,15 +1841,19 @@ class Generated:
             types.append((f"dev.rjc.rust.{mut_class(integer)}", (f"&mut [{rust}]", "&mut []", "reborrow")))
         for part in PART_ITERATORS:
             self.files[JAVA / f"{part.name}.java"] = part_file(part)
+        for integer in families.ELEMENTS:
+            self.files[JAVA / f"{generate_arrays.arrays_class(integer)}.java"] = generate_arrays.class_file(integer, False)
+            self.files[JAVA / f"{generate_arrays.arrays_mut_class(integer)}.java"] = generate_arrays.class_file(integer, True)
         self.files[TEST] = test_class(self.groups)
         # Java class -> the Rust type it stands for.
         self.rust_types = {}
         for rust in self.groups:
             integer = families.ELEMENT[rust]
+            self.rust_types.update({generate_arrays.arrays_class(integer): SLICE, generate_arrays.arrays_mut_class(integer): SLICE})
             self.rust_types.update({shared_class(integer): SLICE, mut_class(integer): SLICE, iter_class(integer): ITER})
         self.rust_types.update({part.name: f"core::slice::{part.name}" for part in PART_ITERATORS})
-        self.rows += part_rows()
-        self.types = tuple(types) + part_types()
+        self.rows += part_rows() + generate_arrays.rows()
+        self.types = tuple(types) + part_types() + generate_arrays.types()
         self.count = sum(len(shared) + len(mutable) + len(iterator) for shared, mutable, iterator in self.groups.values())             + sum(2 + part.double + bool(part.remainder) for part in PART_ITERATORS)
 
     def rust_program(self):
