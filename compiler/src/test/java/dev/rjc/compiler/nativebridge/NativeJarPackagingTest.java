@@ -335,6 +335,31 @@ class NativeJarPackagingTest {
         }
     }
 
+    @Test void smallArraysAreRustArraysAndTheirReferencesAreNotCopied() throws Exception {
+        Path source = dir.resolve("Kernels.java");
+        String head = "import dev.rjc.rust.primitive.U32; import dev.rjc.rust.primitive.SliceU8; public final class Kernels { "
+                + "private static int sum(byte[] bytes) { int total = 0; for (byte value : bytes) total = total * 3 + value; return total; } "
+                + "public static int work(int x) { ";
+        Files.writeString(source, head + "byte[] bytes = U32.toBeBytes(x); bytes[0] += 1; int[] zeros = new int[4]; int[] table = {1, x}; "
+                + "return sum(bytes) + sum(U32.toLeBytes(x)) + zeros.length + table[1] + (int) SliceU8.of(bytes).len(); } }");
+        String rust = RustKernelEmitter.translate(source, true).rust();
+        assertTrue(rust.contains(": [i8; _]") && rust.contains("[0_i32; 4]") && rust.contains("__rjc_view::<i8, u8>(&local0)"), rust);
+        assertFalse(rust.contains("Vec<i8>") || rust.contains("Vec<i32>"), "a small array is on the stack");
+        var refused = new java.util.LinkedHashMap<String, String>();
+        refused.put("int[] a = {1, 2}; int[] b = a; b[0] = x; return a[0];", "an array has one local");
+        refused.put("int[] a = {1, 2}; int[] b = x > 0 ? a : new int[2]; return b[0];", "an array has one local");
+        refused.put("int[] a = new int[x + 1]; return a.length;", "compile-time constant");
+        refused.put("int[] a = new int[-1]; return a.length;", "compile-time constant");
+        refused.put("int[] a = new int[1025]; return a.length;", "at most 4096 bytes");
+        refused.put("int[] a = {1}; int s = 0; for (int v : a) { a = new int[] {2}; s += v; } return s;", "does not assign another array");
+        refused.put("int[][] a = new int[2][2]; return a.length;", "native locals require");
+        for (var entry : refused.entrySet()) {
+            Files.writeString(source, head + entry.getKey() + " } }");
+            var failure = assertThrows(UnsupportedJava.class, () -> RustKernelEmitter.translate(source, true), entry.getKey());
+            assertTrue(failure.getMessage().contains(entry.getValue()), failure::getMessage);
+        }
+    }
+
     @Test void aTupleOfMutableReferencesIsReadByComponent() throws Exception {
         String head = "import dev.rjc.rust.alloc.vec.VecU32; import dev.rjc.runtime.Place; public final class Kernels { ";
         Path source = Files.writeString(dir.resolve("Kernels.java"), head + "public static int work(int x) { VecU32 values = new VecU32(); values.push(x); "

@@ -333,6 +333,38 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-15-14 — Small Java arrays are Rust's `[T; N]` in native code
+
+The 84 functions `to_be_bytes`, `to_le_bytes`, `to_ne_bytes` and `from_*_bytes` of the twelve
+integers and two floats had JVM bodies only, because native code had no array value (9334 members
+of the table now). The missing form was added for every array of primitives, not for bytes alone.
+
+**Form.** A local array is `[T; N]` on the stack (`NativeIr.OwnedArray` with `fixed`). It comes from
+`new int[4]`, `{1, 2, 3}`, a library function or `clone()` of another such array. The Java type does
+not name N, so the local is written `[i32; _]` and rustc infers it (stable since Rust 1.89; the
+minimum here is 1.91). The limit is 4096 bytes, that of an inline record, because the bytes are on
+the stack of the calling Java thread. A length that is not a constant is refused, except in the
+earlier kernel form `new int[size]` with the entry's own parameter, which is a `Vec`.
+
+**References.** A Java array variable is a reference, and `[T; N]` is Copy in Rust. Reading the whole
+array would silently give two arrays where Java has one, and rustc would not object. The frontend
+therefore refuses `b = a`, a choice between arrays, and an array as a result. It reads elements, the
+length, or a borrow.
+
+**Borrows.** `SliceU8.of(bytes)` is `&bytes` and `SliceMutI32.of(values)` is `&mut values`, so an array
+reaches every function that takes a slice; `of(a, b)` gives the array a hidden local first. rustc
+refuses a write that overlaps a view (E0499, E0502). A lambda borrows the arrays it reads, so a write
+before a lazy iterator runs is refused also. A `byte[]` as `&[u8]` is a pointer cast
+(`RustRegionSource.VIEW`, `unsafe`): the two types have one size and alignment (asserted) and every bit
+pattern is a value of both. An array parameter of a helper gives a shared view only.
+
+**For-each** over an array is an index loop with Java's order: the array once, then the length test and
+the element read per round. A body that assigns another array to the same variable is refused.
+
+**Failures.** An index outside the array throws Java's exception. `from_*_bytes` of another length is a
+Panic, as on the JVM; native code has one message for every panic. Two arrays of different length in
+one variable are refused by rustc (E0308). No speed was measured.
+
 ### D-2026-12-15-13 — `&mut T` results, pairs, iterators and closure states in native code
 
 A `Place` was already Rust's `&mut T` in native code, but only map entries and closures gave one.
@@ -3133,7 +3165,7 @@ refused. `ne` is little-endian: every packaged target is. Verified
 against rustc on nine byte patterns per length, including the bytes
 of a NaN and an infinity; three refusals of a wrong length.
 
-Limit: these 72 functions have JVM bodies only. An array is not yet a
+Limit, removed by D-2026-12-15-14: these 72 functions had JVM bodies only. An array is not yet a
 value that crosses into a generated Rust function by value, so they
 are not in the compiler's table, and a native-designated method that
 calls one fails the build (no JVM fallback). Slices and vectors cross

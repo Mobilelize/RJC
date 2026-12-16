@@ -292,6 +292,20 @@ var chars = Char.decodeUtf16(units.asSlice().iter().copied());
 var parts = Iterator.flatten(values.asSlice().windows(2));
 ```
 
+A small array with a constant length is Rust's `[T; N]` in native code, on the stack:
+
+```java
+byte[] bytes = U32.toBeBytes(x);
+bytes[0] ^= 1;
+int back = U32.fromBeBytes(bytes);
+out.extendFromSlice(SliceU8.of(bytes));             // an array as a slice
+int[] primes = {2, 3, 5, 7};
+for (int prime : primes) sum += prime;
+```
+
+An array has at most 4096 bytes and one name: `b = a` fails the build, `b = a.clone()` copies. For
+another length use a vector.
+
 A `Place` is Rust's `&mut` to one element. It works the same in native code:
 
 ```java

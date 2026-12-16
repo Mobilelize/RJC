@@ -56,12 +56,13 @@ renderer has exhaustive switches over sealed operations and types.
 | IR expression | Select | Condition is boolean, branches have the same promoted result type, and evaluation is lazy |
 | IR expression | StaticCall | Selected target and ordered arguments checked against parameter types |
 | IR expression | Construct | Every field receives a value of the required type |
-| IR expression | Borrow | A Rust-owned array provides a scoped shared slice; the call graph checks the stable origin |
+| IR expression | ArrayValue | A fresh fixed array of primitives: one value per element, or all zero, within the inline limit |
+| IR expression | Borrow | A Rust-owned array provides a scoped shared slice, or a mutable one of a fixed array; rustc checks overlapping borrows, and the call graph checks the stable origin |
 | IR expression | Closure | A Rust closure from a Java lambda or method reference: typed parameters and one expression or a block of checked statements; rustc checks what it borrows from the enclosing function. A fault in the body unwinds to the fallible call that took the closure, which returns it |
 | IR projection | Field | Projection follows a validated value-record field |
 | IR projection | Index | An int index identifies an array element and uses a bounds check or a proven full-fill range |
 | IR projection | Component | A component of a Rust tuple that is not Copy, named in place (t.1): a mutable reference in it is reborrowed, so the other components stay usable; rustc checks moves and overlapping borrows |
-| IR statement | Store | Stores a matching primitive, value record or Copy Rust value in an attributed local |
+| IR statement | Store | Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local |
 | IR statement | WriteElement | Checks an element of owned or writable shared storage before a compound right operand and after a simple one |
 | IR statement | If | A boolean selects one statement list or exits on a checked fault |
 | IR statement | Loop | Repeats its body until a break names its unique label or the body returns |

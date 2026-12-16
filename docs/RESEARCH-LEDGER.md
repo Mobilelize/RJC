@@ -49,6 +49,9 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Small arrays (D-2026-12-15-14), rustc 1.94.1, found by tests: `let a: [i32; _];` assigned later infers N.
+  A slice of a temporary array in a plain assignment is dropped too early (E0716), so each gets a
+  local. `[T; N]` is Copy: rustc accepts `b = a`, so the frontend must refuse it.
 - Native `&mut T` (D-2026-12-15-13), rustc 1.94.1: the whole native table type-checks (7,996 functions
   beside the Places example, 3.7 s). A Place local kept over a push, and one half of split_at_mut
   borrowed twice, are E0499. The exclusion of `into_remainder` was stale: it already had a row.

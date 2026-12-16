@@ -2431,8 +2431,13 @@ def closure(bound):
     return f"{head} {rust[result]}", f"{'x' if parameters else '()'} -> {java[result]}"
 
 
+BYTE_ARRAY = re.compile(r"\[u8; (\d+)\]")
+
+
 def carrier_type(kind):
     """The Rust type over Java carriers for a Rust type: u8 is i8, Option<u8> is Option<i8>."""
+    if BYTE_ARRAY.fullmatch(kind.text):
+        return f"[i8; {BYTE_ARRAY.fullmatch(kind.text).group(1)}]"
     if kind.kind == "ref":
         return carrier_type(kind.arguments[0])
     if kind.kind == "path" and struct_type(kind.text):
@@ -2454,6 +2459,8 @@ def carrier_type(kind):
 
 def carried(expression, kind):
     """A Rust expression that converts a value to its carrier type. The casts keep the bits."""
+    if BYTE_ARRAY.fullmatch(kind.text):
+        return f"{expression}.map(|byte| byte as i8)"
     if kind.kind == "ref" and kind.arguments[0].kind == "path" and not kind.arguments[0].arguments:
         return carried(f"(*{expression})", kind.arguments[0])        # a reference to a Copy value: the value
     if kind.kind == "path" and struct_type(kind.text):
@@ -2562,7 +2569,8 @@ class Member:
         self.self_rust = self.sum.rust_type if self.sum else owner
         proved = self.integer is not None and not trait \
             and facts.get(("signed" if self.integer.signed else "unsigned", name), False)
-        self.fallible = not proved
+        # The length check of an array argument is RJC's, not Rust's: it may panic.
+        self.fallible = not proved or any(kind.kind == "array" for _, kind in self.signature.parameters)
         self.native = self.native_reason() is None
 
     # -- Java --
@@ -2692,8 +2700,6 @@ class Member:
         for _, kind in self.signature.parameters:
             if kind.kind != "ref" and kind.text == "str":
                 return "takes a string"
-        if self.signature.result.kind == "array" or any(kind.kind == "array" for _, kind in self.signature.parameters):
-            return "takes or returns an array"
         if any(kind.kind == "slice" or kind.kind == "ref" and kind.arguments[0].kind == "slice"
                for _, kind in self.signature.parameters):
             return "takes a slice"
@@ -2717,6 +2723,11 @@ class Member:
                 else f"(a{index} as {kind})"
             if kind == CHAR:        # an int that is no char is refused, as the JVM body refuses it
                 value = f'char::from_u32(a{index} as u32).expect("the int is not a Unicode scalar value")'
+            array = BYTE_ARRAY.fullmatch(kind)
+            if array:               # a Java array has any length: another one is refused, as the JVM body refuses it
+                parameters[-1] = f"a{index}: &[i8]"
+                value = (f'<[i8; {array.group(1)}]>::try_from(a{index}).ok()'
+                         f'.expect("the array does not have {array.group(1)} elements").map(|byte| byte as u8)')
             if error_type(kind):    # Clone but not Copy: native code lends its local, so it can be read again
                 parameters[-1] = f"a{index}: &mut {carrier_type(parsed)}"
                 arguments.append(value if by_reference else f"a{index}.clone()")

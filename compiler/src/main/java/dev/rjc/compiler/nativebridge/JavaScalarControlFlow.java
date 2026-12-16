@@ -8,6 +8,7 @@ import com.sun.source.tree.CompoundAssignmentTree;
 import com.sun.source.tree.ContinueTree;
 import com.sun.source.tree.DoWhileLoopTree;
 import com.sun.source.tree.EmptyStatementTree;
+import com.sun.source.tree.EnhancedForLoopTree;
 import com.sun.source.tree.ExpressionStatementTree;
 import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.ForLoopTree;
@@ -160,6 +161,7 @@ final class JavaScalarControlFlow {
             case DoWhileLoopTree repeat -> loop(label, List.of(), repeat.getCondition(), repeat.getStatement(), List.of(), true, output);
             case ForLoopTree repeat -> loop(label, repeat.getInitializer(), repeat.getCondition(), repeat.getStatement(),
                     repeat.getUpdate(), false, output);
+            case EnhancedForLoopTree repeat -> each(label, repeat, output);
             default -> {
                 if (label == null) {
                     simple(statement, output);
@@ -195,7 +197,7 @@ final class JavaScalarControlFlow {
             case VariableTree declaration -> {
                 if (declaration.getInitializer() != null) {
                     output.add(store(new Place(names.get(element.apply(declaration))), null,
-                            expression(declaration.getInitializer())));
+                            kept(expression(declaration.getInitializer()), output)));
                 }
             }
             case ExpressionStatementTree operation -> {
@@ -219,7 +221,7 @@ final class JavaScalarControlFlow {
                     scoped.add(discarded);
                     output.add(new Scope(--blockLabels, List.of(discarded), List.of(new Store(discarded, value))));
                 } else {
-                    output.add(assignment(operation.getExpression()));
+                    output.add(assignment(operation.getExpression(), output));
                 }
             }
             case ReturnTree ret -> {
@@ -286,6 +288,68 @@ final class JavaScalarControlFlow {
         output.add(new Loop(target.exit, iteration));
     }
 
+    /**
+     * {@code for (T item : array)} over a local array or an array parameter (JLS 14.14.2): the array is
+     * evaluated once, then per iteration the length test, the element read, the body and the index.
+     */
+    private void each(Name label, EnhancedForLoopTree repeat, List<Statement> output) {
+        ExpressionTree source = repeat.getExpression();
+        while (source instanceof ParenthesizedTree grouped) source = grouped.getExpression();
+        Local array = source instanceof IdentifierTree ? names.get(element.apply(source)) : null;
+        boolean named = array != null;
+        if (!named) {
+            var value = expression(source);
+            if (value.type() instanceof OwnedArray) array = keep(value, output);
+        }
+        if (array == null || !(array.type() instanceof OwnedArray || array.type() instanceof Slice slice && slice.stableStorage())) {
+            throw diagnostic.apply(repeat, "a native for-each loop goes over an array");
+        }
+        var index = new Local(prefix + "local" + locals.size(), Primitive.I32);
+        locals.add(index);
+        output.add(new Store(index, new Constant(0)));
+        var target = new Target(label, labels++, labels++, true);
+        targets.add(target);
+        var statements = nested(repeat.getStatement());
+        targets.removeLast();
+        if (named && replaces(statements, array)) {
+            throw diagnostic.apply(repeat, "the body of a native for-each loop does not assign another array to the one it goes over");
+        }
+        var iteration = new ArrayList<Statement>();
+        iteration.add(new If(new Binary(PrimitiveOperator.LESS, new Read(index), new ArrayLength(array)),
+                List.of(), List.of(new Break(target.exit))));
+        iteration.add(store(new Place(names.get(element.apply(repeat.getVariable()))), null,
+                new Read(new Place(array).project(new Index(new Read(index))))));
+        if (target.continued) iteration.add(new Scope(target.next, statements));
+        else iteration.addAll(statements);
+        iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
+        output.add(new Loop(target.exit, iteration));
+    }
+
+    /** Whether a statement assigns the local itself, not an element of it. */
+    private static boolean replaces(List<Statement> statements, Local local) {
+        return statements.stream().anyMatch(statement -> switch (statement) {
+            case Store store -> store.destination().equals(local);
+            case If branch -> replaces(branch.onTrue(), local) || replaces(branch.onFalse(), local);
+            case Loop loop -> replaces(loop.body(), local);
+            case Scope scope -> replaces(scope.body(), local);
+            default -> false;
+        });
+    }
+
+    /** A local of its own for an array that has no name in the Java source. */
+    private Local keep(Expr array, List<Statement> output) {
+        var local = new Local(prefix + "local" + locals.size(), array.type());
+        locals.add(local);
+        output.add(new Store(local, array));
+        return local;
+    }
+
+    /** A slice of an array without a name, as {@code SliceI32.of(a, b)}: the array gets a local, which outlives the slice's. */
+    private Expr kept(Expr value, List<Statement> output) {
+        return value instanceof Borrow borrow && !(borrow.array() instanceof Read)
+                ? new Borrow(new Read(keep(borrow.array(), output)), borrow.type()) : value;
+    }
+
     private void test(ExpressionTree condition, int exit, List<Statement> output) {
         if (condition == null) return;
         var value = expression(condition);
@@ -296,9 +360,9 @@ final class JavaScalarControlFlow {
         }
     }
 
-    private Statement assignment(ExpressionTree statement) {
+    private Statement assignment(ExpressionTree statement, List<Statement> output) {
         if (statement instanceof AssignmentTree assignment) {
-            return store(destination(assignment.getVariable()), null, expression(assignment.getExpression()));
+            return store(destination(assignment.getVariable()), null, kept(expression(assignment.getExpression()), output));
         }
         if (statement instanceof CompoundAssignmentTree assignment) {
             return update(destination(assignment.getVariable()), PrimitiveOperator.fromAssignment(assignment.getKind()),
@@ -336,7 +400,8 @@ final class JavaScalarControlFlow {
             return read.place();
         }
         if (!(expression instanceof IdentifierTree || thisField(expression)) || local == null
-                || !(local.type() instanceof Primitive || local.type() instanceof RustValue || local.type() instanceof ValueRecord)) {
+                || !(local.type() instanceof Primitive || local.type() instanceof RustValue || local.type() instanceof ValueRecord
+                        || local.type() instanceof OwnedArray array && array.fixed())) {
             throw diagnostic.apply(expression, "assignment target must be a primitive or Rust value local or an owned array element");
         }
         return new Place(local);
@@ -359,7 +424,7 @@ final class JavaScalarControlFlow {
     }
 
     private Statement store(Place place, Local previous, Expr value) {
-        if (place.type() instanceof RustValue || place.type() instanceof ValueRecord) {
+        if (place.type() instanceof RustValue || place.type() instanceof ValueRecord || place.type() instanceof OwnedArray) {
             if (!place.type().equals(value.type())) throw new InvalidIr("a value store requires the same type");
             return new Store(place.base(), value);
         }

@@ -179,54 +179,6 @@ core::option::Option::iter	*	*	returns OptionIter, which has no native type yet
 core::result::Result::as_ref	Result	asRef	returns a borrow inside a value
 core::result::Result::iter	*	*	returns ResultIter, which has no native type yet
 core::sync::atomic::	*	*	Rust's own atomics are a later native form; these classes run on the JVM (a native atomic must be shared with JVM threads, which a native local is not)
-f32::from_be_bytes	F32	fromBeBytes	takes or returns an array
-f32::from_le_bytes	F32	fromLeBytes	takes or returns an array
-f32::from_ne_bytes	F32	fromNeBytes	takes or returns an array
-f32::to_be_bytes	F32	toBeBytes	takes or returns an array
-f32::to_le_bytes	F32	toLeBytes	takes or returns an array
-f32::to_ne_bytes	F32	toNeBytes	takes or returns an array
-f64::from_be_bytes	F64	fromBeBytes	takes or returns an array
-f64::from_le_bytes	F64	fromLeBytes	takes or returns an array
-f64::from_ne_bytes	F64	fromNeBytes	takes or returns an array
-f64::to_be_bytes	F64	toBeBytes	takes or returns an array
-f64::to_le_bytes	F64	toLeBytes	takes or returns an array
-f64::to_ne_bytes	F64	toNeBytes	takes or returns an array
-i128::from_be_bytes	I128	fromBeBytes	takes or returns an array
-i128::from_le_bytes	I128	fromLeBytes	takes or returns an array
-i128::from_ne_bytes	I128	fromNeBytes	takes or returns an array
-i128::to_be_bytes	I128	toBeBytes	takes or returns an array
-i128::to_le_bytes	I128	toLeBytes	takes or returns an array
-i128::to_ne_bytes	I128	toNeBytes	takes or returns an array
-i16::from_be_bytes	I16	fromBeBytes	takes or returns an array
-i16::from_le_bytes	I16	fromLeBytes	takes or returns an array
-i16::from_ne_bytes	I16	fromNeBytes	takes or returns an array
-i16::to_be_bytes	I16	toBeBytes	takes or returns an array
-i16::to_le_bytes	I16	toLeBytes	takes or returns an array
-i16::to_ne_bytes	I16	toNeBytes	takes or returns an array
-i32::from_be_bytes	I32	fromBeBytes	takes or returns an array
-i32::from_le_bytes	I32	fromLeBytes	takes or returns an array
-i32::from_ne_bytes	I32	fromNeBytes	takes or returns an array
-i32::to_be_bytes	I32	toBeBytes	takes or returns an array
-i32::to_le_bytes	I32	toLeBytes	takes or returns an array
-i32::to_ne_bytes	I32	toNeBytes	takes or returns an array
-i64::from_be_bytes	I64	fromBeBytes	takes or returns an array
-i64::from_le_bytes	I64	fromLeBytes	takes or returns an array
-i64::from_ne_bytes	I64	fromNeBytes	takes or returns an array
-i64::to_be_bytes	I64	toBeBytes	takes or returns an array
-i64::to_le_bytes	I64	toLeBytes	takes or returns an array
-i64::to_ne_bytes	I64	toNeBytes	takes or returns an array
-i8::from_be_bytes	I8	fromBeBytes	takes or returns an array
-i8::from_le_bytes	I8	fromLeBytes	takes or returns an array
-i8::from_ne_bytes	I8	fromNeBytes	takes or returns an array
-i8::to_be_bytes	I8	toBeBytes	takes or returns an array
-i8::to_le_bytes	I8	toLeBytes	takes or returns an array
-i8::to_ne_bytes	I8	toNeBytes	takes or returns an array
-isize::from_be_bytes	ISize	fromBeBytes	takes or returns an array
-isize::from_le_bytes	ISize	fromLeBytes	takes or returns an array
-isize::from_ne_bytes	ISize	fromNeBytes	takes or returns an array
-isize::to_be_bytes	ISize	toBeBytes	takes or returns an array
-isize::to_le_bytes	ISize	toLeBytes	takes or returns an array
-isize::to_ne_bytes	ISize	toNeBytes	takes or returns an array
 slice::binary_search_by_key	SliceF32	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceF64	binarySearchByKey	a closure argument of a slice function has no native form yet
 slice::binary_search_by_key	SliceI16	binarySearchByKey	a closure argument of a slice function has no native form yet
@@ -333,39 +285,3 @@ std::collections::HashSet::union	HashSetU32	union	parameter of type &'a std::col
 std::collections::HashSet::union	HashSetU64	union	parameter of type &'a std::collections::HashSet<T, S, A>
 std::collections::HashSet::union	HashSetU8	union	parameter of type &'a std::collections::HashSet<T, S, A>
 std::collections::HashSet::union	HashSetUSize	union	parameter of type &'a std::collections::HashSet<T, S, A>
-u128::from_be_bytes	U128	fromBeBytes	takes or returns an array
-u128::from_le_bytes	U128	fromLeBytes	takes or returns an array
-u128::from_ne_bytes	U128	fromNeBytes	takes or returns an array
-u128::to_be_bytes	U128	toBeBytes	takes or returns an array
-u128::to_le_bytes	U128	toLeBytes	takes or returns an array
-u128::to_ne_bytes	U128	toNeBytes	takes or returns an array
-u16::from_be_bytes	U16	fromBeBytes	takes or returns an array
-u16::from_le_bytes	U16	fromLeBytes	takes or returns an array
-u16::from_ne_bytes	U16	fromNeBytes	takes or returns an array
-u16::to_be_bytes	U16	toBeBytes	takes or returns an array
-u16::to_le_bytes	U16	toLeBytes	takes or returns an array
-u16::to_ne_bytes	U16	toNeBytes	takes or returns an array
-u32::from_be_bytes	U32	fromBeBytes	takes or returns an array
-u32::from_le_bytes	U32	fromLeBytes	takes or returns an array
-u32::from_ne_bytes	U32	fromNeBytes	takes or returns an array
-u32::to_be_bytes	U32	toBeBytes	takes or returns an array
-u32::to_le_bytes	U32	toLeBytes	takes or returns an array
-u32::to_ne_bytes	U32	toNeBytes	takes or returns an array
-u64::from_be_bytes	U64	fromBeBytes	takes or returns an array
-u64::from_le_bytes	U64	fromLeBytes	takes or returns an array
-u64::from_ne_bytes	U64	fromNeBytes	takes or returns an array
-u64::to_be_bytes	U64	toBeBytes	takes or returns an array
-u64::to_le_bytes	U64	toLeBytes	takes or returns an array
-u64::to_ne_bytes	U64	toNeBytes	takes or returns an array
-u8::from_be_bytes	U8	fromBeBytes	takes or returns an array
-u8::from_le_bytes	U8	fromLeBytes	takes or returns an array
-u8::from_ne_bytes	U8	fromNeBytes	takes or returns an array
-u8::to_be_bytes	U8	toBeBytes	takes or returns an array
-u8::to_le_bytes	U8	toLeBytes	takes or returns an array
-u8::to_ne_bytes	U8	toNeBytes	takes or returns an array
-usize::from_be_bytes	USize	fromBeBytes	takes or returns an array
-usize::from_le_bytes	USize	fromLeBytes	takes or returns an array
-usize::from_ne_bytes	USize	fromNeBytes	takes or returns an array
-usize::to_be_bytes	USize	toBeBytes	takes or returns an array
-usize::to_le_bytes	USize	toLeBytes	takes or returns an array
-usize::to_ne_bytes	USize	toNeBytes	takes or returns an array

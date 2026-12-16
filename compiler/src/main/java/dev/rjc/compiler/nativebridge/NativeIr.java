@@ -1,7 +1,9 @@
 package dev.rjc.compiler.nativebridge;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /** Attributed operations admitted by the native region frontend. */
 final class NativeIr {
@@ -142,12 +144,28 @@ final class NativeIr {
             return List.copyOf(flat);
         }
     }
-    record OwnedArray(Type element) implements Type { OwnedArray { requireValue(element); } }
+    /**
+     * An array that native code owns: {@code Vec<T>}, or {@code [T; N]} when fixed. A fixed array is a
+     * small Java array whose length is known where it is made ({@code new int[4]}, {@code {1, 2}}, the
+     * result of {@code toBeBytes}); the Java type does not name N, so rustc infers it ({@code [T; _]}).
+     * A Java array variable is a reference and {@code [T; N]} is Copy in Rust, so the frontend never
+     * reads a whole array: it reads elements, the length, or a borrow.
+     */
+    record OwnedArray(Type element, boolean fixed) implements Type {
+        /** The limit of an inline record: these bytes are on the stack of the calling Java thread. */
+        static final int MAX_FIXED_BYTES = 4096;
+
+        OwnedArray(Type element) { this(element, false); }
+        OwnedArray {
+            requireValue(element);
+            if (fixed && !(element instanceof Primitive)) throw new InvalidIr("a fixed array requires primitive elements");
+        }
+    }
     record Local(String name, Type type) {
         Local { Objects.requireNonNull(type); }
     }
 
-    sealed interface Expr permits Constant, Text, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, Borrow, Closure {
+    sealed interface Expr permits Constant, Text, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, ArrayValue, Borrow, Closure {
         Type type();
     }
 
@@ -416,16 +434,65 @@ final class NativeIr {
         }
     }
     @IrOperation(kind = "expression",
-            invariant = "A Rust-owned array provides a scoped shared slice; the call graph checks the stable origin",
+            invariant = "A fresh fixed array of primitives: one value per element, or all zero, within the inline limit",
+            checks = {
+            "NativeSemanticCoverageTest#fixedArraysCheckTheirLengthElementsAndBorrows",
+            "NativeExecutionTest#packagedNativeRunMatchesPlainJava"})
+    record ArrayValue(Primitive element, int length, List<Expr> values) implements Expr {
+        ArrayValue {
+            values = List.copyOf(values);
+            if (length < 0 || (long) length * element.bytes > OwnedArray.MAX_FIXED_BYTES) {
+                throw new InvalidIr("a fixed native array has at most " + OwnedArray.MAX_FIXED_BYTES + " bytes; use a vector for more");
+            }
+            if (!values.isEmpty() && values.size() != length) throw new InvalidIr("a fixed array needs a value for each element");
+            for (var value : values) requireType(value, element);
+        }
+        @Override public Type type() { return new OwnedArray(element, true); }
+    }
+    @IrOperation(kind = "expression",
+            invariant = "A Rust-owned array provides a scoped shared slice, or a mutable one of a fixed array; rustc checks "
+                    + "overlapping borrows, and the call graph checks the stable origin",
             checks = {
             "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
             "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter",
             "NativeSemanticCoverageTest#forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"})
-    record Borrow(Read array) implements Expr {
-        Borrow {
-            if (!(array.type() instanceof OwnedArray)) throw new InvalidIr("borrow requires an owned array");
+    record Borrow(Expr array, Type type) implements Expr {
+        /** The Rust element types a Java array holds: Java's byte also carries u8, and so on. */
+        private static final Map<Type, Set<String>> CARRIED = Map.of(Primitive.I8, Set.of("i8", "u8"), Primitive.I32, Set.of("i32", "u32"),
+                Primitive.I64, Set.of("i64", "u64", "isize", "usize"));
+
+        /** The slice a helper with an array parameter receives. */
+        Borrow(Read array) {
+            this(array, new Slice(array.type() instanceof OwnedArray owned ? owned.element() : Primitive.I32, true));
         }
-        @Override public Type type() { return new Slice(((OwnedArray) array.type()).element(), true); }
+
+        Borrow {
+            boolean fixed = array.type() instanceof OwnedArray owned && owned.fixed();
+            // An array parameter is a shared slice already, which is passed on as another view of it.
+            boolean lent = array instanceof Read && (array.type() instanceof OwnedArray
+                    || array.type() instanceof Slice elements && elements.stableStorage() && type instanceof RustValue);
+            if (!fixed && !lent) throw new InvalidIr("borrow requires an owned array");
+            var element = element(array.type());
+            var slice = RustRegionSource.SliceParameter.of(type);
+            boolean matches = type.equals(new Slice(element, true))
+                    || slice != null && !slice.text() && (fixed || !slice.mutable())
+                            && CARRIED.getOrDefault(element, Set.of(RustRegionSource.type(element))).contains(slice.element());
+            if (!matches) throw new InvalidIr("an array is borrowed as a slice of its elements");
+        }
+
+        boolean mutable() { return type instanceof RustValue slice && slice.rust().startsWith("&mut "); }
+
+        Type element() { return element(array.type()); }
+
+        private static Type element(Type array) {
+            return array instanceof Slice slice ? slice.element() : ((OwnedArray) array).element();
+        }
+
+        /** The slice's element type when it is not the array's own, else null. */
+        String viewed() {
+            var slice = RustRegionSource.SliceParameter.of(type);
+            return slice == null || slice.element().equals(RustRegionSource.type(element())) ? null : slice.element();
+        }
     }
     @IrOperation(kind = "expression",
             invariant = "A Rust closure from a Java lambda or method reference: typed parameters and one expression "
@@ -486,7 +553,8 @@ final class NativeIr {
                 case Select select -> mayFail(select.condition()) || mayFail(select.onTrue()) || mayFail(select.onFalse());
                 case StaticCall call -> call.fallible() || call.arguments().stream().anyMatch(ScalarRegion::mayFail);
                 case Construct record -> record.arguments().stream().anyMatch(ScalarRegion::mayFail);
-                case Borrow ignored -> false;
+                case ArrayValue array -> array.values().stream().anyMatch(ScalarRegion::mayFail);
+                case Borrow borrow -> mayFail(borrow.array());
                 case Closure ignored -> false;
                 case Constant ignored -> false;
                 case Text ignored -> false;

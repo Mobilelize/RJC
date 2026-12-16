@@ -210,9 +210,33 @@ final class RustRegionSource {
                 + result + " {\n" + body + "}\n";
     }
 
+    /** A Java array as a slice of the Rust type its elements carry: Java's byte[] holds the bits of u8. */
+    static final String VIEW = """
+            // Safety: an implementation states that both types have one size and alignment and that every
+            // bit pattern is a value of both. The slice keeps the lifetime and the exclusivity of its source.
+            unsafe trait RjcCarrier<R> {}
+            unsafe impl RjcCarrier<u8> for i8 {}
+            unsafe impl RjcCarrier<u32> for i32 {}
+            unsafe impl RjcCarrier<u64> for i64 {}
+            unsafe impl RjcCarrier<usize> for i64 {}
+            unsafe impl RjcCarrier<isize> for i64 {}
+            #[allow(dead_code)]
+            #[inline]
+            fn __rjc_view<J: RjcCarrier<R>, R>(values: &[J]) -> &[R] {
+                const { assert!(size_of::<J>() == size_of::<R>() && align_of::<J>() == align_of::<R>()) };
+                unsafe { core::slice::from_raw_parts(values.as_ptr().cast(), values.len()) }
+            }
+            #[allow(dead_code)]
+            #[inline]
+            fn __rjc_view_mut<J: RjcCarrier<R>, R>(values: &mut [J]) -> &mut [R] {
+                const { assert!(size_of::<J>() == size_of::<R>() && align_of::<J>() == align_of::<R>()) };
+                unsafe { core::slice::from_raw_parts_mut(values.as_mut_ptr().cast(), values.len()) }
+            }
+            """;
+
     /**
      * Added once to a library that exports a method with slice parameters, which are the exports
-     * that call it. It is the only unsafe code besides those exports.
+     * that call it. Besides those exports, only it and VIEW are unsafe code here.
      */
     static final String CLEAR_UPPER = """
 
@@ -635,7 +659,7 @@ final class RustRegionSource {
             case Primitive primitive -> primitive.rustType;
             case ValueRecord record -> record.name();
             case Slice slice -> (slice.mutable() ? "&mut [" : "&[") + type(slice.element()) + "]";
-            case OwnedArray array -> "Vec<" + type(array.element()) + ">";
+            case OwnedArray array -> array.fixed() ? "[" + type(array.element()) + "; _]" : "Vec<" + type(array.element()) + ">";
             case NativeIr.Bundle bundle -> throw new InvalidIr("the components of " + bundle.name() + " are parameters of their own");
             case RustValue value -> value.rust();
         };
@@ -651,6 +675,16 @@ final class RustRegionSource {
             case Text text -> text(text.value());
             case Read read -> place(read.place(), checkedCalls);
             case ArrayLength length -> "(" + length.array().name() + ".len() as i32)";
+            case ArrayValue array -> array.values().isEmpty() ? "[" + zero(array.element()) + "; " + array.length() + "]"
+                    : array.values().stream().map(value -> expression(value, checkedCalls)).collect(Collectors.joining(", ", "[", "]"));
+            case Borrow borrow when borrow.viewed() != null -> (borrow.mutable() ? "__rjc_view_mut::<" : "__rjc_view::<")
+                    + type(borrow.element()) + ", " + borrow.viewed() + ">("
+                    + (borrow.mutable() ? "&mut " : borrow.array().type() instanceof Slice ? "" : "&")
+                    + expression(borrow.array(), checkedCalls) + ")";
+            case Borrow borrow when borrow.array().type() instanceof Slice -> expression(borrow.array(), checkedCalls);
+            case Borrow borrow when borrow.array().type() instanceof OwnedArray array && array.fixed() ->
+                    "(&" + (borrow.mutable() ? "mut " : "") + expression(borrow.array(), checkedCalls) + " as "
+                            + type(borrow.type()) + ")";
             case Borrow borrow -> "&" + expression(borrow.array(), checkedCalls);
             case Closure closure -> closure(closure, checkedCalls);
             case Binary binary -> binary(binary, checkedCalls);
@@ -721,6 +755,11 @@ final class RustRegionSource {
             } else if (arguments.get(index).type() instanceof RustValue value && value.owned()) {
                 block.append("let mut argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("&mut argument" + index);
+            } else if (arguments.get(index) instanceof Borrow borrow && !(borrow.array() instanceof Read)) {
+                // A fresh array gets a name, so that it outlives its slice.
+                var array = new Local("array" + index, borrow.array().type());
+                block.append("let mut ").append(array.name()).append(" = ").append(expression(borrow.array(), checkedCalls)).append("; ");
+                passed.add(expression(new Borrow(new Read(array), borrow.type()), checkedCalls));
             } else {
                 block.append("let argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("argument" + index);
@@ -852,7 +891,7 @@ final class RustRegionSource {
     static String scalar(String declaration, ScalarRegion region, Set<String> checkedCalls, boolean checked) {
         var code = new StringBuilder(declaration).append(" {\n");
         for (var local : region.locals()) {
-            code.append(local.local().type() instanceof RustValue value && value.owned() ? "    let mut " : "    let ")
+            code.append(local.local().type() instanceof RustValue value && value.owned() || fixedArray(local.local().type()) ? "    let mut " : "    let ")
                     .append(local.local().name()).append(": ").append(type(local.local().type()))
                     .append(" = ").append(expression(local.value(), checkedCalls)).append(";\n");
         }
@@ -875,13 +914,18 @@ final class RustRegionSource {
         return code.append("}\n").toString();
     }
 
+    /** A [T; N]: its length comes from the value it is assigned, so its local starts without one. */
+    private static boolean fixedArray(Type type) {
+        return type instanceof OwnedArray array && array.fixed();
+    }
+
     private static void declare(StringBuilder code, List<Local> locals, Set<Local> assigned, String indent) {
         for (var local : locals) {
-            code.append(indent).append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned()
+            code.append(indent).append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned() || fixedArray(local.type())
                             ? "let mut " : "let ").append(local.name())
                     .append(": ").append(type(local.type()));
             // A type with a part rustc infers has no value to start with: rustc checks it is assigned before use.
-            if (!(local.type() instanceof RustValue value && value.inferred())) code.append(" = ").append(initial(local.type()));
+            if (!(local.type() instanceof RustValue value && value.inferred()) && !fixedArray(local.type())) code.append(" = ").append(initial(local.type()));
             code.append(";\n");
         }
     }

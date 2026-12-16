@@ -339,6 +339,25 @@ class NativeSemanticCoverageTest {
         assertTrue(failure.getMessage().contains("only the RJC runtime's class is the Rust library"), failure::getMessage);
     }
 
+    @Test void fixedArraysCheckTheirLengthElementsAndBorrows() {
+        var one = new Constant(1);
+        assertEquals(new OwnedArray(Primitive.I32, true), new ArrayValue(Primitive.I32, 1024, List.of()).type());
+        assertThrows(IllegalArgumentException.class, () -> new ArrayValue(Primitive.I32, 1025, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ArrayValue(Primitive.I32, -1, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ArrayValue(Primitive.I32, 2, List.of(one)));
+        assertThrows(IllegalArgumentException.class, () -> new ArrayValue(Primitive.I64, 1, List.of(one)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new OwnedArray(new ValueRecord("Pair", List.of(Primitive.I32, Primitive.I32)), true));
+        var fixed = new Read(new Local("bytes", new OwnedArray(Primitive.I8, true)));
+        var view = new RustValue("&mut [u8]", "&mut []", RustValue.Access.REBORROW);
+        assertEquals("u8", new Borrow(fixed, view).viewed());
+        assertThrows(IllegalArgumentException.class, () -> new Borrow(fixed, new RustValue("&[u32]", "&[]")));
+        // An array parameter is lent to read: it gives no mutable view.
+        var lent = new Read(new Local("input", new Slice(Primitive.I8, true)));
+        assertEquals("u8", new Borrow(lent, new RustValue("&[u8]", "&[]")).viewed());
+        assertThrows(IllegalArgumentException.class, () -> new Borrow(lent, view));
+    }
+
     @Test void irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry() throws Exception {
         var pair = new ValueRecord("Pair", List.of(Primitive.I32, Primitive.I32));
         assertThrows(IllegalArgumentException.class, () -> new Construct(pair, List.of(new Constant(1))));

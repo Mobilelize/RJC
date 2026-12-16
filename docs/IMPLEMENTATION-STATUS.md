@@ -4,6 +4,13 @@ Updated: 2026-12-14
 
 ## Current checkpoint
 
+### Small arrays in native code (2026-12-15)
+
+A Java array of primitives with a constant length (up to 4096 bytes) is Rust's `[T; N]` on the stack:
+`new int[4]`, `{1, 2, 3}`, element reads and writes, `length`, `clone()`, for-each, and helper
+parameters. `toBeBytes`, `fromLeBytes` and the others are native, and `SliceU8.of(bytes)` gives a
+slice of an array. Native code refuses a second name for an array ([decision](ARCHITECTURE.md)).
+
 ### `&mut T` in native code (2026-12-15)
 
 Native code calls every Rust function that gives a `&mut` to an element (`firstMut`, `getMut`,

@@ -597,6 +597,7 @@ public final class RustKernelEmitter {
                         + "imports in the primary source require a @Jvm method that uses them");
             }
             if (generated.indexOf("__rjc_clear_upper();") >= 0) generated.append(RustRegionSource.CLEAR_UPPER);
+            if (generated.indexOf("__rjc_view") >= 0) generated.append(RustRegionSource.VIEW);
             if (generated.indexOf("__rjc_text_put(") >= 0) generated.append(RustRegionSource.TEXT);
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
@@ -1517,12 +1518,18 @@ public final class RustKernelEmitter {
             return parameters.size() == 1 && parameters.getFirst().asType().getKind() == TypeKind.INT;
         }
 
-        private static boolean ownedArrayEntry(MethodTree method, ExecutableElement symbol, boolean packaged, boolean entry) {
+        private boolean ownedArrayEntry(MethodTree method, ExecutableElement symbol, boolean packaged, boolean entry) {
             return packaged && entry && unaryInt(symbol) && method.getBody() != null
                     && symbol.getReturnType().getKind() == TypeKind.INT
                     && !method.getBody().getStatements().isEmpty()
                     && method.getBody().getStatements().getFirst() instanceof VariableTree local
-                    && local.getInitializer() instanceof NewArrayTree;
+                    && sizedBy(local, symbol.getParameters().getFirst());
+        }
+
+        /** {@code T[] name = new T[length]}, where the length is a parameter: the array of an owned-array entry. */
+        private boolean sizedBy(VariableTree local, Element length) {
+            return local.getInitializer() instanceof NewArrayTree creation && creation.getDimensions().size() == 1
+                    && reference(creation.getDimensions().getFirst(), length);
         }
 
         private NativeRecord record(TypeMirror type) {
@@ -1811,8 +1818,14 @@ public final class RustKernelEmitter {
                 var binding = new Local("local" + index, type);
                 Expr value = type instanceof Primitive primitive
                         ? PrimitiveSemantics.convert(scalar(local.getInitializer(), names, callees), primitive)
-                        : type instanceof RustValue ? scalar(local.getInitializer(), names, callees)
+                        : type instanceof RustValue || type instanceof OwnedArray ? scalar(local.getInitializer(), names, callees)
                         : recordValue(local.getInitializer(), representation, names, callees);
+                if (value instanceof Borrow borrow && !(borrow.array() instanceof Read)) {
+                    // SliceI32.of(a, b): the array without a name gets a local, which outlives the slice's.
+                    var array = new Local("array" + index, borrow.array().type());
+                    locals.add(new Let(array, borrow.array()));
+                    value = new Borrow(new Read(array), borrow.type());
+                }
                 locals.add(new Let(binding, value));
                 names.put(symbol, binding);
             }
@@ -1990,6 +2003,7 @@ public final class RustKernelEmitter {
                     throw unsupported(expression, invalid.getMessage());
                 }
             }
+            if (typeOf(expression) instanceof ArrayType array) return arrayValue(expression, array, names, callees);
             var otherField = objectField(expression, names);
             if (otherField != null) return new Read(otherField);
             if (expression instanceof IdentifierTree || JavaScalarControlFlow.thisField(expression)) {
@@ -2212,8 +2226,8 @@ public final class RustKernelEmitter {
                 var array = arrayParameter(target);
                 if (array == null) {
                     if (!(trees.getTree(target) instanceof MethodTree declaration) || declaration.getBody() == null
-                            || declaration.getBody().getStatements().stream().anyMatch(statement -> statement instanceof TryTree
-                                    || statement instanceof VariableTree local && local.getInitializer() instanceof NewArrayTree)) {
+                            || declaration.getBody().getStatements().stream().anyMatch(statement -> statement instanceof TryTree)
+                            || ownedArrayEntry(declaration, target, true, true)) {
                         throw unsupported(call, "native scalar dependency must return a supported primitive expression");
                     }
                 }
@@ -2222,11 +2236,15 @@ public final class RustKernelEmitter {
                     Expr value;
                     if (array != null && index == array.index()) {
                         var local = argument instanceof IdentifierTree ? names.get(element(argument)) : null;
-                        if (local == null || !(local.type() instanceof Slice || local.type() instanceof OwnedArray)) {
+                        if (local != null && (local.type() instanceof Slice || local.type() instanceof OwnedArray)) {
+                            var read = new Read(local);
+                            value = local.type() instanceof OwnedArray ? new Borrow(read) : read;
+                        } else if (local == null && array.element() instanceof Primitive element) {
+                            // A fresh array, as in sum(U32.toBeBytes(x)): it lives until the call returns.
+                            value = arraySlice(argument, element, new Slice(element, true), names, callees);
+                        } else {
                             throw unsupported(argument, "array helper must receive the current array directly");
                         }
-                        var read = new Read(local);
-                        value = local.type() instanceof OwnedArray ? new Borrow(read) : read;
                         if (!((Slice) value.type()).element().equals(array.element())) {
                             throw unsupported(argument, "borrowed array element layout does not match the helper");
                         }
@@ -2261,6 +2279,85 @@ public final class RustKernelEmitter {
                 throw unsupported(expression, "native call requires a static method in a selected native source");
             }
             throw unsupported(expression, "unsupported primitive expression");
+        }
+
+        /**
+         * A fresh Java array in native code, a Rust {@code [T; N]}: an array creation whose length is a
+         * compile-time constant, the result of a Rust library function, or a clone of such an array.
+         * The name of an array is refused: Java would give the array a second name.
+         */
+        private Expr arrayValue(ExpressionTree expression, ArrayType type, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            var element = Primitive.from(type.getComponentType().getKind());
+            if (element == null) throw unsupported(expression, "a native array has primitive elements");
+            if (expression instanceof NewArrayTree creation) {
+                var values = new ArrayList<Expr>();
+                int length;
+                if (creation.getInitializers() != null) {
+                    for (var value : creation.getInitializers()) values.add(PrimitiveSemantics.convert(scalar(value, names, callees), element));
+                    length = values.size();
+                } else if (creation.getDimensions().size() == 1 && scalar(creation.getDimensions().getFirst(), names, callees) instanceof Constant fixed
+                        && fixed.value() instanceof Number count && count.intValue() >= 0) {
+                    length = count.intValue();
+                } else {
+                    throw unsupported(creation, "a native array needs a length that is a compile-time constant; use a vector such as VecI32 for another length");
+                }
+                return arrayOf(creation, element, length, values);
+            }
+            if (expression instanceof MethodInvocationTree call) {
+                if (call.getMethodSelect() instanceof MemberSelectTree select && select.getIdentifier().contentEquals("clone")
+                        && typeOf(select.getExpression()) instanceof ArrayType) {
+                    var local = stableStorage(select.getExpression(), names);
+                    if (!(local.type() instanceof OwnedArray owned) || !owned.fixed()) {
+                        throw unsupported(call, "native code clones only an array with a constant length");
+                    }
+                    // [T; N] is Copy: passing it by value copies the elements.
+                    return new StaticCall("core::convert::identity", new Signature(owned, List.of(owned)), List.of(new Read(local)));
+                }
+                var made = rustLibrary(expression, names, callees);
+                if (made != null) return made;
+            }
+            throw unsupported(expression, "an array has one local in native code: read and write its elements, or pass it to a method, "
+                    + "but do not copy the reference or choose between arrays; clone() copies the elements");
+        }
+
+        private ArrayValue arrayOf(Tree use, Primitive element, int length, List<Expr> values) {
+            try {
+                return new ArrayValue(element, length, values);
+            } catch (InvalidIr invalid) {
+                throw unsupported(use, invalid.getMessage());
+            }
+        }
+
+        /** An array argument of a Rust library function, as the given slice of it: a named array or a fresh one. */
+        private Expr arraySlice(ExpressionTree argument, Primitive element, Type slice, Map<Element, Local> names,
+                                Collection<ExecutableElement> callees) {
+            while (argument instanceof ParenthesizedTree grouped) argument = grouped.getExpression();
+            var local = argument instanceof IdentifierTree ? names.get(element(argument)) : null;
+            if (local != null && local.type().equals(slice)) return new Read(local);
+            Expr array = local != null && (local.type() instanceof OwnedArray || local.type() instanceof Slice) ? new Read(local) : scalar(argument, names, callees);
+            try {
+                return new Borrow(array, slice);
+            } catch (InvalidIr invalid) {
+                throw unsupported(argument, "this array cannot be lent as a slice of " + element.rustType + ": " + invalid.getMessage());
+            }
+        }
+
+        /**
+         * {@code SliceI32.of(array)} and {@code SliceI32.of(a, b, c)}: the view of a Java array is Rust's
+         * borrow of a native one. rustc refuses a use of the array that overlaps a mutable view.
+         * Null for any other call.
+         */
+        private Expr sliceOf(MethodInvocationTree call, ExecutableElement target, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (!target.getSimpleName().contentEquals("of") || !target.isVarArgs() || target.getParameters().size() != 1
+                    || RustRegionSource.SliceParameter.of(valueType(target.getReturnType())) == null
+                    || !(target.getParameters().getFirst().asType() instanceof ArrayType type)) return null;
+            var element = Primitive.from(type.getComponentType().getKind());
+            var slice = valueType(target.getReturnType());
+            var given = call.getArguments();
+            if (given.size() == 1 && typeOf(given.getFirst()) instanceof ArrayType) return arraySlice(given.getFirst(), element, slice, names, callees);
+            var values = new ArrayList<Expr>();
+            for (var value : given) values.add(PrimitiveSemantics.convert(scalar(value, names, callees), element));
+            return new Borrow(arrayOf(call, element, values.size(), values), slice);
         }
 
         private Primitive primitiveOf(ExpressionTree expression) {
@@ -2409,6 +2506,10 @@ public final class RustKernelEmitter {
         /** A local may hold a primitive or a Rust value, but not a box: a box could be null. */
         private Type localType(TypeMirror mirror) {
             if (record(mirror) != null) return record(mirror).layout();
+            if (mirror instanceof ArrayType array) {
+                var element = Primitive.from(array.getComponentType().getKind());
+                return element == null ? null : new OwnedArray(element, true);
+            }
             return mirror.getKind().isPrimitive() || valueType(mirror) instanceof RustValue ? valueType(mirror) : null;
         }
 
@@ -2463,6 +2564,8 @@ public final class RustKernelEmitter {
                     || !(target.getEnclosingElement() instanceof TypeElement library) || !rustClass(library, expression)) return null;
             var component = tuplePlace(expression, names);
             if (component != null) return new Read(component);
+            var view = sliceOf(call, target, names, callees);
+            if (view != null) return view;
             var intrinsic = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName().toString(),
                     target.getParameters().size());
             if (intrinsic == null) {
@@ -2473,7 +2576,7 @@ public final class RustKernelEmitter {
             if (!(typeOf(call.getMethodSelect()) instanceof javax.lang.model.type.ExecutableType method)) {
                 throw unsupported(call, "javac gave no method type for this Rust library call");
             }
-            var result = valueType(typeOf(call));
+            var result = typeOf(call) instanceof ArrayType ? localType(typeOf(call)) : valueType(typeOf(call));
             if (result == null) throw unsupported(call, "the result type of this Rust library call has no native form");
             var arguments = new ArrayList<Expr>();
             var parameters = new ArrayList<Type>();
@@ -2515,6 +2618,12 @@ public final class RustKernelEmitter {
                 var declaredParameter = method.getParameterTypes().get(index);
                 boolean anyIterable = declaredParameter instanceof DeclaredType bound && bound.asElement() instanceof TypeElement into
                         && into.getQualifiedName().contentEquals(INTO_ITERATOR);
+                if (declaredParameter instanceof ArrayType array && Primitive.from(array.getComponentType().getKind()) instanceof Primitive element) {
+                    var lent = arraySlice(call.getArguments().get(index), element, new Slice(element, true), names, callees);
+                    arguments.add(lent);
+                    parameters.add(lent.type());
+                    continue;
+                }
                 var expected = valueType(anyIterable ? typeOf(call.getArguments().get(index)) : declaredParameter);
                 if (expected == null) throw unsupported(call.getArguments().get(index), "this parameter type has no native form");
                 var passed = ownedLocal(call.getArguments().get(index), names);
@@ -2685,8 +2794,8 @@ public final class RustKernelEmitter {
             if (rustNames.containsKey(target) && isStatic && onType) {
                 if (arrayParameter(target) != null || target.getParameters().size() != locals.size()
                         || !(trees.getTree(target) instanceof MethodTree declaration) || declaration.getBody() == null
-                        || declaration.getBody().getStatements().stream().anyMatch(statement -> statement instanceof TryTree
-                                || statement instanceof VariableTree local && local.getInitializer() instanceof NewArrayTree)) {
+                        || declaration.getBody().getStatements().stream().anyMatch(statement -> statement instanceof TryTree)
+                        || ownedArrayEntry(declaration, target, true, true)) {
                     throw unsupported(reference, "native scalar dependency must return a supported primitive expression");
                 }
                 var returned = Primitive.from(target.getReturnType().getKind());
@@ -2754,7 +2863,7 @@ public final class RustKernelEmitter {
             var local = names.get(element(expression));
             if (!(expression instanceof IdentifierTree) || local == null
                     || !(local.type() instanceof OwnedArray || local.type() instanceof Slice slice && slice.stableStorage())) {
-                throw unsupported(expression, "array access requires fresh owned storage or a verified stable borrow");
+                throw unsupported(expression, "array access requires fresh owned storage or a verified stable borrow: a local or a parameter that holds the array");
             }
             return local;
         }

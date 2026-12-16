@@ -74,6 +74,7 @@ class NativeExecutionTest {
                         List.of("Body.java", "Position.java", "Settings.java", "Pair.java"), List.of("RecordChoicesApp.java"), true),
                 new Example("SliceMethods.java", "demo.nativejar.SliceMethodsApp", List.of(), List.of("SliceMethodsApp.java"), false),
                 new Example("Places.java", "demo.nativejar.PlacesApp", List.of(), List.of("PlacesApp.java"), false),
+                new Example("ByteArrays.java", "demo.nativejar.ByteArraysApp", List.of(), List.of("ByteArraysApp.java"), false),
                 new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
                 new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
                         List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),
@@ -500,6 +501,29 @@ class NativeExecutionTest {
                 again.set(0, x);
                 return values.len();""");
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
+    /** A mutable view of an array and the array itself are one storage: rustc refuses a use that overlaps. */
+    @org.junit.jupiter.api.Test
+    void anArrayWrittenBesideItsMutableViewFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                int[] own = {1, 2};
+                var view = dev.rjc.rust.primitive.SliceMutI32.of(own);
+                own[0] = 5;
+                view.set(0, x);
+                return own[0];""");
+        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
+    /** A lazy iterator whose lambda reads an array borrows it; Java would show the iterator the later write. */
+    @org.junit.jupiter.api.Test
+    void anArrayWrittenWhileALambdaReadsItFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                int[] own = {x, 2};
+                var items = values.asSlice().iter().map(value -> value + own[0]);
+                own[0] = 50;
+                return items.next().unwrap();""");
+        assertTrue(failure.getMessage().contains("E0502") || failure.getMessage().contains("E0506"), failure::getMessage);
     }
 
     /** rustc accepts every function of the native table, also those that no example calls. */
