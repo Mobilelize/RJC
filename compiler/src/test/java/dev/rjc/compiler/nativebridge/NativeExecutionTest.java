@@ -118,9 +118,55 @@ class NativeExecutionTest {
             assertTrue(packaged.stream().anyMatch(entry -> entry.getName().endsWith(host.libraryName())),
                     "the JAR must contain the host native library");
         }
+        // The runs below are independent of each other: they start side by side.
+        var checks = new Checks();
+        try {
+            checkRuns(example, directory, host, source, helpers, application, plain, runtime, expected, jar, checks);
+        } finally {
+            checks.finish();
+        }
+    }
+
+    /** Checks that run beside each other on a few threads of their own; {@link #finish} waits for all and reports every failure. */
+    private static final class Checks {
+        private static final java.util.concurrent.ExecutorService THREADS = java.util.concurrent.Executors.newFixedThreadPool(
+                Math.max(1, Runtime.getRuntime().availableProcessors() / 2), work -> {
+                    var thread = new Thread(work, "example-run");
+                    thread.setDaemon(true);
+                    return thread;
+                });
+        private final List<java.util.concurrent.Future<?>> started = new ArrayList<>();
+
+        void add(org.junit.jupiter.api.function.Executable check) {
+            started.add(THREADS.submit(() -> {
+                try {
+                    check.execute();
+                    return null;
+                } catch (Error | Exception failure) {
+                    throw failure;
+                } catch (Throwable failure) {
+                    throw new AssertionError(failure);
+                }
+            }));
+        }
+
+        void finish() {
+            org.junit.jupiter.api.Assertions.assertAll(started.stream().map(check -> () -> {
+                try {
+                    check.get();
+                } catch (java.util.concurrent.ExecutionException failure) {
+                    throw failure.getCause();
+                }
+            }));
+        }
+    }
+
+    private static void checkRuns(Example example, Path directory, NativeTarget host, Path source, List<Path> helpers,
+                                  List<Path> application, Path plain, String runtime, String expected, Path jar, Checks checks)
+            throws Exception {
         // There is no JVM fallback, so a native library that fails to load fails this run.
-        assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
-                "-jar", jar.toString())));
+        checks.add(() -> assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
+                "-jar", jar.toString()))));
         // The same program as one JAR for both boundaries. A Java 21 JVM, which has no foreign-function
         // API, uses the JNI binding class; a later JVM uses the one under META-INF/versions/22.
         String java21 = System.getProperty("rjc.java21", "");
@@ -138,32 +184,34 @@ class NativeExecutionTest {
             run(directory, 0, javac17);
             copyClasses(Path.of(runtime), plain17);
             for (int version : List.of(8, 11, 17)) {
-                String java = System.getProperty("rjc.java" + version, "");
-                if (java.equals("skip")) {
-                    System.out.println("NOT RUN: Java " + version + " runs of " + example.source() + " skipped by -PrjcSkipJava" + version + "=true");
-                    continue;
-                }
-                assertTrue(Files.isRegularFile(Path.of(java)), "a Java " + version + " launcher is required for the JNI boundary: " + java);
-                Path plainThere = plain17;
-                if (version < 17) {
-                    plainThere = Files.createDirectory(directory.resolve("plain" + version));
-                    copyClasses(plain17, plainThere);
-                    NativeJarPackager.downgrade(version, List.of(plainThere));
-                }
-                String expectedThere = run(directory, 0, List.of(java, "-Xverify:all", "-cp", plainThere.toString(), example.main()));
-                assertFalse(expectedThere.isBlank());
-                String nativeThere = run(directory, 0, List.of(java, "-Xverify:all", "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
-                assertTrue(nativeThere.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")),
-                        nativeThere);
-                assertEquals(expectedThere.lines().toList(),
-                        nativeThere.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList(), "Java " + version);
-                if (example.source().equals(PARTICLES)) {
-                    // Before Java 19 there is no WrongThreadException.
-                    assertEquals("java.lang.IllegalStateException: a native object is used only by the thread that created it",
-                            run(directory, 0, List.of(java, "-jar", jni.toString(), "thread")).strip(), "Java " + version);
-                    assertTrue(run(directory, 1, List.of(java, "-jar", jni.toString(), "closed"))
-                            .contains("IllegalStateException: the native object is closed"), "Java " + version);
-                }
+                checks.add(() -> {
+                    String java = System.getProperty("rjc.java" + version, "");
+                    if (java.equals("skip")) {
+                        System.out.println("NOT RUN: Java " + version + " runs of " + example.source() + " skipped by -PrjcSkipJava" + version + "=true");
+                        return;
+                    }
+                    assertTrue(Files.isRegularFile(Path.of(java)), "a Java " + version + " launcher is required for the JNI boundary: " + java);
+                    Path plainThere = plain17;
+                    if (version < 17) {
+                        plainThere = Files.createDirectory(directory.resolve("plain" + version));
+                        copyClasses(plain17, plainThere);
+                        NativeJarPackager.downgrade(version, List.of(plainThere));
+                    }
+                    String expectedThere = run(directory, 0, List.of(java, "-Xverify:all", "-cp", plainThere.toString(), example.main()));
+                    assertFalse(expectedThere.isBlank());
+                    String nativeThere = run(directory, 0, List.of(java, "-Xverify:all", "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
+                    assertTrue(nativeThere.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")),
+                            nativeThere);
+                    assertEquals(expectedThere.lines().toList(),
+                            nativeThere.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList(), "Java " + version);
+                    if (example.source().equals(PARTICLES)) {
+                        // Before Java 19 there is no WrongThreadException.
+                        assertEquals("java.lang.IllegalStateException: a native object is used only by the thread that created it",
+                                run(directory, 0, List.of(java, "-jar", jni.toString(), "thread")).strip(), "Java " + version);
+                        assertTrue(run(directory, 1, List.of(java, "-jar", jni.toString(), "closed"))
+                                .contains("IllegalStateException: the native object is closed"), "Java " + version);
+                    }
+                });
             }
             try (var packaged = new java.util.jar.JarFile(jni.toFile())) {
                 assertEquals("8", packaged.getManifest().getMainAttributes().getValue("RJC-Java-Release"));
@@ -174,10 +222,12 @@ class NativeExecutionTest {
                 assertTrue(packaged.getEntry("META-INF/versions/22/dev/rjc/runtime/PackagedNative.class") != null);
             }
             // On the JVM of this test (Java 22 or later) the same JAR binds through the foreign-function API.
-            String later = run(directory, 0, List.of(tool("java"), "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
-            assertTrue(later.contains("rjc-native-startup library-load-and-ffm-lookup"), later);
-            assertFalse(later.contains("jni-library"), later);
-            assertEquals(expected.lines().toList(), later.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
+            checks.add(() -> {
+                String later = run(directory, 0, List.of(tool("java"), "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
+                assertTrue(later.contains("rjc-native-startup library-load-and-ffm-lookup"), later);
+                assertFalse(later.contains("jni-library"), later);
+                assertEquals(expected.lines().toList(), later.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
+            });
             if (example.source().equals("MixedBoundary.java")) {
                 // A JAR for the foreign-function boundary alone, as the default build makes it.
                 Path ffm = NativeJarPackager.build(source, directory.resolve("packaged-ffm-only"), System.getProperty("rjc.rustc", ""),
@@ -187,8 +237,8 @@ class NativeExecutionTest {
                     assertTrue(packaged.getEntry("dev/rjc/runtime/PackagedNative.class") != null);
                     assertTrue(packaged.getManifest().getMainAttributes().getValue("Multi-Release") == null);
                 }
-                assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
-                        "-jar", ffm.toString())));
+                checks.add(() -> assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
+                        "-jar", ffm.toString()))));
                 // A JAR for the JNI boundary alone has nothing of the other one.
                 Path only = NativeJarPackager.build(source, directory.resolve("packaged-jni-only"), System.getProperty("rjc.rustc", ""),
                         List.of(host), example.main(), false, helpers, application, NativeJarPackager.JNI);
@@ -197,56 +247,60 @@ class NativeExecutionTest {
                     assertTrue(packaged.stream().noneMatch(entry -> entry.getName().endsWith("PackagedNative.class")),
                             "a JNI native JAR carries no class that needs the foreign-function API");
                 }
-                assertEquals(expected, run(directory, 0, List.of(java21, "-Xverify:all", "-jar", only.toString())));
+                checks.add(() -> assertEquals(expected, run(directory, 0, List.of(java21, "-Xverify:all", "-jar", only.toString()))));
             }
-            assertEquals(expected, run(directory, 0, List.of(java21, "-Xverify:all", "-jar", jni.toString())));
+            checks.add(() -> assertEquals(expected, run(directory, 0, List.of(java21, "-Xverify:all", "-jar", jni.toString()))));
             if (host.advancedResource() != null) {
                 // The run above used the library the processor allows. The binding class requires that
                 // the x86-64-v3 library, once loaded, answers its calls; here the choice is reported.
                 try (var packaged = new java.util.jar.JarFile(jni.toFile())) {
                     assertTrue(packaged.getJarEntry(host.advancedResource()) != null, "the JNI JAR must contain the x86-64-v3 library");
                 }
-                String chosen = run(directory, 0, List.of(java21, "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
-                assertTrue(chosen.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")), chosen);
-                String held = run(directory, 0, List.of(java21, "-Drjc.native.profileStartup=true", "-Drjc.native.cpuLevel=baseline",
-                        "-jar", jni.toString()));
-                assertTrue(held.contains("rjc-native-startup jni-library level=1"), held);
-                assertEquals(expected.lines().toList(), held.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
+                checks.add(() -> {
+                    String chosen = run(directory, 0, List.of(java21, "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
+                    assertTrue(chosen.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")), chosen);
+                });
+                checks.add(() -> {
+                    String held = run(directory, 0, List.of(java21, "-Drjc.native.profileStartup=true", "-Drjc.native.cpuLevel=baseline",
+                            "-jar", jni.toString()));
+                    assertTrue(held.contains("rjc-native-startup jni-library level=1"), held);
+                    assertEquals(expected.lines().toList(), held.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
+                });
             }
             if (example.source().equals(RUST_SLICES) || example.source().equals(PARTICLES)) {
                 // Arrays copied instead of lent.
-                assertEquals(expected, run(directory, 0, List.of(java21, "-Drjc.native.borrowLimitElements=0", "-jar", jni.toString())));
+                checks.add(() -> assertEquals(expected, run(directory, 0, List.of(java21, "-Drjc.native.borrowLimitElements=0", "-jar", jni.toString()))));
             }
             if (example.source().equals(RUST_SLICES)) {
-                assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "overlap"))
-                        .contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument"));
+                checks.add(() -> assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "overlap"))
+                        .contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument")));
             }
             if (example.source().equals(PARTICLES)) {
-                assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "closed"))
-                        .contains("IllegalStateException: the native object is closed"));
-                assertEquals("java.lang.WrongThreadException: a native object is used only by the thread that created it",
-                        run(directory, 0, List.of(java21, "-jar", jni.toString(), "thread")).strip());
-                assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "twice"))
-                        .contains("IllegalArgumentException: a native object is passed twice to one native call"));
+                checks.add(() -> assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "closed"))
+                        .contains("IllegalStateException: the native object is closed")));
+                checks.add(() -> assertEquals("java.lang.WrongThreadException: a native object is used only by the thread that created it",
+                        run(directory, 0, List.of(java21, "-jar", jni.toString(), "thread")).strip()));
+                checks.add(() -> assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "twice"))
+                        .contains("IllegalArgumentException: a native object is passed twice to one native call")));
             }
         }
         if (example.source().equals(RUST_INTEGERS)) {
             // An int that is no Rust char is refused on the JVM, and in native code before the Rust
             // function runs, through either boundary.
             var refused = java.util.Collections.nCopies(4, "panic panic");
-            assertEquals(refused, run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
-                    example.main(), "nochar")).lines().toList());
-            assertEquals(refused, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
-                    "nochar")).lines().toList());
-            assertEquals(refused, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nochar")).lines().toList());
+            checks.add(() -> assertEquals(refused, run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "nochar")).lines().toList()));
+            checks.add(() -> assertEquals(refused, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "nochar")).lines().toList()));
+            checks.add(() -> assertEquals(refused, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nochar")).lines().toList()));
             // A String with an unpaired surrogate is no Rust str: refused on the JVM, and by both
             // bindings before native code runs.
             var noStr = java.util.Collections.nCopies(4, "refused");
-            assertEquals(noStr, run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
-                    example.main(), "nostr")).lines().toList());
-            assertEquals(noStr, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
-                    "nostr")).lines().toList());
-            assertEquals(noStr, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nostr")).lines().toList());
+            checks.add(() -> assertEquals(noStr, run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "nostr")).lines().toList()));
+            checks.add(() -> assertEquals(noStr, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "nostr")).lines().toList()));
+            checks.add(() -> assertEquals(noStr, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nostr")).lines().toList()));
             // The native run above printed the same lines, so this compares native code with rustc's own results.
             var printed = expected.lines().toList();
             var functions = printed.stream().map(line -> line.substring(0, line.indexOf('\t'))).collect(java.util.stream.Collectors.toSet());
@@ -261,47 +315,47 @@ class NativeExecutionTest {
             try (var packaged = new java.util.jar.JarFile(jar.toFile())) {
                 assertTrue(packaged.getJarEntry(host.advancedResource()) != null, "the JAR must contain the x86-64-v3 library");
             }
-            assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",
-                    "-Drjc.native.cpuLevel=baseline", "-jar", jar.toString())));
+            checks.add(() -> assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",
+                    "-Drjc.native.cpuLevel=baseline", "-jar", jar.toString()))));
         }
         if (example.source().equals(PARTICLES)) {
             // A native object is gone after close() and belongs to the thread that made it. On the JVM
             // the same class is an ordinary object, so both calls answer.
             for (String rule : List.of("closed", "thread")) {
-                assertEquals("3", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
-                        example.main(), rule)).strip());
+                checks.add(() -> assertEquals("3", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                        example.main(), rule)).strip()));
             }
-            assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
-                    "closed")).contains("IllegalStateException: the native object is closed"));
-            assertEquals("java.lang.WrongThreadException: a native object is used only by the thread that created it",
+            checks.add(() -> assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "closed")).contains("IllegalStateException: the native object is closed")));
+            checks.add(() -> assertEquals("java.lang.WrongThreadException: a native object is used only by the thread that created it",
                     run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
-                            "thread")).strip());
+                            "thread")).strip()));
         }
         if (example.source().equals(PARTICLES)) {
             // An object as its own argument: fine on the JVM, refused before native code runs.
-            assertEquals("9", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
-                    example.main(), "twice")).strip());
-            assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
-                    "twice")).contains("IllegalArgumentException: a native object is passed twice to one native call"));
+            checks.add(() -> assertEquals("9", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "twice")).strip()));
+            checks.add(() -> assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "twice")).contains("IllegalArgumentException: a native object is passed twice to one native call")));
         }
         if (example.source().equals(RUST_SLICES)) {
             // The run above lent the short arrays in place. With the limit at 0 every array is copied.
-            assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",
-                    "-Drjc.native.borrowLimitElements=0", "-jar", jar.toString())));
+            checks.add(() -> assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",
+                    "-Drjc.native.borrowLimitElements=0", "-jar", jar.toString()))));
             // Two slices of one array, one of them writable: fine on the JVM, refused before native code runs.
-            assertEquals("4", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
-                    example.main(), "overlap")).strip());
-            assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
-                    "overlap")).contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument"));
+            checks.add(() -> assertEquals("4", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "overlap")).strip()));
+            checks.add(() -> assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "overlap")).contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument")));
         }
         // Without a native memory budget an allocating kernel fails. It does not run the authored Java body.
         for (var starved : List.of(
                 List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Drjc.native.memoryBudgetBytes=0", "-jar", jar.toString()),
                 List.of(java21, "-Drjc.native.memoryBudgetBytes=0", "-jar", jar.toString()))) {
             if (example.allocates()) {
-                assertTrue(run(directory, 1, starved).contains("java.lang.OutOfMemoryError: RJC native memory budget exceeded"));
+                checks.add(() -> assertTrue(run(directory, 1, starved).contains("java.lang.OutOfMemoryError: RJC native memory budget exceeded")));
             } else {
-                assertEquals(expected, run(directory, 0, starved));
+                checks.add(() -> assertEquals(expected, run(directory, 0, starved)));
             }
         }
     }

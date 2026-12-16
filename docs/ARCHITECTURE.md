@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-03 — The gate: cached code for the guarantee check, runs side by side
+
+The `RustIntegers` native test was reported at 135 s and later 171 s. Packaging the same example with the
+compilers of three older commits and of today showed no regression: the same LLVM IR size (248.75 MB), and
+one old compiler took 46 s and, minutes later, 62 s. The difference is the machine's. The test did have
+work to save, and no check was dropped:
+
+- The LLVM IR that rustc writes for the guarantee check was made again in every run, for one library after
+  the other. It is now made for all libraries at the same time, in every build, and kept compressed in the
+  library cache, which only the tests use (`NativeJarPackager.llvmIr`). Key: compiler version, checked source
+  and arguments, as for a library. The guarantee report is the same from the cache and without it.
+- The runs of a packaged example on the JVMs are independent and start side by side
+  (`NativeExecutionTest.Checks`). All are waited for, and every failure is reported.
+- The table of native types was one `Map.ofEntries` of 343 `Map.entry` calls whose types javac inferred
+  together. This grew with every ported type. The generator now names the types.
+- Cache files that no test run used for a week are deleted by the test task.
+
+Times are in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md).
+
 ### D-2026-12-16-02 — Search by a key, and lambdas that run only when needed, in native code
 
 `binary_search_by_key` of the 24 slice classes and the 12 VecDeque classes, `bool::then` and

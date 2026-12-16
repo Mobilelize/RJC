@@ -92,7 +92,13 @@ tasks.named('test') {
     // A library that rustc made from the same source, arguments and compiler is reused between test runs.
     // -PrjcLibraryCache=off compiles every library again.
     if (providers.gradleProperty('rjcLibraryCache').getOrElse('on') != 'off') {
-        systemProperty 'rjc.libraryCache', layout.buildDirectory.dir('rjc-library-cache').get().asFile.absolutePath
+        def libraryCache = layout.buildDirectory.dir('rjc-library-cache').get().asFile
+        systemProperty 'rjc.libraryCache', libraryCache.absolutePath
+        // A file is marked when it is used; one that no test run used for a week is deleted.
+        doFirst {
+            long oldest = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
+            libraryCache.listFiles()?.findAll { it.file && it.lastModified() < oldest }?.each { it.delete() }
+        }
     }
     // The library a JNI native JAR must choose on the test host: 3 (x86-64-v3) or 1 for a processor without AVX2.
     systemProperty 'rjc.expectedCpuLevel', providers.gradleProperty('rjcExpectedCpuLevel').getOrElse('3')

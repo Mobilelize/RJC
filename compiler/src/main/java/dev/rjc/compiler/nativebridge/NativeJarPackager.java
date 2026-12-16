@@ -867,32 +867,48 @@ public final class NativeJarPackager {
      */
     private static void link(Path logs, String rustc, List<String> command, Path library, Path rust, String rustcVersion)
             throws IOException, InterruptedException {
-        String directory = System.getProperty("rjc.libraryCache", "");
-        Path cached = null;
-        if (!directory.isBlank()) {
-            var key = new StringBuilder(rustcVersion).append('\n').append(Files.readString(rust));
-            for (String argument : command) {
-                key.append('\n').append(argument.equals(library.toString()) ? "<library>"
-                        : argument.equals(rust.toString()) ? "<source>" : argument);
-            }
-            cached = Path.of(directory).resolve(sha256(key.toString().getBytes(StandardCharsets.UTF_8)) + "-" + library.getFileName());
-            if (Files.isRegularFile(cached)) {
-                Files.copy(cached, library);
-                System.out.println("RJC library cache: reused " + cached.getFileName());
-                return;
-            }
+        Path cached = cached(rustcVersion, rust, rust, library, command, library.getFileName().toString());
+        if (cached != null && Files.isRegularFile(cached)) {
+            Files.copy(cached, library);
+            used(cached);
+            System.out.println("RJC library cache: reused " + cached.getFileName());
+            return;
         }
         rustCommand(logs, "link", rustc, command.toArray(String[]::new));
-        if (cached != null) {
-            Files.createDirectories(cached.getParent());
-            Path staged = Files.createTempFile(cached.getParent(), "staged-", ".tmp");
-            Files.copy(library, staged, StandardCopyOption.REPLACE_EXISTING);
-            try {
-                Files.move(staged, cached, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException raced) {
-                // Another build stored the same library first.
-                Files.deleteIfExists(staged);
-            }
+        if (cached != null) store(cached, Files.readAllBytes(library));
+    }
+
+    /** The cache file for what rustc makes of a source with these arguments, or null without a cache. */
+    private static Path cached(String rustcVersion, Path content, Path source, Path output, List<String> command, String name)
+            throws IOException {
+        String directory = System.getProperty("rjc.libraryCache", "");
+        if (directory.isBlank()) return null;
+        var key = new StringBuilder(rustcVersion).append('\n').append(Files.readString(content));
+        for (String argument : command) {
+            key.append('\n').append(argument.equals(output.toString()) ? "<library>"
+                    : argument.equals(source.toString()) ? "<source>" : argument);
+        }
+        return Path.of(directory).resolve(sha256(key.toString().getBytes(StandardCharsets.UTF_8)) + "-" + name);
+    }
+
+    /** Marks a cache file as used now: the test task deletes those that were not used for days. */
+    private static void used(Path cached) {
+        try {
+            Files.setLastModifiedTime(cached, java.nio.file.attribute.FileTime.from(java.time.Instant.now()));
+        } catch (IOException ignored) {
+            // Another build may be reading it; its age only decides when it is deleted.
+        }
+    }
+
+    private static void store(Path cached, byte[] content) throws IOException {
+        Files.createDirectories(cached.getParent());
+        Path staged = Files.createTempFile(cached.getParent(), "staged-", ".tmp");
+        Files.write(staged, content);
+        try {
+            Files.move(staged, cached, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException raced) {
+            // Another build stored the same file first.
+            Files.deleteIfExists(staged);
         }
     }
 
@@ -902,29 +918,42 @@ public final class NativeJarPackager {
     /**
      * Links the libraries of one target at the same time. The code is examined before, when the
      * build depends on the result. When it decides only how a method is called, both run at once,
-     * and a failure costs the faster call, not the build. Libraries are examined in order, so that
-     * the report does not depend on which finishes first.
+     * and a failure costs the faster call, not the build. rustc writes the code to examine for all
+     * libraries at the same time; they are examined in order, so that the report does not depend on
+     * which finishes first.
      */
     private static void checkAndLink(GuaranteeCheck check, List<LibraryBuild> builds, String rustc, Path rust, Path checked,
                                      String rustcVersion) throws IOException, InterruptedException {
+        var codes = new ArrayList<java.util.concurrent.FutureTask<Compiled>>();
+        if (checked != null) {
+            for (var build : builds) {
+                codes.add(started("rjc-code " + build.name(), () -> llvmIr(build, "guarantees", rustc, rust, checked, rustcVersion)));
+            }
+        }
         if (checked != null && check.required()) {
-            for (var build : builds) examine(check, build.name(), build.directory(), rustc, build.command(), build.library(), rust, checked);
+            Throwable failed = null;
+            for (int index = 0; index < builds.size(); index++) {
+                // Every rustc is waited for, also after a failure.
+                try {
+                    var code = result(codes.get(index));
+                    if (failed == null) examine(check, builds.get(index), code, rustc, rust, checked, rustcVersion);
+                } catch (IOException | InterruptedException | RuntimeException failure) {
+                    if (failed == null) failed = failure;
+                }
+            }
+            rethrow(failed);
         }
         var links = new ArrayList<java.util.concurrent.FutureTask<Void>>();
         for (var build : builds) {
-            var link = new java.util.concurrent.FutureTask<Void>(() -> {
+            links.add(started("rjc-link " + build.name(), () -> {
                 link(build.directory(), rustc, build.command(), build.library(), rust, rustcVersion);
                 return null;
-            });
-            links.add(link);
-            var thread = new Thread(link, "rjc-link " + build.name());
-            thread.setDaemon(true);
-            thread.start();
+            }));
         }
         if (checked != null && !check.required()) {
-            for (var build : builds) {
+            for (int index = 0; index < builds.size(); index++) {
                 try {
-                    examine(check, build.name(), build.directory(), rustc, build.command(), build.library(), rust, checked);
+                    examine(check, builds.get(index), result(codes.get(index)), rustc, rust, checked, rustcVersion);
                 } catch (IOException | RuntimeException failure) {
                     check.stopInferring();
                     System.err.println("RJC note: short methods use ordinary native calls, because their analysis failed: "
@@ -936,16 +965,39 @@ public final class NativeJarPackager {
         Throwable failed = null;
         for (var link : links) {
             try {
-                link.get();
-            } catch (java.util.concurrent.ExecutionException failure) {
-                if (failed == null) failed = failure.getCause();
+                result(link);
+            } catch (IOException | InterruptedException | RuntimeException failure) {
+                if (failed == null) failed = failure;
             }
         }
+        rethrow(failed);
+    }
+
+    private static <T> java.util.concurrent.FutureTask<T> started(String name, java.util.concurrent.Callable<T> work) {
+        var task = new java.util.concurrent.FutureTask<>(work);
+        var thread = new Thread(task, name);
+        thread.setDaemon(true);
+        thread.start();
+        return task;
+    }
+
+    /** What the task made, or its own failure. */
+    private static <T> T result(java.util.concurrent.FutureTask<T> task) throws IOException, InterruptedException {
+        try {
+            return task.get();
+        } catch (java.util.concurrent.ExecutionException failure) {
+            rethrow(failure.getCause());
+            throw new IllegalStateException(failure);
+        }
+    }
+
+    private static void rethrow(Throwable failed) throws IOException, InterruptedException {
+        if (failed == null) return;
         if (failed instanceof IOException failure) throw failure;
         if (failed instanceof InterruptedException failure) throw failure;
         if (failed instanceof RuntimeException failure) throw failure;
         if (failed instanceof Error failure) throw failure;
-        if (failed != null) throw new IllegalStateException(failed);
+        throw new IllegalStateException(failed);
     }
 
     /** Below this many exported functions the source stays one module, and rustc compiles it as before. */
@@ -984,29 +1036,52 @@ public final class NativeJarPackager {
         return root.toString();
     }
 
-    private static void examine(GuaranteeCheck check, String name, Path logs, String rustc, List<String> command, Path library,
-                                Path rust, Path checked) throws IOException, InterruptedException {
-        llvmIr(logs, "guarantees", rustc, command, library, rust, checked);
-        check.examine(name, Files.readString(logs.resolve("guarantees.ll")), () -> {
-            String analysis = llvmIr(logs, "loops", rustc, command, library, rust, checked, "-C", "passes=" + CompiledEffects.LOOP_PASSES);
-            return CompiledEffects.read(Files.readString(logs.resolve("loops.ll")), analysis);
+    /** The LLVM IR rustc wrote, and what it printed. */
+    private record Compiled(String code, String printed) {}
+
+    private static void examine(GuaranteeCheck check, LibraryBuild build, Compiled compiled, String rustc, Path rust, Path checked,
+                                String rustcVersion) throws IOException, InterruptedException {
+        check.examine(build.name(), compiled.code(), () -> {
+            var loops = llvmIr(build, "loops", rustc, rust, checked, rustcVersion, "-C", "passes=" + CompiledEffects.LOOP_PASSES);
+            return CompiledEffects.read(loops.code(), loops.printed());
         });
     }
 
     /**
-     * Writes what rustc makes of the checked source with the arguments of the library, before LLVM
-     * optimizes it, and returns what rustc printed: the arguments that choose the target and its
-     * features decide which library code is used.
+     * What rustc makes of the checked source with the arguments of the library, before LLVM
+     * optimizes it: the arguments that choose the target and its features decide which library code
+     * is used. It is kept in the library cache too, compressed, under the same kind of key.
      */
-    private static String llvmIr(Path logs, String name, String rustc, List<String> command, Path library, Path rust, Path checked,
-                                 String... more) throws IOException, InterruptedException {
-        Path output = logs.resolve(name + ".ll");
-        var arguments = new ArrayList<>(command);
-        arguments.replaceAll(argument -> argument.equals(library.toString()) ? output.toString()
+    private static Compiled llvmIr(LibraryBuild build, String name, String rustc, Path rust, Path checked, String rustcVersion,
+                                   String... more) throws IOException, InterruptedException {
+        Path output = build.directory().resolve(name + ".ll");
+        var arguments = new ArrayList<>(build.command());
+        arguments.replaceAll(argument -> argument.equals(build.library().toString()) ? output.toString()
                 : argument.equals(rust.toString()) ? checked.toString() : argument);
         arguments.addAll(List.of("--emit=llvm-ir", "-C", "no-prepopulate-passes", "-C", "codegen-units=1"));
         arguments.addAll(List.of(more));
-        return rustCommand(logs, name, rustc, arguments.toArray(String[]::new));
+        Path cached = cached(rustcVersion, checked, checked, output, arguments, name + ".ll.gz");
+        if (cached != null && Files.isRegularFile(cached)) {
+            try (var input = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(Files.newInputStream(cached), 1 << 16))) {
+                byte[] printed = input.readNBytes(input.readInt());
+                var kept = new Compiled(new String(input.readAllBytes(), StandardCharsets.UTF_8), new String(printed, StandardCharsets.UTF_8));
+                used(cached);
+                return kept;
+            }
+        }
+        String printed = rustCommand(build.directory(), name, rustc, arguments.toArray(String[]::new));
+        byte[] code = Files.readAllBytes(output);
+        if (cached != null) {
+            var bytes = new java.io.ByteArrayOutputStream();
+            try (var packed = new java.io.DataOutputStream(new java.util.zip.GZIPOutputStream(bytes, 1 << 16) {{ def.setLevel(1); }})) {
+                byte[] text = printed.getBytes(StandardCharsets.UTF_8);
+                packed.writeInt(text.length);
+                packed.write(text);
+                packed.write(code);
+            }
+            store(cached, bytes.toByteArray());
+        }
+        return new Compiled(new String(code, StandardCharsets.UTF_8), printed);
     }
 
     private static String rustCommand(Path logs, String name, String executable, String... arguments)

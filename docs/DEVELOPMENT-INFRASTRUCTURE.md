@@ -938,7 +938,8 @@ and debug assertions on. A case that panics in Rust prints `panic`.
 - `generate_families.py --rustc` compiles all 3,919 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `rjcVerifyLocal` takes about 3 minutes. `-PrjcTestThreads=<n>` sets how many tests run side by
-  side (default: half the processors, at most 6); `-PrjcLibraryCache=off` compiles every library again.
+  side (default: half the processors, at most 6); `-PrjcLibraryCache=off` compiles every
+  library and the code for the guarantee check again. Cache files unused for a week are deleted.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.
 

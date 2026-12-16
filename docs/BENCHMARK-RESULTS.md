@@ -1,5 +1,22 @@
 # Exploratory benchmark results
 
+## Time of the local gate (2026-12-16)
+
+16 logical processors, one run each unless a range is given (D-2026-12-16-03).
+
+| | Before | After |
+|---|---:|---:|
+| `RustIntegers` in `NativeExecutionTest` | 171 s | 67-82 s |
+| Packaging `RustIntegers`, libraries cached | 64 s | 17 s |
+| The same, nothing cached | 83 s | 55 s |
+| `:compiler:compileJava` alone | 33 s | 6 s |
+| `rjcVerifyLocal` after a change | 305 s | 176 s |
+| `rjcVerifyLocal --rerun-tasks` | | 278 s, 294 s |
+
+- The same old compiler packaged the same example in 46 s and, minutes later, in 62 s: compare within a run.
+- **Negative result:** `:compiler:test` with 6, 8 and 10 tests at a time took 157-167 s, 123-158 s and 153 s.
+  The difference is within the noise, so the default stays 6.
+
 ## Rust slice functions on shared arrays (2026-12-14)
 
 [`SliceKernels`](../benchmarks/current/demo/bench/SliceKernels.java): Rust's slice function on a
