@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
  * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustThreadTest {
-    static final int FUNCTIONS = 22;
+    static final int FUNCTIONS = 23;
 
     @Test void everyCaseAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -44,13 +44,18 @@ class RustThreadTest {
                 RustThreadTest.class.getResourceAsStream("rust-thread.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 String[] fields = line.split("\t", -1);
+                if (fields[1].startsWith("Windows") && !System.getProperty("os.name").startsWith("Windows")) {
+                    seen.add(fields[0]);
+                    cases++;
+                    continue;
+                }
                 assertEquals(fields[2], run(fields[0] + "|" + fields[1]), fields[0] + " " + fields[1]);
                 seen.add(fields[0]);
                 cases++;
             }
         }
         assertEquals(FUNCTIONS, seen.size());
-        assertEquals(38, cases);
+        assertEquals(39, cases);
     }
 
     private static <T> Place<T> cell(T value) {
@@ -99,6 +104,7 @@ class RustThreadTest {
             case "std::thread::JoinHandle::is_finished|before and after" -> guard(() -> { var t = Threads.spawn(() -> { Threads.park(); return 1; }); var a = t.isFinished(); t.thread().unpark(); while (!t.isFinished()) Threads.yieldNow(); return a + " " + t.join().unwrap(); });
             case "std::thread::JoinHandle::thread|names and ids" -> guard(() -> { var t = Threads.spawn(() -> Threads.current().id()); var u = t.thread().clone(); var id = t.join().unwrap(); return u.id().eq(id) + " " + id.eq(Threads.current().id()) + " " + d(u.name()); });
             case "std::thread::current|the same" -> guard(() -> { return String.valueOf(Threads.current().id().eq(Threads.current().id())); });
+            case "std::thread::Builder::spawn|Windows refuses a stack of 2^63 bytes" -> guard(() -> { var e = new ThreadBuilder().stackSize(Long.MIN_VALUE).spawn(() -> 1).unwrapErr(); return e.kind().name() + " " + d(e.rawOsError()); });
             case "std::thread::Builder::name|seen in the thread" -> guard(() -> { var b = new ThreadBuilder().name("worker").stackSize(1 << 20); var t = b.spawn(() -> Threads.current().name()).unwrap(); var n = t.thread().name(); return d(t.join().unwrap()) + " " + d(n); });
             case "std::thread::Builder::name|with a zero byte" -> guard(() -> { new ThreadBuilder().name("a\0b").spawn(() -> 1); return ""; });
             case "std::thread::Thread::name|Debug" -> guard(() -> { var s = new ThreadBuilder().name("w").spawn(() -> 1).unwrap(); var u = Threads.spawn(() -> 1); var a = s.thread().toString(); var b = u.thread().toString(); return a.substring(a.indexOf("name")) + " " + b.substring(b.indexOf("name")) + " " + s; });

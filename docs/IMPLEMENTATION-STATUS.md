@@ -1,8 +1,12 @@
 # RJC implementation status
 
-Updated: 2026-12-16
+Updated: 2026-12-17
 
 ## Current checkpoint
+
+### Errors of input and output (2026-12-17)
+
+New in Java: `IoError` and `ErrorKind`. Test: `RustIoTest`. The limits are in D-2026-12-17-01.
 
 ### Names and identities of types (2026-12-16)
 

@@ -333,6 +333,33 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-17-01 — Errors of input and output: std::io::Error
+
+`IoError` and `ErrorKind` (`tools/generators/generate_io.py`), on the JVM and in native code. The threads of D-2026-12-16-25 give an `IoError` now, where
+they gave an IOException.
+
+- **Names:** java.lang has `Error`, so Rust's `io::Error` is `IoError`. `ErrorKind` has Rust's name and all its constants in Rust's order.
+- **A value, not a Throwable:** it comes in a `Result`, as the other errors.
+- **What is inside:** Rust takes a str or a value that implements the trait `Error`. Java has no such trait, so any object counts: its `toString` is
+  the text, and the cause of a Throwable is its source. `downcast(Own.class)` gives it back by its class, subclasses included, so that a sealed
+  interface stands for a Rust enum.
+- **The kind of a code** depends on the system. Windows' codes from -20 to 70,000 agree with rustc. Those of Linux and macOS are the constants of the
+  crate libc 0.2.178, compared by script; they were not run there. Other systems are read as macOS.
+- **Kinds without a public name in Rust** (`FilesystemLoop`, `InProgress`, `Uncategorized`) are constants here, as `kind()` returns them. Native code
+  cannot name them.
+- **A thread that does not start** gives a code by rule, as Java does not say the system's: 87 on Windows for a stack that is too large, as rustc
+  shows; else 8 on Windows and EAGAIN on the others.
+- **In native code** an error moves into a `Result`, an `Option`, a `Bound` or a tuple. Before, an owned value was
+  lent there, which rustc refused.
+  `ParseIntError` and `TryReserveError` are lent like other owned values, so `isErr` can come before `unwrapErr`.
+- **Limits:** the text of a code has the words of its kind, `entity not found (os error 2)`, where Rust asks the system for its own. `last_os_error` is
+  missing, as plain Java cannot read the last code. `getRef`, `getMut`, `intoInner` and `source` give an Object, so they are for the JVM; native code
+  uses `downcast`. A native helper method cannot return a `Result` with an `IoError`, as it cannot return any owned value yet.
+- **Checked:** 99 cases of `RustIoTest`, all compared with rustc, also on Java 8, and one more of `RustThreadTest`. `ErrorForms` runs the native forms.
+
+Members callable from native code: 10,892 to 10,942. No speed was measured. Ten native examples stood twice in the list of `NativeExecutionTest`, so each
+ran twice; they run once now (538 tests before this round, 532 after it).
+
 ### D-2026-12-16-27 — Names and identities of types: core::any
 
 `Types.typeName`, `typeNameOfVal` and `typeId`, `TypeId` (`tools/generators/generate_any.py`), and `Box.downcast`, on the JVM and, but for `downcast`, in
@@ -383,7 +410,8 @@ The members callable from native code are the same 10,885. No speed was measured
 - **Scopes:** `Threads.scope` returns when its threads have ended. It is a Panic if one panicked and nobody joined it.
 - **Thread-local values:** `new LocalKey<>(() -> new Cell<>(1))` is what `thread_local!` writes. The values of a thread that `Threads` started end
   with it, the last one first.
-- **io::Error** has no Java class yet; `ThreadBuilder.spawn` and `availableParallelism` give an IOException for it. This changes when it is ported.
+- **io::Error** had no Java class; `ThreadBuilder.spawn` and `availableParallelism` gave an IOException for it. They give an `IoError` since
+  D-2026-12-17-01.
 - **In native code** only `sleep`, `yieldNow` and `panicking`: it starts no threads, so a program that spawns one there fails the build.
 - **Limits:** `LocalKey::take` needs a Default of T, which Java cannot make. `RUST_MIN_STACK` is not read. Java's StackOverflowError is an Err, where
   Rust ends the program.

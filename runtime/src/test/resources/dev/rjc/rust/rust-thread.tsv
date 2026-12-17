@@ -1,6 +1,16 @@
 std::thread::spawn	a result	20
 std::thread::JoinHandle::join	an overflow	true
 std::thread::current	the same	true
+std::thread::Thread::name	Debug	name: Some("w"), .. } name: None, .. } JoinHandle { .. }
+std::thread::park_timeout	none	
+std::thread::available_parallelism	at least one	true
+std::thread::scope	a panic left	panic
+std::thread::scope	used when it is over	panic
+std::thread::LocalKey::try_with	there	Some(4)
+std::thread::LocalKey::with_borrow_mut	a panic ends the borrow	true 4
+std::thread::spawn	without a value	true 3
+std::thread::JoinHandle::join	twice	panic
+std::thread::Builder::spawn	Windows refuses a stack of 2^63 bytes	InvalidInput Some(87)
 std::thread::Thread::unpark	before park	true
 std::thread::sleep	at least	true
 std::thread::scope	borrows	[1, 2, 3, 4] 7 14
@@ -8,8 +18,8 @@ std::thread::scope	a panic after the handle is dropped	panic
 std::thread::Scope::spawn	Debug	Scope { num_running_threads: 0, a_thread_panicked: false,  ScopedJoinHandle { .. }
 std::thread::LocalKey<crate::cell::Cell<T>>::set	does not start it	5 6 7 38 1
 core::ops::Drop::drop	a thread-local value ends with its thread	Ok(1) true
-std::thread::spawn	without a value	true 3
-std::thread::JoinHandle::join	twice	panic
+std::thread::spawn	many	140
+std::thread::JoinHandle::is_finished	before and after	false 1
 std::thread::Builder::name	seen in the thread	Some("worker") Some("worker")
 std::thread::park	until a thread wakes it	1
 std::thread::sleep	interrupted	true true
@@ -18,8 +28,8 @@ std::thread::scope	a panic joined	true
 std::thread::Builder::spawn_scoped	a name	ww
 std::thread::LocalKey<crate::cell::RefCell<T>>::set	each function	3 4 10
 core::ops::Drop::drop	a handle and its result	2 1
-std::thread::spawn	many	140
-std::thread::JoinHandle::is_finished	before and after	false 1
+std::thread::JoinHandle::join	a panic	no luck
+std::thread::JoinHandle::thread	names and ids	true false None
 std::thread::Builder::name	with a zero byte	panic
 std::thread::park	interrupted	1 true
 std::thread::panicking	not here	false
@@ -27,12 +37,3 @@ std::thread::scope	a thread starts another	1
 std::thread::scope	a panic of its own	own 1
 std::thread::LocalKey::with	each thread its own	4 30 LocalKey { .. }
 std::thread::LocalKey::with_borrow_mut	inside a borrow	panic
-std::thread::JoinHandle::join	a panic	no luck
-std::thread::JoinHandle::thread	names and ids	true false None
-std::thread::Thread::name	Debug	name: Some("w"), .. } name: None, .. } JoinHandle { .. }
-std::thread::park_timeout	none	
-std::thread::available_parallelism	at least one	true
-std::thread::scope	a panic left	panic
-std::thread::scope	used when it is over	panic
-std::thread::LocalKey::try_with	there	Some(4)
-std::thread::LocalKey::with_borrow_mut	a panic ends the borrow	true 4

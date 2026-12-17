@@ -1,0 +1,99 @@
+std::io::ErrorKind::NotFound	text and order	entity not found NotFound 0 Less
+std::io::ErrorKind::ConnectionRefused	text and order	connection refused ConnectionRefused 2 Less
+std::io::ErrorKind::HostUnreachable	text and order	host unreachable HostUnreachable 4 Less
+std::io::ErrorKind::ConnectionAborted	text and order	connection aborted ConnectionAborted 6 Less
+std::io::ErrorKind::AddrInUse	text and order	address in use AddrInUse 8 Less
+std::io::ErrorKind::NetworkDown	text and order	network down NetworkDown 10 Less
+std::io::ErrorKind::AlreadyExists	text and order	entity already exists AlreadyExists 12 Less
+std::io::ErrorKind::NotADirectory	text and order	not a directory NotADirectory 14 Less
+std::io::ErrorKind::DirectoryNotEmpty	text and order	directory not empty DirectoryNotEmpty 16 Less
+std::io::ErrorKind::StaleNetworkFileHandle	text and order	stale network file handle StaleNetworkFileHandle 19 Less
+std::io::ErrorKind::InvalidData	text and order	invalid data InvalidData 21 Less
+std::io::ErrorKind::WriteZero	text and order	write zero WriteZero 23 Greater
+std::io::ErrorKind::NotSeekable	text and order	seek on unseekable file NotSeekable 25 Greater
+std::io::ErrorKind::FileTooLarge	text and order	file too large FileTooLarge 27 Greater
+std::io::ErrorKind::ExecutableFileBusy	text and order	executable file busy ExecutableFileBusy 29 Greater
+std::io::ErrorKind::CrossesDevices	text and order	cross-device link or rename CrossesDevices 31 Greater
+std::io::ErrorKind::InvalidFilename	text and order	invalid filename InvalidFilename 33 Greater
+std::io::ErrorKind::Interrupted	text and order	operation interrupted Interrupted 35 Greater
+std::io::ErrorKind::UnexpectedEof	text and order	unexpected end of file UnexpectedEof 37 Greater
+std::io::ErrorKind::Other	text and order	other error Other 40 Greater
+core::convert::From::from	a failed reservation	out of memory OutOfMemory None None None
+std::io::Error::other	an error of the library	invalid digit found in string Other invalid digit found in string
+std::io::Error::into_inner	each form	Some("a") None None
+std::io::Error::raw_os_error	0	Some(0) true
+std::io::Error::raw_os_error	-2147483648	Some(-2147483648) true
+core::convert::From::from	of NotFound	entity not found NotFound None None None
+core::convert::From::from	of ConnectionRefused	connection refused ConnectionRefused None None None
+core::convert::From::from	of HostUnreachable	host unreachable HostUnreachable None None None
+core::convert::From::from	of ConnectionAborted	connection aborted ConnectionAborted None None None
+core::convert::From::from	of AddrInUse	address in use AddrInUse None None None
+core::convert::From::from	of NetworkDown	network down NetworkDown None None None
+core::convert::From::from	of AlreadyExists	entity already exists AlreadyExists None None None
+core::convert::From::from	of NotADirectory	not a directory NotADirectory None None None
+core::convert::From::from	of DirectoryNotEmpty	directory not empty DirectoryNotEmpty None None None
+core::convert::From::from	of StaleNetworkFileHandle	stale network file handle StaleNetworkFileHandle None None None
+core::convert::From::from	of InvalidData	invalid data InvalidData None None None
+core::convert::From::from	of WriteZero	write zero WriteZero None None None
+core::convert::From::from	of NotSeekable	seek on unseekable file NotSeekable None None None
+core::convert::From::from	of FileTooLarge	file too large FileTooLarge None None None
+core::convert::From::from	of ExecutableFileBusy	executable file busy ExecutableFileBusy None None None
+core::convert::From::from	of CrossesDevices	cross-device link or rename CrossesDevices None None None
+core::convert::From::from	of InvalidFilename	invalid filename InvalidFilename None None None
+core::convert::From::from	of Interrupted	operation interrupted Interrupted None None None
+core::convert::From::from	of UnexpectedEof	unexpected end of file UnexpectedEof None None None
+core::convert::From::from	of Other	other error Other None None None
+std::io::Error::new	a text	no header InvalidData None Some("no header") None
+std::io::Error::other	an error in an error	late Other None late
+std::io::Error::downcast	the type inside	count 3
+std::io::Error::raw_os_error	2	Some(2) true
+std::io::Error::kind	Windows' codes	2:NotFound 3:NotFound 5:PermissionDenied 8:OutOfMemory 14:OutOfMemory 15:NotFound 17:CrossesDevices 19:ReadOnlyFilesystem 39:StorageFull 53:NotFound 67:NotFound 80:AlreadyExists 87:InvalidInput 109:BrokenPipe 112:StorageFull 120:Unsupported 121:TimedOut 123:InvalidFilename 132:NotSeekable 145:DirectoryNotEmpty 161:InvalidFilename 170:ResourceBusy 183:AlreadyExists 206:InvalidFilename 223:FileTooLarge 232:BrokenPipe 258:TimedOut 267:NotADirectory 336:IsADirectory 594:TimedOut 995:TimedOut 1053:TimedOut 1121:TimedOut 1131:Deadlock 1142:TooManyLinks 1231:NetworkUnreachable 1232:HostUnreachable 1295:QuotaExceeded 1460:TimedOut 1921:FilesystemLoop 5910:TimedOut 7012:TimedOut 7040:TimedOut 8014:TimedOut 8226:TimedOut 9705:TimedOut 10013:PermissionDenied 10022:InvalidInput 10035:WouldBlock 10048:AddrInUse 10049:AddrNotAvailable 10050:NetworkDown 10051:NetworkUnreachable 10053:ConnectionAborted 10054:ConnectionReset 10057:NotConnected 10060:TimedOut 10061:ConnectionRefused 10065:HostUnreachable 10069:QuotaExceeded 13805:TimedOut 15402:TimedOut 15403:TimedOut
+std::io::ErrorKind::PermissionDenied	text and order	permission denied PermissionDenied 1 Less
+std::io::ErrorKind::ConnectionReset	text and order	connection reset ConnectionReset 3 Less
+std::io::ErrorKind::NetworkUnreachable	text and order	network unreachable NetworkUnreachable 5 Less
+std::io::ErrorKind::NotConnected	text and order	not connected NotConnected 7 Less
+std::io::ErrorKind::AddrNotAvailable	text and order	address not available AddrNotAvailable 9 Less
+std::io::ErrorKind::BrokenPipe	text and order	broken pipe BrokenPipe 11 Less
+std::io::ErrorKind::WouldBlock	text and order	operation would block WouldBlock 13 Less
+std::io::ErrorKind::IsADirectory	text and order	is a directory IsADirectory 15 Less
+std::io::ErrorKind::ReadOnlyFilesystem	text and order	read-only filesystem or storage medium ReadOnlyFilesystem 17 Less
+std::io::ErrorKind::InvalidInput	text and order	invalid input parameter InvalidInput 20 Less
+std::io::ErrorKind::TimedOut	text and order	timed out TimedOut 22 Equal
+std::io::ErrorKind::StorageFull	text and order	no storage space StorageFull 24 Greater
+std::io::ErrorKind::QuotaExceeded	text and order	quota exceeded QuotaExceeded 26 Greater
+std::io::ErrorKind::ResourceBusy	text and order	resource busy ResourceBusy 28 Greater
+std::io::ErrorKind::Deadlock	text and order	deadlock Deadlock 30 Greater
+std::io::ErrorKind::TooManyLinks	text and order	too many links TooManyLinks 32 Greater
+std::io::ErrorKind::ArgumentListTooLong	text and order	argument list too long ArgumentListTooLong 34 Greater
+std::io::ErrorKind::Unsupported	text and order	unsupported Unsupported 36 Greater
+std::io::ErrorKind::OutOfMemory	text and order	out of memory OutOfMemory 38 Greater
+core::cmp::PartialEq::eq	kinds	true false
+std::io::Error::new	an empty text	 NotFound None Some("") None
+core::error::Error::source	with a cause	own deep
+std::io::Error::downcast	another type	count 3 NotFound
+std::io::Error::raw_os_error	-1	Some(-1) true
+std::io::Error::kind	an unknown code	Uncategorized uncategorized error
+core::convert::From::from	of PermissionDenied	permission denied PermissionDenied None None None
+core::convert::From::from	of ConnectionReset	connection reset ConnectionReset None None None
+core::convert::From::from	of NetworkUnreachable	network unreachable NetworkUnreachable None None None
+core::convert::From::from	of NotConnected	not connected NotConnected None None None
+core::convert::From::from	of AddrNotAvailable	address not available AddrNotAvailable None None None
+core::convert::From::from	of BrokenPipe	broken pipe BrokenPipe None None None
+core::convert::From::from	of WouldBlock	operation would block WouldBlock None None None
+core::convert::From::from	of IsADirectory	is a directory IsADirectory None None None
+core::convert::From::from	of ReadOnlyFilesystem	read-only filesystem or storage medium ReadOnlyFilesystem None None None
+core::convert::From::from	of InvalidInput	invalid input parameter InvalidInput None None None
+core::convert::From::from	of TimedOut	timed out TimedOut None None None
+core::convert::From::from	of StorageFull	no storage space StorageFull None None None
+core::convert::From::from	of QuotaExceeded	quota exceeded QuotaExceeded None None None
+core::convert::From::from	of ResourceBusy	resource busy ResourceBusy None None None
+core::convert::From::from	of Deadlock	deadlock Deadlock None None None
+core::convert::From::from	of TooManyLinks	too many links TooManyLinks None None None
+core::convert::From::from	of ArgumentListTooLong	argument list too long ArgumentListTooLong None None None
+core::convert::From::from	of Unsupported	unsupported Unsupported None None None
+core::convert::From::from	of OutOfMemory	out of memory OutOfMemory None None None
+core::cmp::Ord::cmp	in a Box	Greater true
+std::io::Error::other	a text	oh no! Other None Some("oh no!") None
+std::io::Error::get_mut	changed through it	count 2 true
+std::io::Error::downcast	nothing inside	Some(2)
+std::io::Error::raw_os_error	2147483647	Some(2147483647) true

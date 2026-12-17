@@ -5,13 +5,13 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.num.nonzero.NonZeroUSize;
 import dev.rjc.rust.core.time.Duration;
 import dev.rjc.rust.primitive.Tuple0;
+import dev.rjc.rust.std.io.IoError;
 import dev.rjc.rust.std.panic.Panics;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.PanicHook;
 import dev.rjc.runtime.support.Waits;
 import dev.rjc.upstream.Rust;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -111,10 +111,10 @@ public final class Threads {
 
     /**
      * {@code std::thread::available_parallelism}.
-     * <p>io::Error is Java's IOException.
+     * <p>NonZero<usize> is the class NonZeroUSize.
      */
-    @Rust(value = "std::thread::available_parallelism", adapted = "io::Error is Java's IOException")
-    public static Result<NonZeroUSize, IOException> availableParallelism() {
+    @Rust(value = "std::thread::available_parallelism", adapted = "NonZero<usize> is the class NonZeroUSize")
+    public static Result<NonZeroUSize, IoError> availableParallelism() {
         return Result.ok(new NonZeroUSize(Runtime.getRuntime().availableProcessors()));
     }
 

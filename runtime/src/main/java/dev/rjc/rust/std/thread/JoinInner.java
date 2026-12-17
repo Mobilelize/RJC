@@ -2,10 +2,11 @@
 package dev.rjc.rust.std.thread;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.slice.Windows;
+import dev.rjc.rust.std.io.IoError;
 import dev.rjc.rust.std.panic.Panics;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.Counted;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -26,9 +27,9 @@ final class JoinInner<T> implements Runnable {
         thread = new RustThread(java, name);
     }
 
-    static <T> Result<JoinInner<T>, IOException> start(String name, long stackSize, ThreadScope scope, Supplier<T> body) {
+    static <T> Result<JoinInner<T>, IoError> start(String name, long stackSize, ThreadScope scope, Supplier<T> body) {
         if (name != null && name.indexOf(0) >= 0) throw new Panic("thread name may not contain interior null bytes");
-        if (stackSize < 0) return Result.err(new IOException("the stack of a thread cannot be that large"));
+        if (stackSize < 0) return Result.err(refused(87));
         JoinInner<T> made = new JoinInner<>(name, stackSize, scope, body);
         if (scope != null) scope.starts(made);
         boolean started = false;
@@ -36,11 +37,17 @@ final class JoinInner<T> implements Runnable {
             made.java.start();
             started = true;
         } catch (OutOfMemoryError none) {       // the system gives no more threads
-            return Result.err(new IOException(none.getMessage(), none));
+            return Result.err(refused(8));
         } finally {
             if (!started && scope != null) scope.ends(made);
         }
         return Result.ok(made);
+    }
+
+    /** The error of a thread that does not start: the code of Windows, or EAGAIN. */
+    private static IoError refused(int windows) {
+        String system = System.getProperty("os.name");
+        return IoError.fromRawOsError(system.startsWith("Windows") ? windows : system.startsWith("Linux") ? 11 : 35);
     }
 
     @Override public void run() {

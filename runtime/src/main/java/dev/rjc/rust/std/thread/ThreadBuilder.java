@@ -2,9 +2,9 @@
 package dev.rjc.rust.std.thread;
 
 import dev.rjc.rust.primitive.Tuple0;
+import dev.rjc.rust.std.io.IoError;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -48,29 +48,29 @@ public final class ThreadBuilder {
 
     /**
      * {@code std::thread::Builder::spawn}.
-     * <p>io::Error is Java's IOException.
+     * <p>why the system starts no thread is not known to Java: the code is that of a system without room for one.
      */
-    @Rust(value = "std::thread::Builder::spawn", adapted = "io::Error is Java's IOException")
-    public <T> Result<JoinHandle<T>, IOException> spawn(Supplier<T> f) {
+    @Rust(value = "std::thread::Builder::spawn", adapted = "why the system starts no thread is not known to Java: the code is that of a system without room for one")
+    public <T> Result<JoinHandle<T>, IoError> spawn(Supplier<T> f) {
         return JoinInner.start(name, stackSize, null, f).map(JoinHandle::new);
     }
 
     /**
      * {@code std::thread::Builder::spawn_scoped}.
-     * <p>io::Error is Java's IOException.
+     * <p>why the system starts no thread is not known to Java: the code is that of a system without room for one.
      */
-    @Rust(value = "std::thread::Builder::spawn_scoped", adapted = "io::Error is Java's IOException")
-    public <T> Result<ScopedJoinHandle<T>, IOException> spawnScoped(ThreadScope scope, Supplier<T> f) {
+    @Rust(value = "std::thread::Builder::spawn_scoped", adapted = "why the system starts no thread is not known to Java: the code is that of a system without room for one")
+    public <T> Result<ScopedJoinHandle<T>, IoError> spawnScoped(ThreadScope scope, Supplier<T> f) {
         return JoinInner.start(name, stackSize, Objects.requireNonNull(scope), f).map(ScopedJoinHandle::new);
     }
 
     /** {@link #spawn(Supplier)} for a body without a value, which is {@code ()} in Rust. */
-    public Result<JoinHandle<Tuple0>, IOException> spawn(Runnable f) {
+    public Result<JoinHandle<Tuple0>, IoError> spawn(Runnable f) {
         return spawn(Threads.unit(f));
     }
 
     /** {@link #spawnScoped(ThreadScope, Supplier)} for a body without a value, which is {@code ()} in Rust. */
-    public Result<ScopedJoinHandle<Tuple0>, IOException> spawnScoped(ThreadScope scope, Runnable f) {
+    public Result<ScopedJoinHandle<Tuple0>, IoError> spawnScoped(ThreadScope scope, Runnable f) {
         return spawnScoped(scope, Threads.unit(f));
     }
 }

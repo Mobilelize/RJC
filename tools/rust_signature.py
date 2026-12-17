@@ -434,6 +434,10 @@ class Translator:
             if error and len(kind.arguments) == 1:
                 value = self.java(kind.arguments[0], out, generics, boxed=True)
                 return f"{self.lookup('core::result::Result')}<{value}, {error}<{value}>>"
+            error = self.lookup("std::io::Error") if kind.name == "std::io::Result" else None
+            if error and len(kind.arguments) == 1:
+                value = self.java(kind.arguments[0], out, generics, boxed=True)
+                return f"{self.lookup('core::result::Result')}<{value}, {error}>"
             java = self.lookup(kind.name)
             if java is None:
                 out.reasons.append(f"{kind.name}: no Java class is tagged for this Rust type")

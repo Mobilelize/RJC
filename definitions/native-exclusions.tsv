@@ -21,6 +21,7 @@ core::cmp::PartialEq::eq	WaitTimeoutResult	eq	native code starts no threads and 
 core::convert::From::from	RecvTimeoutError	from	native code starts no threads, so nobody is at the other end of a channel
 core::convert::From::from	TryRecvError	from	native code starts no threads, so nobody is at the other end of a channel
 core::convert::From::from	TrySendError	from	native code starts no threads, so nobody is at the other end of a channel
+core::error::Error::source	IoError	source	a Rust error has no Object form in native code; take the error out by its class with downcast
 core::iter::IntoIterator::into_iter	IntoIterator	intoIter	the method of an interface; native code calls intoIter of the class it holds
 core::iter::IntoIterator::into_iter	Receiver	intoIter	native code starts no threads, so nobody is at the other end of a channel
 core::iter::Iterator::next	ReceiverIntoIter	next	native code starts no threads, so nobody is at the other end of a channel
@@ -29,6 +30,9 @@ core::iter::Iterator::next	ReceiverTryIter	next	native code starts no threads, s
 core::panic::Location::caller	Location	caller	it is read from the stack of the JVM
 core::panic::Location::file	Location	file	it is read from the stack of the JVM
 core::panic::Location::line	Location	line	it is read from the stack of the JVM
+std::io::Error::get_mut	IoError	getMut	a Rust error has no Object form in native code; take the error out by its class with downcast
+std::io::Error::get_ref	IoError	getRef	a Rust error has no Object form in native code; take the error out by its class with downcast
+std::io::Error::into_inner	IoError	intoInner	a Rust error has no Object form in native code; take the error out by its class with downcast
 std::panic::PanicHookInfo::location	PanicHookInfo	location	a panic in native code has no payload; catch it where the JVM calls the native method
 std::panic::PanicHookInfo::payload	PanicHookInfo	payload	a panic in native code has no payload; catch it where the JVM calls the native method
 std::panic::PanicHookInfo::payload_as_str	PanicHookInfo	payloadAsStr	a panic in native code has no payload; catch it where the JVM calls the native method

@@ -1,29 +1,29 @@
 # Handoff
 
-Written 2026-12-16. Replace or delete this file when a later round makes it stale. The order of work is in
+Written 2026-12-17. Replace or delete this file when a later round makes it stale. The order of work is in
 [EXECUTION-PLAN.md](EXECUTION-PLAN.md); the rules are in [AGENTS.md](../AGENTS.md).
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `c7a1fd5`.
-- **Uncommitted, finished:** `core::any` (D-2026-12-16-27 in [ARCHITECTURE.md](ARCHITECTURE.md)): `tools/generators/generate_any.py`, `Box.downcast`,
-  `RustAnyTest`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 538 tests, 0 failed, 4 min 2 s. After it only
+- Branch `guarantees`, last commit `a6f2b6c`.
+- **Uncommitted, finished:** `std::io::Error` (D-2026-12-17-01 in [ARCHITECTURE.md](ARCHITECTURE.md)): `tools/generators/generate_io.py`, `RustIoTest`,
+  `ErrorForms`; threads give an `IoError`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 532 tests, 0 failed, 4 min 24 s. After it only
   documentation changed.
-- 10,892 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,942 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread.
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
 
 ## What is left to port
 
-69 stable Rust functions of types with a Java class have no Java form.
+70 stable Rust functions of types with a Java class have no Java form.
 `python tools/rjc_dev.py ports --missing all` gives the counts, `ports --missing <type>` the functions with
 their reason.
 
 | Group | Functions | What it needs |
 |---|---|---|
-| Reason recorded on the class (50) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `partition`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default`, `Clone` or `FromIterator` of a Java type parameter; for `Str` a `&mut str` |
+| Reason recorded on the class (51) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `partition`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default`, `Clone` or `FromIterator` of a Java type parameter; for `Str` a `&mut str` |
 | A Java class for a Rust type (7) | `with_hasher`, `into_boxed_str`, `into_boxed_slice` and others | New classes, or a recorded reason |
 | Associated types (4) | `as_deref`, `as_deref_mut` of `Option` and `Result` | `Deref`: String to str, Vec to slice |
 | Other (8 entries) | `as_slice` of `Option` and `Drain`, `&mut str`, `Pin` receivers, `into_flattened` | Mixed |
@@ -31,8 +31,9 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): `std::io::Error`, for which
-threads use Java's IOException now, and after it files and the network.
+(`python tools/rjc_dev.py inventory`, status `open`): files
+(`Path`, `PathBuf`, `File`) and then the network. Both give an `IoError`. A native helper method that returns a `Result`
+with an owned error would help them, and is not there yet.
 
 ## How to add a function
 

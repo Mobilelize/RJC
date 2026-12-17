@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 5277 | provided | has a Java counterpart (@Rust) |
+| 5339 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7587 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7576 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2137 | open | stable, safe, on every target, no Java counterpart yet |
+| 2086 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -261,6 +261,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::collections::hash_set::Iter` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::SymmetricDifference` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Union` | 0 of 0 | 0 of 0 |
+| `std::io::Error` | 9 of 10 | 9 of 10 |
+| `std::io::ErrorKind` | 39 of 39 | 39 of 41 |
 | `std::panic::PanicHookInfo` | 3 of 3 | 3 of 4 |
 | `std::sync::Barrier` | 2 of 2 | 2 of 2 |
 | `std::sync::BarrierWaitResult` | 1 of 1 | 1 of 1 |
@@ -2936,6 +2938,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I64.cmp` | part: i64 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I8.cmp` | part: i8 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.ISize.cmp` | part: isize |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.io.ErrorKind.cmp` | part: std::io::ErrorKind |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.Instant.cmp` | part: std::time::Instant |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.SystemTime.cmp` | part: std::time::SystemTime |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.Str.cmp` | part: str |
@@ -3181,6 +3184,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I64.eq` | part: i64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I8.eq` | part: i8 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.ISize.eq` | part: isize |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.io.ErrorKind.eq` | part: std::io::ErrorKind |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | part: std::sync::OnceLock |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | part: std::sync::WaitTimeoutResult |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvError.eq` | part: std::sync::mpsc::RecvError |
@@ -3667,6 +3671,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI16` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI8` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromU8` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.std.io.IoError.from` | part: std::io::Error |
+| `core::convert::From::from` | `dev.rjc.rust.std.io.IoError.fromTryReserveError` | part: std::io::Error; adapted: named after its argument, as from takes a kind |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.Mutex.from` | part: std::sync::Mutex |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.OnceLock.from` | part: std::sync::OnceLock |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | part: std::sync::RwLock |
@@ -3851,6 +3857,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | part: u64 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | part: u8 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | part: usize |
+| `core::error::Error::source` | `dev.rjc.rust.std.io.IoError.source` | part: std::io::Error; adapted: the source of the error inside; only an IoError and a Throwable, whose cause it is, can have one |
 | `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | adapted: the JVM has no such barrier: there the value is returned and the JIT may see through it |
 | `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` |  |
 | `core::hint::spin_loop` | `dev.rjc.rust.core.hint.Hint.spinLoop` | adapted: Java 8 has no such hint: on the JVM this does nothing |
@@ -8280,6 +8287,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::clone::Clone for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::clone::Clone for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::clone::Clone for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::clone::Clone for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::clone::Clone for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::clone::Clone for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -8317,6 +8325,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Eq for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::cmp::Eq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
+| `impl core::cmp::Eq for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::cmp::Eq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::Eq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::cmp::Eq for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -8382,6 +8391,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::Ord for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::Ord for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::Ord for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::cmp::Ord for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::Ord for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::Ord for u128` | `dev.rjc.rust.primitive.U128` |  |
@@ -8478,6 +8488,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::PartialEq for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::PartialEq for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::PartialEq for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::cmp::PartialEq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::PartialEq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::cmp::PartialEq for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -8552,6 +8563,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialOrd for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::PartialOrd for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::PartialOrd for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::PartialOrd for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::cmp::PartialOrd for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::PartialOrd for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::PartialOrd for u128` | `dev.rjc.rust.primitive.U128` |  |
@@ -8828,9 +8840,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::default::Default for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::error::Error for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
+| `impl core::error::Error for std::io::Error` | `dev.rjc.rust.std.io.IoError` | adapted: toString of a code of the system has the text of its kind, not that of the system |
 | `impl core::fmt::Debug for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
 | `impl core::fmt::Debug for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
 | `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `impl core::fmt::Debug for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
 | `impl core::fmt::Display for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
@@ -8847,6 +8861,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::fmt::Display for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::fmt::Display for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `impl core::fmt::Display for std::io::Error` | `dev.rjc.rust.std.io.IoError` | adapted: toString of a code of the system has the text of its kind, not that of the system |
+| `impl core::fmt::Display for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::fmt::Display for std::panic::PanicHookInfo<'_>` | `dev.rjc.rust.std.panic.PanicHookInfo` |  |
 | `impl core::fmt::Display for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
 | `impl core::fmt::Display for std::sync::PoisonError<T>` | `dev.rjc.rust.std.sync.PoisonError` |  |
@@ -8863,6 +8879,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::hash::Hash for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::hash::Hash for core::any::TypeId` | `dev.rjc.rust.core.any.TypeId` |  |
 | `impl core::hash::Hash for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
+| `impl core::hash::Hash for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::hash::Hash for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9595,6 +9612,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::marker::Copy for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::marker::Copy for core::any::TypeId` | `dev.rjc.rust.core.any.TypeId` |  |
 | `impl core::marker::Copy for core::panic::Location<'a>` | `dev.rjc.rust.core.panic.Location` |  |
+| `impl core::marker::Copy for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::marker::Copy for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
@@ -12973,6 +12991,56 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_set::Iter` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::SymmetricDifference` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Union` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `std::io::Error` | `dev.rjc.rust.std.io.IoError` | adapted: toString of a code of the system has the text of its kind, not that of the system |
+| `std::io::Error::downcast` | `dev.rjc.rust.std.io.IoError.downcast` | adapted: the class is the type argument, and an instance of it is an error of that type |
+| `std::io::Error::from_raw_os_error` | `dev.rjc.rust.std.io.IoError.fromRawOsError` | adapted: RawOsError is an i32 on every packaged system |
+| `std::io::Error::get_mut` | `dev.rjc.rust.std.io.IoError.getMut` | adapted: any object is an error; its toString is Rust's Display |
+| `std::io::Error::get_ref` | `dev.rjc.rust.std.io.IoError.getRef` | adapted: any object is an error; its toString is Rust's Display |
+| `std::io::Error::into_inner` | `dev.rjc.rust.std.io.IoError.intoInner` | adapted: any object is an error; its toString is Rust's Display |
+| `std::io::Error::kind` | `dev.rjc.rust.std.io.IoError.kind` |  |
+| `std::io::Error::new` | `dev.rjc.rust.std.io.IoError.IoError` | adapted: any object is an error; its toString is Rust's Display |
+| `std::io::Error::other` | `dev.rjc.rust.std.io.IoError.other` | adapted: any object is an error; its toString is Rust's Display |
+| `std::io::Error::raw_os_error` | `dev.rjc.rust.std.io.IoError.rawOsError` | adapted: RawOsError is an i32 on every packaged system |
+| `std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `std::io::ErrorKind::AddrInUse` | `dev.rjc.rust.std.io.ErrorKind.AddrInUse` |  |
+| `std::io::ErrorKind::AddrNotAvailable` | `dev.rjc.rust.std.io.ErrorKind.AddrNotAvailable` |  |
+| `std::io::ErrorKind::AlreadyExists` | `dev.rjc.rust.std.io.ErrorKind.AlreadyExists` |  |
+| `std::io::ErrorKind::ArgumentListTooLong` | `dev.rjc.rust.std.io.ErrorKind.ArgumentListTooLong` |  |
+| `std::io::ErrorKind::BrokenPipe` | `dev.rjc.rust.std.io.ErrorKind.BrokenPipe` |  |
+| `std::io::ErrorKind::ConnectionAborted` | `dev.rjc.rust.std.io.ErrorKind.ConnectionAborted` |  |
+| `std::io::ErrorKind::ConnectionRefused` | `dev.rjc.rust.std.io.ErrorKind.ConnectionRefused` |  |
+| `std::io::ErrorKind::ConnectionReset` | `dev.rjc.rust.std.io.ErrorKind.ConnectionReset` |  |
+| `std::io::ErrorKind::CrossesDevices` | `dev.rjc.rust.std.io.ErrorKind.CrossesDevices` |  |
+| `std::io::ErrorKind::Deadlock` | `dev.rjc.rust.std.io.ErrorKind.Deadlock` |  |
+| `std::io::ErrorKind::DirectoryNotEmpty` | `dev.rjc.rust.std.io.ErrorKind.DirectoryNotEmpty` |  |
+| `std::io::ErrorKind::ExecutableFileBusy` | `dev.rjc.rust.std.io.ErrorKind.ExecutableFileBusy` |  |
+| `std::io::ErrorKind::FileTooLarge` | `dev.rjc.rust.std.io.ErrorKind.FileTooLarge` |  |
+| `std::io::ErrorKind::HostUnreachable` | `dev.rjc.rust.std.io.ErrorKind.HostUnreachable` |  |
+| `std::io::ErrorKind::Interrupted` | `dev.rjc.rust.std.io.ErrorKind.Interrupted` |  |
+| `std::io::ErrorKind::InvalidData` | `dev.rjc.rust.std.io.ErrorKind.InvalidData` |  |
+| `std::io::ErrorKind::InvalidFilename` | `dev.rjc.rust.std.io.ErrorKind.InvalidFilename` |  |
+| `std::io::ErrorKind::InvalidInput` | `dev.rjc.rust.std.io.ErrorKind.InvalidInput` |  |
+| `std::io::ErrorKind::IsADirectory` | `dev.rjc.rust.std.io.ErrorKind.IsADirectory` |  |
+| `std::io::ErrorKind::NetworkDown` | `dev.rjc.rust.std.io.ErrorKind.NetworkDown` |  |
+| `std::io::ErrorKind::NetworkUnreachable` | `dev.rjc.rust.std.io.ErrorKind.NetworkUnreachable` |  |
+| `std::io::ErrorKind::NotADirectory` | `dev.rjc.rust.std.io.ErrorKind.NotADirectory` |  |
+| `std::io::ErrorKind::NotConnected` | `dev.rjc.rust.std.io.ErrorKind.NotConnected` |  |
+| `std::io::ErrorKind::NotFound` | `dev.rjc.rust.std.io.ErrorKind.NotFound` |  |
+| `std::io::ErrorKind::NotSeekable` | `dev.rjc.rust.std.io.ErrorKind.NotSeekable` |  |
+| `std::io::ErrorKind::Other` | `dev.rjc.rust.std.io.ErrorKind.Other` |  |
+| `std::io::ErrorKind::OutOfMemory` | `dev.rjc.rust.std.io.ErrorKind.OutOfMemory` |  |
+| `std::io::ErrorKind::PermissionDenied` | `dev.rjc.rust.std.io.ErrorKind.PermissionDenied` |  |
+| `std::io::ErrorKind::QuotaExceeded` | `dev.rjc.rust.std.io.ErrorKind.QuotaExceeded` |  |
+| `std::io::ErrorKind::ReadOnlyFilesystem` | `dev.rjc.rust.std.io.ErrorKind.ReadOnlyFilesystem` |  |
+| `std::io::ErrorKind::ResourceBusy` | `dev.rjc.rust.std.io.ErrorKind.ResourceBusy` |  |
+| `std::io::ErrorKind::StaleNetworkFileHandle` | `dev.rjc.rust.std.io.ErrorKind.StaleNetworkFileHandle` |  |
+| `std::io::ErrorKind::StorageFull` | `dev.rjc.rust.std.io.ErrorKind.StorageFull` |  |
+| `std::io::ErrorKind::TimedOut` | `dev.rjc.rust.std.io.ErrorKind.TimedOut` |  |
+| `std::io::ErrorKind::TooManyLinks` | `dev.rjc.rust.std.io.ErrorKind.TooManyLinks` |  |
+| `std::io::ErrorKind::UnexpectedEof` | `dev.rjc.rust.std.io.ErrorKind.UnexpectedEof` |  |
+| `std::io::ErrorKind::Unsupported` | `dev.rjc.rust.std.io.ErrorKind.Unsupported` |  |
+| `std::io::ErrorKind::WouldBlock` | `dev.rjc.rust.std.io.ErrorKind.WouldBlock` |  |
+| `std::io::ErrorKind::WriteZero` | `dev.rjc.rust.std.io.ErrorKind.WriteZero` |  |
 | `std::panic::PanicHookInfo` | `dev.rjc.rust.std.panic.PanicHookInfo` |  |
 | `std::panic::PanicHookInfo::location` | `dev.rjc.rust.std.panic.PanicHookInfo.location` | adapted: None where Java kept no stack |
 | `std::panic::PanicHookInfo::payload` | `dev.rjc.rust.std.panic.PanicHookInfo.payload` | adapted: the panic's payload is what was thrown |
@@ -13076,8 +13144,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::thread::Builder` | `dev.rjc.rust.std.thread.ThreadBuilder` |  |
 | `std::thread::Builder::name` | `dev.rjc.rust.std.thread.ThreadBuilder.name` |  |
 | `std::thread::Builder::new` | `dev.rjc.rust.std.thread.ThreadBuilder.ThreadBuilder` |  |
-| `std::thread::Builder::spawn` | `dev.rjc.rust.std.thread.ThreadBuilder.spawn` | adapted: io::Error is Java's IOException |
-| `std::thread::Builder::spawn_scoped` | `dev.rjc.rust.std.thread.ThreadBuilder.spawnScoped` | adapted: io::Error is Java's IOException |
+| `std::thread::Builder::spawn` | `dev.rjc.rust.std.thread.ThreadBuilder.spawn` | adapted: why the system starts no thread is not known to Java: the code is that of a system without room for one |
+| `std::thread::Builder::spawn_scoped` | `dev.rjc.rust.std.thread.ThreadBuilder.spawnScoped` | adapted: why the system starts no thread is not known to Java: the code is that of a system without room for one |
 | `std::thread::Builder::stack_size` | `dev.rjc.rust.std.thread.ThreadBuilder.stackSize` | adapted: the JVM and the system may round the size or use another one |
 | `std::thread::JoinHandle` | `dev.rjc.rust.std.thread.JoinHandle` |  |
 | `std::thread::JoinHandle::is_finished` | `dev.rjc.rust.std.thread.JoinHandle.isFinished` |  |
@@ -13104,7 +13172,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::thread::Thread::name` | `dev.rjc.rust.std.thread.RustThread.name` |  |
 | `std::thread::Thread::unpark` | `dev.rjc.rust.std.thread.RustThread.unpark` |  |
 | `std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
-| `std::thread::available_parallelism` | `dev.rjc.rust.std.thread.Threads.availableParallelism` | adapted: io::Error is Java's IOException |
+| `std::thread::available_parallelism` | `dev.rjc.rust.std.thread.Threads.availableParallelism` | adapted: NonZero<usize> is the class NonZeroUSize |
 | `std::thread::current` | `dev.rjc.rust.std.thread.Threads.current` |  |
 | `std::thread::panicking` | `dev.rjc.rust.std.thread.Threads.panicking` | adapted: true in the panic hook alone: Java has no code that ends values during a panic |
 | `std::thread::park` | `dev.rjc.rust.std.thread.Threads.park` |  |
@@ -16426,6 +16494,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U64.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U8.cmp` | `Ordering(byte, byte)` | `Ordering(byte, byte)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.USize.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.io.ErrorKind.cmp` | `Ordering(ErrorKind)` | `Ordering(ErrorKind)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.Instant.cmp` | `Ordering(Instant)` | `Ordering(Instant)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.SystemTime.cmp` | `Ordering(SystemTime)` | `Ordering(SystemTime)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
@@ -16667,6 +16736,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.io.ErrorKind.eq` | `boolean(ErrorKind)` | `boolean(ErrorKind)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | `boolean(OnceLock<T>)` | `boolean(OnceLock<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | `boolean(WaitTimeoutResult)` | `boolean(WaitTimeoutResult)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvError.eq` | `boolean(RecvError)` | `boolean(RecvError)` | same |
@@ -17165,6 +17235,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromBool` | `long(boolean)` | `long(boolean)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromU16` | `long(char)` | `long(char)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromU8` | `long(byte)` | `long(byte)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.io.IoError.from` | `IoError(ErrorKind)` | `IoError(ErrorKind)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.io.IoError.fromTryReserveError` | `IoError(TryReserveError)` | `IoError(TryReserveError)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.Mutex.from` | `Mutex<T>(T)` | `Mutex<T>(T)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.OnceLock.from` | `OnceLock<T>(T)` | `OnceLock<T>(T)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | `RwLock<T>(T)` | `RwLock<T>(T)` | same |
@@ -17330,6 +17402,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | `long()` | `long()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | `byte()` | `byte()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | `long()` | `long()` | same |
+| `core::error::Error::source` | `dev.rjc.rust.std.io.IoError.source` | `no rule: dyn Error + 'static: trait object` | `Option<Object>()` | differs, stated |
 | `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | `T(T)` | `T(T)` | same |
 | `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` | `T(boolean, T, T)` | `T(boolean, T, T)` | same |
 | `core::hint::spin_loop` | `dev.rjc.rust.core.hint.Hint.spinLoop` | `void()` | `void()` | same |
@@ -23781,6 +23854,15 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::hash_map::VacantEntry::insert_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.insertEntry` | `HashMapOccupiedEntry<K, V>(V)` | `HashMapOccupiedEntry<K,V>(V)` | same |
 | `std::collections::hash_map::VacantEntry::into_key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `std::collections::hash_map::VacantEntry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.key` | `K()` | `K()` | same |
+| `std::io::Error::downcast` | `dev.rjc.rust.std.io.IoError.downcast` | `Result<E, IoError>()` | `Result<E,IoError>(Class<E>)` | differs, stated |
+| `std::io::Error::from_raw_os_error` | `dev.rjc.rust.std.io.IoError.fromRawOsError` | `no rule: RawOsError: no Java class is tagged for this Rust type` | `IoError(int)` | differs, stated |
+| `std::io::Error::get_mut` | `dev.rjc.rust.std.io.IoError.getMut` | `no rule: dyn error::Error + Send + Sync + 'static: trait object` | `Option<Object>()` | differs, stated |
+| `std::io::Error::get_ref` | `dev.rjc.rust.std.io.IoError.getRef` | `no rule: dyn error::Error + Send + Sync + 'static: trait object` | `Option<Object>()` | differs, stated |
+| `std::io::Error::into_inner` | `dev.rjc.rust.std.io.IoError.intoInner` | `no rule: dyn error::Error + Send + Sync: trait object` | `Option<Object>()` | differs, stated |
+| `std::io::Error::kind` | `dev.rjc.rust.std.io.IoError.kind` | `ErrorKind()` | `ErrorKind()` | same |
+| `std::io::Error::new` | `dev.rjc.rust.std.io.IoError.IoError` | `new(ErrorKind, E)` | `new(ErrorKind, E)` | same |
+| `std::io::Error::other` | `dev.rjc.rust.std.io.IoError.other` | `IoError(E)` | `IoError(E)` | same |
+| `std::io::Error::raw_os_error` | `dev.rjc.rust.std.io.IoError.rawOsError` | `no rule: RawOsError: no Java class is tagged for this Rust type` | `Option<Integer>()` | differs, stated |
 | `std::panic::PanicHookInfo::location` | `dev.rjc.rust.std.panic.PanicHookInfo.location` | `Option<Location>()` | `Option<Location>()` | same |
 | `std::panic::PanicHookInfo::payload` | `dev.rjc.rust.std.panic.PanicHookInfo.payload` | `no rule: dyn Any + Send: trait object` | `Throwable()` | differs, stated |
 | `std::panic::PanicHookInfo::payload_as_str` | `dev.rjc.rust.std.panic.PanicHookInfo.payloadAsStr` | `Option<String>()` | `Option<String>()` | same |
@@ -23848,8 +23930,8 @@ the method or its class; an unstated difference fails the gate.
 | `std::sync::mpsc::sync_channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.syncChannel` | `Tuple2<SyncSender<T>, Receiver<T>>(long)` | `Tuple2<SyncSender<T>,Receiver<T>>(long)` | same |
 | `std::thread::Builder::name` | `dev.rjc.rust.std.thread.ThreadBuilder.name` | `ThreadBuilder(String)` | `ThreadBuilder(String)` | same |
 | `std::thread::Builder::new` | `dev.rjc.rust.std.thread.ThreadBuilder.ThreadBuilder` | `new()` | `new()` | same |
-| `std::thread::Builder::spawn` | `dev.rjc.rust.std.thread.ThreadBuilder.spawn` | `no rule: std::io::Result: no Java class is tagged for this Rust type` | `Result<JoinHandle<T>,IOException>(Supplier<T>)` | differs, stated |
-| `std::thread::Builder::spawn_scoped` | `dev.rjc.rust.std.thread.ThreadBuilder.spawnScoped` | `no rule: std::io::Result: no Java class is tagged for this Rust type` | `Result<ScopedJoinHandle<T>,IOException>(ThreadScope, Supplier<T>)` | differs, stated |
+| `std::thread::Builder::spawn` | `dev.rjc.rust.std.thread.ThreadBuilder.spawn` | `Result<JoinHandle<T>, IoError>(Supplier<T>)` | `Result<JoinHandle<T>,IoError>(Supplier<T>)` | same |
+| `std::thread::Builder::spawn_scoped` | `dev.rjc.rust.std.thread.ThreadBuilder.spawnScoped` | `Result<ScopedJoinHandle<T>, IoError>(ThreadScope, Supplier<T>)` | `Result<ScopedJoinHandle<T>,IoError>(ThreadScope, Supplier<T>)` | same |
 | `std::thread::Builder::stack_size` | `dev.rjc.rust.std.thread.ThreadBuilder.stackSize` | `ThreadBuilder(long)` | `ThreadBuilder(long)` | same |
 | `std::thread::JoinHandle::is_finished` | `dev.rjc.rust.std.thread.JoinHandle.isFinished` | `boolean()` | `boolean()` | same |
 | `std::thread::JoinHandle::join` | `dev.rjc.rust.std.thread.JoinHandle.join` | `no rule: std::thread::Result: no Java class is tagged for this Rust type` | `Result<T,Throwable>()` | differs, stated |
@@ -23870,7 +23952,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::thread::Thread::id` | `dev.rjc.rust.std.thread.RustThread.id` | `ThreadId()` | `ThreadId()` | same |
 | `std::thread::Thread::name` | `dev.rjc.rust.std.thread.RustThread.name` | `Option<String>()` | `Option<String>()` | same |
 | `std::thread::Thread::unpark` | `dev.rjc.rust.std.thread.RustThread.unpark` | `void()` | `void()` | same |
-| `std::thread::available_parallelism` | `dev.rjc.rust.std.thread.Threads.availableParallelism` | `no rule: std::io::Result: no Java class is tagged for this Rust type` | `Result<NonZeroUSize,IOException>()` | differs, stated |
+| `std::thread::available_parallelism` | `dev.rjc.rust.std.thread.Threads.availableParallelism` | `no rule: crate::num::NonZero: no Java class is tagged for this Rust type` | `Result<NonZeroUSize,IoError>()` | differs, stated |
 | `std::thread::current` | `dev.rjc.rust.std.thread.Threads.current` | `RustThread()` | `RustThread()` | same |
 | `std::thread::panicking` | `dev.rjc.rust.std.thread.Threads.panicking` | `boolean()` | `boolean()` | same |
 | `std::thread::park` | `dev.rjc.rust.std.thread.Threads.park` | `void()` | `void()` | same |
@@ -24673,14 +24755,13 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1625 exactly and 3418 with notes; 14855 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1668 exactly and 3540 with notes; 14690 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
 
 | Rust type | Functions |
 |---|---|
-| `std::io::Result` | 228 |
 | `__m128i` | 43 |
 | `__m128` | 37 |
 | `__m256i` | 36 |
@@ -24700,6 +24781,7 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `int32x2_t` | 16 |
 | `OsStr` | 15 |
 | `core::fmt::Result` | 15 |
+| `float32x4_t` | 15 |
 
 ## Tags the snapshot does not contain
 

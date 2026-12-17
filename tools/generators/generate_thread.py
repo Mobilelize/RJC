@@ -11,7 +11,9 @@ A Rust thread is a Java thread here. As in Rust the program does not wait for a 
 Whatever the body throws is its panic. It is the Err of join, and the thread's UncaughtExceptionHandler hears of it first, as
 Rust's panic hook does.
 
-std::io::Error has no Java class yet; a java.io.IOException stands for it.
+A thread that cannot start gives the code that Rust gets on this system: for a stack that is too large, 87 on Windows
+(ERROR_INVALID_PARAMETER, seen with rustc); else that of a system without room for a thread, 8 on Windows and EAGAIN elsewhere.
+Java does not say the code, so these are by the rule, not read from the system.
 
 Only sleep, yield_now and panicking have native forms: native code starts no threads. A wait is not ended by Thread.interrupt,
 which Rust does not have: the thread keeps its interrupt for later.
@@ -32,7 +34,7 @@ TYPES = {"RustThread": "Thread", "ThreadId": "ThreadId", "ThreadBuilder": "Build
          "ScopedJoinHandle": "ScopedJoinHandle", "LocalKey": "LocalKey", "AccessError": "AccessError"}
 HEAD = f"{families.HEADER}package dev.rjc.rust;\n\n"
 THROWN = "the panic's payload is what the body threw"
-FAILED = "io::Error is Java's IOException"
+FAILED = "why the system starts no thread is not known to Java: the code is that of a system without room for one"
 DEFAULT = "T: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of T"
 CELL, REFCELL = "LocalKey<crate::cell::Cell<T>>", "LocalKey<crate::cell::RefCell<T>>"
 STATIC = "Java has no methods for one instance of a type alone: the receiver is the first argument"
@@ -82,8 +84,8 @@ MEMBERS = {
         function("", "yield_now", "static void yieldNow()", "Thread.yield();"),
         function("", "panicking", "static boolean panicking()", "return PanicHook.running();",
                  "true in the panic hook alone: Java has no code that ends values during a panic"),
-        function("", "available_parallelism", "static Result<NonZeroUSize, IOException> availableParallelism()",
-                 "return Result.ok(new NonZeroUSize(Runtime.getRuntime().availableProcessors()));", FAILED),
+        function("", "available_parallelism", "static Result<NonZeroUSize, IoError> availableParallelism()",
+                 "return Result.ok(new NonZeroUSize(Runtime.getRuntime().availableProcessors()));", "NonZero<usize> is the class NonZeroUSize"),
     ],
     "RustThread": [
         function("Thread", "id", "ThreadId id()", "return id;"),
@@ -100,9 +102,9 @@ MEMBERS = {
         function("Builder", "name", "ThreadBuilder name(String name)", "return new ThreadBuilder(Objects.requireNonNull(name), stackSize);"),
         function("Builder", "stack_size", "ThreadBuilder stackSize(long size)", "return new ThreadBuilder(name, size);",
                  "the JVM and the system may round the size or use another one"),
-        function("Builder", "spawn", "<T> Result<JoinHandle<T>, IOException> spawn(Supplier<T> f)",
+        function("Builder", "spawn", "<T> Result<JoinHandle<T>, IoError> spawn(Supplier<T> f)",
                  "return JoinInner.start(name, stackSize, null, f).map(JoinHandle::new);", FAILED),
-        function("Builder", "spawn_scoped", "<T> Result<ScopedJoinHandle<T>, IOException> spawnScoped(ThreadScope scope, Supplier<T> f)",
+        function("Builder", "spawn_scoped", "<T> Result<ScopedJoinHandle<T>, IoError> spawnScoped(ThreadScope scope, Supplier<T> f)",
                  "return JoinInner.start(name, stackSize, Objects.requireNonNull(scope), f).map(ScopedJoinHandle::new);", FAILED),
     ],
     "ThreadScope": [
@@ -140,7 +142,6 @@ def body(name):
 
 INNER = HEAD + """import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.Counted;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -161,9 +162,9 @@ final class JoinInner<T> implements Runnable {
         thread = new RustThread(java, name);
     }
 
-    static <T> Result<JoinInner<T>, IOException> start(String name, long stackSize, ThreadScope scope, Supplier<T> body) {
+    static <T> Result<JoinInner<T>, IoError> start(String name, long stackSize, ThreadScope scope, Supplier<T> body) {
         if (name != null && name.indexOf(0) >= 0) throw new Panic("thread name may not contain interior null bytes");
-        if (stackSize < 0) return Result.err(new IOException("the stack of a thread cannot be that large"));
+        if (stackSize < 0) return Result.err(refused(87));
         JoinInner<T> made = new JoinInner<>(name, stackSize, scope, body);
         if (scope != null) scope.starts(made);
         boolean started = false;
@@ -171,11 +172,17 @@ final class JoinInner<T> implements Runnable {
             made.java.start();
             started = true;
         } catch (OutOfMemoryError none) {       // the system gives no more threads
-            return Result.err(new IOException(none.getMessage(), none));
+            return Result.err(refused(8));
         } finally {
             if (!started && scope != null) scope.ends(made);
         }
         return Result.ok(made);
+    }
+
+    /** The error of a thread that does not start: the code of Windows, or EAGAIN. */
+    private static IoError refused(int windows) {
+        String system = System.getProperty("os.name");
+        return IoError.fromRawOsError(system.startsWith("Windows") ? windows : system.startsWith("Linux") ? 11 : 35);
     }
 
     @Override public void run() {
@@ -289,7 +296,6 @@ import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.PanicHook;
 import dev.rjc.runtime.support.Waits;
 import dev.rjc.upstream.Rust;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -408,7 +414,6 @@ public final class ThreadId {{
 """,
         "ThreadBuilder": HEAD + f"""import dev.rjc.runtime.Result;
 import dev.rjc.upstream.Rust;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -428,12 +433,12 @@ public final class ThreadBuilder {{
 {body("ThreadBuilder")}
 
     /** {{@link #spawn(Supplier)}} for a body without a value, which is {{@code ()}} in Rust. */
-    public Result<JoinHandle<Tuple0>, IOException> spawn(Runnable f) {{
+    public Result<JoinHandle<Tuple0>, IoError> spawn(Runnable f) {{
         return spawn(Threads.unit(f));
     }}
 
     /** {{@link #spawnScoped(ThreadScope, Supplier)}} for a body without a value, which is {{@code ()}} in Rust. */
-    public Result<ScopedJoinHandle<Tuple0>, IOException> spawnScoped(ThreadScope scope, Runnable f) {{
+    public Result<ScopedJoinHandle<Tuple0>, IoError> spawnScoped(ThreadScope scope, Runnable f) {{
         return spawnScoped(scope, Threads.unit(f));
     }}
 }}
@@ -622,6 +627,8 @@ CASES = (
     ("JoinHandle::thread", "names and ids", "let t = thread::spawn(|| thread::current().id()); let u = t.thread().clone(); let id = t.join().unwrap(); format!(\"{} {} {:?}\", u.id() == id, id == thread::current().id(), u.name())",
      "var t = Threads.spawn(() -> Threads.current().id()); var u = t.thread().clone(); var id = t.join().unwrap(); return u.id().eq(id) + \" \" + id.eq(Threads.current().id()) + \" \" + d(u.name());"),
     ("current", "the same", "format!(\"{}\", thread::current().id() == thread::current().id())", "return String.valueOf(Threads.current().id().eq(Threads.current().id()));"),
+    ("Builder::spawn", "Windows refuses a stack of 2^63 bytes", "let e = thread::Builder::new().stack_size(1 << 63).spawn(|| 1).map(|_| ()).unwrap_err(); format!(\"{:?} {:?}\", e.kind(), e.raw_os_error())",
+     "var e = new ThreadBuilder().stackSize(Long.MIN_VALUE).spawn(() -> 1).unwrapErr(); return e.kind().name() + \" \" + d(e.rawOsError());"),
     ("Builder::name", "seen in the thread", "let b = thread::Builder::new().name(\"worker\".into()).stack_size(1 << 20); let t = b.spawn(|| thread::current().name().map(|n| n.to_string())).unwrap(); let n = t.thread().name().map(|n| n.to_string()); format!(\"{:?} {:?}\", t.join().unwrap(), n)",
      "var b = new ThreadBuilder().name(\"worker\").stackSize(1 << 20); var t = b.spawn(() -> Threads.current().name()).unwrap(); var n = t.thread().name(); return d(t.join().unwrap()) + \" \" + d(n);"),
     ("Builder::name", "with a zero byte", "let _ = thread::Builder::new().name(\"a\\0b\".into()).spawn(|| 1); String::new()", "new ThreadBuilder().name(\"a\\0b\").spawn(() -> 1); return \"\";"),
@@ -693,7 +700,7 @@ use std::time::{Duration, Instant};
 TABLE = generate_cases.Table(
     TEST, VECTORS, [Case(name if "core::" in name else MODULE + name, label, rust, java.replace("AtomicInteger", "java.util.concurrent.atomic.AtomicInteger"))
                     for name, label, rust, java in CASES],
-    "Runs std::thread (tools/generators/generate_thread.py).", rust_prelude=RUST_PRELUDE, java_helpers=HELPERS)
+    "Runs std::thread (tools/generators/generate_thread.py).", rust_prelude=RUST_PRELUDE, java_helpers=HELPERS, system="Windows")
 
 
 class Generated:
