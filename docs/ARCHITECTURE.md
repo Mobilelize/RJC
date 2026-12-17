@@ -333,6 +333,34 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-23 — The channels of std::sync::mpsc
+
+`Mpsc.channel` and `Mpsc.syncChannel` with `Sender`, `SyncSender`, `Receiver`, its three iterators and the five errors
+(`tools/generators/generate_mpsc.py`), on the JVM.
+
+- **How it works:** one class with a lock and two conditions, not Rust's lock-free lists. What a program sees is the same: the order
+  of one sender's values, when a call waits, when the channel is closed. With the bound 0 a send ends when its value is received.
+- **The end of a channel:** the JVM sees no end of a variable, so `Mem.drop` says that a sender or the receiver ends. A receiver
+  waits for ever if a sender was left alone. When the receiver ends, the values left in the channel end too, as in Rust.
+- **Interrupts:** Rust has none, so a wait goes on, and the thread keeps its interrupt for later.
+- **Not in native code:** it starts no threads, so nobody is at the other end; such a program fails the build.
+- **Limits:** a bound that Rust could not allocate is accepted here unless it is above 2^59. A value cannot be null.
+- **Checked:** 29 cases, 28 of them compared with rustc; the one with an interrupt is Java's alone. `RustMpscTest`, also on Java 8.
+
+No speed was measured.
+
+### D-2026-12-16-22 — No `new_` is left
+
+Owner request, after D-2026-12-16-20.
+
+- **`tryNew`** is Rust's `new` where that returns an `Option` or a `Result` of its own type: `NonZeroI32.tryNew(0)` is none. The signature
+  translator names it, so the rule holds for types to come.
+- **`new NonZeroI32(5)`** is RJC's own: a checked constructor that is a Panic for zero, as `NonZero::new(n).unwrap()` in Rust. It has no
+  `@Rust` tag. The library's functions make their values with it too, so no class of the package can hold a zero by mistake.
+- **`SocketAddr.of(ip, port)`** is Rust's `SocketAddr::new`: the type is an interface, which has no constructor.
+
+Members callable from native code: 10,850 to 10,862, the new constructors.
+
 ### D-2026-12-16-21 — Instant and SystemTime
 
 The clocks of `std::time` and `SystemTimeError` (`tools/generators/generate_time.py`), on the JVM and in native code. Members
@@ -359,8 +387,7 @@ Owner request. `new Mutex<>(5)`, `new HashSetI32()` and `new Ipv4Addr(...)` repl
 
 - **Rule:** the signature translator (`tools/rust_signature.py`) makes a constructor of every `new` that returns its own type. Its
   row in the table of native functions is `<init>`.
-- **Still `new_`:** `NonZeroI32.new_` and its relatives, because they return an `Option` (zero is refused), and
-  `SocketAddr.new_`, because `SocketAddr` is an interface.
+- **Not constructors:** `new` of `NonZero`, which returns an `Option`, and of `SocketAddr`, an interface (D-2026-12-16-22).
 - **Native code:** a constructor takes what a method takes: an owned value moves into it, and a library value may be a
   parameter. A later use of the moved value fails the build, as it did.
 
@@ -517,7 +544,7 @@ native code (`tools/generators/generate_net.py`). Members callable from native c
 - **Reading a text:** Rust's parser is ported (`AddrParser`). It accepts other texts than `java.net`: no host names, no
   leading zeros in an IPv4 part, and at most 15 bytes for an `Ipv4Addr`.
 - **Text:** `toString()` is Rust's `Display` on the JVM; native code calls `toRustString()`.
-- **From** an array is `fromOctets` and `fromSegments`; from an address and a port it is `SocketAddr.new_`.
+- **From** an array is `fromOctets` and `fromSegments`; from an address and a port it is `SocketAddr.of`.
 - **Limits:** the unstable functions (`is_global` and others), comparing an `IpAddr` with an `Ipv4Addr` or `Ipv6Addr`
   without a conversion, the assigning operators, `java.net.InetAddress` conversions, and `toString`, `equals`,
   `compareTo`, pattern matching and arrays of addresses in native code. Native code refuses these.
@@ -3469,7 +3496,7 @@ Implemented 2026-12-09. The generated native example
 - every function of `Saturating`, `Wrapping` and `NonZero` of a
   primitive integer whose inputs and result the example can pass: a
   struct crosses as the integer inside (`new SaturatingI8(a)`,
-  `NonZeroI8.new_(a).unwrap()` in native code, `._0()` or `.get()`
+  `NonZeroI8.tryNew(a).unwrap()` in native code, `._0()` or `.get()`
   back). 903 functions.
 - every function that returns `Result<T, TryFromIntError>` with `T` a
   scalar or a 128-bit class: two entries, `isOk()` and the value.

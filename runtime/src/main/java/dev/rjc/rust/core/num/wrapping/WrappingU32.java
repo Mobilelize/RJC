@@ -238,7 +238,7 @@ public final class WrappingU32 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "Wrapping<u32>")
     public WrappingU32 clone() {
-        return new WrappingU32(_0);
+        return this;
     }
 
     /**

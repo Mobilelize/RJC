@@ -4,6 +4,11 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Channels (2026-12-16)
+
+New in Java: `Mpsc.channel`, `Mpsc.syncChannel`, their ends, iterators and errors. Test: `RustMpscTest`. The limits are in
+D-2026-12-16-23. `NonZeroI32.tryNew`, `new NonZeroI32(n)` and `SocketAddr.of` replace the last `new_` (D-2026-12-16-22).
+
 ### Instant and SystemTime (2026-12-16)
 
 New in Java and in native code: `Instant`, `SystemTime` and `SystemTimeError`. Tests: `RustTimeTest`, `ClockSystemsTest`, and the

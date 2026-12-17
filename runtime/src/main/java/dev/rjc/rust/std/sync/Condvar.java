@@ -5,6 +5,7 @@ import dev.rjc.rust.core.time.Duration;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.runtime.support.Waits;
 import dev.rjc.upstream.Rust;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
@@ -71,12 +72,6 @@ public final class Condvar {
         return guard.held().isPoisoned() ? Result.err(new PoisonError<>(answer)) : Result.ok(answer);
     }
 
-    /** The nanoseconds of a duration, at most the 292 years that a long holds. */
-    private static long nanos(Duration dur) {
-        long seconds = dur.asSecs();
-        return Long.compareUnsigned(seconds, 9_000_000_000L) > 0 ? Long.MAX_VALUE : seconds * 1_000_000_000L + dur.subsecNanos();
-    }
-
     /**
      * {@code std::sync::Condvar::new}.
      */
@@ -113,7 +108,7 @@ public final class Condvar {
      */
     @Rust(value = "std::sync::Condvar::wait_timeout")
     public <T> Result<Tuple2<MutexGuard<T>, WaitTimeoutResult>, PoisonError<Tuple2<MutexGuard<T>, WaitTimeoutResult>>> waitTimeout(MutexGuard<T> guard, Duration dur) {
-        return timed(guard, sleep(guard, nanos(dur)));
+        return timed(guard, sleep(guard, Waits.nanos(dur)));
     }
 
     /**
@@ -122,7 +117,7 @@ public final class Condvar {
      */
     @Rust(value = "std::sync::Condvar::wait_timeout_while", adapted = "the &mut is a Place over the value")
     public <T> Result<Tuple2<MutexGuard<T>, WaitTimeoutResult>, PoisonError<Tuple2<MutexGuard<T>, WaitTimeoutResult>>> waitTimeoutWhile(MutexGuard<T> guard, Duration dur, Predicate<Place<T>> condition) {
-        long start = System.nanoTime(), all = nanos(dur);
+        long start = System.nanoTime(), all = Waits.nanos(dur);
         while (holds(guard, condition)) {
             long left = all - (System.nanoTime() - start);
             if (left < 0) return Result.ok(new Tuple2<>(guard, new WaitTimeoutResult(true)));

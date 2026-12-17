@@ -238,7 +238,7 @@ public final class WrappingUSize {
      */
     @Rust(value = "core::clone::Clone::clone", part = "Wrapping<usize>")
     public WrappingUSize clone() {
-        return new WrappingUSize(_0);
+        return this;
     }
 
     /**

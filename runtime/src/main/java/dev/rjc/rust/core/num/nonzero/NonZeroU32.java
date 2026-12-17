@@ -31,8 +31,12 @@ public final class NonZeroU32 {
     @Rust("core::num::NonZero<u32>::MIN")
     public static final NonZeroU32 MIN = new NonZeroU32((int) (1));
 
-    /** Only functions of this package make a value, so the invariant of the Rust type holds. */
-    NonZeroU32(int value) {
+    /**
+     * A value that is not zero; zero is a {@link Panic}. Not a Rust function: it is {@code NonZero::new(value).unwrap()}.
+     * {@link #tryNew} gives an Option.
+     */
+    public NonZeroU32(int value) {
+        if (value == 0) throw new Panic("NonZeroU32 cannot be zero");
         this._0 = value;
     }
 
@@ -54,7 +58,7 @@ public final class NonZeroU32 {
      * <p>u32 is carried in int: same bits, unsigned meaning.
      */
     @Rust(value = "core::num::NonZero::new", part = "NonZero<u32>")
-    public static Option<NonZeroU32> new_(int n) {
+    public static Option<NonZeroU32> tryNew(int n) {
         return n == 0 ? Option.none() : Option.some(new NonZeroU32(n));
     }
 
@@ -304,7 +308,7 @@ public final class NonZeroU32 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u32>")
     public NonZeroU32 clone() {
-        return new NonZeroU32(_0);
+        return this;
     }
 
     /**

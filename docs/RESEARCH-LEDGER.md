@@ -49,6 +49,8 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Channels (D-2026-12-16-23), rust-src 1.94.1: std/src/sync/mpsc.rs over std/src/sync/mpmc/: list.rs and array.rs
+  (`discard_all_messages` when the receiver ends), zero.rs (`try_send` succeeds only for a receiver that waits).
 - Instant and SystemTime (D-2026-12-16-21), rust-src 1.94.1: std/src/time.rs; std/src/sys/pal/windows/time.rs (an Instant is
   a Duration, a SystemTime a FILETIME; `checked_sub_instant` takes one tick of the counter as no difference) and
   std/src/sys/pal/unix/time.rs (`Timespec`, i64 seconds and nanoseconds, for both).

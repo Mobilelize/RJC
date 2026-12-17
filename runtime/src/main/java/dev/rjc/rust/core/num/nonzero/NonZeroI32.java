@@ -32,8 +32,12 @@ public final class NonZeroI32 {
     @Rust("core::num::NonZero<i32>::MIN")
     public static final NonZeroI32 MIN = new NonZeroI32(I32.MIN);
 
-    /** Only functions of this package make a value, so the invariant of the Rust type holds. */
-    NonZeroI32(int value) {
+    /**
+     * A value that is not zero; zero is a {@link Panic}. Not a Rust function: it is {@code NonZero::new(value).unwrap()}.
+     * {@link #tryNew} gives an Option.
+     */
+    public NonZeroI32(int value) {
+        if (value == 0) throw new Panic("NonZeroI32 cannot be zero");
         this._0 = value;
     }
 
@@ -54,7 +58,7 @@ public final class NonZeroI32 {
      * {@code core::num::NonZero::new}: {@code impl<T: ZeroablePrimitive> const fn(n: T) -> Option<Self>}.
      */
     @Rust(value = "core::num::NonZero::new", part = "NonZero<i32>")
-    public static Option<NonZeroI32> new_(int n) {
+    public static Option<NonZeroI32> tryNew(int n) {
         return n == 0 ? Option.none() : Option.some(new NonZeroI32(n));
     }
 
@@ -325,7 +329,7 @@ public final class NonZeroI32 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<i32>")
     public NonZeroI32 clone() {
-        return new NonZeroI32(_0);
+        return this;
     }
 
     /**

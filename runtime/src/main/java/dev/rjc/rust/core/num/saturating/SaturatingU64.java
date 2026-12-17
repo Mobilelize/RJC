@@ -335,7 +335,7 @@ public final class SaturatingU64 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "Saturating<u64>")
     public SaturatingU64 clone() {
-        return new SaturatingU64(_0);
+        return this;
     }
 
     /**

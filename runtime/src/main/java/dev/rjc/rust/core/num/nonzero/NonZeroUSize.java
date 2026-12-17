@@ -31,8 +31,12 @@ public final class NonZeroUSize {
     @Rust("core::num::NonZero<usize>::MIN")
     public static final NonZeroUSize MIN = new NonZeroUSize((long) (1));
 
-    /** Only functions of this package make a value, so the invariant of the Rust type holds. */
-    NonZeroUSize(long value) {
+    /**
+     * A value that is not zero; zero is a {@link Panic}. Not a Rust function: it is {@code NonZero::new(value).unwrap()}.
+     * {@link #tryNew} gives an Option.
+     */
+    public NonZeroUSize(long value) {
+        if (value == 0) throw new Panic("NonZeroUSize cannot be zero");
         this._0 = value;
     }
 
@@ -54,7 +58,7 @@ public final class NonZeroUSize {
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      */
     @Rust(value = "core::num::NonZero::new", part = "NonZero<usize>")
-    public static Option<NonZeroUSize> new_(long n) {
+    public static Option<NonZeroUSize> tryNew(long n) {
         return n == 0 ? Option.none() : Option.some(new NonZeroUSize(n));
     }
 
@@ -304,7 +308,7 @@ public final class NonZeroUSize {
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<usize>")
     public NonZeroUSize clone() {
-        return new NonZeroUSize(_0);
+        return this;
     }
 
     /**

@@ -23,12 +23,14 @@ import dev.rjc.rust.std.sync.OnceLock;
 import dev.rjc.rust.std.sync.PoisonError;
 import dev.rjc.rust.std.sync.RwLock;
 import dev.rjc.rust.std.sync.TryLockError;
+import dev.rjc.rust.std.sync.mpsc.SendError;
+import dev.rjc.rust.std.sync.mpsc.TrySendError;
 import java.lang.reflect.InvocationTargetException;
 
 /**
  * A value whose end other values see: Rust's {@code Rc}, {@code Arc} and their {@code Weak}, which a count
  * knows, {@code Ref} and {@code RefMut}, which borrow a {@code RefCell}, and the guards of {@code Mutex} and
- * {@code RwLock}, which hold the lock. The JVM sees no end of a variable, so {@code Mem.drop} tells the value that it ends. A {@code Box} ends the value that it holds. Not a Rust item.
+ * {@code RwLock}, which hold the lock, and the ends of a channel, which closes with them. The JVM sees no end of a variable, so {@code Mem.drop} tells the value that it ends. A {@code Box} ends the value that it holds. Not a Rust item.
  */
 public interface Counted {
     /** The end of this handle: the count goes down or the borrow ends, and any later use is a Panic. */
@@ -64,6 +66,10 @@ public interface Counted {
             drop(((PoisonError<?>) value).intoInner());
         } else if (value instanceof TryLockError) {
             drop(((TryLockError<?>) value).poisonError());
+        } else if (value instanceof SendError) {
+            drop(((SendError<?>) value)._0());
+        } else if (value instanceof TrySendError) {
+            drop(((TrySendError<?>) value).value());
         } else if (value instanceof Tuple2) {
             drop(((Tuple2<?, ?>) value)._0());
             drop(((Tuple2<?, ?>) value)._1());
@@ -122,6 +128,10 @@ public interface Counted {
         if (value instanceof Tuple4) {
             Tuple4<?, ?, ?, ?> held = (Tuple4<?, ?, ?, ?>) value;
             return new Tuple4<>(copy(held._0()), copy(held._1()), copy(held._2()), copy(held._3()));
+        }
+        if (value instanceof TrySendError) {
+            Object held = copy(((TrySendError<?>) value).value());
+            return ((TrySendError<?>) value).isFull() ? new TrySendError.Full<>(held) : new TrySendError.Disconnected<>(held);
         }
         if (value instanceof RustString) return Str.toOwned(((RustString) value).asStr());
         String name = value.getClass().getName();

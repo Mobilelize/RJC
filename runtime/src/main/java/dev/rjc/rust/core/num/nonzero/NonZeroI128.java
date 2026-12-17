@@ -32,8 +32,12 @@ public final class NonZeroI128 {
     @Rust("core::num::NonZero<i128>::MIN")
     public static final NonZeroI128 MIN = new NonZeroI128(I128.MIN);
 
-    /** Only functions of this package make a value, so the invariant of the Rust type holds. */
-    NonZeroI128(I128 value) {
+    /**
+     * A value that is not zero; zero is a {@link Panic}. Not a Rust function: it is {@code NonZero::new(value).unwrap()}.
+     * {@link #tryNew} gives an Option.
+     */
+    public NonZeroI128(I128 value) {
+        if (value.high() == 0 && value.low() == 0) throw new Panic("NonZeroI128 cannot be zero");
         this._0 = value;
     }
 
@@ -55,7 +59,7 @@ public final class NonZeroI128 {
      * <p>i128 is an object of two longs: Java has no 128-bit primitive.
      */
     @Rust(value = "core::num::NonZero::new", part = "NonZero<i128>")
-    public static Option<NonZeroI128> new_(I128 n) {
+    public static Option<NonZeroI128> tryNew(I128 n) {
         return n.high() == 0 && n.low() == 0 ? Option.none() : Option.some(new NonZeroI128(n));
     }
 
@@ -327,7 +331,7 @@ public final class NonZeroI128 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<i128>")
     public NonZeroI128 clone() {
-        return new NonZeroI128(_0);
+        return this;
     }
 
     /**

@@ -4878,11 +4878,11 @@ public final class RustIntegers {
     }
 
     public static byte u8DivNonZero(byte a0, byte a1) {
-        return U8.divNonZero(a0, NonZeroU8.new_(a1).unwrap());
+        return U8.divNonZero(a0, new NonZeroU8(a1));
     }
 
     public static byte u8RemNonZero(byte a0, byte a1) {
-        return U8.remNonZero(a0, NonZeroU8.new_(a1).unwrap());
+        return U8.remNonZero(a0, new NonZeroU8(a1));
     }
 
     public static byte u8Bitand(byte a0, byte a1) {
@@ -5718,11 +5718,11 @@ public final class RustIntegers {
     }
 
     public static char u16DivNonZero(char a0, char a1) {
-        return U16.divNonZero(a0, NonZeroU16.new_(a1).unwrap());
+        return U16.divNonZero(a0, new NonZeroU16(a1));
     }
 
     public static char u16RemNonZero(char a0, char a1) {
-        return U16.remNonZero(a0, NonZeroU16.new_(a1).unwrap());
+        return U16.remNonZero(a0, new NonZeroU16(a1));
     }
 
     public static char u16Bitand(char a0, char a1) {
@@ -6554,11 +6554,11 @@ public final class RustIntegers {
     }
 
     public static int u32DivNonZero(int a0, int a1) {
-        return U32.divNonZero(a0, NonZeroU32.new_(a1).unwrap());
+        return U32.divNonZero(a0, new NonZeroU32(a1));
     }
 
     public static int u32RemNonZero(int a0, int a1) {
-        return U32.remNonZero(a0, NonZeroU32.new_(a1).unwrap());
+        return U32.remNonZero(a0, new NonZeroU32(a1));
     }
 
     public static int u32Bitand(int a0, int a1) {
@@ -7386,11 +7386,11 @@ public final class RustIntegers {
     }
 
     public static long u64DivNonZero(long a0, long a1) {
-        return U64.divNonZero(a0, NonZeroU64.new_(a1).unwrap());
+        return U64.divNonZero(a0, new NonZeroU64(a1));
     }
 
     public static long u64RemNonZero(long a0, long a1) {
-        return U64.remNonZero(a0, NonZeroU64.new_(a1).unwrap());
+        return U64.remNonZero(a0, new NonZeroU64(a1));
     }
 
     public static long u64Bitand(long a0, long a1) {
@@ -8214,11 +8214,11 @@ public final class RustIntegers {
     }
 
     public static long usizeDivNonZero(long a0, long a1) {
-        return USize.divNonZero(a0, NonZeroUSize.new_(a1).unwrap());
+        return USize.divNonZero(a0, new NonZeroUSize(a1));
     }
 
     public static long usizeRemNonZero(long a0, long a1) {
-        return USize.remNonZero(a0, NonZeroUSize.new_(a1).unwrap());
+        return USize.remNonZero(a0, new NonZeroUSize(a1));
     }
 
     public static long usizeBitand(long a0, long a1) {
@@ -14710,1174 +14710,1174 @@ public final class RustIntegers {
     }
 
     public static byte nonzeroi8Get(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().get();
+        return new NonZeroI8(a0).get();
     }
 
     public static byte nonzeroi8SaturatingAbs(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().saturatingAbs().get();
+        return new NonZeroI8(a0).saturatingAbs().get();
     }
 
     public static byte nonzeroi8SaturatingMul(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().saturatingMul(NonZeroI8.new_(a1).unwrap()).get();
+        return new NonZeroI8(a0).saturatingMul(new NonZeroI8(a1)).get();
     }
 
     public static byte nonzeroi8SaturatingNeg(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().saturatingNeg().get();
+        return new NonZeroI8(a0).saturatingNeg().get();
     }
 
     public static byte nonzeroi8SaturatingPow(byte a0, int a1) {
-        return NonZeroI8.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroI8(a0).saturatingPow(a1).get();
     }
 
     public static byte nonzeroi8WrappingAbs(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().wrappingAbs().get();
+        return new NonZeroI8(a0).wrappingAbs().get();
     }
 
     public static byte nonzeroi8WrappingNeg(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().wrappingNeg().get();
+        return new NonZeroI8(a0).wrappingNeg().get();
     }
 
     public static byte nonzeroi8UnsignedAbs(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().unsignedAbs().get();
+        return new NonZeroI8(a0).unsignedAbs().get();
     }
 
     public static byte nonzeroi8CastUnsigned(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().castUnsigned().get();
+        return new NonZeroI8(a0).castUnsigned().get();
     }
 
     public static int nonzeroi8CountOnes(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().countOnes().get();
+        return new NonZeroI8(a0).countOnes().get();
     }
 
     public static int nonzeroi8LeadingZeros(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().leadingZeros();
+        return new NonZeroI8(a0).leadingZeros();
     }
 
     public static int nonzeroi8TrailingZeros(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().trailingZeros();
+        return new NonZeroI8(a0).trailingZeros();
     }
 
     public static boolean nonzeroi8IsNegative(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().isNegative();
+        return new NonZeroI8(a0).isNegative();
     }
 
     public static boolean nonzeroi8IsPositive(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().isPositive();
+        return new NonZeroI8(a0).isPositive();
     }
 
     public static byte nonzeroi8Abs(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().abs().get();
+        return new NonZeroI8(a0).abs().get();
     }
 
     public static boolean nonzeroi8Eq(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().eq(NonZeroI8.new_(a1).unwrap());
+        return new NonZeroI8(a0).eq(new NonZeroI8(a1));
     }
 
     public static boolean nonzeroi8Ne(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().ne(NonZeroI8.new_(a1).unwrap());
+        return new NonZeroI8(a0).ne(new NonZeroI8(a1));
     }
 
     public static boolean nonzeroi8Lt(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().lt(NonZeroI8.new_(a1).unwrap());
+        return new NonZeroI8(a0).lt(new NonZeroI8(a1));
     }
 
     public static boolean nonzeroi8Le(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().le(NonZeroI8.new_(a1).unwrap());
+        return new NonZeroI8(a0).le(new NonZeroI8(a1));
     }
 
     public static boolean nonzeroi8Gt(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().gt(NonZeroI8.new_(a1).unwrap());
+        return new NonZeroI8(a0).gt(new NonZeroI8(a1));
     }
 
     public static boolean nonzeroi8Ge(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().ge(NonZeroI8.new_(a1).unwrap());
+        return new NonZeroI8(a0).ge(new NonZeroI8(a1));
     }
 
     public static boolean nonzeroi8CmpIsLt(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().cmp(NonZeroI8.new_(a1).unwrap()).isLt();
+        return new NonZeroI8(a0).cmp(new NonZeroI8(a1)).isLt();
     }
 
     public static boolean nonzeroi8CmpIsGt(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().cmp(NonZeroI8.new_(a1).unwrap()).isGt();
+        return new NonZeroI8(a0).cmp(new NonZeroI8(a1)).isGt();
     }
 
     public static byte nonzeroi8Max(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().max(NonZeroI8.new_(a1).unwrap()).get();
+        return new NonZeroI8(a0).max(new NonZeroI8(a1)).get();
     }
 
     public static byte nonzeroi8Min(byte a0, byte a1) {
-        return NonZeroI8.new_(a0).unwrap().min(NonZeroI8.new_(a1).unwrap()).get();
+        return new NonZeroI8(a0).min(new NonZeroI8(a1)).get();
     }
 
     public static byte nonzeroi8Clamp(byte a0, byte a1, byte a2) {
-        return NonZeroI8.new_(a0).unwrap().clamp(NonZeroI8.new_(a1).unwrap(), NonZeroI8.new_(a2).unwrap()).get();
+        return new NonZeroI8(a0).clamp(new NonZeroI8(a1), new NonZeroI8(a2)).get();
     }
 
     public static byte nonzeroi8Clone(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().clone().get();
+        return new NonZeroI8(a0).clone().get();
     }
 
     public static byte nonzeroi8Neg(byte a0) {
-        return NonZeroI8.new_(a0).unwrap().neg().get();
+        return new NonZeroI8(a0).neg().get();
     }
 
     public static short nonzeroi16Get(short a0) {
-        return NonZeroI16.new_(a0).unwrap().get();
+        return new NonZeroI16(a0).get();
     }
 
     public static short nonzeroi16SaturatingAbs(short a0) {
-        return NonZeroI16.new_(a0).unwrap().saturatingAbs().get();
+        return new NonZeroI16(a0).saturatingAbs().get();
     }
 
     public static short nonzeroi16SaturatingMul(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().saturatingMul(NonZeroI16.new_(a1).unwrap()).get();
+        return new NonZeroI16(a0).saturatingMul(new NonZeroI16(a1)).get();
     }
 
     public static short nonzeroi16SaturatingNeg(short a0) {
-        return NonZeroI16.new_(a0).unwrap().saturatingNeg().get();
+        return new NonZeroI16(a0).saturatingNeg().get();
     }
 
     public static short nonzeroi16SaturatingPow(short a0, int a1) {
-        return NonZeroI16.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroI16(a0).saturatingPow(a1).get();
     }
 
     public static short nonzeroi16WrappingAbs(short a0) {
-        return NonZeroI16.new_(a0).unwrap().wrappingAbs().get();
+        return new NonZeroI16(a0).wrappingAbs().get();
     }
 
     public static short nonzeroi16WrappingNeg(short a0) {
-        return NonZeroI16.new_(a0).unwrap().wrappingNeg().get();
+        return new NonZeroI16(a0).wrappingNeg().get();
     }
 
     public static char nonzeroi16UnsignedAbs(short a0) {
-        return NonZeroI16.new_(a0).unwrap().unsignedAbs().get();
+        return new NonZeroI16(a0).unsignedAbs().get();
     }
 
     public static char nonzeroi16CastUnsigned(short a0) {
-        return NonZeroI16.new_(a0).unwrap().castUnsigned().get();
+        return new NonZeroI16(a0).castUnsigned().get();
     }
 
     public static int nonzeroi16CountOnes(short a0) {
-        return NonZeroI16.new_(a0).unwrap().countOnes().get();
+        return new NonZeroI16(a0).countOnes().get();
     }
 
     public static int nonzeroi16LeadingZeros(short a0) {
-        return NonZeroI16.new_(a0).unwrap().leadingZeros();
+        return new NonZeroI16(a0).leadingZeros();
     }
 
     public static int nonzeroi16TrailingZeros(short a0) {
-        return NonZeroI16.new_(a0).unwrap().trailingZeros();
+        return new NonZeroI16(a0).trailingZeros();
     }
 
     public static boolean nonzeroi16IsNegative(short a0) {
-        return NonZeroI16.new_(a0).unwrap().isNegative();
+        return new NonZeroI16(a0).isNegative();
     }
 
     public static boolean nonzeroi16IsPositive(short a0) {
-        return NonZeroI16.new_(a0).unwrap().isPositive();
+        return new NonZeroI16(a0).isPositive();
     }
 
     public static short nonzeroi16Abs(short a0) {
-        return NonZeroI16.new_(a0).unwrap().abs().get();
+        return new NonZeroI16(a0).abs().get();
     }
 
     public static boolean nonzeroi16Eq(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().eq(NonZeroI16.new_(a1).unwrap());
+        return new NonZeroI16(a0).eq(new NonZeroI16(a1));
     }
 
     public static boolean nonzeroi16Ne(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().ne(NonZeroI16.new_(a1).unwrap());
+        return new NonZeroI16(a0).ne(new NonZeroI16(a1));
     }
 
     public static boolean nonzeroi16Lt(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().lt(NonZeroI16.new_(a1).unwrap());
+        return new NonZeroI16(a0).lt(new NonZeroI16(a1));
     }
 
     public static boolean nonzeroi16Le(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().le(NonZeroI16.new_(a1).unwrap());
+        return new NonZeroI16(a0).le(new NonZeroI16(a1));
     }
 
     public static boolean nonzeroi16Gt(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().gt(NonZeroI16.new_(a1).unwrap());
+        return new NonZeroI16(a0).gt(new NonZeroI16(a1));
     }
 
     public static boolean nonzeroi16Ge(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().ge(NonZeroI16.new_(a1).unwrap());
+        return new NonZeroI16(a0).ge(new NonZeroI16(a1));
     }
 
     public static boolean nonzeroi16CmpIsLt(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().cmp(NonZeroI16.new_(a1).unwrap()).isLt();
+        return new NonZeroI16(a0).cmp(new NonZeroI16(a1)).isLt();
     }
 
     public static boolean nonzeroi16CmpIsGt(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().cmp(NonZeroI16.new_(a1).unwrap()).isGt();
+        return new NonZeroI16(a0).cmp(new NonZeroI16(a1)).isGt();
     }
 
     public static short nonzeroi16Max(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().max(NonZeroI16.new_(a1).unwrap()).get();
+        return new NonZeroI16(a0).max(new NonZeroI16(a1)).get();
     }
 
     public static short nonzeroi16Min(short a0, short a1) {
-        return NonZeroI16.new_(a0).unwrap().min(NonZeroI16.new_(a1).unwrap()).get();
+        return new NonZeroI16(a0).min(new NonZeroI16(a1)).get();
     }
 
     public static short nonzeroi16Clamp(short a0, short a1, short a2) {
-        return NonZeroI16.new_(a0).unwrap().clamp(NonZeroI16.new_(a1).unwrap(), NonZeroI16.new_(a2).unwrap()).get();
+        return new NonZeroI16(a0).clamp(new NonZeroI16(a1), new NonZeroI16(a2)).get();
     }
 
     public static short nonzeroi16Clone(short a0) {
-        return NonZeroI16.new_(a0).unwrap().clone().get();
+        return new NonZeroI16(a0).clone().get();
     }
 
     public static short nonzeroi16Neg(short a0) {
-        return NonZeroI16.new_(a0).unwrap().neg().get();
+        return new NonZeroI16(a0).neg().get();
     }
 
     public static short nonzeroi16FromI8(byte a0) {
-        return NonZeroI16.fromI8(NonZeroI8.new_(a0).unwrap()).get();
+        return NonZeroI16.fromI8(new NonZeroI8(a0)).get();
     }
 
     public static short nonzeroi16FromU8(byte a0) {
-        return NonZeroI16.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+        return NonZeroI16.fromU8(new NonZeroU8(a0)).get();
     }
 
     public static int nonzeroi32Get(int a0) {
-        return NonZeroI32.new_(a0).unwrap().get();
+        return new NonZeroI32(a0).get();
     }
 
     public static int nonzeroi32SaturatingAbs(int a0) {
-        return NonZeroI32.new_(a0).unwrap().saturatingAbs().get();
+        return new NonZeroI32(a0).saturatingAbs().get();
     }
 
     public static int nonzeroi32SaturatingMul(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().saturatingMul(NonZeroI32.new_(a1).unwrap()).get();
+        return new NonZeroI32(a0).saturatingMul(new NonZeroI32(a1)).get();
     }
 
     public static int nonzeroi32SaturatingNeg(int a0) {
-        return NonZeroI32.new_(a0).unwrap().saturatingNeg().get();
+        return new NonZeroI32(a0).saturatingNeg().get();
     }
 
     public static int nonzeroi32SaturatingPow(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroI32(a0).saturatingPow(a1).get();
     }
 
     public static int nonzeroi32WrappingAbs(int a0) {
-        return NonZeroI32.new_(a0).unwrap().wrappingAbs().get();
+        return new NonZeroI32(a0).wrappingAbs().get();
     }
 
     public static int nonzeroi32WrappingNeg(int a0) {
-        return NonZeroI32.new_(a0).unwrap().wrappingNeg().get();
+        return new NonZeroI32(a0).wrappingNeg().get();
     }
 
     public static int nonzeroi32UnsignedAbs(int a0) {
-        return NonZeroI32.new_(a0).unwrap().unsignedAbs().get();
+        return new NonZeroI32(a0).unsignedAbs().get();
     }
 
     public static int nonzeroi32CastUnsigned(int a0) {
-        return NonZeroI32.new_(a0).unwrap().castUnsigned().get();
+        return new NonZeroI32(a0).castUnsigned().get();
     }
 
     public static int nonzeroi32CountOnes(int a0) {
-        return NonZeroI32.new_(a0).unwrap().countOnes().get();
+        return new NonZeroI32(a0).countOnes().get();
     }
 
     public static int nonzeroi32LeadingZeros(int a0) {
-        return NonZeroI32.new_(a0).unwrap().leadingZeros();
+        return new NonZeroI32(a0).leadingZeros();
     }
 
     public static int nonzeroi32TrailingZeros(int a0) {
-        return NonZeroI32.new_(a0).unwrap().trailingZeros();
+        return new NonZeroI32(a0).trailingZeros();
     }
 
     public static boolean nonzeroi32IsNegative(int a0) {
-        return NonZeroI32.new_(a0).unwrap().isNegative();
+        return new NonZeroI32(a0).isNegative();
     }
 
     public static boolean nonzeroi32IsPositive(int a0) {
-        return NonZeroI32.new_(a0).unwrap().isPositive();
+        return new NonZeroI32(a0).isPositive();
     }
 
     public static int nonzeroi32Abs(int a0) {
-        return NonZeroI32.new_(a0).unwrap().abs().get();
+        return new NonZeroI32(a0).abs().get();
     }
 
     public static boolean nonzeroi32Eq(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().eq(NonZeroI32.new_(a1).unwrap());
+        return new NonZeroI32(a0).eq(new NonZeroI32(a1));
     }
 
     public static boolean nonzeroi32Ne(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().ne(NonZeroI32.new_(a1).unwrap());
+        return new NonZeroI32(a0).ne(new NonZeroI32(a1));
     }
 
     public static boolean nonzeroi32Lt(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().lt(NonZeroI32.new_(a1).unwrap());
+        return new NonZeroI32(a0).lt(new NonZeroI32(a1));
     }
 
     public static boolean nonzeroi32Le(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().le(NonZeroI32.new_(a1).unwrap());
+        return new NonZeroI32(a0).le(new NonZeroI32(a1));
     }
 
     public static boolean nonzeroi32Gt(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().gt(NonZeroI32.new_(a1).unwrap());
+        return new NonZeroI32(a0).gt(new NonZeroI32(a1));
     }
 
     public static boolean nonzeroi32Ge(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().ge(NonZeroI32.new_(a1).unwrap());
+        return new NonZeroI32(a0).ge(new NonZeroI32(a1));
     }
 
     public static boolean nonzeroi32CmpIsLt(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().cmp(NonZeroI32.new_(a1).unwrap()).isLt();
+        return new NonZeroI32(a0).cmp(new NonZeroI32(a1)).isLt();
     }
 
     public static boolean nonzeroi32CmpIsGt(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().cmp(NonZeroI32.new_(a1).unwrap()).isGt();
+        return new NonZeroI32(a0).cmp(new NonZeroI32(a1)).isGt();
     }
 
     public static int nonzeroi32Max(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().max(NonZeroI32.new_(a1).unwrap()).get();
+        return new NonZeroI32(a0).max(new NonZeroI32(a1)).get();
     }
 
     public static int nonzeroi32Min(int a0, int a1) {
-        return NonZeroI32.new_(a0).unwrap().min(NonZeroI32.new_(a1).unwrap()).get();
+        return new NonZeroI32(a0).min(new NonZeroI32(a1)).get();
     }
 
     public static int nonzeroi32Clamp(int a0, int a1, int a2) {
-        return NonZeroI32.new_(a0).unwrap().clamp(NonZeroI32.new_(a1).unwrap(), NonZeroI32.new_(a2).unwrap()).get();
+        return new NonZeroI32(a0).clamp(new NonZeroI32(a1), new NonZeroI32(a2)).get();
     }
 
     public static int nonzeroi32Clone(int a0) {
-        return NonZeroI32.new_(a0).unwrap().clone().get();
+        return new NonZeroI32(a0).clone().get();
     }
 
     public static int nonzeroi32Neg(int a0) {
-        return NonZeroI32.new_(a0).unwrap().neg().get();
+        return new NonZeroI32(a0).neg().get();
     }
 
     public static int nonzeroi32FromI8(byte a0) {
-        return NonZeroI32.fromI8(NonZeroI8.new_(a0).unwrap()).get();
+        return NonZeroI32.fromI8(new NonZeroI8(a0)).get();
     }
 
     public static int nonzeroi32FromI16(short a0) {
-        return NonZeroI32.fromI16(NonZeroI16.new_(a0).unwrap()).get();
+        return NonZeroI32.fromI16(new NonZeroI16(a0)).get();
     }
 
     public static int nonzeroi32FromU8(byte a0) {
-        return NonZeroI32.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+        return NonZeroI32.fromU8(new NonZeroU8(a0)).get();
     }
 
     public static int nonzeroi32FromU16(char a0) {
-        return NonZeroI32.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+        return NonZeroI32.fromU16(new NonZeroU16(a0)).get();
     }
 
     public static long nonzeroi64Get(long a0) {
-        return NonZeroI64.new_(a0).unwrap().get();
+        return new NonZeroI64(a0).get();
     }
 
     public static long nonzeroi64SaturatingAbs(long a0) {
-        return NonZeroI64.new_(a0).unwrap().saturatingAbs().get();
+        return new NonZeroI64(a0).saturatingAbs().get();
     }
 
     public static long nonzeroi64SaturatingMul(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().saturatingMul(NonZeroI64.new_(a1).unwrap()).get();
+        return new NonZeroI64(a0).saturatingMul(new NonZeroI64(a1)).get();
     }
 
     public static long nonzeroi64SaturatingNeg(long a0) {
-        return NonZeroI64.new_(a0).unwrap().saturatingNeg().get();
+        return new NonZeroI64(a0).saturatingNeg().get();
     }
 
     public static long nonzeroi64SaturatingPow(long a0, int a1) {
-        return NonZeroI64.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroI64(a0).saturatingPow(a1).get();
     }
 
     public static long nonzeroi64WrappingAbs(long a0) {
-        return NonZeroI64.new_(a0).unwrap().wrappingAbs().get();
+        return new NonZeroI64(a0).wrappingAbs().get();
     }
 
     public static long nonzeroi64WrappingNeg(long a0) {
-        return NonZeroI64.new_(a0).unwrap().wrappingNeg().get();
+        return new NonZeroI64(a0).wrappingNeg().get();
     }
 
     public static long nonzeroi64UnsignedAbs(long a0) {
-        return NonZeroI64.new_(a0).unwrap().unsignedAbs().get();
+        return new NonZeroI64(a0).unsignedAbs().get();
     }
 
     public static long nonzeroi64CastUnsigned(long a0) {
-        return NonZeroI64.new_(a0).unwrap().castUnsigned().get();
+        return new NonZeroI64(a0).castUnsigned().get();
     }
 
     public static int nonzeroi64CountOnes(long a0) {
-        return NonZeroI64.new_(a0).unwrap().countOnes().get();
+        return new NonZeroI64(a0).countOnes().get();
     }
 
     public static int nonzeroi64LeadingZeros(long a0) {
-        return NonZeroI64.new_(a0).unwrap().leadingZeros();
+        return new NonZeroI64(a0).leadingZeros();
     }
 
     public static int nonzeroi64TrailingZeros(long a0) {
-        return NonZeroI64.new_(a0).unwrap().trailingZeros();
+        return new NonZeroI64(a0).trailingZeros();
     }
 
     public static boolean nonzeroi64IsNegative(long a0) {
-        return NonZeroI64.new_(a0).unwrap().isNegative();
+        return new NonZeroI64(a0).isNegative();
     }
 
     public static boolean nonzeroi64IsPositive(long a0) {
-        return NonZeroI64.new_(a0).unwrap().isPositive();
+        return new NonZeroI64(a0).isPositive();
     }
 
     public static long nonzeroi64Abs(long a0) {
-        return NonZeroI64.new_(a0).unwrap().abs().get();
+        return new NonZeroI64(a0).abs().get();
     }
 
     public static boolean nonzeroi64Eq(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().eq(NonZeroI64.new_(a1).unwrap());
+        return new NonZeroI64(a0).eq(new NonZeroI64(a1));
     }
 
     public static boolean nonzeroi64Ne(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().ne(NonZeroI64.new_(a1).unwrap());
+        return new NonZeroI64(a0).ne(new NonZeroI64(a1));
     }
 
     public static boolean nonzeroi64Lt(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().lt(NonZeroI64.new_(a1).unwrap());
+        return new NonZeroI64(a0).lt(new NonZeroI64(a1));
     }
 
     public static boolean nonzeroi64Le(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().le(NonZeroI64.new_(a1).unwrap());
+        return new NonZeroI64(a0).le(new NonZeroI64(a1));
     }
 
     public static boolean nonzeroi64Gt(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().gt(NonZeroI64.new_(a1).unwrap());
+        return new NonZeroI64(a0).gt(new NonZeroI64(a1));
     }
 
     public static boolean nonzeroi64Ge(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().ge(NonZeroI64.new_(a1).unwrap());
+        return new NonZeroI64(a0).ge(new NonZeroI64(a1));
     }
 
     public static boolean nonzeroi64CmpIsLt(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().cmp(NonZeroI64.new_(a1).unwrap()).isLt();
+        return new NonZeroI64(a0).cmp(new NonZeroI64(a1)).isLt();
     }
 
     public static boolean nonzeroi64CmpIsGt(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().cmp(NonZeroI64.new_(a1).unwrap()).isGt();
+        return new NonZeroI64(a0).cmp(new NonZeroI64(a1)).isGt();
     }
 
     public static long nonzeroi64Max(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().max(NonZeroI64.new_(a1).unwrap()).get();
+        return new NonZeroI64(a0).max(new NonZeroI64(a1)).get();
     }
 
     public static long nonzeroi64Min(long a0, long a1) {
-        return NonZeroI64.new_(a0).unwrap().min(NonZeroI64.new_(a1).unwrap()).get();
+        return new NonZeroI64(a0).min(new NonZeroI64(a1)).get();
     }
 
     public static long nonzeroi64Clamp(long a0, long a1, long a2) {
-        return NonZeroI64.new_(a0).unwrap().clamp(NonZeroI64.new_(a1).unwrap(), NonZeroI64.new_(a2).unwrap()).get();
+        return new NonZeroI64(a0).clamp(new NonZeroI64(a1), new NonZeroI64(a2)).get();
     }
 
     public static long nonzeroi64Clone(long a0) {
-        return NonZeroI64.new_(a0).unwrap().clone().get();
+        return new NonZeroI64(a0).clone().get();
     }
 
     public static long nonzeroi64Neg(long a0) {
-        return NonZeroI64.new_(a0).unwrap().neg().get();
+        return new NonZeroI64(a0).neg().get();
     }
 
     public static long nonzeroi64FromI8(byte a0) {
-        return NonZeroI64.fromI8(NonZeroI8.new_(a0).unwrap()).get();
+        return NonZeroI64.fromI8(new NonZeroI8(a0)).get();
     }
 
     public static long nonzeroi64FromI16(short a0) {
-        return NonZeroI64.fromI16(NonZeroI16.new_(a0).unwrap()).get();
+        return NonZeroI64.fromI16(new NonZeroI16(a0)).get();
     }
 
     public static long nonzeroi64FromI32(int a0) {
-        return NonZeroI64.fromI32(NonZeroI32.new_(a0).unwrap()).get();
+        return NonZeroI64.fromI32(new NonZeroI32(a0)).get();
     }
 
     public static long nonzeroi64FromU8(byte a0) {
-        return NonZeroI64.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+        return NonZeroI64.fromU8(new NonZeroU8(a0)).get();
     }
 
     public static long nonzeroi64FromU16(char a0) {
-        return NonZeroI64.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+        return NonZeroI64.fromU16(new NonZeroU16(a0)).get();
     }
 
     public static long nonzeroi64FromU32(int a0) {
-        return NonZeroI64.fromU32(NonZeroU32.new_(a0).unwrap()).get();
+        return NonZeroI64.fromU32(new NonZeroU32(a0)).get();
     }
 
     public static long nonzeroisizeGet(long a0) {
-        return NonZeroISize.new_(a0).unwrap().get();
+        return new NonZeroISize(a0).get();
     }
 
     public static long nonzeroisizeSaturatingAbs(long a0) {
-        return NonZeroISize.new_(a0).unwrap().saturatingAbs().get();
+        return new NonZeroISize(a0).saturatingAbs().get();
     }
 
     public static long nonzeroisizeSaturatingMul(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().saturatingMul(NonZeroISize.new_(a1).unwrap()).get();
+        return new NonZeroISize(a0).saturatingMul(new NonZeroISize(a1)).get();
     }
 
     public static long nonzeroisizeSaturatingNeg(long a0) {
-        return NonZeroISize.new_(a0).unwrap().saturatingNeg().get();
+        return new NonZeroISize(a0).saturatingNeg().get();
     }
 
     public static long nonzeroisizeSaturatingPow(long a0, int a1) {
-        return NonZeroISize.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroISize(a0).saturatingPow(a1).get();
     }
 
     public static long nonzeroisizeWrappingAbs(long a0) {
-        return NonZeroISize.new_(a0).unwrap().wrappingAbs().get();
+        return new NonZeroISize(a0).wrappingAbs().get();
     }
 
     public static long nonzeroisizeWrappingNeg(long a0) {
-        return NonZeroISize.new_(a0).unwrap().wrappingNeg().get();
+        return new NonZeroISize(a0).wrappingNeg().get();
     }
 
     public static long nonzeroisizeUnsignedAbs(long a0) {
-        return NonZeroISize.new_(a0).unwrap().unsignedAbs().get();
+        return new NonZeroISize(a0).unsignedAbs().get();
     }
 
     public static long nonzeroisizeCastUnsigned(long a0) {
-        return NonZeroISize.new_(a0).unwrap().castUnsigned().get();
+        return new NonZeroISize(a0).castUnsigned().get();
     }
 
     public static int nonzeroisizeCountOnes(long a0) {
-        return NonZeroISize.new_(a0).unwrap().countOnes().get();
+        return new NonZeroISize(a0).countOnes().get();
     }
 
     public static int nonzeroisizeLeadingZeros(long a0) {
-        return NonZeroISize.new_(a0).unwrap().leadingZeros();
+        return new NonZeroISize(a0).leadingZeros();
     }
 
     public static int nonzeroisizeTrailingZeros(long a0) {
-        return NonZeroISize.new_(a0).unwrap().trailingZeros();
+        return new NonZeroISize(a0).trailingZeros();
     }
 
     public static boolean nonzeroisizeIsNegative(long a0) {
-        return NonZeroISize.new_(a0).unwrap().isNegative();
+        return new NonZeroISize(a0).isNegative();
     }
 
     public static boolean nonzeroisizeIsPositive(long a0) {
-        return NonZeroISize.new_(a0).unwrap().isPositive();
+        return new NonZeroISize(a0).isPositive();
     }
 
     public static long nonzeroisizeAbs(long a0) {
-        return NonZeroISize.new_(a0).unwrap().abs().get();
+        return new NonZeroISize(a0).abs().get();
     }
 
     public static boolean nonzeroisizeEq(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().eq(NonZeroISize.new_(a1).unwrap());
+        return new NonZeroISize(a0).eq(new NonZeroISize(a1));
     }
 
     public static boolean nonzeroisizeNe(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().ne(NonZeroISize.new_(a1).unwrap());
+        return new NonZeroISize(a0).ne(new NonZeroISize(a1));
     }
 
     public static boolean nonzeroisizeLt(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().lt(NonZeroISize.new_(a1).unwrap());
+        return new NonZeroISize(a0).lt(new NonZeroISize(a1));
     }
 
     public static boolean nonzeroisizeLe(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().le(NonZeroISize.new_(a1).unwrap());
+        return new NonZeroISize(a0).le(new NonZeroISize(a1));
     }
 
     public static boolean nonzeroisizeGt(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().gt(NonZeroISize.new_(a1).unwrap());
+        return new NonZeroISize(a0).gt(new NonZeroISize(a1));
     }
 
     public static boolean nonzeroisizeGe(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().ge(NonZeroISize.new_(a1).unwrap());
+        return new NonZeroISize(a0).ge(new NonZeroISize(a1));
     }
 
     public static boolean nonzeroisizeCmpIsLt(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().cmp(NonZeroISize.new_(a1).unwrap()).isLt();
+        return new NonZeroISize(a0).cmp(new NonZeroISize(a1)).isLt();
     }
 
     public static boolean nonzeroisizeCmpIsGt(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().cmp(NonZeroISize.new_(a1).unwrap()).isGt();
+        return new NonZeroISize(a0).cmp(new NonZeroISize(a1)).isGt();
     }
 
     public static long nonzeroisizeMax(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().max(NonZeroISize.new_(a1).unwrap()).get();
+        return new NonZeroISize(a0).max(new NonZeroISize(a1)).get();
     }
 
     public static long nonzeroisizeMin(long a0, long a1) {
-        return NonZeroISize.new_(a0).unwrap().min(NonZeroISize.new_(a1).unwrap()).get();
+        return new NonZeroISize(a0).min(new NonZeroISize(a1)).get();
     }
 
     public static long nonzeroisizeClamp(long a0, long a1, long a2) {
-        return NonZeroISize.new_(a0).unwrap().clamp(NonZeroISize.new_(a1).unwrap(), NonZeroISize.new_(a2).unwrap()).get();
+        return new NonZeroISize(a0).clamp(new NonZeroISize(a1), new NonZeroISize(a2)).get();
     }
 
     public static long nonzeroisizeClone(long a0) {
-        return NonZeroISize.new_(a0).unwrap().clone().get();
+        return new NonZeroISize(a0).clone().get();
     }
 
     public static long nonzeroisizeNeg(long a0) {
-        return NonZeroISize.new_(a0).unwrap().neg().get();
+        return new NonZeroISize(a0).neg().get();
     }
 
     public static long nonzeroisizeFromI8(byte a0) {
-        return NonZeroISize.fromI8(NonZeroI8.new_(a0).unwrap()).get();
+        return NonZeroISize.fromI8(new NonZeroI8(a0)).get();
     }
 
     public static long nonzeroisizeFromI16(short a0) {
-        return NonZeroISize.fromI16(NonZeroI16.new_(a0).unwrap()).get();
+        return NonZeroISize.fromI16(new NonZeroI16(a0)).get();
     }
 
     public static long nonzeroisizeFromU8(byte a0) {
-        return NonZeroISize.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+        return NonZeroISize.fromU8(new NonZeroU8(a0)).get();
     }
 
     public static byte nonzerou8Get(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().get();
+        return new NonZeroU8(a0).get();
     }
 
     public static byte nonzerou8SaturatingMul(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().saturatingMul(NonZeroU8.new_(a1).unwrap()).get();
+        return new NonZeroU8(a0).saturatingMul(new NonZeroU8(a1)).get();
     }
 
     public static byte nonzerou8SaturatingPow(byte a0, int a1) {
-        return NonZeroU8.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroU8(a0).saturatingPow(a1).get();
     }
 
     public static byte nonzerou8SaturatingAdd(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().saturatingAdd(a1).get();
+        return new NonZeroU8(a0).saturatingAdd(a1).get();
     }
 
     public static byte nonzerou8CastSigned(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().castSigned().get();
+        return new NonZeroU8(a0).castSigned().get();
     }
 
     public static int nonzerou8CountOnes(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().countOnes().get();
+        return new NonZeroU8(a0).countOnes().get();
     }
 
     public static int nonzerou8LeadingZeros(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().leadingZeros();
+        return new NonZeroU8(a0).leadingZeros();
     }
 
     public static int nonzerou8TrailingZeros(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().trailingZeros();
+        return new NonZeroU8(a0).trailingZeros();
     }
 
     public static boolean nonzerou8IsPowerOfTwo(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().isPowerOfTwo();
+        return new NonZeroU8(a0).isPowerOfTwo();
     }
 
     public static byte nonzerou8DivCeil(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().divCeil(NonZeroU8.new_(a1).unwrap()).get();
+        return new NonZeroU8(a0).divCeil(new NonZeroU8(a1)).get();
     }
 
     public static int nonzerou8Ilog2(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().ilog2();
+        return new NonZeroU8(a0).ilog2();
     }
 
     public static int nonzerou8Ilog10(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().ilog10();
+        return new NonZeroU8(a0).ilog10();
     }
 
     public static byte nonzerou8Isqrt(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().isqrt().get();
+        return new NonZeroU8(a0).isqrt().get();
     }
 
     public static byte nonzerou8Midpoint(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().midpoint(NonZeroU8.new_(a1).unwrap()).get();
+        return new NonZeroU8(a0).midpoint(new NonZeroU8(a1)).get();
     }
 
     public static boolean nonzerou8Eq(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().eq(NonZeroU8.new_(a1).unwrap());
+        return new NonZeroU8(a0).eq(new NonZeroU8(a1));
     }
 
     public static boolean nonzerou8Ne(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().ne(NonZeroU8.new_(a1).unwrap());
+        return new NonZeroU8(a0).ne(new NonZeroU8(a1));
     }
 
     public static boolean nonzerou8Lt(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().lt(NonZeroU8.new_(a1).unwrap());
+        return new NonZeroU8(a0).lt(new NonZeroU8(a1));
     }
 
     public static boolean nonzerou8Le(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().le(NonZeroU8.new_(a1).unwrap());
+        return new NonZeroU8(a0).le(new NonZeroU8(a1));
     }
 
     public static boolean nonzerou8Gt(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().gt(NonZeroU8.new_(a1).unwrap());
+        return new NonZeroU8(a0).gt(new NonZeroU8(a1));
     }
 
     public static boolean nonzerou8Ge(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().ge(NonZeroU8.new_(a1).unwrap());
+        return new NonZeroU8(a0).ge(new NonZeroU8(a1));
     }
 
     public static boolean nonzerou8CmpIsLt(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().cmp(NonZeroU8.new_(a1).unwrap()).isLt();
+        return new NonZeroU8(a0).cmp(new NonZeroU8(a1)).isLt();
     }
 
     public static boolean nonzerou8CmpIsGt(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().cmp(NonZeroU8.new_(a1).unwrap()).isGt();
+        return new NonZeroU8(a0).cmp(new NonZeroU8(a1)).isGt();
     }
 
     public static byte nonzerou8Max(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().max(NonZeroU8.new_(a1).unwrap()).get();
+        return new NonZeroU8(a0).max(new NonZeroU8(a1)).get();
     }
 
     public static byte nonzerou8Min(byte a0, byte a1) {
-        return NonZeroU8.new_(a0).unwrap().min(NonZeroU8.new_(a1).unwrap()).get();
+        return new NonZeroU8(a0).min(new NonZeroU8(a1)).get();
     }
 
     public static byte nonzerou8Clamp(byte a0, byte a1, byte a2) {
-        return NonZeroU8.new_(a0).unwrap().clamp(NonZeroU8.new_(a1).unwrap(), NonZeroU8.new_(a2).unwrap()).get();
+        return new NonZeroU8(a0).clamp(new NonZeroU8(a1), new NonZeroU8(a2)).get();
     }
 
     public static byte nonzerou8Clone(byte a0) {
-        return NonZeroU8.new_(a0).unwrap().clone().get();
+        return new NonZeroU8(a0).clone().get();
     }
 
     public static char nonzerou16Get(char a0) {
-        return NonZeroU16.new_(a0).unwrap().get();
+        return new NonZeroU16(a0).get();
     }
 
     public static char nonzerou16SaturatingMul(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().saturatingMul(NonZeroU16.new_(a1).unwrap()).get();
+        return new NonZeroU16(a0).saturatingMul(new NonZeroU16(a1)).get();
     }
 
     public static char nonzerou16SaturatingPow(char a0, int a1) {
-        return NonZeroU16.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroU16(a0).saturatingPow(a1).get();
     }
 
     public static char nonzerou16SaturatingAdd(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().saturatingAdd(a1).get();
+        return new NonZeroU16(a0).saturatingAdd(a1).get();
     }
 
     public static short nonzerou16CastSigned(char a0) {
-        return NonZeroU16.new_(a0).unwrap().castSigned().get();
+        return new NonZeroU16(a0).castSigned().get();
     }
 
     public static int nonzerou16CountOnes(char a0) {
-        return NonZeroU16.new_(a0).unwrap().countOnes().get();
+        return new NonZeroU16(a0).countOnes().get();
     }
 
     public static int nonzerou16LeadingZeros(char a0) {
-        return NonZeroU16.new_(a0).unwrap().leadingZeros();
+        return new NonZeroU16(a0).leadingZeros();
     }
 
     public static int nonzerou16TrailingZeros(char a0) {
-        return NonZeroU16.new_(a0).unwrap().trailingZeros();
+        return new NonZeroU16(a0).trailingZeros();
     }
 
     public static boolean nonzerou16IsPowerOfTwo(char a0) {
-        return NonZeroU16.new_(a0).unwrap().isPowerOfTwo();
+        return new NonZeroU16(a0).isPowerOfTwo();
     }
 
     public static char nonzerou16DivCeil(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().divCeil(NonZeroU16.new_(a1).unwrap()).get();
+        return new NonZeroU16(a0).divCeil(new NonZeroU16(a1)).get();
     }
 
     public static int nonzerou16Ilog2(char a0) {
-        return NonZeroU16.new_(a0).unwrap().ilog2();
+        return new NonZeroU16(a0).ilog2();
     }
 
     public static int nonzerou16Ilog10(char a0) {
-        return NonZeroU16.new_(a0).unwrap().ilog10();
+        return new NonZeroU16(a0).ilog10();
     }
 
     public static char nonzerou16Isqrt(char a0) {
-        return NonZeroU16.new_(a0).unwrap().isqrt().get();
+        return new NonZeroU16(a0).isqrt().get();
     }
 
     public static char nonzerou16Midpoint(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().midpoint(NonZeroU16.new_(a1).unwrap()).get();
+        return new NonZeroU16(a0).midpoint(new NonZeroU16(a1)).get();
     }
 
     public static boolean nonzerou16Eq(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().eq(NonZeroU16.new_(a1).unwrap());
+        return new NonZeroU16(a0).eq(new NonZeroU16(a1));
     }
 
     public static boolean nonzerou16Ne(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().ne(NonZeroU16.new_(a1).unwrap());
+        return new NonZeroU16(a0).ne(new NonZeroU16(a1));
     }
 
     public static boolean nonzerou16Lt(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().lt(NonZeroU16.new_(a1).unwrap());
+        return new NonZeroU16(a0).lt(new NonZeroU16(a1));
     }
 
     public static boolean nonzerou16Le(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().le(NonZeroU16.new_(a1).unwrap());
+        return new NonZeroU16(a0).le(new NonZeroU16(a1));
     }
 
     public static boolean nonzerou16Gt(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().gt(NonZeroU16.new_(a1).unwrap());
+        return new NonZeroU16(a0).gt(new NonZeroU16(a1));
     }
 
     public static boolean nonzerou16Ge(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().ge(NonZeroU16.new_(a1).unwrap());
+        return new NonZeroU16(a0).ge(new NonZeroU16(a1));
     }
 
     public static boolean nonzerou16CmpIsLt(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().cmp(NonZeroU16.new_(a1).unwrap()).isLt();
+        return new NonZeroU16(a0).cmp(new NonZeroU16(a1)).isLt();
     }
 
     public static boolean nonzerou16CmpIsGt(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().cmp(NonZeroU16.new_(a1).unwrap()).isGt();
+        return new NonZeroU16(a0).cmp(new NonZeroU16(a1)).isGt();
     }
 
     public static char nonzerou16Max(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().max(NonZeroU16.new_(a1).unwrap()).get();
+        return new NonZeroU16(a0).max(new NonZeroU16(a1)).get();
     }
 
     public static char nonzerou16Min(char a0, char a1) {
-        return NonZeroU16.new_(a0).unwrap().min(NonZeroU16.new_(a1).unwrap()).get();
+        return new NonZeroU16(a0).min(new NonZeroU16(a1)).get();
     }
 
     public static char nonzerou16Clamp(char a0, char a1, char a2) {
-        return NonZeroU16.new_(a0).unwrap().clamp(NonZeroU16.new_(a1).unwrap(), NonZeroU16.new_(a2).unwrap()).get();
+        return new NonZeroU16(a0).clamp(new NonZeroU16(a1), new NonZeroU16(a2)).get();
     }
 
     public static char nonzerou16Clone(char a0) {
-        return NonZeroU16.new_(a0).unwrap().clone().get();
+        return new NonZeroU16(a0).clone().get();
     }
 
     public static char nonzerou16FromU8(byte a0) {
-        return NonZeroU16.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+        return NonZeroU16.fromU8(new NonZeroU8(a0)).get();
     }
 
     public static int nonzerou32Get(int a0) {
-        return NonZeroU32.new_(a0).unwrap().get();
+        return new NonZeroU32(a0).get();
     }
 
     public static int nonzerou32SaturatingMul(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().saturatingMul(NonZeroU32.new_(a1).unwrap()).get();
+        return new NonZeroU32(a0).saturatingMul(new NonZeroU32(a1)).get();
     }
 
     public static int nonzerou32SaturatingPow(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroU32(a0).saturatingPow(a1).get();
     }
 
     public static int nonzerou32SaturatingAdd(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().saturatingAdd(a1).get();
+        return new NonZeroU32(a0).saturatingAdd(a1).get();
     }
 
     public static int nonzerou32CastSigned(int a0) {
-        return NonZeroU32.new_(a0).unwrap().castSigned().get();
+        return new NonZeroU32(a0).castSigned().get();
     }
 
     public static int nonzerou32CountOnes(int a0) {
-        return NonZeroU32.new_(a0).unwrap().countOnes().get();
+        return new NonZeroU32(a0).countOnes().get();
     }
 
     public static int nonzerou32LeadingZeros(int a0) {
-        return NonZeroU32.new_(a0).unwrap().leadingZeros();
+        return new NonZeroU32(a0).leadingZeros();
     }
 
     public static int nonzerou32TrailingZeros(int a0) {
-        return NonZeroU32.new_(a0).unwrap().trailingZeros();
+        return new NonZeroU32(a0).trailingZeros();
     }
 
     public static boolean nonzerou32IsPowerOfTwo(int a0) {
-        return NonZeroU32.new_(a0).unwrap().isPowerOfTwo();
+        return new NonZeroU32(a0).isPowerOfTwo();
     }
 
     public static int nonzerou32DivCeil(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().divCeil(NonZeroU32.new_(a1).unwrap()).get();
+        return new NonZeroU32(a0).divCeil(new NonZeroU32(a1)).get();
     }
 
     public static int nonzerou32Ilog2(int a0) {
-        return NonZeroU32.new_(a0).unwrap().ilog2();
+        return new NonZeroU32(a0).ilog2();
     }
 
     public static int nonzerou32Ilog10(int a0) {
-        return NonZeroU32.new_(a0).unwrap().ilog10();
+        return new NonZeroU32(a0).ilog10();
     }
 
     public static int nonzerou32Isqrt(int a0) {
-        return NonZeroU32.new_(a0).unwrap().isqrt().get();
+        return new NonZeroU32(a0).isqrt().get();
     }
 
     public static int nonzerou32Midpoint(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().midpoint(NonZeroU32.new_(a1).unwrap()).get();
+        return new NonZeroU32(a0).midpoint(new NonZeroU32(a1)).get();
     }
 
     public static boolean nonzerou32Eq(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().eq(NonZeroU32.new_(a1).unwrap());
+        return new NonZeroU32(a0).eq(new NonZeroU32(a1));
     }
 
     public static boolean nonzerou32Ne(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().ne(NonZeroU32.new_(a1).unwrap());
+        return new NonZeroU32(a0).ne(new NonZeroU32(a1));
     }
 
     public static boolean nonzerou32Lt(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().lt(NonZeroU32.new_(a1).unwrap());
+        return new NonZeroU32(a0).lt(new NonZeroU32(a1));
     }
 
     public static boolean nonzerou32Le(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().le(NonZeroU32.new_(a1).unwrap());
+        return new NonZeroU32(a0).le(new NonZeroU32(a1));
     }
 
     public static boolean nonzerou32Gt(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().gt(NonZeroU32.new_(a1).unwrap());
+        return new NonZeroU32(a0).gt(new NonZeroU32(a1));
     }
 
     public static boolean nonzerou32Ge(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().ge(NonZeroU32.new_(a1).unwrap());
+        return new NonZeroU32(a0).ge(new NonZeroU32(a1));
     }
 
     public static boolean nonzerou32CmpIsLt(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().cmp(NonZeroU32.new_(a1).unwrap()).isLt();
+        return new NonZeroU32(a0).cmp(new NonZeroU32(a1)).isLt();
     }
 
     public static boolean nonzerou32CmpIsGt(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().cmp(NonZeroU32.new_(a1).unwrap()).isGt();
+        return new NonZeroU32(a0).cmp(new NonZeroU32(a1)).isGt();
     }
 
     public static int nonzerou32Max(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().max(NonZeroU32.new_(a1).unwrap()).get();
+        return new NonZeroU32(a0).max(new NonZeroU32(a1)).get();
     }
 
     public static int nonzerou32Min(int a0, int a1) {
-        return NonZeroU32.new_(a0).unwrap().min(NonZeroU32.new_(a1).unwrap()).get();
+        return new NonZeroU32(a0).min(new NonZeroU32(a1)).get();
     }
 
     public static int nonzerou32Clamp(int a0, int a1, int a2) {
-        return NonZeroU32.new_(a0).unwrap().clamp(NonZeroU32.new_(a1).unwrap(), NonZeroU32.new_(a2).unwrap()).get();
+        return new NonZeroU32(a0).clamp(new NonZeroU32(a1), new NonZeroU32(a2)).get();
     }
 
     public static int nonzerou32Clone(int a0) {
-        return NonZeroU32.new_(a0).unwrap().clone().get();
+        return new NonZeroU32(a0).clone().get();
     }
 
     public static int nonzerou32FromU8(byte a0) {
-        return NonZeroU32.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+        return NonZeroU32.fromU8(new NonZeroU8(a0)).get();
     }
 
     public static int nonzerou32FromU16(char a0) {
-        return NonZeroU32.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+        return NonZeroU32.fromU16(new NonZeroU16(a0)).get();
     }
 
     public static long nonzerou64Get(long a0) {
-        return NonZeroU64.new_(a0).unwrap().get();
+        return new NonZeroU64(a0).get();
     }
 
     public static long nonzerou64SaturatingMul(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().saturatingMul(NonZeroU64.new_(a1).unwrap()).get();
+        return new NonZeroU64(a0).saturatingMul(new NonZeroU64(a1)).get();
     }
 
     public static long nonzerou64SaturatingPow(long a0, int a1) {
-        return NonZeroU64.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroU64(a0).saturatingPow(a1).get();
     }
 
     public static long nonzerou64SaturatingAdd(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().saturatingAdd(a1).get();
+        return new NonZeroU64(a0).saturatingAdd(a1).get();
     }
 
     public static long nonzerou64CastSigned(long a0) {
-        return NonZeroU64.new_(a0).unwrap().castSigned().get();
+        return new NonZeroU64(a0).castSigned().get();
     }
 
     public static int nonzerou64CountOnes(long a0) {
-        return NonZeroU64.new_(a0).unwrap().countOnes().get();
+        return new NonZeroU64(a0).countOnes().get();
     }
 
     public static int nonzerou64LeadingZeros(long a0) {
-        return NonZeroU64.new_(a0).unwrap().leadingZeros();
+        return new NonZeroU64(a0).leadingZeros();
     }
 
     public static int nonzerou64TrailingZeros(long a0) {
-        return NonZeroU64.new_(a0).unwrap().trailingZeros();
+        return new NonZeroU64(a0).trailingZeros();
     }
 
     public static boolean nonzerou64IsPowerOfTwo(long a0) {
-        return NonZeroU64.new_(a0).unwrap().isPowerOfTwo();
+        return new NonZeroU64(a0).isPowerOfTwo();
     }
 
     public static long nonzerou64DivCeil(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().divCeil(NonZeroU64.new_(a1).unwrap()).get();
+        return new NonZeroU64(a0).divCeil(new NonZeroU64(a1)).get();
     }
 
     public static int nonzerou64Ilog2(long a0) {
-        return NonZeroU64.new_(a0).unwrap().ilog2();
+        return new NonZeroU64(a0).ilog2();
     }
 
     public static int nonzerou64Ilog10(long a0) {
-        return NonZeroU64.new_(a0).unwrap().ilog10();
+        return new NonZeroU64(a0).ilog10();
     }
 
     public static long nonzerou64Isqrt(long a0) {
-        return NonZeroU64.new_(a0).unwrap().isqrt().get();
+        return new NonZeroU64(a0).isqrt().get();
     }
 
     public static long nonzerou64Midpoint(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().midpoint(NonZeroU64.new_(a1).unwrap()).get();
+        return new NonZeroU64(a0).midpoint(new NonZeroU64(a1)).get();
     }
 
     public static boolean nonzerou64Eq(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().eq(NonZeroU64.new_(a1).unwrap());
+        return new NonZeroU64(a0).eq(new NonZeroU64(a1));
     }
 
     public static boolean nonzerou64Ne(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().ne(NonZeroU64.new_(a1).unwrap());
+        return new NonZeroU64(a0).ne(new NonZeroU64(a1));
     }
 
     public static boolean nonzerou64Lt(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().lt(NonZeroU64.new_(a1).unwrap());
+        return new NonZeroU64(a0).lt(new NonZeroU64(a1));
     }
 
     public static boolean nonzerou64Le(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().le(NonZeroU64.new_(a1).unwrap());
+        return new NonZeroU64(a0).le(new NonZeroU64(a1));
     }
 
     public static boolean nonzerou64Gt(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().gt(NonZeroU64.new_(a1).unwrap());
+        return new NonZeroU64(a0).gt(new NonZeroU64(a1));
     }
 
     public static boolean nonzerou64Ge(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().ge(NonZeroU64.new_(a1).unwrap());
+        return new NonZeroU64(a0).ge(new NonZeroU64(a1));
     }
 
     public static boolean nonzerou64CmpIsLt(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().cmp(NonZeroU64.new_(a1).unwrap()).isLt();
+        return new NonZeroU64(a0).cmp(new NonZeroU64(a1)).isLt();
     }
 
     public static boolean nonzerou64CmpIsGt(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().cmp(NonZeroU64.new_(a1).unwrap()).isGt();
+        return new NonZeroU64(a0).cmp(new NonZeroU64(a1)).isGt();
     }
 
     public static long nonzerou64Max(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().max(NonZeroU64.new_(a1).unwrap()).get();
+        return new NonZeroU64(a0).max(new NonZeroU64(a1)).get();
     }
 
     public static long nonzerou64Min(long a0, long a1) {
-        return NonZeroU64.new_(a0).unwrap().min(NonZeroU64.new_(a1).unwrap()).get();
+        return new NonZeroU64(a0).min(new NonZeroU64(a1)).get();
     }
 
     public static long nonzerou64Clamp(long a0, long a1, long a2) {
-        return NonZeroU64.new_(a0).unwrap().clamp(NonZeroU64.new_(a1).unwrap(), NonZeroU64.new_(a2).unwrap()).get();
+        return new NonZeroU64(a0).clamp(new NonZeroU64(a1), new NonZeroU64(a2)).get();
     }
 
     public static long nonzerou64Clone(long a0) {
-        return NonZeroU64.new_(a0).unwrap().clone().get();
+        return new NonZeroU64(a0).clone().get();
     }
 
     public static long nonzerou64FromU8(byte a0) {
-        return NonZeroU64.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+        return NonZeroU64.fromU8(new NonZeroU8(a0)).get();
     }
 
     public static long nonzerou64FromU16(char a0) {
-        return NonZeroU64.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+        return NonZeroU64.fromU16(new NonZeroU16(a0)).get();
     }
 
     public static long nonzerou64FromU32(int a0) {
-        return NonZeroU64.fromU32(NonZeroU32.new_(a0).unwrap()).get();
+        return NonZeroU64.fromU32(new NonZeroU32(a0)).get();
     }
 
     public static long nonzerousizeGet(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().get();
+        return new NonZeroUSize(a0).get();
     }
 
     public static long nonzerousizeSaturatingMul(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().saturatingMul(NonZeroUSize.new_(a1).unwrap()).get();
+        return new NonZeroUSize(a0).saturatingMul(new NonZeroUSize(a1)).get();
     }
 
     public static long nonzerousizeSaturatingPow(long a0, int a1) {
-        return NonZeroUSize.new_(a0).unwrap().saturatingPow(a1).get();
+        return new NonZeroUSize(a0).saturatingPow(a1).get();
     }
 
     public static long nonzerousizeSaturatingAdd(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().saturatingAdd(a1).get();
+        return new NonZeroUSize(a0).saturatingAdd(a1).get();
     }
 
     public static long nonzerousizeCastSigned(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().castSigned().get();
+        return new NonZeroUSize(a0).castSigned().get();
     }
 
     public static int nonzerousizeCountOnes(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().countOnes().get();
+        return new NonZeroUSize(a0).countOnes().get();
     }
 
     public static int nonzerousizeLeadingZeros(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().leadingZeros();
+        return new NonZeroUSize(a0).leadingZeros();
     }
 
     public static int nonzerousizeTrailingZeros(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().trailingZeros();
+        return new NonZeroUSize(a0).trailingZeros();
     }
 
     public static boolean nonzerousizeIsPowerOfTwo(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().isPowerOfTwo();
+        return new NonZeroUSize(a0).isPowerOfTwo();
     }
 
     public static long nonzerousizeDivCeil(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().divCeil(NonZeroUSize.new_(a1).unwrap()).get();
+        return new NonZeroUSize(a0).divCeil(new NonZeroUSize(a1)).get();
     }
 
     public static int nonzerousizeIlog2(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().ilog2();
+        return new NonZeroUSize(a0).ilog2();
     }
 
     public static int nonzerousizeIlog10(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().ilog10();
+        return new NonZeroUSize(a0).ilog10();
     }
 
     public static long nonzerousizeIsqrt(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().isqrt().get();
+        return new NonZeroUSize(a0).isqrt().get();
     }
 
     public static long nonzerousizeMidpoint(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().midpoint(NonZeroUSize.new_(a1).unwrap()).get();
+        return new NonZeroUSize(a0).midpoint(new NonZeroUSize(a1)).get();
     }
 
     public static boolean nonzerousizeEq(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().eq(NonZeroUSize.new_(a1).unwrap());
+        return new NonZeroUSize(a0).eq(new NonZeroUSize(a1));
     }
 
     public static boolean nonzerousizeNe(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().ne(NonZeroUSize.new_(a1).unwrap());
+        return new NonZeroUSize(a0).ne(new NonZeroUSize(a1));
     }
 
     public static boolean nonzerousizeLt(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().lt(NonZeroUSize.new_(a1).unwrap());
+        return new NonZeroUSize(a0).lt(new NonZeroUSize(a1));
     }
 
     public static boolean nonzerousizeLe(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().le(NonZeroUSize.new_(a1).unwrap());
+        return new NonZeroUSize(a0).le(new NonZeroUSize(a1));
     }
 
     public static boolean nonzerousizeGt(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().gt(NonZeroUSize.new_(a1).unwrap());
+        return new NonZeroUSize(a0).gt(new NonZeroUSize(a1));
     }
 
     public static boolean nonzerousizeGe(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().ge(NonZeroUSize.new_(a1).unwrap());
+        return new NonZeroUSize(a0).ge(new NonZeroUSize(a1));
     }
 
     public static boolean nonzerousizeCmpIsLt(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().cmp(NonZeroUSize.new_(a1).unwrap()).isLt();
+        return new NonZeroUSize(a0).cmp(new NonZeroUSize(a1)).isLt();
     }
 
     public static boolean nonzerousizeCmpIsGt(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().cmp(NonZeroUSize.new_(a1).unwrap()).isGt();
+        return new NonZeroUSize(a0).cmp(new NonZeroUSize(a1)).isGt();
     }
 
     public static long nonzerousizeMax(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().max(NonZeroUSize.new_(a1).unwrap()).get();
+        return new NonZeroUSize(a0).max(new NonZeroUSize(a1)).get();
     }
 
     public static long nonzerousizeMin(long a0, long a1) {
-        return NonZeroUSize.new_(a0).unwrap().min(NonZeroUSize.new_(a1).unwrap()).get();
+        return new NonZeroUSize(a0).min(new NonZeroUSize(a1)).get();
     }
 
     public static long nonzerousizeClamp(long a0, long a1, long a2) {
-        return NonZeroUSize.new_(a0).unwrap().clamp(NonZeroUSize.new_(a1).unwrap(), NonZeroUSize.new_(a2).unwrap()).get();
+        return new NonZeroUSize(a0).clamp(new NonZeroUSize(a1), new NonZeroUSize(a2)).get();
     }
 
     public static long nonzerousizeClone(long a0) {
-        return NonZeroUSize.new_(a0).unwrap().clone().get();
+        return new NonZeroUSize(a0).clone().get();
     }
 
     public static long nonzerousizeFromU8(byte a0) {
-        return NonZeroUSize.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+        return NonZeroUSize.fromU8(new NonZeroU8(a0)).get();
     }
 
     public static long nonzerousizeFromU16(char a0) {
-        return NonZeroUSize.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+        return NonZeroUSize.fromU16(new NonZeroU16(a0)).get();
     }
 }

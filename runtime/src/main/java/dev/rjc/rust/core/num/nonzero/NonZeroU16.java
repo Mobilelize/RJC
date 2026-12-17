@@ -31,8 +31,12 @@ public final class NonZeroU16 {
     @Rust("core::num::NonZero<u16>::MIN")
     public static final NonZeroU16 MIN = new NonZeroU16((char) (1));
 
-    /** Only functions of this package make a value, so the invariant of the Rust type holds. */
-    NonZeroU16(char value) {
+    /**
+     * A value that is not zero; zero is a {@link Panic}. Not a Rust function: it is {@code NonZero::new(value).unwrap()}.
+     * {@link #tryNew} gives an Option.
+     */
+    public NonZeroU16(char value) {
+        if (value == 0) throw new Panic("NonZeroU16 cannot be zero");
         this._0 = value;
     }
 
@@ -53,7 +57,7 @@ public final class NonZeroU16 {
      * {@code core::num::NonZero::new}: {@code impl<T: ZeroablePrimitive> const fn(n: T) -> Option<Self>}.
      */
     @Rust(value = "core::num::NonZero::new", part = "NonZero<u16>")
-    public static Option<NonZeroU16> new_(char n) {
+    public static Option<NonZeroU16> tryNew(char n) {
         return n == 0 ? Option.none() : Option.some(new NonZeroU16(n));
     }
 
@@ -300,7 +304,7 @@ public final class NonZeroU16 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u16>")
     public NonZeroU16 clone() {
-        return new NonZeroU16(_0);
+        return this;
     }
 
     /**

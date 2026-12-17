@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 5110 | provided | has a Java counterpart (@Rust) |
+| 5165 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7649 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7621 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2242 | open | stable, safe, on every target, no Java counterpart yet |
+| 2215 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -271,6 +271,17 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::sync::RwLockWriteGuard` | 1 of 1 | 1 of 3 |
 | `std::sync::TryLockError` | 2 of 2 | 2 of 2 |
 | `std::sync::WaitTimeoutResult` | 1 of 1 | 1 of 1 |
+| `std::sync::mpsc::IntoIter` | 0 of 0 | 0 of 0 |
+| `std::sync::mpsc::Iter` | 0 of 0 | 0 of 0 |
+| `std::sync::mpsc::Receiver` | 5 of 5 | 5 of 6 |
+| `std::sync::mpsc::RecvError` | 0 of 0 | 0 of 0 |
+| `std::sync::mpsc::RecvTimeoutError` | 2 of 2 | 2 of 2 |
+| `std::sync::mpsc::SendError` | 0 of 0 | 0 of 0 |
+| `std::sync::mpsc::Sender` | 1 of 1 | 1 of 1 |
+| `std::sync::mpsc::SyncSender` | 2 of 2 | 2 of 2 |
+| `std::sync::mpsc::TryIter` | 0 of 0 | 0 of 0 |
+| `std::sync::mpsc::TryRecvError` | 2 of 2 | 2 of 2 |
+| `std::sync::mpsc::TrySendError` | 2 of 2 | 2 of 2 |
 | `std::time::Instant` | 7 of 7 | 7 of 7 |
 | `std::time::SystemTime` | 6 of 6 | 6 of 8 |
 | `std::time::SystemTimeError` | 1 of 1 | 1 of 1 |
@@ -2769,6 +2780,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I8.clone` | part: i8 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.ISize.clone` | part: isize |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.OnceLock.clone` | part: std::sync::OnceLock; adapted: T: Clone is the clone of a library value; a class of the program has none |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SendError.clone` | part: std::sync::mpsc::SendError |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.Sender.clone` | part: std::sync::mpsc::Sender |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SyncSender.clone` | part: std::sync::mpsc::SyncSender |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.Instant.clone` | part: std::time::Instant |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTime.clone` | part: std::time::SystemTime |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTimeError.clone` | part: std::time::SystemTimeError |
@@ -3125,6 +3139,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.ISize.eq` | part: isize |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | part: std::sync::OnceLock |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | part: std::sync::WaitTimeoutResult |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvError.eq` | part: std::sync::mpsc::RecvError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError.eq` | part: std::sync::mpsc::RecvTimeoutError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.SendError.eq` | part: std::sync::mpsc::SendError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.eq` | part: std::sync::mpsc::TryRecvError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.TrySendError.eq` | part: std::sync::mpsc::TrySendError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.Instant.eq` | part: std::time::Instant |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.SystemTime.eq` | part: std::time::SystemTime |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.Str.eq` | part: str |
@@ -3606,6 +3625,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.OnceLock.from` | part: std::sync::OnceLock |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | part: std::sync::RwLock |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.TryLockError.from` | part: std::sync::TryLockError |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError.from` | part: std::sync::mpsc::RecvTimeoutError |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.from` | part: std::sync::mpsc::TryRecvError |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.mpsc.TrySendError.from` | part: std::sync::mpsc::TrySendError |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromBool` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromChar` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU16` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
@@ -4235,6 +4257,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.intoIter` | part: VecDeque<u64>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.intoIter` | part: VecDeque<u8>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.intoIter` | part: VecDeque<usize>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.sync.mpsc.Receiver.intoIter` | part: std::sync::mpsc::Receiver; adapted: Java has no associated type: the item type is the type parameter T |
 | `core::iter::Iterator` | `dev.rjc.rust.core.iter.Iterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Iterator::Item` | `dev.rjc.rust.core.iter.Iterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.iter.Iterator.all` |  |
@@ -4861,6 +4884,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIntoIter.next` | part: result::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIter.next` | part: result::Iter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIterMut.next` | part: result::IterMut |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter.next` | part: std::sync::mpsc::IntoIter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter.next` | part: std::sync::mpsc::Iter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter.next` | part: std::sync::mpsc::TryIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.str.iter.StrBytes.next` | part: str::Bytes |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.str.iter.StrCharIndices.next` | part: str::CharIndices |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.str.iter.StrChars.next` | part: str::Chars |
@@ -5365,7 +5391,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::net::SocketAddr::ip` | `dev.rjc.rust.core.net.SocketAddr.ip` |  |
 | `core::net::SocketAddr::is_ipv4` | `dev.rjc.rust.core.net.SocketAddr.isIpv4` |  |
 | `core::net::SocketAddr::is_ipv6` | `dev.rjc.rust.core.net.SocketAddr.isIpv6` |  |
-| `core::net::SocketAddr::new` | `dev.rjc.rust.core.net.SocketAddr.new_` |  |
+| `core::net::SocketAddr::new` | `dev.rjc.rust.core.net.SocketAddr.of` |  |
 | `core::net::SocketAddr::port` | `dev.rjc.rust.core.net.SocketAddr.port` |  |
 | `core::net::SocketAddr::set_ip` | `dev.rjc.rust.core.net.SocketAddr.setIp` | adapted: the &mut self is the Place that holds the value |
 | `core::net::SocketAddr::set_port` | `dev.rjc.rust.core.net.SocketAddr.setPort` | adapted: the &mut self is the Place that holds the value |
@@ -5421,18 +5447,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.get` | part: NonZero<u64> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.get` | part: NonZero<u8> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.get` | part: NonZero<usize> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.new_` | part: NonZero<i128> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.new_` | part: NonZero<i16> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.new_` | part: NonZero<i32> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI64.new_` | part: NonZero<i64> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI8.new_` | part: NonZero<i8> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroISize.new_` | part: NonZero<isize> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU128.new_` | part: NonZero<u128> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU16.new_` | part: NonZero<u16> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU32.new_` | part: NonZero<u32> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.new_` | part: NonZero<u64> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.new_` | part: NonZero<u8> |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.new_` | part: NonZero<usize> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.tryNew` | part: NonZero<i128> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.tryNew` | part: NonZero<i16> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.tryNew` | part: NonZero<i32> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI64.tryNew` | part: NonZero<i64> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI8.tryNew` | part: NonZero<i8> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroISize.tryNew` | part: NonZero<isize> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU128.tryNew` | part: NonZero<u128> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU16.tryNew` | part: NonZero<u16> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU32.tryNew` | part: NonZero<u32> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.tryNew` | part: NonZero<u64> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.tryNew` | part: NonZero<u8> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.tryNew` | part: NonZero<usize> |
 | `core::num::NonZero<i128>::BITS` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.BITS` |  |
 | `core::num::NonZero<i128>::MAX` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.MAX` |  |
 | `core::num::NonZero<i128>::MIN` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.MIN` |  |
@@ -8197,6 +8223,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `impl core::clone::Clone for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::clone::Clone for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
+| `impl core::clone::Clone for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
+| `impl core::clone::Clone for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
+| `impl core::clone::Clone for std::sync::mpsc::SendError<T>` | `dev.rjc.rust.std.sync.mpsc.SendError` |  |
+| `impl core::clone::Clone for std::sync::mpsc::Sender<T>` | `dev.rjc.rust.std.sync.mpsc.Sender` |  |
+| `impl core::clone::Clone for std::sync::mpsc::SyncSender<T>` | `dev.rjc.rust.std.sync.mpsc.SyncSender` |  |
+| `impl core::clone::Clone for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
 | `impl core::clone::Clone for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::clone::Clone for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::clone::Clone for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
@@ -8221,6 +8253,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Eq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::Eq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
+| `impl core::cmp::Eq for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
+| `impl core::cmp::Eq for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
+| `impl core::cmp::Eq for std::sync::mpsc::SendError<T>` | `dev.rjc.rust.std.sync.mpsc.SendError` |  |
+| `impl core::cmp::Eq for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
+| `impl core::cmp::Eq for std::sync::mpsc::TrySendError<T>` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
 | `impl core::cmp::Eq for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::Eq for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::Ord for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
@@ -8370,6 +8407,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `impl core::cmp::PartialEq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::PartialEq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
+| `impl core::cmp::PartialEq for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
+| `impl core::cmp::PartialEq for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
+| `impl core::cmp::PartialEq for std::sync::mpsc::SendError<T>` | `dev.rjc.rust.std.sync.mpsc.SendError` |  |
+| `impl core::cmp::PartialEq for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
+| `impl core::cmp::PartialEq for std::sync::mpsc::TrySendError<T>` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
 | `impl core::cmp::PartialEq for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::PartialEq for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::PartialEq for u128` | `dev.rjc.rust.primitive.U128` |  |
@@ -8732,6 +8774,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
 | `impl core::fmt::Display for std::sync::RwLockWriteGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockWriteGuard` |  |
 | `impl core::fmt::Display for std::sync::TryLockError<T>` | `dev.rjc.rust.std.sync.TryLockError` |  |
+| `impl core::fmt::Display for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
+| `impl core::fmt::Display for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
+| `impl core::fmt::Display for std::sync::mpsc::SendError<T>` | `dev.rjc.rust.std.sync.mpsc.SendError` |  |
+| `impl core::fmt::Display for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
+| `impl core::fmt::Display for std::sync::mpsc::TrySendError<T>` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
 | `impl core::fmt::Display for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9151,6 +9198,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::IntoIterator for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecUSize` | part: Vec<usize> |
 | `impl core::iter::IntoIterator for core::option::Option<T>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
 | `impl core::iter::IntoIterator for core::result::Result<T, E>` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
+| `impl core::iter::IntoIterator for std::sync::mpsc::Receiver<T>` | `dev.rjc.rust.std.sync.mpsc.Receiver` |  |
 | `impl core::iter::Iterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9346,6 +9394,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for std::collections::hash_set::Iter<'a, K>` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for std::collections::hash_set::SymmetricDifference<'a, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for std::collections::hash_set::Union<'a, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::sync::mpsc::IntoIter<T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter` | adapted: Java has no associated type: the item type is the type parameter T |
+| `impl core::iter::Iterator for std::sync::mpsc::Iter<'a, T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter` | adapted: Java has no associated type: the item type is the type parameter T |
+| `impl core::iter::Iterator for std::sync::mpsc::TryIter<'a, T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter` | adapted: Java has no associated type: the item type is the type parameter T |
 | `impl core::iter::Product<Option<U>> for core::option::Option<T>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
 | `impl core::iter::Product<core::result::Result<U, E>> for core::result::Result<T, E>` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
 | `impl core::iter::Sum<Option<U>> for core::option::Option<T>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
@@ -9458,6 +9509,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::TrustedLen for core::slice::Windows<'_, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::str::Bytes<'_>` | `dev.rjc.rust.core.str.iter.StrBytes` | unstable trusted_len |
 | `impl core::marker::Copy for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
+| `impl core::marker::Copy for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
+| `impl core::marker::Copy for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
+| `impl core::marker::Copy for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
 | `impl core::marker::Copy for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::marker::Copy for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::ops::Add for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.saturating.SaturatingI128` |  |
@@ -12893,6 +12947,33 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::sync::TryLockError::WouldBlock` | `dev.rjc.rust.std.sync.TryLockError.WouldBlock` |  |
 | `std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `std::sync::WaitTimeoutResult::timed_out` | `dev.rjc.rust.std.sync.WaitTimeoutResult.timedOut` |  |
+| `std::sync::mpsc::IntoIter` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter` | adapted: Java has no associated type: the item type is the type parameter T |
+| `std::sync::mpsc::Iter` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter` | adapted: Java has no associated type: the item type is the type parameter T |
+| `std::sync::mpsc::Receiver` | `dev.rjc.rust.std.sync.mpsc.Receiver` |  |
+| `std::sync::mpsc::Receiver::iter` | `dev.rjc.rust.std.sync.mpsc.Receiver.iter` |  |
+| `std::sync::mpsc::Receiver::recv` | `dev.rjc.rust.std.sync.mpsc.Receiver.recv` |  |
+| `std::sync::mpsc::Receiver::recv_timeout` | `dev.rjc.rust.std.sync.mpsc.Receiver.recvTimeout` |  |
+| `std::sync::mpsc::Receiver::try_iter` | `dev.rjc.rust.std.sync.mpsc.Receiver.tryIter` |  |
+| `std::sync::mpsc::Receiver::try_recv` | `dev.rjc.rust.std.sync.mpsc.Receiver.tryRecv` |  |
+| `std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
+| `std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
+| `std::sync::mpsc::RecvTimeoutError::Disconnected` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError.Disconnected` |  |
+| `std::sync::mpsc::RecvTimeoutError::Timeout` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError.Timeout` |  |
+| `std::sync::mpsc::SendError` | `dev.rjc.rust.std.sync.mpsc.SendError` |  |
+| `std::sync::mpsc::Sender` | `dev.rjc.rust.std.sync.mpsc.Sender` |  |
+| `std::sync::mpsc::Sender::send` | `dev.rjc.rust.std.sync.mpsc.Sender.send` |  |
+| `std::sync::mpsc::SyncSender` | `dev.rjc.rust.std.sync.mpsc.SyncSender` |  |
+| `std::sync::mpsc::SyncSender::send` | `dev.rjc.rust.std.sync.mpsc.SyncSender.send` |  |
+| `std::sync::mpsc::SyncSender::try_send` | `dev.rjc.rust.std.sync.mpsc.SyncSender.trySend` |  |
+| `std::sync::mpsc::TryIter` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter` | adapted: Java has no associated type: the item type is the type parameter T |
+| `std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
+| `std::sync::mpsc::TryRecvError::Disconnected` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.Disconnected` |  |
+| `std::sync::mpsc::TryRecvError::Empty` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.Empty` |  |
+| `std::sync::mpsc::TrySendError` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
+| `std::sync::mpsc::TrySendError::Disconnected` | `dev.rjc.rust.std.sync.mpsc.TrySendError.Disconnected` |  |
+| `std::sync::mpsc::TrySendError::Full` | `dev.rjc.rust.std.sync.mpsc.TrySendError.Full` |  |
+| `std::sync::mpsc::channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.channel` |  |
+| `std::sync::mpsc::sync_channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.syncChannel` | adapted: a bound that Rust could not allocate is accepted here, as the queue grows with its values |
 | `std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `std::time::Instant::checked_add` | `dev.rjc.rust.std.time.Instant.checkedAdd` |  |
 | `std::time::Instant::checked_duration_since` | `dev.rjc.rust.std.time.Instant.checkedDurationSince` | adapted: on Windows a difference of one tick of the counter counts as none; the tick is taken as 100 ns |
@@ -16065,6 +16146,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | `byte(byte)` | `byte(byte)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | `long(long)` | `long(long)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.OnceLock.clone` | `OnceLock<T>()` | `OnceLock<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SendError.clone` | `SendError<T>()` | `SendError<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.Sender.clone` | `Sender<T>()` | `Sender<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SyncSender.clone` | `SyncSender<T>()` | `SyncSender<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.Instant.clone` | `Instant()` | `Instant()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTime.clone` | `SystemTime()` | `SystemTime()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTimeError.clone` | `SystemTimeError()` | `SystemTimeError()` | same |
@@ -16418,6 +16502,11 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | `boolean(OnceLock<T>)` | `boolean(OnceLock<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | `boolean(WaitTimeoutResult)` | `boolean(WaitTimeoutResult)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvError.eq` | `boolean(RecvError)` | `boolean(RecvError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError.eq` | `boolean(RecvTimeoutError)` | `boolean(RecvTimeoutError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.SendError.eq` | `boolean(SendError<T>)` | `boolean(SendError<T>)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.eq` | `boolean(TryRecvError)` | `boolean(TryRecvError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.TrySendError.eq` | `boolean(TrySendError<T>)` | `boolean(TrySendError<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.Instant.eq` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.SystemTime.eq` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecF32.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
@@ -16911,6 +17000,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.OnceLock.from` | `OnceLock<T>(T)` | `OnceLock<T>(T)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | `RwLock<T>(T)` | `RwLock<T>(T)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.TryLockError.from` | `TryLockError<T>(PoisonError<T>)` | `TryLockError<T>(PoisonError<T>)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError.from` | `RecvTimeoutError(RecvError)` | `RecvTimeoutError(RecvError)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.from` | `TryRecvError(RecvError)` | `TryRecvError(RecvError)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.mpsc.TrySendError.from` | `TrySendError<T>(SendError<T>)` | `TrySendError<T>(SendError<T>)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.tryFromIsize` | `Result<I128, TryFromIntError>(long)` | `Result<I128,TryFromIntError>(long)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.tryFromU128` | `Result<I128, TryFromIntError>(U128)` | `Result<I128,TryFromIntError>(U128)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.tryFromUsize` | `Result<I128, TryFromIntError>(long)` | `Result<I128,TryFromIntError>(long)` | same |
@@ -17505,6 +17597,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `HashSetIntoIter<Long>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `HashSetIntoIter<Byte>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `HashSetIntoIter<Long>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.sync.mpsc.Receiver.intoIter` | `no rule: T: no Java class is tagged for this Rust type` | `ReceiverIntoIter<T>()` | differs, stated |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.iter.Iterator.all` | `boolean(Predicate<T>)` | `boolean(Predicate<T>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.iter.IterF32.all` | `boolean(Predicate<Float>)` | `boolean(Predicate<Float>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.iter.IterF64.all` | `boolean(Predicate<Double>)` | `boolean(Predicate<Double>)` | same |
@@ -18158,6 +18251,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.iter.Iterator.nth` | `Option<T>(long)` | `Option<T>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.range.RangeI16.nth` | `Option<Short>(long)` | `Option<Short>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.range.RangeI32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
@@ -18600,7 +18696,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::net::SocketAddr::ip` | `dev.rjc.rust.core.net.SocketAddr.ip` | `IpAddr()` | `IpAddr()` | same |
 | `core::net::SocketAddr::is_ipv4` | `dev.rjc.rust.core.net.SocketAddr.isIpv4` | `boolean()` | `boolean()` | same |
 | `core::net::SocketAddr::is_ipv6` | `dev.rjc.rust.core.net.SocketAddr.isIpv6` | `boolean()` | `boolean()` | same |
-| `core::net::SocketAddr::new` | `dev.rjc.rust.core.net.SocketAddr.new_` | `SocketAddr(IpAddr, char)` | `SocketAddr(IpAddr, char)` | same |
+| `core::net::SocketAddr::new` | `dev.rjc.rust.core.net.SocketAddr.of` | `SocketAddr(IpAddr, char)` | `SocketAddr(IpAddr, char)` | same |
 | `core::net::SocketAddr::port` | `dev.rjc.rust.core.net.SocketAddr.port` | `char()` | `char()` | same |
 | `core::net::SocketAddr::set_ip` | `dev.rjc.rust.core.net.SocketAddr.setIp` | `void(IpAddr)` | `void(Place<SocketAddr>, IpAddr)` | differs, stated |
 | `core::net::SocketAddr::set_port` | `dev.rjc.rust.core.net.SocketAddr.setPort` | `void(char)` | `void(Place<SocketAddr>, char)` | differs, stated |
@@ -18630,18 +18726,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.get` | `long()` | `long()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.get` | `byte()` | `byte()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.get` | `long()` | `long()` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.new_` | `Option<NonZeroI128>(I128)` | `Option<NonZeroI128>(I128)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.new_` | `Option<NonZeroI16>(short)` | `Option<NonZeroI16>(short)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.new_` | `Option<NonZeroI32>(int)` | `Option<NonZeroI32>(int)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI64.new_` | `Option<NonZeroI64>(long)` | `Option<NonZeroI64>(long)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI8.new_` | `Option<NonZeroI8>(byte)` | `Option<NonZeroI8>(byte)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroISize.new_` | `Option<NonZeroISize>(long)` | `Option<NonZeroISize>(long)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU128.new_` | `Option<NonZeroU128>(U128)` | `Option<NonZeroU128>(U128)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU16.new_` | `Option<NonZeroU16>(char)` | `Option<NonZeroU16>(char)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU32.new_` | `Option<NonZeroU32>(int)` | `Option<NonZeroU32>(int)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.new_` | `Option<NonZeroU64>(long)` | `Option<NonZeroU64>(long)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.new_` | `Option<NonZeroU8>(byte)` | `Option<NonZeroU8>(byte)` | same |
-| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.new_` | `Option<NonZeroUSize>(long)` | `Option<NonZeroUSize>(long)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.tryNew` | `Option<NonZeroI128>(I128)` | `Option<NonZeroI128>(I128)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.tryNew` | `Option<NonZeroI16>(short)` | `Option<NonZeroI16>(short)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.tryNew` | `Option<NonZeroI32>(int)` | `Option<NonZeroI32>(int)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI64.tryNew` | `Option<NonZeroI64>(long)` | `Option<NonZeroI64>(long)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroI8.tryNew` | `Option<NonZeroI8>(byte)` | `Option<NonZeroI8>(byte)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroISize.tryNew` | `Option<NonZeroISize>(long)` | `Option<NonZeroISize>(long)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU128.tryNew` | `Option<NonZeroU128>(U128)` | `Option<NonZeroU128>(U128)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU16.tryNew` | `Option<NonZeroU16>(char)` | `Option<NonZeroU16>(char)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU32.tryNew` | `Option<NonZeroU32>(int)` | `Option<NonZeroU32>(int)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.tryNew` | `Option<NonZeroU64>(long)` | `Option<NonZeroU64>(long)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.tryNew` | `Option<NonZeroU8>(byte)` | `Option<NonZeroU8>(byte)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.tryNew` | `Option<NonZeroUSize>(long)` | `Option<NonZeroUSize>(long)` | same |
 | `core::num::NonZero<i128>::abs` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.abs` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::num::NonZero<i128>::cast_unsigned` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.castUnsigned` | `NonZeroU128()` | `NonZeroU128()` | same |
 | `core::num::NonZero<i128>::checked_abs` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.checkedAbs` | `Option<NonZeroI128>()` | `Option<NonZeroI128>()` | same |
@@ -23555,6 +23651,16 @@ the method or its class; an unstated difference fails the gate.
 | `std::sync::RwLock::write` | `dev.rjc.rust.std.sync.RwLock.write` | `Result<RwLockWriteGuard<T>, PoisonError<RwLockWriteGuard<T>>>()` | `Result<RwLockWriteGuard<T>,PoisonError<RwLockWriteGuard<T>>>()` | same |
 | `std::sync::RwLockWriteGuard::downgrade` | `dev.rjc.rust.std.sync.RwLockWriteGuard.downgrade` | `RwLockReadGuard<T>(RwLockWriteGuard<T>)` | `RwLockReadGuard<T>(RwLockWriteGuard<T>)` | same |
 | `std::sync::WaitTimeoutResult::timed_out` | `dev.rjc.rust.std.sync.WaitTimeoutResult.timedOut` | `boolean()` | `boolean()` | same |
+| `std::sync::mpsc::Receiver::iter` | `dev.rjc.rust.std.sync.mpsc.Receiver.iter` | `ReceiverIter<T>()` | `ReceiverIter<T>()` | same |
+| `std::sync::mpsc::Receiver::recv` | `dev.rjc.rust.std.sync.mpsc.Receiver.recv` | `Result<T, RecvError>()` | `Result<T,RecvError>()` | same |
+| `std::sync::mpsc::Receiver::recv_timeout` | `dev.rjc.rust.std.sync.mpsc.Receiver.recvTimeout` | `Result<T, RecvTimeoutError>(Duration)` | `Result<T,RecvTimeoutError>(Duration)` | same |
+| `std::sync::mpsc::Receiver::try_iter` | `dev.rjc.rust.std.sync.mpsc.Receiver.tryIter` | `ReceiverTryIter<T>()` | `ReceiverTryIter<T>()` | same |
+| `std::sync::mpsc::Receiver::try_recv` | `dev.rjc.rust.std.sync.mpsc.Receiver.tryRecv` | `Result<T, TryRecvError>()` | `Result<T,TryRecvError>()` | same |
+| `std::sync::mpsc::Sender::send` | `dev.rjc.rust.std.sync.mpsc.Sender.send` | `Result<Tuple0, SendError<T>>(T)` | `Result<Tuple0,SendError<T>>(T)` | same |
+| `std::sync::mpsc::SyncSender::send` | `dev.rjc.rust.std.sync.mpsc.SyncSender.send` | `Result<Tuple0, SendError<T>>(T)` | `Result<Tuple0,SendError<T>>(T)` | same |
+| `std::sync::mpsc::SyncSender::try_send` | `dev.rjc.rust.std.sync.mpsc.SyncSender.trySend` | `Result<Tuple0, TrySendError<T>>(T)` | `Result<Tuple0,TrySendError<T>>(T)` | same |
+| `std::sync::mpsc::channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.channel` | `Tuple2<Sender<T>, Receiver<T>>()` | `Tuple2<Sender<T>,Receiver<T>>()` | same |
+| `std::sync::mpsc::sync_channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.syncChannel` | `Tuple2<SyncSender<T>, Receiver<T>>(long)` | `Tuple2<SyncSender<T>,Receiver<T>>(long)` | same |
 | `std::time::Instant::checked_add` | `dev.rjc.rust.std.time.Instant.checkedAdd` | `Option<Instant>(Duration)` | `Option<Instant>(Duration)` | same |
 | `std::time::Instant::checked_duration_since` | `dev.rjc.rust.std.time.Instant.checkedDurationSince` | `Option<Duration>(Instant)` | `Option<Duration>(Instant)` | same |
 | `std::time::Instant::checked_sub` | `dev.rjc.rust.std.time.Instant.checkedSub` | `Option<Instant>(Duration)` | `Option<Instant>(Duration)` | same |
@@ -24349,7 +24455,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1595 exactly and 3399 with notes; 14904 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1605 exactly and 3408 with notes; 14885 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

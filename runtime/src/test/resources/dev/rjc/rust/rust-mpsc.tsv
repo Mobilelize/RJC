@@ -1,0 +1,29 @@
+std::sync::mpsc::channel	in order	[0, 1, 2, 3, 4] Err(RecvError)
+std::sync::mpsc::sync_channel	too large	panic
+std::sync::mpsc::SyncSender::send	bound 0 receiver goes	2
+std::sync::mpsc::Receiver::try_recv	empty, value, closed	Err(Empty) Ok(1) Err(Empty) Ok(2) Err(Disconnected) receiving on an empty channel receiving on a closed channel
+std::sync::mpsc::Receiver::recv_timeout	a value comes, then the end	Ok(7) Err(Disconnected)
+core::iter::IntoIterator::into_iter	Receiver used when taken	panic
+core::clone::Clone::clone	SendError	1 2
+core::ops::Drop::drop	Sender used when dropped	panic
+std::sync::mpsc::channel	four threads	2000 true
+std::sync::mpsc::Sender::send	receiver gone	true 2 sending on a closed channel true
+std::sync::mpsc::SyncSender::send	bound 0 ends when received	0 2 1
+std::sync::mpsc::Receiver::recv	waits	Ok(7) Err(RecvError) receiving on a closed channel
+std::sync::mpsc::Receiver::iter	in parts	Some(0) [1, 2] [3]
+core::convert::From::from	errors of mpsc	sending on a closed channel Disconnected Disconnected
+core::clone::Clone::clone	Rc of a TrySendError	2 1
+std::sync::mpsc::sync_channel	four threads	2000 true
+std::sync::mpsc::SyncSender::send	waits for room	[1, 2, 3] true
+std::sync::mpsc::SyncSender::try_send	full and gone	true sending on a full channel true [2, 4] sending on a closed channel true false true
+std::sync::mpsc::Receiver::recv	interrupted	Ok(7) Ok(8) true
+std::sync::mpsc::Receiver::try_iter	sender is there	0 [6, 8]
+core::cmp::PartialEq::eq	errors of mpsc	false true true false true
+core::ops::Drop::drop	Receiver with Rc values	3 2 2 1
+std::sync::mpsc::sync_channel	bound 0 four threads	2000 true
+std::sync::mpsc::SyncSender::send	receiver goes while it waits	2
+std::sync::mpsc::SyncSender::try_send	bound 0	sending on a full channel 7
+std::sync::mpsc::Receiver::recv_timeout	each result	Err(Timeout) Ok(1) Err(Timeout) Ok(2) Err(Disconnected) timed out waiting on channel channel is empty and sending half is closed
+core::iter::IntoIterator::into_iter	Receiver	[1, 2, 3]
+core::cmp::PartialEq::eq	Rc of a TrySendError	false true
+core::ops::Drop::drop	ends of a channel inside values	Err(Empty) true

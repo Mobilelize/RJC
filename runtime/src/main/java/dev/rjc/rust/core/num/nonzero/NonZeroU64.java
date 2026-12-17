@@ -31,8 +31,12 @@ public final class NonZeroU64 {
     @Rust("core::num::NonZero<u64>::MIN")
     public static final NonZeroU64 MIN = new NonZeroU64((long) (1));
 
-    /** Only functions of this package make a value, so the invariant of the Rust type holds. */
-    NonZeroU64(long value) {
+    /**
+     * A value that is not zero; zero is a {@link Panic}. Not a Rust function: it is {@code NonZero::new(value).unwrap()}.
+     * {@link #tryNew} gives an Option.
+     */
+    public NonZeroU64(long value) {
+        if (value == 0) throw new Panic("NonZeroU64 cannot be zero");
         this._0 = value;
     }
 
@@ -54,7 +58,7 @@ public final class NonZeroU64 {
      * <p>u64 is carried in long: same bits, unsigned meaning.
      */
     @Rust(value = "core::num::NonZero::new", part = "NonZero<u64>")
-    public static Option<NonZeroU64> new_(long n) {
+    public static Option<NonZeroU64> tryNew(long n) {
         return n == 0 ? Option.none() : Option.some(new NonZeroU64(n));
     }
 
@@ -304,7 +308,7 @@ public final class NonZeroU64 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u64>")
     public NonZeroU64 clone() {
-        return new NonZeroU64(_0);
+        return this;
     }
 
     /**

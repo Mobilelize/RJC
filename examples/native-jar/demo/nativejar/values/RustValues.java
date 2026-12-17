@@ -74,7 +74,7 @@ public final class RustValues {
         SaturatingI32 power = new SaturatingI32(a).abs().pow(3);
         // Rust's operators are functions of traits: x + y is Add::add(x, y), -x is Neg::neg(x).
         SaturatingI32 sum = power.add(new SaturatingI32(b)).mul(new SaturatingI32(a)).sub(power.neg()).bitxor(power.not());
-        Option<NonZeroI32> nonZero = NonZeroI32.new_(b);
+        Option<NonZeroI32> nonZero = NonZeroI32.tryNew(b);
         if (nonZero.isNone()) return power._0() ^ sum._0();
         NonZeroI32 value = nonZero.unwrap();
         NonZeroI32 product = value.saturatingMul(value).wrappingNeg();

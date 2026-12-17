@@ -102,7 +102,7 @@ _MEMBERS = {
          "SocketAddrV6 held = self.get();\n        self.set(new SocketAddrV6(held.ip, held.port, held.flowinfo, newScopeId));"),
     ],
     "SocketAddr": [
-        ("new", "", "static SocketAddr new_(IpAddr ip, char port)",
+        ("new", "", "static SocketAddr of(IpAddr ip, char port)",
          "return ip instanceof IpAddr.V4 held ? v4(new SocketAddrV4(held.value(), port)) : v6(new SocketAddrV6(((IpAddr.V6) ip).value(), port, 0, 0));"),
         ("ip", "", "IpAddr ip()", "return this instanceof V4 held ? IpAddr.v4(held.value().ip()) : IpAddr.v6(((V6) this).value().ip());"),
         ("port", "", "char port()", "return this instanceof V4 held ? held.value().port() : ((V6) this).value().port();"),
@@ -113,13 +113,13 @@ _MEMBERS = {
          """if (self.get() instanceof V6 held && newIp instanceof IpAddr.V6 next) {
             self.set(v6(new SocketAddrV6(next.value(), held.value().port(), held.value().flowinfo(), held.value().scopeId())));
         } else {
-            self.set(new_(newIp, self.get().port()));
+            self.set(of(newIp, self.get().port()));
         }"""),
         ("set_port", PLACED, "static void setPort(Place<SocketAddr> self, char newPort)",
          """if (self.get() instanceof V6 held) {
             self.set(v6(new SocketAddrV6(held.value().ip(), newPort, held.value().flowinfo(), held.value().scopeId())));
         } else {
-            self.set(new_(self.get().ip(), newPort));
+            self.set(of(self.get().ip(), newPort));
         }"""),
     ],
 }
@@ -553,7 +553,7 @@ def native_rows():
     s4, s6, s = path("SocketAddrV4"), path("SocketAddrV6"), path("SocketAddr")
     add("SocketAddrV4", "<init>", [f"a0: {v4}", "a1: u16"], s4, f"{s4}::new(a0, a1)", False)
     add("SocketAddrV6", "<init>", [f"a0: {v6}", "a1: u16", "a2: i32", "a3: i32"], s6, f"{s6}::new(a0, a1, a2 as u32, a3 as u32)", False)
-    add("SocketAddr", "new_", [f"a0: {path('IpAddr')}", "a1: u16"], s, f"{s}::new(a0, a1)", False)
+    add("SocketAddr", "of", [f"a0: {path('IpAddr')}", "a1: u16"], s, f"{s}::new(a0, a1)", False)
     for java, ip in (("SocketAddrV4", v4), ("SocketAddrV6", v6), ("SocketAddr", path("IpAddr"))):
         add(java, "setIp", [f"a0: &mut {path(java)}", f"a1: {ip}"], "()", "a0.set_ip(a1)", False)
         add(java, "setPort", [f"a0: &mut {path(java)}", "a1: u16"], "()", "a0.set_port(a1)", False)
@@ -685,8 +685,8 @@ def cases():
     sockets = [(f"SocketAddr::from(SocketAddrV4::new({rust_v4(V4[2])}, 80))", f"SocketAddr.fromSocketAddrV4(new SocketAddrV4({java_v4(V4[2])}, (char) 80))"),
                (f"SocketAddr::from(SocketAddrV6::new({rust_v6(V6[6])}, 65535, 7, 4294967295))", f"SocketAddr.fromSocketAddrV6(new SocketAddrV6({java_v6(V6[6])}, (char) 65535, 7, -1))"),
                (f"SocketAddr::from(SocketAddrV6::new({rust_v6(V6[6])}, 65535, 4294967295, 3))", f"SocketAddr.v6(new SocketAddrV6({java_v6(V6[6])}, (char) 65535, -1, 3))"),
-               (f"SocketAddr::new({addresses[2][0]}, 0)", f"SocketAddr.new_({addresses[2][1]}, (char) 0)"),
-               (f"SocketAddr::new({addresses[1][0]}, 65535)", f"SocketAddr.new_({addresses[1][1]}, (char) 65535)")]
+               (f"SocketAddr::new({addresses[2][0]}, 0)", f"SocketAddr.of({addresses[2][1]}, (char) 0)"),
+               (f"SocketAddr::new({addresses[1][0]}, 65535)", f"SocketAddr.of({addresses[1][1]}, (char) 65535)")]
     for index, (rust, java) in enumerate(addresses):
         for second, (rust_other, java_other) in enumerate(addresses):
             add("core::cmp::Ord::cmp", f"IpAddr {index} {second}", f"format!(\"{{:?}} {{}}\", {rust}.cmp(&{rust_other}), {rust} == {rust_other})", f"{java}.cmp({java_other}) + \" \" + {java}.eq({java_other})")

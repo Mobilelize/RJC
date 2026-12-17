@@ -75,10 +75,10 @@ MEMBERS = {
                  f"while (holds(guard, condition)) {{\n            Result<{GUARD}, PoisonError<{GUARD}>> woken = wait_(guard);\n"
                  "            if (woken.isErr()) return woken;\n        }\n        return Result.ok(guard);", PLACED),
         function(CONDVAR, "wait_timeout", f"<T> Result<{GUARDED}, PoisonError<{GUARDED}>> waitTimeout({GUARD} guard, Duration dur)",
-                 "return timed(guard, sleep(guard, nanos(dur)));"),
+                 "return timed(guard, sleep(guard, Waits.nanos(dur)));"),
         function(CONDVAR, "wait_timeout_while",
                  f"<T> Result<{GUARDED}, PoisonError<{GUARDED}>> waitTimeoutWhile({GUARD} guard, Duration dur, Predicate<Place<T>> condition)",
-                 "long start = System.nanoTime(), all = nanos(dur);\n        while (holds(guard, condition)) {\n"
+                 "long start = System.nanoTime(), all = Waits.nanos(dur);\n        while (holds(guard, condition)) {\n"
                  "            long left = all - (System.nanoTime() - start);\n"
                  "            if (left < 0) return Result.ok(new Tuple2<>(guard, new WaitTimeoutResult(true)));\n"
                  "            boolean notice = sleep(guard, left);\n"
@@ -232,6 +232,7 @@ public final class OnceLock<T> {{
 """,
         "Condvar": HEAD + f"""import dev.rjc.runtime.Place;
 import dev.rjc.runtime.Result;
+import dev.rjc.runtime.support.Waits;
 import dev.rjc.upstream.Rust;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
@@ -296,12 +297,6 @@ public final class Condvar {{
     private static <T> Result<{GUARDED}, PoisonError<{GUARDED}>> timed(MutexGuard<T> guard, boolean notice) {{
         {GUARDED} answer = new Tuple2<>(guard, new WaitTimeoutResult(!notice));
         return guard.held().isPoisoned() ? Result.err(new PoisonError<>(answer)) : Result.ok(answer);
-    }}
-
-    /** The nanoseconds of a duration, at most the 292 years that a long holds. */
-    private static long nanos(Duration dur) {{
-        long seconds = dur.asSecs();
-        return Long.compareUnsigned(seconds, 9_000_000_000L) > 0 ? Long.MAX_VALUE : seconds * 1_000_000_000L + dur.subsecNanos();
     }}
 
 {body("Condvar")}

@@ -367,7 +367,7 @@ public final class SaturatingI32 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "Saturating<i32>")
     public SaturatingI32 clone() {
-        return new SaturatingI32(_0);
+        return this;
     }
 
     /**

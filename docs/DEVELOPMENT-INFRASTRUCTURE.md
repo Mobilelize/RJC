@@ -200,9 +200,9 @@ inside, with the result put back into the struct. So a rule is only the
 name of the integer function (`STRUCTS` in `generate_families.py`):
 `Saturating<i32>::abs` is `saturating_abs`, `NonZero<u32>::checked_mul`
 is `checked_mul`. 48 rules give `SaturatingI8` … and `NonZeroI8` …, 350
-functions, with no new Java arithmetic. `NonZero::new` is `new_` in Java
-(`new` is a keyword) and returns an `Option`; the constructor is not
-public, so a `NonZero*` never holds zero. `Saturating(value)` is the
+functions, with no new Java arithmetic. `NonZero::new` is `tryNew` in Java
+and returns an `Option`; the public constructor panics for zero, so a
+`NonZero*` never holds zero. `Saturating(value)` is the
 public constructor and `_0()` the field.
 
 The operators of `Saturating` are functions of traits: `a + b` is

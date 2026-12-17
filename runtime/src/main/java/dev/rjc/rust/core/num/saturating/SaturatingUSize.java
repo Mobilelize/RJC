@@ -335,7 +335,7 @@ public final class SaturatingUSize {
      */
     @Rust(value = "core::clone::Clone::clone", part = "Saturating<usize>")
     public SaturatingUSize clone() {
-        return new SaturatingUSize(_0);
+        return this;
     }
 
     /**

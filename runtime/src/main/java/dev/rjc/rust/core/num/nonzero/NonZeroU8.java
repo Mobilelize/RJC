@@ -31,8 +31,12 @@ public final class NonZeroU8 {
     @Rust("core::num::NonZero<u8>::MIN")
     public static final NonZeroU8 MIN = new NonZeroU8((byte) (1));
 
-    /** Only functions of this package make a value, so the invariant of the Rust type holds. */
-    NonZeroU8(byte value) {
+    /**
+     * A value that is not zero; zero is a {@link Panic}. Not a Rust function: it is {@code NonZero::new(value).unwrap()}.
+     * {@link #tryNew} gives an Option.
+     */
+    public NonZeroU8(byte value) {
+        if (value == 0) throw new Panic("NonZeroU8 cannot be zero");
         this._0 = value;
     }
 
@@ -54,7 +58,7 @@ public final class NonZeroU8 {
      * <p>u8 is carried in byte: same bits, unsigned meaning.
      */
     @Rust(value = "core::num::NonZero::new", part = "NonZero<u8>")
-    public static Option<NonZeroU8> new_(byte n) {
+    public static Option<NonZeroU8> tryNew(byte n) {
         return n == 0 ? Option.none() : Option.some(new NonZeroU8(n));
     }
 
@@ -304,7 +308,7 @@ public final class NonZeroU8 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u8>")
     public NonZeroU8 clone() {
-        return new NonZeroU8(_0);
+        return this;
     }
 
     /**

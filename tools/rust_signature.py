@@ -543,7 +543,11 @@ class Translator:
             out.result = self.self_java                 # what `new` makes is the class itself, also one of an element type
         elif signature.result is not None:
             out.result = self.java(signature.result, out, generics)
-        out.name = java_name(name)
+        # A `new` that may fail is no constructor: Java's always gives a value.
+        kind = signature.result
+        fallible = out.static and not primitive_owner and kind is not None and re.match(
+            rf"(?:core::(?:option|result)::)?(?:Option|Result)<(?:Self|{re.escape(owner)}|{re.escape(owner.rsplit('::', 1)[-1])})\b", kind.text)
+        out.name = "tryNew" if method and name == "new" and fallible else java_name(name)
         # A parameter bounded by Ord or PartialOrd compares as a Java Comparable.
         out.type_parameters = [parameter + (f" extends Iterator<{self.iterated[parameter]}, {parameter}>" if parameter in self.iterated
                                             else f" extends Comparable<? super {parameter}>" if any(

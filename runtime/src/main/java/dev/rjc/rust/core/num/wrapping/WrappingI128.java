@@ -238,7 +238,7 @@ public final class WrappingI128 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "Wrapping<i128>")
     public WrappingI128 clone() {
-        return new WrappingI128(_0);
+        return this;
     }
 
     /**

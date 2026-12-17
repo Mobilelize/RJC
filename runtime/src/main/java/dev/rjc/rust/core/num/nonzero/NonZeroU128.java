@@ -31,8 +31,12 @@ public final class NonZeroU128 {
     @Rust("core::num::NonZero<u128>::MIN")
     public static final NonZeroU128 MIN = new NonZeroU128(U128.fromBigInteger(java.math.BigInteger.ONE));
 
-    /** Only functions of this package make a value, so the invariant of the Rust type holds. */
-    NonZeroU128(U128 value) {
+    /**
+     * A value that is not zero; zero is a {@link Panic}. Not a Rust function: it is {@code NonZero::new(value).unwrap()}.
+     * {@link #tryNew} gives an Option.
+     */
+    public NonZeroU128(U128 value) {
+        if (value.high() == 0 && value.low() == 0) throw new Panic("NonZeroU128 cannot be zero");
         this._0 = value;
     }
 
@@ -54,7 +58,7 @@ public final class NonZeroU128 {
      * <p>u128 is an object of two longs: Java has no 128-bit primitive.
      */
     @Rust(value = "core::num::NonZero::new", part = "NonZero<u128>")
-    public static Option<NonZeroU128> new_(U128 n) {
+    public static Option<NonZeroU128> tryNew(U128 n) {
         return n.high() == 0 && n.low() == 0 ? Option.none() : Option.some(new NonZeroU128(n));
     }
 
@@ -304,7 +308,7 @@ public final class NonZeroU128 {
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u128>")
     public NonZeroU128 clone() {
-        return new NonZeroU128(_0);
+        return this;
     }
 
     /**
