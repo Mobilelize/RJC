@@ -15,7 +15,7 @@
    and ABI carriers belong in `NativeSignature`. `NativeJarPackager`, the
    assembler, and runtime manage linking, distribution, and loading.
 4. For a Rust library function, add a rule to `tools/generate_families.py`
-   or `tools/generate_vec.py` and run
+   or `tools/generators/generate_vec.py` and run
    `python tools/generate_families.py --rustc <rustc>`. It generates the
    Java, the compiler table `RustIntrinsic` with the Rust function native
    code calls, and the rustc-computed test values; rustc compiles every

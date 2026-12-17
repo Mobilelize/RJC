@@ -2,7 +2,7 @@
 package dev.rjc.rust;
 
 import dev.rjc.rust.alloc.vec.VecI32;
-import dev.rjc.rust.core.iter.FromFn;
+import dev.rjc.rust.core.iter.sources.FromFn;
 import dev.rjc.rust.primitive.Tuple2;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -17,9 +17,9 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py).
+ * Runs the Option and Result functions that take a place or a nested type (tools/generators/generate_option.py).
  * Each case's result is compared with what a program compiled with rustc printed (rust-option.tsv),
- * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
+ * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustOptionTest {
     static final int FUNCTIONS = 25;

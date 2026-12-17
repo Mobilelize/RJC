@@ -34,7 +34,7 @@ public final class F64 {
         if (Double.isInfinite(value)) return value > 0 ? "inf" : "-inf";
         String sign = Double.doubleToRawLongBits(value) < 0 ? "-" : "";
         double abs = Math.abs(value);
-        var exact = dev.rjc.runtime.Java8.shortest(abs);
+        var exact = dev.rjc.runtime.support.Java8.shortest(abs);
         if (exact.precision() == 2) {
             var binary = new java.math.BigDecimal(abs);
             java.math.BigDecimal best = null;
@@ -195,7 +195,7 @@ public final class F64 {
      */
     @Rust("#mul_add")
     public static double mulAdd(double self, double a, double b) {
-        return dev.rjc.runtime.Java8.fma(self, a, b);
+        return dev.rjc.runtime.support.Java8.fma(self, a, b);
     }
 
     /**

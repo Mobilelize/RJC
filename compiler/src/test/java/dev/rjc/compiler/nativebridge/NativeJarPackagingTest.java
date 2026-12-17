@@ -1,7 +1,7 @@
 package dev.rjc.compiler.nativebridge;
 
-import dev.rjc.runtime.NativeTarget;
-import dev.rjc.runtime.NativeSignature;
+import dev.rjc.runtime.bridge.NativeTarget;
+import dev.rjc.runtime.bridge.NativeSignature;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
@@ -255,12 +255,12 @@ class NativeJarPackagingTest {
 
     @Test void sliceFunctionsOfSharedArraysAreRustsAndKeepRustsRules() throws Exception {
         Path point = Files.writeString(dir.resolve("Point.java"), "public record Point(float x, long id) {}");
-        Path source = Files.writeString(dir.resolve("Kernels.java"), "import dev.rjc.runtime.SharedArray; public final class Kernels { "
+        Path source = Files.writeString(dir.resolve("Kernels.java"), "import dev.rjc.runtime.bridge.SharedArray; public final class Kernels { "
                 + "public static void work(SharedArray<Float> values, SharedArray<Point> points, SharedArray<Point> more) { "
                 + "values.sortUnstable(); values.swap(0, 1); points.copyFromSlice(more); points.fill(new Point(1, 2)); "
                 + "points.sortByKey(Point::x); more.sortByKey(point -> point.id() % 3); "
                 + "points.sortBy((a, b) -> Long.compare(b.id(), a.id())); } "
-                + "public static int find(dev.rjc.runtime.SharedView<Float> values, dev.rjc.runtime.SharedView<Point> points) { "
+                + "public static int find(dev.rjc.runtime.bridge.SharedView<Float> values, dev.rjc.runtime.bridge.SharedView<Point> points) { "
                 + "return values.binarySearch(2f) + points.partitionPoint(point -> point.x() < 1) + (values.isSorted() ? 1 : 0) "
                 + "+ points.binarySearchByKey(2f, Point::x) + points.binarySearchByKey(3L, point -> point.id()); } }");
         var sorted = RustKernelEmitter.translate(source, true, List.of(point));
@@ -279,7 +279,7 @@ class NativeJarPackagingTest {
         var cases = new java.util.LinkedHashMap<String, String>();
         cases.put("public static void sort(SharedArray<Point> points) { points.sortUnstable(); }", "a record has no order");
         cases.put("public static void copy(SharedArray<Point> points) { points.copyFromSlice(points); }", "use copyWithin");
-        cases.put("public static boolean has(dev.rjc.runtime.SharedView<Point> points) { return points.contains(new Point(1, 2)); }",
+        cases.put("public static boolean has(dev.rjc.runtime.bridge.SharedView<Point> points) { return points.contains(new Point(1, 2)); }",
                 "records are not compared in native code");
         cases.put("public static boolean head(SharedArray<Integer> values) { return values.startsWith(values); }",
                 "an array always startsWith itself");
@@ -288,14 +288,14 @@ class NativeJarPackagingTest {
         cases.put("public static void byPoint(SharedArray<Point> points) { points.sortByKey(point -> \"name\"); }",
                 "whose key is a number, a char or a boolean");
         for (var test : cases.entrySet()) {
-            Files.writeString(source, "import dev.rjc.runtime.SharedArray; public final class Kernels { " + test.getKey() + " }");
+            Files.writeString(source, "import dev.rjc.runtime.bridge.SharedArray; public final class Kernels { " + test.getKey() + " }");
             var refused = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true, List.of(point)));
             assertTrue(refused.getMessage().contains(test.getValue()), refused::getMessage);
         }
     }
 
     @Test void rustsConstNIsACompileTimeConstantOfTheCall() throws Exception {
-        String head = "import dev.rjc.rust.alloc.vec.VecI32; import dev.rjc.rust.primitive.SliceI32; public final class Kernels { ";
+        String head = "import dev.rjc.rust.alloc.vec.VecI32; import dev.rjc.rust.primitive.slice.SliceI32; public final class Kernels { ";
         Path source = Files.writeString(dir.resolve("Kernels.java"), head
                 + "public static long work(int count) { final long PAIR = 2; VecI32 values = new VecI32(); values.push(count); "
                 + "SliceI32 all = values.asSlice(); var first = all.firstChunk(PAIR); var last = all.splitLastChunk(3); "
@@ -337,7 +337,7 @@ class NativeJarPackagingTest {
 
     @Test void smallArraysAreRustArraysAndTheirReferencesAreNotCopied() throws Exception {
         Path source = dir.resolve("Kernels.java");
-        String head = "import dev.rjc.rust.primitive.U32; import dev.rjc.rust.primitive.SliceU8; public final class Kernels { "
+        String head = "import dev.rjc.rust.primitive.U32; import dev.rjc.rust.primitive.slice.SliceU8; public final class Kernels { "
                 + "private static int sum(byte[] bytes) { int total = 0; for (byte value : bytes) total = total * 3 + value; return total; } "
                 + "public static int work(int x) { ";
         Files.writeString(source, head + "byte[] bytes = U32.toBeBytes(x); bytes[0] += 1; int[] zeros = new int[4]; int[] table = {1, x}; "
@@ -380,7 +380,7 @@ class NativeJarPackagingTest {
     @Test void recordResultsAreWrittenIntoSlotsAndRecordsOfArraysAreRefused() throws Exception {
         Path point = Files.writeString(dir.resolve("Point.java"), "public record Point(float x, long id, boolean flag) {}");
         Path held = Files.writeString(dir.resolve("Held.java"),
-                "public record Held(dev.rjc.runtime.SharedArray<Integer> values, int count) {}");
+                "public record Held(dev.rjc.runtime.bridge.SharedArray<Integer> values, int count) {}");
         Path source = Files.writeString(dir.resolve("Kernels.java"), "public final class Kernels { "
                 + "public static Point make(float x, long id) { return new Point(x * 2, id, x > 0); } }");
         var made = RustKernelEmitter.translate(source, true, List.of(point));
@@ -421,7 +421,7 @@ class NativeJarPackagingTest {
         // A field holds data the object owns: not a Java object, not a borrowed slice.
         cases.put("private final String name; public Box(int x) { name = null; } public long get() { return 1; }",
                 "a field of a native object is private");
-        cases.put("private final dev.rjc.rust.primitive.SliceI32 view; public Box(int x) { view = null; } public long get() { return 1; }",
+        cases.put("private final dev.rjc.rust.primitive.slice.SliceI32 view; public Box(int x) { view = null; } public long get() { return 1; }",
                 "a field of a native object is private");
         cases.put("private long total; public long get() { return total; }", "a native object needs a constructor");
         cases.put("private long total; public Box(int x) { total = x; } public Box() { total = 0; } public long get() { return total; }",
@@ -438,7 +438,7 @@ class NativeJarPackagingTest {
         cases.put("private long total; public Box(int x) { total = x; } public long pick(Box other, boolean mine) { return (mine ? this : other).total; }",
                 "a field of another native object is used through the local, parameter or field that holds the object");
         // The constructor takes primitives only; a static method has no object to call a method on.
-        cases.put("private long total; public Box(dev.rjc.rust.primitive.SliceI32 x) { total = x.len(); } public long get() { return total; }",
+        cases.put("private long total; public Box(dev.rjc.rust.primitive.slice.SliceI32 x) { total = x.len(); } public long get() { return total; }",
                 "a method of a native object takes primitives, native objects, shared arrays");
         cases.put("private long total; public Box(int x) { total = x; } public long get() { return total; } "
                 + "public static long apart(int x) { return get() + x; }", "");
@@ -454,7 +454,7 @@ class NativeJarPackagingTest {
         var two = RustKernelEmitter.translate(main, true, List.of(helper));
         assertTrue(two.rust().contains("pub struct RjcObject1 {"), two::rust);
         assertEquals(List.of("run", "Box_new", "Box_get"), two.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
-        assertTrue(two.rust().contains(dev.rjc.runtime.NativeSignature.SCALAR.symbol("Box_close")), two::rust);
+        assertTrue(two.rust().contains(dev.rjc.runtime.bridge.NativeSignature.SCALAR.symbol("Box_close")), two::rust);
         Path bare = Files.writeString(dir.resolve("Box.java"), head + "private long total; public long get() { return total; } }");
         var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(main, true, List.of(bare)));
         assertTrue(failure.getMessage().contains("a native object needs a constructor"), failure::getMessage);
@@ -466,7 +466,7 @@ class NativeJarPackagingTest {
         Path inner = Files.writeString(dir.resolve("Box.java"), head
                 + "private long total; public Box(int x) { total = 10 / x; } public long get() { return total; } "
                 + "public long join(Box other) { total = total + other.get(); return total; } "
-                + "public long fill(dev.rjc.runtime.SharedArray<Integer> into) { into.set(0, (int) total); return into.length(); } }");
+                + "public long fill(dev.rjc.runtime.bridge.SharedArray<Integer> into) { into.set(0, (int) total); return into.length(); } }");
         String outerHead = "import dev.rjc.runtime.NativeObject; public final class Outer implements NativeObject { ";
         Path outer = Files.writeString(dir.resolve("Outer.java"), outerHead + "private final Box box; private long seen; "
                 + "public Outer(int x) { box = new Box(x); seen = 0; } "
@@ -475,7 +475,7 @@ class NativeJarPackagingTest {
         // A shared array that an object's method received goes on to the method of an object it holds.
         Path passing = Files.writeString(dir.resolve("Outer.java"), outerHead + "private final Box box; "
                 + "public Outer(int x) { box = new Box(x); } "
-                + "public long pass(dev.rjc.runtime.SharedArray<Integer> shared, int extra) { return box.fill(shared) + extra; } }");
+                + "public long pass(dev.rjc.runtime.bridge.SharedArray<Integer> shared, int extra) { return box.fill(shared) + extra; } }");
         var passed = RustKernelEmitter.translate(passing, true, List.of(inner));
         String box = Files.readString(inner);
         Path moving = Files.writeString(dir.resolve("Box.java"), head + "private long total; private int moves; public Box(int x) { total = x; moves = 0; } "
@@ -486,7 +486,7 @@ class NativeJarPackagingTest {
         Files.writeString(inner, box);
         assertTrue(passed.rust().contains("arg0: &mut [i32], arg1: i32)"), passed::rust);
         assertTrue(passed.bindings().stream().anyMatch(binding -> binding.arguments()
-                .contains("dev.rjc.runtime.SharedArray.lend(shared, java.lang.Integer.class, 4)")), passed.bindings()::toString);
+                .contains("dev.rjc.runtime.bridge.SharedArray.lend(shared, java.lang.Integer.class, 4)")), passed.bindings()::toString);
         Files.writeString(dir.resolve("Outer.java"), "");
         assertTrue(nested.rust().contains("pub struct RjcObject {\n    f0: RjcObject1,\n    f1: i64,\n}"), nested::rust);
         // The constructor divides, so creating the object may fail and the caller passes the fault on.
@@ -499,7 +499,7 @@ class NativeJarPackagingTest {
         assertTrue(lent.rust().contains("let object0 = unsafe { &mut *(bits0 as *mut RjcObject1) };"), lent::rust);
         assertTrue(lent.rust().contains("(&mut this.f0, &mut *arg0)"), lent::rust);
         assertTrue(NativeJarPackager.facade(lent, "__RjcNative_Outer").contains(
-                "{ dev.rjc.runtime.NativeHandle.distinct(__rjc, other.__rjc); try { return __RjcNative_Outer.call_take(__rjc.use(), other.__rjc.use(), x); } "
+                "{ dev.rjc.runtime.bridge.NativeHandle.distinct(__rjc, other.__rjc); try { return __RjcNative_Outer.call_take(__rjc.use(), other.__rjc.use(), x); } "
                         + "finally { __rjc.done(); other.__rjc.done(); } }"),
                 NativeJarPackager.facade(lent, "__RjcNative_Outer"));
         var holding = new java.util.LinkedHashMap<String, String>();
@@ -516,10 +516,10 @@ class NativeJarPackagingTest {
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public long own() { return take(box); } "
                 + "public long take(Box other) { return other.get(); }", "one native object cannot be passed twice");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
-                + "public long both(Box other, dev.rjc.rust.primitive.SliceI32 values) { return other.get(); }",
+                + "public long both(Box other, dev.rjc.rust.primitive.slice.SliceI32 values) { return other.get(); }",
                 "a method of a native object that takes a slice (such as SliceI32) takes no native object");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
-                + "public long both(dev.rjc.runtime.SharedArray<Integer> shared, dev.rjc.rust.primitive.SliceI32 values) { return 1; }",
+                + "public long both(dev.rjc.runtime.bridge.SharedArray<Integer> shared, dev.rjc.rust.primitive.slice.SliceI32 values) { return 1; }",
                 "use a SharedArray instead of the slice");
 
         holding.put("private final Box box; public Outer(Box other) { box = new Box(1); } public long read() { return 1; }",
@@ -541,7 +541,7 @@ class NativeJarPackagingTest {
         // A method calls another method with the object passed on.
         assertTrue(translation.rust().contains("rjc_total(&mut *this)"), translation::rust);
         String facade = NativeJarPackager.facade(translation, "__RjcNative_Box");
-        assertTrue(facade.contains(" final dev.rjc.runtime.NativeHandle __rjc;"));
+        assertTrue(facade.contains(" final dev.rjc.runtime.bridge.NativeHandle __rjc;"));
         assertFalse(facade.contains("VecI32 values;"));
         assertTrue(facade.contains("{ try { __RjcNative_Box.call_add(__rjc.use(), x); } finally { __rjc.done(); } }"), facade);
     }

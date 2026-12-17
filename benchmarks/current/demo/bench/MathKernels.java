@@ -1,6 +1,6 @@
 package demo.bench;
 
-import dev.rjc.runtime.SharedArray;
+import dev.rjc.runtime.bridge.SharedArray;
 
 /** One Math function over an array of doubles. */
 public final class MathKernels {

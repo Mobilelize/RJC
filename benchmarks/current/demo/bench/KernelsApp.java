@@ -38,7 +38,7 @@ public final class KernelsApp {
             for (int index = 0; index < length; index++) values[index] = index * 31 ^ 5;
             int calls = 40_000_000 / length;
             long units = (long) calls * length;
-            var slice = new dev.rjc.rust.primitive.SliceI32(values, 0, length);
+            var slice = new dev.rjc.rust.primitive.slice.SliceI32(values, 0, length);
             report("slice sum java " + length, units, () -> { long total = 0; for (int call = 0; call < calls; call++) total = total * 31 + javaSumInts(values); return total; });
             report("slice sum rjc " + length, units, () -> { long total = 0; for (int call = 0; call < calls; call++) total = total * 31 + Kernels.sumSlice(slice); return total; });
         }
@@ -49,7 +49,7 @@ public final class KernelsApp {
             int[] work = new int[length];
             int calls = 2_000_000 / length;
             long units = (long) calls * length;
-            var slice = new dev.rjc.rust.primitive.SliceMutI32(work, 0, length);
+            var slice = new dev.rjc.rust.primitive.slice.SliceMutI32(work, 0, length);
             report("slice sort java " + length, units, () -> { long total = 0; for (int call = 0; call < calls; call++) {
                 System.arraycopy(source, 0, work, 0, length); Arrays.sort(work); total += work[length / 2]; } return total; });
             report("slice sort rjc " + length, units, () -> { long total = 0; for (int call = 0; call < calls; call++) {

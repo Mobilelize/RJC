@@ -3,7 +3,7 @@ package dev.rjc.rust.core.cell;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.mem.Mem;
-import dev.rjc.runtime.Counted;
+import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.Objects;

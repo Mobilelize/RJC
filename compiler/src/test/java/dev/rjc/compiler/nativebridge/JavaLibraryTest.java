@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-import dev.rjc.runtime.NativeTarget;
+import dev.rjc.runtime.bridge.NativeTarget;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -78,7 +78,7 @@ class JavaLibraryTest {
                             .equals(row.parameters().stream().map(JAVA::get).toList()))) rows.add(row);
         }
         assertTrue(rows.size() >= 180, "rows with a method in this JVM: " + rows.size());
-        var kernel = new StringBuilder("import dev.rjc.runtime.SharedArray;\npublic final class Rows {\n");
+        var kernel = new StringBuilder("import dev.rjc.runtime.bridge.SharedArray;\npublic final class Rows {\n");
         var app = new StringBuilder(CHECKS);
         for (int index = 0; index < rows.size(); index++) {
             var row = rows.get(index);
@@ -148,7 +148,7 @@ class JavaLibraryTest {
     }
 
     private static final String CHECKS = """
-            import dev.rjc.runtime.SharedArray;
+            import dev.rjc.runtime.bridge.SharedArray;
             import java.util.*;
             import java.util.function.Supplier;
 

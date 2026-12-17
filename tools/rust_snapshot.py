@@ -22,7 +22,7 @@ SNAPSHOT = ROOT / "definitions" / "rust-snapshot"
 CRATES = ("core", "alloc", "std")
 FORMATS = {57}
 COLUMNS = ("id", "kind", "stability", "targets", "signature", "source")
-TARGET_SOURCE = ROOT / "runtime/src/main/java/dev/rjc/runtime/NativeTarget.java"
+TARGET_SOURCE = ROOT / "runtime/src/main/java/dev/rjc/runtime/bridge/NativeTarget.java"
 
 
 def targets():

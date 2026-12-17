@@ -1,6 +1,6 @@
 package demo.bench;
 
-import dev.rjc.runtime.SharedArray;
+import dev.rjc.runtime.bridge.SharedArray;
 import java.util.Arrays;
 import java.util.Random;
 
@@ -48,7 +48,7 @@ public final class SliceKernelsApp {
                     sharedSorted.set(index, sorted[index]);
                     sharedTargets.set(index, targets[index]);
                 }
-                try (dev.rjc.runtime.SharedView<Integer> values = sharedSorted.view(); dev.rjc.runtime.SharedView<Integer> wanted = sharedTargets.view()) {
+                try (dev.rjc.runtime.bridge.SharedView<Integer> values = sharedSorted.view(); dev.rjc.runtime.bridge.SharedView<Integer> wanted = sharedTargets.view()) {
                     long[] check = new long[2];
                     for (int turn = 0; turn < 2; turn++) {
                         System.out.printf("length %d binary search per target native %.2f java %.2f | contains (absent) native %.3f java %.3f ns/element%n", length,
@@ -86,7 +86,7 @@ public final class SliceKernelsApp {
                         probes[index] = new Particle(xs[index], 0, 0, 0);
                         sharedXs.set(index, xs[index]);
                     }
-                    try (dev.rjc.runtime.SharedView<Particle> values = sharedSorted.view(); dev.rjc.runtime.SharedView<Float> wanted = sharedXs.view()) {
+                    try (dev.rjc.runtime.bridge.SharedView<Particle> values = sharedSorted.view(); dev.rjc.runtime.bridge.SharedView<Float> wanted = sharedXs.view()) {
                         long[] check = new long[2];
                         for (int turn = 0; turn < 2; turn++) {
                             System.out.printf("length %d search records by a float field native %.2f java %.2f ns/search%n", length,

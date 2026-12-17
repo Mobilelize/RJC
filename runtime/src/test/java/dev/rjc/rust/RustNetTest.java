@@ -23,9 +23,9 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs the addresses of core::net (tools/generate_net.py).
+ * Runs the addresses of core::net (tools/generators/generate_net.py).
  * Each case's result is compared with what a program compiled with rustc printed (rust-net.tsv),
- * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
+ * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustNetTest {
     static final int FUNCTIONS = 43;

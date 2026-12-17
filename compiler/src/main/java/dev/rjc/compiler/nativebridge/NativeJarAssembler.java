@@ -1,6 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
-import dev.rjc.runtime.NativeTarget;
+import dev.rjc.runtime.bridge.NativeTarget;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;

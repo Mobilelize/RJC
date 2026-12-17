@@ -3,7 +3,7 @@ package dev.rjc.rust.alloc.string;
 
 import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.core.str.Utf8Error;
-import dev.rjc.rust.primitive.SliceU8;
+import dev.rjc.rust.primitive.slice.SliceU8;
 import dev.rjc.upstream.Rust;
 
 /**

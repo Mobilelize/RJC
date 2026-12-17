@@ -7,9 +7,9 @@ import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.I32;
-import dev.rjc.rust.primitive.SliceI32;
-import dev.rjc.rust.primitive.SliceMutI32;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.slice.SliceI32;
+import dev.rjc.rust.primitive.slice.SliceMutI32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -216,7 +216,7 @@ public final class IntoIterI32 implements DoubleEndedIterator<Integer, IntoIterI
         int last = first.unwrap();
         for (Option<Integer> item = next(); item.isSome(); item = next()) {
             int value = item.unwrap();
-            if (!(Long.compare((long) last, (long) value) <= 0)) return false;
+            if (Long.compare((long) last, (long) value) > 0) return false;
             last = value;
         }
         return true;

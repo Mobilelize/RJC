@@ -2,8 +2,8 @@ package demo.nativejar;
 
 import dev.rjc.runtime.NativeObject;
 import dev.rjc.rust.alloc.vec.VecF64;
-import dev.rjc.rust.primitive.SliceF64;
-import dev.rjc.rust.primitive.SliceMutF64;
+import dev.rjc.rust.primitive.slice.SliceF64;
+import dev.rjc.rust.primitive.slice.SliceMutF64;
 
 /**
  * A native object. Packaged natively its fields are a Rust struct that lives until close(), and

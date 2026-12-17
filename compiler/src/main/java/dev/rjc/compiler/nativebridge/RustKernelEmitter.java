@@ -31,7 +31,7 @@ import com.sun.source.tree.WhileLoopTree;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreePath;
 import com.sun.source.util.Trees;
-import dev.rjc.runtime.NativeSignature;
+import dev.rjc.runtime.bridge.NativeSignature;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -98,7 +98,7 @@ public final class RustKernelEmitter {
     /** A native method with a JVM-callable binding. The body range covers the braces of the authored method. */
     /**
      * record is the Java expression that builds a returned record from the slots of
-     * dev.rjc.runtime.NativeResult {@code __rjc_out}, of which it reads slots; null for other results.
+     * dev.rjc.runtime.bridge.NativeResult {@code __rjc_out}, of which it reads slots; null for other results.
      */
     record Binding(String name, NativeSignature signature, List<String> arguments, int insertionOffset, int bodyEnd,
                    int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner, String record, int slots) {
@@ -164,8 +164,8 @@ public final class RustKernelEmitter {
         return names;
     }
 
-    static final String SHARED_ARRAY = "dev.rjc.runtime.SharedArray";
-    static final String SHARED_VIEW = "dev.rjc.runtime.SharedView";
+    static final String SHARED_ARRAY = "dev.rjc.runtime.bridge.SharedArray";
+    static final String SHARED_VIEW = "dev.rjc.runtime.bridge.SharedView";
 
     /** Whether a record has a SharedArray among its components or theirs. */
     private static boolean holdsShared(Element element, Set<Element> seen) {
@@ -751,7 +751,7 @@ public final class RustKernelEmitter {
 
         /** The JVM side of the layout: the offsets that the Rust struct asserts, with an accessor per field. */
         private SharedLayout sharedLayout(TypeElement type, NativeRecord representation) {
-            String name = type.getSimpleName() + dev.rjc.runtime.SharedArray.LAYOUT_SUFFIX;
+            String name = type.getSimpleName() + dev.rjc.runtime.bridge.SharedArray.LAYOUT_SUFFIX;
             String qualified = type.getQualifiedName().toString();
             String packageName = qualified.contains(".") ? qualified.substring(0, qualified.lastIndexOf('.')) : "";
             var writes = new StringBuilder();
@@ -1171,7 +1171,7 @@ public final class RustKernelEmitter {
                 throw new java.io.UncheckedIOException(failure);
             }
             int brace = source.indexOf('{', Math.toIntExact(positions.getEndPosition(unit, type.getImplementsClause().getFirst())));
-            edits.add(new SourceEdit(brace + 1, brace + 1, " final dev.rjc.runtime.NativeHandle __rjc;"
+            edits.add(new SourceEdit(brace + 1, brace + 1, " final dev.rjc.runtime.bridge.NativeHandle __rjc;"
                     + " @Override public void close() { __rjc.close(); }"));
         }
 
@@ -2598,7 +2598,7 @@ public final class RustKernelEmitter {
         /** The Rust types that change through a shared reference, or that several handles share. */
         private static final Set<String> SHARED_TYPES = Set.of("dev.rjc.rust.core.cell.Cell", "dev.rjc.rust.core.cell.OnceCell", "dev.rjc.rust.core.cell.RefCell",
                 "dev.rjc.rust.alloc.rc.Rc", "dev.rjc.rust.alloc.rc.RcWeak", "dev.rjc.rust.alloc.sync.Arc", "dev.rjc.rust.alloc.sync.ArcWeak",
-                "dev.rjc.rust.std.sync.Mutex", "dev.rjc.rust.std.sync.RwLock");
+                "dev.rjc.rust.std.sync.Mutex", "dev.rjc.rust.std.sync.RwLock", "dev.rjc.rust.std.sync.OnceLock");
 
         /** The native type of a helper's parameter: {@code &T} for a cell or a handle that the helper only reads. */
         private Type parameterType(VariableElement parameter) {

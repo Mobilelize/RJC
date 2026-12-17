@@ -288,7 +288,7 @@ public final class Rjc {
         void validate() {
             if (unit.getPackageAnnotations().stream().anyMatch(annotation -> !strictPolicyAnnotation(annotation)))
                 errors.add(unit.getSourceFile() + ": package annotations are outside the strict subset");
-            if (unit.getPackageName() != null && unit.getPackageName().toString().equals("dev.rjc.runtime"))
+            if (unit.getPackageName() != null && (unit.getPackageName() + ".").startsWith("dev.rjc.runtime."))
                 error(program == null ? unit.getPackageName() : program, "strict source cannot declare classes inside the trusted runtime package");
             for (Tree declaration : unit.getTypeDecls()) {
                 if (!(declaration instanceof ClassTree type) || program != null) { error(declaration, "strict subset permits one top-level class"); continue; }

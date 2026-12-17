@@ -1,6 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
-import dev.rjc.runtime.NativeSignature;
+import dev.rjc.runtime.bridge.NativeSignature;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -384,8 +384,8 @@ final class JniBoundary {
         exports(translation.bindings());
         var code = new StringBuilder();
         if (!translation.packageName().isEmpty()) code.append("package ").append(translation.packageName()).append(";\n");
-        String runtime = dev.rjc.runtime.JniNative.class.getCanonicalName();
-        String rules = dev.rjc.runtime.SliceRules.class.getCanonicalName();
+        String runtime = dev.rjc.runtime.bridge.JniNative.class.getCanonicalName();
+        String rules = dev.rjc.runtime.support.SliceRules.class.getCanonicalName();
         code.append("final class ").append(name).append(" {\n")
                 .append("  static {\n    java.lang.System.load(").append(runtime).append(".extract(").append(name).append(".class));\n")
                 .append("    ").append(runtime).append(".requireAbi(n_abi(), ").append(NativeSignature.ABI_VERSION).append("L);\n")
@@ -397,7 +397,7 @@ final class JniBoundary {
                 .append("    if (advanced != null) {\n      java.lang.System.load(advanced);\n")
                 .append("      ").append(runtime).append(".requireAdopted(n_adopt(), built = n_built());\n")
                 .append("      ").append(runtime).append(".requireAbi(n_abi(), ").append(NativeSignature.ABI_VERSION).append("L);\n    }\n")
-                .append("    ").append(runtime).append(".loaded(built);\n    n_style(").append(dev.rjc.runtime.JvmFaults.class.getCanonicalName()).append(".style());\n  }\n")
+                .append("    ").append(runtime).append(".loaded(built);\n    n_style(").append(dev.rjc.runtime.bridge.JvmFaults.class.getCanonicalName()).append(".style());\n  }\n")
                 .append("  private static native long n_abi();\n")
                 .append("  private static native long n_cpu();\n")
                 .append("  private static native long n_built();\n")
@@ -430,7 +430,7 @@ final class JniBoundary {
                 continue;
             }
             if (method.signature() == NativeSignature.OWNED_INT_ARRAY) {
-                String budget = dev.rjc.runtime.NativeMemoryBudget.class.getCanonicalName();
+                String budget = dev.rjc.runtime.bridge.NativeMemoryBudget.class.getCanonicalName();
                 code.append("  private static native long n_").append(method.name()).append("(long a0);\n")
                         .append("  static int call_").append(method.name()).append("(int size) {\n    long bytes = ").append(budget)
                         .append(".admitArray(size, ").append(method.elementBytes()).append(");\n")

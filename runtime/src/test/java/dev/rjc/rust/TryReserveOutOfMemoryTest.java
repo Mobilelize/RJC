@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import dev.rjc.rust.alloc.collections.VecDequeI64;
+import dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64;
 import dev.rjc.rust.alloc.vec.VecI64;
 
 /**

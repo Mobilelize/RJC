@@ -1,9 +1,9 @@
 package demo.bench;
 
-import dev.rjc.runtime.SharedArray;
-import dev.rjc.runtime.SharedView;
-import dev.rjc.rust.primitive.SliceMutF32;
-import dev.rjc.rust.primitive.SliceMutI32;
+import dev.rjc.runtime.bridge.SharedArray;
+import dev.rjc.runtime.bridge.SharedView;
+import dev.rjc.rust.primitive.slice.SliceMutF32;
+import dev.rjc.rust.primitive.slice.SliceMutI32;
 
 /** Times one case per process: {@code <records> <case>}. */
 public final class SharedKernelsApp {

@@ -3,9 +3,9 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
-import dev.rjc.rust.core.num.NonZeroU16;
 import dev.rjc.rust.core.num.ParseIntError;
 import dev.rjc.rust.core.num.TryFromIntError;
+import dev.rjc.rust.core.num.nonzero.NonZeroU16;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;

@@ -1,6 +1,6 @@
 package demo.bench;
 
-import dev.rjc.runtime.SharedArray;
+import dev.rjc.runtime.bridge.SharedArray;
 
 /** Times one case per process: {@code <name>}, in native code and in Java over a double[]. */
 public final class MathKernelsApp {

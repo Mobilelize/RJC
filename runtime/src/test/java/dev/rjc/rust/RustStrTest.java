@@ -5,9 +5,9 @@ import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
-import dev.rjc.rust.primitive.SliceU8;
 import dev.rjc.rust.primitive.Str;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.slice.SliceU8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.rjc.rust.core.option.Option;
@@ -21,9 +21,9 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs the functions of Str over a list of texts (tools/generate_str.py).
+ * Runs the functions of Str over a list of texts (tools/generators/generate_str.py).
  * Each case's result is compared with what a program compiled with rustc printed (rust-str.tsv),
- * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
+ * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustStrTest {
     static final int FUNCTIONS = 64;

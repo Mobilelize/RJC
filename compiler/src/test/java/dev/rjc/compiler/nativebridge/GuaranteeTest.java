@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import dev.rjc.compiler.nativebridge.CompiledEffects.Effect;
-import dev.rjc.runtime.NativeTarget;
+import dev.rjc.runtime.bridge.NativeTarget;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,10 +80,10 @@ class GuaranteeTest {
             NO_UNBOUNDED_LOOPS  | not proven | int n = 0; for (int i = 0; i < x; i += 2) n ^= i; return n;
             NO_UNBOUNDED_LOOPS  | not proven | long n = x; while (n != 1) n = (n & 1) == 0 ? n >> 1 : n * 3 + 1; return n;
             NO_UNBOUNDED_LOOPS  | not proven | int n = 0; for (int i = 0; i < 3; i++) { int k = x; while (k != i) k = k * 5 + 1; n ^= k; } return n;
-            NO_INDIRECT_CALLS   | violated   | var map = dev.rjc.rust.std.collections.HashMapI32.<Long>new_(); map.insert(x, 1L); return map.len();
-            NO_LOCKING          | not proven | var map = dev.rjc.rust.std.collections.HashMapI32.<Long>new_(); map.insert(x, 1L); return map.len();
-            NO_BLOCKING         | not proven | var map = dev.rjc.rust.std.collections.HashMapI32.<Long>new_(); map.insert(x, 1L); return map.len();
-            NO_IO               | not proven | var map = dev.rjc.rust.std.collections.HashMapI32.<Long>new_(); map.insert(x, 1L); return map.len();
+            NO_INDIRECT_CALLS   | violated   | var map = dev.rjc.rust.std.collections.hash_map.HashMapI32.<Long>new_(); map.insert(x, 1L); return map.len();
+            NO_LOCKING          | not proven | var map = dev.rjc.rust.std.collections.hash_map.HashMapI32.<Long>new_(); map.insert(x, 1L); return map.len();
+            NO_BLOCKING         | not proven | var map = dev.rjc.rust.std.collections.hash_map.HashMapI32.<Long>new_(); map.insert(x, 1L); return map.len();
+            NO_IO               | not proven | var map = dev.rjc.rust.std.collections.hash_map.HashMapI32.<Long>new_(); map.insert(x, 1L); return map.len();
             NO_RECURSION        | violated   | VecI32 v = new VecI32(); v.resize(40, x); v.asMutSlice().sortUnstable(); return v.len();
             """)
     void refusesWhatTheCompiledCodeMayDo(String property, String status, String body) {

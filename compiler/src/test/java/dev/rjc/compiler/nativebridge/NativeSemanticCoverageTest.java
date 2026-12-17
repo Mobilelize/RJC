@@ -49,7 +49,7 @@ class NativeSemanticCoverageTest {
                 }
                 """);
         var translation = RustKernelEmitter.translate(entry, true);
-        assertEquals(List.of(dev.rjc.runtime.NativeSignature.CHECKED_SCALAR, dev.rjc.runtime.NativeSignature.SCALAR),
+        assertEquals(List.of(dev.rjc.runtime.bridge.NativeSignature.CHECKED_SCALAR, dev.rjc.runtime.bridge.NativeSignature.SCALAR),
                 translation.bindings().stream().map(RustKernelEmitter.Binding::signature).toList());
         String rust = translation.rust();
         assertTrue(rust.contains("fn rjc_div(arg0: i64, arg1: u16) -> Result<i64, JavaFault>"));
@@ -96,7 +96,7 @@ class NativeSemanticCoverageTest {
                 }
                 """);
         var translation = RustKernelEmitter.translate(entry, true);
-        assertEquals(dev.rjc.runtime.NativeSignature.CHECKED_SCALAR, translation.bindings().getFirst().signature());
+        assertEquals(dev.rjc.runtime.bridge.NativeSignature.CHECKED_SCALAR, translation.bindings().getFirst().signature());
         assertTrue(translation.rust().contains("'l0: loop {"));
         assertTrue(translation.rust().contains("'l1: {"));
         assertTrue(translation.rust().contains("break 'l1;"));

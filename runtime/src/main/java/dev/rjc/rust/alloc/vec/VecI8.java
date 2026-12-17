@@ -7,11 +7,11 @@ import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
-import dev.rjc.rust.primitive.SliceI8;
-import dev.rjc.rust.primitive.SliceMutI8;
 import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
-import dev.rjc.runtime.Ends;
+import dev.rjc.rust.primitive.slice.SliceI8;
+import dev.rjc.rust.primitive.slice.SliceMutI8;
+import dev.rjc.runtime.support.Ends;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -323,7 +323,7 @@ public final class VecI8 implements IntoIterator<Byte, IntoIterI8> {
      */
     @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<i8>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean eq(VecI8 other) {
-        return dev.rjc.runtime.Java8.equalPrefix(data, length, other.data, other.length);
+        return dev.rjc.runtime.support.Java8.equalPrefix(data, length, other.data, other.length);
     }
 
     /**

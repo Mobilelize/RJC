@@ -28,12 +28,12 @@
   warm on this 16-thread machine; the expected values are unchanged (the
   split reordered `rust-iter.tsv`, same 68,554 lines). Run
   `./gradlew rjcVerifyLocal` once per batch of families, not per family.
-- **Case tables (`tools/generate_cases.py`).** A family that needs no
+- **Case tables (`tools/generators/generate_cases.py`).** A family that needs no
   logic of its own is a table: `Member(ids, declaration, body, adapted)`
   for each Java method and `Case(item, label, rust, java)` for each test
   input, a Rust block and Java statements that both give Rust's Debug
   text. `Table` writes the JUnit class and the Rust program in parts.
-  `tools/generate_option.py` is the first such family.
+  `tools/generators/generate_option.py` is the first such family.
 - `python tools/rjc_dev.py status` reports the implementation phases.
   `inspect phase.foundation` gives the scope, checkpoint and evidence
   path. Coverage checks classification and evidence references separately
@@ -376,7 +376,7 @@ trait arguments its `instance` names, or the one without arguments:
   the rule changed.
 - `char` has no class yet (28 functions ready by signature).
 
-### Iterators: a trait is an interface (`tools/generate_iter.py`)
+### Iterators: a trait is an interface (`tools/generators/generate_iter.py`)
 
 A provided function of a Rust trait is written once and every
 implementor has it. A Java interface with default methods is the same
@@ -451,7 +451,7 @@ Limits:
     (`Try` is not ported), `next_chunk`, `intersperse` and the other
     unstable ones.
 
-### Ranges, `Vec::into_iter` and `collect` (`tools/generate_sources.py`)
+### Ranges, `Vec::into_iter` and `collect` (`tools/generators/generate_sources.py`)
 
 Iterators that are not adapters. One rule per Rust function, applied to
 each of the ten integer types, as for `Vec`.
@@ -792,8 +792,8 @@ Rules and what they produce (2026-12-07):
 | `core::cmp::Ordering`, `core::num::FpCategory` | 9 one-line bodies for `Ordering` | Java enums in Rust's variant order |
 | `core::option::Option`, `core::result::Result` | 15 and 10 one-line bodies | sealed interfaces `dev.rjc.rust.core.option.Option`, `Result`: one record per variant, a factory per variant |
 | Tuples | none | records `Tuple2`, `Tuple3`, `Tuple4` |
-| `Vec<T>` for the ten integer element types | 24 bodies, written once (`tools/generate_vec.py`) | `VecI8` … `VecUSize`: 240 functions; `Panic` |
-| Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
+| `Vec<T>` for the ten integer element types | 24 bodies, written once (`tools/generators/generate_vec.py`) | `VecI8` … `VecUSize`: 240 functions; `Panic` |
+| Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generators/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
 477 rules give 3,862 functions in 146 types. An integer operation is
@@ -905,7 +905,7 @@ Rules the compiler enforces:
 - `with_capacity` and `split_off` allocate inside std, so their native
   form is written in `NATIVE_BODIES` from `try_reserve_exact`, `drain`
   and `extend`. `shrink_to_fit` and `shrink_to` reallocate inside std;
-  their native forms are in `tools/generate_shrink.py` (D-2026-12-15-15).
+  their native forms are in `tools/generators/generate_shrink.py` (D-2026-12-15-15).
 
 #### Verification
 

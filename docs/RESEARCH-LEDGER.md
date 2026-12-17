@@ -49,6 +49,9 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Once, OnceLock, Condvar and Barrier (D-2026-12-16-19), rust-src 1.94.1: std/src/sync/once.rs, once_lock.rs (`initialize`
+  uses `call_once_force`, so a function that failed is followed by the next one), poison/condvar.rs (`wait_timeout_while`
+  measures from its start), barrier.rs (the thread that completes the group is the leader).
 - Mutex and RwLock (D-2026-12-16-17), rust-src 1.94.1: std/src/sync/poison.rs (`LockResult` 235, `TryLockResult` 243, the
   texts and functions of both errors), std/src/sync/poison/mutex.rs (`lock` 490, `try_lock`, `into_inner`, `get_mut`),
   std/src/sync/poison/rwlock.rs (`downgrade` 869: the guard is forgotten, so it never poisons).
@@ -2379,7 +2382,7 @@ is MIT OR Apache-2.0; no implementation was copied.
 - D060 (verified finding, 2026-12-08): native form of the iterator
   adapters. The generated Rust calls `core::iter::Iterator` functions of
   Rust 1.94.1 directly, in wrappers generic over the iterator
-  (`tools/generate_iter.py`, `native_rows`); rustc with `-D warnings`
+  (`tools/generators/generate_iter.py`, `native_rows`); rustc with `-D warnings`
   accepts all of them. Execution evidence: `NativeExecutionTest`, example
   `RustIterators`, same output in a plain Java run and the packaged
   native run for 6 lengths x 7 arguments x 3 functions, including

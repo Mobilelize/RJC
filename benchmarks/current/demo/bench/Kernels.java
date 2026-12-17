@@ -3,10 +3,10 @@ package demo.bench;
 import dev.rjc.rust.alloc.vec.VecF64;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.alloc.vec.VecI64;
-import dev.rjc.rust.primitive.SliceF64;
-import dev.rjc.rust.primitive.SliceI32;
-import dev.rjc.rust.primitive.SliceI64;
-import dev.rjc.rust.primitive.SliceMutI32;
+import dev.rjc.rust.primitive.slice.SliceF64;
+import dev.rjc.rust.primitive.slice.SliceI32;
+import dev.rjc.rust.primitive.slice.SliceI64;
+import dev.rjc.rust.primitive.slice.SliceMutI32;
 
 /**
  * The measured kernels. Packaged natively this class is Rust; run on a plain JVM the same source

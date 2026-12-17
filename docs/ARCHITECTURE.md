@@ -333,9 +333,46 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-19 — Once, OnceLock, Condvar and Barrier
+
+Four types of `std::sync` with their results (`tools/generators/generate_sync.py`), on the JVM. `OnceLock` also has native
+forms. Members callable from native code: 10,814 to 10,824.
+
+- **Java names:** `std::sync::Once` is `SyncOnce`, because `core::iter::Once` has the name Once. Every Java object has the
+  final methods `wait()` and `notifyAll()`, so these are `wait_` and `notifyAll_`.
+- **Once** remembers a function that ended with an exception, as Rust's does after a panic. A function that starts itself
+  again, or waits for itself, is a Panic; Rust leaves open what happens.
+- **Condvar** keeps its own queue of sleepers. A `Condition` of java.util.concurrent needs the lock to give a notice, which
+  Rust does not. A condition that ends with an exception ends its guard in a panic: the lock is free and poisoned.
+- **Interrupts:** Rust has none, so a wait goes on, and the thread keeps its interrupt for later.
+- **Not in native code:** `SyncOnce` (it takes a closure without a result, which has no native form), `Condvar`, `Barrier` and
+  `OnceLock.wait_`. A lock lives in one call of native code, which starts no threads, so nobody could end the wait.
+- **Limits:** no `wait_timeout_ms` (deprecated), no `Debug` text, no `Default`.
+- **Checked:** 32 cases, of which 29 are compared with rustc's result; the other three are Java's alone: two where Rust leaves the
+  result open, and the interrupt. `RustSyncTest`, `CountedHandlesTest`, and the example `OnceForms`, which equals plain Java
+  over FFM and over JNI on Java 8.
+
+No speed was measured.
+
+### D-2026-12-16-18 — Smaller folders
+
+Owner request. Folders with many classes are split where a smaller one makes sense; no class changed what it does, and no
+member was opened for it.
+
+- **Library** (`SUBPACKAGES` in `tools/generate_families.py`): the folder is the module in Rust's source, such as
+  `alloc.collections.vec_deque`, `core.iter.adapters`, `core.iter.sources`, `core.num.nonzero`, `core.ops.range` and
+  `core.slice.iter`, and `primitive.slice` and `primitive.arrays` for the slices. 253 classes moved. `alloc.vec` stays whole:
+  a Vec uses fields of its IntoIter that other packages do not see.
+- **Runtime:** `dev.rjc.runtime` keeps what programs use. `dev.rjc.runtime.bridge` has the way to native code with the shared
+  arrays, and `dev.rjc.runtime.support` the helpers of the library. Strict source may declare no class in any of the three.
+- **Examples** are in `collections`, `iterators`, `records`, `slices` and `values`; the first ones stay where CI names them.
+- **Tools:** the module of each family is in `tools/generators/`; the commands did not change.
+- **Clearer conditions:** a generated class of integers writes `a >= b` instead of `!(a < b)`. Classes of floats keep the
+  second form, because a NaN makes both comparisons false.
+
 ### D-2026-12-16-17 — Mutex and RwLock
 
-`Mutex`, `RwLock`, their three guards, `PoisonError` and `TryLockError` (`tools/generate_lock.py`), on the JVM and in native
+`Mutex`, `RwLock`, their three guards, `PoisonError` and `TryLockError` (`tools/generators/generate_lock.py`), on the JVM and in native
 code. Members callable from native code: 10,775 to 10,814.
 
 - **On the JVM** a Mutex is a `ReentrantLock` and an RwLock a `ReentrantReadWriteLock`; **in native code** they are Rust's own.
@@ -357,7 +394,7 @@ No speed was measured.
 
 ### D-2026-12-16-16 — Box and Poll
 
-`Box` of one value (`tools/generate_box.py`) and `Poll` with its 7 functions (`tools/generate_core.py`), on the JVM and in
+`Box` of one value (`tools/generators/generate_box.py`) and `Poll` with its 7 functions (`tools/generators/generate_core.py`), on the JVM and in
 native code. Members callable from native code: 10,755 to 10,775.
 
 - **Box** is Rust's own `Box<T>` in native code. It reads and writes as an Rc and a RefMut do: `get()`, `asRef()`,
@@ -382,7 +419,7 @@ No speed was measured.
 ### D-2026-12-16-15 — RefCell and its guards
 
 `RefCell` with 13 functions of Rust, its guards `Ref` and `RefMut`, `BorrowError` and `BorrowMutError`, on the JVM and in
-native code (`tools/generate_refcell.py`). Members callable from native code: 10,735 to 10,755.
+native code (`tools/generators/generate_refcell.py`). Members callable from native code: 10,735 to 10,755.
 
 - **The end of a borrow:** Rust ends a borrow with the variable of its guard. The JVM does not see that end, so a guard
   ends with `Mem.drop`. Native code refuses a guard that Rust would end by itself where a later borrow could show it:
@@ -406,7 +443,7 @@ No speed was measured.
 ### D-2026-12-16-14 — Rc, Arc and their Weak
 
 `Rc`, `RcWeak`, `Arc` and `ArcWeak` with 22 functions of Rust for each pair, on the JVM and in native code
-(`tools/generate_rc.py`). Members callable from native code: 10,691 to 10,735.
+(`tools/generators/generate_rc.py`). Members callable from native code: 10,691 to 10,735.
 
 - **Native code** holds Rust's own `std::rc::Rc` and `std::sync::Arc`. Rust has two types named Weak, so the Java
   names are `RcWeak` and `ArcWeak`.
@@ -438,7 +475,7 @@ No speed was measured.
 ### D-2026-12-16-13 — The addresses of core::net
 
 `Ipv4Addr`, `Ipv6Addr`, `IpAddr`, `SocketAddrV4`, `SocketAddrV6`, `SocketAddr` and `AddrParseError`, on the JVM and in
-native code (`tools/generate_net.py`). Members callable from native code: 10,583 to 10,691.
+native code (`tools/generators/generate_net.py`). Members callable from native code: 10,583 to 10,691.
 
 - **Values:** the six address types are Copy in Rust, so a Java value does not change and a second variable is a copy.
   A Rust function with `&mut self` (`set_ip`, `set_port`, `set_flowinfo`, `set_scope_id`) is a static function over the
@@ -462,8 +499,8 @@ No speed was measured.
 
 ### D-2026-12-16-12 — The functions of str
 
-58 functions of `str` and the 21 iterators they return, on the JVM and in native code (`tools/generate_str.py`,
-`dev.rjc.runtime.RustText`). Members callable from native code: 10,423 to 10,583.
+58 functions of `str` and the 21 iterators they return, on the JVM and in native code (`tools/generators/generate_str.py`,
+`dev.rjc.runtime.support.RustText`). Members callable from native code: 10,423 to 10,583.
 
 - **`Str`** holds the functions as static functions that take the text first, as `Char` does. A Java `String` is a
   `&str`. A function that makes a new text returns a `RustString`.
@@ -493,7 +530,7 @@ No speed was measured.
 ### D-2026-12-16-11 — ControlFlow, Cell, OnceCell, and functions of core::mem, core::cmp and core::hint
 
 33 Rust functions of types and modules that had no Java class, on the JVM and in native code
-(`tools/generate_core.py`). Members callable from native code: 10,388 to 10,423.
+(`tools/generators/generate_core.py`). Members callable from native code: 10,388 to 10,423.
 
 - **`ControlFlow<B, C>`** is a sealed interface with a record per variant, as `Option` is. It implements
   `dev.rjc.runtime.Try`, so `tryFold` and its relatives accept it. `break` and `continue` are Java keywords:
@@ -563,7 +600,7 @@ element type that Rust has them for. Members callable from native code:
   native method, by the mechanism of `fromUtf8Lossy` (`RustRegionSource.stores`). It also makes
   `Option.take`, `replace` and the other functions of `&mut Option` usable on a local value.
 - **`&[[T; N]]` and `&mut [[T; N]]`** are the classes `ArraysI32`, `ArraysMutI32` and so on
-  (`tools/generate_arrays.py`). N is a field in Java. In native code the type of a local is `&[[i32; _]]` and
+  (`tools/generators/generate_arrays.py`). N is a field in Java. In native code the type of a local is `&[[i32; _]]` and
   rustc finds N, so arrays of two sizes cannot share a variable. `iter` gives a `ChunksExact`, which yields the
   same views in the same order as Rust's `Iter<[T; N]>`.
 - **`concat` and `join`** are functions of such a slice. Rust also has them for a slice of strings or of Vecs,
@@ -770,7 +807,7 @@ twice to a helper, also when the helper only reads. No speed was measured.
 
 The 110 functions (`Vec`, `VecDeque`, `BinaryHeap`, `HashSet`, `HashMap`, `String`) had no native form,
 because std reallocates inside them and aborts the process when that fails. Native code now shrinks by
-functions of its own (`tools/generate_shrink.py`), which throw `OutOfMemoryError` and leave the
+functions of its own (`tools/generators/generate_shrink.py`), which throw `OutOfMemoryError` and leave the
 collection as it was. Native exclusions from 285 to 175.
 
 - **Vec, String:** `realloc` of the buffer, as std does it (raw_vec `shrink_unchecked`), so no second
@@ -885,7 +922,7 @@ twice, as in Java. Found by `Duration.tryFromSecsF64` in the TextIterators examp
 ### D-2026-12-15-11 — Classes for the iterators a char, a byte or a byte slice returns
 
 26 stable members waited for "a Java class for a Rust type". Those were several different gaps;
-14 of them needed only the class and are provided (`tools/generate_text_iter.py`, with `scan` and
+14 of them needed only the class and are provided (`tools/generators/generate_text_iter.py`, with `scan` and
 `flatten` in `generate_iter.py` and the Duration error in `generate_families.py`):
 
 - `char::to_lowercase`, `to_uppercase`, `escape_unicode`, `escape_default`, `escape_debug`,
@@ -936,7 +973,7 @@ array part. Not yet: `as_chunks`, `as_rchunks`, `as_flattened` (their `_mut` for
 
 ### D-2026-12-15-09 — Slice methods of alloc and the &mut accessors
 
-`tools/generate_slice.py` gains rules for `sort`, `sort_by_key` (stable: Java's sort of objects is
+`tools/generators/generate_slice.py` gains rules for `sort`, `sort_by_key` (stable: Java's sort of objects is
 stable, and Rust's `sort` of these elements cannot show its stability), `to_vec`, `repeat` (Rust's
 `Vec::new()` for n = 0, exactly len × n reserved, "capacity overflow" past usize),
 `to_ascii_uppercase`/`lowercase` (`[u8]`), and `first_mut`, `last_mut`, `split_first_mut`,
@@ -1446,7 +1483,7 @@ compiler relies on rustc for definite assignment of these locals.
 
 Implemented 2026-12-09. Rust's `alloc::string::String` is
 `dev.rjc.rust.alloc.string.RustString`, with 22 functions generated
-in `tools/generate_vec.py`.
+in `tools/generators/generate_vec.py`.
 
 - **Why a new class.** Rust's `String` owns mutable UTF-8; Java's is
   immutable UTF-16. The signature translator keeps
@@ -1518,7 +1555,7 @@ rustc cases.
 
 ### D-2026-12-09-22 — try_reserve, TryReserveError, the unit type as Tuple0
 
-Implemented 2026-12-09, in `tools/generate_vec_more.py` (the error class), `tools/generate_deque.py`
+Implemented 2026-12-09, in `tools/generators/generate_vec_more.py` (the error class), `tools/generators/generate_deque.py`
 (the shared rule body), the Vec, VecDeque, BinaryHeap, String and HashSet generators, and
 `tools/rust_signature.py`.
 
@@ -1560,9 +1597,9 @@ Implemented 2026-12-09, in `tools/generate_vec_more.py` (the error class), `tool
 
 ### D-2026-12-09-23 — size_hint on every iterator class, by Rust's rule for its type
 
-Implemented 2026-12-09, in `tools/generate_iter.py` (the interface default, adapters, sources,
-`SizeHint`), `tools/generate_slice.py` (slice `Iter` and the 21 part iterators),
-`tools/generate_sources.py` (ranges, Vec `IntoIter`) and `tools/generate_walks.py` (collection
+Implemented 2026-12-09, in `tools/generators/generate_iter.py` (the interface default, adapters, sources,
+`SizeHint`), `tools/generators/generate_slice.py` (slice `Iter` and the 21 part iterators),
+`tools/generators/generate_sources.py` (ranges, Vec `IntoIter`) and `tools/generators/generate_walks.py` (collection
 iterators).
 
 - **One value, one helper:** `size_hint` returns `Tuple2<Long, Option<Long>>`, Rust's
@@ -1839,8 +1876,8 @@ Implemented 2026-12-10: `generate_families.native_exclusions` writes
 
 ### D-2026-12-10-29 — slice results that borrow the slice, and the part iterators, in native code
 
-Implemented 2026-12-10 in `tools/generate_slice.py` (`NATIVE_RESULTS`, `NATIVE_PARTS`,
-`part_types`, `part_rows`) and `tools/generate_iter.py` (`RjcItem` for `&[T]`). Picked from the
+Implemented 2026-12-10 in `tools/generators/generate_slice.py` (`NATIVE_RESULTS`, `NATIVE_PARTS`,
+`part_types`, `part_rows`) and `tools/generators/generate_iter.py` (`RjcItem` for `&[T]`). Picked from the
 port inventory: these were provided in Java without a native row.
 
 - **Decision:** native code calls Rust's own slice functions whose result borrows the slice, on
@@ -1896,7 +1933,7 @@ Implemented 2026-12-10: `RustKernelEmitter.helperValue`, `helperCall` and the si
 Implemented 2026-12-10: `RustKernelEmitter.valueType` (ownership and an unassigned start pass
 from a type argument to the whole); the Option/Result wrappers in tools/generate_families.py
 (`SumMember.wrapper`, `row`); `NATIVE_TYPES`, `NATIVE_METHODS` and `native_rows` in
-tools/generate_utf.py.
+tools/generators/generate_utf.py.
 
 - **Decision:** a value whose type argument is owned is owned: `Result<RustString,
   FromUtf8Error>` is lent to a function that takes `&self` (`&mut` at first, see D-2026-12-16-01) and moved into one that
@@ -1920,8 +1957,8 @@ tools/generate_utf.py.
 
 ### D-2026-12-10-26 — String::from_utf8, from_utf16, from_utf16_lossy and their errors
 
-Implemented 2026-12-10: tools/generate_utf.py (classes `Utf8Error`, `FromUtf8Error`,
-`FromUtf16Error`; the String rules, test inputs and formats), wired into tools/generate_vec.py.
+Implemented 2026-12-10: tools/generators/generate_utf.py (classes `Utf8Error`, `FromUtf8Error`,
+`FromUtf16Error`; the String rules, test inputs and formats), wired into tools/generators/generate_vec.py.
 
 - **Source (rust-src 1.94.1):** core/src/str/validations.rs 126-250 (run_utf8_validation:
   valid_up_to, error_len Some(1..=3) or None for a sequence cut by the end; the lead-byte table and
@@ -1953,7 +1990,7 @@ Implemented 2026-12-10: tools/generate_utf.py (classes `Utf8Error`, `FromUtf8Err
 
 ### D-2026-12-10-25 — String::replace_range in native code, reserving Splice's growth first
 
-Implemented 2026-12-10: `STRING_NATIVE_BODIES["replace_range"]` in tools/generate_vec.py.
+Implemented 2026-12-10: `STRING_NATIVE_BODIES["replace_range"]` in tools/generators/generate_vec.py.
 
 - **Source (rust-src 1.94.1):** `replace_range` checks `slice::range` and both char boundaries
   (string.rs 2080-2089), then `as_mut_vec().splice(range, replace_with.bytes())` (2091). Splice's
@@ -1975,8 +2012,8 @@ Implemented 2026-12-10: `STRING_NATIVE_BODIES["replace_range"]` in tools/generat
 
 ### D-2026-12-10-24 — Vec::drain in native code
 
-Implemented 2026-12-10: a `std::vec::Drain` alternative in `ITERATOR_RESULT` (tools/generate_vec.py)
-and `VecDrain` in `NATIVE_DRAINS` (tools/generate_walks.py).
+Implemented 2026-12-10: a `std::vec::Drain` alternative in `ITERATOR_RESULT` (tools/generators/generate_vec.py)
+and `VecDrain` in `NATIVE_DRAINS` (tools/generators/generate_walks.py).
 
 - **Decision:** `drain` of every Vec element type is Rust's own, by the rules of D-2026-12-10-21
   (index range as long Bounds; Rust's panic for a refused range) and D-2026-12-10-22 (the Drain is
@@ -1984,7 +2021,7 @@ and `VecDrain` in `NATIVE_DRAINS` (tools/generate_walks.py).
   it at once, and nothing can read the vector in between). `VecDrain` is native with `next`,
   `next_back` and `len`.
 - **String::drain, ported the same day:** Java `RustString.drain` and the class `StringDrain`
-  (tools/generate_vec.py `string_drain_class`): slice::range, then both ends must be char
+  (tools/generators/generate_vec.py `string_drain_class`): slice::range, then both ends must be char
   boundaries (string.rs 1985-1987), the chars as int code points from both ends, `size_hint` that
   of Chars from the bytes left (core/src/str/iter.rs 100-106) and `as_str`. 64 cases from rustc
   (four texts with one-, two- and four-byte chars, sixteen bound pairs) agree with Java. Native:
@@ -1998,7 +2035,7 @@ and `VecDrain` in `NATIVE_DRAINS` (tools/generate_walks.py).
 
 ### D-2026-12-10-23 — into_iter of the collections in native code
 
-Implemented 2026-12-10: `NATIVE_INTO`, `into_rows` and `INTO_WRAPPER` in tools/generate_walks.py.
+Implemented 2026-12-10: `NATIVE_INTO`, `into_rows` and `INTO_WRAPPER` in tools/generators/generate_walks.py.
 
 - **Decision:** `intoIter()` of VecDeque, BinaryHeap, BTreeSet, HashSet, LinkedList, BTreeMap and
   HashMap (every element type) is Rust's `IntoIterator::into_iter`, one generic wrapper
@@ -2039,8 +2076,8 @@ expression statement's ignored value to a scope of its own; `RustRegionSource.de
 ### D-2026-12-10-21 — range and drain iterators in native code
 
 Implemented 2026-12-10: `NATIVE_DRAINS` and the Range entries of `NATIVE_WALKS`
-(tools/generate_walks.py); `ITERATOR_RESULT` widened and a `RangeBounds<K>` parameter in
-`native_row` (tools/generate_vec.py); `NativeIr.RustValue.ASSIGNED`.
+(tools/generators/generate_walks.py); `ITERATOR_RESULT` widened and a `RangeBounds<K>` parameter in
+`native_row` (tools/generators/generate_vec.py); `NativeIr.RustValue.ASSIGNED`.
 
 - **Decision:** `VecDeque::range` and `drain`, `BTreeSet::range`, `BTreeMap::range`,
   `BinaryHeap::drain`, `HashSet::drain` and `HashMap::drain` call Rust's own functions, and their
@@ -2069,8 +2106,8 @@ Implemented 2026-12-10: `NATIVE_DRAINS` and the Range entries of `NATIVE_WALKS`
 
 ### D-2026-12-10-20 — collection iterators in native code: Rust's own Iter, Keys and Values
 
-Implemented 2026-12-10: `NATIVE_WALKS`, `native_types` and `native_rows` in tools/generate_walks.py;
-`ITERATOR_RESULT` in `native_row` (tools/generate_vec.py).
+Implemented 2026-12-10: `NATIVE_WALKS`, `native_types` and `native_rows` in tools/generators/generate_walks.py;
+`ITERATOR_RESULT` in `native_row` (tools/generators/generate_vec.py).
 
 - **Decision:** inside native code `VecDequeIter<Integer>` is `std::collections::vec_deque::Iter<'_, i32>`,
   and likewise the `Iter` of BinaryHeap, BTreeSet, HashSet and LinkedList, and the `Iter`, `Keys`
@@ -2093,7 +2130,7 @@ Implemented 2026-12-10: `NATIVE_WALKS`, `native_types` and `native_rows` in tool
 
 Implemented 2026-12-10: native type `Bound` and rows for its variants and for the tuple
 constructors (tools/generate_families.py `extra_rows`), a `RangeBounds<usize>` parameter in
-`native_row` and the String row (tools/generate_vec.py), `__rjc_range` in `RustRegionSource`,
+`native_row` and the String row (tools/generators/generate_vec.py), `__rjc_range` in `RustRegionSource`,
 generic constructor arguments in `RustKernelEmitter.rustLibrary`.
 
 - **Decision:** a Java range argument, `Tuple2<Bound<Long>, Bound<Long>>` (D-2026-12-09-21), is in
@@ -2120,8 +2157,8 @@ generic constructor arguments in `RustKernelEmitter.rustLibrary`.
 ### D-2026-12-10-18 — TryReserveError native: try_reserve on every collection in native code
 
 Implemented 2026-12-10: native type `TryReserveError` (tools/generate_families.py NATIVE_TYPES),
-`TRY_RESERVE_RESULT` in `native_row` and the String row (tools/generate_vec.py), a Vec `NativeForm`
-for the members of tools/generate_vec_more.py.
+`TRY_RESERVE_RESULT` in `native_row` and the String row (tools/generators/generate_vec.py), a Vec `NativeForm`
+for the members of tools/generators/generate_vec_more.py.
 
 - **Decision:** in native code `TryReserveError` is `std::collections::TryReserveError`, a "copy"
   local as `ParseIntError` is: Clone but not Copy, so rustc refuses a second use of a moved error
@@ -2140,8 +2177,8 @@ for the members of tools/generate_vec_more.py.
 
 ### D-2026-12-10-17 — HashMap and BTreeMap native: the value is the Java type argument, bound by Copy
 
-Implemented 2026-12-10: `NativeForm.valued` (tools/generate_deque.py), `native_row(..., valued)`
-(tools/generate_vec.py), forms in `tools/generate_hash.py` and `tools/generate_btree.py`.
+Implemented 2026-12-10: `NativeForm.valued` (tools/generators/generate_deque.py), `native_row(..., valued)`
+(tools/generators/generate_vec.py), forms in `tools/generators/generate_hash.py` and `tools/generators/generate_btree.py`.
 
 - **Decision:** inside native code `HashMapI64<Integer>` is `std::collections::HashMap<i64, i32>`
   and `BTreeMapI32<Long>` is `std::collections::BTreeMap<i32, i64>`: the native type table entry is
@@ -2192,7 +2229,7 @@ Owner decision 2026-12-10, answering D-2026-12-10-14: native forms of BTreeSet, 
 LinkedList may abort the process when an allocation fails, as plain Rust does. This is an
 exception to D-2026-12-07 ("an allocation failure must not abort the JVM") for collections whose
 node allocation inside std has no fallible form; every collection that has `try_reserve` still
-reserves first. Implemented in `tools/generate_btree.py` and `tools/generate_linked.py` (one
+reserves first. Implemented in `tools/generators/generate_btree.py` and `tools/generators/generate_linked.py` (one
 `NativeForm` each, no reservation).
 
 - **Native:** `BTreeSetI32` is `std::collections::BTreeSet<i32>` (19 functions per key type:
@@ -2214,7 +2251,7 @@ reserves first. Implemented in `tools/generate_btree.py` and `tools/generate_lin
 
 ### D-2026-12-10-14 — HashSet of primitives native; BTree and LinkedList blocked by node allocation
 
-Implemented 2026-12-10, `tools/generate_hash.py` (a `NativeForm` for `std::collections::HashSet`);
+Implemented 2026-12-10, `tools/generators/generate_hash.py` (a `NativeForm` for `std::collections::HashSet`);
 `native_row` takes `&Q` and a shared borrow of another collection of the same type.
 
 - **Decision:** inside native code `HashSetI64` is `std::collections::HashSet<i64>` with
@@ -2244,9 +2281,9 @@ Implemented 2026-12-10, `tools/generate_hash.py` (a `NativeForm` for `std::colle
 
 ### D-2026-12-10-13 — VecDeque and BinaryHeap of primitives are Rust's own in native code
 
-Implemented 2026-12-10: `NativeForm` in `tools/generate_deque.py` (one per collection path, used by
+Implemented 2026-12-10: `NativeForm` in `tools/generators/generate_deque.py` (one per collection path, used by
 every collection generator that subclasses its Member), `native_row` and `native_reason` in
-`tools/generate_vec.py` (shared with Vec), `__rjc_reserved` in `RustRegionSource`.
+`tools/generators/generate_vec.py` (shared with Vec), `__rjc_reserved` in `RustRegionSource`.
 
 - **Decision:** inside native code `VecDequeI32` is `std::collections::VecDeque<i32>` and
   `BinaryHeapI32` is `std::collections::BinaryHeap<i32>`, owned locals as a `Vec` is
@@ -2278,7 +2315,7 @@ every collection generator that subclasses its Member), `native_row` and `native
 
 ### D-2026-12-10-12 — get_disjoint_mut: a const-generic array is a Java array
 
-Implemented 2026-12-10, in `tools/generate_disjoint.py` (members inserted by the slice, hash and
+Implemented 2026-12-10, in `tools/generators/generate_disjoint.py` (members inserted by the slice, hash and
 source generators).
 
 - **Source:** rust-src 1.94.1 core/src/slice/mod.rs 4998 (`get_disjoint_mut`), 5470-5487 (checks in
@@ -2366,7 +2403,7 @@ Implemented 2026-12-10, in `tools/generate_families.py` (`impl_ids`, `rust_tag`)
 
 ### D-2026-12-10-09 — FromIterator, Sum and Product of Option and Result: GenericShunt, the collector passed in
 
-Implemented 2026-12-10, in `tools/generate_option.py`.
+Implemented 2026-12-10, in `tools/generators/generate_option.py`.
 
 - **Source (rust-src 1.94.1):** `core/src/option.rs` 2643 and `core/src/result.rs` 2111
   (`FromIterator`), `core/src/iter/traits/accum.rs` 200-320 (`Sum`, `Product`): all six are
@@ -2389,7 +2426,7 @@ Implemented 2026-12-10, in `tools/generate_option.py`.
 
 ### D-2026-12-10-08 — Option and Result iterators: `iter`, `iter_mut`, `into_iter`
 
-Implemented 2026-12-10, in `tools/generate_walks.py` (six `Walk` rows) and `tools/generate_option.py`.
+Implemented 2026-12-10, in `tools/generators/generate_walks.py` (six `Walk` rows) and `tools/generators/generate_option.py`.
 
 - **Source (rust-src 1.94.1):** `core/src/option.rs` 1438 (`iter`), 1459 (`iter_mut`), 2284
   (`into_iter`), 2476-2600 (`Iter`, `IterMut`, `IntoIter` over the private `Item`, each
@@ -2422,14 +2459,14 @@ Implemented 2026-12-10, owner request ("make it fast").
   batch is small) and make it cheap instead of postponing it. (1) Each program's output is cached
   by SHA-256 of toolchain, flags and source; the programs read no input, so equal keys give equal
   output. (2) Programs compile in parallel, and large ones are split into crates. (3) A family
-  without logic of its own is a case table (`tools/generate_cases.py`). (4) The inner loop is
+  without logic of its own is a case table (`tools/generators/generate_cases.py`). (4) The inner loop is
   `rjc_dev.py quick <TestClass>`; the full `rjcVerifyLocal` runs once per batch.
   `:compiler:verifyRustFamilies` passes `--no-cache` and stays a full recomputation.
 - **Measured after:** cold 18 s, warm 7 s, `quick RustOptionTest` 10 s. Expected values unchanged.
 
 ### D-2026-12-10-06 — Option and Result: `&mut self` functions take the Place; nested types are static functions
 
-Implemented 2026-12-10, in `tools/generate_option.py` (members inserted into the sealed interfaces by
+Implemented 2026-12-10, in `tools/generators/generate_option.py` (members inserted into the sealed interfaces by
 `generate_families.sum_class`).
 
 - **Question:** Option and Result are immutable records in Java, so `slot.take()` cannot change the
@@ -2475,8 +2512,8 @@ Implemented 2026-12-10, in `tools/generate_families.py` (OPTION_RULES, RESULT_RU
 
 ### D-2026-12-10-04 — In-place collect; OutOfMemoryError in try_reserve is AllocError
 
-Implemented 2026-12-10, in `tools/generate_iter.py`, `tools/generate_sources.py` and
-`tools/generate_deque.py`.
+Implemented 2026-12-10, in `tools/generators/generate_iter.py`, `tools/generators/generate_sources.py` and
+`tools/generators/generate_deque.py`.
 
 - **In-place collect** (alloc/src/vec/in_place_collect.rs 168-300): Rust's `Vec::from_iter` takes
   the buffer of a vec `IntoIter` when every adapter above it is `SourceIter` and `InPlaceIterable`,
@@ -2505,7 +2542,7 @@ Implemented 2026-12-10, in `tools/generate_iter.py`, `tools/generate_sources.py`
 
 ### D-2026-12-10-03 — HashMap::try_reserve: a Java value is laid out as a pointer
 
-Implemented 2026-12-10, in `tools/generate_hash.py`.
+Implemented 2026-12-10, in `tools/generators/generate_hash.py`.
 
 - **Question (D-2026-12-09-22):** hashbrown's table layout, and so both the CapacityOverflow
   threshold and the AllocError layout, depends on `size_of::<(K, V)>()`. The Java class is generic in
@@ -2533,8 +2570,8 @@ Implemented 2026-12-10, in `tools/generate_hash.py`.
 
 ### D-2026-12-10-02 — Set operations take Rust's steps (SetWalk), so size_hint is Rust's
 
-Implemented 2026-12-10, in `SetWalk` (runtime), `tools/generate_btree.py`, `tools/generate_hash.py`
-and `tools/generate_walks.py`.
+Implemented 2026-12-10, in `SetWalk` (runtime), `tools/generators/generate_btree.py`, `tools/generators/generate_hash.py`
+and `tools/generators/generate_walks.py`.
 
 - **Problem:** `Ends.merged` had one merge algorithm and read one item ahead. Rust's BTreeSet chooses
   an algorithm per call, and each has its own `size_hint`. The eight set-operation iterators had
@@ -2560,8 +2597,8 @@ and `tools/generate_walks.py`.
 
 ### D-2026-12-10-01 — VecDeque and String extend and from_iter; a VecDeque IntoIter keeps its deque
 
-Implemented 2026-12-10, in `tools/generate_sources.py`, `tools/generate_deque.py`,
-`tools/generate_vec.py`, `tools/generate_walks.py` and `Ends.popping`.
+Implemented 2026-12-10, in `tools/generators/generate_sources.py`, `tools/generators/generate_deque.py`,
+`tools/generators/generate_vec.py`, `tools/generators/generate_walks.py` and `Ends.popping`.
 
 - **`VecDeque::extend`** (vec_deque/spec_extend.rs): a TrustedLen iterator reserves its length once
   and panics "capacity overflow" without an upper bound; `vec::IntoIter` and `slice::Iter`, which
@@ -2599,9 +2636,9 @@ Implemented 2026-12-10, in `tools/generate_sources.py`, `tools/generate_deque.py
 
 ### D-2026-12-09-24 — Vec extend, from_iter and splice with Rust's capacity; TrustedLen as a test
 
-Implemented 2026-12-09, in `tools/generate_iter.py`, `tools/generate_slice.py`,
-`tools/generate_sources.py`, `tools/generate_walks.py`, `tools/generate_vec_more.py`,
-`tools/generate_deque.py` and `tools/rust_signature.py`.
+Implemented 2026-12-09, in `tools/generators/generate_iter.py`, `tools/generators/generate_slice.py`,
+`tools/generators/generate_sources.py`, `tools/generators/generate_walks.py`, `tools/generators/generate_vec_more.py`,
+`tools/generators/generate_deque.py` and `tools/rust_signature.py`.
 
 - **TrustedLen and TrustedRandomAccess:** Rust chooses Vec's specializations by these unstable
   traits. Java cannot implement an interface on a condition, so `Iterator` has two tests,
@@ -2642,8 +2679,8 @@ Implemented 2026-12-09, in `tools/generate_iter.py`, `tools/generate_slice.py`,
 
 ### D-2026-12-09-21 — LinkedList, extract_if, Vec functions with closures and ranges
 
-Implemented 2026-12-09, in `tools/generate_linked.py`, `tools/generate_vec_more.py`, the BTree and
-hash generators, `tools/generate_walks.py`, `Ends.extracting` and `Bound.past`.
+Implemented 2026-12-09, in `tools/generators/generate_linked.py`, `tools/generators/generate_vec_more.py`, the BTree and
+hash generators, `tools/generators/generate_walks.py`, `Ends.extracting` and `Bound.past`.
 
 - **LinkedList:** all 18 stable members for the twelve element types, plus `into_iter`.
   - The Java class is a doubly linked list of nodes, as Rust's is, not a ring buffer. The costs
@@ -2688,7 +2725,7 @@ hash generators, `tools/generate_walks.py`, `Ends.extracting` and `Bound.past`.
 
 ### D-2026-12-09-20 — &mut access as Place, the entry API, PeekMut
 
-Implemented 2026-12-09, in `tools/generate_entries.py`, `tools/rust_signature.py` and the
+Implemented 2026-12-09, in `tools/generators/generate_entries.py`, `tools/rust_signature.py` and the
 collection generators.
 
 - **`&mut T` as a Place:**
@@ -2739,7 +2776,7 @@ collection generators.
 
 ### D-2026-12-09-19 — Collection iterators and Bound
 
-Implemented 2026-12-09, in `tools/generate_walks.py` with rules in each
+Implemented 2026-12-09, in `tools/generators/generate_walks.py` with rules in each
 collection generator.
 
 - **Iterator types:** 34 generic Java classes, one per Rust iterator type,
@@ -2750,7 +2787,7 @@ collection generator.
     type; this was checked by grepping the impls in rust-src 1.94.1.
   - Every other iterator function comes from the Java `Iterator` interface,
     so the adapters work on them.
-- **One engine:** the hand-written `dev.rjc.runtime.Ends` (not a Rust item)
+- **One engine:** the hand-written `dev.rjc.runtime.support.Ends` (not a Rust item)
   holds the front and back of the sequence.
   - **Counted:** the ends meet when the count runs out; the count is what
     `len` answers.
@@ -2805,7 +2842,7 @@ collection generator.
 
 ### D-2026-12-09-18 — Collections batch, part 3: HashSet and HashMap
 
-Implemented 2026-12-09, in `tools/generate_hash.py`.
+Implemented 2026-12-09, in `tools/generators/generate_hash.py`.
 
 - **Classes:**
   - `HashSet<T>` is one class per key type (19 functions).
@@ -2848,7 +2885,7 @@ Implemented 2026-12-09, in `tools/generate_hash.py`.
 
 ### D-2026-12-09-17 — Collections batch, part 2: BTreeSet and BTreeMap
 
-Implemented 2026-12-09, in `tools/generate_btree.py`.
+Implemented 2026-12-09, in `tools/generators/generate_btree.py`.
 
 - **Classes:**
   - `BTreeSet<T>` is one class per `Ord` element type (20 functions).
@@ -2888,9 +2925,9 @@ Implemented 2026-12-09, in `tools/generate_btree.py`.
 Implemented 2026-12-09.
 
 - **Generators:**
-  - `tools/generate_deque.py` gives `VecDeque<T>` (41 functions); its
+  - `tools/generators/generate_deque.py` gives `VecDeque<T>` (41 functions); its
     `Member` and `Spec` form the shared test machinery for collections.
-  - `tools/generate_heap.py` gives `BinaryHeap<T>` (18 functions, `Ord`
+  - `tools/generators/generate_heap.py` gives `BinaryHeap<T>` (18 functions, `Ord`
     element types only).
   - One class per primitive element type, as for `Vec` (primitive
     arrays, no boxing).
@@ -2930,7 +2967,7 @@ Implemented 2026-12-09.
 
 ### D-2026-12-09-15 — Slice batch, part 2: closures and part iterators
 
-Implemented 2026-12-09, as rules in `tools/generate_slice.py`. Slices
+Implemented 2026-12-09, as rules in `tools/generators/generate_slice.py`. Slices
 gain 582 Java functions: 6,268 in all.
 
 - **Closure functions:** `binary_search_by`, `binary_search_by_key`,
@@ -2948,7 +2985,7 @@ gain 582 Java functions: 6,268 in all.
   `remainder`/`into_remainder`.
   - Each is one generic class over the view class it yields
     (`Chunks<SliceI32>`), for every element type. It keeps positions;
-    the slice supplies the views (`dev.rjc.runtime.SubSlice`) and tests
+    the slice supplies the views (`dev.rjc.runtime.support.SubSlice`) and tests
     elements by position (`IntPredicate`).
   - The steps are Rust's (`core/src/slice/iter.rs` line ranges in the
     generator), so parts agree from the front, the back and alternating
@@ -2974,7 +3011,7 @@ gain 582 Java functions: 6,268 in all.
 
 ### D-2026-12-09-14 — Slice batch, part 1: functions without closures
 
-Implemented 2026-12-09, as rules in `tools/generate_slice.py`. That is
+Implemented 2026-12-09, as rules in `tools/generators/generate_slice.py`. That is
 164 Java functions over every element type, 36 of them callable
 natively.
 
@@ -3009,7 +3046,7 @@ natively.
 
 ### D-2026-12-09-13 — Atomics (`core::sync::atomic`)
 
-Implemented 2026-12-09, from one rule set in `tools/generate_atomic.py`:
+Implemented 2026-12-09, from one rule set in `tools/generators/generate_atomic.py`:
 `AtomicOrdering` (Rust's `core::sync::atomic::Ordering`; renamed
 because `core::cmp::Ordering` is `Ordering`) and `AtomicBool`,
 `AtomicI8` … `AtomicUsize`. That is 173 Java functions and 190 Rust
@@ -3052,12 +3089,12 @@ items.
 
 Implemented 2026-12-09. Work is now ranked by how many Rust items one rule
 unlocks (`rjc_dev.py ports --reach`), not by plan order. This batch is in
-`tools/generate_iter.py` and `tools/generate_sources.py`; 34 Rust items,
+`tools/generators/generate_iter.py` and `tools/generators/generate_sources.py`; 34 Rust items,
 336 Java functions, 10 classes.
 
 - **Consumers written once in `Iterator`** (every iterator class has
   them): `eq`, `ne`, `is_sorted_by`, `is_sorted_by_key`, `by_ref`. Items
-  compare by Rust's rules through `dev.rjc.runtime.RustItems` (support
+  compare by Rust's rules through `dev.rjc.runtime.support.RustItems` (support
   code, not a port): NaN equals nothing, `-0.0 == 0.0`, tuples by
   component, a NaN key is unordered.
 - **Adapters:** `cloned` (`Cloned`), `flat_map` (`FlatMap`).
@@ -3283,7 +3320,7 @@ parameter; in native code it is a Rust `&str` borrowed for the call
 (the type of D-2026-12-09-04 is now `&str`, not `&'static str`, so a
 constant and an argument are one type).
 
-- **Java side.** New `dev.rjc.runtime.NativeText` (in every native
+- **Java side.** New `dev.rjc.runtime.bridge.NativeText` (in every native
   JAR, Java 8 and later): `utf8(text, name)` refuses null and a
   string with an unpaired surrogate (`IllegalArgumentException`:
   no Rust `str` holds one, and `String.getBytes` would replace it
@@ -4172,7 +4209,7 @@ types. The caller on the JVM wraps its array (`new SliceI32(array,
 offset, length)`); the type says whether native code may write it.
 
 How the array crosses (`NativeJarPackager.sliceBinding`,
-`dev.rjc.runtime.NativeSlices`):
+`dev.rjc.runtime.bridge.NativeSlices`):
 
 - **At most 4,096 elements in every slice argument: lent.** The call is
   a `Linker.Option.critical(true)` downcall and the native function

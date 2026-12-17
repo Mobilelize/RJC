@@ -1,6 +1,6 @@
 package demo.bench;
 
-import dev.rjc.runtime.SharedArray;
+import dev.rjc.runtime.bridge.SharedArray;
 
 /** Times Stepper: ns per call, for an array of the given length: {@code <length>}. */
 public final class StepperApp {

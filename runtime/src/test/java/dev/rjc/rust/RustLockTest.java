@@ -24,9 +24,9 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs the locks of std::sync (tools/generate_lock.py).
+ * Runs the locks of std::sync (tools/generators/generate_lock.py).
  * Each case's result is compared with what a program compiled with rustc printed (rust-lock.tsv),
- * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
+ * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustLockTest {
     static final int FUNCTIONS = 20;

@@ -7,9 +7,9 @@ import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.I8;
-import dev.rjc.rust.primitive.SliceI8;
-import dev.rjc.rust.primitive.SliceMutI8;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.slice.SliceI8;
+import dev.rjc.rust.primitive.slice.SliceMutI8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -216,7 +216,7 @@ public final class IntoIterI8 implements DoubleEndedIterator<Byte, IntoIterI8> {
         byte last = first.unwrap();
         for (Option<Byte> item = next(); item.isSome(); item = next()) {
             byte value = item.unwrap();
-            if (!(Long.compare((long) last, (long) value) <= 0)) return false;
+            if (Long.compare((long) last, (long) value) > 0) return false;
             last = value;
         }
         return true;

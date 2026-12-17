@@ -4,8 +4,8 @@ import static dev.rjc.runtime.Guarantee.Property.*;
 
 import dev.rjc.runtime.Guarantee;
 import dev.rjc.rust.alloc.vec.VecI32;
-import dev.rjc.rust.primitive.SliceI32;
-import dev.rjc.rust.primitive.SliceMutI32;
+import dev.rjc.rust.primitive.slice.SliceI32;
+import dev.rjc.rust.primitive.slice.SliceMutI32;
 
 /** Properties that the compiler proves about the native code of each method, or the build fails. */
 @Guarantee({NO_IO, NO_LOCKING, NO_BLOCKING})

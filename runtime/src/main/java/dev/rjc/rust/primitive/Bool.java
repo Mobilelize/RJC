@@ -33,6 +33,6 @@ public final class Bool {
      */
     @Rust(value = "core::str::FromStr::from_str", part = "bool")
     public static Result<Boolean, ParseBoolError> fromStr(String s) {
-        dev.rjc.runtime.NativeText.scalarValues(s, "s"); return s.equals("true") ? Result.ok(true) : s.equals("false") ? Result.ok(false) : Result.err(ParseBoolError.ERROR);
+        dev.rjc.runtime.bridge.NativeText.scalarValues(s, "s"); return s.equals("true") ? Result.ok(true) : s.equals("false") ? Result.ok(false) : Result.err(ParseBoolError.ERROR);
     }
 }

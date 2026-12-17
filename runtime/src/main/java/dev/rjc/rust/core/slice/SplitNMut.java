@@ -3,10 +3,10 @@ package dev.rjc.rust.core.slice;
 
 import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.core.iter.Iterator;
-import dev.rjc.rust.primitive.SliceMutI32;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.slice.SliceMutI32;
 import dev.rjc.rust.core.option.Option;
-import dev.rjc.runtime.SubSlice;
+import dev.rjc.runtime.support.SubSlice;
 import dev.rjc.upstream.Rust;
 import java.util.function.IntPredicate;
 

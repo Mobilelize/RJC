@@ -23,9 +23,9 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs Box (tools/generate_box.py).
+ * Runs Box (tools/generators/generate_box.py).
  * Each case's result is compared with what a program compiled with rustc printed (rust-box.tsv),
- * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
+ * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustBoxTest {
     static final int FUNCTIONS = 8;

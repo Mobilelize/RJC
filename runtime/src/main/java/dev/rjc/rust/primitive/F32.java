@@ -34,7 +34,7 @@ public final class F32 {
         if (Float.isInfinite(value)) return value > 0 ? "inf" : "-inf";
         String sign = Float.floatToRawIntBits(value) < 0 ? "-" : "";
         float abs = Math.abs(value);
-        var exact = dev.rjc.runtime.Java8.shortest(abs);
+        var exact = dev.rjc.runtime.support.Java8.shortest(abs);
         if (exact.precision() == 2) {
             var binary = new java.math.BigDecimal(abs);
             java.math.BigDecimal best = null;
@@ -195,7 +195,7 @@ public final class F32 {
      */
     @Rust("#mul_add")
     public static float mulAdd(float self, float a, float b) {
-        return dev.rjc.runtime.Java8.fma(self, a, b);
+        return dev.rjc.runtime.support.Java8.fma(self, a, b);
     }
 
     /**

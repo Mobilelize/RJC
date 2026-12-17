@@ -363,7 +363,7 @@ class Translator:
                 self.consumed.add(kind.name)
                 return closure
             # I: IntoIterator<Item = X> is the Java IntoIterator<X, I>, with I an Iterator<X, I>: the
-            # interfaces of tools/generate_iter.py, where the iterator's class is a type parameter.
+            # interfaces of tools/generators/generate_iter.py, where the iterator's class is a type parameter.
             for bound in bounds:
                 into = re.fullmatch(r"IntoIterator<Item = (.+)>", bound)
                 if into and self.lookup("core::iter::IntoIterator"):

@@ -3,7 +3,7 @@ package dev.rjc.rust.alloc.collections.btree_set;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
-import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.support.Ends;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;

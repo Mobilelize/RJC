@@ -116,7 +116,7 @@ public final class Duration {
     private Duration times(int rhs) {
         long factor = Integer.toUnsignedLong(rhs);
         long total = nanos * factor;
-        if (dev.rjc.runtime.Java8.unsignedMultiplyHigh(secs, factor) != 0) return null;
+        if (dev.rjc.runtime.support.Java8.unsignedMultiplyHigh(secs, factor) != 0) return null;
         long whole = secs * factor;
         long sum = whole + total / 1_000_000_000;
         if (Long.compareUnsigned(sum, whole) < 0) return null;

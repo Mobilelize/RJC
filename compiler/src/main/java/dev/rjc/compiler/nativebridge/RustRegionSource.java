@@ -1,6 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
-import dev.rjc.runtime.NativeSignature;
+import dev.rjc.runtime.bridge.NativeSignature;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -347,7 +347,7 @@ final class RustRegionSource {
 
         /**
          * Null when the type is not such a slice. A Java String ({@code &str}) crosses as the
-         * read-only slice of its UTF-8 bytes (dev.rjc.runtime.NativeText).
+         * read-only slice of its UTF-8 bytes (dev.rjc.runtime.bridge.NativeText).
          */
         static SliceParameter of(Type type) {
             if (!(type instanceof RustValue value)) return null;
@@ -480,7 +480,7 @@ final class RustRegionSource {
 
     /**
      * A function that calls target and writes the record it returns into out, one slot per
-     * primitive (dev.rjc.runtime.NativeResult); its signature, which the export uses, has out as a
+     * primitive (dev.rjc.runtime.bridge.NativeResult); its signature, which the export uses, has out as a
      * last parameter, a shared array of longs, and no result. receiver is the struct of a native
      * object whose method target is, or null.
      */
@@ -513,7 +513,7 @@ final class RustRegionSource {
         return new Signature(new RustValue("()", "()"), outSignature);
     }
 
-    /** A parameter that is a dev.rjc.runtime.SharedArray: its elements, which native code may write. */
+    /** A parameter that is a dev.rjc.runtime.bridge.SharedArray: its elements, which native code may write. */
     static boolean shared(Type type) {
         return type instanceof NativeIr.Slice slice && slice.mutable();
     }

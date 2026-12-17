@@ -69,7 +69,7 @@ public final class ParseFloatError {
      * error Rust's from_str gives. Not a Rust function.
      */
     public static dev.rjc.rust.core.result.Result<String, ParseFloatError> syntax(String s) {
-        dev.rjc.runtime.NativeText.scalarValues(s, "s");
+        dev.rjc.runtime.bridge.NativeText.scalarValues(s, "s");
         if (s.isEmpty()) return dev.rjc.rust.core.result.Result.err(EMPTY);
         boolean negative = s.charAt(0) == '-';
         String body = s.charAt(0) == '-' || s.charAt(0) == '+' ? s.substring(1) : s;

@@ -12,6 +12,7 @@ import dev.rjc.rust.core.char_.ToUppercase;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.primitive.slice.SliceMutU16;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -898,7 +899,7 @@ public final class Char {
      */
     @Rust(value = "core::str::FromStr::from_str", part = "char")
     public static Result<Integer, ParseCharError> fromStr(String s) {
-        dev.rjc.runtime.NativeText.scalarValues(s, "s"); if (s.isEmpty()) return Result.err(ParseCharError.EMPTY_STRING); int point = s.codePointAt(0); return Character.charCount(point) == s.length() ? Result.ok(point) : Result.err(ParseCharError.TOO_MANY_CHARS);
+        dev.rjc.runtime.bridge.NativeText.scalarValues(s, "s"); if (s.isEmpty()) return Result.err(ParseCharError.EMPTY_STRING); int point = s.codePointAt(0); return Character.charCount(point) == s.length() ? Result.ok(point) : Result.err(ParseCharError.TOO_MANY_CHARS);
     }
 
     /**

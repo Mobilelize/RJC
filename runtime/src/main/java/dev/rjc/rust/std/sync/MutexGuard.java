@@ -3,7 +3,7 @@ package dev.rjc.rust.std.sync;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.mem.Mem;
-import dev.rjc.runtime.Counted;
+import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.Objects;
@@ -19,9 +19,9 @@ public final class MutexGuard<T> implements Counted {
         this.cell = cell;
     }
 
-    private Mutex<T> held() {
+    Mutex<T> held() {
         if (cell == null) throw new Panic("use of a moved value: the MutexGuard was dropped");
-        if (!(cell.lock.isHeldByCurrentThread())) throw new Panic("a MutexGuard belongs to the thread that took the lock");
+        if (!cell.lock.isHeldByCurrentThread()) throw new Panic("a MutexGuard belongs to the thread that took the lock");
         return cell;
     }
 

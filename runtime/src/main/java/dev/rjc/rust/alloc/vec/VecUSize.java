@@ -7,11 +7,11 @@ import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
-import dev.rjc.rust.primitive.SliceMutUSize;
-import dev.rjc.rust.primitive.SliceUSize;
 import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
-import dev.rjc.runtime.Ends;
+import dev.rjc.rust.primitive.slice.SliceMutUSize;
+import dev.rjc.rust.primitive.slice.SliceUSize;
+import dev.rjc.runtime.support.Ends;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -326,7 +326,7 @@ public final class VecUSize implements IntoIterator<Long, IntoIterUSize> {
      */
     @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<usize>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean eq(VecUSize other) {
-        return dev.rjc.runtime.Java8.equalPrefix(data, length, other.data, other.length);
+        return dev.rjc.runtime.support.Java8.equalPrefix(data, length, other.data, other.length);
     }
 
     /**

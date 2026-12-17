@@ -1,0 +1,111 @@
+package demo.nativejar.values;
+
+import dev.rjc.rust.alloc.string.RustString;
+import dev.rjc.rust.core.ops.Bound;
+import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.core.str.iter.StrChars;
+import dev.rjc.rust.core.str.iter.StrSplit;
+import dev.rjc.rust.primitive.Char;
+import dev.rjc.rust.primitive.I32;
+import dev.rjc.rust.primitive.Str;
+import dev.rjc.rust.primitive.Tuple2;
+
+/** Native methods that read and take apart texts with the functions of Rust's str. */
+public final class TextForms {
+    private TextForms() {}
+
+    /** The sum of the numbers in {@code name = number} lines; a line that has none counts as 1000. */
+    public static long settings(String text) {
+        long sum = 0;
+        var lines = Str.lines(text);
+        for (Option<String> line = lines.next(); line.isSome(); line = lines.next()) {
+            String held = Str.trim(line.unwrap());
+            if (Str.isEmpty(held) || Str.startsWithChar(held, '#')) continue;
+            Option<Tuple2<String, String>> pair = Str.splitOnce(held, "=");
+            if (pair.isNone()) {
+                sum += 1000;
+                continue;
+            }
+            var parts = pair.unwrap();
+            sum = sum * 3 + Str.len(Str.trimEnd(parts._0())) + I32.fromStr(Str.trimStart(parts._1())).unwrapOr(1000);
+        }
+        return sum;
+    }
+
+    public static long words(String text, int least) {
+        long longest = Str.splitWhitespace(text).map(word -> Str.len(word)).fold(0L, (most, length) -> length > most ? length : most);
+        long many = Str.splitWhitespace(text).filter(word -> Str.len(word) >= least).count();
+        long ascii = Str.splitAsciiWhitespace(text).rev().fold(0L, (sum, word) -> sum * 7 + Str.len(word));
+        return longest * 1000 + many * 100 + ascii;
+    }
+
+    public static long chars(String text) {
+        long sum = 0;
+        StrChars chars = Str.chars(text);
+        for (Option<Integer> ch = chars.next(); ch.isSome(); ch = chars.nextBack()) sum = sum * 31 + ch.unwrap() + Str.len(chars.asStr());
+        sum = Str.charIndices(text).filter(item -> Char.isAlphabetic(item._1())).fold(sum, (total, item) -> total * 31 + item._0());
+        sum += Str.bytes(text).rev().take(3L).map(value -> (long) value).fold(0L, (total, value) -> total * 5 + value);
+        return sum * 31 + Str.encodeUtf16(text).count();
+    }
+
+    /** Every kind of pattern, from both ends. */
+    public static long patterns(String text, int separator) {
+        int[] asked = {0};
+        StrSplit parts = Str.splitChar(text, separator);
+        long sum = 0;
+        for (Option<String> part = parts.nextBack(); part.isSome(); part = parts.next()) sum = sum * 13 + Str.len(part.unwrap());
+        sum = sum * 31 + Str.rsplitn(text, 2, "a").map(part -> Str.len(part)).fold(0L, (total, value) -> total * 17 + value);
+        sum = sum * 31 + Str.matchIndicesBy(text, ch -> ch == separator || ch == 'b').fold(0L, (total, item) -> total * 3 + item._0());
+        sum = sum * 31 + Str.find(text, "b").unwrapOr(-1L) + Str.rfindChar(text, separator).unwrapOr(-2L);
+        sum = sum * 31 + Str.findBy(text, ch -> {
+            asked[0]++;
+            return ch > 'm';
+        }).unwrapOr(-3L) * 10 + asked[0];
+        sum = sum * 31 + Str.len(Str.trimMatchesChar(text, 'a')) * 10 + Str.len(Str.trimStartMatches(text, "a"));
+        return sum * 31 + (Str.endsWith(text, "a") ? 1 : 0) + Str.stripPrefix(text, "a").map(rest -> Str.len(rest)).unwrapOr(50L);
+    }
+
+    public static String changed(String text, String from, String to) {
+        RustString result = Str.toUppercase(text);
+        result.pushStr("/");
+        RustString lower = Str.toLowercase(text);
+        result.pushStr(lower.asStr());
+        result.push('/');
+        RustString replaced = Str.replace(text, from, to);
+        result.pushStr(replaced.asStr());
+        RustString once = Str.replacenBy(text, ch -> ch == 'a' || ch == 0xE9, to, 1);
+        result.pushStr(once.asStr());
+        RustString twice = Str.repeat(Str.trim(text), 2);
+        result.pushStr(twice.asStr());
+        result.extend(Str.escapeDebug(text));
+        return result.asStr();
+    }
+
+    /** A view is returned where Rust has one: no text is copied before the last line. */
+    public static String cut(String text, long from, long to) {
+        Option<String> part = Str.get(text, new Tuple2<>(Bound.included(from), Bound.excluded(to)));
+        String held = part.unwrapOr("none");
+        var halves = Str.splitAt(held, Str.floorCharBoundary(held, Str.len(held) / 2));
+        RustString result = Str.toOwned(halves._1());
+        result.pushStr(halves._0());
+        return result.asStr();
+    }
+
+    /** Lambdas that write an array of the method: it is one array, as in Java. */
+    public static long counted(String text) {
+        int[] seen = {0, 1};
+        long found = seen[0] + Str.findBy(text, ch -> {
+            seen[0]++;
+            return ch == ',';
+        }).unwrapOr(40L) * 100 + seen[0];
+        long spaces = Str.chars(text).filter(ch -> {
+            seen[1] = seen[1] * 3 + ch;
+            return ch == ' ';
+        }).count();
+        return (found * 31 + spaces) * 31 + seen[0] + seen[1];
+    }
+
+    public static long index(String text, long from) {
+        return Str.len(Str.index(text, new Tuple2<>(Bound.included(from), Bound.unbounded())));
+    }
+}

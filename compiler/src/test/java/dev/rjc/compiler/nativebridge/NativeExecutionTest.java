@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-import dev.rjc.runtime.NativeTarget;
+import dev.rjc.runtime.bridge.NativeTarget;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -30,8 +30,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 class NativeExecutionTest {
     private static final Path EXAMPLES = Path.of(System.getProperty("rjc.projectRoot"), "examples", "native-jar", "demo", "nativejar");
 
-    private static final String RUST_INTEGERS = "RustIntegers.java";
-    private static final String RUST_SLICES = "RustSlices.java";
+    private static final String RUST_INTEGERS = "values/RustIntegers.java";
+    private static final String RUST_SLICES = "slices/RustSlices.java";
     private static final String PARTICLES = "Particles.java";
 
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
@@ -41,75 +41,77 @@ class NativeExecutionTest {
     static Stream<Example> examples() {
         return Stream.of(
                 // The longest first: the others run beside it.
-                new Example(RUST_INTEGERS, "demo.nativejar.RustIntegersApp", List.of(),
-                        List.of("RustIntegersApp.java"), false),
+                new Example(RUST_INTEGERS, "demo.nativejar.values.RustIntegersApp", List.of(),
+                        List.of("values/RustIntegersApp.java"), false),
                 new Example("PrimitiveFamily.java", "demo.nativejar.PrimitiveFamilyApp", List.of(),
                         List.of("PrimitiveFamilyApp.java"), true),
                 new Example("Arithmetic.java", "demo.nativejar.App", List.of("BatchMath.java", "Point.java", "TaggedPoint.java"),
                         List.of("App.java"), true),
                 new Example("MixedBoundary.java", "demo.nativejar.MixedBoundaryApp", List.of(),
                         List.of("MixedBoundaryApp.java"), false),
-                new Example("RustValues.java", "demo.nativejar.RustValuesApp", List.of(),
-                        List.of("RustValuesApp.java"), false),
-                new Example("RustVectors.java", "demo.nativejar.RustVectorsApp", List.of(),
-                        List.of("RustVectorsApp.java"), false),
-                new Example("RustCollections.java", "demo.nativejar.RustCollectionsApp", List.of(),
-                        List.of("RustCollectionsApp.java"), false),
-                new Example("RustIterators.java", "demo.nativejar.RustIteratorsApp", List.of(),
-                        List.of("RustIteratorsApp.java"), false),
+                new Example("values/RustValues.java", "demo.nativejar.values.RustValuesApp", List.of(),
+                        List.of("values/RustValuesApp.java"), false),
+                new Example("collections/RustVectors.java", "demo.nativejar.collections.RustVectorsApp", List.of(),
+                        List.of("collections/RustVectorsApp.java"), false),
+                new Example("collections/RustCollections.java", "demo.nativejar.collections.RustCollectionsApp", List.of(),
+                        List.of("collections/RustCollectionsApp.java"), false),
+                new Example("iterators/RustIterators.java", "demo.nativejar.iterators.RustIteratorsApp", List.of(),
+                        List.of("iterators/RustIteratorsApp.java"), false),
                 new Example("Guarantees.java", "demo.nativejar.GuaranteesApp", List.of(),
                         List.of("GuaranteesApp.java"), false),
-                new Example(RUST_SLICES, "demo.nativejar.RustSlicesApp", List.of(),
-                        List.of("RustSlicesApp.java"), false),
-                new Example("SharedNumbers.java", "demo.nativejar.SharedNumbersApp", List.of(), List.of("SharedNumbersApp.java"), true),
-                new Example("SharedWorld.java", "demo.nativejar.SharedWorldApp",
-                        List.of("World.java", "Settings.java", "Body.java", "Position.java"), List.of("SharedWorldApp.java"), true),
-                new Example("SharedReading.java", "demo.nativejar.SharedReadingApp", List.of("Scene.java", "Position.java"),
-                        List.of("SharedReadingApp.java"), true),
-                new Example("Simulation.java", "demo.nativejar.SimulationApp",
-                        List.of("World.java", "Settings.java", "Body.java", "Position.java"), List.of("SimulationApp.java"), true),
-                new Example("RecordResults.java", "demo.nativejar.RecordResultsApp",
-                        List.of("Mixed.java", "Settings.java", "Body.java", "Position.java"), List.of("RecordResultsApp.java"), true),
-                new Example("RecordChoices.java", "demo.nativejar.RecordChoicesApp",
-                        List.of("Body.java", "Position.java", "Settings.java", "Pair.java"), List.of("RecordChoicesApp.java"), true),
-                new Example("SliceMethods.java", "demo.nativejar.SliceMethodsApp", List.of(), List.of("SliceMethodsApp.java"), false),
-                new Example("Places.java", "demo.nativejar.PlacesApp", List.of(), List.of("PlacesApp.java"), false),
-                new Example("ByteArrays.java", "demo.nativejar.ByteArraysApp", List.of(), List.of("ByteArraysApp.java"), false),
-                new Example("Shrinking.java", "demo.nativejar.ShrinkingApp", List.of(), List.of("ShrinkingApp.java"), false),
-                new Example("SetOperations.java", "demo.nativejar.SetOperationsApp", List.of(), List.of("SetOperationsApp.java"), false),
-                new Example("KeySearch.java", "demo.nativejar.KeySearchApp", List.of(), List.of("KeySearchApp.java"), false),
-                new Example("HeapVectors.java", "demo.nativejar.HeapVectorsApp", List.of(), List.of("HeapVectorsApp.java"), false),
-                new Example("Splicing.java", "demo.nativejar.SplicingApp", List.of(), List.of("SplicingApp.java"), false),
-                new Example("HeapTop.java", "demo.nativejar.HeapTopApp", List.of(), List.of("HeapTopApp.java"), false),
-                new Example("IterForms.java", "demo.nativejar.IterFormsApp", List.of(), List.of("IterFormsApp.java"), false),
-                new Example("TextForms.java", "demo.nativejar.TextFormsApp", List.of(), List.of("TextFormsApp.java"), false),
-                new Example("NetForms.java", "demo.nativejar.NetFormsApp", List.of(), List.of("NetFormsApp.java"), false),
-                new Example("RcForms.java", "demo.nativejar.RcFormsApp", List.of(), List.of("RcFormsApp.java"), false),
-                new Example("RefCellForms.java", "demo.nativejar.RefCellFormsApp", List.of(), List.of("RefCellFormsApp.java"), false),
-                new Example("BoxForms.java", "demo.nativejar.BoxFormsApp", List.of(), List.of("BoxFormsApp.java"), false),
-                new Example("LockForms.java", "demo.nativejar.LockFormsApp", List.of(), List.of("LockFormsApp.java"), false),
-                new Example("Atomics.java", "demo.nativejar.AtomicsApp", List.of(), List.of("AtomicsApp.java"), false),
-                new Example("Disjoint.java", "demo.nativejar.DisjointApp", List.of(), List.of("DisjointApp.java"), false),
-                new Example("FunctionSources.java", "demo.nativejar.FunctionSourcesApp", List.of(), List.of("FunctionSourcesApp.java"), false),
-                new Example("Collected.java", "demo.nativejar.CollectedApp", List.of(), List.of("CollectedApp.java"), false),
-                new Example("SliceArrays.java", "demo.nativejar.SliceArraysApp", List.of(), List.of("SliceArraysApp.java"), false),
-                new Example("TryFolds.java", "demo.nativejar.TryFoldsApp", List.of(), List.of("TryFoldsApp.java"), false),
-                new Example("CoreForms.java", "demo.nativejar.CoreFormsApp", List.of(), List.of("CoreFormsApp.java"), false),
-                new Example("TextForms.java", "demo.nativejar.TextFormsApp", List.of(), List.of("TextFormsApp.java"), false),
-                new Example("NetForms.java", "demo.nativejar.NetFormsApp", List.of(), List.of("NetFormsApp.java"), false),
-                new Example("RcForms.java", "demo.nativejar.RcFormsApp", List.of(), List.of("RcFormsApp.java"), false),
-                new Example("RefCellForms.java", "demo.nativejar.RefCellFormsApp", List.of(), List.of("RefCellFormsApp.java"), false),
-                new Example("BoxForms.java", "demo.nativejar.BoxFormsApp", List.of(), List.of("BoxFormsApp.java"), false),
-                new Example("LockForms.java", "demo.nativejar.LockFormsApp", List.of(), List.of("LockFormsApp.java"), false),
-                new Example("TextIterators.java", "demo.nativejar.TextIteratorsApp", List.of(), List.of("TextIteratorsApp.java"), false),
-                new Example("SmallRecords.java", "demo.nativejar.SmallRecordsApp",
-                        List.of("Pair.java", "Flags.java", "Tiny.java", "Inner.java", "Wide.java", "Real.java"), List.of("SmallRecordsApp.java"), true),
-                new Example("SliceSearch.java", "demo.nativejar.SliceSearchApp", List.of("Body.java", "Position.java"),
-                        List.of("SliceSearchApp.java"), true),
-                new Example("SliceFunctions.java", "demo.nativejar.SliceFunctionsApp", List.of("Body.java", "Position.java"),
-                        List.of("SliceFunctionsApp.java"), true),
-                new Example("SharedBodies.java", "demo.nativejar.SharedBodiesApp", List.of("Body.java", "Position.java", "Mixed.java"),
-                        List.of("SharedBodiesApp.java"), true),
+                new Example(RUST_SLICES, "demo.nativejar.slices.RustSlicesApp", List.of(),
+                        List.of("slices/RustSlicesApp.java"), false),
+                new Example("values/SharedNumbers.java", "demo.nativejar.values.SharedNumbersApp", List.of(), List.of("values/SharedNumbersApp.java"), true),
+                new Example("records/SharedWorld.java", "demo.nativejar.records.SharedWorldApp",
+                        List.of("records/World.java", "records/Settings.java", "records/Body.java", "records/Position.java"), List.of("records/SharedWorldApp.java"), true),
+                new Example("records/SharedReading.java", "demo.nativejar.records.SharedReadingApp", List.of("records/Scene.java", "records/Position.java"),
+                        List.of("records/SharedReadingApp.java"), true),
+                new Example("records/Simulation.java", "demo.nativejar.records.SimulationApp",
+                        List.of("records/World.java", "records/Settings.java", "records/Body.java", "records/Position.java"), List.of("records/SimulationApp.java"), true),
+                new Example("records/RecordResults.java", "demo.nativejar.records.RecordResultsApp",
+                        List.of("records/Mixed.java", "records/Settings.java", "records/Body.java", "records/Position.java"), List.of("records/RecordResultsApp.java"), true),
+                new Example("records/RecordChoices.java", "demo.nativejar.records.RecordChoicesApp",
+                        List.of("records/Body.java", "records/Position.java", "records/Settings.java", "records/Pair.java"), List.of("records/RecordChoicesApp.java"), true),
+                new Example("slices/SliceMethods.java", "demo.nativejar.slices.SliceMethodsApp", List.of(), List.of("slices/SliceMethodsApp.java"), false),
+                new Example("values/Places.java", "demo.nativejar.values.PlacesApp", List.of(), List.of("values/PlacesApp.java"), false),
+                new Example("slices/ByteArrays.java", "demo.nativejar.slices.ByteArraysApp", List.of(), List.of("slices/ByteArraysApp.java"), false),
+                new Example("collections/Shrinking.java", "demo.nativejar.collections.ShrinkingApp", List.of(), List.of("collections/ShrinkingApp.java"), false),
+                new Example("collections/SetOperations.java", "demo.nativejar.collections.SetOperationsApp", List.of(), List.of("collections/SetOperationsApp.java"), false),
+                new Example("collections/KeySearch.java", "demo.nativejar.collections.KeySearchApp", List.of(), List.of("collections/KeySearchApp.java"), false),
+                new Example("collections/HeapVectors.java", "demo.nativejar.collections.HeapVectorsApp", List.of(), List.of("collections/HeapVectorsApp.java"), false),
+                new Example("collections/Splicing.java", "demo.nativejar.collections.SplicingApp", List.of(), List.of("collections/SplicingApp.java"), false),
+                new Example("collections/HeapTop.java", "demo.nativejar.collections.HeapTopApp", List.of(), List.of("collections/HeapTopApp.java"), false),
+                new Example("iterators/IterForms.java", "demo.nativejar.iterators.IterFormsApp", List.of(), List.of("iterators/IterFormsApp.java"), false),
+                new Example("values/TextForms.java", "demo.nativejar.values.TextFormsApp", List.of(), List.of("values/TextFormsApp.java"), false),
+                new Example("values/NetForms.java", "demo.nativejar.values.NetFormsApp", List.of(), List.of("values/NetFormsApp.java"), false),
+                new Example("values/RcForms.java", "demo.nativejar.values.RcFormsApp", List.of(), List.of("values/RcFormsApp.java"), false),
+                new Example("values/RefCellForms.java", "demo.nativejar.values.RefCellFormsApp", List.of(), List.of("values/RefCellFormsApp.java"), false),
+                new Example("values/BoxForms.java", "demo.nativejar.values.BoxFormsApp", List.of(), List.of("values/BoxFormsApp.java"), false),
+                new Example("values/LockForms.java", "demo.nativejar.values.LockFormsApp", List.of(), List.of("values/LockFormsApp.java"), false),
+                new Example("values/OnceForms.java", "demo.nativejar.values.OnceFormsApp", List.of(), List.of("values/OnceFormsApp.java"), false),
+                new Example("values/Atomics.java", "demo.nativejar.values.AtomicsApp", List.of(), List.of("values/AtomicsApp.java"), false),
+                new Example("collections/Disjoint.java", "demo.nativejar.collections.DisjointApp", List.of(), List.of("collections/DisjointApp.java"), false),
+                new Example("iterators/FunctionSources.java", "demo.nativejar.iterators.FunctionSourcesApp", List.of(), List.of("iterators/FunctionSourcesApp.java"), false),
+                new Example("collections/Collected.java", "demo.nativejar.collections.CollectedApp", List.of(), List.of("collections/CollectedApp.java"), false),
+                new Example("slices/SliceArrays.java", "demo.nativejar.slices.SliceArraysApp", List.of(), List.of("slices/SliceArraysApp.java"), false),
+                new Example("iterators/TryFolds.java", "demo.nativejar.iterators.TryFoldsApp", List.of(), List.of("iterators/TryFoldsApp.java"), false),
+                new Example("values/CoreForms.java", "demo.nativejar.values.CoreFormsApp", List.of(), List.of("values/CoreFormsApp.java"), false),
+                new Example("values/TextForms.java", "demo.nativejar.values.TextFormsApp", List.of(), List.of("values/TextFormsApp.java"), false),
+                new Example("values/NetForms.java", "demo.nativejar.values.NetFormsApp", List.of(), List.of("values/NetFormsApp.java"), false),
+                new Example("values/RcForms.java", "demo.nativejar.values.RcFormsApp", List.of(), List.of("values/RcFormsApp.java"), false),
+                new Example("values/RefCellForms.java", "demo.nativejar.values.RefCellFormsApp", List.of(), List.of("values/RefCellFormsApp.java"), false),
+                new Example("values/BoxForms.java", "demo.nativejar.values.BoxFormsApp", List.of(), List.of("values/BoxFormsApp.java"), false),
+                new Example("values/LockForms.java", "demo.nativejar.values.LockFormsApp", List.of(), List.of("values/LockFormsApp.java"), false),
+                new Example("values/OnceForms.java", "demo.nativejar.values.OnceFormsApp", List.of(), List.of("values/OnceFormsApp.java"), false),
+                new Example("iterators/TextIterators.java", "demo.nativejar.iterators.TextIteratorsApp", List.of(), List.of("iterators/TextIteratorsApp.java"), false),
+                new Example("records/SmallRecords.java", "demo.nativejar.records.SmallRecordsApp",
+                        List.of("records/Pair.java", "records/Flags.java", "records/Tiny.java", "records/Inner.java", "records/Wide.java", "records/Real.java"), List.of("records/SmallRecordsApp.java"), true),
+                new Example("records/SliceSearch.java", "demo.nativejar.records.SliceSearchApp", List.of("records/Body.java", "records/Position.java"),
+                        List.of("records/SliceSearchApp.java"), true),
+                new Example("records/SliceFunctions.java", "demo.nativejar.records.SliceFunctionsApp", List.of("records/Body.java", "records/Position.java"),
+                        List.of("records/SliceFunctionsApp.java"), true),
+                new Example("records/SharedBodies.java", "demo.nativejar.records.SharedBodiesApp", List.of("records/Body.java", "records/Position.java", "records/Mixed.java"),
+                        List.of("records/SharedBodiesApp.java"), true),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),
                         List.of("ParticlesApp.java"), false));
     }
@@ -240,9 +242,9 @@ class NativeExecutionTest {
                 assertEquals("8", packaged.getManifest().getMainAttributes().getValue("RJC-Java-Release"));
                 assertEquals("both", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
                 assertEquals("true", packaged.getManifest().getMainAttributes().getValue("Multi-Release"));
-                assertTrue(packaged.getEntry("dev/rjc/runtime/PackagedNative.class") == null,
+                assertTrue(packaged.getEntry("dev/rjc/runtime/bridge/PackagedNative.class") == null,
                         "a Java 21 JVM sees no class that needs the foreign-function API");
-                assertTrue(packaged.getEntry("META-INF/versions/22/dev/rjc/runtime/PackagedNative.class") != null);
+                assertTrue(packaged.getEntry("META-INF/versions/22/dev/rjc/runtime/bridge/PackagedNative.class") != null);
             }
             // On the JVM of this test (Java 22 or later) the same JAR binds through the foreign-function API.
             checks.add(() -> {
@@ -257,7 +259,7 @@ class NativeExecutionTest {
                         List.of(host), example.main(), false, helpers, application);
                 try (var packaged = new java.util.jar.JarFile(ffm.toFile())) {
                     assertEquals("ffm", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
-                    assertTrue(packaged.getEntry("dev/rjc/runtime/PackagedNative.class") != null);
+                    assertTrue(packaged.getEntry("dev/rjc/runtime/bridge/PackagedNative.class") != null);
                     assertTrue(packaged.getManifest().getMainAttributes().getValue("Multi-Release") == null);
                 }
                 checks.add(() -> assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
@@ -389,7 +391,7 @@ class NativeExecutionTest {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
         Path source = Files.writeString(directory.resolve("Stale.java"), """
-                import dev.rjc.rust.primitive.SliceI32;
+                import dev.rjc.rust.primitive.slice.SliceI32;
                 import dev.rjc.rust.alloc.vec.VecI32;
                 public final class Stale {
                     public static long stale(int x) {
@@ -422,7 +424,7 @@ class NativeExecutionTest {
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
         Path source = Files.writeString(directory.resolve("StaleEntry.java"), """
                 import dev.rjc.runtime.Place;
-                import dev.rjc.rust.std.collections.HashMapI32;
+                import dev.rjc.rust.std.collections.hash_map.HashMapI32;
                 public final class StaleEntry {
                     public static long stale(int x) {
                         HashMapI32<Long> counts = HashMapI32.new_();
@@ -498,7 +500,7 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void anIteratorUsedAfterAnAdapterTookItFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
-                dev.rjc.rust.core.slice.IterI32 items = values.asSlice().iter();
+                dev.rjc.rust.core.slice.iter.IterI32 items = values.asSlice().iter();
                 long rest = items.skip(1L).count();
                 return rest + items.count();""");
         assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
@@ -526,7 +528,7 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void aMapUsedAfterIntoValuesTookItFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
-                var map = dev.rjc.rust.std.collections.HashMapU32.<Long>new_();
+                var map = dev.rjc.rust.std.collections.hash_map.HashMapU32.<Long>new_();
                 map.insert(x, 4L);
                 var items = map.intoValues();
                 return items.len() + map.len();""");
@@ -560,7 +562,7 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void chainingReferencesWithValuesFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory,
-                "return values.asSlice().iter().chain(new dev.rjc.rust.core.ops.RangeI32(0, 3)).count();");
+                "return values.asSlice().iter().chain(new dev.rjc.rust.core.ops.range.RangeI32(0, 3)).count();");
         assertTrue(failure.getMessage().contains("E0271"), failure::getMessage);
     }
 
@@ -600,7 +602,7 @@ class NativeExecutionTest {
     void anArrayWrittenBesideItsMutableViewFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
                 int[] own = {1, 2};
-                var view = dev.rjc.rust.primitive.SliceMutI32.of(own);
+                var view = dev.rjc.rust.primitive.slice.SliceMutI32.of(own);
                 own[0] = 5;
                 view.set(0, x);
                 return own[0];""");
@@ -645,8 +647,8 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void aSetChangedWhileASetOperationReadsItFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
-                var left = dev.rjc.rust.alloc.collections.BTreeSetI32.new_();
-                var right = dev.rjc.rust.alloc.collections.BTreeSetI32.new_();
+                var left = dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.new_();
+                var right = dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.new_();
                 var union = left.union(right);
                 long before = right.len();
                 right.insert(x);
@@ -661,7 +663,7 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void aHeapUsedAfterItBecameAVecFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
-                var heap = dev.rjc.rust.alloc.collections.BinaryHeapI32.new_();
+                var heap = dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.new_();
                 heap.push(x);
                 var moved = heap.intoVec();
                 return moved.len() + heap.len();

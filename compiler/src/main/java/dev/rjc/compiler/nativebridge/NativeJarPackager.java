@@ -1,10 +1,10 @@
 package dev.rjc.compiler.nativebridge;
 
-import dev.rjc.runtime.NativeTarget;
-import dev.rjc.runtime.NativeIntKernel;
-import dev.rjc.runtime.NativeMemoryBudget;
-import dev.rjc.runtime.NativeSignature;
-import dev.rjc.runtime.PackagedNative;
+import dev.rjc.runtime.bridge.NativeTarget;
+import dev.rjc.runtime.bridge.NativeIntKernel;
+import dev.rjc.runtime.bridge.NativeMemoryBudget;
+import dev.rjc.runtime.bridge.NativeSignature;
+import dev.rjc.runtime.bridge.PackagedNative;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -313,7 +313,7 @@ public final class NativeJarPackager {
             String passed = String.join(", ", method.arguments());
             edits.add(new Edit(method.insertionOffset() - 1, method.bodyEnd(), switch (method.role()) {
                 // Only the object holds the handle: when both are unreachable and not closed, the Rust value is freed.
-                case "new" -> "{ this.__rjc = dev.rjc.runtime.NativeHandle.open(" + call + passed + "), "
+                case "new" -> "{ this.__rjc = dev.rjc.runtime.bridge.NativeHandle.open(" + call + passed + "), "
                         + binding + "::call_" + method.name().substring(0, method.name().length() - 3) + "close); }";
                 // Shared arrays are lent for the call as to a static method, inside the use of the handles.
                 case "method" -> withRecord(method, "{ " + distinct(method.arguments()) + "try "
@@ -342,10 +342,10 @@ public final class NativeJarPackager {
     }
 
     /** Starts the argument that lends a shared array to a native call; its name follows. */
-    static final String LEND = "dev.rjc.runtime.SharedArray.lend(";
+    static final String LEND = "dev.rjc.runtime.bridge.SharedArray.lend(";
 
     /** The same for a view of a shared array. */
-    static final String READ = "dev.rjc.runtime.SharedView.lend(";
+    static final String READ = "dev.rjc.runtime.bridge.SharedView.lend(";
 
     /**
      * The body of an entry method: the call, and after it the return of every shared array that was
@@ -361,12 +361,12 @@ public final class NativeJarPackager {
         String statement = method.record() != null && method.slots() == RustKernelEmitter.Binding.PACKED
                 ? "__rjc_bits = " + call + "; " : (returns ? "return " : "") + call + "; ";
         String after = method.arguments().stream().filter(argument -> argument.startsWith(LEND))
-                .map(argument -> "dev.rjc.runtime.SharedArray.returned(" + argument.substring(LEND.length(), argument.indexOf(',')) + "); ")
+                .map(argument -> "dev.rjc.runtime.bridge.SharedArray.returned(" + argument.substring(LEND.length(), argument.indexOf(',')) + "); ")
                 .collect(Collectors.joining());
         String body = after.isEmpty() ? "{ " + statement + "}" : "{ try { " + statement + "} finally { " + after + "} }";
         for (int index = views.size() - 1; index >= 0; index--) {
             String lend = views.get(index);
-            body = "{ long __rjc_view" + index + " = " + lend + "; try " + body + " finally { dev.rjc.runtime.SharedView.returned("
+            body = "{ long __rjc_view" + index + " = " + lend + "; try " + body + " finally { dev.rjc.runtime.bridge.SharedView.returned("
                     + lend.substring(READ.length(), lend.indexOf(',')) + "); } }";
         }
         return body;
@@ -428,7 +428,7 @@ public final class NativeJarPackager {
         var checks = new StringBuilder();
         for (int first = 0; first < handles.size(); first++) {
             for (int second = first + 1; second < handles.size(); second++) {
-                checks.append("dev.rjc.runtime.NativeHandle.distinct(").append(handles.get(first)).append(", ")
+                checks.append("dev.rjc.runtime.bridge.NativeHandle.distinct(").append(handles.get(first)).append(", ")
                         .append(handles.get(second)).append("); ");
             }
         }
@@ -441,7 +441,7 @@ public final class NativeJarPackager {
         if (method.slots() == RustKernelEmitter.Binding.PACKED) {
             return "{ long __rjc_bits = 0L; " + body + " return " + method.record() + "; }";
         }
-        return "{ dev.rjc.runtime.NativeResult __rjc_out = dev.rjc.runtime.NativeResult.of(" + method.slots() + "); "
+        return "{ dev.rjc.runtime.bridge.NativeResult __rjc_out = dev.rjc.runtime.bridge.NativeResult.of(" + method.slots() + "); "
                 + body + " return " + method.record() + "; }";
     }
 
@@ -479,7 +479,7 @@ public final class NativeJarPackager {
                 ? "return " + fromBits(primitive) + ";" : "";
         String invoke = "handle_" + name + ".invokeExact(" + String.join(", ", passed) + ")";
         code.append("  static ").append(type).append(" call_").append(name).append("(").append(String.join(", ", declared)).append(") {\n")
-                .append(checked ? "    try (var scratch = " + dev.rjc.runtime.NativeSlices.class.getCanonicalName() + ".scratch(16L)) {\n"
+                .append(checked ? "    try (var scratch = " + dev.rjc.runtime.bridge.NativeSlices.class.getCanonicalName() + ".scratch(16L)) {\n"
                         + "      long bits = " + runtime + ".result((java.lang.foreign.MemorySegment) " + invoke + ");\n"
                         : "    try {\n      long bits = (long) " + invoke + ";\n")
                 .append("      ").append(result).append("\n")
@@ -514,7 +514,7 @@ public final class NativeJarPackager {
             shape.append(slice == null ? 'V' : 'S');
         }
         String name = method.name();
-        String support = dev.rjc.runtime.NativeSlices.class.getCanonicalName();
+        String support = dev.rjc.runtime.bridge.NativeSlices.class.getCanonicalName();
         String signature = NativeSignature.class.getCanonicalName() + "." + method.signature().name();
         for (String kind : List.of("handle", "borrow")) {
             code.append("  private static final java.lang.invoke.MethodHandle ").append(kind).append('_').append(name)
@@ -584,7 +584,7 @@ public final class NativeJarPackager {
 
     /** For a String argument (a text slice): the line that makes its UTF-8 bytes, named as the other slices are. */
     static String textArgument(RustRegionSource.SliceParameter slice, int index, String name) {
-        return slice.text() ? "    var arg" + index + " = " + dev.rjc.runtime.NativeText.class.getCanonicalName()
+        return slice.text() ? "    var arg" + index + " = " + dev.rjc.runtime.bridge.NativeText.class.getCanonicalName()
                 + ".utf8(text" + index + ", \"" + name + "\");\n" : "";
     }
 
@@ -614,7 +614,7 @@ public final class NativeJarPackager {
         String invoke = "handle_" + method.name() + ".invokeExact";
         if (method.signature() == NativeSignature.CHECKED_SCALAR) {
             // The memory for the result structure is the thread's own; an arena per call cost 30 ns.
-            code.append("    try (var scratch = ").append(dev.rjc.runtime.NativeSlices.class.getCanonicalName()).append(".scratch(16L)) {\n")
+            code.append("    try (var scratch = ").append(dev.rjc.runtime.bridge.NativeSlices.class.getCanonicalName()).append(".scratch(16L)) {\n")
                     .append("      var result = (java.lang.foreign.MemorySegment) ").append(invoke)
                     .append("((java.lang.foreign.SegmentAllocator) scratch")
                     .append(carriers.isEmpty() ? "" : ", " + carriers).append(");\n")
@@ -675,26 +675,26 @@ public final class NativeJarPackager {
      */
     private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
-        var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SharedArray.class, dev.rjc.runtime.SharedView.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
-                dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.RustEq.class, dev.rjc.runtime.NativeResult.class,
+        var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.bridge.NativeHandle.class,
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
+                dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
-                dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.RustText.class, dev.rjc.runtime.Counted.class));
-        helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)
-                : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.NativeSlices.class));
+                dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class));
+        helpers.addAll(jni ? List.of(dev.rjc.runtime.bridge.JniNative.class)
+                : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.bridge.NativeSlices.class));
         for (Class<?> helper : helpers) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));
         }
         // The generated Rust library classes, for JVM code in the JAR, and the Option they return.
         try {
-            classes.add(Class.forName("dev.rjc.runtime.NativeLibraryFile"));
-            var cleaner = Class.forName("dev.rjc.runtime.NativeCleaner");
+            classes.add(Class.forName("dev.rjc.runtime.bridge.NativeLibraryFile"));
+            var cleaner = Class.forName("dev.rjc.runtime.bridge.NativeCleaner");
             classes.add(cleaner);
             classes.addAll(List.of(cleaner.getDeclaredClasses()));
-            var primitives = Class.forName("dev.rjc.runtime.SharedPrimitives");
+            var primitives = Class.forName("dev.rjc.runtime.bridge.SharedPrimitives");
             classes.add(primitives);
-            classes.add(Class.forName("dev.rjc.runtime.SharedMemory"));
+            classes.add(Class.forName("dev.rjc.runtime.bridge.SharedMemory"));
             classes.addAll(List.of(primitives.getDeclaredClasses()));
             for (String name : RustIntrinsic.RUNTIME_CLASSES) {
                 var generated = Class.forName(name);

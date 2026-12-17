@@ -99,9 +99,9 @@ PATTERNS = (
     Pattern("P07", "Borrowing iterator",
             "the result is an Iter, Keys, Values or Range with a borrowed lifetime",
             lambda row: bool(re.search(r"::(?:Iter|Keys|Values|Range|Chars|Bytes)<'", result(row))),
-            "A walk class: an entry in NATIVE_WALKS (tools/generate_walks.py) with initial Default::default(); "
+            "A walk class: an entry in NATIVE_WALKS (tools/generators/generate_walks.py) with initial Default::default(); "
             "rows next, nextBack when DoubleEndedIterator, len when ExactSizeIterator, from the impl rows. "
-            "ITERATOR_RESULT (tools/generate_vec.py) maps the result to the std type; SET_OPERATION one that borrows two collections.",
+            "ITERATOR_RESULT (tools/generators/generate_vec.py) maps the result to the std type; SET_OPERATION one that borrows two collections.",
             "Collection iterators (D-2026-12-10-20); ranges (D-2026-12-10-21); slice chunks and windows, "
             "typed `core::slice::Chunks<'_, _>` and unassigned (D-2026-12-10-29).",
             "The iterator borrows its collection: the collection is not changed while it lives (rustc E0502)."),
@@ -116,14 +116,14 @@ PATTERNS = (
     Pattern("P09", "Into an iterator",
             "named into_iter, or the result is an IntoIter",
             lambda row: row.get("name") == "into_iter" or "IntoIter" in result(row),
-            "NATIVE_INTO and into_rows (tools/generate_walks.py): one generic wrapper "
+            "NATIVE_INTO and into_rows (tools/generators/generate_walks.py): one generic wrapper "
             "`__rjc_collection_into_iter<C: IntoIterator>`, moving.",
             "Seven collections (D-2026-12-10-23).",
             "See P05: the collection is moved."),
     Pattern("P10", "A range parameter",
             "a generic bound is RangeBounds",
             lambda row: "RangeBounds" in row.get("bounds", ""),
-            "Java passes a Tuple2 of two Bounds (the carrier); native_row in tools/generate_vec.py turns it "
+            "Java passes a Tuple2 of two Bounds (the carrier); native_row in tools/generators/generate_vec.py turns it "
             "into Rust's (Bound, Bound), which is a RangeBounds.",
             "extend_from_within, drain, replace_range, BTreeMap::range (D-2026-12-10-19, -21).",
             "slice::range panics in a fixed order with fixed messages (start > end, end > len, overflow of "
@@ -131,7 +131,7 @@ PATTERNS = (
     Pattern("P11", "Error type without a class",
             "the result is a Result whose error type has no Java class yet",
             lambda row: row.get("java_rule") == "a Java class for a Rust type" and "Error" in row.get("java_reason", ""),
-            "Generate the error class with its accessors (tools/generate_utf.py: utf8_error_class and the "
+            "Generate the error class with its accessors (tools/generators/generate_utf.py: utf8_error_class and the "
             "others); a Copy error is a copy native type, an owned one ASSIGNED.",
             "Utf8Error, FromUtf8Error, FromUtf16Error (D-2026-12-10-26, -27); TryReserveError (D-2026-12-09-22).",
             "The Java check must find the same error position as Rust (valid_up_to, error_len): compare on "
@@ -149,7 +149,7 @@ PATTERNS = (
             "Java throws dev.rjc.runtime.Panic with Rust's exact message, checked in Rust's order; "
             "assert!(cond) without a message panics with \"assertion failed: cond\". The generated tests "
             "compare the message with rustc.",
-            "NOT_BOUNDARY and String::drain's boundary checks in tools/generate_vec.py.",
+            "NOT_BOUNDARY and String::drain's boundary checks in tools/generators/generate_vec.py.",
             "Two checks can fail at once: the first in Rust's order wins. Panics inside callees count too."),
     Pattern("P14", "Allocates before it can fail",
             "the result is a Result and the body or a callee allocates",
@@ -157,7 +157,7 @@ PATTERNS = (
             "Read where std allocates relative to the error. If the growth is known before the call, reserve "
             "it (P04). If std allocates before deciding the error and the amount is not known, the function "
             "is JVM-only with a NOT_NATIVE reason.",
-            "String::from_utf16 is JVM-only for this reason (NOT_NATIVE in tools/generate_utf.py); "
+            "String::from_utf16 is JVM-only for this reason (NOT_NATIVE in tools/generators/generate_utf.py); "
             "from_utf8 is native (D-2026-12-10-27).",
             "An OOM on the JVM plays Rust's AllocError: match Rust's outcome (D-2026-12-10-04)."),
     Pattern("P15", "Closure parameter",
@@ -177,7 +177,7 @@ PATTERNS = (
             lambda row: owner_short(row) in ("BTreeMap", "BTreeSet", "LinkedList") and has(row, "allocates", "callee_allocates"),
             "Their native forms may abort on out of memory, as in Rust: node allocation cannot be "
             "reserved first (owner decision D-2026-12-10-15).",
-            "tools/generate_btree.py, tools/generate_linked.py.",
+            "tools/generators/generate_btree.py, tools/generators/generate_linked.py.",
             "Only these collections; every other native allocation reserves first (P04)."),
     Pattern("P17", "Borrowed result",
             "the result is a reference",

@@ -1,8 +1,8 @@
 package demo.nativejar;
 
 import dev.rjc.rust.Panic;
-import dev.rjc.rust.primitive.SliceF64;
-import dev.rjc.rust.primitive.SliceMutF64;
+import dev.rjc.rust.primitive.slice.SliceF64;
+import dev.rjc.rust.primitive.slice.SliceMutF64;
 
 /** Prints what a Particles object does over several calls; the test compares a plain Java run with the native run. */
 public final class ParticlesApp {

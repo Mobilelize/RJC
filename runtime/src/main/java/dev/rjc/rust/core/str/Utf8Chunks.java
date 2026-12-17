@@ -2,7 +2,7 @@
 package dev.rjc.rust.core.str;
 
 import dev.rjc.rust.core.iter.Iterator;
-import dev.rjc.rust.primitive.SliceU8;
+import dev.rjc.rust.primitive.slice.SliceU8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 

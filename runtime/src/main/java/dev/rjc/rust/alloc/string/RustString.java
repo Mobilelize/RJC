@@ -8,10 +8,10 @@ import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.str.Utf8Error;
-import dev.rjc.rust.primitive.SliceU16;
-import dev.rjc.rust.primitive.SliceU8;
 import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.slice.SliceU16;
+import dev.rjc.rust.primitive.slice.SliceU8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
@@ -83,7 +83,7 @@ public final class RustString {
     }
 
     private static byte[] utf8(String text) {
-        return dev.rjc.runtime.NativeText.scalarValues(text, "string").getBytes(StandardCharsets.UTF_8);
+        return dev.rjc.runtime.bridge.NativeText.scalarValues(text, "string").getBytes(StandardCharsets.UTF_8);
     }
 
     /** The text, as Rust's {@code Display} prints it. */

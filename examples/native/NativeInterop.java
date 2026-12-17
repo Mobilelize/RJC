@@ -1,4 +1,4 @@
-import dev.rjc.runtime.NativeSignature;
+import dev.rjc.runtime.bridge.NativeSignature;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.SymbolLookup;

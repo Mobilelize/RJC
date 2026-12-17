@@ -46,7 +46,7 @@ public final class OwnedArrayBench {
                     (double) allocated / iterations, checksum);
         }
         try {
-            System.out.println(Class.forName("dev.rjc.runtime.NativeMemoryBudget").getMethod("snapshot").invoke(null));
+            System.out.println(Class.forName("dev.rjc.runtime.bridge.NativeMemoryBudget").getMethod("snapshot").invoke(null));
         } catch (ClassNotFoundException ignored) {
             // The ordinary javac benchmark runs without the RJC runtime.
         } catch (ReflectiveOperationException failure) {

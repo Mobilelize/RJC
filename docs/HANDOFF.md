@@ -5,13 +5,13 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `f768915`.
-- **Uncommitted, finished:** `Mutex` and `RwLock` (D-2026-12-16-17 in [ARCHITECTURE.md](ARCHITECTURE.md)). New files:
-  `tools/generate_lock.py`, the package `dev.rjc.rust.std.sync`, `RustLockTest` with `rust-lock.tsv`, and the example
-  `LockForms`. Changed by hand: `Counted`, `CountedHandles`, `RustKernelEmitter` (`SHARED_TYPES`), `rust_signature.py`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 521 tests, 0 failed, 1 min 57 s after a full run that failed one Python check (5 min 7 s). After it only
+- Branch `guarantees`, last commit `f9cf98e`.
+- **Uncommitted, finished:** the smaller folders (D-2026-12-16-18 in [ARCHITECTURE.md](ARCHITECTURE.md)): a class moves by a
+  row in `SUBPACKAGES`. And `SyncOnce`, `OnceLock`, `Condvar` and `Barrier` (D-2026-12-16-19): `tools/generators/generate_sync.py`,
+  `RustSyncTest` with `rust-sync.tsv`, the example `OnceForms`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 525 tests, 0 failed, 4 min 2 s. After it only
   documentation changed.
-- 10,814 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,824 members can be called from native code. Every function that the generated Java classes provide has a
   native form; `definitions/native-exclusions.tsv` lists any that does not (now one interface method).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
@@ -32,7 +32,7 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): `OnceLock` with `Once`, `Condvar` and `Barrier`, `Layout`, `Instant`.
+(`python tools/rjc_dev.py inventory`, status `open`): `Instant` and `SystemTime`, `Layout`, the channels of `std::sync::mpsc`.
 
 ## How to add a function
 

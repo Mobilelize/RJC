@@ -1,7 +1,7 @@
 package demo.bench;
 
 import dev.rjc.runtime.NativeObject;
-import dev.rjc.runtime.SharedArray;
+import dev.rjc.runtime.bridge.SharedArray;
 
 /** The same step as a method of a native object, which keeps its settings in native memory, and as a static method. */
 public final class Stepper implements NativeObject {

@@ -23,9 +23,9 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs the reference-counted pointers of alloc (tools/generate_rc.py).
+ * Runs the reference-counted pointers of alloc (tools/generators/generate_rc.py).
  * Each case's result is compared with what a program compiled with rustc printed (rust-rc.tsv),
- * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
+ * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustRcTest {
     static final int FUNCTIONS = 26;

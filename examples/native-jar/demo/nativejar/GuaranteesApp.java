@@ -1,8 +1,8 @@
 package demo.nativejar;
 
 import dev.rjc.rust.Panic;
-import dev.rjc.rust.primitive.SliceI32;
-import dev.rjc.rust.primitive.SliceMutI32;
+import dev.rjc.rust.primitive.slice.SliceI32;
+import dev.rjc.rust.primitive.slice.SliceMutI32;
 import java.util.Arrays;
 
 /** Calls every method of {@link Guarantees} with ordinary and extreme values. */

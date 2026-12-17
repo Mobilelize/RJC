@@ -3,7 +3,7 @@ package dev.rjc.rust.std.sync;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.mem.Mem;
-import dev.rjc.runtime.Counted;
+import dev.rjc.runtime.support.Counted;
 import dev.rjc.upstream.Rust;
 
 /**
@@ -17,9 +17,9 @@ public final class RwLockReadGuard<T> implements Counted {
         this.cell = cell;
     }
 
-    private RwLock<T> held() {
+    RwLock<T> held() {
         if (cell == null) throw new Panic("use of a moved value: the RwLockReadGuard was dropped");
-        if (!(cell.lock.getReadHoldCount() != 0)) throw new Panic("a RwLockReadGuard belongs to the thread that took the lock");
+        if (cell.lock.getReadHoldCount() == 0) throw new Panic("a RwLockReadGuard belongs to the thread that took the lock");
         return cell;
     }
 

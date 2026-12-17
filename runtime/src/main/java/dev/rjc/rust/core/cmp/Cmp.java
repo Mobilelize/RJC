@@ -3,7 +3,7 @@ package dev.rjc.rust.core.cmp;
 
 import dev.rjc.rust.primitive.U8;
 import dev.rjc.rust.primitive.USize;
-import dev.rjc.runtime.RustItems;
+import dev.rjc.runtime.support.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
 import java.util.function.Function;

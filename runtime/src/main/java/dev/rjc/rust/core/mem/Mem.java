@@ -3,7 +3,7 @@ package dev.rjc.rust.core.mem;
 
 import dev.rjc.rust.alloc.rc.Rc;
 import dev.rjc.rust.alloc.sync.Arc;
-import dev.rjc.runtime.Counted;
+import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 

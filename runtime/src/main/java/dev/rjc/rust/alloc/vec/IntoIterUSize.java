@@ -6,10 +6,10 @@ import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
-import dev.rjc.rust.primitive.SliceMutUSize;
-import dev.rjc.rust.primitive.SliceUSize;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.USize;
+import dev.rjc.rust.primitive.slice.SliceMutUSize;
+import dev.rjc.rust.primitive.slice.SliceUSize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -216,7 +216,7 @@ public final class IntoIterUSize implements DoubleEndedIterator<Long, IntoIterUS
         long last = first.unwrap();
         for (Option<Long> item = next(); item.isSome(); item = next()) {
             long value = item.unwrap();
-            if (!(Long.compareUnsigned(last, value) <= 0)) return false;
+            if (Long.compareUnsigned(last, value) > 0) return false;
             last = value;
         }
         return true;

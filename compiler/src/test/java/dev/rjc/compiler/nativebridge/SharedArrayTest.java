@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-import dev.rjc.runtime.NativeTarget;
-import dev.rjc.runtime.SharedArray;
-import dev.rjc.runtime.SharedView;
+import dev.rjc.runtime.bridge.NativeTarget;
+import dev.rjc.runtime.bridge.SharedArray;
+import dev.rjc.runtime.bridge.SharedView;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +30,7 @@ class SharedArrayTest {
     record Pair(int left, double right) {}
 
     private RustKernelEmitter.Translation translate(String body, String... records) throws Exception {
-        Path source = Files.writeString(directory.resolve("Kernel.java"), "import dev.rjc.runtime.SharedArray;\n"
+        Path source = Files.writeString(directory.resolve("Kernel.java"), "import dev.rjc.runtime.bridge.SharedArray;\n"
                 + "public final class Kernel {\n" + body + "\n}\n");
         var helpers = new ArrayList<Path>();
         for (String record : records) {
@@ -60,8 +60,8 @@ class SharedArrayTest {
         assertEquals(1, translation.shared().size());
         assertTrue(layout.contains("new Item(memory.get(at + 0) != 0, new Inner(memory.get(at + 2), memory.getShort(at + 4)), memory.getLong(at + 8))"), layout);
         assertTrue(layout.contains("memory.putShort(at + 4, value.inner().half());"), layout);
-        assertTrue(NativeJarPackager.facade(translation, "Binding").contains("{ try { Binding.call_step(dev.rjc.runtime.SharedArray.lend(items,"
-                + " Item.class, 16), items.length(), by); } finally { dev.rjc.runtime.SharedArray.returned(items); } }"),
+        assertTrue(NativeJarPackager.facade(translation, "Binding").contains("{ try { Binding.call_step(dev.rjc.runtime.bridge.SharedArray.lend(items,"
+                + " Item.class, 16), items.length(), by); } finally { dev.rjc.runtime.bridge.SharedArray.returned(items); } }"),
                 NativeJarPackager.facade(translation, "Binding"));
     }
 
@@ -109,27 +109,27 @@ class SharedArrayTest {
                 private static void raise(World world, int index, Limits limits) {
                     world.counts().set(index, world.counts().get(index) + (int) (world.speeds().get(index) * limits.most()));
                 }
-                """, "record World(dev.rjc.runtime.SharedArray<Integer> counts, dev.rjc.runtime.SharedArray<Double> speeds, int tick) {}",
+                """, "record World(dev.rjc.runtime.bridge.SharedArray<Integer> counts, dev.rjc.runtime.bridge.SharedArray<Double> speeds, int tick) {}",
                 "record Limits(long most, boolean strict) {}");
         String rust = translation.rust();
         assertTrue(rust.contains("fn rjc_step(arg0_0: &mut [i32], arg0_1: &mut [f64], arg0_2: i32, arg1: RjcRecord0)"), rust);
         String facade = NativeJarPackager.facade(translation, "Binding");
-        assertTrue(facade.contains("Binding.call_step(dev.rjc.runtime.SharedArray.lend(world.counts(), java.lang.Integer.class, 4), world.counts().length(), "
-                + "dev.rjc.runtime.SharedArray.lend(world.speeds(), java.lang.Double.class, 8), world.speeds().length(), world.tick(), "
+        assertTrue(facade.contains("Binding.call_step(dev.rjc.runtime.bridge.SharedArray.lend(world.counts(), java.lang.Integer.class, 4), world.counts().length(), "
+                + "dev.rjc.runtime.bridge.SharedArray.lend(world.speeds(), java.lang.Double.class, 8), world.speeds().length(), world.tick(), "
                 + "limits.most(), limits.strict())"), facade);
-        assertTrue(facade.contains("finally { dev.rjc.runtime.SharedArray.returned(world.counts()); dev.rjc.runtime.SharedArray.returned(world.speeds()); }"), facade);
+        assertTrue(facade.contains("finally { dev.rjc.runtime.bridge.SharedArray.returned(world.counts()); dev.rjc.runtime.bridge.SharedArray.returned(world.speeds()); }"), facade);
         var text = assertThrows(IllegalArgumentException.class, () -> translate("public static int run(Named named) { return 0; }",
-                "record Named(dev.rjc.runtime.SharedArray<Integer> counts, String name) {}"));
+                "record Named(dev.rjc.runtime.bridge.SharedArray<Integer> counts, String name) {}"));
         assertTrue(text.getMessage().contains("; name is not"), text.getMessage());
         var copy = assertThrows(IllegalArgumentException.class, () -> translate("public static int run(Few few) { Few other = few; return 0; }",
-                "record Few(dev.rjc.runtime.SharedArray<Integer> counts) {}"));
+                "record Few(dev.rjc.runtime.bridge.SharedArray<Integer> counts) {}"));
         assertTrue(copy.getMessage().contains("native locals require"), copy.getMessage());
     }
 
     @Test
     void aViewIsASharedBorrow() throws Exception {
         var translation = translate("""
-                public static int sum(dev.rjc.runtime.SharedView<Integer> a, dev.rjc.runtime.SharedView<Item> b, SharedArray<Integer> out) {
+                public static int sum(dev.rjc.runtime.bridge.SharedView<Integer> a, dev.rjc.runtime.bridge.SharedView<Item> b, SharedArray<Integer> out) {
                     int sum = 0;
                     for (int i = 0; i < a.length(); i++) { Item item = b.get(i); sum += a.get(i) + item.x(); out.set(i, sum); }
                     return sum;
@@ -138,13 +138,13 @@ class SharedArrayTest {
         assertTrue(translation.rust().contains("fn rjc_sum(arg0: &[i32], arg1: &[RjcRecord0], arg2: &mut [i32])"), translation.rust());
         assertTrue(translation.rust().contains("core::slice::from_raw_parts(bits0 as *const i32"), translation.rust());
         String facade = NativeJarPackager.facade(translation, "Binding");
-        assertTrue(facade.contains("{ long __rjc_view0 = dev.rjc.runtime.SharedView.lend(a, java.lang.Integer.class, 4); try "
-                + "{ long __rjc_view1 = dev.rjc.runtime.SharedView.lend(b, Item.class, 4); try "
+        assertTrue(facade.contains("{ long __rjc_view0 = dev.rjc.runtime.bridge.SharedView.lend(a, java.lang.Integer.class, 4); try "
+                + "{ long __rjc_view1 = dev.rjc.runtime.bridge.SharedView.lend(b, Item.class, 4); try "
                 + "{ try { return Binding.call_sum(__rjc_view0, a.length(), __rjc_view1, b.length(), "
-                + "dev.rjc.runtime.SharedArray.lend(out, java.lang.Integer.class, 4), out.length()); } "
-                + "finally { dev.rjc.runtime.SharedArray.returned(out); } } "
-                + "finally { dev.rjc.runtime.SharedView.returned(b); } } "
-                + "finally { dev.rjc.runtime.SharedView.returned(a); } }"), facade);
+                + "dev.rjc.runtime.bridge.SharedArray.lend(out, java.lang.Integer.class, 4), out.length()); } "
+                + "finally { dev.rjc.runtime.bridge.SharedArray.returned(out); } } "
+                + "finally { dev.rjc.runtime.bridge.SharedView.returned(b); } } "
+                + "finally { dev.rjc.runtime.bridge.SharedView.returned(a); } }"), facade);
     }
 
     @Test
@@ -320,9 +320,9 @@ class SharedArrayTest {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
         Path examples = Path.of(System.getProperty("rjc.projectRoot"), "examples", "native-jar", "demo", "nativejar");
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
-        Path jar = NativeJarPackager.build(examples.resolve("SharedBodies.java"), directory.resolve("shared"), System.getProperty("rjc.rustc", ""),
-                List.of(host), "demo.nativejar.SharedBodiesApp", false, List.of(examples.resolve("Body.java"), examples.resolve("Position.java"),
-                        examples.resolve("Mixed.java")), List.of(examples.resolve("SharedBodiesApp.java")), NativeJarPackager.BOTH, 8);
+        Path jar = NativeJarPackager.build(examples.resolve("records/SharedBodies.java"), directory.resolve("shared"), System.getProperty("rjc.rustc", ""),
+                List.of(host), "demo.nativejar.records.SharedBodiesApp", false, List.of(examples.resolve("records/Body.java"), examples.resolve("records/Position.java"),
+                        examples.resolve("records/Mixed.java")), List.of(examples.resolve("records/SharedBodiesApp.java")), NativeJarPackager.BOTH, 8);
         for (String java : launchers()) {
             assertEquals("collected 600", run(java, jar, "collect"), java);
             assertEquals("java.lang.IllegalArgumentException: a shared array is passed twice to one native call\n0", run(java, jar, "twice"), java);

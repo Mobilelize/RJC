@@ -28,7 +28,7 @@
       ],
       "implementation": [
         {"file": "compiler/src/main/java/dev/rjc/compiler/nativebridge/RustKernelEmitter.java", "symbol": "verifySliceOrigins"},
-        {"file": "runtime/src/main/java/dev/rjc/runtime/NativeIntKernel.java", "symbol": "copyElements"}
+        {"file": "runtime/src/main/java/dev/rjc/runtime/bridge/NativeIntKernel.java", "symbol": "copyElements"}
       ],
       "tests": [
         {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java", "symbol": "forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"},

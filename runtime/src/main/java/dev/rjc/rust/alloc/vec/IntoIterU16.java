@@ -6,10 +6,10 @@ import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
-import dev.rjc.rust.primitive.SliceMutU16;
-import dev.rjc.rust.primitive.SliceU16;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.U16;
+import dev.rjc.rust.primitive.slice.SliceMutU16;
+import dev.rjc.rust.primitive.slice.SliceU16;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -216,7 +216,7 @@ public final class IntoIterU16 implements DoubleEndedIterator<Character, IntoIte
         char last = first.unwrap();
         for (Option<Character> item = next(); item.isSome(); item = next()) {
             char value = item.unwrap();
-            if (!(Long.compare((long) last, (long) value) <= 0)) return false;
+            if (Long.compare((long) last, (long) value) > 0) return false;
             last = value;
         }
         return true;

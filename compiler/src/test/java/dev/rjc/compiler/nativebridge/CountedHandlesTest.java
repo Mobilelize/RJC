@@ -23,6 +23,7 @@ class CountedHandlesTest {
                 import dev.rjc.rust.alloc.boxed.Box;
                 import dev.rjc.rust.std.sync.Mutex;
                 import dev.rjc.rust.std.sync.MutexGuard;
+                import dev.rjc.rust.std.sync.OnceLock;
                 import dev.rjc.rust.std.sync.PoisonError;
                 import dev.rjc.rust.std.sync.RwLock;
                 import dev.rjc.rust.std.sync.RwLockReadGuard;
@@ -146,6 +147,12 @@ class CountedHandlesTest {
         assertDoesNotThrow(() -> translate("Mutex<Integer> m = Mutex.new_(x); if (x > 0) { MutexGuard<Integer> g = m.lock().unwrap(); g.dropPanicking(); } return m.isPoisoned() ? 1 : 0;"));
         assertDoesNotThrow(() -> translate("RwLock<Integer> m = RwLock.new_(x); if (x > 0) { RwLockWriteGuard<Integer> w = m.write().unwrap();"
                 + " RwLockReadGuard<Integer> r = RwLockWriteGuard.downgrade(w); Mem.drop(r); } return 1;"));
+    }
+
+    @Test void aHandleInAOnceLock() {
+        refused("at the end of this block", "if (x > 0) { OnceLock<Rc<Integer>> m = OnceLock.from(a.clone()); } return Rc.strongCount(a);");
+        refused("has no native form", "OnceLock<Integer> m = OnceLock.new_(); return m.wait_();");
+        assertDoesNotThrow(() -> translate("if (x > 0) { OnceLock<Rc<Integer>> m = OnceLock.from(a.clone()); Mem.drop(m); } return Rc.strongCount(a);"));
     }
 
     @Test void whatNothingCanSee() {

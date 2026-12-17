@@ -87,7 +87,7 @@ final class CountedHandles {
             POLL + ".ready", POLL + ".readyValue", BOX + ".new_", BOX + ".from", BOX + ".intoInner",
             MUTEX + ".new_", MUTEX + ".from", MUTEX + ".intoInner", RWLOCK + ".new_", RWLOCK + ".from", RWLOCK + ".intoInner",
             "dev.rjc.rust.std.sync.MutexGuard.dropPanicking", "dev.rjc.rust.std.sync.RwLockWriteGuard.dropPanicking", "dev.rjc.rust.std.sync.RwLockWriteGuard.downgrade",
-            POISON + ".new_", POISON + ".intoInner", TRYLOCK + ".from", TRYLOCK + ".poisonError");
+            "dev.rjc.rust.std.sync.OnceLock.from", "dev.rjc.rust.std.sync.OnceLock.set", "dev.rjc.rust.std.sync.OnceLock.intoInner", POISON + ".new_", POISON + ".intoInner", TRYLOCK + ".from", TRYLOCK + ".poisonError");
 
     private final Function<Tree, Element> element;
     private final Function<Tree, TypeMirror> type;

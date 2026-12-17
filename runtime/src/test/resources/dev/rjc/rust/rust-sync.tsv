@@ -1,0 +1,32 @@
+std::sync::Once::call_once	twice	false 1 true
+std::sync::Once::call_once_force	after a panic	falsefalsetruetrue
+std::sync::OnceLock::set	twice	true true 6 5
+std::sync::OnceLock::get_or_init	four threads	1
+core::clone::Clone::clone	OnceLock	1 2 true
+std::sync::Condvar::wait	poisoned meanwhile	7 true
+std::sync::Condvar::wait_timeout	over	3 true true
+std::sync::Condvar::notify_one	nobody waits	true
+std::sync::Once::call_once	after a panic	panic
+std::sync::Once::wait	for a thread	7
+std::sync::OnceLock::get_or_init	twice	3 3
+std::sync::OnceLock::wait	for a thread	7
+core::cmp::PartialEq::eq	OnceLock	false true true
+std::sync::Condvar::wait_while	for four threads	4
+std::sync::Condvar::wait_timeout	longest time	7 false
+std::sync::Condvar::wait	interrupted	7 true
+std::sync::Once::call_once	in itself	panic
+std::sync::Once::wait	poisoned	panic
+std::sync::OnceLock::get_or_init	after a panic	true true 4
+std::sync::OnceLock::get_mut	i32	true 6
+core::ops::Drop::drop	OnceLock holds an Rc	2 1
+std::sync::Condvar::wait_while	condition writes	5
+std::sync::Condvar::wait_timeout_while	over and not	true false 3
+std::sync::Barrier::wait	four threads, three times	12 3
+std::sync::Once::call_once	four threads	1
+std::sync::Once::wait_force	poisoned, then run	7
+std::sync::OnceLock::get_or_init	in itself	panic
+std::sync::OnceLock::take	then again	5 true 6
+std::sync::Condvar::wait	for a thread	7
+std::sync::Condvar::wait_while	condition panics	true true
+core::cmp::PartialEq::eq	WaitTimeoutResult	true false
+std::sync::Barrier::wait	none and one	true true

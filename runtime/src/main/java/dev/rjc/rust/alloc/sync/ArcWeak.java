@@ -3,7 +3,7 @@ package dev.rjc.rust.alloc.sync;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.mem.Mem;
-import dev.rjc.runtime.Counted;
+import dev.rjc.runtime.support.Counted;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 

@@ -9,8 +9,8 @@ import dev.rjc.rust.core.hint.Hint;
 import dev.rjc.rust.core.mem.Mem;
 import dev.rjc.rust.core.ops.ControlFlow;
 import dev.rjc.rust.core.task.Poll;
-import dev.rjc.rust.primitive.SliceI32;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.slice.SliceI32;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.rjc.rust.core.option.Option;
@@ -24,9 +24,9 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs the small types and module functions of core (tools/generate_core.py).
+ * Runs the small types and module functions of core (tools/generators/generate_core.py).
  * Each case's result is compared with what a program compiled with rustc printed (rust-core.tsv),
- * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
+ * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustCoreTest {
     static final int FUNCTIONS = 41;

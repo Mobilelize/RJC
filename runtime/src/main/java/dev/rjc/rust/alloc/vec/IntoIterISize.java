@@ -7,9 +7,9 @@ import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.ISize;
-import dev.rjc.rust.primitive.SliceISize;
-import dev.rjc.rust.primitive.SliceMutISize;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.slice.SliceISize;
+import dev.rjc.rust.primitive.slice.SliceMutISize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -216,7 +216,7 @@ public final class IntoIterISize implements DoubleEndedIterator<Long, IntoIterIS
         long last = first.unwrap();
         for (Option<Long> item = next(); item.isSome(); item = next()) {
             long value = item.unwrap();
-            if (!(Long.compare(last, value) <= 0)) return false;
+            if (Long.compare(last, value) > 0) return false;
             last = value;
         }
         return true;

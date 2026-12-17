@@ -6,10 +6,10 @@ import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
-import dev.rjc.rust.primitive.SliceMutU8;
-import dev.rjc.rust.primitive.SliceU8;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.U8;
+import dev.rjc.rust.primitive.slice.SliceMutU8;
+import dev.rjc.rust.primitive.slice.SliceU8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -216,7 +216,7 @@ public final class IntoIterU8 implements DoubleEndedIterator<Byte, IntoIterU8> {
         byte last = first.unwrap();
         for (Option<Byte> item = next(); item.isSome(); item = next()) {
             byte value = item.unwrap();
-            if (!(Long.compare((last & 0xffL), (value & 0xffL)) <= 0)) return false;
+            if (Long.compare((last & 0xffL), (value & 0xffL)) > 0) return false;
             last = value;
         }
         return true;

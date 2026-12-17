@@ -1,5 +1,5 @@
-import dev.rjc.runtime.NativeIntKernel;
-import dev.rjc.runtime.NativeIntKernel.OwnedInts;
+import dev.rjc.runtime.bridge.NativeIntKernel;
+import dev.rjc.runtime.bridge.NativeIntKernel.OwnedInts;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
 

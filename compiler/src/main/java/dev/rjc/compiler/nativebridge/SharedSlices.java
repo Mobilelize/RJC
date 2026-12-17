@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The methods of {@code dev.rjc.runtime.SharedArray} that are Rust's slice functions: in native
+ * The methods of {@code dev.rjc.runtime.bridge.SharedArray} that are Rust's slice functions: in native
  * code each calls the function on the {@code &mut [T]} of the array. One row per Java method: its
  * Rust function, whether it may panic (the call is then checked, and the panic becomes
  * {@code dev.rjc.rust.Panic}), and the Rust source. The JVM side, with the same panics, is in

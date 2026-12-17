@@ -4,6 +4,11 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Once, OnceLock, Condvar and Barrier (2026-12-16)
+
+New in Java: `SyncOnce`, `OnceLock`, `Condvar` and `Barrier`; `OnceLock` also in native code. Tests: `RustSyncTest`,
+`CountedHandlesTest`, and the example `OnceForms` on both bridges. The limits are in D-2026-12-16-19.
+
 ### Mutex and RwLock (2026-12-16)
 
 New in Java and in native code: `Mutex`, `RwLock`, their guards, `PoisonError` and `TryLockError`. Tests: rustc's results in

@@ -651,7 +651,7 @@ def structure(ports, items):
             self_class = f"{owner.java.rsplit('.', 1)[-1]}<{', '.join(named)}>" if named else ""
         if trait_function and owner and owner.item == port.item.rsplit("::", 1)[0]:
             # The Java interface of the trait itself: by convention its type parameter T is
-            # Self::Item and S is Self (tools/generate_iter.py).
+            # Self::Item and S is Self (tools/generators/generate_iter.py).
             fixed, self_class, parameters = {"Self::Item": "T"}, "S", ("T",)
         expected = rules.translate(port.item, items[port.item], owner.instance if owner else "", self_class, implementor, fixed, parameters)
         actual = f"{port.result or 'new'}({', '.join(port.parameters)})"

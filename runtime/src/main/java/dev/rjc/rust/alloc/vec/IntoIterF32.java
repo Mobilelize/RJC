@@ -7,9 +7,9 @@ import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.F32;
-import dev.rjc.rust.primitive.SliceF32;
-import dev.rjc.rust.primitive.SliceMutF32;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.slice.SliceF32;
+import dev.rjc.rust.primitive.slice.SliceMutF32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
