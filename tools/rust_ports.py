@@ -609,7 +609,7 @@ def implementing_classes(items):
     A trait with arguments is named with them: core::convert::From<T>."""
     found = {}
     for identifier, item in items.items():
-        header = re.fullmatch(r"impl ([\w:]+(?:<\w+>)?) for ([\w:]+)<(.*)>", identifier)
+        header = re.fullmatch(r"impl ([\w:]+(?:<.+>)?) for ([\w:]+)<(.*)>", identifier)
         if not header:
             continue
         arguments = [argument for argument in header.group(3).split(", ")

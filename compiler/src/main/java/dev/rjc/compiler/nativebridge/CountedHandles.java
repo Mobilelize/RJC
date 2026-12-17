@@ -67,10 +67,14 @@ final class CountedHandles {
     private static final Set<String> HANDLES = Set.of("dev.rjc.rust.alloc.rc.Rc", "dev.rjc.rust.alloc.rc.RcWeak",
             "dev.rjc.rust.alloc.sync.Arc", "dev.rjc.rust.alloc.sync.ArcWeak");
     private static final String REFCELL = "dev.rjc.rust.core.cell.RefCell";
-    /** The borrows of a RefCell, which end as the handles do. */
-    private static final Set<String> GUARDS = Set.of("dev.rjc.rust.core.cell.Ref", "dev.rjc.rust.core.cell.RefMut");
-    /** The functions that make a guard. */
-    private static final Set<String> BORROWS = Set.of("borrow", "borrowMut", "tryBorrow", "tryBorrowMut");
+    private static final String MUTEX = "dev.rjc.rust.std.sync.Mutex", RWLOCK = "dev.rjc.rust.std.sync.RwLock",
+            POISON = "dev.rjc.rust.std.sync.PoisonError", TRYLOCK = "dev.rjc.rust.std.sync.TryLockError";
+    /** The borrows of a RefCell and the guards of a lock, which end as the handles do. */
+    private static final Set<String> GUARDS = Set.of("dev.rjc.rust.core.cell.Ref", "dev.rjc.rust.core.cell.RefMut",
+            "dev.rjc.rust.std.sync.MutexGuard", "dev.rjc.rust.std.sync.RwLockReadGuard", "dev.rjc.rust.std.sync.RwLockWriteGuard");
+    /** The functions that make a guard, and the types that have them. */
+    private static final Set<String> BORROWS = Set.of("borrow", "borrowMut", "tryBorrow", "tryBorrowMut", "lock", "tryLock", "read", "tryRead", "write", "tryWrite"),
+            LENDERS = Set.of(REFCELL, MUTEX, RWLOCK);
     /** The functions whose result depends on how many handles there are. */
     private static final Set<String> READERS = Set.of("strongCount", "weakCount", "tryUnwrap", "intoInner", "getMut", "upgrade");
     private static final String POLL = "dev.rjc.rust.core.task.Poll", BOX = "dev.rjc.rust.alloc.boxed.Box";
@@ -80,7 +84,10 @@ final class CountedHandles {
     private static final Set<String> KEEPS = Set.of(MEM + ".drop", MEM + ".replace", OPTION + ".some", OPTION + ".unwrap", OPTION + ".expect",
             RESULT + ".unwrap", RESULT + ".unwrapErr", RESULT + ".expect", RESULT + ".expectErr", CELL + ".new_", CELL + ".replace", CELL + ".intoInner",
             ONCE + ".new_", ONCE + ".set", ONCE + ".intoInner", REFCELL + ".new_", REFCELL + ".replace", REFCELL + ".intoInner",
-            POLL + ".ready", POLL + ".readyValue", BOX + ".new_", BOX + ".from", BOX + ".intoInner");
+            POLL + ".ready", POLL + ".readyValue", BOX + ".new_", BOX + ".from", BOX + ".intoInner",
+            MUTEX + ".new_", MUTEX + ".from", MUTEX + ".intoInner", RWLOCK + ".new_", RWLOCK + ".from", RWLOCK + ".intoInner",
+            "dev.rjc.rust.std.sync.MutexGuard.dropPanicking", "dev.rjc.rust.std.sync.RwLockWriteGuard.dropPanicking", "dev.rjc.rust.std.sync.RwLockWriteGuard.downgrade",
+            POISON + ".new_", POISON + ".intoInner", TRYLOCK + ".from", TRYLOCK + ".poisonError");
 
     private final Function<Tree, Element> element;
     private final Function<Tree, TypeMirror> type;
@@ -101,10 +108,10 @@ final class CountedHandles {
         this.tracked = tracked;
     }
 
-    /** Whether a source may use the handles or the guards at all: they and Box, which lends as they do, are in four packages. */
+    /** Whether a source may use the handles or the guards at all: they and Box, which lends as they do, are in five packages. */
     static boolean uses(CharSequence source) {
         String text = source.toString();
-        return text.contains("alloc.rc.") || text.contains("alloc.sync.") || text.contains("core.cell.") || text.contains("alloc.boxed.");
+        return text.contains("alloc.rc.") || text.contains("alloc.sync.") || text.contains("core.cell.") || text.contains("alloc.boxed.") || text.contains("std.sync.");
     }
 
     /** Adds the types whose end a source can see: it calls a function whose result depends on a count or a borrow. */
@@ -124,7 +131,7 @@ final class CountedHandles {
                 if (!(element.apply(use) instanceof ExecutableElement target)) return;
                 String name = target.getSimpleName().toString();
                 if (READERS.contains(name) && HANDLES.contains(owner(target))) tracked.addAll(HANDLES);
-                if (BORROWS.contains(name) && owner(target).equals(REFCELL)) tracked.addAll(GUARDS);
+                if (BORROWS.contains(name) && LENDERS.contains(owner(target))) tracked.addAll(GUARDS);
             }
         }.scan(unit, null);
     }
@@ -171,10 +178,11 @@ final class CountedHandles {
         return plain(expression) instanceof IdentifierTree name && local.equals(element.apply(name));
     }
 
-    /** {@code rc.asRef()}: a borrow of the value, which Java writes as the value. */
+    /** {@code rc.asRef()} or {@code error.getRef()}: a borrow of the value, which Java writes as the value. */
     private boolean borrow(ExpressionTree expression) {
         return expression instanceof MethodInvocationTree call && element.apply(call) instanceof ExecutableElement target
-                && target.getSimpleName().contentEquals("asRef") && (HANDLES.contains(owner(target)) || GUARDS.contains(owner(target)) || owner(target).equals(BOX));
+                && (target.getSimpleName().contentEquals("getRef") && owner(target).equals(POISON)
+                || target.getSimpleName().contentEquals("asRef") && (HANDLES.contains(owner(target)) || GUARDS.contains(owner(target)) || owner(target).equals(BOX)));
     }
 
     /** The receiver (first, or null for a static method) and the arguments of a call. */
@@ -261,7 +269,7 @@ final class CountedHandles {
 
         private void header(StatementTree statement) {
             if (statement instanceof VariableTree local && handle(type.apply(local))) {
-                throw unsupported.apply(local, "a loop variable that holds an Rc, an Arc, a Weak or a borrow of a RefCell ends unseen by the JVM: declare it in the loop's body");
+                throw unsupported.apply(local, "a loop variable that holds an Rc, an Arc, a Weak, a borrow of a RefCell or the guard of a lock ends unseen by the JVM: declare it in the loop's body");
             }
         }
 
@@ -299,8 +307,8 @@ final class CountedHandles {
         @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
             if (!(element.apply(call) instanceof ExecutableElement target)) return super.visitMethodInvocation(call, ignored);
             if (borrow(call) && !lent.contains(call)) {
-                throw unsupported.apply(call, "asRef() lends the value to one function that only reads it: call that at once, as in shared.asRef().len();"
-                        + " a primitive, a text and any other value that Rust copies is read with get()");
+                throw unsupported.apply(call, target.getSimpleName() + "() lends the value to one function that only reads it: call that at once, as in shared.asRef().len();"
+                        + " a primitive, a text and any other value that Rust copies is read with get() or taken out");
             }
             var operands = operands(call, target);
             for (int index = 0; index < operands.size(); index++) {
@@ -315,7 +323,7 @@ final class CountedHandles {
                     taken(operand);
                     // The JVM's drop does not look into the fields of an object of the program.
                     if (!keeps(target) || !handles(type.apply(operand))) {
-                        throw unsupported.apply(call, target.getSimpleName() + " may end a handle of an Rc or an Arc, or a borrow of a RefCell, inside Rust, which the JVM does not see:"
+                        throw unsupported.apply(call, target.getSimpleName() + " may end a handle of an Rc or an Arc, a borrow of a RefCell or the guard of a lock, inside Rust, which the JVM does not see:"
                                 + " take the value apart with isSome, isOk and unwrap, and end it with Mem.drop");
                     }
                 }
@@ -331,7 +339,7 @@ final class CountedHandles {
         }
 
         private UnsupportedJava once(Tree expression) {
-            return unsupported.apply(expression, "this value holds an Rc, an Arc, a Weak or a borrow of a RefCell that Rust ends at once, which the JVM does not see:"
+            return unsupported.apply(expression, "this value holds an Rc, an Arc, a Weak, a borrow of a RefCell or the guard of a lock that Rust ends at once, which the JVM does not see:"
                     + " keep it in a local and end it with Mem.drop");
         }
 

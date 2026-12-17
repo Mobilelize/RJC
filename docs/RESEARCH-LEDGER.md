@@ -49,6 +49,9 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Mutex and RwLock (D-2026-12-16-17), rust-src 1.94.1: std/src/sync/poison.rs (`LockResult` 235, `TryLockResult` 243, the
+  texts and functions of both errors), std/src/sync/poison/mutex.rs (`lock` 490, `try_lock`, `into_inner`, `get_mut`),
+  std/src/sync/poison/rwlock.rs (`downgrade` 869: the guard is forgotten, so it never poisons).
 - Box and Poll (D-2026-12-16-16), rust-src 1.94.1: alloc/src/boxed.rs (`new` 264, the unstable `into_inner` 699, `leak` 1825,
   `clone` 1956, `eq` 2050, `cmp` 2086), core/src/task/poll.rs (the order of the variants: Ready before Pending; `map_ok` and
   `map_err` of both kinds; the unstable `Try`, whose output is again a Poll).

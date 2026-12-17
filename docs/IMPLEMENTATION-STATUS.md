@@ -4,6 +4,11 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Mutex and RwLock (2026-12-16)
+
+New in Java and in native code: `Mutex`, `RwLock`, their guards, `PoisonError` and `TryLockError`. Tests: rustc's results in
+`RustLockTest`, `CountedHandlesTest`, and the example `LockForms` on both bridges. The limits are in D-2026-12-16-17.
+
 ### Box and Poll (2026-12-16)
 
 New in Java and in native code: `Box` of one value, and `Poll`. Tests: rustc's results in `RustBoxTest` and `RustCoreTest`,

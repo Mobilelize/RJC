@@ -1,0 +1,43 @@
+std::sync::Mutex::new	used	6 false
+std::sync::Mutex::lock	poisoned	true poisoned lock: another task failed inside 6 true
+std::sync::Mutex::try_lock	free and held	try_lock failed because the operation would block true true
+std::sync::Mutex::lock	four threads	2000
+std::sync::RwLock::new	used	6 false
+std::sync::RwLock::write	poisoned	true poisoned lock: another task failed inside 6 true
+std::sync::RwLock::try_write	free and held	try_lock failed because the operation would block true true
+std::sync::RwLock::write	four threads	2000
+std::sync::RwLock::read	two readers	10 true false true false true true
+std::sync::RwLock::read	poisoned	6 6 true
+core::convert::From::from	TryLockError	false poisoned lock: another task failed inside
+std::sync::Mutex::lock	vector	2
+std::sync::Mutex::lock	poisoned unwrap	panic
+std::sync::Mutex::try_lock	poisoned	poisoned lock: another task failed inside 6 false
+std::sync::Mutex::try_lock	other thread	true true
+std::sync::RwLock::write	vector	2
+std::sync::RwLock::write	poisoned unwrap	panic
+std::sync::RwLock::try_write	poisoned	poisoned lock: another task failed inside 6 false
+std::sync::RwLock::try_write	other thread	true true
+std::sync::RwLock::read	while the thread writes	panic
+std::sync::RwLockWriteGuard::downgrade	i32	6 true false true true
+core::ops::Drop::drop	guards in values	false false true
+std::sync::Mutex::lock	twice	panic
+std::sync::Mutex::is_poisoned	before and after	false true
+std::sync::Mutex::into_inner	both	1 true 6
+std::sync::Mutex::lock	dropped by another thread	refused 4
+std::sync::RwLock::write	twice	panic
+std::sync::RwLock::is_poisoned	before and after	false true
+std::sync::RwLock::into_inner	both	1 true 6
+std::sync::RwLock::write	dropped by another thread	refused 4
+std::sync::RwLock::write	while the thread reads	panic
+std::sync::PoisonError::new	i32	6 poisoned lock: another task failed inside 6
+core::ops::Drop::drop	lock holds an Rc	3 1
+std::sync::Mutex::lock	used when dropped	panic
+std::sync::Mutex::clear_poison	after a panic	true false 6
+std::sync::Mutex::get_mut	both	true 14
+core::convert::From::from	Mutex	4
+std::sync::RwLock::write	used when dropped	panic
+std::sync::RwLock::clear_poison	after a panic	true false 6
+std::sync::RwLock::get_mut	both	true 14
+core::convert::From::from	RwLock	4
+std::sync::RwLock::try_write	while read and written	false false true false
+std::sync::PoisonError::into_inner	twice	panic

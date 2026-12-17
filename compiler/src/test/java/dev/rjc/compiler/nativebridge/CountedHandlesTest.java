@@ -21,6 +21,12 @@ class CountedHandlesTest {
         var source = directory.resolve("Handles.java");
         Files.writeString(source, """
                 import dev.rjc.rust.alloc.boxed.Box;
+                import dev.rjc.rust.std.sync.Mutex;
+                import dev.rjc.rust.std.sync.MutexGuard;
+                import dev.rjc.rust.std.sync.PoisonError;
+                import dev.rjc.rust.std.sync.RwLock;
+                import dev.rjc.rust.std.sync.RwLockReadGuard;
+                import dev.rjc.rust.std.sync.RwLockWriteGuard;
                 import dev.rjc.rust.core.task.Poll;
                 import dev.rjc.rust.alloc.rc.Rc;
                 import dev.rjc.rust.alloc.rc.RcWeak;
@@ -130,6 +136,16 @@ class CountedHandlesTest {
         assertDoesNotThrow(() -> translate("if (x > 0) { Box<Rc<Integer>> b = Box.new_(a.clone()); Mem.drop(b); } return Rc.strongCount(a);"));
         assertDoesNotThrow(() -> translate("if (x > 0) { Poll<Rc<Integer>> p = Poll.ready(a.clone()); if (p.isReady()) { Rc<Integer> b = p.readyValue().unwrap();"
                 + " Mem.drop(b); } } return Rc.strongCount(a);"));
+    }
+
+    @Test void theGuardOfALock() {
+        refused("at the end of this block", "Mutex<Integer> m = Mutex.new_(x); if (x > 0) { MutexGuard<Integer> g = m.lock().unwrap(); } return m.isPoisoned() ? 1 : 0;");
+        refused("ends at once", "Mutex<Integer> m = Mutex.new_(x); return m.lock().unwrap().get();");
+        refused("ends at once", "RwLock<Integer> m = RwLock.new_(x); m.read(); return 1;");
+        refused("getRef() lends", "PoisonError<Integer> e = PoisonError.new_(x); int n = e.getRef(); return n;");
+        assertDoesNotThrow(() -> translate("Mutex<Integer> m = Mutex.new_(x); if (x > 0) { MutexGuard<Integer> g = m.lock().unwrap(); g.dropPanicking(); } return m.isPoisoned() ? 1 : 0;"));
+        assertDoesNotThrow(() -> translate("RwLock<Integer> m = RwLock.new_(x); if (x > 0) { RwLockWriteGuard<Integer> w = m.write().unwrap();"
+                + " RwLockReadGuard<Integer> r = RwLockWriteGuard.downgrade(w); Mem.drop(r); } return 1;"));
     }
 
     @Test void whatNothingCanSee() {

@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4993 | provided | has a Java counterpart (@Rust) |
+| 5038 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7685 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7670 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2323 | open | stable, safe, on every target, no Java counterpart yet |
+| 2293 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -257,6 +257,13 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::collections::hash_set::Iter` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::SymmetricDifference` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Union` | 0 of 0 | 0 of 0 |
+| `std::sync::Mutex` | 7 of 7 | 7 of 11 |
+| `std::sync::MutexGuard` | 0 of 0 | 0 of 2 |
+| `std::sync::PoisonError` | 4 of 4 | 4 of 4 |
+| `std::sync::RwLock` | 9 of 9 | 9 of 13 |
+| `std::sync::RwLockReadGuard` | 0 of 0 | 0 of 2 |
+| `std::sync::RwLockWriteGuard` | 1 of 1 | 1 of 3 |
+| `std::sync::TryLockError` | 2 of 2 | 2 of 2 |
 | `str` | 58 of 81 | 58 of 88 |
 | `tuple` | 0 of 0 | 0 of 0 |
 | `u128` | 112 of 117 | 112 of 140 |
@@ -3575,6 +3582,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI16` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI8` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromU8` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.Mutex.from` | part: std::sync::Mutex |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | part: std::sync::RwLock |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.TryLockError.from` | part: std::sync::TryLockError |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromBool` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromChar` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU16` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
@@ -6096,9 +6106,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.Ref.get` | part: core::cell::Ref; adapted: the copy of a Copy value: Java has no * on an object; tagged more than once |
 | `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.RefMut.asRef` | part: core::cell::RefMut; adapted: a reference to a Java value is the value; tagged more than once |
 | `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.RefMut.get` | part: core::cell::RefMut; adapted: the copy of a Copy value: Java has no * on an object; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.MutexGuard.asRef` | part: std::sync::MutexGuard; adapted: a reference to a Java value is the value; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.MutexGuard.get` | part: std::sync::MutexGuard; adapted: the copy of a Copy value: Java has no * on an object; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.RwLockReadGuard.asRef` | part: std::sync::RwLockReadGuard; adapted: a reference to a Java value is the value; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.RwLockReadGuard.get` | part: std::sync::RwLockReadGuard; adapted: the copy of a Copy value: Java has no * on an object; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.RwLockWriteGuard.asRef` | part: std::sync::RwLockWriteGuard; adapted: a reference to a Java value is the value; tagged more than once |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.RwLockWriteGuard.get` | part: std::sync::RwLockWriteGuard; adapted: the copy of a Copy value: Java has no * on an object; tagged more than once |
 | `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.alloc.boxed.Box.set` | part: alloc::boxed::Box; adapted: Rust's *boxed = value |
 | `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.core.cell.RefMut.asMut` | part: core::cell::RefMut; adapted: the &mut is a Place over the value; tagged more than once |
 | `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.core.cell.RefMut.set` | part: core::cell::RefMut; adapted: Rust's *guard = value; tagged more than once |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.std.sync.MutexGuard.asMut` | part: std::sync::MutexGuard; adapted: the &mut is a Place over the value; tagged more than once |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.std.sync.MutexGuard.set` | part: std::sync::MutexGuard; adapted: Rust's *guard = value; tagged more than once |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.std.sync.RwLockWriteGuard.asMut` | part: std::sync::RwLockWriteGuard; adapted: the &mut is a Place over the value; tagged more than once |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.std.sync.RwLockWriteGuard.set` | part: std::sync::RwLockWriteGuard; adapted: Rust's *guard = value; tagged more than once |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | part: Saturating<i128> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | part: Saturating<i16> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | part: Saturating<i32> |
@@ -8424,6 +8444,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::convert::From<SocketAddrV4> for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
 | `impl core::convert::From<SocketAddrV6> for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
 | `impl core::convert::From<T> for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
+| `impl core::convert::From<T> for std::sync::Mutex<T>` | `dev.rjc.rust.std.sync.Mutex` |  |
+| `impl core::convert::From<T> for std::sync::RwLock<T>` | `dev.rjc.rust.std.sync.RwLock` |  |
 | `impl core::convert::From<bool> for f32` | `dev.rjc.rust.primitive.F32` |  |
 | `impl core::convert::From<bool> for f64` | `dev.rjc.rust.primitive.F64` |  |
 | `impl core::convert::From<bool> for i128` | `dev.rjc.rust.primitive.I128` |  |
@@ -8662,6 +8684,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
 | `impl core::fmt::Display for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::fmt::Display for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `impl core::fmt::Display for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
+| `impl core::fmt::Display for std::sync::PoisonError<T>` | `dev.rjc.rust.std.sync.PoisonError` |  |
+| `impl core::fmt::Display for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
+| `impl core::fmt::Display for std::sync::RwLockWriteGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockWriteGuard` |  |
+| `impl core::fmt::Display for std::sync::TryLockError<T>` | `dev.rjc.rust.std.sync.TryLockError` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9542,8 +9569,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Deref for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::ops::Deref for core::cell::Ref<'_, T>` | `dev.rjc.rust.core.cell.Ref` |  |
 | `impl core::ops::Deref for core::cell::RefMut<'_, T>` | `dev.rjc.rust.core.cell.RefMut` |  |
+| `impl core::ops::Deref for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
+| `impl core::ops::Deref for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
+| `impl core::ops::Deref for std::sync::RwLockWriteGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockWriteGuard` |  |
 | `impl core::ops::DerefMut for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
 | `impl core::ops::DerefMut for core::cell::RefMut<'_, T>` | `dev.rjc.rust.core.cell.RefMut` |  |
+| `impl core::ops::DerefMut for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
+| `impl core::ops::DerefMut for std::sync::RwLockWriteGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockWriteGuard` |  |
 | `impl core::ops::Div for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::Div for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::Div for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -9592,6 +9624,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Drop for alloc::rc::Weak<T, A>` | `dev.rjc.rust.alloc.rc.RcWeak` |  |
 | `impl core::ops::Drop for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::ops::Drop for alloc::sync::Weak<T, A>` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
+| `impl core::ops::Drop for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
+| `impl core::ops::Drop for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
+| `impl core::ops::Drop for std::sync::RwLockWriteGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockWriteGuard` |  |
 | `impl core::ops::Mul for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.SaturatingI128` |  |
 | `impl core::ops::Mul for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.SaturatingI16` |  |
 | `impl core::ops::Mul for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.SaturatingI32` |  |
@@ -12748,6 +12783,36 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_set::Iter` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::SymmetricDifference` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Union` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `std::sync::Mutex` | `dev.rjc.rust.std.sync.Mutex` |  |
+| `std::sync::Mutex::clear_poison` | `dev.rjc.rust.std.sync.Mutex.clearPoison` |  |
+| `std::sync::Mutex::get_mut` | `dev.rjc.rust.std.sync.Mutex.getMut` | adapted: the &mut is a Place over the value |
+| `std::sync::Mutex::into_inner` | `dev.rjc.rust.std.sync.Mutex.intoInner` | adapted: native code refuses a later use of the lock; Java does not |
+| `std::sync::Mutex::is_poisoned` | `dev.rjc.rust.std.sync.Mutex.isPoisoned` |  |
+| `std::sync::Mutex::lock` | `dev.rjc.rust.std.sync.Mutex.lock` | adapted: a thread that already holds the lock gets a Panic; Rust says only that the call does not return |
+| `std::sync::Mutex::new` | `dev.rjc.rust.std.sync.Mutex.new_` |  |
+| `std::sync::Mutex::try_lock` | `dev.rjc.rust.std.sync.Mutex.tryLock` |  |
+| `std::sync::MutexGuard` | `dev.rjc.rust.std.sync.MutexGuard` |  |
+| `std::sync::PoisonError` | `dev.rjc.rust.std.sync.PoisonError` |  |
+| `std::sync::PoisonError::get_mut` | `dev.rjc.rust.std.sync.PoisonError.getMut` | adapted: the &mut is a Place over the value |
+| `std::sync::PoisonError::get_ref` | `dev.rjc.rust.std.sync.PoisonError.getRef` | adapted: a reference to a Java value is the value |
+| `std::sync::PoisonError::into_inner` | `dev.rjc.rust.std.sync.PoisonError.intoInner` |  |
+| `std::sync::PoisonError::new` | `dev.rjc.rust.std.sync.PoisonError.new_` |  |
+| `std::sync::RwLock` | `dev.rjc.rust.std.sync.RwLock` |  |
+| `std::sync::RwLock::clear_poison` | `dev.rjc.rust.std.sync.RwLock.clearPoison` |  |
+| `std::sync::RwLock::get_mut` | `dev.rjc.rust.std.sync.RwLock.getMut` | adapted: the &mut is a Place over the value |
+| `std::sync::RwLock::into_inner` | `dev.rjc.rust.std.sync.RwLock.intoInner` | adapted: native code refuses a later use of the lock; Java does not |
+| `std::sync::RwLock::is_poisoned` | `dev.rjc.rust.std.sync.RwLock.isPoisoned` |  |
+| `std::sync::RwLock::new` | `dev.rjc.rust.std.sync.RwLock.new_` |  |
+| `std::sync::RwLock::read` | `dev.rjc.rust.std.sync.RwLock.read` | adapted: a thread that already holds the lock gets a Panic; Rust says only that the call does not return |
+| `std::sync::RwLock::try_read` | `dev.rjc.rust.std.sync.RwLock.tryRead` |  |
+| `std::sync::RwLock::try_write` | `dev.rjc.rust.std.sync.RwLock.tryWrite` |  |
+| `std::sync::RwLock::write` | `dev.rjc.rust.std.sync.RwLock.write` | adapted: a thread that already holds the lock gets a Panic; Rust says only that the call does not return |
+| `std::sync::RwLockReadGuard` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
+| `std::sync::RwLockWriteGuard` | `dev.rjc.rust.std.sync.RwLockWriteGuard` |  |
+| `std::sync::RwLockWriteGuard::downgrade` | `dev.rjc.rust.std.sync.RwLockWriteGuard.downgrade` |  |
+| `std::sync::TryLockError` | `dev.rjc.rust.std.sync.TryLockError` |  |
+| `std::sync::TryLockError::Poisoned` | `dev.rjc.rust.std.sync.TryLockError.Poisoned` |  |
+| `std::sync::TryLockError::WouldBlock` | `dev.rjc.rust.std.sync.TryLockError.WouldBlock` |  |
 | `str` | `dev.rjc.rust.primitive.Str` |  |
 | `str::as_bytes` | `dev.rjc.rust.primitive.Str.asBytes` | adapted: on the JVM a copy: a Java String has no UTF-8 bytes to view |
 | `str::bytes` | `dev.rjc.rust.primitive.Str.bytes` |  |
@@ -16734,6 +16799,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromBool` | `long(boolean)` | `long(boolean)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromU16` | `long(char)` | `long(char)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromU8` | `long(byte)` | `long(byte)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.Mutex.from` | `Mutex<T>(T)` | `Mutex<T>(T)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | `RwLock<T>(T)` | `RwLock<T>(T)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.sync.TryLockError.from` | `TryLockError<T>(PoisonError<T>)` | `TryLockError<T>(PoisonError<T>)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.tryFromIsize` | `Result<I128, TryFromIntError>(long)` | `Result<I128,TryFromIntError>(long)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.tryFromU128` | `Result<I128, TryFromIntError>(U128)` | `Result<I128,TryFromIntError>(U128)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.tryFromUsize` | `Result<I128, TryFromIntError>(long)` | `Result<I128,TryFromIntError>(long)` | same |
@@ -19053,9 +19121,19 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.Ref.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
 | `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.RefMut.asRef` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
 | `core::ops::Deref::deref` | `dev.rjc.rust.core.cell.RefMut.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.MutexGuard.asRef` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.MutexGuard.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.RwLockReadGuard.asRef` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.RwLockReadGuard.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.RwLockWriteGuard.asRef` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
+| `core::ops::Deref::deref` | `dev.rjc.rust.std.sync.RwLockWriteGuard.get` | `no rule: T: no Java class is tagged for this Rust type` | `T()` | differs, stated |
 | `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.alloc.boxed.Box.set` | `no rule: T: no Java class is tagged for this Rust type` | `void(T)` | differs, stated |
 | `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.core.cell.RefMut.asMut` | `no rule: T: no Java class is tagged for this Rust type` | `Place<T>()` | differs, stated |
 | `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.core.cell.RefMut.set` | `no rule: T: no Java class is tagged for this Rust type` | `void(T)` | differs, stated |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.std.sync.MutexGuard.asMut` | `no rule: T: no Java class is tagged for this Rust type` | `Place<T>()` | differs, stated |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.std.sync.MutexGuard.set` | `no rule: T: no Java class is tagged for this Rust type` | `void(T)` | differs, stated |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.std.sync.RwLockWriteGuard.asMut` | `no rule: T: no Java class is tagged for this Rust type` | `Place<T>()` | differs, stated |
+| `core::ops::DerefMut::deref_mut` | `dev.rjc.rust.std.sync.RwLockWriteGuard.set` | `no rule: T: no Java class is tagged for this Rust type` | `void(T)` | differs, stated |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
@@ -23316,6 +23394,27 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::hash_map::VacantEntry::insert_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.insertEntry` | `HashMapOccupiedEntry<K, V>(V)` | `HashMapOccupiedEntry<K,V>(V)` | same |
 | `std::collections::hash_map::VacantEntry::into_key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `std::collections::hash_map::VacantEntry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.key` | `K()` | `K()` | same |
+| `std::sync::Mutex::clear_poison` | `dev.rjc.rust.std.sync.Mutex.clearPoison` | `void()` | `void()` | same |
+| `std::sync::Mutex::get_mut` | `dev.rjc.rust.std.sync.Mutex.getMut` | `Result<T, PoisonError<T>>()` | `Result<Place<T>,PoisonError<Place<T>>>()` | differs, stated |
+| `std::sync::Mutex::into_inner` | `dev.rjc.rust.std.sync.Mutex.intoInner` | `Result<T, PoisonError<T>>()` | `Result<T,PoisonError<T>>()` | same |
+| `std::sync::Mutex::is_poisoned` | `dev.rjc.rust.std.sync.Mutex.isPoisoned` | `boolean()` | `boolean()` | same |
+| `std::sync::Mutex::lock` | `dev.rjc.rust.std.sync.Mutex.lock` | `Result<MutexGuard<T>, PoisonError<MutexGuard<T>>>()` | `Result<MutexGuard<T>,PoisonError<MutexGuard<T>>>()` | same |
+| `std::sync::Mutex::new` | `dev.rjc.rust.std.sync.Mutex.new_` | `Mutex<T>(T)` | `Mutex<T>(T)` | same |
+| `std::sync::Mutex::try_lock` | `dev.rjc.rust.std.sync.Mutex.tryLock` | `Result<MutexGuard<T>, TryLockError<MutexGuard<T>>>()` | `Result<MutexGuard<T>,TryLockError<MutexGuard<T>>>()` | same |
+| `std::sync::PoisonError::get_mut` | `dev.rjc.rust.std.sync.PoisonError.getMut` | `T()` | `Place<T>()` | differs, stated |
+| `std::sync::PoisonError::get_ref` | `dev.rjc.rust.std.sync.PoisonError.getRef` | `T()` | `T()` | same |
+| `std::sync::PoisonError::into_inner` | `dev.rjc.rust.std.sync.PoisonError.intoInner` | `T()` | `T()` | same |
+| `std::sync::PoisonError::new` | `dev.rjc.rust.std.sync.PoisonError.new_` | `PoisonError<T>(T)` | `PoisonError<T>(T)` | same |
+| `std::sync::RwLock::clear_poison` | `dev.rjc.rust.std.sync.RwLock.clearPoison` | `void()` | `void()` | same |
+| `std::sync::RwLock::get_mut` | `dev.rjc.rust.std.sync.RwLock.getMut` | `Result<T, PoisonError<T>>()` | `Result<Place<T>,PoisonError<Place<T>>>()` | differs, stated |
+| `std::sync::RwLock::into_inner` | `dev.rjc.rust.std.sync.RwLock.intoInner` | `Result<T, PoisonError<T>>()` | `Result<T,PoisonError<T>>()` | same |
+| `std::sync::RwLock::is_poisoned` | `dev.rjc.rust.std.sync.RwLock.isPoisoned` | `boolean()` | `boolean()` | same |
+| `std::sync::RwLock::new` | `dev.rjc.rust.std.sync.RwLock.new_` | `RwLock<T>(T)` | `RwLock<T>(T)` | same |
+| `std::sync::RwLock::read` | `dev.rjc.rust.std.sync.RwLock.read` | `Result<RwLockReadGuard<T>, PoisonError<RwLockReadGuard<T>>>()` | `Result<RwLockReadGuard<T>,PoisonError<RwLockReadGuard<T>>>()` | same |
+| `std::sync::RwLock::try_read` | `dev.rjc.rust.std.sync.RwLock.tryRead` | `Result<RwLockReadGuard<T>, TryLockError<RwLockReadGuard<T>>>()` | `Result<RwLockReadGuard<T>,TryLockError<RwLockReadGuard<T>>>()` | same |
+| `std::sync::RwLock::try_write` | `dev.rjc.rust.std.sync.RwLock.tryWrite` | `Result<RwLockWriteGuard<T>, TryLockError<RwLockWriteGuard<T>>>()` | `Result<RwLockWriteGuard<T>,TryLockError<RwLockWriteGuard<T>>>()` | same |
+| `std::sync::RwLock::write` | `dev.rjc.rust.std.sync.RwLock.write` | `Result<RwLockWriteGuard<T>, PoisonError<RwLockWriteGuard<T>>>()` | `Result<RwLockWriteGuard<T>,PoisonError<RwLockWriteGuard<T>>>()` | same |
+| `std::sync::RwLockWriteGuard::downgrade` | `dev.rjc.rust.std.sync.RwLockWriteGuard.downgrade` | `RwLockReadGuard<T>(RwLockWriteGuard<T>)` | `RwLockReadGuard<T>(RwLockWriteGuard<T>)` | same |
 | `str::as_bytes` | `dev.rjc.rust.primitive.Str.asBytes` | `SliceU8(String)` | `SliceU8(String)` | same |
 | `str::bytes` | `dev.rjc.rust.primitive.Str.bytes` | `StrBytes(String)` | `StrBytes(String)` | same |
 | `str::ceil_char_boundary` | `dev.rjc.rust.primitive.Str.ceilCharBoundary` | `long(String, long)` | `long(String, long)` | same |
@@ -24097,7 +24196,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1538 exactly and 3377 with notes; 14983 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1551 exactly and 3387 with notes; 14960 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

@@ -27,6 +27,8 @@ JAVA_PRIMITIVES = {
 }
 UNSUPPORTED_PRIMITIVES = {"f16": "no 16-bit float carrier", "f128": "no 128-bit float carrier"}
 OTHER_PRIMITIVES = {"slice", "array", "tuple", "pointer", "reference", "fn", "unit", "never"}
+# Names of a Result with one argument: the error that holds the same value.
+RESULT_ALIASES = {"LockResult": "std::sync::PoisonError", "std::sync::TryLockResult": "std::sync::TryLockError"}
 JAVA_KEYWORDS = {"abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const", "continue",
                  "default", "do", "double", "else", "enum", "extends", "final", "finally", "float", "for", "goto", "if",
                  "implements", "import", "instanceof", "int", "interface", "long", "native", "new", "package", "private",
@@ -423,6 +425,10 @@ class Translator:
                 java = self.instances.get(f"{kind.name}<{concrete}>")
                 if java:
                     return java
+            error = self.lookup(RESULT_ALIASES[kind.name]) if kind.name in RESULT_ALIASES else None
+            if error and len(kind.arguments) == 1:
+                value = self.java(kind.arguments[0], out, generics, boxed=True)
+                return f"{self.lookup('core::result::Result')}<{value}, {error}<{value}>>"
             java = self.lookup(kind.name)
             if java is None:
                 out.reasons.append(f"{kind.name}: no Java class is tagged for this Rust type")

@@ -333,6 +333,28 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-17 — Mutex and RwLock
+
+`Mutex`, `RwLock`, their three guards, `PoisonError` and `TryLockError` (`tools/generate_lock.py`), on the JVM and in native
+code. Members callable from native code: 10,775 to 10,814.
+
+- **On the JVM** a Mutex is a `ReentrantLock` and an RwLock a `ReentrantReadWriteLock`; **in native code** they are Rust's own.
+- **Guards** end with `Mem.drop`, on the thread that took the lock. The check of the Rc handles and the RefCell borrows
+  (`CountedHandles`) now covers them: native code whose guard would end unseen is refused. On the JVM a guard that is left
+  alone keeps the lock, also when an exception passes: use `try` and `finally` there.
+- **Poison:** Rust poisons a lock whose guard ends while a panic passes. The JVM does not see that, so the program says it
+  with `guard.dropPanicking()`, which is not a Rust function. In native code it ends the guard in a real unwind.
+- **Locking twice on one thread:** Rust says only that the call does not return. Here it is a Panic, on the JVM and in native
+  code. A lock lives in one call of native code, which starts no threads, so there the caller is the only possible holder.
+- **Not Rust's functions:** `dropPanicking`, `TryLockError.isWouldBlock` and `TryLockError.poisonError` (Rust writes a `match`).
+- **Limits:** a lock cannot be a field of a native object, so native code does not share one with other threads or with Java.
+  Native code has no `finally`, and no `catch` around these values. No `map` of a guard (unstable in Rust), no `Debug` text, no
+  `Default`, no `Condvar`.
+- **Checked:** 43 cases against rustc (`RustLockTest`), among them four threads that count together; `CountedHandlesTest`;
+  and the example `LockForms`, which equals plain Java over FFM and over JNI on Java 8.
+
+No speed was measured.
+
 ### D-2026-12-16-16 — Box and Poll
 
 `Box` of one value (`tools/generate_box.py`) and `Poll` with its 7 functions (`tools/generate_core.py`), on the JVM and in

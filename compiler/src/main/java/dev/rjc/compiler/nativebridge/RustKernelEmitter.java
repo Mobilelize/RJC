@@ -2597,7 +2597,8 @@ public final class RustKernelEmitter {
 
         /** The Rust types that change through a shared reference, or that several handles share. */
         private static final Set<String> SHARED_TYPES = Set.of("dev.rjc.rust.core.cell.Cell", "dev.rjc.rust.core.cell.OnceCell", "dev.rjc.rust.core.cell.RefCell",
-                "dev.rjc.rust.alloc.rc.Rc", "dev.rjc.rust.alloc.rc.RcWeak", "dev.rjc.rust.alloc.sync.Arc", "dev.rjc.rust.alloc.sync.ArcWeak");
+                "dev.rjc.rust.alloc.rc.Rc", "dev.rjc.rust.alloc.rc.RcWeak", "dev.rjc.rust.alloc.sync.Arc", "dev.rjc.rust.alloc.sync.ArcWeak",
+                "dev.rjc.rust.std.sync.Mutex", "dev.rjc.rust.std.sync.RwLock");
 
         /** The native type of a helper's parameter: {@code &T} for a cell or a handle that the helper only reads. */
         private Type parameterType(VariableElement parameter) {

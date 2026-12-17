@@ -18,12 +18,16 @@ import dev.rjc.rust.primitive.Str;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.Tuple3;
 import dev.rjc.rust.primitive.Tuple4;
+import dev.rjc.rust.std.sync.Mutex;
+import dev.rjc.rust.std.sync.PoisonError;
+import dev.rjc.rust.std.sync.RwLock;
+import dev.rjc.rust.std.sync.TryLockError;
 import java.lang.reflect.InvocationTargetException;
 
 /**
  * A value whose end other values see: Rust's {@code Rc}, {@code Arc} and their {@code Weak}, which a count
- * knows, and {@code Ref} and {@code RefMut}, which borrow a {@code RefCell}. The JVM sees no end of a variable,
- * so {@code Mem.drop} tells the value that it ends. A {@code Box} ends the value that it holds. Not a Rust item.
+ * knows, {@code Ref} and {@code RefMut}, which borrow a {@code RefCell}, and the guards of {@code Mutex} and
+ * {@code RwLock}, which hold the lock. The JVM sees no end of a variable, so {@code Mem.drop} tells the value that it ends. A {@code Box} ends the value that it holds. Not a Rust item.
  */
 public interface Counted {
     /** The end of this handle: the count goes down or the borrow ends, and any later use is a Panic. */
@@ -49,6 +53,14 @@ public interface Counted {
             drop(((OnceCell<?>) value).get());
         } else if (value instanceof RefCell) {
             drop(((RefCell<?>) value).intoInner());
+        } else if (value instanceof Mutex) {
+            drop(((Mutex<?>) value).intoInner());
+        } else if (value instanceof RwLock) {
+            drop(((RwLock<?>) value).intoInner());
+        } else if (value instanceof PoisonError) {
+            drop(((PoisonError<?>) value).intoInner());
+        } else if (value instanceof TryLockError) {
+            drop(((TryLockError<?>) value).poisonError());
         } else if (value instanceof Tuple2) {
             drop(((Tuple2<?, ?>) value)._0());
             drop(((Tuple2<?, ?>) value)._1());
