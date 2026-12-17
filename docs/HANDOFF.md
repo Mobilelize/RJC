@@ -5,10 +5,10 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `e237dc6`.
-- **Uncommitted, finished:** `std::thread` (D-2026-12-16-25 in [ARCHITECTURE.md](ARCHITECTURE.md)): `tools/generators/generate_thread.py`,
-  `RustThreadTest`. For the JVM, except `sleep`, `yieldNow` and `panicking`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 534 tests, 0 failed, 3 min 32 s. After it only
+- Branch `guarantees`, last commit `243ac18`.
+- **Uncommitted, finished:** `std::panic` (D-2026-12-16-26 in [ARCHITECTURE.md](ARCHITECTURE.md)): `tools/generators/generate_panic.py`,
+  `runtime/support/PanicHook`, `RustPanicTest`. For the JVM only.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 536 tests, 0 failed; 4 min 43 s with every task run anew. After it only
   documentation changed.
 - 10,885 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread.
@@ -17,22 +17,22 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## What is left to port
 
-54 stable Rust functions of types with a Java class have no Java form, and none can be ported with the rules as they are.
+72 stable Rust functions of types with a Java class have no Java form. Four of them, of `Box`, only need their Java method.
 `python tools/rjc_dev.py ports --missing all` gives the counts, `ports --missing <type>` the functions with
 their reason.
 
 | Group | Functions | What it needs |
 |---|---|---|
-| Reason recorded on the class (33) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `partition`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default`, `Clone` or `FromIterator` of a Java type parameter; for `Str` a `&mut str` |
-| A Java class for a Rust type (9) | `with_hasher`, `into_boxed_str`, `into_boxed_slice` and others | New classes, or a recorded reason |
+| Reason recorded on the class (50) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `partition`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default`, `Clone` or `FromIterator` of a Java type parameter; for `Str` a `&mut str` |
+| A Java class for a Rust type (7) | `with_hasher`, `into_boxed_str`, `into_boxed_slice` and others | New classes, or a recorded reason |
 | Associated types (4) | `as_deref`, `as_deref_mut` of `Option` and `Result` | `Deref`: String to str, Vec to slice |
 | Other (8 entries) | `as_slice` of `Option` and `Drain`, `&mut str`, `Pin` receivers, `into_flattened` | Mixed |
 
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): `catch_unwind` of `std::panic`, whose result
-is that of `JoinHandle.join`, then `TypeId` and `type_name` of `core::any`, which take a type argument as `Layout` does, and `std::io::Error`.
+(`python tools/rjc_dev.py inventory`, status `open`): `TypeId` and `type_name`
+of `core::any`, which take a type argument as `Layout` does, then `std::io::Error`.
 
 ## How to add a function
 

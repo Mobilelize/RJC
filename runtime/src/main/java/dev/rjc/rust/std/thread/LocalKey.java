@@ -22,8 +22,8 @@ import java.util.function.Supplier;
  * collector's.
  */
 @Rust(value = "std::thread::LocalKey",
-      missing = {"LocalKey<crate::cell::Cell<T>>::take: T: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of T",
-                 "LocalKey<crate::cell::RefCell<T>>::take: T: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of T"})
+      missing = {"std::thread::LocalKey<crate::cell::Cell<T>>::take: T: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of T",
+                 "std::thread::LocalKey<crate::cell::RefCell<T>>::take: T: Default; Java cannot make a value of a type parameter, so the JVM body has no Default of T"})
 public final class LocalKey<T> {
     private final ThreadLocal<T> values = new ThreadLocal<>();
     private final Supplier<T> first;

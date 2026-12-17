@@ -660,8 +660,22 @@ import java.io.Serial;
 public final class Panic extends RuntimeException {{
     @Serial private static final long serialVersionUID = 1L;
 
+    private final transient Object payload;         // null: the message
+
     public Panic(String message) {{
         super(message);
+        payload = null;
+    }}
+
+    /** The panic of {{@link Panics#panicAny}}: a text is its message. */
+    public Panic(Object payload) {{
+        super(payload instanceof String ? (String) payload : null);
+        this.payload = payload;
+    }}
+
+    /** What was given to {{@link Panics#panicAny}}; for another panic its message. */
+    public Object payload() {{
+        return payload == null ? getMessage() : payload;
     }}
 }}
 """

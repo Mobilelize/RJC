@@ -80,8 +80,8 @@ MEMBERS = {
         }
         if (interrupted) Thread.currentThread().interrupt();"""),
         function("", "yield_now", "static void yieldNow()", "Thread.yield();"),
-        function("", "panicking", "static boolean panicking()", "return false;",
-                 "Rust runs the drop code of values during a panic, and this says so to it; Java has no such code"),
+        function("", "panicking", "static boolean panicking()", "return PanicHook.running();",
+                 "true in the panic hook alone: Java has no code that ends values during a panic"),
         function("", "available_parallelism", "static Result<NonZeroUSize, IOException> availableParallelism()",
                  "return Result.ok(new NonZeroUSize(Runtime.getRuntime().availableProcessors()));", FAILED),
     ],
@@ -180,13 +180,7 @@ final class JoinInner<T> implements Runnable {
 
     @Override public void run() {
         RustThread.CURRENT.set(thread);
-        Result<T, Throwable> made;
-        try {
-            made = Result.ok(Objects.requireNonNull(body.get()));
-        } catch (Throwable thrown) {
-            report(thrown);
-            made = Result.err(thrown);
-        }
+        Result<T, Throwable> made = Panics.catchUnwind(body);
         body = null;
         boolean unseen;
         synchronized (this) {
@@ -197,15 +191,6 @@ final class JoinInner<T> implements Runnable {
         if (unseen) Counted.drop(made);
         if (scope != null) scope.ends(this);
         thread.endLocals();
-    }
-
-    /** Tells of a panic when it happens, as Rust's panic hook does: by default on the error output. */
-    private void report(Throwable thrown) {
-        try {
-            java.getUncaughtExceptionHandler().uncaughtException(java, thrown);
-        } catch (Throwable ignored) {
-            // The result still says it.
-        }
     }
 
     synchronized boolean finished() {
@@ -301,6 +286,7 @@ public final class {java}<T> implements Counted {{
         "JoinInner": INNER,
         "Threads": HEAD + f"""import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Result;
+import dev.rjc.runtime.support.PanicHook;
 import dev.rjc.runtime.support.Waits;
 import dev.rjc.upstream.Rust;
 import java.io.IOException;
@@ -310,8 +296,8 @@ import java.util.function.Supplier;
 
 /**
  * Functions of Rust's module {{@code std::thread}}. Whatever the body of a thread throws is its panic: it ends that thread
- * alone, and {{@link JoinHandle#join}} gives it. Before that the thread's UncaughtExceptionHandler hears of it, which prints it
- * unless the program set another, as Rust's panic hook does.
+ * alone, and {{@link JoinHandle#join}} gives it. Before that the hook of {{@link Panics#setHook}} hears of it, which prints it
+ * unless the program set another.
  *
  * <p>As in Rust the program does not wait for a thread that nobody joins: they are daemon threads.
  */
@@ -547,7 +533,7 @@ import java.util.function.Supplier;
  * <p>In a thread that {{@link Threads}} started, the values end with it, the last one first. Those of another thread are the garbage
  * collector's.
  */
-{tag("LocalKey", missing={"LocalKey<crate::cell::Cell<T>>::take": DEFAULT, "LocalKey<crate::cell::RefCell<T>>::take": DEFAULT})}
+{tag("LocalKey", missing={f"{MODULE}{CELL}::take": DEFAULT, f"{MODULE}{REFCELL}::take": DEFAULT})}
 public final class LocalKey<T> {{
     private final ThreadLocal<T> values = new ThreadLocal<>();
     private final Supplier<T> first;

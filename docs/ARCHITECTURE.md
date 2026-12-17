@@ -333,6 +333,26 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-26 — Panics: std::panic
+
+`Panics.catchUnwind`, `resumeUnwind`, `panicAny`, `setHook` and `takeHook`, with `PanicHookInfo` and `Location` (`tools/generators/generate_panic.py`),
+on the JVM.
+
+- **A panic** is whatever Java code throws, errors of the JVM included, as for a thread (D-2026-12-16-25). `catchUnwind` gives it as
+  `Err(Throwable)`.
+- **The panic hook** is Java's default UncaughtExceptionHandler. So one hook hears of a panic that is caught, of one that ends a thread and of one that
+  ends the program, also in a plain Java thread. A thread with a handler of its own tells that one instead.
+- **A caught panic is printed**, as in Rust, unless the program sets another hook. `resumeUnwind` does not tell the hook again.
+- **Location** is read from the stack trace. The methods of the library and of Java are passed over, so it is the place that called them.
+- **JVM only.** In native code a panic keeps no payload. A native method that panics throws a `Panic` on the JVM, which `catchUnwind` catches there.
+- **Limits:** the hook hears of a panic where it is caught, not where it starts, as Java runs nothing at a throw. A hook that throws is ignored, where
+  Rust ends the program. `Location` has no column, so two places on one line are equal. `Location::file_as_c_str` waits for CStr.
+- **Checked:** 25 cases, 23 of them compared with rustc. Two (a plain Java thread, and a hook
+  that sets a hook, where Rust ends the program) are Java's alone.
+  `RustPanicTest`, also on Java 8.
+
+The members callable from native code are the same 10,885. No speed was measured.
+
 ### D-2026-12-16-25 — Threads: std::thread
 
 `Threads.spawn`, `scope`, `current`, `park`, `sleep` and the others, `JoinHandle`, `ScopedJoinHandle`, `ThreadBuilder`, `ThreadScope`,

@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 5243 | provided | has a Java counterpart (@Rust) |
+| 5264 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7600 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7592 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2158 | open | stable, safe, on every target, no Java counterpart yet |
+| 2145 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -157,6 +157,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::option::Iter` | 0 of 0 | 0 of 0 |
 | `core::option::IterMut` | 0 of 0 | 0 of 0 |
 | `core::option::Option` | 38 of 49 | 38 of 56 |
+| `core::panic::Location` | 3 of 5 | 3 of 5 |
 | `core::result::IntoIter` | 0 of 0 | 0 of 0 |
 | `core::result::Iter` | 0 of 0 | 0 of 0 |
 | `core::result::IterMut` | 0 of 0 | 0 of 0 |
@@ -259,6 +260,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::collections::hash_set::Iter` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::SymmetricDifference` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Union` | 0 of 0 | 0 of 0 |
+| `std::panic::PanicHookInfo` | 3 of 3 | 3 of 4 |
 | `std::sync::Barrier` | 2 of 2 | 2 of 2 |
 | `std::sync::BarrierWaitResult` | 1 of 1 | 1 of 1 |
 | `std::sync::Condvar` | 7 of 8 | 7 of 8 |
@@ -2790,6 +2792,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | part: core::char::DecodeUtf16Error |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | part: core::char::ParseCharError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.ParseFloatError.clone` | part: core::num::ParseFloatError |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.panic.Location.clone` | part: core::panic::Location |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | part: core::str::ParseBoolError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | part: core::str::Utf8Error |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | part: core::time::Duration |
@@ -2915,6 +2918,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddr.cmp` | part: core::net::SocketAddr |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddrV4.cmp` | part: core::net::SocketAddrV4 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddrV6.cmp` | part: core::net::SocketAddrV6 |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.panic.Location.cmp` | part: core::panic::Location |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.time.Duration.cmp` | part: core::time::Duration |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I128.cmp` | part: i128 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I16.cmp` | part: i16 |
@@ -3153,6 +3157,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddrV4.eq` | part: core::net::SocketAddrV4 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddrV6.eq` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.ParseFloatError.eq` | part: core::num::ParseFloatError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.panic.Location.eq` | part: core::panic::Location |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | part: core::str::ParseBoolError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | part: core::str::Utf8Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | part: core::time::Duration |
@@ -6972,6 +6977,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::option::Option::zip` | `dev.rjc.rust.core.option.Option.zip` |  |
 | `core::option::Option<&T>::copied` | `dev.rjc.rust.core.option.Option.copied` | adapted: a reference to a Java value is the value, so Option<&T> is Option<T> and the copy is the same value |
 | `core::option::Option<&mut T>::copied` | `dev.rjc.rust.core.option.Option.copied` | adapted: a reference to a Java value is the value, so Option<&T> is Option<T> and the copy is the same value |
+| `core::panic::Location` | `dev.rjc.rust.core.panic.Location` |  |
+| `core::panic::Location::caller` | `dev.rjc.rust.core.panic.Location.caller` | adapted: a reference to a Java value is the value |
+| `core::panic::Location::file` | `dev.rjc.rust.core.panic.Location.file` |  |
+| `core::panic::Location::line` | `dev.rjc.rust.core.panic.Location.line` |  |
 | `core::result::IntoIter` | `dev.rjc.rust.core.result.ResultIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `core::result::Iter` | `dev.rjc.rust.core.result.ResultIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `core::result::IterMut` | `dev.rjc.rust.core.result.ResultIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8245,6 +8254,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.range.RangeInclusiveU64` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.range.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.range.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for core::panic::Location<'a>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::clone::Clone for core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
 | `impl core::clone::Clone for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::clone::Clone for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
@@ -8292,6 +8302,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
 | `impl core::cmp::Eq for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::cmp::Eq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
+| `impl core::cmp::Eq for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::cmp::Eq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Eq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::Eq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
@@ -8350,6 +8361,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.wrapping.WrappingU64` |  |
 | `impl core::cmp::Ord for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.wrapping.WrappingU8` |  |
 | `impl core::cmp::Ord for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.wrapping.WrappingUSize` |  |
+| `impl core::cmp::Ord for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::cmp::Ord for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
 | `impl core::cmp::Ord for i128` | `dev.rjc.rust.primitive.I128` |  |
 | `impl core::cmp::Ord for i16` | `dev.rjc.rust.primitive.I16` |  |
@@ -8438,6 +8450,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.range.RangeInclusiveU64` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::cmp::PartialEq for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.range.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::cmp::PartialEq for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.range.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::cmp::PartialEq for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::cmp::PartialEq for core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
 | `impl core::cmp::PartialEq for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::cmp::PartialEq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
@@ -8818,7 +8831,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for core::net::SocketAddr` | `dev.rjc.rust.core.net.SocketAddr` |  |
 | `impl core::fmt::Display for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
 | `impl core::fmt::Display for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
+| `impl core::fmt::Display for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::fmt::Display for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `impl core::fmt::Display for std::panic::PanicHookInfo<'_>` | `dev.rjc.rust.std.panic.PanicHookInfo` |  |
 | `impl core::fmt::Display for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
 | `impl core::fmt::Display for std::sync::PoisonError<T>` | `dev.rjc.rust.std.sync.PoisonError` |  |
 | `impl core::fmt::Display for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
@@ -8832,6 +8847,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
 | `impl core::fmt::Display for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
 | `impl core::hash::Hash for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
+| `impl core::hash::Hash for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::hash::Hash for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9562,6 +9578,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::TrustedLen for core::slice::Windows<'_, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::str::Bytes<'_>` | `dev.rjc.rust.core.str.iter.StrBytes` | unstable trusted_len |
 | `impl core::marker::Copy for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
+| `impl core::marker::Copy for core::panic::Location<'a>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::marker::Copy for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
@@ -12940,6 +12957,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_set::Iter` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::SymmetricDifference` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Union` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `std::panic::PanicHookInfo` | `dev.rjc.rust.std.panic.PanicHookInfo` |  |
+| `std::panic::PanicHookInfo::location` | `dev.rjc.rust.std.panic.PanicHookInfo.location` | adapted: None where Java kept no stack |
+| `std::panic::PanicHookInfo::payload` | `dev.rjc.rust.std.panic.PanicHookInfo.payload` | adapted: the panic's payload is what was thrown |
+| `std::panic::PanicHookInfo::payload_as_str` | `dev.rjc.rust.std.panic.PanicHookInfo.payloadAsStr` | adapted: the message of what was thrown |
+| `std::panic::catch_unwind` | `dev.rjc.rust.std.panic.Panics.catchUnwind` | adapted: the panic's payload is what was thrown, and Java does not check that f is UnwindSafe |
+| `std::panic::panic_any` | `dev.rjc.rust.std.panic.Panics.panicAny` | adapted: Java throws only a Throwable: Panic.payload gives the msg; it never returns, and its result fits where a value must stand |
+| `std::panic::resume_unwind` | `dev.rjc.rust.std.panic.Panics.resumeUnwind` | adapted: the panic's payload is what was thrown; it never returns, and its result fits where a value must stand |
+| `std::panic::set_hook` | `dev.rjc.rust.std.panic.Panics.setHook` | adapted: a closure is a Consumer |
+| `std::panic::take_hook` | `dev.rjc.rust.std.panic.Panics.takeHook` | adapted: a closure is a Consumer |
 | `std::sync::Barrier` | `dev.rjc.rust.std.sync.Barrier` |  |
 | `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.Barrier` |  |
 | `std::sync::Barrier::wait` | `dev.rjc.rust.std.sync.Barrier.wait_` | adapted: Java's Object has the final methods wait and notifyAll |
@@ -13064,7 +13090,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `std::thread::available_parallelism` | `dev.rjc.rust.std.thread.Threads.availableParallelism` | adapted: io::Error is Java's IOException |
 | `std::thread::current` | `dev.rjc.rust.std.thread.Threads.current` |  |
-| `std::thread::panicking` | `dev.rjc.rust.std.thread.Threads.panicking` | adapted: Rust runs the drop code of values during a panic, and this says so to it; Java has no such code |
+| `std::thread::panicking` | `dev.rjc.rust.std.thread.Threads.panicking` | adapted: true in the panic hook alone: Java has no code that ends values during a panic |
 | `std::thread::park` | `dev.rjc.rust.std.thread.Threads.park` |  |
 | `std::thread::park_timeout` | `dev.rjc.rust.std.thread.Threads.parkTimeout` |  |
 | `std::thread::scope` | `dev.rjc.rust.std.thread.Threads.scope` |  |
@@ -16235,6 +16261,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeU64.clone` | `RangeU64()` | `RangeU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeU8.clone` | `RangeU8()` | `RangeU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeUSize.clone` | `RangeUSize()` | `RangeUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.panic.Location.clone` | `Location()` | `Location()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | `ParseBoolError()` | `ParseBoolError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | `Utf8Error()` | `Utf8Error()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | `Duration()` | `Duration()` | same |
@@ -16360,6 +16387,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU64.cmp` | `Ordering(WrappingU64)` | `Ordering(WrappingU64)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.cmp` | `Ordering(WrappingU8)` | `Ordering(WrappingU8)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.cmp` | `Ordering(WrappingUSize)` | `Ordering(WrappingUSize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.panic.Location.cmp` | `Ordering(Location)` | `Ordering(Location)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.time.Duration.cmp` | `Ordering(Duration)` | `Ordering(Duration)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I128.cmp` | `Ordering(I128, I128)` | `Ordering(I128, I128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I16.cmp` | `Ordering(short, short)` | `Ordering(short, short)` | same |
@@ -16570,6 +16598,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeU64.eq` | `boolean(RangeU64)` | `boolean(RangeU64)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeU8.eq` | `boolean(RangeU8)` | `boolean(RangeU8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeUSize.eq` | `boolean(RangeUSize)` | `boolean(RangeUSize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.panic.Location.eq` | `boolean(Location)` | `boolean(Location)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | `boolean(ParseBoolError)` | `boolean(ParseBoolError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | `boolean(Utf8Error)` | `boolean(Utf8Error)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | `boolean(Duration)` | `boolean(Duration)` | same |
@@ -20184,6 +20213,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::option::Option::zip` | `dev.rjc.rust.core.option.Option.zip` | `Option<Tuple2<T, U>>(Option<U>)` | `Option<Tuple2<T,U>>(Option<U>)` | same |
 | `core::option::Option<&T>::copied` | `dev.rjc.rust.core.option.Option.copied` | `Option<T>()` | `Option<T>()` | same |
 | `core::option::Option<&mut T>::copied` | `dev.rjc.rust.core.option.Option.copied` | `Option<T>()` | `Option<T>()` | same |
+| `core::panic::Location::caller` | `dev.rjc.rust.core.panic.Location.caller` | `Location()` | `Location()` | same |
+| `core::panic::Location::file` | `dev.rjc.rust.core.panic.Location.file` | `String()` | `String()` | same |
+| `core::panic::Location::line` | `dev.rjc.rust.core.panic.Location.line` | `int()` | `int()` | same |
 | `core::result::Result::and` | `dev.rjc.rust.core.result.Result.and` | `Result<U, E>(Result<U, E>)` | `Result<U,E>(Result<U,E>)` | same |
 | `core::result::Result::and_then` | `dev.rjc.rust.core.result.Result.andThen` | `Result<U, E>(Function<T, Result<U, E>>)` | `Result<U,E>(Function<T,Result<U,E>>)` | same |
 | `core::result::Result::as_mut` | `dev.rjc.rust.core.result.Result.asMut` | `Result<T, E>()` | `Result<Place<T>,Place<E>>(Place<Result<T,E>>)` | differs, stated |
@@ -23724,6 +23756,14 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::hash_map::VacantEntry::insert_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.insertEntry` | `HashMapOccupiedEntry<K, V>(V)` | `HashMapOccupiedEntry<K,V>(V)` | same |
 | `std::collections::hash_map::VacantEntry::into_key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `std::collections::hash_map::VacantEntry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.key` | `K()` | `K()` | same |
+| `std::panic::PanicHookInfo::location` | `dev.rjc.rust.std.panic.PanicHookInfo.location` | `Option<Location>()` | `Option<Location>()` | same |
+| `std::panic::PanicHookInfo::payload` | `dev.rjc.rust.std.panic.PanicHookInfo.payload` | `no rule: dyn Any + Send: trait object` | `Throwable()` | differs, stated |
+| `std::panic::PanicHookInfo::payload_as_str` | `dev.rjc.rust.std.panic.PanicHookInfo.payloadAsStr` | `Option<String>()` | `Option<String>()` | same |
+| `std::panic::catch_unwind` | `dev.rjc.rust.std.panic.Panics.catchUnwind` | `no rule: std::thread::Result: no Java class is tagged for this Rust type` | `Result<R,Throwable>(Supplier<R>)` | differs, stated |
+| `std::panic::panic_any` | `dev.rjc.rust.std.panic.Panics.panicAny` | `no rule: never: no Java class is tagged for this Rust type` | `R(Object)` | differs, stated |
+| `std::panic::resume_unwind` | `dev.rjc.rust.std.panic.Panics.resumeUnwind` | `no rule: dyn Any + Send: trait object; never: no Java class is tagged for this Rust type` | `R(Throwable)` | differs, stated |
+| `std::panic::set_hook` | `dev.rjc.rust.std.panic.Panics.setHook` | `no rule: dyn Fn(&crate::panic::PanicHookInfo<'_>) + Sync + Send + 'static: trait object` | `void(Consumer<PanicHookInfo>)` | differs, stated |
+| `std::panic::take_hook` | `dev.rjc.rust.std.panic.Panics.takeHook` | `no rule: dyn Fn(&crate::panic::PanicHookInfo<'_>) + Sync + Send + 'static: trait object` | `Consumer<PanicHookInfo>()` | differs, stated |
 | `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.Barrier` | `new(long)` | `new(long)` | same |
 | `std::sync::Barrier::wait` | `dev.rjc.rust.std.sync.Barrier.wait_` | `BarrierWaitResult()` | `BarrierWaitResult()` | same |
 | `std::sync::BarrierWaitResult::is_leader` | `dev.rjc.rust.std.sync.BarrierWaitResult.isLeader` | `boolean()` | `boolean()` | same |
@@ -24608,7 +24648,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1617 exactly and 3418 with notes; 14863 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1621 exactly and 3418 with notes; 14859 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

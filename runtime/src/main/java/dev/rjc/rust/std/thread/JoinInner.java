@@ -2,6 +2,7 @@
 package dev.rjc.rust.std.thread;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.std.panic.Panics;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.Counted;
 import java.io.IOException;
@@ -44,13 +45,7 @@ final class JoinInner<T> implements Runnable {
 
     @Override public void run() {
         RustThread.CURRENT.set(thread);
-        Result<T, Throwable> made;
-        try {
-            made = Result.ok(Objects.requireNonNull(body.get()));
-        } catch (Throwable thrown) {
-            report(thrown);
-            made = Result.err(thrown);
-        }
+        Result<T, Throwable> made = Panics.catchUnwind(body);
         body = null;
         boolean unseen;
         synchronized (this) {
@@ -61,15 +56,6 @@ final class JoinInner<T> implements Runnable {
         if (unseen) Counted.drop(made);
         if (scope != null) scope.ends(this);
         thread.endLocals();
-    }
-
-    /** Tells of a panic when it happens, as Rust's panic hook does: by default on the error output. */
-    private void report(Throwable thrown) {
-        try {
-            java.getUncaughtExceptionHandler().uncaughtException(java, thrown);
-        } catch (Throwable ignored) {
-            // The result still says it.
-        }
     }
 
     synchronized boolean finished() {

@@ -1,0 +1,25 @@
+std::panic::catch_unwind	a value	5
+std::panic::catch_unwind	an index	true
+std::panic::resume_unwind	not caught	panic
+std::panic::panic_any	what the hook hears	none,owned
+std::panic::set_hook	a plain Java thread	plain
+std::panic::PanicHookInfo::location	where the library was called	true
+core::panic::Location::line	order	Less Greater false true
+std::panic::catch_unwind	without a value	true 1
+std::panic::catch_unwind	what was done stays	true [1, 2]
+std::panic::resume_unwind	from a thread	there
+std::panic::set_hook	each panic once	in,out,thread
+std::panic::set_hook	in a hook	cannot modify the panic hook from a panicking thread
+std::panic::PanicHookInfo::location	Display	panicked at HERE:/a,panicked at HERE
+std::panic::catch_unwind	a panic	no luck
+std::panic::catch_unwind	one inside another	in out
+std::panic::resume_unwind	the hook does not hear of it	a,b
+std::panic::set_hook	a scope that panics	in,a scoped thread panicked
+std::panic::take_hook	to call it from another	a,a
+core::panic::Location::caller	this file	true
+std::panic::catch_unwind	a panic of the library	nothing here
+std::panic::resume_unwind	the same payload	first
+std::panic::panic_any	a number	Some(5)
+std::panic::set_hook	panicking	false true false
+std::panic::PanicHookInfo::payload	a number	7
+core::panic::Location::caller	Display starts with file and line	true

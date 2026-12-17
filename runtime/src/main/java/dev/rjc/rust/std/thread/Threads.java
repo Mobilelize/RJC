@@ -5,8 +5,10 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.num.nonzero.NonZeroUSize;
 import dev.rjc.rust.core.time.Duration;
 import dev.rjc.rust.primitive.Tuple0;
+import dev.rjc.rust.std.panic.Panics;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.runtime.support.PanicHook;
 import dev.rjc.runtime.support.Waits;
 import dev.rjc.upstream.Rust;
 import java.io.IOException;
@@ -16,8 +18,8 @@ import java.util.function.Supplier;
 
 /**
  * Functions of Rust's module {@code std::thread}. Whatever the body of a thread throws is its panic: it ends that thread
- * alone, and {@link JoinHandle#join} gives it. Before that the thread's UncaughtExceptionHandler hears of it, which prints it
- * unless the program set another, as Rust's panic hook does.
+ * alone, and {@link JoinHandle#join} gives it. Before that the hook of {@link Panics#setHook} hears of it, which prints it
+ * unless the program set another.
  *
  * <p>As in Rust the program does not wait for a thread that nobody joins: they are daemon threads.
  */
@@ -100,11 +102,11 @@ public final class Threads {
 
     /**
      * {@code std::thread::panicking}.
-     * <p>Rust runs the drop code of values during a panic, and this says so to it; Java has no such code.
+     * <p>true in the panic hook alone: Java has no code that ends values during a panic.
      */
-    @Rust(value = "std::thread::panicking", adapted = "Rust runs the drop code of values during a panic, and this says so to it; Java has no such code")
+    @Rust(value = "std::thread::panicking", adapted = "true in the panic hook alone: Java has no code that ends values during a panic")
     public static boolean panicking() {
-        return false;
+        return PanicHook.running();
     }
 
     /**
