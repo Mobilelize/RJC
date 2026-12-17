@@ -11,7 +11,7 @@ public final class TimeFormsApp {
                     + " " + TimeForms.reaches(value * 1000L) + " " + TimeForms.reaches(-1L - value) + " " + TimeForms.dated(1_000_000_000L + value, value * 100)
                     + " " + TimeForms.dated(value, 999_999_999));
         }
-        System.out.println(TimeForms.plausible());
+        System.out.println(TimeForms.plausible() + " " + TimeForms.rested(0) + " " + TimeForms.rested(3));
         for (int value = 0; value < 2; value++) {
             try {
                 System.out.println(TimeForms.failing(value));

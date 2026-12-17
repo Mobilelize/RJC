@@ -4,6 +4,10 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Threads (2026-12-16)
+
+New in Java: `Threads`, the thread handles, scopes and thread-local values. Test: `RustThreadTest`. The limits are in D-2026-12-16-25.
+
 ### Layout and sizes (2026-12-16)
 
 New in Java and in native code: `Layout`, `LayoutError`, `Mem.sizeOf`, `alignOf`, `sizeOfVal`, `alignOfVal`, `needsDrop`. Tests: `RustLayoutTest`,

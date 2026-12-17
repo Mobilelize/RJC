@@ -30,7 +30,7 @@ import java.lang.reflect.InvocationTargetException;
 /**
  * A value whose end other values see: Rust's {@code Rc}, {@code Arc} and their {@code Weak}, which a count
  * knows, {@code Ref} and {@code RefMut}, which borrow a {@code RefCell}, and the guards of {@code Mutex} and
- * {@code RwLock}, which hold the lock, and the ends of a channel, which closes with them. The JVM sees no end of a variable, so {@code Mem.drop} tells the value that it ends. A {@code Box} ends the value that it holds. Not a Rust item.
+ * {@code RwLock}, which hold the lock, the ends of a channel, which closes with them, and the handle of a thread. The JVM sees no end of a variable, so {@code Mem.drop} tells the value that it ends. A {@code Box} ends the value that it holds. Not a Rust item.
  */
 public interface Counted {
     /** The end of this handle: the count goes down or the borrow ends, and any later use is a Panic. */

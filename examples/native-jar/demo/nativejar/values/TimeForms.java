@@ -4,6 +4,7 @@ import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.time.Duration;
+import dev.rjc.rust.std.thread.Threads;
 import dev.rjc.rust.std.time.Instant;
 import dev.rjc.rust.std.time.SystemTime;
 import dev.rjc.rust.std.time.SystemTimeError;
@@ -47,6 +48,14 @@ public final class TimeForms {
         Result<Duration, SystemTimeError> back = SystemTime.UNIX_EPOCH.durationSince(date);
         long seen = back.isErr() ? back.unwrapErr().duration().asSecs() : -1;
         return seen * 1_000_000_000 + since.subsecNanos();
+    }
+
+    /** A thread that sleeps wakes when the time is over, not before. */
+    public static boolean rested(int millis) {
+        Instant start = Instant.now();
+        Threads.sleep(Duration.fromMillis(millis));
+        Threads.yieldNow();
+        return start.elapsed().cmp(Duration.fromMillis(millis)).isGe() && !Threads.panicking();
     }
 
     public static boolean plausible() {

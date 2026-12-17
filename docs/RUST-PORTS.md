@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 5191 | provided | has a Java counterpart (@Rust) |
+| 5243 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7611 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7600 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2199 | open | stable, safe, on every target, no Java counterpart yet |
+| 2158 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -284,6 +284,14 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::sync::mpsc::TryIter` | 0 of 0 | 0 of 0 |
 | `std::sync::mpsc::TryRecvError` | 2 of 2 | 2 of 2 |
 | `std::sync::mpsc::TrySendError` | 2 of 2 | 2 of 2 |
+| `std::thread::AccessError` | 0 of 0 | 0 of 0 |
+| `std::thread::Builder` | 5 of 6 | 5 of 7 |
+| `std::thread::JoinHandle` | 3 of 3 | 3 of 3 |
+| `std::thread::LocalKey` | 9 of 11 | 9 of 12 |
+| `std::thread::Scope` | 1 of 1 | 1 of 1 |
+| `std::thread::ScopedJoinHandle` | 3 of 3 | 3 of 3 |
+| `std::thread::Thread` | 3 of 3 | 3 of 5 |
+| `std::thread::ThreadId` | 0 of 0 | 0 of 1 |
 | `std::time::Instant` | 7 of 7 | 7 of 7 |
 | `std::time::SystemTime` | 6 of 6 | 6 of 8 |
 | `std::time::SystemTimeError` | 1 of 1 | 1 of 1 |
@@ -2798,6 +2806,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SendError.clone` | part: std::sync::mpsc::SendError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.Sender.clone` | part: std::sync::mpsc::Sender |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SyncSender.clone` | part: std::sync::mpsc::SyncSender |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.thread.AccessError.clone` | part: std::thread::AccessError |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.thread.RustThread.clone` | part: std::thread::Thread |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.thread.ThreadId.clone` | part: std::thread::ThreadId |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.Instant.clone` | part: std::time::Instant |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTime.clone` | part: std::time::SystemTime |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTimeError.clone` | part: std::time::SystemTimeError |
@@ -3161,6 +3172,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.SendError.eq` | part: std::sync::mpsc::SendError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.eq` | part: std::sync::mpsc::TryRecvError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.TrySendError.eq` | part: std::sync::mpsc::TrySendError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.thread.AccessError.eq` | part: std::thread::AccessError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.thread.ThreadId.eq` | part: std::thread::ThreadId |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.Instant.eq` | part: std::time::Instant |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.SystemTime.eq` | part: std::time::SystemTime |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.Str.eq` | part: str |
@@ -8253,6 +8266,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for std::sync::mpsc::Sender<T>` | `dev.rjc.rust.std.sync.mpsc.Sender` |  |
 | `impl core::clone::Clone for std::sync::mpsc::SyncSender<T>` | `dev.rjc.rust.std.sync.mpsc.SyncSender` |  |
 | `impl core::clone::Clone for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
+| `impl core::clone::Clone for std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
+| `impl core::clone::Clone for std::thread::Thread` | `dev.rjc.rust.std.thread.RustThread` |  |
+| `impl core::clone::Clone for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `impl core::clone::Clone for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::clone::Clone for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::clone::Clone for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
@@ -8284,6 +8300,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for std::sync::mpsc::SendError<T>` | `dev.rjc.rust.std.sync.mpsc.SendError` |  |
 | `impl core::cmp::Eq for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
 | `impl core::cmp::Eq for std::sync::mpsc::TrySendError<T>` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
+| `impl core::cmp::Eq for std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
+| `impl core::cmp::Eq for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `impl core::cmp::Eq for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::Eq for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::Ord for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
@@ -8440,6 +8458,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for std::sync::mpsc::SendError<T>` | `dev.rjc.rust.std.sync.mpsc.SendError` |  |
 | `impl core::cmp::PartialEq for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
 | `impl core::cmp::PartialEq for std::sync::mpsc::TrySendError<T>` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
+| `impl core::cmp::PartialEq for std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
+| `impl core::cmp::PartialEq for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `impl core::cmp::PartialEq for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::PartialEq for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::PartialEq for u128` | `dev.rjc.rust.primitive.U128` |  |
@@ -8809,8 +8829,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for std::sync::mpsc::SendError<T>` | `dev.rjc.rust.std.sync.mpsc.SendError` |  |
 | `impl core::fmt::Display for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
 | `impl core::fmt::Display for std::sync::mpsc::TrySendError<T>` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
+| `impl core::fmt::Display for std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
 | `impl core::fmt::Display for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
 | `impl core::hash::Hash for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
+| `impl core::hash::Hash for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9544,6 +9566,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::marker::Copy for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
 | `impl core::marker::Copy for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
+| `impl core::marker::Copy for std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
+| `impl core::marker::Copy for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `impl core::marker::Copy for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::marker::Copy for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::ops::Add for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.saturating.SaturatingI128` |  |
@@ -13006,6 +13030,47 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::sync::mpsc::TrySendError::Full` | `dev.rjc.rust.std.sync.mpsc.TrySendError.Full` |  |
 | `std::sync::mpsc::channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.channel` |  |
 | `std::sync::mpsc::sync_channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.syncChannel` | adapted: a bound that Rust could not allocate is accepted here, as the queue grows with its values |
+| `std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
+| `std::thread::Builder` | `dev.rjc.rust.std.thread.ThreadBuilder` |  |
+| `std::thread::Builder::name` | `dev.rjc.rust.std.thread.ThreadBuilder.name` |  |
+| `std::thread::Builder::new` | `dev.rjc.rust.std.thread.ThreadBuilder.ThreadBuilder` |  |
+| `std::thread::Builder::spawn` | `dev.rjc.rust.std.thread.ThreadBuilder.spawn` | adapted: io::Error is Java's IOException |
+| `std::thread::Builder::spawn_scoped` | `dev.rjc.rust.std.thread.ThreadBuilder.spawnScoped` | adapted: io::Error is Java's IOException |
+| `std::thread::Builder::stack_size` | `dev.rjc.rust.std.thread.ThreadBuilder.stackSize` | adapted: the JVM and the system may round the size or use another one |
+| `std::thread::JoinHandle` | `dev.rjc.rust.std.thread.JoinHandle` |  |
+| `std::thread::JoinHandle::is_finished` | `dev.rjc.rust.std.thread.JoinHandle.isFinished` |  |
+| `std::thread::JoinHandle::join` | `dev.rjc.rust.std.thread.JoinHandle.join` | adapted: the panic's payload is what the body threw |
+| `std::thread::JoinHandle::thread` | `dev.rjc.rust.std.thread.JoinHandle.thread` | adapted: a reference to a Java value is the value |
+| `std::thread::LocalKey` | `dev.rjc.rust.std.thread.LocalKey` |  |
+| `std::thread::LocalKey::get` | `dev.rjc.rust.std.thread.LocalKey.get` | adapted: Java has no methods for one instance of a type alone: the receiver is the first argument |
+| `std::thread::LocalKey::try_with` | `dev.rjc.rust.std.thread.LocalKey.tryWith` | adapted: it never fails: no code of the program runs when the values of a thread end |
+| `std::thread::LocalKey::with` | `dev.rjc.rust.std.thread.LocalKey.with` |  |
+| `std::thread::LocalKey::with_borrow` | `dev.rjc.rust.std.thread.LocalKey.withBorrow` | adapted: Java has no methods for one instance of a type alone: the receiver is the first argument |
+| `std::thread::LocalKey::with_borrow_mut` | `dev.rjc.rust.std.thread.LocalKey.withBorrowMut` | adapted: Java has no methods for one instance of a type alone: the receiver is the first argument, and the &mut is a Place |
+| `std::thread::LocalKey<crate::cell::Cell<T>>::replace` | `dev.rjc.rust.std.thread.LocalKey.replace` | adapted: Java has no methods for one instance of a type alone: the receiver is the first argument |
+| `std::thread::LocalKey<crate::cell::Cell<T>>::set` | `dev.rjc.rust.std.thread.LocalKey.set` | adapted: Java has no methods for one instance of a type alone: the receiver is the first argument |
+| `std::thread::LocalKey<crate::cell::RefCell<T>>::replace` | `dev.rjc.rust.std.thread.LocalKey.replaceRefCell` | adapted: Java has no methods for one instance of a type alone: the receiver is the first argument, and the name says which cell it holds |
+| `std::thread::LocalKey<crate::cell::RefCell<T>>::set` | `dev.rjc.rust.std.thread.LocalKey.setRefCell` | adapted: Java has no methods for one instance of a type alone: the receiver is the first argument, and the name says which cell it holds |
+| `std::thread::Scope` | `dev.rjc.rust.std.thread.ThreadScope` |  |
+| `std::thread::Scope::spawn` | `dev.rjc.rust.std.thread.ThreadScope.spawn` |  |
+| `std::thread::ScopedJoinHandle` | `dev.rjc.rust.std.thread.ScopedJoinHandle` |  |
+| `std::thread::ScopedJoinHandle::is_finished` | `dev.rjc.rust.std.thread.ScopedJoinHandle.isFinished` |  |
+| `std::thread::ScopedJoinHandle::join` | `dev.rjc.rust.std.thread.ScopedJoinHandle.join` | adapted: the panic's payload is what the body threw |
+| `std::thread::ScopedJoinHandle::thread` | `dev.rjc.rust.std.thread.ScopedJoinHandle.thread` | adapted: a reference to a Java value is the value |
+| `std::thread::Thread` | `dev.rjc.rust.std.thread.RustThread` |  |
+| `std::thread::Thread::id` | `dev.rjc.rust.std.thread.RustThread.id` |  |
+| `std::thread::Thread::name` | `dev.rjc.rust.std.thread.RustThread.name` |  |
+| `std::thread::Thread::unpark` | `dev.rjc.rust.std.thread.RustThread.unpark` |  |
+| `std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
+| `std::thread::available_parallelism` | `dev.rjc.rust.std.thread.Threads.availableParallelism` | adapted: io::Error is Java's IOException |
+| `std::thread::current` | `dev.rjc.rust.std.thread.Threads.current` |  |
+| `std::thread::panicking` | `dev.rjc.rust.std.thread.Threads.panicking` | adapted: Rust runs the drop code of values during a panic, and this says so to it; Java has no such code |
+| `std::thread::park` | `dev.rjc.rust.std.thread.Threads.park` |  |
+| `std::thread::park_timeout` | `dev.rjc.rust.std.thread.Threads.parkTimeout` |  |
+| `std::thread::scope` | `dev.rjc.rust.std.thread.Threads.scope` |  |
+| `std::thread::sleep` | `dev.rjc.rust.std.thread.Threads.sleep` |  |
+| `std::thread::spawn` | `dev.rjc.rust.std.thread.Threads.spawn` |  |
+| `std::thread::yield_now` | `dev.rjc.rust.std.thread.Threads.yieldNow` |  |
 | `std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `std::time::Instant::checked_add` | `dev.rjc.rust.std.time.Instant.checkedAdd` |  |
 | `std::time::Instant::checked_duration_since` | `dev.rjc.rust.std.time.Instant.checkedDurationSince` | adapted: on Windows a difference of one tick of the counter counts as none; the tick is taken as 100 ns |
@@ -16192,6 +16257,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SendError.clone` | `SendError<T>()` | `SendError<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.Sender.clone` | `Sender<T>()` | `Sender<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SyncSender.clone` | `SyncSender<T>()` | `SyncSender<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.thread.AccessError.clone` | `AccessError()` | `AccessError()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.thread.RustThread.clone` | `RustThread()` | `RustThread()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.thread.ThreadId.clone` | `ThreadId()` | `ThreadId()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.Instant.clone` | `Instant()` | `Instant()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTime.clone` | `SystemTime()` | `SystemTime()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTimeError.clone` | `SystemTimeError()` | `SystemTimeError()` | same |
@@ -16552,6 +16620,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.SendError.eq` | `boolean(SendError<T>)` | `boolean(SendError<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.eq` | `boolean(TryRecvError)` | `boolean(TryRecvError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.TrySendError.eq` | `boolean(TrySendError<T>)` | `boolean(TrySendError<T>)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.thread.AccessError.eq` | `boolean(AccessError)` | `boolean(AccessError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.thread.ThreadId.eq` | `boolean(ThreadId)` | `boolean(ThreadId)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.Instant.eq` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.SystemTime.eq` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecF32.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
@@ -23711,6 +23781,39 @@ the method or its class; an unstated difference fails the gate.
 | `std::sync::mpsc::SyncSender::try_send` | `dev.rjc.rust.std.sync.mpsc.SyncSender.trySend` | `Result<Tuple0, TrySendError<T>>(T)` | `Result<Tuple0,TrySendError<T>>(T)` | same |
 | `std::sync::mpsc::channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.channel` | `Tuple2<Sender<T>, Receiver<T>>()` | `Tuple2<Sender<T>,Receiver<T>>()` | same |
 | `std::sync::mpsc::sync_channel` | `dev.rjc.rust.std.sync.mpsc.Mpsc.syncChannel` | `Tuple2<SyncSender<T>, Receiver<T>>(long)` | `Tuple2<SyncSender<T>,Receiver<T>>(long)` | same |
+| `std::thread::Builder::name` | `dev.rjc.rust.std.thread.ThreadBuilder.name` | `ThreadBuilder(String)` | `ThreadBuilder(String)` | same |
+| `std::thread::Builder::new` | `dev.rjc.rust.std.thread.ThreadBuilder.ThreadBuilder` | `new()` | `new()` | same |
+| `std::thread::Builder::spawn` | `dev.rjc.rust.std.thread.ThreadBuilder.spawn` | `no rule: std::io::Result: no Java class is tagged for this Rust type` | `Result<JoinHandle<T>,IOException>(Supplier<T>)` | differs, stated |
+| `std::thread::Builder::spawn_scoped` | `dev.rjc.rust.std.thread.ThreadBuilder.spawnScoped` | `no rule: std::io::Result: no Java class is tagged for this Rust type` | `Result<ScopedJoinHandle<T>,IOException>(ThreadScope, Supplier<T>)` | differs, stated |
+| `std::thread::Builder::stack_size` | `dev.rjc.rust.std.thread.ThreadBuilder.stackSize` | `ThreadBuilder(long)` | `ThreadBuilder(long)` | same |
+| `std::thread::JoinHandle::is_finished` | `dev.rjc.rust.std.thread.JoinHandle.isFinished` | `boolean()` | `boolean()` | same |
+| `std::thread::JoinHandle::join` | `dev.rjc.rust.std.thread.JoinHandle.join` | `no rule: std::thread::Result: no Java class is tagged for this Rust type` | `Result<T,Throwable>()` | differs, stated |
+| `std::thread::JoinHandle::thread` | `dev.rjc.rust.std.thread.JoinHandle.thread` | `RustThread()` | `RustThread()` | same |
+| `std::thread::LocalKey::get` | `dev.rjc.rust.std.thread.LocalKey.get` | `T()` | `T(LocalKey<Cell<T>>)` | differs, stated |
+| `std::thread::LocalKey::try_with` | `dev.rjc.rust.std.thread.LocalKey.tryWith` | `Result<R, AccessError>(Function<T, R>)` | `Result<R,AccessError>(Function<T,R>)` | same |
+| `std::thread::LocalKey::with` | `dev.rjc.rust.std.thread.LocalKey.with` | `R(Function<T, R>)` | `R(Function<T,R>)` | same |
+| `std::thread::LocalKey::with_borrow` | `dev.rjc.rust.std.thread.LocalKey.withBorrow` | `R(Function<T, R>)` | `R(LocalKey<RefCell<T>>, Function<T,R>)` | differs, stated |
+| `std::thread::LocalKey::with_borrow_mut` | `dev.rjc.rust.std.thread.LocalKey.withBorrowMut` | `R(Function<T, R>)` | `R(LocalKey<RefCell<T>>, Function<Place<T>,R>)` | differs, stated |
+| `std::thread::LocalKey<crate::cell::Cell<T>>::replace` | `dev.rjc.rust.std.thread.LocalKey.replace` | `T(T)` | `T(LocalKey<Cell<T>>, T)` | differs, stated |
+| `std::thread::LocalKey<crate::cell::Cell<T>>::set` | `dev.rjc.rust.std.thread.LocalKey.set` | `void(T)` | `void(LocalKey<Cell<T>>, T)` | differs, stated |
+| `std::thread::LocalKey<crate::cell::RefCell<T>>::replace` | `dev.rjc.rust.std.thread.LocalKey.replaceRefCell` | `T(T)` | `T(LocalKey<RefCell<T>>, T)` | differs, stated |
+| `std::thread::LocalKey<crate::cell::RefCell<T>>::set` | `dev.rjc.rust.std.thread.LocalKey.setRefCell` | `void(T)` | `void(LocalKey<RefCell<T>>, T)` | differs, stated |
+| `std::thread::Scope::spawn` | `dev.rjc.rust.std.thread.ThreadScope.spawn` | `ScopedJoinHandle<T>(Supplier<T>)` | `ScopedJoinHandle<T>(Supplier<T>)` | same |
+| `std::thread::ScopedJoinHandle::is_finished` | `dev.rjc.rust.std.thread.ScopedJoinHandle.isFinished` | `boolean()` | `boolean()` | same |
+| `std::thread::ScopedJoinHandle::join` | `dev.rjc.rust.std.thread.ScopedJoinHandle.join` | `no rule: std::thread::Result: no Java class is tagged for this Rust type` | `Result<T,Throwable>()` | differs, stated |
+| `std::thread::ScopedJoinHandle::thread` | `dev.rjc.rust.std.thread.ScopedJoinHandle.thread` | `RustThread()` | `RustThread()` | same |
+| `std::thread::Thread::id` | `dev.rjc.rust.std.thread.RustThread.id` | `ThreadId()` | `ThreadId()` | same |
+| `std::thread::Thread::name` | `dev.rjc.rust.std.thread.RustThread.name` | `Option<String>()` | `Option<String>()` | same |
+| `std::thread::Thread::unpark` | `dev.rjc.rust.std.thread.RustThread.unpark` | `void()` | `void()` | same |
+| `std::thread::available_parallelism` | `dev.rjc.rust.std.thread.Threads.availableParallelism` | `no rule: std::io::Result: no Java class is tagged for this Rust type` | `Result<NonZeroUSize,IOException>()` | differs, stated |
+| `std::thread::current` | `dev.rjc.rust.std.thread.Threads.current` | `RustThread()` | `RustThread()` | same |
+| `std::thread::panicking` | `dev.rjc.rust.std.thread.Threads.panicking` | `boolean()` | `boolean()` | same |
+| `std::thread::park` | `dev.rjc.rust.std.thread.Threads.park` | `void()` | `void()` | same |
+| `std::thread::park_timeout` | `dev.rjc.rust.std.thread.Threads.parkTimeout` | `void(Duration)` | `void(Duration)` | same |
+| `std::thread::scope` | `dev.rjc.rust.std.thread.Threads.scope` | `T(Function<ThreadScope, T>)` | `T(Function<ThreadScope,T>)` | same |
+| `std::thread::sleep` | `dev.rjc.rust.std.thread.Threads.sleep` | `void(Duration)` | `void(Duration)` | same |
+| `std::thread::spawn` | `dev.rjc.rust.std.thread.Threads.spawn` | `JoinHandle<T>(Supplier<T>)` | `JoinHandle<T>(Supplier<T>)` | same |
+| `std::thread::yield_now` | `dev.rjc.rust.std.thread.Threads.yieldNow` | `void()` | `void()` | same |
 | `std::time::Instant::checked_add` | `dev.rjc.rust.std.time.Instant.checkedAdd` | `Option<Instant>(Duration)` | `Option<Instant>(Duration)` | same |
 | `std::time::Instant::checked_duration_since` | `dev.rjc.rust.std.time.Instant.checkedDurationSince` | `Option<Duration>(Instant)` | `Option<Duration>(Instant)` | same |
 | `std::time::Instant::checked_sub` | `dev.rjc.rust.std.time.Instant.checkedSub` | `Option<Instant>(Duration)` | `Option<Instant>(Duration)` | same |
@@ -24505,14 +24608,14 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1607 exactly and 3415 with notes; 14876 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1617 exactly and 3418 with notes; 14863 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
 
 | Rust type | Functions |
 |---|---|
-| `std::io::Result` | 227 |
+| `std::io::Result` | 228 |
 | `__m128i` | 43 |
 | `__m128` | 37 |
 | `__m256i` | 36 |

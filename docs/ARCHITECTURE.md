@@ -333,6 +333,27 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-25 — Threads: std::thread
+
+`Threads.spawn`, `scope`, `current`, `park`, `sleep` and the others, `JoinHandle`, `ScopedJoinHandle`, `ThreadBuilder`, `ThreadScope`,
+`RustThread`, `ThreadId`, `LocalKey` and `AccessError` (`tools/generators/generate_thread.py`), on the JVM.
+
+- **Names:** java.lang has `Thread`, so Rust's is `RustThread`, and the functions of the module are in `Threads`.
+- **A panic** is whatever the body throws: `join` gives it as `Err(Throwable)`. The thread's UncaughtExceptionHandler hears of it first, and
+  prints it unless the program set another, as Rust's panic hook does.
+- **Threads that nobody joins** do not keep the program alive, as in Rust: they are daemon threads.
+- **Scopes:** `Threads.scope` returns when its threads have ended. It is a Panic if one panicked and nobody joined it.
+- **Thread-local values:** `new LocalKey<>(() -> new Cell<>(1))` is what `thread_local!` writes. The values of a thread that `Threads` started end
+  with it, the last one first.
+- **io::Error** has no Java class yet; `ThreadBuilder.spawn` and `availableParallelism` give an IOException for it. This changes when it is ported.
+- **In native code** only `sleep`, `yieldNow` and `panicking`: it starts no threads, so a program that spawns one there fails the build.
+- **Limits:** `LocalKey::take` needs a Default of T, which Java cannot make. `RUST_MIN_STACK` is not read. Java's StackOverflowError is an Err, where
+  Rust ends the program.
+- **Checked:** 38 cases, 34 of them compared with rustc. Two with an interrupt and two that use a value which Rust
+  has moved or whose scope is over, which rustc refuses to compile, are Java's alone. `RustThreadTest`, also on Java 8.
+
+Members callable from native code: 10,882 to 10,885. No speed was measured.
+
 ### D-2026-12-16-24 — Layout, and a class as Rust's type argument
 
 `Layout` and `LayoutError` of `core::alloc`, and `Mem.sizeOf`, `alignOf`, `sizeOfVal`, `alignOfVal`, `needsDrop` of `core::mem`
@@ -364,7 +385,8 @@ Members callable from native code: 10,862 to 10,882, with two entries that only 
 - **Interrupts:** Rust has none, so a wait goes on, and the thread keeps its interrupt for later.
 - **Not in native code:** it starts no threads, so nobody is at the other end; such a program fails the build.
 - **Limits:** a bound that Rust could not allocate is accepted here unless it is above 2^59. A value cannot be null.
-- **Checked:** 29 cases, 28 of them compared with rustc; the one with an interrupt is Java's alone. `RustMpscTest`, also on Java 8.
+- **Checked:** 29 cases, 26 of them compared with rustc. One with an interrupt and two that use a moved value, which
+  rustc refuses to compile, are Java's alone. `RustMpscTest`, also on Java 8.
 
 No speed was measured.
 
