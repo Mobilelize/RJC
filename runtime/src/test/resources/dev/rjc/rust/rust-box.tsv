@@ -1,27 +1,29 @@
 alloc::boxed::Box::new	i32	5 5
 alloc::boxed::Box::new	nested	Some(3) true
-core::convert::AsMut::as_mut	vector	2
-core::ops::Drop::drop	holds an Rc	3 2 2
-core::cmp::Ord::cmp	None Some(1)	Less false
-core::cmp::Ord::cmp	Poll::Ready(1) Poll::Ready(2)	Less false
-core::cmp::Ord::cmp	RefCell::new(1) RefCell::new(1)	Equal true
-alloc::boxed::Box::new	moved out	2
-core::convert::From::from	i32	5
-core::clone::Clone::clone	own value	6 5
-core::cmp::Ord::cmp	1 2	Less false
-core::cmp::Ord::cmp	Some(2) Some(1)	Greater false
-core::cmp::Ord::cmp	Ok::<i32, i32>(9) Err(1)	Less false
-core::cmp::Ord::cmp	Rc::new(1) Rc::new(2)	Less false
-alloc::boxed::Box::new	moved out twice	panic
 core::ops::DerefMut::deref_mut	i32	21
 core::clone::Clone::clone	vector	2 1
 core::cmp::Ord::cmp	2 1	Greater false
 core::cmp::Ord::cmp	Some(1) None	Greater false
 core::cmp::Ord::cmp	Err::<i32, i32>(2) Err(1)	Greater false
 core::cmp::Ord::cmp	Arc::new(3) Arc::new(2)	Greater false
-alloc::boxed::Box::new	used when dropped	panic
+alloc::boxed::Box::new	moved out	2
+alloc::boxed::Box<dyn Any, A>::downcast	each type	6
 core::convert::AsMut::as_mut	i32	7
 core::cmp::PartialEq::eq	NaN	false false
 core::cmp::Ord::cmp	3 3	Equal true
 core::cmp::Ord::cmp	Poll::Ready(9) Poll::Pending	Less false
 core::cmp::Ord::cmp	Cell::new(2) Cell::new(1)	Greater false
+alloc::boxed::Box::new	moved out twice	panic
+alloc::boxed::Box<dyn Any, A>::downcast	used again	panic
+core::convert::AsMut::as_mut	vector	2
+core::ops::Drop::drop	holds an Rc	3 2 2
+core::cmp::Ord::cmp	None Some(1)	Less false
+core::cmp::Ord::cmp	Poll::Ready(1) Poll::Ready(2)	Less false
+core::cmp::Ord::cmp	RefCell::new(1) RefCell::new(1)	Equal true
+alloc::boxed::Box::new	used when dropped	panic
+core::convert::From::from	i32	5
+core::clone::Clone::clone	own value	6 5
+core::cmp::Ord::cmp	1 2	Less false
+core::cmp::Ord::cmp	Some(2) Some(1)	Greater false
+core::cmp::Ord::cmp	Ok::<i32, i32>(9) Err(1)	Less false
+core::cmp::Ord::cmp	Rc::new(1) Rc::new(2)	Less false

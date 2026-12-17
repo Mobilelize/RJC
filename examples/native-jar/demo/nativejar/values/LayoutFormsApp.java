@@ -7,7 +7,8 @@ public final class LayoutFormsApp {
 
     public static void main(String[] args) {
         for (int value = 0; value < 4; value++) {
-            System.out.println(LayoutForms.struct(value) + " " + LayoutForms.values(value) + " " + LayoutForms.types());
+            System.out.println(LayoutForms.struct(value) + " " + LayoutForms.values(value) + " " + LayoutForms.types()
+                    + " " + LayoutForms.name(value) + " " + LayoutForms.same(value));
         }
         long[] sizes = {0, 1, 24, 1L << 62, Long.MAX_VALUE - 7, Long.MAX_VALUE, Long.MIN_VALUE, -1};
         for (long size : sizes) {

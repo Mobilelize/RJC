@@ -5,6 +5,8 @@ import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.alloc.Layout;
 import dev.rjc.rust.core.alloc.LayoutError;
+import dev.rjc.rust.core.any.TypeId;
+import dev.rjc.rust.core.any.Types;
 import dev.rjc.rust.core.cell.Cell;
 import dev.rjc.rust.core.mem.Mem;
 import dev.rjc.rust.core.option.Option;
@@ -66,6 +68,22 @@ public final class LayoutForms {
         Rc<Integer> shared = new Rc<>(number);
         seen = seen * 10 + Layout.forValue(shared).align();
         return seen * 100 + Mem.sizeOfVal(items) + items.len();
+    }
+
+    /** The name of a type: of a class, of a value and of what a Place refers to. */
+    public static String name(int which) {
+        if (which == 0) return Types.typeName(VecI32.class);
+        if (which == 1) return Types.typeNameOfVal(Duration.fromSecs(which));
+        if (which == 2) return Types.typeNameOfVal("text");
+        Cell<Integer> cell = new Cell<>(which);
+        return Types.typeNameOfVal(cell.getMut());
+    }
+
+    public static int same(int number) {
+        TypeId whole = TypeId.of(int.class);
+        int seen = whole.eq(Types.typeId(number)) ? 1 : 0;
+        seen = seen * 10 + (whole.clone().eq(Types.typeId((long) number)) ? 1 : 0);
+        return seen * 10 + (whole.eq(TypeId.of(Integer.class)) ? 1 : 0);
     }
 
     public static long types() {

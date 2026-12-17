@@ -5,19 +5,19 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `243ac18`.
-- **Uncommitted, finished:** `std::panic` (D-2026-12-16-26 in [ARCHITECTURE.md](ARCHITECTURE.md)): `tools/generators/generate_panic.py`,
-  `runtime/support/PanicHook`, `RustPanicTest`. For the JVM only.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 536 tests, 0 failed; 4 min 43 s with every task run anew. After it only
+- Branch `guarantees`, last commit `c7a1fd5`.
+- **Uncommitted, finished:** `core::any` (D-2026-12-16-27 in [ARCHITECTURE.md](ARCHITECTURE.md)): `tools/generators/generate_any.py`, `Box.downcast`,
+  `RustAnyTest`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 538 tests, 0 failed, 4 min 2 s. After it only
   documentation changed.
-- 10,885 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,892 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread.
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
 
 ## What is left to port
 
-72 stable Rust functions of types with a Java class have no Java form. Four of them, of `Box`, only need their Java method.
+69 stable Rust functions of types with a Java class have no Java form.
 `python tools/rjc_dev.py ports --missing all` gives the counts, `ports --missing <type>` the functions with
 their reason.
 
@@ -31,8 +31,8 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): `TypeId` and `type_name`
-of `core::any`, which take a type argument as `Layout` does, then `std::io::Error`.
+(`python tools/rjc_dev.py inventory`, status `open`): `std::io::Error`, for which
+threads use Java's IOException now, and after it files and the network.
 
 ## How to add a function
 

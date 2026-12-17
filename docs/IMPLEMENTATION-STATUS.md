@@ -4,6 +4,10 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Names and identities of types (2026-12-16)
+
+New in Java: `Types`, `TypeId` and `Box.downcast`. Test: `RustAnyTest`. The limits are in D-2026-12-16-27.
+
 ### Panics (2026-12-16)
 
 New in Java: `Panics`, `PanicHookInfo` and `Location`. Test: `RustPanicTest`. The limits are in D-2026-12-16-26.

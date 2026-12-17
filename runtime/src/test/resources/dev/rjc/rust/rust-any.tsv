@@ -1,0 +1,190 @@
+core::any::type_name	I8	i8
+core::any::type_name	ISize	isize
+core::any::type_name	U64	u64
+core::any::type_name	Bool	bool
+core::any::type_name	Tuple0	()
+core::any::type_name	Layout	core::alloc::layout::Layout
+core::any::type_name	SocketAddrV4	core::net::socket_addr::SocketAddrV4
+core::any::type_name	RangeI8	core::ops::range::Range<i8>
+core::any::type_name	BTreeSetI8	alloc::collections::btree::set::BTreeSet<i8>
+core::any::type_name	BinaryHeapI16	alloc::collections::binary_heap::BinaryHeap<i16>
+core::any::type_name	RangeI32	core::ops::range::Range<i32>
+core::any::type_name	BTreeSetI32	alloc::collections::btree::set::BTreeSet<i32>
+core::any::type_name	BinaryHeapI64	alloc::collections::binary_heap::BinaryHeap<i64>
+core::any::type_name	RangeISize	core::ops::range::Range<isize>
+core::any::type_name	BTreeSetISize	alloc::collections::btree::set::BTreeSet<isize>
+core::any::type_name	BinaryHeapU8	alloc::collections::binary_heap::BinaryHeap<u8>
+core::any::type_name	RangeU16	core::ops::range::Range<u16>
+core::any::type_name	BTreeSetU16	alloc::collections::btree::set::BTreeSet<u16>
+core::any::type_name	BinaryHeapU32	alloc::collections::binary_heap::BinaryHeap<u32>
+core::any::type_name	RangeU64	core::ops::range::Range<u64>
+core::any::type_name	BTreeSetU64	alloc::collections::btree::set::BTreeSet<u64>
+core::any::type_name	BinaryHeapUSize	alloc::collections::binary_heap::BinaryHeap<usize>
+core::any::type_name	WrappingI8	core::num::wrapping::Wrapping<i8>
+core::any::type_name	SaturatingI16	core::num::saturating::Saturating<i16>
+core::any::type_name	NonZeroI64	core::num::nonzero::NonZero<i64>
+core::any::type_name	WrappingISize	core::num::wrapping::Wrapping<isize>
+core::any::type_name	SaturatingU8	core::num::saturating::Saturating<u8>
+core::any::type_name	NonZeroU32	core::num::nonzero::NonZero<u32>
+core::any::type_name	WrappingU64	core::num::wrapping::Wrapping<u64>
+core::any::type_name	SaturatingUSize	core::num::saturating::Saturating<usize>
+core::any::type_name	NonZeroI128	core::num::nonzero::NonZero<i128>
+core::any::type_name	VecDequeI8	alloc::collections::vec_deque::VecDeque<i8>
+core::any::type_name	LinkedListI16	alloc::collections::linked_list::LinkedList<i16>
+core::any::type_name	VecI64	alloc::vec::Vec<i64>
+core::any::type_name	VecDequeISize	alloc::collections::vec_deque::VecDeque<isize>
+core::any::type_name	LinkedListU8	alloc::collections::linked_list::LinkedList<u8>
+core::any::type_name	VecU32	alloc::vec::Vec<u32>
+core::any::type_name	VecDequeU64	alloc::collections::vec_deque::VecDeque<u64>
+core::any::type_name	LinkedListUSize	alloc::collections::linked_list::LinkedList<usize>
+core::any::type_name	VecF64	alloc::vec::Vec<f64>
+core::any::type_name_of_val	i32	i32
+core::any::type_name_of_val	u16	u16
+core::any::type_name_of_val	str	str
+core::any::type_name_of_val	mutable slice	[i16]
+core::any::type_name_of_val	array	[i64]
+core::any::type_name_of_val	Vec	alloc::vec::Vec<i32>
+core::any::type_name_of_val	()	()
+core::cmp::PartialEq::eq	TypeId	true false
+core::any::type_name	I16	i16
+core::any::type_name	U8	u8
+core::any::type_name	USize	usize
+core::any::type_name	Char	char
+core::any::type_name	Ordering	core::cmp::Ordering
+core::any::type_name	Ipv4Addr	core::net::ip_addr::Ipv4Addr
+core::any::type_name	SocketAddrV6	core::net::socket_addr::SocketAddrV6
+core::any::type_name	RangeInclusiveI8	core::ops::range::RangeInclusive<i8>
+core::any::type_name	AtomicI16	core::sync::atomic::AtomicI16
+core::any::type_name	HashSetI16	std::collections::hash::set::HashSet<i16>
+core::any::type_name	RangeInclusiveI32	core::ops::range::RangeInclusive<i32>
+core::any::type_name	AtomicI64	core::sync::atomic::AtomicI64
+core::any::type_name	HashSetI64	std::collections::hash::set::HashSet<i64>
+core::any::type_name	RangeInclusiveISize	core::ops::range::RangeInclusive<isize>
+core::any::type_name	AtomicU8	core::sync::atomic::AtomicU8
+core::any::type_name	HashSetU8	std::collections::hash::set::HashSet<u8>
+core::any::type_name	RangeInclusiveU16	core::ops::range::RangeInclusive<u16>
+core::any::type_name	AtomicU32	core::sync::atomic::AtomicU32
+core::any::type_name	HashSetU32	std::collections::hash::set::HashSet<u32>
+core::any::type_name	RangeInclusiveU64	core::ops::range::RangeInclusive<u64>
+core::any::type_name	AtomicUsize	core::sync::atomic::AtomicUsize
+core::any::type_name	HashSetUSize	std::collections::hash::set::HashSet<usize>
+core::any::type_name	SaturatingI8	core::num::saturating::Saturating<i8>
+core::any::type_name	NonZeroI32	core::num::nonzero::NonZero<i32>
+core::any::type_name	WrappingI64	core::num::wrapping::Wrapping<i64>
+core::any::type_name	SaturatingISize	core::num::saturating::Saturating<isize>
+core::any::type_name	NonZeroU16	core::num::nonzero::NonZero<u16>
+core::any::type_name	WrappingU32	core::num::wrapping::Wrapping<u32>
+core::any::type_name	SaturatingU64	core::num::saturating::Saturating<u64>
+core::any::type_name	NonZeroU128	core::num::nonzero::NonZero<u128>
+core::any::type_name	WrappingI128	core::num::wrapping::Wrapping<i128>
+core::any::type_name	LinkedListI8	alloc::collections::linked_list::LinkedList<i8>
+core::any::type_name	VecI32	alloc::vec::Vec<i32>
+core::any::type_name	VecDequeI64	alloc::collections::vec_deque::VecDeque<i64>
+core::any::type_name	LinkedListISize	alloc::collections::linked_list::LinkedList<isize>
+core::any::type_name	VecU16	alloc::vec::Vec<u16>
+core::any::type_name	VecDequeU32	alloc::collections::vec_deque::VecDeque<u32>
+core::any::type_name	LinkedListU64	alloc::collections::linked_list::LinkedList<u64>
+core::any::type_name	VecF32	alloc::vec::Vec<f32>
+core::any::type_name	VecDequeF64	alloc::collections::vec_deque::VecDeque<f64>
+core::any::Any::type_id	i32	true false false false false false false false false
+core::any::Any::type_id	u16	false false false false false false true false false
+core::any::Any::type_id	str	false false true false false false false false false
+core::any::Any::type_id	mutable slice	false false false false false false false false false
+core::any::Any::type_id	array	false false false false true false false false false
+core::any::Any::type_id	Vec	false false false false false false false true false
+core::any::Any::type_id	()	false false false false false false false false true
+core::any::TypeId::of	in a map	2 Some(3) None
+core::any::type_name	I32	i32
+core::any::type_name	U16	u16
+core::any::type_name	F32	f32
+core::any::type_name	U128	u128
+core::any::type_name	Duration	core::time::Duration
+core::any::type_name	Ipv6Addr	core::net::ip_addr::Ipv6Addr
+core::any::type_name	AtomicBool	core::sync::atomic::AtomicBool
+core::any::type_name	BinaryHeapI8	alloc::collections::binary_heap::BinaryHeap<i8>
+core::any::type_name	RangeI16	core::ops::range::Range<i16>
+core::any::type_name	BTreeSetI16	alloc::collections::btree::set::BTreeSet<i16>
+core::any::type_name	BinaryHeapI32	alloc::collections::binary_heap::BinaryHeap<i32>
+core::any::type_name	RangeI64	core::ops::range::Range<i64>
+core::any::type_name	BTreeSetI64	alloc::collections::btree::set::BTreeSet<i64>
+core::any::type_name	BinaryHeapISize	alloc::collections::binary_heap::BinaryHeap<isize>
+core::any::type_name	RangeU8	core::ops::range::Range<u8>
+core::any::type_name	BTreeSetU8	alloc::collections::btree::set::BTreeSet<u8>
+core::any::type_name	BinaryHeapU16	alloc::collections::binary_heap::BinaryHeap<u16>
+core::any::type_name	RangeU32	core::ops::range::Range<u32>
+core::any::type_name	BTreeSetU32	alloc::collections::btree::set::BTreeSet<u32>
+core::any::type_name	BinaryHeapU64	alloc::collections::binary_heap::BinaryHeap<u64>
+core::any::type_name	RangeUSize	core::ops::range::Range<usize>
+core::any::type_name	BTreeSetUSize	alloc::collections::btree::set::BTreeSet<usize>
+core::any::type_name	NonZeroI16	core::num::nonzero::NonZero<i16>
+core::any::type_name	WrappingI32	core::num::wrapping::Wrapping<i32>
+core::any::type_name	SaturatingI64	core::num::saturating::Saturating<i64>
+core::any::type_name	NonZeroU8	core::num::nonzero::NonZero<u8>
+core::any::type_name	WrappingU16	core::num::wrapping::Wrapping<u16>
+core::any::type_name	SaturatingU32	core::num::saturating::Saturating<u32>
+core::any::type_name	NonZeroUSize	core::num::nonzero::NonZero<usize>
+core::any::type_name	WrappingU128	core::num::wrapping::Wrapping<u128>
+core::any::type_name	SaturatingI128	core::num::saturating::Saturating<i128>
+core::any::type_name	VecI16	alloc::vec::Vec<i16>
+core::any::type_name	VecDequeI32	alloc::collections::vec_deque::VecDeque<i32>
+core::any::type_name	LinkedListI64	alloc::collections::linked_list::LinkedList<i64>
+core::any::type_name	VecU8	alloc::vec::Vec<u8>
+core::any::type_name	VecDequeU16	alloc::collections::vec_deque::VecDeque<u16>
+core::any::type_name	LinkedListU32	alloc::collections::linked_list::LinkedList<u32>
+core::any::type_name	VecUSize	alloc::vec::Vec<usize>
+core::any::type_name	VecDequeF32	alloc::collections::vec_deque::VecDeque<f32>
+core::any::type_name	LinkedListF64	alloc::collections::linked_list::LinkedList<f64>
+core::any::type_name_of_val	bool	bool
+core::any::type_name_of_val	f64	f64
+core::any::type_name_of_val	slice	[i32]
+core::any::type_name_of_val	slice of u8	[u8]
+core::any::type_name_of_val	&mut	i64
+core::any::type_name_of_val	Duration	core::time::Duration
+core::any::type_name_of_val	TypeId of a Layout	core::alloc::layout::Layout
+core::any::type_name	I64	i64
+core::any::type_name	U32	u32
+core::any::type_name	F64	f64
+core::any::type_name	I128	i128
+core::any::type_name	Instant	std::time::Instant
+core::any::type_name	IpAddr	core::net::ip_addr::IpAddr
+core::any::type_name	AtomicI8	core::sync::atomic::AtomicI8
+core::any::type_name	HashSetI8	std::collections::hash::set::HashSet<i8>
+core::any::type_name	RangeInclusiveI16	core::ops::range::RangeInclusive<i16>
+core::any::type_name	AtomicI32	core::sync::atomic::AtomicI32
+core::any::type_name	HashSetI32	std::collections::hash::set::HashSet<i32>
+core::any::type_name	RangeInclusiveI64	core::ops::range::RangeInclusive<i64>
+core::any::type_name	AtomicIsize	core::sync::atomic::AtomicIsize
+core::any::type_name	HashSetISize	std::collections::hash::set::HashSet<isize>
+core::any::type_name	RangeInclusiveU8	core::ops::range::RangeInclusive<u8>
+core::any::type_name	AtomicU16	core::sync::atomic::AtomicU16
+core::any::type_name	HashSetU16	std::collections::hash::set::HashSet<u16>
+core::any::type_name	RangeInclusiveU32	core::ops::range::RangeInclusive<u32>
+core::any::type_name	AtomicU64	core::sync::atomic::AtomicU64
+core::any::type_name	HashSetU64	std::collections::hash::set::HashSet<u64>
+core::any::type_name	RangeInclusiveUSize	core::ops::range::RangeInclusive<usize>
+core::any::type_name	NonZeroI8	core::num::nonzero::NonZero<i8>
+core::any::type_name	WrappingI16	core::num::wrapping::Wrapping<i16>
+core::any::type_name	SaturatingI32	core::num::saturating::Saturating<i32>
+core::any::type_name	NonZeroISize	core::num::nonzero::NonZero<isize>
+core::any::type_name	WrappingU8	core::num::wrapping::Wrapping<u8>
+core::any::type_name	SaturatingU16	core::num::saturating::Saturating<u16>
+core::any::type_name	NonZeroU64	core::num::nonzero::NonZero<u64>
+core::any::type_name	WrappingUSize	core::num::wrapping::Wrapping<usize>
+core::any::type_name	SaturatingU128	core::num::saturating::Saturating<u128>
+core::any::type_name	VecI8	alloc::vec::Vec<i8>
+core::any::type_name	VecDequeI16	alloc::collections::vec_deque::VecDeque<i16>
+core::any::type_name	LinkedListI32	alloc::collections::linked_list::LinkedList<i32>
+core::any::type_name	VecISize	alloc::vec::Vec<isize>
+core::any::type_name	VecDequeU8	alloc::collections::vec_deque::VecDeque<u8>
+core::any::type_name	LinkedListU16	alloc::collections::linked_list::LinkedList<u16>
+core::any::type_name	VecU64	alloc::vec::Vec<u64>
+core::any::type_name	VecDequeUSize	alloc::collections::vec_deque::VecDeque<usize>
+core::any::type_name	LinkedListF32	alloc::collections::linked_list::LinkedList<f32>
+core::any::type_name	RustString	alloc::string::String
+core::any::Any::type_id	bool	false true false false false false false false false
+core::any::Any::type_id	f64	false false false false false false false false false
+core::any::Any::type_id	slice	false false false true false false false false false
+core::any::Any::type_id	slice of u8	false false false false false false false false false
+core::any::Any::type_id	&mut	false false false false false true false false false
+core::any::Any::type_id	Duration	false false false false false false false false false
+core::any::Any::type_id	TypeId of a Layout	false false false false false false false false false

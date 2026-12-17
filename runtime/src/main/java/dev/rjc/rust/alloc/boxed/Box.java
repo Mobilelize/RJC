@@ -2,17 +2,21 @@
 package dev.rjc.rust.alloc.boxed;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.any.TypeId;
+import dev.rjc.rust.core.any.Types;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.mem.Mem;
 import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Place;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
 import dev.rjc.upstream.Rust;
+import java.lang.invoke.MethodType;
 import java.util.Objects;
 
 /**
  * Rust's {@code alloc::boxed::Box}: one value on the heap with one owner, and only for a sized type: Box of a slice, of
- * a str or of a trait object is not here. The value ends with the box.
+ * a str or of a trait object is not here, but for a Box of Object, which is {@code Box<dyn Any>}. The value ends with the box.
  */
 @Rust(value = {"alloc::boxed::Box", "impl core::clone::Clone for alloc::boxed::Box<T, A>", "impl core::cmp::PartialEq for alloc::boxed::Box<T, A>", "impl core::cmp::Eq for alloc::boxed::Box<T, A>", "impl core::cmp::PartialOrd for alloc::boxed::Box<T, A>", "impl core::cmp::Ord for alloc::boxed::Box<T, A>", "impl core::ops::Deref for alloc::boxed::Box<T, A>", "impl core::ops::DerefMut for alloc::boxed::Box<T, A>", "impl core::convert::AsRef<T> for alloc::boxed::Box<T, A>", "impl core::convert::AsMut<T> for alloc::boxed::Box<T, A>"},
       missing = {"#pin: Pin has no Java form: a Java object does not move",
@@ -77,6 +81,20 @@ public final class Box<T> implements Counted {
     public Place<T> asMut() {
         held();
         return Place.of(this::get, this::set);
+    }
+
+    /**
+     * {@code alloc::boxed::Box<dyn Any, A>::downcast}, {@code alloc::boxed::Box<dyn Any + Send, A>::downcast}, {@code alloc::boxed::Box<dyn Any + Send + Sync, A>::downcast}.
+     * <p>a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument.
+     */
+    @Rust(value = {"alloc::boxed::Box<dyn Any, A>::downcast", "alloc::boxed::Box<dyn Any + Send, A>::downcast", "alloc::boxed::Box<dyn Any + Send + Sync, A>::downcast"}, adapted = "a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument")
+    public static <T> Result<Box<T>, Box<Object>> downcast(Box<Object> self, Class<T> type) {
+        Object value = self.held();
+        boolean same = Types.typeId(value).eq(TypeId.of(type));
+        if (same && !MethodType.methodType(type).wrap().returnType().isInstance(value)) throw new IllegalArgumentException("a value of this type is a " + value.getClass().getName() + ", not a " + type.getName());
+        @SuppressWarnings("unchecked") T found = (T) value;
+        self.value = null;
+        return same ? Result.ok(new Box<>(found)) : Result.err(new Box<>(value));
     }
 
     /**

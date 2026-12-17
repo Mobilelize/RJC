@@ -49,6 +49,7 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Types (D-2026-12-16-27), rust-src 1.94.1: core/src/any.rs; alloc/src/boxed/convert.rs (`downcast`).
 - Panics (D-2026-12-16-26), rust-src 1.94.1: std/src/panic.rs; std/src/panicking.rs (`set_hook`, `take_hook`, `resume_unwind`, which skips the hook);
   core/src/panic/location.rs.
 - Threads (D-2026-12-16-25), rust-src 1.94.1: std/src/thread/ lifecycle.rs (`Packet` and its drop), scoped.rs, local.rs

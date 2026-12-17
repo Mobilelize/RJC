@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustBoxTest {
-    static final int FUNCTIONS = 8;
+    static final int FUNCTIONS = 9;
 
     @Test void everyCaseAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -43,7 +43,7 @@ class RustBoxTest {
             }
         }
         assertEquals(FUNCTIONS, seen.size());
-        assertEquals(27, cases);
+        assertEquals(29, cases);
     }
 
     private static <T> Place<T> cell(T value) {
@@ -79,6 +79,8 @@ class RustBoxTest {
             case "alloc::boxed::Box::new|moved out twice" -> guard(() -> { var b = new Box<>(5); b.intoInner(); return String.valueOf(b.intoInner()); });
             case "alloc::boxed::Box::new|used when dropped" -> guard(() -> { var b = new Box<>(5); Mem.drop(b); return String.valueOf(b.get()); });
             case "alloc::boxed::Box::new|nested" -> guard(() -> { var b = new Box<>(new Box<>(Option.some(3))); return d(b.asRef().get()) + " " + b.asRef().eq(new Box<>(Option.some(3))); });
+            case "alloc::boxed::Box<dyn Any, A>::downcast|each type" -> guard(() -> { var a = new Box<Object>(5); var b = Box.downcast(a, double.class).unwrapErr(); var c = Box.downcast(b, int.class).unwrap(); return String.valueOf(c.get() + 1); });
+            case "alloc::boxed::Box<dyn Any, A>::downcast|used again" -> guard(() -> { var a = new Box<Object>(5); Box.downcast(a, double.class); return String.valueOf(a.get()); });
             case "core::convert::From::from|i32" -> guard(() -> { return Box.from(5).toString(); });
             case "core::ops::DerefMut::deref_mut|i32" -> guard(() -> { var b = new Box<>(5); b.set(b.get() + 2); b.set(b.get() * 3); return b.toString(); });
             case "core::convert::AsMut::as_mut|i32" -> guard(() -> { var b = new Box<>(5); var p = b.asMut(); p.set(p.get() + 2); return b.toString(); });

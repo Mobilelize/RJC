@@ -31,6 +31,13 @@ def members():
         trait("core::convert::AsRef::as_ref", "T asRef()", "return held();", "a reference to a Java value is the value"),
         trait("core::ops::DerefMut::deref_mut", "void set(T value)", "held();\n        this.value = Objects.requireNonNull(value);", "Rust's *boxed = value"),
         trait("core::convert::AsMut::as_mut", "Place<T> asMut()", "held();\n        return Place.of(this::get, this::set);", PLACED),
+        Member(tuple(f"{BOX}<dyn {any}, A>::downcast" for any in ("Any", "Any + Send", "Any + Send + Sync")),
+               "public static <T> Result<Box<T>, Box<Object>> downcast(Box<Object> self, Class<T> type)",
+               "Object value = self.held();\n        boolean same = Types.typeId(value).eq(TypeId.of(type));\n"
+               "        if (same && !MethodType.methodType(type).wrap().returnType().isInstance(value)) throw new IllegalArgumentException(\"a value of this type is a \" + value.getClass().getName() + \", not a \" + type.getName());\n"
+               "        @SuppressWarnings(\"unchecked\") T found = (T) value;\n"
+               "        self.value = null;\n        return same ? Result.ok(new Box<>(found)) : Result.err(new Box<>(value));",
+               "a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument"),
         trait("core::clone::Clone::clone", "Box<T> clone()", "return new Box<>(Counted.cloned(held()));", "T: Clone is the clone of a library value; a class of the program has none"),
         trait("core::cmp::PartialEq::eq", "boolean eq(Box<T> other)", "return RustItems.equal(held(), other.held());"),
         trait("core::cmp::Ord::cmp", "Ordering cmp(Box<T> other)",
@@ -45,13 +52,15 @@ def box_class(items):
 
 import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.RustItems;
 import dev.rjc.upstream.Rust;
+import java.lang.invoke.MethodType;
 import java.util.Objects;
 
 /**
  * Rust's {{@code {BOX}}}: one value on the heap with one owner, and only for a sized type: Box of a slice, of
- * a str or of a trait object is not here. The value ends with the box.
+ * a str or of a trait object is not here, but for a Box of Object, which is {{@code Box<dyn Any>}}. The value ends with the box.
  */
 {families.rust_tag([BOX] + impls, "", {"#pin": PIN, "#into_pin": PIN})}
 public final class Box<T> implements Counted {{
@@ -125,6 +134,9 @@ def cases():
         (f"{BOX}::new", "used when dropped", "panic!()", "var b = new Box<>(5); Mem.drop(b); return String.valueOf(b.get());"),
         (f"{BOX}::new", "nested", "let b = Box::new(Box::new(Some(3))); format!(\"{:?} {}\", b, **b == Some(3))",
          "var b = new Box<>(new Box<>(Option.some(3))); return d(b.asRef().get()) + \" \" + b.asRef().eq(new Box<>(Option.some(3)));"),
+        (f"{BOX}<dyn Any, A>::downcast", "each type", "let a: Box<dyn std::any::Any> = Box::new(5); let b = a.downcast::<f64>().unwrap_err(); let c = b.downcast::<i32>().unwrap(); (*c + 1).to_string()",
+         "var a = new Box<Object>(5); var b = Box.downcast(a, double.class).unwrapErr(); var c = Box.downcast(b, int.class).unwrap(); return String.valueOf(c.get() + 1);"),
+        (f"{BOX}<dyn Any, A>::downcast", "used again", "panic!()", "var a = new Box<Object>(5); Box.downcast(a, double.class); return String.valueOf(a.get());"),
         ("core::convert::From::from", "i32", "let b: Box<i32> = Box::from(5); b.to_string()", "return Box.from(5).toString();"),
         ("core::ops::DerefMut::deref_mut", "i32", "let mut b = Box::new(5); *b += 2; *b *= 3; b.to_string()", "var b = new Box<>(5); b.set(b.get() + 2); b.set(b.get() * 3); return b.toString();"),
         ("core::convert::AsMut::as_mut", "i32", "let mut b = Box::new(5); *b.as_mut() += 2; b.to_string()", "var b = new Box<>(5); var p = b.asMut(); p.set(p.get() + 2); return b.toString();"),

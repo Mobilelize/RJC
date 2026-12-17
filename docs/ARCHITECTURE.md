@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-27 — Names and identities of types: core::any
+
+`Types.typeName`, `typeNameOfVal` and `typeId`, `TypeId` (`tools/generators/generate_any.py`), and `Box.downcast`, on the JVM and, but for `downcast`, in
+native code.
+
+- **A class is the type argument**, as for Layout (D-2026-12-16-24): `Types.typeName(VecI32.class)` is `alloc::vec::Vec<i32>`.
+- **The classes of one Rust type have one TypeId:** `int.class`, `Integer.class` and `I32.class` are `i32`.
+- **A class of the program** has its Java name and is its own TypeId on the JVM. Native code refuses it.
+- **A class with type parameters has no TypeId:** `Rc<Integer>` and `Rc<String>` are one class in Java and two types in Rust. It is an
+  IllegalArgumentException on the JVM and does not compile in native code.
+- **`Box.downcast`** takes a `Box<Object>` for Rust's `Box<dyn Any>`. The class must be that of the Java value: `int.class`, not `I32.class`.
+- **Limits:** a class literal of a String, a slice or an array works on the JVM alone; a value of these has a native form. The text of a TypeId is
+  the type's name, where Rust prints a number. The order of two TypeIds, which Rust leaves open, is not there.
+- **Checked:** 190 cases of `RustAnyTest` and two of `RustBoxTest` for `downcast`, one of them for a moved value, which rustc refuses to compile. Also on
+  Java 8. `LayoutForms` runs the native forms.
+
+Members callable from native code: 10,885 to 10,892. No speed was measured.
+
 ### D-2026-12-16-26 — Panics: std::panic
 
 `Panics.catchUnwind`, `resumeUnwind`, `panicAny`, `setHook` and `takeHook`, with `PanicHookInfo` and `Location` (`tools/generators/generate_panic.py`),
