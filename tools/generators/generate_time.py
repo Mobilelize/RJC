@@ -217,6 +217,24 @@ public final class SystemTime implements Comparable<SystemTime> {{
         this.nanos = nanos;
     }}
 
+    /** The time of a file as Java has it. Not a Rust function. */
+    public static SystemTime of(java.nio.file.attribute.FileTime time) {{
+        java.time.Instant at = time.toInstant();
+        return WINDOWS ? new SystemTime(EPOCH + at.getEpochSecond() * 10_000_000 + at.getNano() / 100, 0) : new SystemTime(at.getEpochSecond(), at.getNano());
+    }}
+
+    /** This time for a file of Java. Not a Rust function. */
+    public java.nio.file.attribute.FileTime fileTime() {{
+        long since = whole - (WINDOWS ? EPOCH : 0);
+        return java.nio.file.attribute.FileTime.from(WINDOWS ? java.time.Instant.ofEpochSecond(Math.floorDiv(since, 10_000_000L), Math.floorMod(since, 10_000_000L) * 100)
+                : java.time.Instant.ofEpochSecond(whole, nanos));
+    }}
+
+    /** Whether this is the first time of Windows, which a file cannot have. Not a Rust function. */
+    public boolean zero() {{
+        return WINDOWS && whole == 0;
+    }}
+
     /** A duration in 100 ns, or -1 if an i64 does not hold it. */
     private static long intervals(Duration duration) {{
         long secs = duration.asSecs();

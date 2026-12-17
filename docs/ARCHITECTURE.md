@@ -333,6 +333,52 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-17-04 — Sockets
+
+`TcpStream`, `TcpListener`, `Incoming`, `UdpSocket`, `Shutdown` and `ToSocketAddrs` of `std::net` have Java forms.
+
+- **Two sides, one program.** Java starts the threads, loads and sets up; a native method moves the bytes and calls the system without Java.
+  A socket does not cross between them: each side opens its own, and `SocketForms` shows them talking to each other.
+- **On the JVM** `OpenSocket` uses Java's channels without blocking and waits with a selector for each direction, so that one thread reads while another
+  writes and time-outs hold. `NetErrors` finds the code of the system by the text of the exception, as `DiskErrors` does.
+  Java has no peek: the bytes are kept for the next read.
+- **The end of a socket.** The other side sees it. Native code refuses a socket that is not ended in its block by `Mem.drop` (`CountedHandles`).
+  `accept().unwrap()._0()` gives the stream away when the other part of the tuple has no end that shows. `TcpStream.byRef` is lent.
+- **Forgotten on the JVM:** `NativeCleaner` closes sockets, and files since this round, when they are collected. Java 8 did not do it by itself.
+- **Limits of Java:** no time to live (`ttl`, `set_ttl` give `Unsupported`) and no kept error (`take_error` gives none). A connected `UdpSocket`
+  sends to its peer alone, and none connects to port 0. The names of hosts come in Java's order and from its memory. Before Java 15 a listener at `0.0.0.0` takes
+  connections of version 6 too. On Windows a `shutdown` from another thread does not wake a read in Rust; on the JVM it does. A thread that is interrupted gets an `IllegalStateException`.
+- **No form:** a slice of several addresses, `only_v6` (deprecated), `linger` and `into_incoming` (unstable), vectored reads and writes.
+- **Checked:** 99 cases equal to rustc on Windows, between sockets of this computer alone. No test listens at all addresses: the firewall of Windows asks the user then.
+  Not run: Unix, and listeners at all addresses. The example `SocketForms` gives the same on plain Java, with FFM and with JNI on Java 8. 18 small programs gave plain Java's result or were refused.
+  No speed was measured.
+
+### D-2026-12-17-03 — Paths, files, streams and the environment
+
+`std::path`, `std::ffi` (`OsStr`, `OsString`), `std::io` (readers and writers), `std::fs` and `std::env` have Java forms.
+
+- **On the JVM** a path follows Rust's rules for the system it runs on (`PathParts`), not those of `java.nio.file.Path`, which drops and refuses
+  more. Files go through `java.nio.file` (`Disk`, `OpenFile`). Java hides the code of the system in its exceptions: `DiskErrors` finds it by the
+  class of the exception, then by the English text of the system. An unknown text gives an error without a code.
+- **In native code** every call is Rust's own function; Java is not asked. The standard streams and pipes have no native form: they belong to the JVM.
+- **`Read` and `Write` are interfaces** with the type of the class itself as their parameter, as `Iterator` is. A class of the program can implement them.
+- **The end of a value.** Rust writes out a `BufWriter`, closes a `File` and gives back its lock when the variable ends. The JVM sees no such end:
+  `Mem.drop` does it there. Native code refuses a `BufWriter` or `LineWriter`, and a `File` whose program locks files, that is not ended in its block
+  (`CountedHandles`), because the two runs would write different files. What holds a reader or a writer ends it too.
+  `byRef` of such a value is refused in native code, because the JVM cannot tell the value from what was lent; `File.byRef` gives a lent `File`.
+- **Limits of Java:** metadata, permissions and times of an open file are read by its path. An exclusive lock needs a file open for writing.
+  Java 11 and older cut file times to microseconds on Windows. A file that is never dropped stays open until the JVM collects it, while native code
+  closes it at once. An interrupted thread closes the channel that it reads. Of a junction of Windows `read_link` gives the place
+  where it ends, also when it goes through a further one.
+- **No form:** `args`, `current_exe`, `set_current_dir` (Java has no such knowledge or would not follow it), `set_var` and `remove_var` (unsafe in
+  Rust), vectored reads and writes, `write_fmt`, `IsTerminal`, boxed and leaked paths, `&mut Path`.
+- **Checked:** 2006 cases equal to rustc on Windows (paths 898, streams 610, files 453, environment 45), on Java 8 to 22. The rules of Unix paths against
+  the values of Rust's own tests; files and the environment of Unix have not been run, nor symbolic links, for which
+  Windows wants a privilege here. Junctions were compared by hand: `remove_dir_all` leaves their target alone. Examples `PathForms`, `StreamForms` and `FileForms` against plain Java, with
+  FFM and JNI. 23 small programs gave plain Java's result or were refused.
+
+No speed was measured.
+
 ### D-2026-12-17-02 — Helper methods return values that own something
 
 A helper method of the native sources returns a value of Rust's library that owns something: a `Result` with an `IoError`, a vector, a `Box`, an `Rc`.

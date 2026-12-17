@@ -4,6 +4,15 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Sockets (2026-12-17)
+
+New in Java: `TcpStream`, `TcpListener`, `Incoming`, `UdpSocket`, `Shutdown`, `ToSocketAddrs`. Test: `RustSocketTest`. Example: `SocketForms`. The limits are in D-2026-12-17-04.
+
+### Paths, files, streams and the environment (2026-12-17)
+
+New in Java: `Path`, `PathBuf`, `OsStr`, `OsString`, `File`, `Fs`, `OpenOptions`, `Read`, `Write`, `BufReader`, `BufWriter`, `Cursor`, `Env` and their relatives.
+Tests: `RustPathTest`, `RustStreamTest`, `RustFilesTest`, `RustEnvTest`, `PathPartsTest`. The limits are in D-2026-12-17-03.
+
 ### Helper methods return values that own something (2026-12-17)
 
 A native helper method returns a `Result` with an error, a vector, a box or a text. Example: `HelperResults`. The limits are in D-2026-12-17-02.

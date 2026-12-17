@@ -75,6 +75,14 @@ final class CountedHandles {
     /** The functions that make a guard, and the types that have them. */
     private static final Set<String> BORROWS = Set.of("borrow", "borrowMut", "tryBorrow", "tryBorrowMut", "lock", "tryLock", "read", "tryRead", "write", "tryWrite"),
             LENDERS = Set.of(REFCELL, MUTEX, RWLOCK);
+    private static final String FILE = "dev.rjc.rust.std.fs.File", BUFFERED = "dev.rjc.rust.std.io.BufWriter", LINES = "dev.rjc.rust.std.io.LineWriter";
+    /** The writers that pass on at their end what they hold: the end shows in what is written, after a method that Java calls too. */
+    private static final Set<String> WRITERS = Set.of(BUFFERED, LINES);
+    private static final String STREAM = "dev.rjc.rust.std.net.TcpStream";
+    /** The sockets, whose end the other side sees. */
+    private static final Set<String> SOCKETS = Set.of(STREAM, "dev.rjc.rust.std.net.TcpListener", "dev.rjc.rust.std.net.UdpSocket");
+    /** The functions that lock a file, whose end gives the lock back. */
+    private static final Set<String> LOCKS = Set.of("lock", "lockShared", "tryLock", "tryLockShared");
     /** The functions whose result depends on how many handles there are. */
     private static final Set<String> READERS = Set.of("strongCount", "weakCount", "tryUnwrap", "intoInner", "getMut", "upgrade");
     private static final String POLL = "dev.rjc.rust.core.task.Poll", BOX = "dev.rjc.rust.alloc.boxed.Box";
@@ -88,6 +96,8 @@ final class CountedHandles {
             MUTEX + ".from", MUTEX + ".intoInner", RWLOCK + ".from", RWLOCK + ".intoInner",
             "dev.rjc.rust.std.sync.MutexGuard.dropPanicking", "dev.rjc.rust.std.sync.RwLockWriteGuard.dropPanicking", "dev.rjc.rust.std.sync.RwLockWriteGuard.downgrade",
             "dev.rjc.rust.std.sync.OnceLock.from", "dev.rjc.rust.std.sync.OnceLock.set", "dev.rjc.rust.std.sync.OnceLock.intoInner", POISON + ".intoInner", TRYLOCK + ".from", TRYLOCK + ".poisonError");
+    /** The functions of std::io that keep the reader or writer they take, or give it back. */
+    private static final Set<String> IO_KEEPS = Set.of("intoInner", "intoParts", "chain", "take", "bytes", "lines", "split");
 
     private final Function<Tree, Element> element;
     private final Function<Tree, TypeMirror> type;
@@ -108,10 +118,11 @@ final class CountedHandles {
         this.tracked = tracked;
     }
 
-    /** Whether a source may use the handles or the guards at all: they and Box, which lends as they do, are in five packages. */
+    /** Whether a source may use the handles, the guards or the writers at all, by their packages and that of Box, which lends as they do. */
     static boolean uses(CharSequence source) {
         String text = source.toString();
-        return text.contains("alloc.rc.") || text.contains("alloc.sync.") || text.contains("core.cell.") || text.contains("alloc.boxed.") || text.contains("std.sync.");
+        return text.contains("alloc.rc.") || text.contains("alloc.sync.") || text.contains("core.cell.") || text.contains("alloc.boxed.") || text.contains("std.sync.")
+                || text.contains("std.io.") || text.contains("std.fs.") || text.contains("std.net.");
     }
 
     /** Adds the types whose end a source can see: it calls a function whose result depends on a count or a borrow. */
@@ -127,11 +138,19 @@ final class CountedHandles {
                 return super.visitMemberReference(reference, ignored);
             }
 
+            @Override public Void visitNewClass(NewClassTree creation, Void ignored) {
+                if (element.apply(creation) instanceof ExecutableElement made && WRITERS.contains(owner(made))) tracked.addAll(WRITERS);
+                return super.visitNewClass(creation, ignored);
+            }
+
             private void see(Tree use) {
                 if (!(element.apply(use) instanceof ExecutableElement target)) return;
                 String name = target.getSimpleName().toString();
                 if (READERS.contains(name) && HANDLES.contains(owner(target))) tracked.addAll(HANDLES);
                 if (BORROWS.contains(name) && LENDERS.contains(owner(target))) tracked.addAll(GUARDS);
+                if (LOCKS.contains(name) && owner(target).equals(FILE)) tracked.add(FILE);
+                if (SOCKETS.contains(owner(target))) tracked.addAll(SOCKETS);
+                if (name.equals("new") && WRITERS.contains(owner(target))) tracked.addAll(WRITERS);
             }
         }.scan(unit, null);
     }
@@ -144,24 +163,45 @@ final class CountedHandles {
         if (method.getBody() != null) new Uses(method.getBody(), ends).scan(method.getBody(), null);
     }
 
+    /** {@code pair._0()} of a tuple whose other part has no end that shows: it gives away all that does. */
+    private boolean part(ExecutableElement target, ExpressionTree tuple) {
+        if (!owner(target).equals("dev.rjc.rust.primitive.Tuple2") || !(type.apply(plain(tuple)) instanceof DeclaredType pair) || pair.getTypeArguments().size() != 2) return false;
+        String name = target.getSimpleName().toString();
+        return name.equals("_0") && !handle(pair.getTypeArguments().get(1)) || name.equals("_1") && !handle(pair.getTypeArguments().get(0));
+    }
+
+    /** {@code stream.byRef()}: the stream lent, whose end closes nothing on the JVM either. */
+    private boolean lends(ExpressionTree expression) {
+        return expression instanceof MethodInvocationTree call && element.apply(call) instanceof ExecutableElement target
+                && target.getSimpleName().contentEquals("byRef") && owner(target).equals(STREAM);
+    }
+
     private static String owner(ExecutableElement target) {
         return target.getEnclosingElement() instanceof TypeElement type ? type.getQualifiedName().toString() : "";
     }
 
     /** Whether a value of this type holds a handle or a guard whose end shows. A Place is a borrow: its end ends nothing. */
     private boolean handle(TypeMirror mirror) {
-        return handle(mirror, new HashSet<>());
+        return holds(mirror, tracked, new HashSet<>());
     }
 
-    private boolean handle(TypeMirror mirror, Set<Element> seen) {
-        if (mirror instanceof ArrayType array) return handle(array.getComponentType(), seen);
+    /** Whether a value of this type holds a file or a writer whose end shows to the program after a method that Java calls. */
+    private boolean lasting(TypeMirror mirror) {
+        var found = new HashSet<>(tracked);
+        found.removeAll(HANDLES);
+        found.removeAll(GUARDS);
+        return !found.isEmpty() && holds(mirror, found, new HashSet<>());
+    }
+
+    private boolean holds(TypeMirror mirror, Set<String> names, Set<Element> seen) {
+        if (mirror instanceof ArrayType array) return holds(array.getComponentType(), names, seen);
         if (!(mirror instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement held)) return false;
         String name = held.getQualifiedName().toString();
-        if (tracked.contains(name)) return true;
+        if (names.contains(name)) return true;
         if (name.equals("dev.rjc.runtime.Place")) return false;
-        if (declared.getTypeArguments().stream().anyMatch(argument -> handle(argument, seen))) return true;
+        if (declared.getTypeArguments().stream().anyMatch(argument -> holds(argument, names, seen))) return true;
         return ofProgram.test(held) && seen.add(held) && held.getEnclosedElements().stream()
-                .anyMatch(member -> member.getKind() == ElementKind.FIELD && !member.getModifiers().contains(Modifier.STATIC) && handle(member.asType(), seen));
+                .anyMatch(member -> member.getKind() == ElementKind.FIELD && !member.getModifiers().contains(Modifier.STATIC) && holds(member.asType(), names, seen));
     }
 
     /** Whether the handles of a type are all in values of the library, which Mem.drop takes apart on the JVM. */
@@ -206,7 +246,8 @@ final class CountedHandles {
     }
 
     private static boolean keeps(ExecutableElement target) {
-        return HANDLES.contains(owner(target)) || KEEPS.contains(owner(target) + "." + target.getSimpleName())
+        return HANDLES.contains(owner(target)) || owner(target).startsWith("dev.rjc.rust.std.io.") && IO_KEEPS.contains(target.getSimpleName().toString())
+                || KEEPS.contains(owner(target) + "." + target.getSimpleName())
                 || owner(target).equals(RESULT) && target.getParameters().size() == 1
                         && Set.of("ok", "err").contains(target.getSimpleName().toString());
     }
@@ -238,8 +279,12 @@ final class CountedHandles {
         private void statements(List<? extends StatementTree> statements, boolean unseen) {
             if (tracked.isEmpty()) return;
             for (int index = 0; index < statements.size(); index++) {
-                if (statements.get(index) instanceof VariableTree local && handle(type.apply(local)) && !unseen
+                if (statements.get(index) instanceof VariableTree local && handle(type.apply(local)) && (!unseen || lasting(type.apply(local)))
                         && !ended(statements, index + 1, element.apply(local))) {
+                    if (lasting(type.apply(local))) {
+                        throw unsupported.apply(local, "Rust ends " + local.getName() + " at the end of this block: it writes what it holds, gives back its lock or closes its socket, which the"
+                                + " JVM does not: end it with Mem.drop(" + local.getName() + ") or intoInner() in this block, on every path");
+                    }
                     throw unsupported.apply(local, "Rust ends " + local.getName() + " at the end of this block, and a count or a borrow with it, which the"
                             + " JVM does not see: end it with Mem.drop(" + local.getName() + ") in this block, on every path");
                 }
@@ -269,7 +314,7 @@ final class CountedHandles {
 
         private void header(StatementTree statement) {
             if (statement instanceof VariableTree local && handle(type.apply(local))) {
-                throw unsupported.apply(local, "a loop variable that holds an Rc, an Arc, a Weak, a borrow of a RefCell or the guard of a lock ends unseen by the JVM: declare it in the loop's body");
+                throw unsupported.apply(local, "a loop variable that holds an Rc, an Arc, a Weak, a borrow of a RefCell, the guard of a lock, a writer or a socket ends unseen by the JVM: declare it in the loop's body");
             }
         }
 
@@ -310,20 +355,25 @@ final class CountedHandles {
                 throw unsupported.apply(call, target.getSimpleName() + "() lends the value to one function that only reads it: call that at once, as in shared.asRef().len();"
                         + " a primitive, a text and any other value that Rust copies is read with get() or taken out");
             }
+            if (target.getSimpleName().contentEquals("byRef") && !owner(target).equals(FILE) && !owner(target).equals(STREAM) && call.getMethodSelect() instanceof MemberSelectTree select
+                    && holds(type.apply(select.getExpression()), Set.of(FILE, BUFFERED, LINES, STREAM), new HashSet<>())) {
+                throw unsupported.apply(call, "the JVM does not tell this value from what byRef lends, so that the end of the one would close the file or the stream, or empty the writer of the other:"
+                        + " give the value away and take it back with intoInner");
+            }
             var operands = operands(call, target);
             for (int index = 0; index < operands.size(); index++) {
                 var operand = plain(operands.get(index));
-                boolean moved = takes(target, index);
+                boolean part = part(target, operand), moved = part || takes(target, index);
                 if (borrow(operand) && !moved && shares(target, index)) lent.add(operand);
-                if (operand instanceof LambdaExpressionTree || operand instanceof MemberReferenceTree || !handle(type.apply(operand))) continue;
+                if (operand instanceof LambdaExpressionTree || operand instanceof MemberReferenceTree || lends(operand) || !handle(type.apply(operand))) continue;
                 if (!moved) {
                     boolean kept = operand instanceof IdentifierTree || operand instanceof MemberSelectTree || borrow(operand);
                     if (!kept) throw once(operand);
                 } else {
                     taken(operand);
                     // The JVM's drop does not look into the fields of an object of the program.
-                    if (!keeps(target) || !handles(type.apply(operand))) {
-                        throw unsupported.apply(call, target.getSimpleName() + " may end a handle of an Rc or an Arc, a borrow of a RefCell or the guard of a lock, inside Rust, which the JVM does not see:"
+                    if (!part && !keeps(target) || !handles(type.apply(operand))) {
+                        throw unsupported.apply(call, target.getSimpleName() + " may end a handle of an Rc or an Arc, a borrow of a RefCell, the guard of a lock, a writer or a socket, inside Rust, which the JVM does not see:"
                                 + " take the value apart with isSome, isOk and unwrap, and end it with Mem.drop");
                     }
                 }
@@ -339,7 +389,7 @@ final class CountedHandles {
         }
 
         private UnsupportedJava once(Tree expression) {
-            return unsupported.apply(expression, "this value holds an Rc, an Arc, a Weak, a borrow of a RefCell or the guard of a lock that Rust ends at once, which the JVM does not see:"
+            return unsupported.apply(expression, "this value holds an Rc, an Arc, a Weak, a borrow of a RefCell, the guard of a lock, a writer or a socket that Rust ends at once, which the JVM does not see:"
                     + " keep it in a local and end it with Mem.drop");
         }
 
@@ -422,7 +472,7 @@ final class CountedHandles {
                 @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
                     if (element.apply(call) instanceof ExecutableElement target) {
                         var operands = operands(call, target);
-                        for (int index = 0; index < operands.size(); index++) found[0] |= names(operands.get(index), local) && takes(target, index);
+                        for (int index = 0; index < operands.size(); index++) found[0] |= names(operands.get(index), local) && (part(target, operands.get(index)) || takes(target, index));
                     }
                     return super.visitMethodInvocation(call, ignored);
                 }
@@ -444,7 +494,7 @@ final class CountedHandles {
                 }
 
                 @Override public Void visitReturn(ReturnTree exit, Integer inside) {
-                    found[0] |= lambdas > 0 || !ends;        // else the method ends, and nothing reads a count
+                    found[0] |= lambdas > 0 || !ends || lasting(local.asType());        // else nothing sees it any more
                     return null;
                 }
 

@@ -283,7 +283,9 @@ final class RustRegionSource {
      * the text of fromUtf8Lossy, and the variable that Place.holding makes.
      */
     private static final java.util.Map<String, String> STORES =
-            java.util.Map.of("__rjc_rust_string_from_utf8_lossy", "String::new()", "__rjc_place_holding", "None");
+            java.util.Map.of("__rjc_rust_string_from_utf8_lossy", "String::new()", "__rjc_place_holding", "None",
+                    "__rjc_osstr_tostringlossy", "String::new()", "__rjc_osstr_display", "String::new()",
+                    "__rjc_path_tostringlossy", "String::new()", "__rjc_path_display", "String::new()");
     /** Stands for the variable until the function is written, with the value it starts with. */
     private static final java.util.regex.Pattern SLOT = java.util.regex.Pattern.compile("&mut __rjc_slot<([^>]*)>");
 

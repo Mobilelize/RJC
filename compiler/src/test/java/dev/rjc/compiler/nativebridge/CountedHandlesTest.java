@@ -42,6 +42,14 @@ class CountedHandlesTest {
                 import dev.rjc.rust.core.option.Option;
                 import dev.rjc.rust.core.result.Result;
                 import dev.rjc.rust.primitive.Tuple0;
+                import dev.rjc.rust.alloc.vec.VecU8;
+                import dev.rjc.rust.std.fs.File;
+                import dev.rjc.rust.std.net.TcpListener;
+                import dev.rjc.rust.std.net.TcpStream;
+                import dev.rjc.rust.std.net.UdpSocket;
+                import dev.rjc.rust.std.io.BufReader;
+                import dev.rjc.rust.std.io.BufWriter;
+                import dev.rjc.rust.std.io.LineWriter;
                 public final class Handles {
                     private Handles() {}
                     public static long run(int x) {
@@ -153,6 +161,41 @@ class CountedHandlesTest {
         refused("at the end of this block", "if (x > 0) { OnceLock<Rc<Integer>> m = OnceLock.from(a.clone()); } return Rc.strongCount(a);");
         refused("has no native form", "OnceLock<Integer> m = new OnceLock<>(); return m.wait_();");
         assertDoesNotThrow(() -> translate("if (x > 0) { OnceLock<Rc<Integer>> m = OnceLock.from(a.clone()); Mem.drop(m); } return Rc.strongCount(a);"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "BufWriter<VecU8> w = new BufWriter<>(new VecU8()); w.flush().unwrap(); return 1;",
+            "LineWriter<VecU8> w = new LineWriter<>(new VecU8()); if (x > 1) return 5; Mem.drop(w); return 1;",
+            "BufWriter<VecU8> w = new BufWriter<>(new VecU8()); w = new BufWriter<>(new VecU8()); Mem.drop(w); return 1;",
+            "BufWriter<VecU8> w = new BufWriter<>(new VecU8()); w.byRef().flush().unwrap(); Mem.drop(w); return 1;",
+            "BufReader<File> r = new BufReader<>(File.open(\"a\").unwrap()); r.byRef().take(3); return 1;",
+            "File f = File.open(\"a\").unwrap(); f.lockShared().unwrap(); return 1;"})
+    void aWriterOrALockThatEndsUnseen(String body) {
+        refused("JVM", body);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "UdpSocket u = UdpSocket.bind(\"a\").unwrap(); return 1;",
+            "UdpSocket u = UdpSocket.bind(\"a\").unwrap(); if (x > 1) return 5; Mem.drop(u); return 1;",
+            "TcpListener l = TcpListener.bind(\"a\").unwrap(); l.accept().unwrap(); Mem.drop(l); return 1;",
+            "TcpStream s = TcpStream.connect(\"a\").unwrap(); s = TcpStream.connect(\"b\").unwrap(); Mem.drop(s); return 1;",
+            "BufReader<TcpStream> r = new BufReader<>(TcpStream.connect(\"a\").unwrap()); return 1;"})
+    void aSocketThatEndsUnseen(String body) {
+        refused("which the JVM does not", body);
+    }
+
+    @Test void aSocketThatIsEnded() {
+        assertDoesNotThrow(() -> translate("TcpListener l = TcpListener.bind(\"a\").unwrap(); TcpStream s = l.accept().unwrap()._0(); Mem.drop(s); Mem.drop(l); return 1;"));
+        assertDoesNotThrow(() -> translate("TcpStream s = TcpStream.connect(\"a\").unwrap(); s.byRef().flush().unwrap(); Mem.drop(s); return 1;"));
+    }
+
+    @Test void aWriterThatIsEnded() {
+        assertDoesNotThrow(() -> translate("BufWriter<VecU8> w = new BufWriter<>(new VecU8()); w.flush().unwrap(); Mem.drop(w); return 1;"));
+        assertDoesNotThrow(() -> translate("LineWriter<VecU8> w = new LineWriter<>(new VecU8()); VecU8 v = w.intoInner().unwrap(); return v.len();"));
+        assertDoesNotThrow(() -> translate("File f = File.open(\"a\").unwrap(); return f.metadata().unwrap().len();"));
+        assertDoesNotThrow(() -> translate("File f = File.open(\"a\").unwrap(); f.lockShared().unwrap(); Mem.drop(f); return 1;"));
     }
 
     @Test void whatNothingCanSee() {

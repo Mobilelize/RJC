@@ -589,6 +589,9 @@ NOT_A_FUNCTION = {("IntoIterator", "intoIter"): "the method of an interface; nat
     ("IoError", "intoInner"): "a Rust error has no Object form in native code; take the error out by its class with downcast",
     ("IoError", "source"): "a Rust error has no Object form in native code; take the error out by its class with downcast",
     ("Box", "downcast"): "native code has no Object, whose type is known only when the program runs",
+    **{("Io", name): "the stream belongs to the JVM, and a second buffer beside Java's would mix the order" for name in ("stdin", "stdout", "stderr")},
+    ("Io", "pipe"): "the pipe is in the memory of the JVM",
+    ("IoChain", "getRef"): "a pair of borrows of readers has no native form; intoInner gives both",
     ("OnceLock", "wait_"): "native code starts no threads and shares no lock, so nothing could end a wait",
 }
 # Classes for the JVM alone, with the reason for each of their members.
@@ -600,6 +603,8 @@ JVM_CLASSES = {
     **dict.fromkeys(("Threads", "RustThread", "ThreadId", "ThreadBuilder", "ThreadScope", "JoinHandle", "ScopedJoinHandle"), "native code starts no threads"),
     **dict.fromkeys(("Panics", "PanicHookInfo"), "a panic in native code has no payload; catch it where the JVM calls the native method"),
     "Location": "it is read from the stack of the JVM",
+    **dict.fromkeys(("Stdin", "StdinLock", "Stdout", "StdoutLock", "Stderr", "StderrLock"), "the stream belongs to the JVM, and a second buffer beside Java's would mix the order"),
+    **dict.fromkeys(("PipeReader", "PipeWriter"), "the pipe is in the memory of the JVM"),
     **dict.fromkeys(("LocalKey", "AccessError"), "a thread-local value belongs to the JVM's thread"),
     **dict.fromkeys(("SyncOnce", "OnceState"), "a closure without a result has no native form"),
 }
@@ -4682,6 +4687,9 @@ def direct(path, text):
     return NEGATED.sub(lambda match: f"({match.group(1)} {OPPOSITE[match.group(2)]} {match.group(3)})", text)
 
 
+COMMON_WORDS = tuple(f"{LIBRARY}.std.{module}" for module in ("env", "ffi", "fs", "io", "net", "path"))
+
+
 def layout(expected, types):
     """Moves each library class to the package of its Rust type and fixes every reference to it.
 
@@ -4708,7 +4716,11 @@ def layout(expected, types):
             package = re.search(r"(?m)^package ([\w.]+);$", text).group(1)
             # A class that only a string names (a reason in @Rust) needs no import.
             body = re.sub(r"""'"'|"(?:\\.|[^"\\\n])*\"""", "", re.sub(r"(?m)^import [^\n]+\n", "", text))
-            wanted = sorted({f"import {packages[name]}.{name};" for name in set(named.findall(body))
+            # The names of the files' families are common words: one in a comment needs an import only as a link.
+            links = re.compile(r"\{@link(?:plain)?\s+([^}]*)\}|@(?:see|throws)\s+(\S+)")
+            spoken = re.sub(r"(?s)/\*\*.*?\*/", lambda match: " ".join(first or second for first, second in links.findall(match.group())), body)
+            mentioned = {name for name in set(named.findall(body)) if not packages[name].startswith(COMMON_WORDS)} | set(named.findall(spoken))
+            wanted = sorted({f"import {packages[name]}.{name};" for name in mentioned
                              if packages[name] != package and name != path.stem} - set(re.findall(r"(?m)^import [^\n]+;$", text)))
             if wanted:
                 text = re.sub(r"(?m)^(package [\w.]+;\n\n)", lambda match: match.group(1) + "\n".join(wanted) + "\n", text, count=1)
@@ -4790,12 +4802,19 @@ def main():
         ios = generate_io.Generated(items)
         threads = generate_thread.Generated(items)
         panics = generate_panic.Generated(items)
+        # A family listed here needs no other line in this function.
+        import generate_path
+        import generate_stream
+        import generate_fs
+        import generate_env
+        import generate_socket
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
-        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + atomics.rows + disjoint.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + entries.rows + iterators.rows + options.rows + texts.rows + cores.rows + strs.rows + nets.rows + counted.rows + refcells.rows + boxes.rows + locks.rows + syncs.rows + clocks.rows + channels.rows + layouts.rows + anys.rows + ios.rows + threads.rows + panics.rows + generate_shrink.rows()
+        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + atomics.rows + disjoint.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + entries.rows + iterators.rows + options.rows + texts.rows + cores.rows + strs.rows + nets.rows + counted.rows + refcells.rows + boxes.rows + locks.rows + syncs.rows + clocks.rows + channels.rows + layouts.rows + anys.rows + ios.rows + threads.rows + panics.rows + [row for family in later for row in family.rows] + generate_shrink.rows()
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})
@@ -4849,6 +4868,8 @@ def main():
         expected.update(ios.files)
         expected.update(threads.files)
         expected.update(panics.files)
+        for family in later:
+            expected.update(family.files)
         rows += generate_iter.size_hint_rows(expected, rows)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
@@ -4895,6 +4916,8 @@ def main():
         types.update(ios.rust_types)
         types.update(threads.rust_types)
         types.update(panics.rust_types)
+        for family in later:
+            types.update(family.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
         natives_of = {(row.java_class.rsplit(".", 1)[-1], re.sub("<.*", "", row.java_name) or row.java_name) for row in rows}
@@ -4905,7 +4928,7 @@ def main():
             [*generate_iter.NOT_NATIVE.items(),
              *generate_heap.NOT_NATIVE.items(), *generate_slice.NOT_NATIVE.items()],
             rows, unrecorded)
-        expected[TABLE] = table(rows, classes, vec.types + atomics.types + disjoint.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + walks.types + slices.types + iterators.types + sources.types + entries.types + texts.types + cores.types + strs.types + nets.types + counted.types + refcells.types + boxes.types + locks.types + syncs.types + clocks.types + channels.types + layouts.types + anys.types + ios.types + threads.types + panics.types + tuple(struct_types().items()), len(probed))
+        expected[TABLE] = table(rows, classes, vec.types + atomics.types + disjoint.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + walks.types + slices.types + iterators.types + sources.types + entries.types + texts.types + cores.types + strs.types + nets.types + counted.types + refcells.types + boxes.types + locks.types + syncs.types + clocks.types + channels.types + layouts.types + anys.types + ios.types + threads.types + panics.types + tuple(entry for family in later for entry in family.types) + tuple(struct_types().items()), len(probed))
         expected[TEST] = test_class(groups, items)
         expected[EXAMPLE] = example(probed)
         expected[EXAMPLE_APP] = example_app(probed)
@@ -4945,6 +4968,7 @@ def main():
                 generate_io.VECTORS: ("io", ios.rust_program()),
                 generate_thread.VECTORS: ("thread", threads.rust_program()),
                 generate_panic.VECTORS: ("panic", panics.rust_program()),
+                **{family.vectors: (family.vectors.stem.replace("rust-", ""), family.rust_program()) for family in later},
             }))
             check_wrappers(args.rustc, rows)
         tag_implementations(expected, items)
@@ -4971,10 +4995,10 @@ def main():
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) + sum(len(rules) for rules in DURATION_TRAIT_RULES.values()) \
             + sum(len(wide_rules(wide)) + sum(len(rules) for rules in wide_trait_rules(wide).values()) for wide in WIDES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) + vec.more.rules \
-            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules + atomics.rules + deques.rules + heaps.rules + btrees.rules + maps.rules + hash_sets.rules + hash_maps.rules + lists.rules + walks.rules + entries.rules + options.rules + texts.rules + cores.rules + strs.rules + nets.rules + counted.rules + refcells.rules + boxes.rules + locks.rules + syncs.rules + clocks.rules + channels.rules + layouts.rules + anys.rules + ios.rules + threads.rules + panics.rules
-        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS, generate_atomic.VECTORS, generate_deque.VECTORS, generate_heap.VECTORS, generate_btree.VECTORS, generate_btree.MAP_VECTORS, generate_hash.SET_VECTORS, generate_hash.MAP_VECTORS, generate_linked.VECTORS, generate_vec_more.VECTORS, generate_walks.BOUND_VECTORS, generate_option.VECTORS, generate_disjoint.VECTORS, generate_text_iter.VECTORS, generate_core.VECTORS, generate_str.VECTORS, generate_net.VECTORS, generate_rc.VECTORS, generate_refcell.VECTORS, generate_box.VECTORS, generate_lock.VECTORS, generate_sync.VECTORS, generate_time.VECTORS, generate_mpsc.VECTORS, generate_layout.VECTORS, generate_any.VECTORS, generate_io.VECTORS, generate_thread.VECTORS, generate_panic.VECTORS)) if args.rustc else 0
-        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count + atomics.count + deques.count + heaps.count + btrees.count + maps.count + hash_sets.count + hash_maps.count + lists.count + walks.count + entries.count + options.count + texts.count + cores.count + strs.count + nets.count + counted.count + refcells.count + boxes.count + locks.count + syncs.count + clocks.count + channels.count + layouts.count + anys.count + ios.count + threads.count + panics.count} functions in "
-              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes + sources.classes + atomics.classes + deques.classes + heaps.classes + btrees.classes + maps.classes + hash_sets.classes + hash_maps.classes + lists.classes + walks.classes + entries.classes + texts.classes + cores.classes + strs.classes + nets.classes + counted.classes + refcells.classes + boxes.classes + locks.classes + syncs.classes + clocks.classes + channels.classes + layouts.classes + anys.classes + ios.classes + threads.classes + panics.classes} types from "
+            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules + atomics.rules + deques.rules + heaps.rules + btrees.rules + maps.rules + hash_sets.rules + hash_maps.rules + lists.rules + walks.rules + entries.rules + options.rules + texts.rules + cores.rules + strs.rules + nets.rules + counted.rules + refcells.rules + boxes.rules + locks.rules + syncs.rules + clocks.rules + channels.rules + layouts.rules + anys.rules + ios.rules + threads.rules + panics.rules + sum(family.rules for family in later)
+        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS, generate_atomic.VECTORS, generate_deque.VECTORS, generate_heap.VECTORS, generate_btree.VECTORS, generate_btree.MAP_VECTORS, generate_hash.SET_VECTORS, generate_hash.MAP_VECTORS, generate_linked.VECTORS, generate_vec_more.VECTORS, generate_walks.BOUND_VECTORS, generate_option.VECTORS, generate_disjoint.VECTORS, generate_text_iter.VECTORS, generate_core.VECTORS, generate_str.VECTORS, generate_net.VECTORS, generate_rc.VECTORS, generate_refcell.VECTORS, generate_box.VECTORS, generate_lock.VECTORS, generate_sync.VECTORS, generate_time.VECTORS, generate_mpsc.VECTORS, generate_layout.VECTORS, generate_any.VECTORS, generate_io.VECTORS, generate_thread.VECTORS, generate_panic.VECTORS, *(family.vectors for family in later))) if args.rustc else 0
+        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count + atomics.count + deques.count + heaps.count + btrees.count + maps.count + hash_sets.count + hash_maps.count + lists.count + walks.count + entries.count + options.count + texts.count + cores.count + strs.count + nets.count + counted.count + refcells.count + boxes.count + locks.count + syncs.count + clocks.count + channels.count + layouts.count + anys.count + ios.count + threads.count + panics.count + sum(family.count for family in later)} functions in "
+              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes + sources.classes + atomics.classes + deques.classes + heaps.classes + btrees.classes + maps.classes + hash_sets.classes + hash_maps.classes + lists.classes + walks.classes + entries.classes + texts.classes + cores.classes + strs.classes + nets.classes + counted.classes + refcells.classes + boxes.classes + locks.classes + syncs.classes + clocks.classes + channels.classes + layouts.classes + anys.classes + ios.classes + threads.classes + panics.classes + sum(family.classes for family in later)} types from "
               f"{rule_count} rules; {len(rows)} members callable from native code, {len(probed)} run by the native example"
               + (f"; {cases} cases from rustc" if args.rustc else ""))
     except (OSError, ValueError, KeyError) as failure:

@@ -11,6 +11,8 @@ import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.slice.SliceMutU8;
 import dev.rjc.rust.primitive.slice.SliceU8;
+import dev.rjc.rust.std.io.IoError;
+import dev.rjc.rust.std.io.Write;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
@@ -31,7 +33,7 @@ import java.util.function.Supplier;
  * Rust panics, these methods throw {@link Panic}. The capacity grows by Rust's rule.
  */
 @Rust(value = {"alloc::vec::Vec", "impl core::iter::IntoIterator for alloc::vec::Vec<T, A>", "impl core::clone::Clone for alloc::vec::Vec<T, A>", "impl core::cmp::PartialEq<ByteStr> for alloc::vec::Vec<u8>", "impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>", "impl core::default::Default for alloc::vec::Vec<T>", "impl core::iter::FromIterator<T> for alloc::vec::Vec<T>", "impl core::iter::Extend<T> for alloc::vec::Vec<T, A>"}, instance = "Vec<u8>", part = "Vec<u8>")
-public final class VecU8 implements IntoIterator<Byte, IntoIterU8> {
+public final class VecU8 implements IntoIterator<Byte, IntoIterU8>, Write<VecU8> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 8;
 
@@ -432,6 +434,50 @@ public final class VecU8 implements IntoIterator<Byte, IntoIterU8> {
             data[length++] = item.unwrap();
         }
     }
+    /**
+     * {@code std::io::Write::write} for {@code Vec<u8>}.
+     */
+    @Rust(value = "std::io::Write::write", part = "Vec<u8>")
+    @Override public Result<Long, IoError> write(SliceU8 buf) {
+        extendFromSlice(buf);
+        return Result.ok((long) buf.length);
+    }
+
+    /**
+     * {@code std::io::Write::write_all} for {@code Vec<u8>}.
+     */
+    @Rust(value = "std::io::Write::write_all", part = "Vec<u8>")
+    @Override public Result<Tuple0, IoError> writeAll(SliceU8 buf) {
+        extendFromSlice(buf);
+        return Result.ok(Tuple0.UNIT);
+    }
+
+    /**
+     * {@code std::io::Write::flush} for {@code Vec<u8>}.
+     */
+    @Rust(value = "std::io::Write::flush", part = "Vec<u8>")
+    @Override public Result<Tuple0, IoError> flush() {
+        return Result.ok(Tuple0.UNIT);
+    }
+
+    /** A vector over an array that is not copied: the array has its capacity. Not a Rust function. */
+    public static VecU8 over(byte[] data, int length) {
+        VecU8 made = new VecU8(0);
+        made.data = data;
+        made.length = length;
+        return made;
+    }
+
+    /** The array itself, as long as the capacity. Not a Rust function. */
+    public byte[] array() {
+        return data;
+    }
+
+    /** Sets the length after something wrote into the array. Not a Rust function. */
+    public void filled(int length) {
+        this.length = length;
+    }
+
 
     /**
      * {@code alloc::vec::Vec::retain_mut}: {@code impl<T, A: Allocator> fn<F: FnMut(&mut T) -> bool>(&mut self, f: F)}.

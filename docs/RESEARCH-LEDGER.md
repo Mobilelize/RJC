@@ -49,6 +49,11 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Sockets (D-2026-12-17-04), rust-src 1.94.1: std/src/net/{mod,tcp,udp,socket_addr}.rs, std/src/sys/net/connection/mod.rs (`each_addr`),
+  std/src/sys/net/connection/socket/{mod,windows,unix}.rs.
+- Paths, files, streams, environment (D-2026-12-17-03), rust-src 1.94.1: std/src/path.rs, std/src/sys/path/{windows,windows_prefix,unix}.rs,
+  std/src/ffi/os_str.rs, std/src/io/{mod,cursor,util,copy}.rs, std/src/io/buffered/, std/src/fs.rs, std/src/sys/fs/{windows,unix}.rs, std/src/env.rs,
+  std/src/sys/pal/{windows,unix}/os.rs. Values in `PathPartsTest` are from std/tests/path.rs (MIT or Apache-2.0).
 - Results of helpers (D-2026-12-17-02): no upstream source used; rustc 1.94.1 checks the moves and the lifetime `'a` of a text (E0382, E0515, E0621).
 - Errors of std::io (D-2026-12-17-01), rust-src 1.94.1: std/src/io/error.rs; std/src/sys/io/error/windows.rs and unix.rs (`decode_error_kind`); the
   constants of unix.rs from libc 0.2.178, MIT OR Apache-2.0: only the numbers are used.

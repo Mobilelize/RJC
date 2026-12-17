@@ -1,0 +1,610 @@
+std::io::Read::read_to_end	0  0	5 [97, 98, 99, 100, 101] 8 32 5 3 
+std::io::Read::read_to_end	0  40	5 [97, 98, 99, 100, 101] 40 40 37 35 
+std::io::Read::read_to_end	0  9000	5 [97, 98, 99, 100, 101] 9000 8192 8192 8192 
+std::io::Read::take	0	4 [97, 98, 99, 100] 1 1 4 1 2 
+std::io::BufReader::buffer	0 3	2[99] () 110 [95, 101] + 3 8 3 3 32 32 
+std::io::BufReader::buffer	0 8192	2[99] () 110 [95, 101] + 8192 8 8192 8192 32 32 
+std::io::copy	0 0	5 8192 8192 8192  3 2 | abcde
+std::io::copy	0 4	<WriteZero failed to write whole buffer> 8192  3 | 
+std::io::copy	0 buffers 100 8192	5 8192 8192 8192  0 3 1 2 | abcde
+std::io::Read::read_to_end	1  0	0 [] 0 32 
+std::io::Read::read_to_end	1  40	0 [] 40 40 
+std::io::Read::read_to_end	1  9000	0 [] 9000 8192 
+std::io::Read::take	1	0 [] 0 2 4 2 
+std::io::BufReader::buffer	1 3	0[] <UnexpectedEof failed to fill whole buffer> 000 [95] + 3 1 3 3 32 32 
+std::io::BufReader::buffer	1 8192	0[] <UnexpectedEof failed to fill whole buffer> 000 [95] + 8192 1 8192 8192 32 32 
+std::io::copy	1 0	0 8192  | 
+std::io::copy	1 4	0 8192  | 
+std::io::copy	1 buffers 100 8192	0 8192  0 | 
+std::io::Read::read_to_end	2  0	3 [97, 98, 99] 8 32 32 6 6 5 
+std::io::Read::read_to_end	2  40	3 [97, 98, 99] 40 40 40 38 38 37 
+std::io::Read::read_to_end	2  9000	3 [97, 98, 99] 9000 8192 8192 8192 8192 8192 
+std::io::Read::take	2	3 [97, 98, 99] 0 2 4 4 2 2 1 2 
+std::io::BufReader::buffer	2 3	<Interrupted operation interrupted>[] () 010 [95, 99] + 3 8 3 3 32 32 6 32 
+std::io::BufReader::buffer	2 8192	<Interrupted operation interrupted>[] () 010 [95, 99] + 8192 8 8192 8192 32 32 6 32 
+std::io::copy	2 0	3 8192 8192 8192 8192 8192  2 1 | abc
+std::io::copy	2 4	<WriteZero failed to write whole buffer> 8192 8192  2 | 
+std::io::copy	2 buffers 100 8192	3 8192 8192 8192 8192 8192  0 2 1 | abc
+std::io::Read::read_to_end	3  0	<Other refused> [97, 98] 8 32 6 
+std::io::Read::read_to_end	3  40	<Other refused> [97, 98] 40 40 38 
+std::io::Read::read_to_end	3  9000	<Other refused> [97, 98] 9000 8192 8192 
+std::io::Read::take	3	<Other refused> [97, 98] 1 1 4 2 2 
+std::io::BufReader::buffer	3 3	2[] <Other refused> 010 [95, 99] + 3 8 3 3 32 6 32 
+std::io::BufReader::buffer	3 8192	2[] <Other refused> 010 [95, 99] + 8192 8 8192 8192 32 6 32 
+std::io::copy	3 0	<Other refused> 8192 8192  2 | ab
+std::io::copy	3 4	<WriteZero failed to write whole buffer> 8192  2 | 
+std::io::copy	3 buffers 100 8192	<Other refused> 8192 8192  0 2 | ab
+std::io::Read::read_to_end	4  0	1 [97] 8 32 7 
+std::io::Read::read_to_end	4  40	1 [97] 40 40 39 
+std::io::Read::read_to_end	4  9000	1 [97] 9000 8192 8192 
+std::io::Read::take	4	1 [97] 1 1 4 3 2 
+std::io::BufReader::buffer	4 3	1[] <UnexpectedEof failed to fill whole buffer> 010 [95, 98] + 3 8 3 3 32 6 32 
+std::io::BufReader::buffer	4 8192	1[] <UnexpectedEof failed to fill whole buffer> 010 [95, 98] + 8192 8 8192 8192 32 6 32 
+std::io::copy	4 0	1 8192 8192  1 | a
+std::io::copy	4 4	<WriteZero failed to write whole buffer> 8192  1 | 
+std::io::copy	4 buffers 100 8192	1 8192 8192  0 1 | a
+std::io::Read::read_to_end	5  0	64 [104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] 128 32 32 8 64 
+std::io::Read::read_to_end	5  40	64 [104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] 80 40 32 24 16 
+std::io::Read::read_to_end	5  9000	64 [104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] 9000 8192 8192 8192 
+std::io::Read::take	5	4 [104, 101, 108, 108] 2 0 4 2 
+std::io::BufReader::buffer	5 3	2[108] () 2600 [95, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] + 3 70 3 3 32 35 17 9 32 
+std::io::BufReader::buffer	5 8192	2[108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116] () 52600 [95, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] + 8192 106 8192 32 45 32 
+std::io::copy	5 0	64 8192 8192 8192  56 8 | hello world this is longer than thirty two bytes of textand more
+std::io::copy	5 4	<WriteZero failed to write whole buffer> 8192  56 | 
+std::io::copy	5 buffers 100 8192	64 8192 8192 8192  0 56 54 8 | hello world this is longer than thirty two bytes of textand more
+std::io::Read::read_to_end	6  0	70 [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] 128 32 32 64 58 
+std::io::Read::read_to_end	6  40	70 [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] 80 40 32 10 
+std::io::Read::read_to_end	6  9000	70 [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] 9000 8192 8192 
+std::io::Read::take	6	4 [120, 120, 120, 120] 2 0 4 2 
+std::io::BufReader::buffer	6 3	2[120] () 2660 [95, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] + 3 70 3 3 32 35 3 32 
+std::io::BufReader::buffer	6 8192	2[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] () 66660 [95, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] + 8192 67 8192 32 32 
+std::io::copy	6 0	70 8192 8192  70 | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+std::io::copy	6 4	<WriteZero failed to write whole buffer> 8192  70 | 
+std::io::copy	6 buffers 100 8192	70 8192 8192  0 70 68 | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+std::io::Read::read_to_end	7  0	65 [97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] 126 32 32 63 62 61 
+std::io::Read::read_to_end	7  40	65 [97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] 80 40 9 32 16 15 
+std::io::Read::read_to_end	7  9000	65 [97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] 9000 8192 8192 8192 8192 
+std::io::Read::take	7	4 [97, 97, 97, 97] 2 0 4 2 
+std::io::BufReader::buffer	7 3	2[97] () 2610 [95, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] + 3 120 3 3 32 32 60 59 58 32 
+std::io::BufReader::buffer	7 8192	2[97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97] () 27610 [95, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] + 8192 120 8192 32 60 59 58 32 
+std::io::copy	7 0	65 8192 8192 8192 8192  31 33 1 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+std::io::copy	7 4	<WriteZero failed to write whole buffer> 8192  31 | 
+std::io::copy	7 buffers 100 8192	65 8192 8192 8192 8192  0 31 29 33 1 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+std::io::Read::read_to_end	8  0	9 [10, 97, 10, 98, 13, 10, 101, 110, 100] 40 32 7 4 2 32 31 
+std::io::Read::read_to_end	8  40	9 [10, 97, 10, 98, 13, 10, 101, 110, 100] 40 40 39 36 34 31 
+std::io::Read::read_to_end	8  9000	9 [10, 97, 10, 98, 13, 10, 101, 110, 100] 9000 8192 8192 8192 8192 8192 
+std::io::Read::take	8	4 [10, 97, 10, 98] 2 0 4 3 2 
+std::io::BufReader::buffer	8 3	1[] () 160 [95, 98, 13, 10, 101, 110, 100] + 3 8 3 3 32 4 1 32 
+std::io::BufReader::buffer	8 8192	1[] () 160 [95, 98, 13, 10, 101, 110, 100] + 8192 8 8192 8192 32 4 1 32 
+std::io::copy	8 0	9 8192 8192 8192 8192 8192  1 3 2 3 | /a/b~/end
+std::io::copy	8 4	<WriteZero failed to write whole buffer> 8192  1 | 
+std::io::copy	8 buffers 100 8192	9 8192 8192 8192 8192 8192  0 1 3 2 3 | /a/b~/end
+std::io::Read::read_to_end	9  0	panic
+std::io::Read::read_to_end	9  40	panic
+std::io::Read::read_to_end	9  9000	panic
+std::io::Read::take	9	panic
+std::io::BufReader::buffer	9 3	panic
+std::io::BufReader::buffer	9 8192	panic
+std::io::copy	9 0	panic
+std::io::copy	9 4	panic
+std::io::copy	9 buffers 100 8192	panic
+std::io::Write::write_all	0	() 5 | abcde
+std::io::LineWriter::with_capacity	0 0 1	()6  16 1  6 1 | abcdefg
+std::io::LineWriter::with_capacity	0 0 3	()1 1  31 1 3  ()1 1 3  1 1 3 | /abc/
+std::io::LineWriter::with_capacity	0 3 1	()6  16  6 1 | abcdefg
+std::io::LineWriter::with_capacity	0 3 3	()1  31 1 3  ()1 1 3  1 1 3 | /abc/
+std::io::LineWriter::with_capacity	0 5 1	()6  16  6 1 | abcdefg
+std::io::LineWriter::with_capacity	0 5 3	()1  31 1 3  ()1 1 3  1 1 3 | /abc/
+std::io::LineWriter::with_capacity	0 100 1	() 1 7 | abcdefg
+std::io::LineWriter::with_capacity	0 100 3	()1  31 1 3  ()1 1 3  1 1 3 | /abc/
+std::io::BufWriter::with_capacity	1 0 1	()0 10 6 4 3 1 | abcdefg
+std::io::BufWriter::with_capacity	1 0 3	()0 10 ()0 2 3 | /ab
+std::io::BufWriter::with_capacity	1 3 1	()0 11 6 4 3 1 | abcdefg
+std::io::BufWriter::with_capacity	1 3 3	()2 10 ()0 2 3 | /ab
+std::io::BufWriter::with_capacity	1 5 1	()0 11 6 4 3 1 | abcdefg
+std::io::BufWriter::with_capacity	1 5 3	()2 35 ()5 5 3 2 | /abc/
+std::io::BufWriter::with_capacity	1 100 1	()6 17 7 5 4 | abcdefg
+std::io::BufWriter::with_capacity	1 100 3	()2 35 ()5 5 3 2 | /abc/
+std::io::LineWriter::with_capacity	2 0 0	()2 2  <Interrupted operation interrupted>2 2 1  ()2 2 1 1  42 2 1 1 4  ()2 2 1 1 4 1  2 2 1 1 4 1 | abdefghi
+std::io::LineWriter::with_capacity	2 0 2	()3 3  <Interrupted operation interrupted>3 3 1  ()3 3 1 2 1  13 3 1 2 1 1  ()3 3 1 2 1 1 10 12  3 3 1 2 1 1 10 12 | ab/d/e/long line/and the rest
+std::io::LineWriter::with_capacity	2 3 0	() 1 ()3 3  43 3 1 1 4  ()3 3 1 1 4  3 3 1 1 4 1 | abcdefghi
+std::io::LineWriter::with_capacity	2 3 2	()3 3  13 3  ()3 3 3 3  13 3 3 3 1 1  ()3 3 3 3 1 1 10 12  3 3 3 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	2 5 0	() 1 () 44 4 1 1  ()4 4 1 1  4 4 1 1 5 | abcdefghi
+std::io::LineWriter::with_capacity	2 5 2	()3 3  13 3  ()3 3 3 3  13 3 3 3 1 1  ()3 3 3 3 1 1 10 12  3 3 3 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	2 100 0	() 1 () 4 () 9 9 6 6 | abcdefghi
+std::io::LineWriter::with_capacity	2 100 2	()3 3  13 3  ()3 3 3 3  13 3 3 3 1 1  ()3 3 3 3 1 1 10  3 3 3 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	3 0 0	<Other refused>0 10 ()0 40 ()0 2 1 1 1 4 1 | acdefghi
+std::io::BufWriter::with_capacity	3 0 2	<Other refused>0 10 ()0 10 ()0 3 2 1 3 1 22 | acd/e/long line/and the rest
+std::io::BufWriter::with_capacity	3 3 0	()2 13 <Other refused>2 40 ()1 3 2 2 4 1 | abcefghi
+std::io::BufWriter::with_capacity	3 3 2	<Other refused>0 11 ()0 11 ()0 3 2 1 3 1 22 | acd/e/long line/and the rest
+std::io::BufWriter::with_capacity	3 5 0	()2 13 ()4 <Other refused>3 ()4 4 3 4 | abcdi
+std::io::BufWriter::with_capacity	3 5 2	()3 14 <Other refused>3 14 ()0 4 3 4 22 | ab/c/long line/and the rest
+std::io::BufWriter::with_capacity	3 100 0	()2 13 ()4 48 ()9 refused false9 8 | a
+std::io::BufWriter::with_capacity	3 100 2	()3 14 ()7 18 ()30 refused false30 29 | a
+std::io::Write::write_all	4	<WriteZero failed to write whole buffer> 5 | 
+std::io::LineWriter::with_capacity	4 0 1	<WriteZero failed to write whole buffer>6  16 1  6 1 | g
+std::io::LineWriter::with_capacity	4 0 3	<WriteZero failed to write whole buffer>1  31 3  ()1 3  1 3 | bc/
+std::io::LineWriter::with_capacity	4 3 1	<WriteZero failed to write whole buffer>6  16  6 1 | g
+std::io::LineWriter::with_capacity	4 3 3	<WriteZero failed to write whole buffer>1  31 3  ()1 3  1 3 | bc/
+std::io::LineWriter::with_capacity	4 5 1	<WriteZero failed to write whole buffer>6  16  6 1 | g
+std::io::LineWriter::with_capacity	4 5 3	<WriteZero failed to write whole buffer>1  31 3  ()1 3  1 3 | bc/
+std::io::LineWriter::with_capacity	4 100 1	() 1 failed to write the buffered data true7 | 
+std::io::LineWriter::with_capacity	4 100 3	<WriteZero failed to write whole buffer>1  31 3  ()1 3  1 3 | bc/
+std::io::BufWriter::with_capacity	5 0 1	panic
+std::io::BufWriter::with_capacity	5 0 3	panic
+std::io::BufWriter::with_capacity	5 3 1	panic
+std::io::BufWriter::with_capacity	5 3 3	panic
+std::io::BufWriter::with_capacity	5 5 1	panic
+std::io::BufWriter::with_capacity	5 5 3	panic
+std::io::BufWriter::with_capacity	5 100 1	panic
+std::io::BufWriter::with_capacity	5 100 3	panic
+core::ops::Drop::drop	BufWriter	6 4 | ab/cde
+std::io::Seek::seek	a Cursor over a slice 0	1 2 3 [98, 10] 6 2 8 [169, 102] 9 0 9 [169, 102] 14 0 14 [169, 102] <InvalidInput invalid seek to a negative or overflowing position> 0 14 [169, 102] <InvalidInput invalid seek to a negative or overflowing position> 0 14 [169, 102] 18446744073709551615 0 18446744073709551615 [169, 102] <InvalidInput invalid seek to a negative or overflowing position> 0 18446744073709551615 [169, 102] 0 2 2 [97, 98] 1 x/ 3 5 [99, 100, 195, 169, 102] 8 () "4" 4 <UnexpectedEof failed to fill whole buffer> 8 8 10 8
+std::io::Seek::seek	a Cursor over a slice 2	1 0 1 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 1 [0, 0] 2 0 2 [0, 0] 7 0 7 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 7 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 7 [0, 0] 18446744073709551615 0 18446744073709551615 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 18446744073709551615 [0, 0] 0 1 1 [97, 0] 0 x 1 0 [] 1 <UnexpectedEof failed to fill whole buffer> "0" 1 <UnexpectedEof failed to fill whole buffer> 1 1 2 1
+std::io::Cursor::set_position	writes into a Vec at 0 0	2 () 4 [65, 66, 99, 100, 111] () 8
+std::io::Cursor::set_position	writes into a Vec at 2 20	2 () 6 [104, 101, 65, 66, 99, 100] () 20
+std::io::Cursor::set_position	writes into a slice at 5	0 <WriteZero failed to write whole buffer> 5 [104, 101, 108, 108, 111]
+core::clone::Clone::clone	Cursor	Cursor { inner: [97, 98, 99], pos: 1 } Cursor { inner: [97, 120, 99], pos: 2 } false
+std::io::BufReader::seek_relative	1 4	1 [49, 50, 51] 4, () [50, 51] 4, () [49, 50, 51] 4, () [] 6, 6 [] 6, <InvalidInput invalid seek to a negative or overflowing position> [] 6, () [] 105, 105 [] 105, 
+std::io::BufReader::seek_relative	2 100	2 [50, 51, 52, 53, 54, 55, 56, 57] 10, <InvalidInput invalid seek to a negative or overflowing position> [] 2, 2 [] 2, 2 [52, 53, 54, 55, 56, 57] 10, 4 [52, 53, 54, 55, 56, 57] 10, 
+std::io::Take::set_limit	moves 3	<InvalidInput invalid input parameter> 7 0, 2 5 2, 2 5 2, <InvalidInput invalid input parameter> 5 2, 2 3 4, 4 3 4, 
+std::io::Read::chain	lines  x	(0, None) 1 0 0 1 0 2
+std::io::repeat	all	3 [7, 7, 7] <OutOfMemory out of memory> <OutOfMemory out of memory> Repeat { .. }
+std::io::Write::write	a Vec	2 () () [97, 98, 99, 100] 8
+std::io::Read::read_to_string	0  0	5 abcde 8 32 5 3 
+std::io::Read::read_to_string	0  40	5 abcde 40 40 37 35 
+std::io::Read::read_to_string	0  9000	5 abcde 9000 8192 8192 8192 
+std::io::BufReader::with_capacity	lines 0 1	"abcde" 1 1 1 1 1 1 1  []
+std::io::BufReader::with_capacity	lines 0 16	"abcde" 16 16 16 16  []
+std::io::BufRead::read_until	0	5 0 0 [45, 97, 98, 99, 100, 101] - 1 4 4 4 4 
+std::io::copy	0 1	5 8192 8192 8192  3 1 2 | abcde
+std::io::copy	0 5	panic
+std::io::copy	0 buffers 8192 9000	5 9000 8997 8995  5 | 
+std::io::Read::read_to_string	1  0	0  0 32 
+std::io::Read::read_to_string	1  40	0  40 40 
+std::io::Read::read_to_string	1  9000	0  9000 8192 
+std::io::BufReader::with_capacity	lines 1 1	1  []
+std::io::BufReader::with_capacity	lines 1 16	16  []
+std::io::BufRead::read_until	1	0 0 0 [45] - 1 4 4 4 
+std::io::copy	1 1	0 8192  | 
+std::io::copy	1 5	0 8192  | 
+std::io::copy	1 buffers 8192 9000	0 9000  0 | 
+std::io::Read::read_to_string	2  0	3 abc 8 32 32 6 6 5 
+std::io::Read::read_to_string	2  40	3 abc 40 40 40 38 38 37 
+std::io::Read::read_to_string	2  9000	3 abc 9000 8192 8192 8192 8192 8192 
+std::io::BufReader::with_capacity	lines 2 1	"abc" 1 1 1 1 1 1 1  []
+std::io::BufReader::with_capacity	lines 2 16	"abc" 16 16 16 16 16 16  []
+std::io::BufRead::read_until	2	3 0 0 [45, 97, 98, 99] - 1 4 4 4 4 4 4 4 
+std::io::copy	2 1	3 8192 8192 8192 8192 8192  2 1 | abc
+std::io::copy	2 5	panic
+std::io::copy	2 buffers 8192 9000	3 9000 9000 8998 8998 8997  3 | 
+std::io::Read::read_to_string	3  0	<Other refused> ab 8 32 6 
+std::io::Read::read_to_string	3  40	<Other refused> ab 40 40 38 
+std::io::Read::read_to_string	3  9000	<Other refused> ab 9000 8192 8192 
+std::io::BufReader::with_capacity	lines 3 1	<Other refused> "c" 1 1 1 1 1 1  []
+std::io::BufReader::with_capacity	lines 3 16	<Other refused> "c" 16 16 16 16 16  []
+std::io::BufRead::read_until	3	<Other refused> 1 0 [45, 97, 98] - 1 4 4 4 4 4 
+std::io::copy	3 1	<Other refused> 8192 8192  2 | ab
+std::io::copy	3 5	panic
+std::io::copy	3 buffers 8192 9000	<Other refused> 9000 8998  2 | 
+std::io::Read::read_to_string	4  0	1 a 8 32 7 
+std::io::Read::read_to_string	4  40	1 a 40 40 39 
+std::io::Read::read_to_string	4  9000	1 a 9000 8192 8192 
+std::io::BufReader::with_capacity	lines 4 1	"a" "b" 1 1 1 1 1  []
+std::io::BufReader::with_capacity	lines 4 16	"a" "b" 16 16 16 16 16  []
+std::io::BufRead::read_until	4	1 1 0 [45, 97] - 1 4 4 4 4 4 
+std::io::copy	4 1	1 8192 8192  1 | a
+std::io::copy	4 5	panic
+std::io::copy	4 buffers 8192 9000	1 9000 8999  1 | 
+std::io::Read::read_to_string	5  0	64 hello world this is longer than thirty two bytes of textand more 128 32 32 8 64 
+std::io::Read::read_to_string	5  40	64 hello world this is longer than thirty two bytes of textand more 80 40 32 24 16 
+std::io::Read::read_to_string	5  9000	64 hello world this is longer than thirty two bytes of textand more 9000 8192 8192 8192 
+std::io::BufReader::with_capacity	lines 5 1	"hello world this is longer than thirty two bytes of textand more" 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1  []
+std::io::BufReader::with_capacity	lines 5 16	"hello world this is longer than thirty two bytes of textand more" 16 16 16 16 16 16 16  []
+std::io::BufRead::read_until	5	2 1 61 [45, 104, 101] -lo world this is longer than thirty two bytes of textand more 64 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 
+std::io::copy	5 1	64 8192 8192 8192  56 54 53 8 | hello world this is longer than thirty two bytes of textand more
+std::io::copy	5 5	panic
+std::io::copy	5 buffers 8192 9000	64 9000 8944 8936  64 | 
+std::io::Read::read_to_string	6  0	70 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 128 32 32 64 58 
+std::io::Read::read_to_string	6  40	70 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 80 40 32 10 
+std::io::Read::read_to_string	6  9000	70 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 9000 8192 8192 
+std::io::BufReader::with_capacity	lines 6 1	"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1  []
+std::io::BufReader::with_capacity	lines 6 16	"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 16 16 16 16 16 16 16  []
+std::io::BufRead::read_until	6	70 0 0 [45, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] - 1 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 
+std::io::copy	6 1	70 8192 8192  70 68 67 | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+std::io::copy	6 5	panic
+std::io::copy	6 buffers 8192 9000	70 9000 8930  70 | 
+std::io::Read::read_to_string	7  0	65 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc 126 32 32 63 62 61 
+std::io::Read::read_to_string	7  40	65 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc 80 40 9 32 16 15 
+std::io::Read::read_to_string	7  9000	65 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc 9000 8192 8192 8192 8192 
+std::io::BufReader::with_capacity	lines 7 1	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc" 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1  []
+std::io::BufReader::with_capacity	lines 7 16	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc" 16 16 16 16 16 16 16 16  []
+std::io::BufRead::read_until	7	65 0 0 [45, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] - 1 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 
+std::io::copy	7 1	65 8192 8192 8192 8192  31 29 28 33 1 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+std::io::copy	7 5	panic
+std::io::copy	7 buffers 8192 9000	65 9000 8969 8936 8935  65 | 
+std::io::Read::read_to_string	8  0	9 /a/b~/end 40 32 7 4 2 32 31 
+std::io::Read::read_to_string	8  40	9 /a/b~/end 40 40 39 36 34 31 
+std::io::Read::read_to_string	8  9000	9 /a/b~/end 9000 8192 8192 8192 8192 8192 
+std::io::BufReader::with_capacity	lines 8 1	"" "a" "b" "end" 1 1 1 1 1 1 1 1 1 1 1  []
+std::io::BufReader::with_capacity	lines 8 16	"" "a" "b" "end" 16 16 16 16 16 16  []
+std::io::BufRead::read_until	8	7 2 0 [45, 10, 97, 10, 98, 13, 10, 101] - 1 4 4 4 4 4 4 
+std::io::copy	8 1	9 8192 8192 8192 8192 8192  1 3 2 2 3 | /a/b~/end
+std::io::copy	8 5	panic
+std::io::copy	8 buffers 8192 9000	9 9000 8999 8996 8994 8991  9 | 
+std::io::Read::read_to_string	9  0	panic
+std::io::Read::read_to_string	9  40	panic
+std::io::Read::read_to_string	9  9000	panic
+std::io::BufReader::with_capacity	lines 9 1	panic
+std::io::BufReader::with_capacity	lines 9 16	panic
+std::io::BufRead::read_until	9	panic
+std::io::copy	9 1	panic
+std::io::copy	9 5	panic
+std::io::copy	9 buffers 8192 9000	panic
+std::io::BufWriter::with_capacity	0 0 0	()0 10 ()0 40 ()0 2 1 1 4 1 | abcdefghi
+std::io::BufWriter::with_capacity	0 0 2	()0 10 ()0 10 ()0 3 1 3 1 22 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	0 3 0	()2 13 ()1 40 ()1 3 1 4 1 | abcdefghi
+std::io::BufWriter::with_capacity	0 3 2	()0 11 ()0 11 ()0 3 1 3 1 22 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	0 5 0	()2 13 ()4 44 ()5 4 5 | abcdefghi
+std::io::BufWriter::with_capacity	0 5 2	()3 14 ()3 14 ()0 4 4 22 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	0 100 0	()2 13 ()4 48 ()9 9 | abcdefghi
+std::io::BufWriter::with_capacity	0 100 2	()3 14 ()7 18 ()30 30 | ab/cd/e/long line/and the rest
+std::io::Write::write_all	1	() 5 3 2 | abcde
+std::io::LineWriter::with_capacity	1 0 1	()6 4 3  16 4 3 1  6 4 3 1 | abcdefg
+std::io::LineWriter::with_capacity	1 0 3	()1 1  31 1 3  ()1 1 3  1 1 3 | /abc/
+std::io::LineWriter::with_capacity	1 3 1	()6 4 3  16 4 3  6 4 3 1 | abcdefg
+std::io::LineWriter::with_capacity	1 3 3	()1  31 1 3  ()1 1 3  1 1 3 | /abc/
+std::io::LineWriter::with_capacity	1 5 1	()6 4 3  16 4 3  6 4 3 1 | abcdefg
+std::io::LineWriter::with_capacity	1 5 3	()1  31 1 3  ()1 1 3  1 1 3 | /abc/
+std::io::LineWriter::with_capacity	1 100 1	() 1 7 5 4 | abcdefg
+std::io::LineWriter::with_capacity	1 100 3	()1  31 1 3  ()1 1 3  1 1 3 | /abc/
+std::io::BufWriter::with_capacity	2 0 1	()0 10 6 6 3 3 1 | abcdefg
+std::io::BufWriter::with_capacity	2 0 3	()0 <Interrupted operation interrupted>0 ()0 2 2 3 | /a
+std::io::BufWriter::with_capacity	2 3 1	()0 11 6 6 3 3 1 | abcdefg
+std::io::BufWriter::with_capacity	2 3 3	()2 <Interrupted operation interrupted>0 ()0 2 2 3 | /a
+std::io::BufWriter::with_capacity	2 5 1	()0 11 6 6 3 3 1 | abcdefg
+std::io::BufWriter::with_capacity	2 5 3	()2 35 ()5 5 5 2 2 | /abc/
+std::io::BufWriter::with_capacity	2 100 1	()6 17 7 7 4 4 | abcdefg
+std::io::BufWriter::with_capacity	2 100 3	()2 35 ()5 5 5 2 2 | /abc/
+std::io::LineWriter::with_capacity	3 0 0	<Other refused>2 1  12 1 1  ()2 1 1 1  42 1 1 1 4  ()2 1 1 1 4 1  2 1 1 1 4 1 | acdefghi
+std::io::LineWriter::with_capacity	3 0 2	<Other refused>3 2  13 2 1  ()3 2 1 2 1  13 2 1 2 1 1  ()3 2 1 2 1 1 10 12  3 2 1 2 1 1 10 12 | acd/e/long line/and the rest
+std::io::LineWriter::with_capacity	3 3 0	() 1 <Other refused>3 2  43 2 2 4  ()3 2 2 4  3 2 2 4 1 | abcefghi
+std::io::LineWriter::with_capacity	3 3 2	<Other refused>3 2  13 2  ()3 2 3  13 2 3 1 1  ()3 2 3 1 1 10 12  3 2 3 1 1 10 12 | acd/e/long line/and the rest
+std::io::LineWriter::with_capacity	3 5 0	() 1 () <Other refused>4 3  ()4 3  4 3 4 | abcdi
+std::io::LineWriter::with_capacity	3 5 2	<Other refused>3 2  13 2  ()3 2 3  13 2 3 1 1  ()3 2 3 1 1 10 12  3 2 3 1 1 10 12 | acd/e/long line/and the rest
+std::io::LineWriter::with_capacity	3 100 0	() 1 () 4 () refused false9 8 | a
+std::io::LineWriter::with_capacity	3 100 2	<Other refused>3 2  13 2  ()3 2 3  13 2 3 1 1  ()3 2 3 1 1 10  3 2 3 1 1 10 12 | acd/e/long line/and the rest
+std::io::BufWriter::with_capacity	4 0 0	<WriteZero failed to write whole buffer>0 10 ()0 40 ()0 2 1 1 4 1 | cdefghi
+std::io::BufWriter::with_capacity	4 0 2	<WriteZero failed to write whole buffer>0 10 ()0 10 ()0 3 1 3 1 22 | cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	4 3 0	()2 13 <WriteZero failed to write the buffered data>3 40 ()1 3 3 4 1 | abcefghi
+std::io::BufWriter::with_capacity	4 3 2	<WriteZero failed to write whole buffer>0 11 ()0 11 ()0 3 1 3 1 22 | cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	4 5 0	()2 13 ()4 <WriteZero failed to write the buffered data>4 ()5 4 5 | abcdi
+std::io::BufWriter::with_capacity	4 5 2	()3 14 <WriteZero failed to write the buffered data>4 15 ()0 4 5 22 | ab/c/long line/and the rest
+std::io::BufWriter::with_capacity	4 100 0	()2 13 ()4 48 ()9 failed to write the buffered data true9 | 
+std::io::BufWriter::with_capacity	4 100 2	()3 14 ()7 18 ()30 failed to write the buffered data true30 | 
+std::io::Write::write_all	5	panic
+std::io::LineWriter::with_capacity	5 0 1	panic
+std::io::LineWriter::with_capacity	5 0 3	panic
+std::io::LineWriter::with_capacity	5 3 1	panic
+std::io::LineWriter::with_capacity	5 3 3	panic
+std::io::LineWriter::with_capacity	5 5 1	panic
+std::io::LineWriter::with_capacity	5 5 3	panic
+std::io::LineWriter::with_capacity	5 100 1	panic
+std::io::LineWriter::with_capacity	5 100 3	panic
+core::ops::Drop::drop	LineWriter	3 1 3 | ab/cde
+std::io::Seek::seek	a Cursor over a Vec 1	1 0 1 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 1 [0, 0] 2 0 2 [0, 0] 7 0 7 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 7 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 7 [0, 0] 18446744073709551615 0 18446744073709551615 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 18446744073709551615 [0, 0] 0 0 0 [0, 0] 0 x 0 0 [] 0 <UnexpectedEof failed to fill whole buffer> "0" 0 <UnexpectedEof failed to fill whole buffer> 0 0 1 0
+std::io::Seek::seek	a Cursor over a Vec 3	1 2 3 [120, 120] 398 2 400 [120, 120] 401 0 401 [120, 120] 406 0 406 [120, 120] 356 2 358 [120, 120] <InvalidInput invalid seek to a negative or overflowing position> 2 360 [120, 120] 18446744073709551615 0 18446744073709551615 [120, 120] <InvalidInput invalid seek to a negative or overflowing position> 0 18446744073709551615 [120, 120] 0 2 2 [120, 120] 398 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 400 0 [] 400 () "396" 4 () 300 400 799 400
+std::io::Cursor::set_position	writes into a Vec at 0 20	2 () 4 [65, 66, 99, 100, 111] () 20
+std::io::Cursor::set_position	writes into a slice at 2	2 <WriteZero failed to write whole buffer> 5 [104, 101, 65, 66, 99]
+std::io::Cursor::set_position	writes into a Vec at 9 0	2 () 13 [104, 101, 108, 108, 111, 0, 0, 0, 0, 65, 66, 99, 100] () 16
+std::io::BufReader::seek_relative	0 4	3 [51] 4, 5 [] 5, 2 [] 2, 11 [] 11, 11 [] 11, 0 [] 0, 9 [] 9, <InvalidInput invalid seek to a negative or overflowing position> [] 9, 
+std::io::BufReader::seek_relative	1 100	1 [49, 50, 51, 52, 53, 54, 55, 56, 57] 10, () [50, 51, 52, 53, 54, 55, 56, 57] 10, () [49, 50, 51, 52, 53, 54, 55, 56, 57] 10, () [54, 55, 56, 57] 10, 6 [54, 55, 56, 57] 10, <InvalidInput invalid seek to a negative or overflowing position> [54, 55, 56, 57] 10, () [] 105, 105 [] 105, 
+std::io::Take::set_limit	moves 2	2 5 2, <InvalidInput invalid input parameter> 5 2, 2 5 2, 2 3 4, 4 3 4, 
+std::io::BufWriter::get_ref	moves	5 7 Cursor { inner: [97, 98, 50, 51, 52, 99, 100, 55, 56, 57], pos: 7 }
+std::io::Read::chain	lines 615c6e b	(0, None) 2 1 0 3 2 2
+std::io::sink	all	3 () ()
+std::io::SeekFrom::Start	shown	Start(18446744073709551615) End(-1) Current(2) false true
+std::io::Read::read_to_end	0 xy 0	5 [120, 121, 97, 98, 99, 100, 101] 8 32 3 1 
+std::io::Read::read_to_end	0 xy 100	5 [120, 121, 97, 98, 99, 100, 101] 100 98 95 93 
+std::io::Read::read_exact	0	() [97, 98, 99, 100] 4 1 
+std::io::BufReader::buffer	0 1	2[] () 010 [95, 101] + 1 8 2 2 1 32 6 32 
+std::io::BufReader::buffer	0 16	2[99] () 110 [95, 101] + 16 8 16 16 32 32 
+std::io::BufRead::split	0	[97, 98, 99, 100]
+std::io::copy	0 2	5 8192 8192 8192  3 3 2 2 | abcde
+std::io::copy	0 buffers 8192 100	5 8192 8192 8192  5 | 
+std::io::copy	0 into a Vec	5 32 3 1  7 8
+std::io::Read::read_to_end	1 xy 0	0 [120, 121] 8 32 
+std::io::Read::read_to_end	1 xy 100	0 [120, 121] 100 98 
+std::io::Read::read_exact	1	<UnexpectedEof failed to fill whole buffer> [0, 0, 0, 0] 4 
+std::io::BufReader::buffer	1 1	0[] <UnexpectedEof failed to fill whole buffer> 000 [95] + 1 1 2 2 32 32 
+std::io::BufReader::buffer	1 16	0[] <UnexpectedEof failed to fill whole buffer> 000 [95] + 16 1 16 16 32 32 
+std::io::BufRead::split	1	
+std::io::copy	1 2	0 8192  | 
+std::io::copy	1 buffers 8192 100	0 8192  0 | 
+std::io::copy	1 into a Vec	0 32  2 2
+std::io::Read::read_to_end	2 xy 0	3 [120, 121, 97, 98, 99] 8 32 32 4 4 3 
+std::io::Read::read_to_end	2 xy 100	3 [120, 121, 97, 98, 99] 100 98 98 96 96 95 
+std::io::Read::read_exact	2	<UnexpectedEof failed to fill whole buffer> [97, 98, 99, 0] 4 4 2 2 1 
+std::io::BufReader::buffer	2 1	<Interrupted operation interrupted>[] () 010 [95, 99] + 1 8 2 2 32 32 6 32 
+std::io::BufReader::buffer	2 16	<Interrupted operation interrupted>[] () 010 [95, 99] + 16 8 16 16 32 32 6 32 
+std::io::BufRead::split	2	[97, 98, 99]
+std::io::copy	2 2	3 8192 8192 8192 8192 8192  2 2 1 1 | abc
+std::io::copy	2 buffers 8192 100	3 8192 8192 8192 8192 8192  3 | 
+std::io::copy	2 into a Vec	3 32 32 4 4 3  5 8
+std::io::Read::read_to_end	3 xy 0	<Other refused> [120, 121, 97, 98] 8 32 4 
+std::io::Read::read_to_end	3 xy 100	<Other refused> [120, 121, 97, 98] 100 98 96 
+std::io::Read::read_exact	3	<Other refused> [97, 98, 0, 0] 4 2 
+std::io::BufReader::buffer	3 1	2[] <Other refused> 010 [95, 99] + 1 8 2 2 32 6 32 
+std::io::BufReader::buffer	3 16	2[] <Other refused> 010 [95, 99] + 16 8 16 16 32 6 32 
+std::io::BufRead::split	3	<Other refused> [99]
+std::io::copy	3 2	<Other refused> 8192 8192  2 2 | ab
+std::io::copy	3 buffers 8192 100	<Other refused> 8192 8192  2 | 
+std::io::copy	3 into a Vec	<Other refused> 32 4  4 8
+std::io::Read::read_to_end	4 xy 0	1 [120, 121, 97] 8 32 5 
+std::io::Read::read_to_end	4 xy 100	1 [120, 121, 97] 100 98 97 
+std::io::Read::read_exact	4	<UnexpectedEof failed to fill whole buffer> [97, 0, 0, 0] 4 3 
+std::io::BufReader::buffer	4 1	1[] <UnexpectedEof failed to fill whole buffer> 010 [95, 98] + 1 8 2 2 32 6 32 
+std::io::BufReader::buffer	4 16	1[] <UnexpectedEof failed to fill whole buffer> 010 [95, 98] + 16 8 16 16 32 6 32 
+std::io::BufRead::split	4	[97] [98]
+std::io::copy	4 2	1 8192 8192  1 1 | a
+std::io::copy	4 buffers 8192 100	1 8192 8192  1 | 
+std::io::copy	4 into a Vec	1 32 5  3 8
+std::io::Read::read_to_end	5 xy 0	64 [120, 121, 104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] 68 32 34 10 2 
+std::io::Read::read_to_end	5 xy 100	64 [120, 121, 104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] 100 98 42 34 
+std::io::Read::read_exact	5	() [104, 101, 108, 108] 4 
+std::io::BufReader::buffer	5 1	2[] () 0600 [95, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] + 1 66 2 2 32 33 13 5 32 
+std::io::BufReader::buffer	5 16	2[108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115] () 12600 [95, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] + 16 90 16 32 45 37 29 32 
+std::io::BufRead::split	5	[104] [108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103] [114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116] [115, 32, 111, 102, 32, 116] [120, 116, 97, 110, 100, 32, 109, 111, 114]
+std::io::copy	5 2	64 8192 8192 8192  56 56 53 53 8 | hello world this is longer than thirty two bytes of textand more
+std::io::copy	5 buffers 8192 100	64 8192 8192 8192  64 | 
+std::io::copy	5 into a Vec	64 32 34 10 2  66 68
+std::io::Read::read_to_end	6 xy 0	70 [120, 121, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] 136 32 34 68 64 
+std::io::Read::read_to_end	6 xy 100	70 [120, 121, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] 100 98 28 
+std::io::Read::read_exact	6	() [120, 120, 120, 120] 4 
+std::io::BufReader::buffer	6 1	2[] () 0660 [95, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] + 1 132 2 2 32 33 66 65 32 
+std::io::BufReader::buffer	6 16	2[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] () 12660 [95, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] + 16 90 16 32 45 23 32 
+std::io::BufRead::split	6	[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120]
+std::io::copy	6 2	70 8192 8192  70 70 67 67 | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+std::io::copy	6 buffers 8192 100	70 8192 8192  70 | 
+std::io::copy	6 into a Vec	70 32 34 68 64  72 136
+std::io::Read::read_to_end	7 xy 0	65 [120, 121, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] 132 32 33 66 65 
+std::io::Read::read_to_end	7 xy 100	65 [120, 121, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] 100 98 67 34 33 
+std::io::Read::read_exact	7	() [97, 97, 97, 97] 4 
+std::io::BufReader::buffer	7 1	2[] () 0610 [95, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] + 1 120 2 2 32 32 60 59 58 32 
+std::io::BufReader::buffer	7 16	2[97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97] () 12610 [95, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] + 16 120 16 32 32 60 59 58 32 
+std::io::BufRead::split	7	[97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99]
+std::io::copy	7 2	65 8192 8192 8192 8192  31 31 28 28 33 1 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+std::io::copy	7 buffers 8192 100	65 8192 8192 8192 8192  65 | 
+std::io::copy	7 into a Vec	65 32 33 66 65  67 132
+std::io::Read::read_to_end	8 xy 0	9 [120, 121, 10, 97, 10, 98, 13, 10, 101, 110, 100] 16 32 5 2 32 5 
+std::io::Read::read_to_end	8 xy 100	9 [120, 121, 10, 97, 10, 98, 13, 10, 101, 110, 100] 100 98 97 94 92 89 
+std::io::Read::read_exact	8	() [10, 97, 10, 98] 4 3 
+std::io::BufReader::buffer	8 1	1[] () 060 [95, 98, 13, 10, 101, 110, 100] + 1 8 2 2 32 6 4 1 32 
+std::io::BufReader::buffer	8 16	1[] () 160 [95, 98, 13, 10, 101, 110, 100] + 16 8 16 16 32 4 1 32 
+std::io::BufRead::split	8	[10, 97, 10, 98, 13, 10] [110, 100]
+std::io::copy	8 2	9 8192 8192 8192 8192 8192  1 1 3 3 2 3 | /a/b~/end
+std::io::copy	8 buffers 8192 100	9 8192 8192 8192 8192 8192  9 | 
+std::io::copy	8 into a Vec	9 32 5 2 32 29  11 40
+std::io::Read::read_to_end	9 xy 0	panic
+std::io::Read::read_to_end	9 xy 100	panic
+std::io::Read::read_exact	9	panic
+std::io::BufReader::buffer	9 1	panic
+std::io::BufReader::buffer	9 16	panic
+std::io::BufRead::split	9	panic
+std::io::copy	9 2	panic
+std::io::copy	9 buffers 8192 100	panic
+std::io::copy	9 into a Vec	panic
+std::io::LineWriter::with_capacity	0 0 0	()2  12 1  ()2 1 1  42 1 1 4  ()2 1 1 4 1  2 1 1 4 1 | abcdefghi
+std::io::LineWriter::with_capacity	0 0 2	()3  13 1  ()3 1 2 1  13 1 2 1 1  ()3 1 2 1 1 10 12  3 1 2 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	0 3 0	() 1 ()3  43 1 4  ()3 1 4  3 1 4 1 | abcdefghi
+std::io::LineWriter::with_capacity	0 3 2	()3  13  ()3 3  13 3 1 1  ()3 3 1 1 10 12  3 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	0 5 0	() 1 () 44  ()4  4 5 | abcdefghi
+std::io::LineWriter::with_capacity	0 5 2	()3  13  ()3 3  13 3 1 1  ()3 3 1 1 10 12  3 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	0 100 0	() 1 () 4 () 9 | abcdefghi
+std::io::LineWriter::with_capacity	0 100 2	()3  13  ()3 3  13 3 1 1  ()3 3 1 1 10  3 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	1 0 0	()0 10 ()0 40 ()0 2 1 1 4 1 | abcdefghi
+std::io::BufWriter::with_capacity	1 0 2	()0 10 ()0 10 ()0 3 1 1 3 1 22 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	1 3 0	()2 13 ()1 40 ()1 3 1 1 4 1 | abcdefghi
+std::io::BufWriter::with_capacity	1 3 2	()0 11 ()0 11 ()0 3 1 1 3 1 22 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	1 5 0	()2 13 ()4 44 ()5 4 2 1 5 | abcdefghi
+std::io::BufWriter::with_capacity	1 5 2	()3 14 ()3 14 ()0 4 2 1 4 22 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	1 100 0	()2 13 ()4 48 ()9 9 7 6 | abcdefghi
+std::io::BufWriter::with_capacity	1 100 2	()3 14 ()7 18 ()30 30 28 27 | ab/cd/e/long line/and the rest
+std::io::Write::write_all	2	() 5 5 2 2 | abcde
+std::io::LineWriter::with_capacity	2 0 1	()6 6 3 3  16 6 3 3 1  6 6 3 3 1 | abcdefg
+std::io::LineWriter::with_capacity	2 0 3	()1 1 1 1  31 1 1 1 3  ()1 1 1 1 3  1 1 1 1 3 | /abc/
+std::io::LineWriter::with_capacity	2 3 1	()6 6 3 3  16 6 3 3  6 6 3 3 1 | abcdefg
+std::io::LineWriter::with_capacity	2 3 3	()1 1  31 1 1 1 3  ()1 1 1 1 3  1 1 1 1 3 | /abc/
+std::io::LineWriter::with_capacity	2 5 1	()6 6 3 3  16 6 3 3  6 6 3 3 1 | abcdefg
+std::io::LineWriter::with_capacity	2 5 3	()1 1  31 1 1 1 3  ()1 1 1 1 3  1 1 1 1 3 | /abc/
+std::io::LineWriter::with_capacity	2 100 1	() 1 7 7 4 4 | abcdefg
+std::io::LineWriter::with_capacity	2 100 3	()1 1  31 1 1 1 3  ()1 1 1 1 3  1 1 1 1 3 | /abc/
+std::io::BufWriter::with_capacity	3 0 1	<Other refused>0 10 6 5 1 | ag
+std::io::BufWriter::with_capacity	3 0 3	<Other refused>0 30 ()0 2 1 3 | /bc/
+std::io::BufWriter::with_capacity	3 3 1	<Other refused>0 11 6 5 1 | ag
+std::io::BufWriter::with_capacity	3 3 3	()2 <Other refused>1 ()1 2 1 1 | /a
+std::io::BufWriter::with_capacity	3 5 1	<Other refused>0 11 6 5 1 | ag
+std::io::BufWriter::with_capacity	3 5 3	()2 35 ()5 refused false5 4 | /
+std::io::BufWriter::with_capacity	3 100 1	()6 17 refused false7 6 | a
+std::io::BufWriter::with_capacity	3 100 3	()2 35 ()5 refused false5 4 | /
+std::io::LineWriter::with_capacity	4 0 0	<WriteZero failed to write whole buffer>2  12 1  ()2 1 1  42 1 1 4  ()2 1 1 4 1  2 1 1 4 1 | cdefghi
+std::io::LineWriter::with_capacity	4 0 2	<WriteZero failed to write whole buffer>3  13 1  ()3 1 2 1  13 1 2 1 1  ()3 1 2 1 1 10 12  3 1 2 1 1 10 12 | cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	4 3 0	() 1 <WriteZero failed to write the buffered data>3  43 3 4  ()3 3 4  3 3 4 1 | abcefghi
+std::io::LineWriter::with_capacity	4 3 2	<WriteZero failed to write whole buffer>3  13  ()3 3  13 3 1 1  ()3 3 1 1 10 12  3 3 1 1 10 12 | cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	4 5 0	() 1 () <WriteZero failed to write the buffered data>4  ()4  4 5 | abcdi
+std::io::LineWriter::with_capacity	4 5 2	<WriteZero failed to write whole buffer>3  13  ()3 3  13 3 1 1  ()3 3 1 1 10 12  3 3 1 1 10 12 | cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	4 100 0	() 1 () 4 () failed to write the buffered data true9 | 
+std::io::LineWriter::with_capacity	4 100 2	<WriteZero failed to write whole buffer>3  13  ()3 3  13 3 1 1  ()3 3 1 1 10  3 3 1 1 10 12 | cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	5 0 0	panic
+std::io::BufWriter::with_capacity	5 0 2	panic
+std::io::BufWriter::with_capacity	5 3 0	panic
+std::io::BufWriter::with_capacity	5 3 2	panic
+std::io::BufWriter::with_capacity	5 5 0	panic
+std::io::BufWriter::with_capacity	5 5 2	panic
+std::io::BufWriter::with_capacity	5 100 0	panic
+std::io::BufWriter::with_capacity	5 100 2	panic
+std::io::BufWriter::into_parts	panicked	true 3 |  BufWriter inner writer panicked, what data remains unwritten is not known [97, 98, 99]
+std::io::LineWriter::new	lines	0 [97, 98, 10, 1] [97, 98, 10, 1, 99]
+std::io::Seek::seek	a Cursor over a slice 1	1 0 1 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 1 [0, 0] 2 0 2 [0, 0] 7 0 7 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 7 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 7 [0, 0] 18446744073709551615 0 18446744073709551615 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 18446744073709551615 [0, 0] 0 0 0 [0, 0] 0 x 0 0 [] 0 <UnexpectedEof failed to fill whole buffer> "0" 0 <UnexpectedEof failed to fill whole buffer> 0 0 1 0
+std::io::Seek::seek	a Cursor over a slice 3	1 2 3 [120, 120] 398 2 400 [120, 120] 401 0 401 [120, 120] 406 0 406 [120, 120] 356 2 358 [120, 120] <InvalidInput invalid seek to a negative or overflowing position> 2 360 [120, 120] 18446744073709551615 0 18446744073709551615 [120, 120] <InvalidInput invalid seek to a negative or overflowing position> 0 18446744073709551615 [120, 120] 0 2 2 [120, 120] 398 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 400 0 [] 400 () "396" 4 () 300 400 799 400
+std::io::Cursor::set_position	writes into a slice at 0	2 () 5 [65, 66, 99, 100, 101]
+std::io::Cursor::set_position	writes into a Vec at 5 0	2 () 9 [104, 101, 108, 108, 111, 65, 66, 99, 100] () 16
+std::io::Cursor::set_position	writes into a Vec at 9 20	2 () 13 [104, 101, 108, 108, 111, 0, 0, 0, 0, 65, 66, 99, 100] () 20
+std::io::BufReader::seek_relative	0 100	3 [51, 52, 53, 54, 55, 56, 57] 10, 5 [] 5, 2 [] 2, 11 [] 11, 11 [] 11, 0 [] 0, 9 [] 9, <InvalidInput invalid seek to a negative or overflowing position> [] 9, 
+std::io::Take::set_limit	moves 1	1 6 1, () 5 2, () 6 1, () 1 6, 6 1 6, <InvalidInput invalid input parameter> 1 6, <InvalidInput invalid input parameter> 1 6, 6 1 6, 
+std::io::BufReader::seek_relative	3 4	50 [] 50, 0 [] 50, 50 [] 50, () [] 1, 2 [51, 52] 5, 3 [51, 52] 5, 
+std::io::Read::chain	lines 615c6e62 c/nd	(0, None) 2 3 1 5 3 3
+core::iter::Iterator::size_hint	IoBytes	(42, Some(42)) (18446744073709551615, None) (0, Some(0)) (0, Some(0)) (10, Some(13))
+std::io::pipe	Windows both ends	"abcde" 0 1 BrokenPipe Some(232)
+std::io::Read::read_to_string	0 xy 0	5 xyabcde 8 32 3 1 
+std::io::Read::read_to_string	0 xy 100	5 xyabcde 100 98 95 93 
+std::io::Read::bytes	0	97 98 99 100 101
+std::io::BufReader::with_capacity	lines 0 3	"abcde" 3 3 3 3  []
+std::io::BufReader::with_capacity	lines 0 8192	"abcde" 8192 8192 8192 8192  []
+std::io::Read::chain	0	0 2 8 0 [99, 100, 101, 97, 98, 99, 100, 101] 0 2 32 7 5  32 2 32 32 
+std::io::copy	0 3	<Other refused> 8192  3 2 | a
+std::io::copy	0 buffers 9000 8192	5 9000 9000 9000  5 | 
+std::io::read_to_string	0	"abcde"
+std::io::Read::read_to_string	1 xy 0	0 xy 8 32 
+std::io::Read::read_to_string	1 xy 100	0 xy 100 98 
+std::io::Read::bytes	1	
+std::io::BufReader::with_capacity	lines 1 3	3  []
+std::io::BufReader::with_capacity	lines 1 8192	8192  []
+std::io::Read::chain	1	0 0 0 0 [] 0 2  2 32 32 
+std::io::copy	1 3	0 8192  | 
+std::io::copy	1 buffers 9000 8192	0 9000  0 | 
+std::io::read_to_string	1	""
+std::io::Read::read_to_string	2 xy 0	3 xyabc 8 32 32 4 4 3 
+std::io::Read::read_to_string	2 xy 100	3 xyabc 100 98 98 96 96 95 
+std::io::Read::bytes	2	97 98 99
+std::io::BufReader::with_capacity	lines 2 3	"abc" 3 3 3 3 3 3  []
+std::io::BufReader::with_capacity	lines 2 8192	"abc" 8192 8192 8192 8192 8192 8192  []
+std::io::Read::chain	2	<Interrupted operation interrupted> 2 4 0 [99, 97, 98, 99] 0 2 32 32 7  32 32 5 5 4 32 
+std::io::copy	2 3	<Other refused> 8192 8192  2 1 | a
+std::io::copy	2 buffers 9000 8192	3 9000 9000 9000 9000 9000  3 | 
+std::io::read_to_string	2	"abc"
+std::io::Read::read_to_string	3 xy 0	<Other refused> xyab 8 32 4 
+std::io::Read::read_to_string	3 xy 100	<Other refused> xyab 100 98 96 
+std::io::Read::bytes	3	97 98 <Other refused> 99
+std::io::BufReader::with_capacity	lines 3 3	<Other refused> "c" 3 3 3 3 3  []
+std::io::BufReader::with_capacity	lines 3 8192	<Other refused> "c" 8192 8192 8192 8192 8192  []
+std::io::Read::chain	3	0 2 <Other refused> <Other refused> [99, 97, 98] 0 2 32 32 7  32 5 
+std::io::copy	3 3	<Other refused> 8192  2 1 | a
+std::io::copy	3 buffers 9000 8192	<Other refused> 9000 9000  2 | 
+std::io::read_to_string	3	<Other refused>
+std::io::Read::read_to_string	4 xy 0	1 xya 8 32 5 
+std::io::Read::read_to_string	4 xy 100	1 xya 100 98 97 
+std::io::Read::bytes	4	97
+std::io::BufReader::with_capacity	lines 4 3	"a" "b" 3 3 3 3 3  []
+std::io::BufReader::with_capacity	lines 4 8192	"a" "b" 8192 8192 8192 8192 8192  []
+std::io::Read::chain	4	0 1 1 1 [97, 98] 0 2 32  32 7 32 6 
+std::io::copy	4 3	1 8192 8192  1 | a
+std::io::copy	4 buffers 9000 8192	1 9000 9000  1 | 
+std::io::read_to_string	4	"a"
+std::io::Read::read_to_string	5 xy 0	64 xyhello world this is longer than thirty two bytes of textand more 68 32 34 10 2 
+std::io::Read::read_to_string	5 xy 100	64 xyhello world this is longer than thirty two bytes of textand more 100 98 42 34 
+std::io::Read::bytes	5	104 101 108 108 111
+std::io::BufReader::with_capacity	lines 5 3	"hello world this is longer than thirty two bytes of textand more" 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3  []
+std::io::BufReader::with_capacity	lines 5 8192	"hello world this is longer than thirty two bytes of textand more" 8192 8192 8192 8192  []
+std::io::Read::chain	5	0 2 126 0 [108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101, 104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 32, 116, 104, 105, 115, 32, 105, 115, 32, 108, 111, 110, 103, 101, 114, 32, 116, 104, 97, 110, 32, 116, 104, 105, 114, 116, 121, 32, 116, 119, 111, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 116, 101, 120, 116, 97, 110, 100, 32, 109, 111, 114, 101] 0 2 32 32 10 2  32 34 10 2 32 
+std::io::copy	5 3	<Other refused> 8192  56 55 | h
+std::io::copy	5 buffers 9000 8192	64 9000 9000 9000  64 | 
+std::io::read_to_string	5	"hello world this is longer than thirty two bytes of textand more"
+std::io::Read::read_to_string	6 xy 0	70 xyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 136 32 34 68 64 
+std::io::Read::read_to_string	6 xy 100	70 xyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 100 98 28 
+std::io::Read::bytes	6	120 120 120 120 120
+std::io::BufReader::with_capacity	lines 6 3	"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3  []
+std::io::BufReader::with_capacity	lines 6 8192	"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 8192 8192 8192  []
+std::io::Read::chain	6	0 2 138 0 [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] 0 2 32 32 64 60  60 32 118 118 
+std::io::copy	6 3	<Other refused> 8192  70 69 | x
+std::io::copy	6 buffers 9000 8192	70 9000 9000  70 | 
+std::io::read_to_string	6	"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+std::io::Read::read_to_string	7 xy 0	65 xyaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc 132 32 33 66 65 
+std::io::Read::read_to_string	7 xy 100	65 xyaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc 100 98 67 34 33 
+std::io::Read::bytes	7	97 97 97 97 97
+std::io::BufReader::with_capacity	lines 7 3	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc" 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3  []
+std::io::BufReader::with_capacity	lines 7 8192	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc" 8192 8192 8192 8192 8192  []
+std::io::Read::chain	7	0 2 128 0 [97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 99] 0 2 32 32 61 60 59  59 28 32 117 116 116 
+std::io::copy	7 3	<Other refused> 8192  31 30 | a
+std::io::copy	7 buffers 9000 8192	65 9000 9000 9000 9000  65 | 
+std::io::read_to_string	7	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc"
+std::io::Read::read_to_string	8 xy 0	9 xy/a/b~/end 16 32 5 2 32 5 
+std::io::Read::read_to_string	8 xy 100	9 xy/a/b~/end 100 98 97 94 92 89 
+std::io::Read::bytes	8	10 97 10 98 13
+std::io::BufReader::with_capacity	lines 8 3	"" "a" "b" "end" 3 3 3 3 3 3  []
+std::io::BufReader::with_capacity	lines 8 8192	"" "a" "b" "end" 8192 8192 8192 8192 8192 8192  []
+std::io::Read::chain	8	0 1 17 0 [97, 10, 98, 13, 10, 101, 110, 100, 10, 97, 10, 98, 13, 10, 101, 110, 100] 0 2 32 5 3 32  32 31 28 26 23 32 
+std::io::copy	8 3	<Other refused> 8192 8192  1 3 | /
+std::io::copy	8 buffers 9000 8192	9 9000 9000 9000 9000 9000  9 | 
+std::io::read_to_string	8	"\na\nb\r\nend"
+std::io::Read::read_to_string	9 xy 0	panic
+std::io::Read::read_to_string	9 xy 100	panic
+std::io::Read::bytes	9	panic
+std::io::BufReader::with_capacity	lines 9 3	panic
+std::io::BufReader::with_capacity	lines 9 8192	panic
+std::io::Read::chain	9	panic
+std::io::copy	9 3	panic
+std::io::copy	9 buffers 9000 8192	panic
+std::io::read_to_string	9	panic
+std::io::BufWriter::with_capacity	0 0 1	()0 10 6 1 | abcdefg
+std::io::BufWriter::with_capacity	0 0 3	()0 30 ()0 2 3 | /abc/
+std::io::BufWriter::with_capacity	0 3 1	()0 11 6 1 | abcdefg
+std::io::BufWriter::with_capacity	0 3 3	()2 30 ()0 2 3 | /abc/
+std::io::BufWriter::with_capacity	0 5 1	()0 11 6 1 | abcdefg
+std::io::BufWriter::with_capacity	0 5 3	()2 35 ()5 5 | /abc/
+std::io::BufWriter::with_capacity	0 100 1	()6 17 7 | abcdefg
+std::io::BufWriter::with_capacity	0 100 3	()2 35 ()5 5 | /abc/
+std::io::LineWriter::with_capacity	1 0 0	()2  12 1  ()2 1 1  42 1 1 4  ()2 1 1 4 1  2 1 1 4 1 | abcdefghi
+std::io::LineWriter::with_capacity	1 0 2	()3 1  13 1 1  ()3 1 1 2 1  13 1 1 2 1 1  ()3 1 1 2 1 1 10 12  3 1 1 2 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	1 3 0	() 1 ()3 1  43 1 1 4  ()3 1 1 4  3 1 1 4 1 | abcdefghi
+std::io::LineWriter::with_capacity	1 3 2	()3 1  13 1  ()3 1 3  13 1 3 1 1  ()3 1 3 1 1 10 12  3 1 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	1 5 0	() 1 () 44 2 1  ()4 2 1  4 2 1 5 | abcdefghi
+std::io::LineWriter::with_capacity	1 5 2	()3 1  13 1  ()3 1 3  13 1 3 1 1  ()3 1 3 1 1 10 12  3 1 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::LineWriter::with_capacity	1 100 0	() 1 () 4 () 9 7 6 | abcdefghi
+std::io::LineWriter::with_capacity	1 100 2	()3 1  13 1  ()3 1 3  13 1 3 1 1  ()3 1 3 1 1 10  3 1 3 1 1 10 12 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	2 0 0	()0 <Interrupted operation interrupted>0 ()0 40 ()0 2 2 1 1 4 1 | abdefghi
+std::io::BufWriter::with_capacity	2 0 2	()0 <Interrupted operation interrupted>0 ()0 10 ()0 3 3 1 3 1 22 | ab/d/e/long line/and the rest
+std::io::BufWriter::with_capacity	2 3 0	()2 13 ()1 40 ()1 3 3 1 1 4 1 | abcdefghi
+std::io::BufWriter::with_capacity	2 3 2	()0 11 ()0 11 ()0 3 3 1 1 3 1 22 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	2 5 0	()2 13 ()4 44 ()5 4 4 1 1 5 | abcdefghi
+std::io::BufWriter::with_capacity	2 5 2	()3 14 ()3 14 ()0 4 4 1 1 4 22 | ab/cd/e/long line/and the rest
+std::io::BufWriter::with_capacity	2 100 0	()2 13 ()4 48 ()9 9 9 6 6 | abcdefghi
+std::io::BufWriter::with_capacity	2 100 2	()3 14 ()7 18 ()30 30 30 27 27 | ab/cd/e/long line/and the rest
+std::io::Write::write_all	3	<Other refused> 5 4 | a
+std::io::LineWriter::with_capacity	3 0 1	<Other refused>6 5  16 5 1  6 5 1 | ag
+std::io::LineWriter::with_capacity	3 0 3	<Other refused>1 1  31 1 3  ()1 1 3  1 1 3 | /bc/
+std::io::LineWriter::with_capacity	3 3 1	<Other refused>6 5  16 5  6 5 1 | ag
+std::io::LineWriter::with_capacity	3 3 3	()1  <Other refused>1 1  ()1 1  1 1 1 | /a
+std::io::LineWriter::with_capacity	3 5 1	<Other refused>6 5  16 5  6 5 1 | ag
+std::io::LineWriter::with_capacity	3 5 3	()1  <Other refused>1 1  ()1 1  1 1 1 | /a
+std::io::LineWriter::with_capacity	3 100 1	() 1 refused false7 6 | a
+std::io::LineWriter::with_capacity	3 100 3	()1  <Other refused>1 1  ()1 1  1 1 1 | /a
+std::io::BufWriter::with_capacity	4 0 1	<WriteZero failed to write whole buffer>0 10 6 1 | g
+std::io::BufWriter::with_capacity	4 0 3	<WriteZero failed to write whole buffer>0 30 ()0 2 3 | bc/
+std::io::BufWriter::with_capacity	4 3 1	<WriteZero failed to write whole buffer>0 11 6 1 | g
+std::io::BufWriter::with_capacity	4 3 3	()2 <WriteZero failed to write the buffered data>2 ()2 2 2 | /a
+std::io::BufWriter::with_capacity	4 5 1	<WriteZero failed to write whole buffer>0 11 6 1 | g
+std::io::BufWriter::with_capacity	4 5 3	()2 35 ()5 failed to write the buffered data true5 | 
+std::io::BufWriter::with_capacity	4 100 1	()6 17 failed to write the buffered data true7 | 
+std::io::BufWriter::with_capacity	4 100 3	()2 35 ()5 failed to write the buffered data true5 | 
+std::io::LineWriter::with_capacity	5 0 0	panic
+std::io::LineWriter::with_capacity	5 0 2	panic
+std::io::LineWriter::with_capacity	5 3 0	panic
+std::io::LineWriter::with_capacity	5 3 2	panic
+std::io::LineWriter::with_capacity	5 5 0	panic
+std::io::LineWriter::with_capacity	5 5 2	panic
+std::io::LineWriter::with_capacity	5 100 0	panic
+std::io::LineWriter::with_capacity	5 100 2	panic
+std::io::BufWriter::into_parts	held	8192 [] [97, 98, 99] 8192
+std::io::Seek::seek	a Cursor over a Vec 0	1 2 3 [98, 10] 6 2 8 [169, 102] 9 0 9 [169, 102] 14 0 14 [169, 102] <InvalidInput invalid seek to a negative or overflowing position> 0 14 [169, 102] <InvalidInput invalid seek to a negative or overflowing position> 0 14 [169, 102] 18446744073709551615 0 18446744073709551615 [169, 102] <InvalidInput invalid seek to a negative or overflowing position> 0 18446744073709551615 [169, 102] 0 2 2 [97, 98] 1 x/ 3 5 [99, 100, 195, 169, 102] 8 () "4" 4 <UnexpectedEof failed to fill whole buffer> 8 8 10 8
+std::io::Seek::seek	a Cursor over a Vec 2	1 0 1 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 1 [0, 0] 2 0 2 [0, 0] 7 0 7 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 7 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 7 [0, 0] 18446744073709551615 0 18446744073709551615 [0, 0] <InvalidInput invalid seek to a negative or overflowing position> 0 18446744073709551615 [0, 0] 0 1 1 [97, 0] 0 x 1 0 [] 1 <UnexpectedEof failed to fill whole buffer> "0" 1 <UnexpectedEof failed to fill whole buffer> 1 1 2 1
+std::io::Cursor::new	not UTF-8	<InvalidData stream did not contain valid UTF-8> 0 <InvalidData stream did not contain valid UTF-8> s 0
+std::io::Cursor::set_position	writes into a Vec at 2 0	2 () 6 [104, 101, 65, 66, 99, 100] () 8
+std::io::Cursor::set_position	writes into a Vec at 5 20	2 () 9 [104, 101, 108, 108, 111, 65, 66, 99, 100] () 20
+std::io::Cursor::set_position	writes into a slice at 9	0 <WriteZero failed to write whole buffer> 9 [104, 101, 108, 108, 111]
+std::io::Take::set_limit	moves 0	3 4 3, 5 2 5, 2 5 2, <InvalidInput invalid input parameter> 5 2, 2 5 2, 0 7 0, 6 1 6, <InvalidInput invalid input parameter> 1 6, 
+std::io::BufReader::seek_relative	2 4	2 [50, 51] 4, <InvalidInput invalid seek to a negative or overflowing position> [] 2, 2 [] 2, 2 [52, 53] 6, 4 [52, 53] 6, 
+std::io::BufReader::seek_relative	3 100	50 [] 50, 0 [] 50, 50 [] 50, () [] 1, 2 [51, 52, 53, 54, 55, 56, 57] 10, 3 [51, 52, 53, 54, 55, 56, 57] 10, 
+std::io::Read::chain	lines 6162 	(0, None) 2 0 0 2 2 1
+std::io::empty	all	0 <UnexpectedEof failed to fill whole buffer> 0 0 3 () Sink
+std::io::pipe	two threads	200000 true

@@ -5,13 +5,17 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `e0ea38f`.
-- **Uncommitted, finished:** native helper methods return values that own something (D-2026-12-17-02 in [ARCHITECTURE.md](ARCHITECTURE.md)):
-  `JavaScalarControlFlow.returned`, `RustKernelEmitter.helperValue` and `declaration`, example `HelperResults`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 534 tests, 0 failed, 3m 19s. After it only
+- Branch `guarantees`, last commit `5047040`.
+- **Uncommitted, finished:** paths, files, streams and the environment (D-2026-12-17-03 in [ARCHITECTURE.md](ARCHITECTURE.md)):
+  `generate_path.py`, `generate_stream.py`, `generate_fs.py`, `generate_env.py` over `generate_forms.py`; by hand in `runtime/support`:
+  `PathParts`, `Streams`, `Disk`, `OpenFile`, `DiskErrors`. Examples in `examples/native-jar/demo/nativejar/files`.
+- **Uncommitted, finished:** sockets (D-2026-12-17-04): `generate_socket.py`; by hand in `runtime/support/net`: `OpenSocket`, `NetAddress`,
+  `NetErrors`. Example in `examples/native-jar/demo/nativejar/net`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 562 tests, 0 failed, 3m 40s. After it only
   documentation changed.
-- 10,942 members can be called from native code. Every function that the generated Java classes provide has a
-  native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread.
+- 11,423 members can be called from native code. Every function that the generated Java classes provide has a
+  native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
+- Not run yet: files and sockets on Unix, symbolic links (Windows wants a privilege).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
 
@@ -30,9 +34,8 @@ their reason.
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): files
-(`Path`, `PathBuf`, `File`) and then the network. Both give an `IoError`.
+**Suggested next step:** the network (`std::net`: `TcpStream`, `TcpListener`, `UdpSocket`). `Read`, `Write` and `IoError` are there for it.
+A new module of rules is named once, in the list `later` in `generate_families.main()`.
 
 ## How to add a function
 
@@ -55,7 +58,7 @@ A function can wait for more than one rule, so the groups overlap.
   first when rustc should find N.
 - A hidden local for a call is made by `RustRegionSource.stores`.
 - A lambda that reads `this` in a default method of an interface fails on Java 8. Write `T self = this;`
-  first. Nothing checks this yet.
+  first. `InterfaceLambdasTest` checks it.
 - Rust's `new` is the Java constructor: `new VecI32()`, `new Mutex<>(5)`. One that returns an Option or a Result is `tryNew`,
   and `SocketAddr.of` stands for that of an interface.
 - A nested repetition in a regular expression of the generator made it run for more than ten minutes. If it

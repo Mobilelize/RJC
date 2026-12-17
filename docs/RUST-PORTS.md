@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 5339 | provided | has a Java counterpart (@Rust) |
+| 5926 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
-| 152 | deprecated | deprecated in Rust |
+| 151 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7576 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7379 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2086 | open | stable, safe, on every target, no Java counterpart yet |
+| 1697 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -261,9 +261,68 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::collections::hash_set::Iter` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::SymmetricDifference` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Union` | 0 of 0 | 0 of 0 |
+| `std::env::JoinPathsError` | 0 of 0 | 0 of 0 |
+| `std::env::SplitPaths` | 0 of 0 | 0 of 0 |
+| `std::env::VarError` | 1 of 2 | 1 of 2 |
+| `std::env::Vars` | 0 of 0 | 0 of 0 |
+| `std::env::VarsOs` | 0 of 0 | 0 of 0 |
+| `std::ffi::OsStr` | 14 of 16 | 14 of 18 |
+| `std::ffi::OsString` | 14 of 17 | 14 of 18 |
+| `std::fs::DirBuilder` | 3 of 3 | 3 of 3 |
+| `std::fs::DirEntry` | 4 of 4 | 4 of 4 |
+| `std::fs::File` | 17 of 17 | 17 of 19 |
+| `std::fs::FileTimes` | 3 of 3 | 3 of 3 |
+| `std::fs::FileType` | 3 of 3 | 3 of 3 |
+| `std::fs::Metadata` | 9 of 9 | 9 of 9 |
+| `std::fs::OpenOptions` | 8 of 8 | 8 of 8 |
+| `std::fs::Permissions` | 2 of 2 | 2 of 2 |
+| `std::fs::ReadDir` | 0 of 0 | 0 of 0 |
+| `std::fs::TryLockError` | 0 of 0 | 1 of 2 |
+| `std::io::BufRead` | 7 of 7 | 7 of 8 |
+| `std::io::BufReader` | 8 of 8 | 8 of 9 |
+| `std::io::BufWriter` | 8 of 8 | 8 of 8 |
+| `std::io::Bytes` | 0 of 0 | 0 of 0 |
+| `std::io::Chain` | 3 of 3 | 3 of 3 |
+| `std::io::Cursor` | 6 of 6 | 6 of 8 |
+| `std::io::Empty` | 0 of 0 | 0 of 0 |
 | `std::io::Error` | 9 of 10 | 9 of 10 |
 | `std::io::ErrorKind` | 39 of 39 | 39 of 41 |
+| `std::io::IntoInnerError` | 4 of 4 | 4 of 4 |
+| `std::io::LineWriter` | 5 of 5 | 5 of 5 |
+| `std::io::Lines` | 0 of 0 | 0 of 0 |
+| `std::io::PipeReader` | 1 of 1 | 1 of 1 |
+| `std::io::PipeWriter` | 1 of 1 | 1 of 1 |
+| `std::io::Read` | 8 of 9 | 8 of 13 |
+| `std::io::Repeat` | 0 of 0 | 0 of 0 |
+| `std::io::Seek` | 4 of 4 | 4 of 5 |
+| `std::io::SeekFrom` | 3 of 3 | 3 of 3 |
+| `std::io::Sink` | 0 of 0 | 0 of 0 |
+| `std::io::Split` | 0 of 0 | 0 of 0 |
+| `std::io::Stderr` | 1 of 1 | 1 of 1 |
+| `std::io::StderrLock` | 0 of 0 | 0 of 0 |
+| `std::io::Stdin` | 3 of 3 | 3 of 3 |
+| `std::io::StdinLock` | 0 of 0 | 0 of 0 |
+| `std::io::Stdout` | 1 of 1 | 1 of 1 |
+| `std::io::StdoutLock` | 0 of 0 | 0 of 0 |
+| `std::io::Take` | 5 of 5 | 5 of 6 |
+| `std::io::Write` | 4 of 6 | 4 of 8 |
+| `std::io::WriterPanicked` | 1 of 1 | 1 of 1 |
+| `std::net::Incoming` | 0 of 0 | 0 of 0 |
+| `std::net::Shutdown` | 3 of 3 | 3 of 3 |
+| `std::net::TcpListener` | 9 of 11 | 9 of 12 |
+| `std::net::TcpStream` | 17 of 17 | 17 of 19 |
+| `std::net::ToSocketAddrs` | 1 of 2 | 1 of 2 |
+| `std::net::UdpSocket` | 31 of 31 | 31 of 31 |
 | `std::panic::PanicHookInfo` | 3 of 3 | 3 of 4 |
+| `std::path::Ancestors` | 0 of 0 | 0 of 0 |
+| `std::path::Component` | 6 of 6 | 6 of 6 |
+| `std::path::Components` | 1 of 1 | 1 of 1 |
+| `std::path::Iter` | 1 of 1 | 1 of 1 |
+| `std::path::Path` | 34 of 36 | 34 of 42 |
+| `std::path::PathBuf` | 18 of 20 | 18 of 23 |
+| `std::path::Prefix` | 7 of 7 | 7 of 7 |
+| `std::path::PrefixComponent` | 2 of 2 | 2 of 2 |
+| `std::path::StripPrefixError` | 0 of 0 | 0 of 0 |
 | `std::sync::Barrier` | 2 of 2 | 2 of 2 |
 | `std::sync::BarrierWaitResult` | 1 of 1 | 1 of 1 |
 | `std::sync::Condvar` | 7 of 8 | 7 of 8 |
@@ -2161,6 +2220,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterU64` | adapted: Java has no associated type: the item is the boxed element type |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterUSize` | adapted: Java has no associated type: the item is the boxed element type |
+| `alloc::vec::IntoIter` | `dev.rjc.rust.std.net.SocketAddrs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterF32.asMutSlice` | part: IntoIter<f32> |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterF64.asMutSlice` | part: IntoIter<f64> |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterI16.asMutSlice` | part: IntoIter<i16> |
@@ -2817,6 +2877,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I64.clone` | part: i64 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I8.clone` | part: i8 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.ISize.clone` | part: isize |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.ffi.OsString.clone` | part: std::ffi::OsString |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Metadata.clone` | part: std::fs::Metadata |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.OpenOptions.clone` | part: std::fs::OpenOptions |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Permissions.clone` | part: std::fs::Permissions |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.io.Cursor.clone` | part: std::io::Cursor |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.Components.clone` | part: std::path::Components |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathIter.clone` | part: std::path::Iter |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathBuf.clone` | part: std::path::PathBuf |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.StripPrefixError.clone` | part: std::path::StripPrefixError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.OnceLock.clone` | part: std::sync::OnceLock; adapted: T: Clone is the clone of a library value; a class of the program has none |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SendError.clone` | part: std::sync::mpsc::SendError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.Sender.clone` | part: std::sync::mpsc::Sender |
@@ -2938,7 +3007,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I64.cmp` | part: i64 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I8.cmp` | part: i8 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.ISize.cmp` | part: isize |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.ffi.OsStr.cmp` | part: std::ffi::OsStr |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.ffi.OsString.cmp` | part: std::ffi::OsString |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.io.ErrorKind.cmp` | part: std::io::ErrorKind |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.Component.cmp` | part: std::path::Component |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.Path.cmp` | part: std::path::Path |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.PathBuf.cmp` | part: std::path::PathBuf |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.Prefix.cmp` | part: std::path::Prefix |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.PrefixComponent.cmp` | part: std::path::PrefixComponent |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.Instant.cmp` | part: std::time::Instant |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.SystemTime.cmp` | part: std::time::SystemTime |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.Str.cmp` | part: str |
@@ -3184,7 +3260,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I64.eq` | part: i64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I8.eq` | part: i8 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.ISize.eq` | part: isize |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.env.VarError.eq` | part: std::env::VarError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.ffi.OsStr.eq` | part: std::ffi::OsStr |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.ffi.OsString.eq` | part: std::ffi::OsString |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.fs.FileType.eq` | part: std::fs::FileType |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.fs.Permissions.eq` | part: std::fs::Permissions |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.io.ErrorKind.eq` | part: std::io::ErrorKind |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.io.SeekFrom.eq` | part: std::io::SeekFrom |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.Component.eq` | part: std::path::Component |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.Path.eq` | part: std::path::Path |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.PathBuf.eq` | part: std::path::PathBuf |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.Prefix.eq` | part: std::path::Prefix |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.PrefixComponent.eq` | part: std::path::PrefixComponent |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.StripPrefixError.eq` | part: std::path::StripPrefixError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | part: std::sync::OnceLock |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | part: std::sync::WaitTimeoutResult |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvError.eq` | part: std::sync::mpsc::RecvError |
@@ -3671,8 +3759,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI16` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI8` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromU8` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.std.ffi.OsString.from` | part: std::ffi::OsString; adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `core::convert::From::from` | `dev.rjc.rust.std.ffi.OsString.fromString` | part: std::ffi::OsString; adapted: the table of native functions knows a function by its name and parameter count: the parameter is in the name; an owned Rust String is a RustString |
+| `core::convert::From::from` | `dev.rjc.rust.std.fs.FileTryLockError.intoIoError` | part: std::io::Error; adapted: Rust converts into an io::Error by From |
 | `core::convert::From::from` | `dev.rjc.rust.std.io.IoError.from` | part: std::io::Error |
 | `core::convert::From::from` | `dev.rjc.rust.std.io.IoError.fromTryReserveError` | part: std::io::Error; adapted: named after its argument, as from takes a kind |
+| `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.from` | part: std::path::PathBuf; adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.fromOsString` | part: std::path::PathBuf; adapted: the table of native functions knows a function by its name and parameter count: the parameter is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.fromString` | part: std::path::PathBuf; adapted: the table of native functions knows a function by its name and parameter count: the parameter is in the name; an owned Rust String is a RustString |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.Mutex.from` | part: std::sync::Mutex |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.OnceLock.from` | part: std::sync::OnceLock |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | part: std::sync::RwLock |
@@ -3975,6 +4069,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIntoIter.nextBack` | part: result::IntoIter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIter.nextBack` | part: result::Iter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIterMut.nextBack` | part: result::IterMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.std.path.Components.nextBack` | part: std::path::Components; adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.std.path.PathIter.nextBack` | part: std::path::Iter; adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.iter.StrBytes.nextBack` | part: str::Bytes |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.iter.StrCharIndices.nextBack` | part: str::CharIndices |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.iter.StrChars.nextBack` | part: str::Chars |
@@ -4157,6 +4253,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.extend` | part: VecDeque<u64>; adapted: the capacity and head are Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint each time an item is taken while the deque is full or at the first item; Rust's TrustedLen is a test of the iterator here |
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.extend` | part: VecDeque<u8>; adapted: the capacity and head are Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint each time an item is taken while the deque is full or at the first item; Rust's TrustedLen is a test of the iterator here |
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.extend` | part: VecDeque<usize>; adapted: the capacity and head are Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint each time an item is taken while the deque is full or at the first item; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.std.path.PathBuf.extend` | part: std::path::PathBuf; adapted: the items are Paths; Rust takes all that is AsRef<Path> |
 | `core::iter::Filter` | `dev.rjc.rust.core.iter.adapters.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FilterMap` | `dev.rjc.rust.core.iter.adapters.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FlatMap` | `dev.rjc.rust.core.iter.adapters.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -4191,6 +4288,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.fromIter` | part: VecDeque<u64>; adapted: the capacity and head are Rust's: a vec::IntoIter or a VecDeque's IntoIter gives its buffer as it stands, any other iterator is collected by Vec's from_iter, whose buffer becomes the deque's; Rust's TrustedLen is a test of the iterator here |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.fromIter` | part: VecDeque<u8>; adapted: the capacity and head are Rust's: a vec::IntoIter or a VecDeque's IntoIter gives its buffer as it stands, any other iterator is collected by Vec's from_iter, whose buffer becomes the deque's; Rust's TrustedLen is a test of the iterator here |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.fromIter` | part: VecDeque<usize>; adapted: the capacity and head are Rust's: a vec::IntoIter or a VecDeque's IntoIter gives its buffer as it stands, any other iterator is collected by Vec's from_iter, whose buffer becomes the deque's; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.std.path.PathBuf.fromIter` | part: std::path::PathBuf; adapted: the items are Paths; Rust takes all that is AsRef<Path> |
 | `core::iter::Fuse` | `dev.rjc.rust.core.iter.adapters.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Inspect` | `dev.rjc.rust.core.iter.adapters.Inspect` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::IntoIterator` | `dev.rjc.rust.core.iter.IntoIterator` | adapted: Java has no associated type: T is Item and I is IntoIter |
@@ -4862,6 +4960,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.str.Utf8Chunks.next` | part: Utf8Chunks |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.Windows.next` | part: Windows |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.adapters.Zip.next` | part: Zip |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.net.SocketAddrs.next` | part: alloc::vec::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.next` | part: ascii::EscapeDefault |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.next` | part: binary_heap::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.next` | part: binary_heap::IntoIter |
@@ -4937,6 +5036,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIntoIter.next` | part: result::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIter.next` | part: result::Iter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIterMut.next` | part: result::IterMut |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.env.SplitPaths.next` | part: std::env::SplitPaths |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.env.Vars.next` | part: std::env::Vars; adapted: an owned Rust String is a RustString |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.env.VarsOs.next` | part: std::env::VarsOs |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.fs.ReadDir.next` | part: std::fs::ReadDir |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.io.IoBytes.next` | part: std::io::Bytes |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.io.IoLines.next` | part: std::io::Lines; adapted: an owned Rust String is a RustString |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.io.IoSplit.next` | part: std::io::Split |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.net.Incoming.next` | part: std::net::Incoming |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.path.Ancestors.next` | part: std::path::Ancestors; adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.path.Components.next` | part: std::path::Components; adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.path.PathIter.next` | part: std::path::Iter; adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter.next` | part: std::sync::mpsc::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter.next` | part: std::sync::mpsc::Iter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter.next` | part: std::sync::mpsc::TryIter |
@@ -5282,6 +5392,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIntoIter.sizeHint` | part: result::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIter.sizeHint` | part: result::Iter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIterMut.sizeHint` | part: result::IterMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.io.IoBytes.sizeHint` | part: std::io::Bytes |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.iter.StrBytes.sizeHint` | part: str::Bytes |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.iter.StrCharIndices.sizeHint` | part: str::CharIndices |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.str.iter.StrChars.sizeHint` | part: str::Chars |
@@ -8287,7 +8398,22 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::clone::Clone for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::clone::Clone for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::clone::Clone for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::clone::Clone for std::fs::FileTimes` | `dev.rjc.rust.std.fs.FileTimes` |  |
+| `impl core::clone::Clone for std::fs::FileType` | `dev.rjc.rust.std.fs.FileType` |  |
+| `impl core::clone::Clone for std::fs::Metadata` | `dev.rjc.rust.std.fs.Metadata` |  |
+| `impl core::clone::Clone for std::fs::OpenOptions` | `dev.rjc.rust.std.fs.OpenOptions` |  |
+| `impl core::clone::Clone for std::fs::Permissions` | `dev.rjc.rust.std.fs.Permissions` |  |
 | `impl core::clone::Clone for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::clone::Clone for std::io::SeekFrom` | `dev.rjc.rust.std.io.SeekFrom` |  |
+| `impl core::clone::Clone for std::net::Shutdown` | `dev.rjc.rust.std.net.Shutdown` |  |
+| `impl core::clone::Clone for std::path::Component<'a>` | `dev.rjc.rust.std.path.Component` |  |
+| `impl core::clone::Clone for std::path::Components<'a>` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::clone::Clone for std::path::Iter<'a>` | `dev.rjc.rust.std.path.PathIter` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::clone::Clone for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::clone::Clone for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
+| `impl core::clone::Clone for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
+| `impl core::clone::Clone for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
 | `impl core::clone::Clone for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::clone::Clone for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::clone::Clone for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -8325,7 +8451,21 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Eq for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::cmp::Eq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
+| `impl core::cmp::Eq for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
+| `impl core::cmp::Eq for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::Eq for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::Eq for std::fs::FileType` | `dev.rjc.rust.std.fs.FileType` |  |
+| `impl core::cmp::Eq for std::fs::Permissions` | `dev.rjc.rust.std.fs.Permissions` |  |
 | `impl core::cmp::Eq for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::cmp::Eq for std::io::SeekFrom` | `dev.rjc.rust.std.io.SeekFrom` |  |
+| `impl core::cmp::Eq for std::net::Shutdown` | `dev.rjc.rust.std.net.Shutdown` |  |
+| `impl core::cmp::Eq for std::path::Component<'a>` | `dev.rjc.rust.std.path.Component` |  |
+| `impl core::cmp::Eq for std::path::Components<'_>` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::cmp::Eq for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::Eq for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::Eq for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
+| `impl core::cmp::Eq for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
+| `impl core::cmp::Eq for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
 | `impl core::cmp::Eq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::Eq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::cmp::Eq for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -8391,7 +8531,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::Ord for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::Ord for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::Ord for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::Ord for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::cmp::Ord for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::cmp::Ord for std::path::Component<'a>` | `dev.rjc.rust.std.path.Component` |  |
+| `impl core::cmp::Ord for std::path::Components<'_>` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::cmp::Ord for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::Ord for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::Ord for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
+| `impl core::cmp::Ord for std::path::PrefixComponent<'_>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
 | `impl core::cmp::Ord for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::Ord for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::Ord for u128` | `dev.rjc.rust.primitive.U128` |  |
@@ -8488,7 +8636,21 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::PartialEq for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::PartialEq for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::PartialEq for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
+| `impl core::cmp::PartialEq for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialEq for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq for std::fs::FileType` | `dev.rjc.rust.std.fs.FileType` |  |
+| `impl core::cmp::PartialEq for std::fs::Permissions` | `dev.rjc.rust.std.fs.Permissions` |  |
 | `impl core::cmp::PartialEq for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::cmp::PartialEq for std::io::SeekFrom` | `dev.rjc.rust.std.io.SeekFrom` |  |
+| `impl core::cmp::PartialEq for std::net::Shutdown` | `dev.rjc.rust.std.net.Shutdown` |  |
+| `impl core::cmp::PartialEq for std::path::Component<'a>` | `dev.rjc.rust.std.path.Component` |  |
+| `impl core::cmp::PartialEq for std::path::Components<'a>` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::cmp::PartialEq for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
+| `impl core::cmp::PartialEq for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
+| `impl core::cmp::PartialEq for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
 | `impl core::cmp::PartialEq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::PartialEq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::cmp::PartialEq for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -8506,8 +8668,41 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::cmp::PartialEq for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::PartialEq for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::cmp::PartialEq<&'a OsStr> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<&'a OsStr> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<&'a OsStr> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq<&'a Path> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialEq<&'a Path> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<&'a Path> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq<&str> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::cmp::PartialEq<ByteStr> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
 | `impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
+| `impl core::cmp::PartialEq<Cow<'a, OsStr>> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialEq<Cow<'a, OsStr>> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<Cow<'a, OsStr>> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<Cow<'a, OsStr>> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq<Cow<'a, Path>> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialEq<Cow<'a, Path>> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<Cow<'a, Path>> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<Cow<'a, Path>> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq<OsStr> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<OsStr> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<OsStr> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq<OsString> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialEq<OsString> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<OsString> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq<Path> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialEq<Path> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<Path> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq<PathBuf> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialEq<PathBuf> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<PathBuf> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<String> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<String> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialEq<str> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialEq<str> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<str> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<str> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
 | `impl core::cmp::PartialOrd for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
 | `impl core::cmp::PartialOrd for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::PartialOrd for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
@@ -8563,7 +8758,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialOrd for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::PartialOrd for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::PartialOrd for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::PartialOrd for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialOrd for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::cmp::PartialOrd for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::cmp::PartialOrd for std::path::Component<'a>` | `dev.rjc.rust.std.path.Component` |  |
+| `impl core::cmp::PartialOrd for std::path::Components<'a>` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::cmp::PartialOrd for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialOrd for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialOrd for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
+| `impl core::cmp::PartialOrd for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
 | `impl core::cmp::PartialOrd for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::PartialOrd for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::PartialOrd for u128` | `dev.rjc.rust.primitive.U128` |  |
@@ -8572,6 +8775,34 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialOrd for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::cmp::PartialOrd for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::PartialOrd for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::cmp::PartialOrd<&'a OsStr> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialOrd<&'a OsStr> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialOrd<&'a OsStr> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialOrd<&'a Path> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialOrd<&'a Path> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialOrd<&'a Path> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialOrd<Cow<'a, OsStr>> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialOrd<Cow<'a, OsStr>> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialOrd<Cow<'a, OsStr>> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialOrd<Cow<'a, OsStr>> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialOrd<Cow<'a, Path>> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialOrd<Cow<'a, Path>> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialOrd<Cow<'a, Path>> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialOrd<Cow<'a, Path>> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialOrd<OsStr> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialOrd<OsStr> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialOrd<OsStr> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialOrd<OsString> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialOrd<OsString> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialOrd<OsString> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialOrd<Path> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialOrd<Path> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialOrd<Path> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::cmp::PartialOrd<PathBuf> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialOrd<PathBuf> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialOrd<PathBuf> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialOrd<str> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::cmp::PartialOrd<str> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::convert::AsMut<T> for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
 | `impl core::convert::AsRef<T> for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
 | `impl core::convert::AsRef<T> for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
@@ -8833,6 +9064,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::default::Default for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::default::Default for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::default::Default for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::default::Default for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
 | `impl core::default::Default for u128` | `dev.rjc.rust.primitive.U128` |  |
 | `impl core::default::Default for u16` | `dev.rjc.rust.primitive.U16` |  |
 | `impl core::default::Default for u32` | `dev.rjc.rust.primitive.U32` |  |
@@ -8841,6 +9074,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::error::Error for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
 | `impl core::error::Error for std::io::Error` | `dev.rjc.rust.std.io.IoError` | adapted: toString of a code of the system has the text of its kind, not that of the system |
+| `impl core::error::Error for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
 | `impl core::fmt::Debug for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
 | `impl core::fmt::Debug for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
 | `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
@@ -8861,9 +9095,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::fmt::Display for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::fmt::Display for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `impl core::fmt::Display for std::env::JoinPathsError` | `dev.rjc.rust.std.env.JoinPathsError` |  |
+| `impl core::fmt::Display for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
+| `impl core::fmt::Display for std::fs::TryLockError` | `dev.rjc.rust.std.fs.FileTryLockError` |  |
 | `impl core::fmt::Display for std::io::Error` | `dev.rjc.rust.std.io.IoError` | adapted: toString of a code of the system has the text of its kind, not that of the system |
 | `impl core::fmt::Display for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::fmt::Display for std::io::IntoInnerError<W>` | `dev.rjc.rust.std.io.IntoInnerError` |  |
+| `impl core::fmt::Display for std::io::WriterPanicked` | `dev.rjc.rust.std.io.WriterPanicked` |  |
 | `impl core::fmt::Display for std::panic::PanicHookInfo<'_>` | `dev.rjc.rust.std.panic.PanicHookInfo` |  |
+| `impl core::fmt::Display for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
 | `impl core::fmt::Display for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
 | `impl core::fmt::Display for std::sync::PoisonError<T>` | `dev.rjc.rust.std.sync.PoisonError` |  |
 | `impl core::fmt::Display for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
@@ -8879,7 +9119,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::hash::Hash for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::hash::Hash for core::any::TypeId` | `dev.rjc.rust.core.any.TypeId` |  |
 | `impl core::hash::Hash for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
+| `impl core::hash::Hash for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `impl core::hash::Hash for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::hash::Hash for std::fs::FileType` | `dev.rjc.rust.std.fs.FileType` |  |
 | `impl core::hash::Hash for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::hash::Hash for std::path::Component<'a>` | `dev.rjc.rust.std.path.Component` |  |
+| `impl core::hash::Hash for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::hash::Hash for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::hash::Hash for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
+| `impl core::hash::Hash for std::path::PrefixComponent<'_>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
 | `impl core::hash::Hash for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9012,6 +9260,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::DoubleEndedIterator for core::str::SplitInclusive<'a, P>` | `dev.rjc.rust.core.str.iter.StrSplitInclusive` |  |
 | `impl core::iter::DoubleEndedIterator for core::str::SplitTerminator<'a, P>` | `dev.rjc.rust.core.str.iter.StrSplitTerminator` |  |
 | `impl core::iter::DoubleEndedIterator for core::str::SplitWhitespace<'a>` | `dev.rjc.rust.core.str.iter.StrSplitWhitespace` |  |
+| `impl core::iter::DoubleEndedIterator for std::path::Components<'a>` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::DoubleEndedIterator for std::path::Iter<'a>` | `dev.rjc.rust.std.path.PathIter` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9345,6 +9595,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU64` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::Iterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::Iterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterUSize` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::iter::Iterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.std.net.SocketAddrs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `impl core::iter::Iterator for alloc::vec::Splice<'_, I, A>` | `dev.rjc.rust.alloc.vec.VecSplice` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
 | `impl core::iter::Iterator for core::char::DecodeUtf16<I>` | `dev.rjc.rust.core.char_.DecodeUtf16` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
@@ -9495,6 +9746,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for std::collections::hash_set::Iter<'a, K>` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for std::collections::hash_set::SymmetricDifference<'a, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for std::collections::hash_set::Union<'a, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::env::SplitPaths<'a>` | `dev.rjc.rust.std.env.SplitPaths` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::env::Vars` | `dev.rjc.rust.std.env.Vars` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::env::VarsOs` | `dev.rjc.rust.std.env.VarsOs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::fs::ReadDir` | `dev.rjc.rust.std.fs.ReadDir` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::io::Bytes<R>` | `dev.rjc.rust.std.io.IoBytes` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::io::Lines<B>` | `dev.rjc.rust.std.io.IoLines` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::io::Split<B>` | `dev.rjc.rust.std.io.IoSplit` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::net::Incoming<'a>` | `dev.rjc.rust.std.net.Incoming` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::path::Ancestors<'a>` | `dev.rjc.rust.std.path.Ancestors` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::path::Components<'a>` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::path::Iter<'a>` | `dev.rjc.rust.std.path.PathIter` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `impl core::iter::Iterator for std::sync::mpsc::IntoIter<T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter` | adapted: Java has no associated type: the item type is the type parameter T |
 | `impl core::iter::Iterator for std::sync::mpsc::Iter<'a, T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter` | adapted: Java has no associated type: the item type is the type parameter T |
 | `impl core::iter::Iterator for std::sync::mpsc::TryIter<'a, T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter` | adapted: Java has no associated type: the item type is the type parameter T |
@@ -9612,7 +9874,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::marker::Copy for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::marker::Copy for core::any::TypeId` | `dev.rjc.rust.core.any.TypeId` |  |
 | `impl core::marker::Copy for core::panic::Location<'a>` | `dev.rjc.rust.core.panic.Location` |  |
+| `impl core::marker::Copy for std::fs::FileTimes` | `dev.rjc.rust.std.fs.FileTimes` |  |
+| `impl core::marker::Copy for std::fs::FileType` | `dev.rjc.rust.std.fs.FileType` |  |
 | `impl core::marker::Copy for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::marker::Copy for std::io::SeekFrom` | `dev.rjc.rust.std.io.SeekFrom` |  |
+| `impl core::marker::Copy for std::net::Shutdown` | `dev.rjc.rust.std.net.Shutdown` |  |
+| `impl core::marker::Copy for std::path::Component<'a>` | `dev.rjc.rust.std.path.Component` |  |
+| `impl core::marker::Copy for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
+| `impl core::marker::Copy for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
 | `impl core::marker::Copy for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
@@ -9832,6 +10101,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Drop for alloc::rc::Weak<T, A>` | `dev.rjc.rust.alloc.rc.RcWeak` |  |
 | `impl core::ops::Drop for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::ops::Drop for alloc::sync::Weak<T, A>` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
+| `impl core::ops::Drop for std::io::BufWriter<W>` | `dev.rjc.rust.std.io.BufWriter` |  |
 | `impl core::ops::Drop for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
 | `impl core::ops::Drop for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
 | `impl core::ops::Drop for std::sync::RwLockWriteGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockWriteGuard` |  |
@@ -10372,6 +10642,45 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::str::FromStr for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::str::FromStr for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::str::FromStr for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl std::io::BufRead for std::io::BufReader<R>` | `dev.rjc.rust.std.io.BufReader` |  |
+| `impl std::io::BufRead for std::io::Chain<T, U>` | `dev.rjc.rust.std.io.IoChain` |  |
+| `impl std::io::BufRead for std::io::Cursor<T>` | `dev.rjc.rust.std.io.Cursor` |  |
+| `impl std::io::BufRead for std::io::Empty` | `dev.rjc.rust.std.io.IoEmpty` |  |
+| `impl std::io::BufRead for std::io::StdinLock<'_>` | `dev.rjc.rust.std.io.StdinLock` |  |
+| `impl std::io::BufRead for std::io::Take<T>` | `dev.rjc.rust.std.io.IoTake` |  |
+| `impl std::io::Read for std::fs::File` | `dev.rjc.rust.std.fs.File` |  |
+| `impl std::io::Read for std::io::BufReader<R>` | `dev.rjc.rust.std.io.BufReader` |  |
+| `impl std::io::Read for std::io::Chain<T, U>` | `dev.rjc.rust.std.io.IoChain` |  |
+| `impl std::io::Read for std::io::Cursor<T>` | `dev.rjc.rust.std.io.Cursor` |  |
+| `impl std::io::Read for std::io::Empty` | `dev.rjc.rust.std.io.IoEmpty` |  |
+| `impl std::io::Read for std::io::PipeReader` | `dev.rjc.rust.std.io.PipeReader` |  |
+| `impl std::io::Read for std::io::Repeat` | `dev.rjc.rust.std.io.IoRepeat` |  |
+| `impl std::io::Read for std::io::Stdin` | `dev.rjc.rust.std.io.Stdin` |  |
+| `impl std::io::Read for std::io::StdinLock<'_>` | `dev.rjc.rust.std.io.StdinLock` |  |
+| `impl std::io::Read for std::io::Take<T>` | `dev.rjc.rust.std.io.IoTake` |  |
+| `impl std::io::Read for std::net::TcpStream` | `dev.rjc.rust.std.net.TcpStream` |  |
+| `impl std::io::Seek for std::fs::File` | `dev.rjc.rust.std.fs.File` |  |
+| `impl std::io::Seek for std::io::BufReader<R>` | `dev.rjc.rust.std.io.BufReader` |  |
+| `impl std::io::Seek for std::io::BufWriter<W>` | `dev.rjc.rust.std.io.BufWriter` |  |
+| `impl std::io::Seek for std::io::Cursor<T>` | `dev.rjc.rust.std.io.Cursor` |  |
+| `impl std::io::Seek for std::io::Empty` | `dev.rjc.rust.std.io.IoEmpty` |  |
+| `impl std::io::Seek for std::io::Take<T>` | `dev.rjc.rust.std.io.IoTake` |  |
+| `impl std::io::Write for std::fs::File` | `dev.rjc.rust.std.fs.File` |  |
+| `impl std::io::Write for std::io::BufWriter<W>` | `dev.rjc.rust.std.io.BufWriter` |  |
+| `impl std::io::Write for std::io::Cursor<&mut Vec<u8, A>>` | `dev.rjc.rust.std.io.Cursor` |  |
+| `impl std::io::Write for std::io::Cursor<&mut [u8]>` | `dev.rjc.rust.std.io.Cursor` |  |
+| `impl std::io::Write for std::io::Cursor<Box<[u8], A>>` | `dev.rjc.rust.std.io.Cursor` |  |
+| `impl std::io::Write for std::io::Cursor<Vec<u8, A>>` | `dev.rjc.rust.std.io.Cursor` |  |
+| `impl std::io::Write for std::io::Cursor<[u8; N]>` | `dev.rjc.rust.std.io.Cursor` |  |
+| `impl std::io::Write for std::io::Empty` | `dev.rjc.rust.std.io.IoEmpty` |  |
+| `impl std::io::Write for std::io::LineWriter<W>` | `dev.rjc.rust.std.io.LineWriter` |  |
+| `impl std::io::Write for std::io::PipeWriter` | `dev.rjc.rust.std.io.PipeWriter` |  |
+| `impl std::io::Write for std::io::Sink` | `dev.rjc.rust.std.io.IoSink` |  |
+| `impl std::io::Write for std::io::Stderr` | `dev.rjc.rust.std.io.Stderr` |  |
+| `impl std::io::Write for std::io::StderrLock<'_>` | `dev.rjc.rust.std.io.StderrLock` |  |
+| `impl std::io::Write for std::io::Stdout` | `dev.rjc.rust.std.io.Stdout` |  |
+| `impl std::io::Write for std::io::StdoutLock<'_>` | `dev.rjc.rust.std.io.StdoutLock` |  |
+| `impl std::io::Write for std::net::TcpStream` | `dev.rjc.rust.std.net.TcpStream` |  |
 | `isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `isize::BITS` | `dev.rjc.rust.primitive.ISize.BITS` |  |
 | `isize::MAX` | `dev.rjc.rust.primitive.ISize.MAX` |  |
@@ -12991,6 +13300,192 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_set::Iter` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::SymmetricDifference` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Union` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `std::env::JoinPathsError` | `dev.rjc.rust.std.env.JoinPathsError` |  |
+| `std::env::SplitPaths` | `dev.rjc.rust.std.env.SplitPaths` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
+| `std::env::VarError::NotPresent` | `dev.rjc.rust.std.env.VarError.NotPresent` |  |
+| `std::env::Vars` | `dev.rjc.rust.std.env.Vars` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::env::VarsOs` | `dev.rjc.rust.std.env.VarsOs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::env::consts::ARCH` | `dev.rjc.rust.std.env.Env.ARCH` |  |
+| `std::env::consts::DLL_EXTENSION` | `dev.rjc.rust.std.env.Env.DLL_EXTENSION` |  |
+| `std::env::consts::DLL_PREFIX` | `dev.rjc.rust.std.env.Env.DLL_PREFIX` |  |
+| `std::env::consts::DLL_SUFFIX` | `dev.rjc.rust.std.env.Env.DLL_SUFFIX` |  |
+| `std::env::consts::EXE_EXTENSION` | `dev.rjc.rust.std.env.Env.EXE_EXTENSION` |  |
+| `std::env::consts::EXE_SUFFIX` | `dev.rjc.rust.std.env.Env.EXE_SUFFIX` |  |
+| `std::env::consts::FAMILY` | `dev.rjc.rust.std.env.Env.FAMILY` |  |
+| `std::env::consts::OS` | `dev.rjc.rust.std.env.Env.OS` |  |
+| `std::env::current_dir` | `dev.rjc.rust.std.env.Env.currentDir` |  |
+| `std::env::home_dir` | `dev.rjc.rust.std.env.Env.homeDir` |  |
+| `std::env::join_paths` | `dev.rjc.rust.std.env.Env.joinPaths` | adapted: an item is a Path, PathBuf, OsStr, OsString, RustString or String, which are AsRef<OsStr> in Rust |
+| `std::env::split_paths` | `dev.rjc.rust.std.env.Env.splitPaths` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::env::temp_dir` | `dev.rjc.rust.std.env.Env.tempDir` |  |
+| `std::env::var` | `dev.rjc.rust.std.env.Env.var` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here; an owned Rust String is a RustString |
+| `std::env::var_os` | `dev.rjc.rust.std.env.Env.varOs` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::env::vars` | `dev.rjc.rust.std.env.Env.vars` |  |
+| `std::env::vars_os` | `dev.rjc.rust.std.env.Env.varsOs` |  |
+| `std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
+| `std::ffi::OsStr::as_encoded_bytes` | `dev.rjc.rust.std.ffi.OsStr.asEncodedBytes` |  |
+| `std::ffi::OsStr::display` | `dev.rjc.rust.std.ffi.OsStr.display` | adapted: Rust returns a value that prints the text; here it is the text |
+| `std::ffi::OsStr::eq_ignore_ascii_case` | `dev.rjc.rust.std.ffi.OsStr.eqIgnoreAsciiCase` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::ffi::OsStr::is_ascii` | `dev.rjc.rust.std.ffi.OsStr.isAscii` |  |
+| `std::ffi::OsStr::is_empty` | `dev.rjc.rust.std.ffi.OsStr.isEmpty` |  |
+| `std::ffi::OsStr::len` | `dev.rjc.rust.std.ffi.OsStr.len` |  |
+| `std::ffi::OsStr::make_ascii_lowercase` | `dev.rjc.rust.std.ffi.OsString.makeAsciiLowercase` | adapted: an OsStr does not change in Java: the OsString that owns the text has the function, as by Rust's deref |
+| `std::ffi::OsStr::make_ascii_uppercase` | `dev.rjc.rust.std.ffi.OsString.makeAsciiUppercase` | adapted: an OsStr does not change in Java: the OsString that owns the text has the function, as by Rust's deref |
+| `std::ffi::OsStr::new` | `dev.rjc.rust.std.ffi.OsStr.OsStr` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::ffi::OsStr::to_ascii_lowercase` | `dev.rjc.rust.std.ffi.OsStr.toAsciiLowercase` |  |
+| `std::ffi::OsStr::to_ascii_uppercase` | `dev.rjc.rust.std.ffi.OsStr.toAsciiUppercase` |  |
+| `std::ffi::OsStr::to_os_string` | `dev.rjc.rust.std.ffi.OsStr.toOsString` |  |
+| `std::ffi::OsStr::to_str` | `dev.rjc.rust.std.ffi.OsStr.toStr` |  |
+| `std::ffi::OsStr::to_string_lossy` | `dev.rjc.rust.std.ffi.OsStr.toStringLossy` | adapted: Rust returns a Cow, borrowed when nothing is replaced; either is the text, a Java String here |
+| `std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `std::ffi::OsString::as_os_str` | `dev.rjc.rust.std.ffi.OsString.asOsStr` |  |
+| `std::ffi::OsString::capacity` | `dev.rjc.rust.std.ffi.OsString.capacity` |  |
+| `std::ffi::OsString::clear` | `dev.rjc.rust.std.ffi.OsString.clear` |  |
+| `std::ffi::OsString::into_encoded_bytes` | `dev.rjc.rust.std.ffi.OsString.intoEncodedBytes` |  |
+| `std::ffi::OsString::into_string` | `dev.rjc.rust.std.ffi.OsString.intoString` | adapted: an owned Rust String is a RustString |
+| `std::ffi::OsString::new` | `dev.rjc.rust.std.ffi.OsString.OsString` |  |
+| `std::ffi::OsString::push` | `dev.rjc.rust.std.ffi.OsString.push` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::ffi::OsString::reserve` | `dev.rjc.rust.std.ffi.OsString.reserve` |  |
+| `std::ffi::OsString::reserve_exact` | `dev.rjc.rust.std.ffi.OsString.reserveExact` |  |
+| `std::ffi::OsString::shrink_to` | `dev.rjc.rust.std.ffi.OsString.shrinkTo` |  |
+| `std::ffi::OsString::shrink_to_fit` | `dev.rjc.rust.std.ffi.OsString.shrinkToFit` |  |
+| `std::ffi::OsString::try_reserve` | `dev.rjc.rust.std.ffi.OsString.tryReserve` |  |
+| `std::ffi::OsString::try_reserve_exact` | `dev.rjc.rust.std.ffi.OsString.tryReserveExact` |  |
+| `std::ffi::OsString::with_capacity` | `dev.rjc.rust.std.ffi.OsString.withCapacity` |  |
+| `std::fs::DirBuilder` | `dev.rjc.rust.std.fs.DirBuilder` |  |
+| `std::fs::DirBuilder::create` | `dev.rjc.rust.std.fs.DirBuilder.create` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::DirBuilder::new` | `dev.rjc.rust.std.fs.DirBuilder.DirBuilder` |  |
+| `std::fs::DirBuilder::recursive` | `dev.rjc.rust.std.fs.DirBuilder.recursive` |  |
+| `std::fs::DirEntry` | `dev.rjc.rust.std.fs.DirEntry` |  |
+| `std::fs::DirEntry::file_name` | `dev.rjc.rust.std.fs.DirEntry.fileName` |  |
+| `std::fs::DirEntry::file_type` | `dev.rjc.rust.std.fs.DirEntry.fileType` |  |
+| `std::fs::DirEntry::metadata` | `dev.rjc.rust.std.fs.DirEntry.metadata` |  |
+| `std::fs::DirEntry::path` | `dev.rjc.rust.std.fs.DirEntry.path` |  |
+| `std::fs::File` | `dev.rjc.rust.std.fs.File` |  |
+| `std::fs::File::create` | `dev.rjc.rust.std.fs.File.create` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::File::create_new` | `dev.rjc.rust.std.fs.File.createNew` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::File::lock` | `dev.rjc.rust.std.fs.File.lock` | adapted: Java locks a file for one alone only if it is open for writing; otherwise the error is Unsupported |
+| `std::fs::File::lock_shared` | `dev.rjc.rust.std.fs.File.lockShared` |  |
+| `std::fs::File::metadata` | `dev.rjc.rust.std.fs.File.metadata` | adapted: Java has no handle of the system: the file is found again by the path that it was opened with |
+| `std::fs::File::open` | `dev.rjc.rust.std.fs.File.open` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::File::options` | `dev.rjc.rust.std.fs.File.options` |  |
+| `std::fs::File::set_len` | `dev.rjc.rust.std.fs.File.setLen` |  |
+| `std::fs::File::set_modified` | `dev.rjc.rust.std.fs.File.setModified` | adapted: Java has no handle of the system: the file is found again by the path that it was opened with |
+| `std::fs::File::set_permissions` | `dev.rjc.rust.std.fs.File.setPermissions` | adapted: Java has no handle of the system: the file is found again by the path that it was opened with |
+| `std::fs::File::set_times` | `dev.rjc.rust.std.fs.File.setTimes` | adapted: Java has no handle of the system: the file is found again by the path that it was opened with |
+| `std::fs::File::sync_all` | `dev.rjc.rust.std.fs.File.syncAll` |  |
+| `std::fs::File::sync_data` | `dev.rjc.rust.std.fs.File.syncData` |  |
+| `std::fs::File::try_clone` | `dev.rjc.rust.std.fs.File.tryClone` |  |
+| `std::fs::File::try_lock` | `dev.rjc.rust.std.fs.File.tryLock` | adapted: Java locks a file for one alone only if it is open for writing; otherwise the error is Unsupported |
+| `std::fs::File::try_lock_shared` | `dev.rjc.rust.std.fs.File.tryLockShared` |  |
+| `std::fs::File::unlock` | `dev.rjc.rust.std.fs.File.unlock` |  |
+| `std::fs::FileTimes` | `dev.rjc.rust.std.fs.FileTimes` |  |
+| `std::fs::FileTimes::new` | `dev.rjc.rust.std.fs.FileTimes.FileTimes` |  |
+| `std::fs::FileTimes::set_accessed` | `dev.rjc.rust.std.fs.FileTimes.setAccessed` |  |
+| `std::fs::FileTimes::set_modified` | `dev.rjc.rust.std.fs.FileTimes.setModified` |  |
+| `std::fs::FileType` | `dev.rjc.rust.std.fs.FileType` |  |
+| `std::fs::FileType::is_dir` | `dev.rjc.rust.std.fs.FileType.isDir` |  |
+| `std::fs::FileType::is_file` | `dev.rjc.rust.std.fs.FileType.isFile` |  |
+| `std::fs::FileType::is_symlink` | `dev.rjc.rust.std.fs.FileType.isSymlink` |  |
+| `std::fs::Metadata` | `dev.rjc.rust.std.fs.Metadata` |  |
+| `std::fs::Metadata::accessed` | `dev.rjc.rust.std.fs.Metadata.accessed` | adapted: Java 11 and older cut the time of a file to microseconds on Windows |
+| `std::fs::Metadata::created` | `dev.rjc.rust.std.fs.Metadata.created` | adapted: where the system keeps no time of creation Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows |
+| `std::fs::Metadata::file_type` | `dev.rjc.rust.std.fs.Metadata.fileType` |  |
+| `std::fs::Metadata::is_dir` | `dev.rjc.rust.std.fs.Metadata.isDir` |  |
+| `std::fs::Metadata::is_file` | `dev.rjc.rust.std.fs.Metadata.isFile` |  |
+| `std::fs::Metadata::is_symlink` | `dev.rjc.rust.std.fs.Metadata.isSymlink` |  |
+| `std::fs::Metadata::len` | `dev.rjc.rust.std.fs.Metadata.len` |  |
+| `std::fs::Metadata::modified` | `dev.rjc.rust.std.fs.Metadata.modified` | adapted: Java 11 and older cut the time of a file to microseconds on Windows |
+| `std::fs::Metadata::permissions` | `dev.rjc.rust.std.fs.Metadata.permissions` |  |
+| `std::fs::OpenOptions` | `dev.rjc.rust.std.fs.OpenOptions` |  |
+| `std::fs::OpenOptions::append` | `dev.rjc.rust.std.fs.OpenOptions.append` |  |
+| `std::fs::OpenOptions::create` | `dev.rjc.rust.std.fs.OpenOptions.create` |  |
+| `std::fs::OpenOptions::create_new` | `dev.rjc.rust.std.fs.OpenOptions.createNew` |  |
+| `std::fs::OpenOptions::new` | `dev.rjc.rust.std.fs.OpenOptions.OpenOptions` |  |
+| `std::fs::OpenOptions::open` | `dev.rjc.rust.std.fs.OpenOptions.open` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::OpenOptions::read` | `dev.rjc.rust.std.fs.OpenOptions.read` |  |
+| `std::fs::OpenOptions::truncate` | `dev.rjc.rust.std.fs.OpenOptions.truncate` |  |
+| `std::fs::OpenOptions::write` | `dev.rjc.rust.std.fs.OpenOptions.write` |  |
+| `std::fs::Permissions` | `dev.rjc.rust.std.fs.Permissions` |  |
+| `std::fs::Permissions::readonly` | `dev.rjc.rust.std.fs.Permissions.readonly` |  |
+| `std::fs::Permissions::set_readonly` | `dev.rjc.rust.std.fs.Permissions.setReadonly` |  |
+| `std::fs::ReadDir` | `dev.rjc.rust.std.fs.ReadDir` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::fs::TryLockError` | `dev.rjc.rust.std.fs.FileTryLockError` |  |
+| `std::fs::TryLockError::WouldBlock` | `dev.rjc.rust.std.fs.FileTryLockError.WouldBlock` | - |
+| `std::fs::canonicalize` | `dev.rjc.rust.std.fs.Fs.canonicalize` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::copy` | `dev.rjc.rust.std.fs.Fs.copy` | adapted: Rust takes every type that is AsRef<Path>: two Strings or two Paths here, and a PathBuf by its asPath |
+| `std::fs::create_dir` | `dev.rjc.rust.std.fs.Fs.createDir` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::create_dir_all` | `dev.rjc.rust.std.fs.Fs.createDirAll` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::exists` | `dev.rjc.rust.std.fs.Fs.exists` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::hard_link` | `dev.rjc.rust.std.fs.Fs.hardLink` | adapted: Rust takes every type that is AsRef<Path>: two Strings or two Paths here, and a PathBuf by its asPath |
+| `std::fs::metadata` | `dev.rjc.rust.std.fs.Fs.metadata` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::read` | `dev.rjc.rust.std.fs.Fs.read` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::read_dir` | `dev.rjc.rust.std.fs.Fs.readDir` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::read_link` | `dev.rjc.rust.std.fs.Fs.readLink` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::read_to_string` | `dev.rjc.rust.std.fs.Fs.readToString` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath; an owned Rust String is a RustString |
+| `std::fs::remove_dir` | `dev.rjc.rust.std.fs.Fs.removeDir` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::remove_dir_all` | `dev.rjc.rust.std.fs.Fs.removeDirAll` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::remove_file` | `dev.rjc.rust.std.fs.Fs.removeFile` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::rename` | `dev.rjc.rust.std.fs.Fs.rename` | adapted: Rust takes every type that is AsRef<Path>: two Strings or two Paths here, and a PathBuf by its asPath |
+| `std::fs::set_permissions` | `dev.rjc.rust.std.fs.Fs.setPermissions` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::soft_link` | `dev.rjc.rust.std.fs.Fs.softLink` | adapted: Rust takes every type that is AsRef<Path>: two Strings or two Paths here, and a PathBuf by its asPath |
+| `std::fs::symlink_metadata` | `dev.rjc.rust.std.fs.Fs.symlinkMetadata` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::fs::write` | `dev.rjc.rust.std.fs.Fs.write` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::io::BufRead` | `dev.rjc.rust.std.io.BufRead` |  |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.BufRead.consume` |  |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.BufReader.consume` | part: std::io::BufReader |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.IoChain.consume` | part: std::io::Chain |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.Cursor.consume` | part: std::io::Cursor |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.IoEmpty.consume` | part: std::io::Empty |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.StdinLock.consume` | part: std::io::StdinLock |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.IoTake.consume` | part: std::io::Take |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.BufRead.fillBuf` |  |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.BufReader.fillBuf` | part: std::io::BufReader |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.IoChain.fillBuf` | part: std::io::Chain |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.Cursor.fillBuf` | part: std::io::Cursor |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.IoEmpty.fillBuf` | part: std::io::Empty |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.StdinLock.fillBuf` | part: std::io::StdinLock |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.IoTake.fillBuf` | part: std::io::Take |
+| `std::io::BufRead::lines` | `dev.rjc.rust.std.io.BufRead.lines` |  |
+| `std::io::BufRead::read_line` | `dev.rjc.rust.std.io.BufRead.readLine` | adapted: an owned Rust String is a RustString |
+| `std::io::BufRead::read_line` | `dev.rjc.rust.std.io.StdinLock.readLine` | part: std::io::StdinLock; adapted: an owned Rust String is a RustString |
+| `std::io::BufRead::read_until` | `dev.rjc.rust.std.io.BufRead.readUntil` |  |
+| `std::io::BufRead::read_until` | `dev.rjc.rust.std.io.IoChain.readUntil` | part: std::io::Chain |
+| `std::io::BufRead::read_until` | `dev.rjc.rust.std.io.StdinLock.readUntil` | part: std::io::StdinLock |
+| `std::io::BufRead::skip_until` | `dev.rjc.rust.std.io.BufRead.skipUntil` |  |
+| `std::io::BufRead::split` | `dev.rjc.rust.std.io.BufRead.split` |  |
+| `std::io::BufReader` | `dev.rjc.rust.std.io.BufReader` |  |
+| `std::io::BufReader::buffer` | `dev.rjc.rust.std.io.BufReader.buffer` |  |
+| `std::io::BufReader::capacity` | `dev.rjc.rust.std.io.BufReader.capacity` |  |
+| `std::io::BufReader::get_mut` | `dev.rjc.rust.std.io.BufReader.getMut` |  |
+| `std::io::BufReader::get_ref` | `dev.rjc.rust.std.io.BufReader.getRef` |  |
+| `std::io::BufReader::into_inner` | `dev.rjc.rust.std.io.BufReader.intoInner` |  |
+| `std::io::BufReader::new` | `dev.rjc.rust.std.io.BufReader.BufReader` |  |
+| `std::io::BufReader::seek_relative` | `dev.rjc.rust.std.io.BufReader.seekRelative` |  |
+| `std::io::BufReader::with_capacity` | `dev.rjc.rust.std.io.BufReader.BufReader` | adapted: a second constructor stands for with_capacity |
+| `std::io::BufWriter` | `dev.rjc.rust.std.io.BufWriter` |  |
+| `std::io::BufWriter::buffer` | `dev.rjc.rust.std.io.BufWriter.buffer` |  |
+| `std::io::BufWriter::capacity` | `dev.rjc.rust.std.io.BufWriter.capacity` |  |
+| `std::io::BufWriter::get_mut` | `dev.rjc.rust.std.io.BufWriter.getMut` |  |
+| `std::io::BufWriter::get_ref` | `dev.rjc.rust.std.io.BufWriter.getRef` |  |
+| `std::io::BufWriter::into_inner` | `dev.rjc.rust.std.io.BufWriter.intoInner` |  |
+| `std::io::BufWriter::into_parts` | `dev.rjc.rust.std.io.BufWriter.intoParts` |  |
+| `std::io::BufWriter::new` | `dev.rjc.rust.std.io.BufWriter.BufWriter` |  |
+| `std::io::BufWriter::with_capacity` | `dev.rjc.rust.std.io.BufWriter.BufWriter` | adapted: a second constructor stands for with_capacity |
+| `std::io::Bytes` | `dev.rjc.rust.std.io.IoBytes` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::io::Chain` | `dev.rjc.rust.std.io.IoChain` |  |
+| `std::io::Chain::get_mut` | `dev.rjc.rust.std.io.IoChain.getRef` | adapted: Rust lends both readers; a Java tuple holds the readers themselves |
+| `std::io::Chain::get_ref` | `dev.rjc.rust.std.io.IoChain.getRef` | adapted: Rust lends both readers; a Java tuple holds the readers themselves |
+| `std::io::Chain::into_inner` | `dev.rjc.rust.std.io.IoChain.intoInner` |  |
+| `std::io::Cursor` | `dev.rjc.rust.std.io.Cursor` |  |
+| `std::io::Cursor::get_mut` | `dev.rjc.rust.std.io.Cursor.getMut` |  |
+| `std::io::Cursor::get_ref` | `dev.rjc.rust.std.io.Cursor.getRef` |  |
+| `std::io::Cursor::into_inner` | `dev.rjc.rust.std.io.Cursor.intoInner` |  |
+| `std::io::Cursor::new` | `dev.rjc.rust.std.io.Cursor.Cursor` |  |
+| `std::io::Cursor::position` | `dev.rjc.rust.std.io.Cursor.position` |  |
+| `std::io::Cursor::set_position` | `dev.rjc.rust.std.io.Cursor.setPosition` |  |
+| `std::io::Empty` | `dev.rjc.rust.std.io.IoEmpty` |  |
 | `std::io::Error` | `dev.rjc.rust.std.io.IoError` | adapted: toString of a code of the system has the text of its kind, not that of the system |
 | `std::io::Error::downcast` | `dev.rjc.rust.std.io.IoError.downcast` | adapted: the class is the type argument, and an instance of it is an error of that type |
 | `std::io::Error::from_raw_os_error` | `dev.rjc.rust.std.io.IoError.fromRawOsError` | adapted: RawOsError is an i32 on every packaged system |
@@ -13041,6 +13536,218 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::io::ErrorKind::Unsupported` | `dev.rjc.rust.std.io.ErrorKind.Unsupported` |  |
 | `std::io::ErrorKind::WouldBlock` | `dev.rjc.rust.std.io.ErrorKind.WouldBlock` |  |
 | `std::io::ErrorKind::WriteZero` | `dev.rjc.rust.std.io.ErrorKind.WriteZero` |  |
+| `std::io::IntoInnerError` | `dev.rjc.rust.std.io.IntoInnerError` |  |
+| `std::io::IntoInnerError::error` | `dev.rjc.rust.std.io.IntoInnerError.error` |  |
+| `std::io::IntoInnerError::into_error` | `dev.rjc.rust.std.io.IntoInnerError.intoError` |  |
+| `std::io::IntoInnerError::into_inner` | `dev.rjc.rust.std.io.IntoInnerError.intoInner` |  |
+| `std::io::IntoInnerError::into_parts` | `dev.rjc.rust.std.io.IntoInnerError.intoParts` |  |
+| `std::io::LineWriter` | `dev.rjc.rust.std.io.LineWriter` |  |
+| `std::io::LineWriter::get_mut` | `dev.rjc.rust.std.io.LineWriter.getMut` |  |
+| `std::io::LineWriter::get_ref` | `dev.rjc.rust.std.io.LineWriter.getRef` |  |
+| `std::io::LineWriter::into_inner` | `dev.rjc.rust.std.io.LineWriter.intoInner` |  |
+| `std::io::LineWriter::new` | `dev.rjc.rust.std.io.LineWriter.LineWriter` |  |
+| `std::io::LineWriter::with_capacity` | `dev.rjc.rust.std.io.LineWriter.LineWriter` | adapted: a second constructor stands for with_capacity |
+| `std::io::Lines` | `dev.rjc.rust.std.io.IoLines` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::io::PipeReader` | `dev.rjc.rust.std.io.PipeReader` |  |
+| `std::io::PipeReader::try_clone` | `dev.rjc.rust.std.io.PipeReader.tryClone` |  |
+| `std::io::PipeWriter` | `dev.rjc.rust.std.io.PipeWriter` |  |
+| `std::io::PipeWriter::try_clone` | `dev.rjc.rust.std.io.PipeWriter.tryClone` |  |
+| `std::io::Read` | `dev.rjc.rust.std.io.Read` |  |
+| `std::io::Read::by_ref` | `dev.rjc.rust.std.io.Read.byRef` |  |
+| `std::io::Read::bytes` | `dev.rjc.rust.std.io.Read.bytes` |  |
+| `std::io::Read::chain` | `dev.rjc.rust.std.io.Read.chain` |  |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.Read.read` |  |
+| `std::io::Read::read` | `dev.rjc.rust.std.fs.File.read` | part: std::fs::File |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.BufReader.read` | part: std::io::BufReader |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.IoChain.read` | part: std::io::Chain |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.Cursor.read` | part: std::io::Cursor |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.IoEmpty.read` | part: std::io::Empty |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.PipeReader.read` | part: std::io::PipeReader |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.IoRepeat.read` | part: std::io::Repeat |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.Stdin.read` | part: std::io::Stdin |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.StdinLock.read` | part: std::io::StdinLock |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.IoTake.read` | part: std::io::Take |
+| `std::io::Read::read` | `dev.rjc.rust.std.net.TcpStream.read` | part: std::net::TcpStream |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Read.readExact` |  |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.BufReader.readExact` | part: std::io::BufReader |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Cursor.readExact` | part: std::io::Cursor |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.IoEmpty.readExact` | part: std::io::Empty |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.IoRepeat.readExact` | part: std::io::Repeat |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Stdin.readExact` | part: std::io::Stdin |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.StdinLock.readExact` | part: std::io::StdinLock |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.Read.readToEnd` |  |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.fs.File.readToEnd` | part: std::fs::File |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.BufReader.readToEnd` | part: std::io::BufReader |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.IoChain.readToEnd` | part: std::io::Chain |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.Cursor.readToEnd` | part: std::io::Cursor |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.IoEmpty.readToEnd` | part: std::io::Empty |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.IoRepeat.readToEnd` | part: std::io::Repeat |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.Stdin.readToEnd` | part: std::io::Stdin |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.StdinLock.readToEnd` | part: std::io::StdinLock |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.Read.readToString` | adapted: an owned Rust String is a RustString |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.fs.File.readToString` | part: std::fs::File; adapted: an owned Rust String is a RustString |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.BufReader.readToString` | part: std::io::BufReader; adapted: an owned Rust String is a RustString |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.Cursor.readToString` | part: std::io::Cursor; adapted: an owned Rust String is a RustString |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.IoEmpty.readToString` | part: std::io::Empty; adapted: an owned Rust String is a RustString |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.IoRepeat.readToString` | part: std::io::Repeat; adapted: an owned Rust String is a RustString |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.Stdin.readToString` | part: std::io::Stdin; adapted: an owned Rust String is a RustString |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.StdinLock.readToString` | part: std::io::StdinLock; adapted: an owned Rust String is a RustString |
+| `std::io::Read::take` | `dev.rjc.rust.std.io.Read.take` |  |
+| `std::io::Repeat` | `dev.rjc.rust.std.io.IoRepeat` |  |
+| `std::io::Seek` | `dev.rjc.rust.std.io.Seek` |  |
+| `std::io::Seek::rewind` | `dev.rjc.rust.std.io.Seek.rewind` |  |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.Seek.seek` |  |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.fs.File.seek` | part: std::fs::File |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.BufReader.seek` | part: std::io::BufReader |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.BufWriter.seek` | part: std::io::BufWriter |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.Cursor.seek` | part: std::io::Cursor |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.IoEmpty.seek` | part: std::io::Empty |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.IoTake.seek` | part: std::io::Take |
+| `std::io::Seek::seek_relative` | `dev.rjc.rust.std.io.BufReader.seekRelative` | tagged more than once; give each a part |
+| `std::io::Seek::seek_relative` | `dev.rjc.rust.std.io.Seek.seekRelative` | tagged more than once; give each a part |
+| `std::io::Seek::seek_relative` | `dev.rjc.rust.std.io.IoTake.seekRelative` | part: std::io::Take |
+| `std::io::Seek::stream_position` | `dev.rjc.rust.std.io.Seek.streamPosition` |  |
+| `std::io::Seek::stream_position` | `dev.rjc.rust.std.io.BufReader.streamPosition` | part: std::io::BufReader |
+| `std::io::Seek::stream_position` | `dev.rjc.rust.std.io.Cursor.streamPosition` | part: std::io::Cursor |
+| `std::io::Seek::stream_position` | `dev.rjc.rust.std.io.IoTake.streamPosition` | part: std::io::Take |
+| `std::io::SeekFrom` | `dev.rjc.rust.std.io.SeekFrom` |  |
+| `std::io::SeekFrom::Current` | `dev.rjc.rust.std.io.SeekFrom.current` |  |
+| `std::io::SeekFrom::End` | `dev.rjc.rust.std.io.SeekFrom.end` |  |
+| `std::io::SeekFrom::Start` | `dev.rjc.rust.std.io.SeekFrom.start` |  |
+| `std::io::Sink` | `dev.rjc.rust.std.io.IoSink` |  |
+| `std::io::Split` | `dev.rjc.rust.std.io.IoSplit` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::io::Stderr` | `dev.rjc.rust.std.io.Stderr` |  |
+| `std::io::Stderr::lock` | `dev.rjc.rust.std.io.Stderr.lock` | adapted: Rust's guard keeps other threads out until it ends; Java sees no such end, so that here each call alone is whole |
+| `std::io::StderrLock` | `dev.rjc.rust.std.io.StderrLock` |  |
+| `std::io::Stdin` | `dev.rjc.rust.std.io.Stdin` |  |
+| `std::io::Stdin::lines` | `dev.rjc.rust.std.io.Stdin.lines` |  |
+| `std::io::Stdin::lock` | `dev.rjc.rust.std.io.Stdin.lock` | adapted: Rust's guard keeps other threads out until it ends; Java sees no such end, so that here each call alone is whole |
+| `std::io::Stdin::read_line` | `dev.rjc.rust.std.io.Stdin.readLine` | adapted: an owned Rust String is a RustString |
+| `std::io::StdinLock` | `dev.rjc.rust.std.io.StdinLock` |  |
+| `std::io::Stdout` | `dev.rjc.rust.std.io.Stdout` |  |
+| `std::io::Stdout::lock` | `dev.rjc.rust.std.io.Stdout.lock` | adapted: Rust's guard keeps other threads out until it ends; Java sees no such end, so that here each call alone is whole |
+| `std::io::StdoutLock` | `dev.rjc.rust.std.io.StdoutLock` |  |
+| `std::io::Take` | `dev.rjc.rust.std.io.IoTake` |  |
+| `std::io::Take::get_mut` | `dev.rjc.rust.std.io.IoTake.getMut` |  |
+| `std::io::Take::get_ref` | `dev.rjc.rust.std.io.IoTake.getRef` |  |
+| `std::io::Take::into_inner` | `dev.rjc.rust.std.io.IoTake.intoInner` |  |
+| `std::io::Take::limit` | `dev.rjc.rust.std.io.IoTake.limit` |  |
+| `std::io::Take::set_limit` | `dev.rjc.rust.std.io.IoTake.setLimit` |  |
+| `std::io::Write` | `dev.rjc.rust.std.io.Write` |  |
+| `std::io::Write::by_ref` | `dev.rjc.rust.std.io.Write.byRef` |  |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.Write.flush` |  |
+| `std::io::Write::flush` | `dev.rjc.rust.alloc.vec.VecU8.flush` | part: Vec<u8> |
+| `std::io::Write::flush` | `dev.rjc.rust.std.fs.File.flush` | part: std::fs::File |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.BufWriter.flush` | part: std::io::BufWriter |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.Cursor.flush` | part: std::io::Cursor |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.IoEmpty.flush` | part: std::io::Empty |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.LineWriter.flush` | part: std::io::LineWriter |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.PipeWriter.flush` | part: std::io::PipeWriter |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.IoSink.flush` | part: std::io::Sink |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.Stderr.flush` | part: std::io::Stderr |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.StderrLock.flush` | part: std::io::StderrLock |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.Stdout.flush` | part: std::io::Stdout |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.StdoutLock.flush` | part: std::io::StdoutLock |
+| `std::io::Write::flush` | `dev.rjc.rust.std.net.TcpStream.flush` | part: std::net::TcpStream |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.Write.write` |  |
+| `std::io::Write::write` | `dev.rjc.rust.alloc.vec.VecU8.write` | part: Vec<u8> |
+| `std::io::Write::write` | `dev.rjc.rust.std.fs.File.write` | part: std::fs::File |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.BufWriter.write` | part: std::io::BufWriter |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.Cursor.write` | part: std::io::Cursor |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.IoEmpty.write` | part: std::io::Empty |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.LineWriter.write` | part: std::io::LineWriter |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.PipeWriter.write` | part: std::io::PipeWriter |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.IoSink.write` | part: std::io::Sink |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.Stderr.write` | part: std::io::Stderr |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.StderrLock.write` | part: std::io::StderrLock |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.Stdout.write` | part: std::io::Stdout |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.StdoutLock.write` | part: std::io::StdoutLock |
+| `std::io::Write::write` | `dev.rjc.rust.std.net.TcpStream.write` | part: std::net::TcpStream |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.Write.writeAll` |  |
+| `std::io::Write::write_all` | `dev.rjc.rust.alloc.vec.VecU8.writeAll` | part: Vec<u8> |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.BufWriter.writeAll` | part: std::io::BufWriter |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.Cursor.writeAll` | part: std::io::Cursor |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.IoEmpty.writeAll` | part: std::io::Empty |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.LineWriter.writeAll` | part: std::io::LineWriter |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.IoSink.writeAll` | part: std::io::Sink |
+| `std::io::WriterPanicked` | `dev.rjc.rust.std.io.WriterPanicked` |  |
+| `std::io::WriterPanicked::into_inner` | `dev.rjc.rust.std.io.WriterPanicked.intoInner` |  |
+| `std::io::copy` | `dev.rjc.rust.std.io.Io.copy` |  |
+| `std::io::empty` | `dev.rjc.rust.std.io.Io.empty` |  |
+| `std::io::pipe` | `dev.rjc.rust.std.io.Io.pipe` | adapted: Rust's pipe is one of the system, which a child process may hold too; this one is in the memory of the process |
+| `std::io::read_to_string` | `dev.rjc.rust.std.io.Io.readToString` | adapted: an owned Rust String is a RustString |
+| `std::io::repeat` | `dev.rjc.rust.std.io.Io.repeat` |  |
+| `std::io::sink` | `dev.rjc.rust.std.io.Io.sink` |  |
+| `std::io::stderr` | `dev.rjc.rust.std.io.Io.stderr` |  |
+| `std::io::stdin` | `dev.rjc.rust.std.io.Io.stdin` |  |
+| `std::io::stdout` | `dev.rjc.rust.std.io.Io.stdout` |  |
+| `std::net::Incoming` | `dev.rjc.rust.std.net.Incoming` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::net::Shutdown` | `dev.rjc.rust.std.net.Shutdown` |  |
+| `std::net::Shutdown::Both` | `dev.rjc.rust.std.net.Shutdown.Both` |  |
+| `std::net::Shutdown::Read` | `dev.rjc.rust.std.net.Shutdown.Read` |  |
+| `std::net::Shutdown::Write` | `dev.rjc.rust.std.net.Shutdown.Write` |  |
+| `std::net::TcpListener` | `dev.rjc.rust.std.net.TcpListener` |  |
+| `std::net::TcpListener::accept` | `dev.rjc.rust.std.net.TcpListener.accept` |  |
+| `std::net::TcpListener::bind` | `dev.rjc.rust.std.net.TcpListener.bind` | adapted: Rust takes every type that is ToSocketAddrs: a String, a SocketAddr, or the name of a host and a port here, and no slice of several |
+| `std::net::TcpListener::incoming` | `dev.rjc.rust.std.net.TcpListener.incoming` |  |
+| `std::net::TcpListener::local_addr` | `dev.rjc.rust.std.net.TcpListener.localAddr` |  |
+| `std::net::TcpListener::set_nonblocking` | `dev.rjc.rust.std.net.TcpListener.setNonblocking` |  |
+| `std::net::TcpListener::set_ttl` | `dev.rjc.rust.std.net.TcpListener.setTtl` | adapted: Java's sockets do not have this option: the JVM gives the error Unsupported, native code does it |
+| `std::net::TcpListener::take_error` | `dev.rjc.rust.std.net.TcpListener.takeError` | adapted: Java gives an error of the socket to the next call that uses it and keeps none: always Ok(None) on the JVM |
+| `std::net::TcpListener::try_clone` | `dev.rjc.rust.std.net.TcpListener.tryClone` |  |
+| `std::net::TcpListener::ttl` | `dev.rjc.rust.std.net.TcpListener.ttl` | adapted: Java's sockets do not have this option: the JVM gives the error Unsupported, native code does it |
+| `std::net::TcpStream` | `dev.rjc.rust.std.net.TcpStream` |  |
+| `std::net::TcpStream::connect` | `dev.rjc.rust.std.net.TcpStream.connect` | adapted: Rust takes every type that is ToSocketAddrs: a String, a SocketAddr, or the name of a host and a port here, and no slice of several |
+| `std::net::TcpStream::connect_timeout` | `dev.rjc.rust.std.net.TcpStream.connectTimeout` |  |
+| `std::net::TcpStream::local_addr` | `dev.rjc.rust.std.net.TcpStream.localAddr` |  |
+| `std::net::TcpStream::nodelay` | `dev.rjc.rust.std.net.TcpStream.nodelay` |  |
+| `std::net::TcpStream::peek` | `dev.rjc.rust.std.net.TcpStream.peek` |  |
+| `std::net::TcpStream::peer_addr` | `dev.rjc.rust.std.net.TcpStream.peerAddr` |  |
+| `std::net::TcpStream::read_timeout` | `dev.rjc.rust.std.net.TcpStream.readTimeout` |  |
+| `std::net::TcpStream::set_nodelay` | `dev.rjc.rust.std.net.TcpStream.setNodelay` |  |
+| `std::net::TcpStream::set_nonblocking` | `dev.rjc.rust.std.net.TcpStream.setNonblocking` |  |
+| `std::net::TcpStream::set_read_timeout` | `dev.rjc.rust.std.net.TcpStream.setReadTimeout` |  |
+| `std::net::TcpStream::set_ttl` | `dev.rjc.rust.std.net.TcpStream.setTtl` | adapted: Java's sockets do not have this option: the JVM gives the error Unsupported, native code does it |
+| `std::net::TcpStream::set_write_timeout` | `dev.rjc.rust.std.net.TcpStream.setWriteTimeout` |  |
+| `std::net::TcpStream::shutdown` | `dev.rjc.rust.std.net.TcpStream.shutdown` |  |
+| `std::net::TcpStream::take_error` | `dev.rjc.rust.std.net.TcpStream.takeError` | adapted: Java gives an error of the socket to the next call that uses it and keeps none: always Ok(None) on the JVM |
+| `std::net::TcpStream::try_clone` | `dev.rjc.rust.std.net.TcpStream.tryClone` |  |
+| `std::net::TcpStream::ttl` | `dev.rjc.rust.std.net.TcpStream.ttl` | adapted: Java's sockets do not have this option: the JVM gives the error Unsupported, native code does it |
+| `std::net::TcpStream::write_timeout` | `dev.rjc.rust.std.net.TcpStream.writeTimeout` |  |
+| `std::net::ToSocketAddrs` | `dev.rjc.rust.std.net.ToSocketAddrs` |  |
+| `std::net::ToSocketAddrs::to_socket_addrs` | `dev.rjc.rust.std.net.ToSocketAddrs.toSocketAddrs` | adapted: Rust takes every type that is ToSocketAddrs: a String, a SocketAddr, or the name of a host and a port here, and no slice of several; the iterator of each type is SocketAddrs |
+| `std::net::UdpSocket` | `dev.rjc.rust.std.net.UdpSocket` |  |
+| `std::net::UdpSocket::bind` | `dev.rjc.rust.std.net.UdpSocket.bind` | adapted: Rust takes every type that is ToSocketAddrs: a String, a SocketAddr, or the name of a host and a port here, and no slice of several |
+| `std::net::UdpSocket::broadcast` | `dev.rjc.rust.std.net.UdpSocket.broadcast` |  |
+| `std::net::UdpSocket::connect` | `dev.rjc.rust.std.net.UdpSocket.connect` | adapted: Rust takes every type that is ToSocketAddrs: a String, a SocketAddr, or the name of a host and a port here, and no slice of several |
+| `std::net::UdpSocket::join_multicast_v4` | `dev.rjc.rust.std.net.UdpSocket.joinMulticastV4` |  |
+| `std::net::UdpSocket::join_multicast_v6` | `dev.rjc.rust.std.net.UdpSocket.joinMulticastV6` |  |
+| `std::net::UdpSocket::leave_multicast_v4` | `dev.rjc.rust.std.net.UdpSocket.leaveMulticastV4` |  |
+| `std::net::UdpSocket::leave_multicast_v6` | `dev.rjc.rust.std.net.UdpSocket.leaveMulticastV6` |  |
+| `std::net::UdpSocket::local_addr` | `dev.rjc.rust.std.net.UdpSocket.localAddr` |  |
+| `std::net::UdpSocket::multicast_loop_v4` | `dev.rjc.rust.std.net.UdpSocket.multicastLoopV4` |  |
+| `std::net::UdpSocket::multicast_loop_v6` | `dev.rjc.rust.std.net.UdpSocket.multicastLoopV6` |  |
+| `std::net::UdpSocket::multicast_ttl_v4` | `dev.rjc.rust.std.net.UdpSocket.multicastTtlV4` |  |
+| `std::net::UdpSocket::peek` | `dev.rjc.rust.std.net.UdpSocket.peek` |  |
+| `std::net::UdpSocket::peek_from` | `dev.rjc.rust.std.net.UdpSocket.peekFrom` |  |
+| `std::net::UdpSocket::peer_addr` | `dev.rjc.rust.std.net.UdpSocket.peerAddr` |  |
+| `std::net::UdpSocket::read_timeout` | `dev.rjc.rust.std.net.UdpSocket.readTimeout` |  |
+| `std::net::UdpSocket::recv` | `dev.rjc.rust.std.net.UdpSocket.recv` |  |
+| `std::net::UdpSocket::recv_from` | `dev.rjc.rust.std.net.UdpSocket.recvFrom` |  |
+| `std::net::UdpSocket::send` | `dev.rjc.rust.std.net.UdpSocket.send` |  |
+| `std::net::UdpSocket::send_to` | `dev.rjc.rust.std.net.UdpSocket.sendTo` | adapted: Rust takes every type that is ToSocketAddrs: a String, a SocketAddr, or the name of a host and a port here, and no slice of several; a connected UdpSocket of the JVM sends to its peer alone |
+| `std::net::UdpSocket::set_broadcast` | `dev.rjc.rust.std.net.UdpSocket.setBroadcast` |  |
+| `std::net::UdpSocket::set_multicast_loop_v4` | `dev.rjc.rust.std.net.UdpSocket.setMulticastLoopV4` |  |
+| `std::net::UdpSocket::set_multicast_loop_v6` | `dev.rjc.rust.std.net.UdpSocket.setMulticastLoopV6` |  |
+| `std::net::UdpSocket::set_multicast_ttl_v4` | `dev.rjc.rust.std.net.UdpSocket.setMulticastTtlV4` |  |
+| `std::net::UdpSocket::set_nonblocking` | `dev.rjc.rust.std.net.UdpSocket.setNonblocking` |  |
+| `std::net::UdpSocket::set_read_timeout` | `dev.rjc.rust.std.net.UdpSocket.setReadTimeout` |  |
+| `std::net::UdpSocket::set_ttl` | `dev.rjc.rust.std.net.UdpSocket.setTtl` | adapted: Java's sockets do not have this option: the JVM gives the error Unsupported, native code does it |
+| `std::net::UdpSocket::set_write_timeout` | `dev.rjc.rust.std.net.UdpSocket.setWriteTimeout` |  |
+| `std::net::UdpSocket::take_error` | `dev.rjc.rust.std.net.UdpSocket.takeError` | adapted: Java gives an error of the socket to the next call that uses it and keeps none: always Ok(None) on the JVM |
+| `std::net::UdpSocket::try_clone` | `dev.rjc.rust.std.net.UdpSocket.tryClone` |  |
+| `std::net::UdpSocket::ttl` | `dev.rjc.rust.std.net.UdpSocket.ttl` | adapted: Java's sockets do not have this option: the JVM gives the error Unsupported, native code does it |
+| `std::net::UdpSocket::write_timeout` | `dev.rjc.rust.std.net.UdpSocket.writeTimeout` |  |
 | `std::panic::PanicHookInfo` | `dev.rjc.rust.std.panic.PanicHookInfo` |  |
 | `std::panic::PanicHookInfo::location` | `dev.rjc.rust.std.panic.PanicHookInfo.location` | adapted: None where Java kept no stack |
 | `std::panic::PanicHookInfo::payload` | `dev.rjc.rust.std.panic.PanicHookInfo.payload` | adapted: the panic's payload is what was thrown |
@@ -13050,6 +13757,88 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::panic::resume_unwind` | `dev.rjc.rust.std.panic.Panics.resumeUnwind` | adapted: the panic's payload is what was thrown; it never returns, and its result fits where a value must stand |
 | `std::panic::set_hook` | `dev.rjc.rust.std.panic.Panics.setHook` | adapted: a closure is a Consumer |
 | `std::panic::take_hook` | `dev.rjc.rust.std.panic.Panics.takeHook` | adapted: a closure is a Consumer |
+| `std::path::Ancestors` | `dev.rjc.rust.std.path.Ancestors` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::path::Component` | `dev.rjc.rust.std.path.Component` |  |
+| `std::path::Component::CurDir` | `dev.rjc.rust.std.path.Component.CurDir` |  |
+| `std::path::Component::Normal` | `dev.rjc.rust.std.path.Component.Normal` |  |
+| `std::path::Component::ParentDir` | `dev.rjc.rust.std.path.Component.ParentDir` |  |
+| `std::path::Component::Prefix` | `dev.rjc.rust.std.path.Component.Prefix` |  |
+| `std::path::Component::RootDir` | `dev.rjc.rust.std.path.Component.RootDir` |  |
+| `std::path::Component::as_os_str` | `dev.rjc.rust.std.path.Component.asOsStr` |  |
+| `std::path::Components` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::path::Components::as_path` | `dev.rjc.rust.std.path.Components.asPath` |  |
+| `std::path::Iter` | `dev.rjc.rust.std.path.PathIter` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::path::Iter::as_path` | `dev.rjc.rust.std.path.PathIter.asPath` |  |
+| `std::path::MAIN_SEPARATOR` | `dev.rjc.rust.std.path.Paths.MAIN_SEPARATOR` |  |
+| `std::path::MAIN_SEPARATOR_STR` | `dev.rjc.rust.std.path.Paths.MAIN_SEPARATOR_STR` |  |
+| `std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `std::path::Path::ancestors` | `dev.rjc.rust.std.path.Path.ancestors` |  |
+| `std::path::Path::as_os_str` | `dev.rjc.rust.std.path.Path.asOsStr` |  |
+| `std::path::Path::canonicalize` | `dev.rjc.rust.std.path.Path.canonicalize` |  |
+| `std::path::Path::components` | `dev.rjc.rust.std.path.Path.components` |  |
+| `std::path::Path::display` | `dev.rjc.rust.std.path.Path.display` | adapted: Rust returns a value that prints the text; here it is the text |
+| `std::path::Path::ends_with` | `dev.rjc.rust.std.path.Path.endsWith` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::path::Path::exists` | `dev.rjc.rust.std.path.Path.exists` |  |
+| `std::path::Path::extension` | `dev.rjc.rust.std.path.Path.extension` |  |
+| `std::path::Path::file_name` | `dev.rjc.rust.std.path.Path.fileName` |  |
+| `std::path::Path::file_prefix` | `dev.rjc.rust.std.path.Path.filePrefix` |  |
+| `std::path::Path::file_stem` | `dev.rjc.rust.std.path.Path.fileStem` |  |
+| `std::path::Path::has_root` | `dev.rjc.rust.std.path.Path.hasRoot` |  |
+| `std::path::Path::is_absolute` | `dev.rjc.rust.std.path.Path.isAbsolute` |  |
+| `std::path::Path::is_dir` | `dev.rjc.rust.std.path.Path.isDir` |  |
+| `std::path::Path::is_file` | `dev.rjc.rust.std.path.Path.isFile` |  |
+| `std::path::Path::is_relative` | `dev.rjc.rust.std.path.Path.isRelative` |  |
+| `std::path::Path::is_symlink` | `dev.rjc.rust.std.path.Path.isSymlink` |  |
+| `std::path::Path::iter` | `dev.rjc.rust.std.path.Path.iter` |  |
+| `std::path::Path::join` | `dev.rjc.rust.std.path.Path.join` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::path::Path::metadata` | `dev.rjc.rust.std.path.Path.metadata` |  |
+| `std::path::Path::new` | `dev.rjc.rust.std.path.Path.Path` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::path::Path::parent` | `dev.rjc.rust.std.path.Path.parent` |  |
+| `std::path::Path::read_dir` | `dev.rjc.rust.std.path.Path.readDir` |  |
+| `std::path::Path::read_link` | `dev.rjc.rust.std.path.Path.readLink` |  |
+| `std::path::Path::starts_with` | `dev.rjc.rust.std.path.Path.startsWith` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::path::Path::strip_prefix` | `dev.rjc.rust.std.path.Path.stripPrefix` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::path::Path::symlink_metadata` | `dev.rjc.rust.std.path.Path.symlinkMetadata` |  |
+| `std::path::Path::to_path_buf` | `dev.rjc.rust.std.path.Path.toPathBuf` |  |
+| `std::path::Path::to_str` | `dev.rjc.rust.std.path.Path.toStr` |  |
+| `std::path::Path::to_string_lossy` | `dev.rjc.rust.std.path.Path.toStringLossy` | adapted: Rust returns a Cow, borrowed when nothing is replaced; either is the text, a Java String here |
+| `std::path::Path::try_exists` | `dev.rjc.rust.std.path.Path.tryExists` |  |
+| `std::path::Path::with_added_extension` | `dev.rjc.rust.std.path.Path.withAddedExtension` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::path::Path::with_extension` | `dev.rjc.rust.std.path.Path.withExtension` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::path::Path::with_file_name` | `dev.rjc.rust.std.path.Path.withFileName` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `std::path::PathBuf::add_extension` | `dev.rjc.rust.std.path.PathBuf.addExtension` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::path::PathBuf::as_mut_os_string` | `dev.rjc.rust.std.path.PathBuf.asMutOsString` | adapted: the OsString that this path has inside: a change of it changes the path |
+| `std::path::PathBuf::as_path` | `dev.rjc.rust.std.path.PathBuf.asPath` |  |
+| `std::path::PathBuf::capacity` | `dev.rjc.rust.std.path.PathBuf.capacity` |  |
+| `std::path::PathBuf::clear` | `dev.rjc.rust.std.path.PathBuf.clear` |  |
+| `std::path::PathBuf::into_os_string` | `dev.rjc.rust.std.path.PathBuf.intoOsString` |  |
+| `std::path::PathBuf::new` | `dev.rjc.rust.std.path.PathBuf.PathBuf` |  |
+| `std::path::PathBuf::pop` | `dev.rjc.rust.std.path.PathBuf.pop` |  |
+| `std::path::PathBuf::push` | `dev.rjc.rust.std.path.PathBuf.push` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::path::PathBuf::reserve` | `dev.rjc.rust.std.path.PathBuf.reserve` |  |
+| `std::path::PathBuf::reserve_exact` | `dev.rjc.rust.std.path.PathBuf.reserveExact` |  |
+| `std::path::PathBuf::set_extension` | `dev.rjc.rust.std.path.PathBuf.setExtension` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::path::PathBuf::set_file_name` | `dev.rjc.rust.std.path.PathBuf.setFileName` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::path::PathBuf::shrink_to` | `dev.rjc.rust.std.path.PathBuf.shrinkTo` |  |
+| `std::path::PathBuf::shrink_to_fit` | `dev.rjc.rust.std.path.PathBuf.shrinkToFit` |  |
+| `std::path::PathBuf::try_reserve` | `dev.rjc.rust.std.path.PathBuf.tryReserve` |  |
+| `std::path::PathBuf::try_reserve_exact` | `dev.rjc.rust.std.path.PathBuf.tryReserveExact` |  |
+| `std::path::PathBuf::with_capacity` | `dev.rjc.rust.std.path.PathBuf.withCapacity` |  |
+| `std::path::Prefix` | `dev.rjc.rust.std.path.Prefix` |  |
+| `std::path::Prefix::DeviceNS` | `dev.rjc.rust.std.path.Prefix.DeviceNS` |  |
+| `std::path::Prefix::Disk` | `dev.rjc.rust.std.path.Prefix.Disk` |  |
+| `std::path::Prefix::UNC` | `dev.rjc.rust.std.path.Prefix.UNC` |  |
+| `std::path::Prefix::Verbatim` | `dev.rjc.rust.std.path.Prefix.Verbatim` |  |
+| `std::path::Prefix::VerbatimDisk` | `dev.rjc.rust.std.path.Prefix.VerbatimDisk` |  |
+| `std::path::Prefix::VerbatimUNC` | `dev.rjc.rust.std.path.Prefix.VerbatimUNC` |  |
+| `std::path::Prefix::is_verbatim` | `dev.rjc.rust.std.path.Prefix.isVerbatim` |  |
+| `std::path::PrefixComponent` | `dev.rjc.rust.std.path.PrefixComponent` |  |
+| `std::path::PrefixComponent::as_os_str` | `dev.rjc.rust.std.path.PrefixComponent.asOsStr` |  |
+| `std::path::PrefixComponent::kind` | `dev.rjc.rust.std.path.PrefixComponent.kind` |  |
+| `std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
+| `std::path::absolute` | `dev.rjc.rust.std.path.Paths.absolute` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::path::is_separator` | `dev.rjc.rust.std.path.Paths.isSeparator` |  |
 | `std::sync::Barrier` | `dev.rjc.rust.std.sync.Barrier` |  |
 | `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.Barrier` |  |
 | `std::sync::Barrier::wait` | `dev.rjc.rust.std.sync.Barrier.wait_` | adapted: Java's Object has the final methods wait and notifyAll |
@@ -16372,6 +17161,15 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U64.clone` | `long(long)` | `long(long)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | `byte(byte)` | `byte(byte)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | `long(long)` | `long(long)` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.ffi.OsString.clone` | `OsString()` | `OsString()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Metadata.clone` | `Metadata()` | `Metadata()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.OpenOptions.clone` | `OpenOptions()` | `OpenOptions()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Permissions.clone` | `Permissions()` | `Permissions()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.io.Cursor.clone` | `Cursor<T>()` | `Cursor<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.Components.clone` | `Components()` | `Components()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathBuf.clone` | `PathBuf()` | `PathBuf()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathIter.clone` | `PathIter()` | `PathIter()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.StripPrefixError.clone` | `StripPrefixError()` | `StripPrefixError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.OnceLock.clone` | `OnceLock<T>()` | `OnceLock<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SendError.clone` | `SendError<T>()` | `SendError<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.Sender.clone` | `Sender<T>()` | `Sender<T>()` | same |
@@ -16494,7 +17292,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U64.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U8.cmp` | `Ordering(byte, byte)` | `Ordering(byte, byte)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.USize.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.ffi.OsStr.cmp` | `Ordering(OsStr)` | `Ordering(OsStr)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.ffi.OsString.cmp` | `Ordering(OsString)` | `Ordering(OsString)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.io.ErrorKind.cmp` | `Ordering(ErrorKind)` | `Ordering(ErrorKind)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.Component.cmp` | `Ordering(Component)` | `Ordering(Component)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.Path.cmp` | `Ordering(Path)` | `Ordering(Path)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.PathBuf.cmp` | `Ordering(PathBuf)` | `Ordering(PathBuf)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.Prefix.cmp` | `Ordering(Prefix)` | `Ordering(Prefix)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.PrefixComponent.cmp` | `Ordering(PrefixComponent)` | `Ordering(PrefixComponent)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.Instant.cmp` | `Ordering(Instant)` | `Ordering(Instant)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.SystemTime.cmp` | `Ordering(SystemTime)` | `Ordering(SystemTime)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
@@ -16736,7 +17541,19 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.env.VarError.eq` | `boolean(VarError)` | `boolean(VarError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.ffi.OsStr.eq` | `boolean(OsStr)` | `boolean(OsStr)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.ffi.OsString.eq` | `boolean(OsString)` | `boolean(OsString)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.fs.FileType.eq` | `boolean(FileType)` | `boolean(FileType)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.fs.Permissions.eq` | `boolean(Permissions)` | `boolean(Permissions)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.io.ErrorKind.eq` | `boolean(ErrorKind)` | `boolean(ErrorKind)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.io.SeekFrom.eq` | `boolean(SeekFrom)` | `boolean(SeekFrom)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.Component.eq` | `boolean(Component)` | `boolean(Component)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.Path.eq` | `boolean(Path)` | `boolean(Path)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.PathBuf.eq` | `boolean(PathBuf)` | `boolean(PathBuf)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.Prefix.eq` | `boolean(Prefix)` | `boolean(Prefix)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.PrefixComponent.eq` | `boolean(PrefixComponent)` | `boolean(PrefixComponent)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.StripPrefixError.eq` | `boolean(StripPrefixError)` | `boolean(StripPrefixError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | `boolean(OnceLock<T>)` | `boolean(OnceLock<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | `boolean(WaitTimeoutResult)` | `boolean(WaitTimeoutResult)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvError.eq` | `boolean(RecvError)` | `boolean(RecvError)` | same |
@@ -17235,8 +18052,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromBool` | `long(boolean)` | `long(boolean)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromU16` | `long(char)` | `long(char)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromU8` | `long(byte)` | `long(byte)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.ffi.OsString.from` | `OsString(T)` | `OsString(String)` | differs, stated |
+| `core::convert::From::from` | `dev.rjc.rust.std.ffi.OsString.fromString` | `OsString(String)` | `OsString(RustString)` | differs, stated |
+| `core::convert::From::from` | `dev.rjc.rust.std.fs.FileTryLockError.intoIoError` | `FileTryLockError(T)` | `IoError()` | differs, stated |
 | `core::convert::From::from` | `dev.rjc.rust.std.io.IoError.from` | `IoError(ErrorKind)` | `IoError(ErrorKind)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.io.IoError.fromTryReserveError` | `IoError(TryReserveError)` | `IoError(TryReserveError)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.from` | `PathBuf(T)` | `PathBuf(String)` | differs, stated |
+| `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.fromOsString` | `PathBuf(T)` | `PathBuf(OsString)` | differs, stated |
+| `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.fromString` | `PathBuf(String)` | `PathBuf(RustString)` | differs, stated |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.Mutex.from` | `Mutex<T>(T)` | `Mutex<T>(T)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.OnceLock.from` | `OnceLock<T>(T)` | `OnceLock<T>(T)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | `RwLock<T>(T)` | `RwLock<T>(T)` | same |
@@ -17538,6 +18361,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.iter.StrSplitInclusive.nextBack` | `Option<String>()` | `Option<String>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.iter.StrSplitTerminator.nextBack` | `Option<String>()` | `Option<String>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.str.iter.StrSplitWhitespace.nextBack` | `Option<String>()` | `Option<String>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.std.path.Components.nextBack` | `Option<Component>()` | `Option<Component>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.std.path.PathIter.nextBack` | `Option<OsStr>()` | `Option<OsStr>()` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nthBack` | `Option<T>(long)` | `Option<T>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.range.RangeI16.nthBack` | `Option<Short>(long)` | `Option<Short>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.range.RangeI32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
@@ -17696,6 +18521,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU64.extend` | `void(IntoIterator<Long, T>)` | `void(IntoIterator<Long,S>)` | differs, stated |
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU8.extend` | `void(IntoIterator<Byte, T>)` | `void(IntoIterator<Byte,S>)` | differs, stated |
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecUSize.extend` | `void(IntoIterator<Long, T>)` | `void(IntoIterator<Long,S>)` | differs, stated |
+| `core::iter::Extend::extend` | `dev.rjc.rust.std.path.PathBuf.extend` | `void(IntoIterator<A, T>)` | `void(IntoIterator<Path,S>)` | differs, stated |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.fromIter` | `VecDequeF32(IntoIterator<Float, T>)` | `VecDequeF32(IntoIterator<Float,S>)` | differs, stated |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.fromIter` | `VecDequeF64(IntoIterator<Double, T>)` | `VecDequeF64(IntoIterator<Double,S>)` | differs, stated |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.fromIter` | `VecDequeI16(IntoIterator<Short, T>)` | `VecDequeI16(IntoIterator<Short,S>)` | differs, stated |
@@ -17725,6 +18551,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecUSize.fromIter` | `VecUSize(IntoIterator<Long, T>)` | `VecUSize(IntoIterator<Long,S>)` | differs, stated |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.core.option.Option.fromIter` | `Option(IntoIterator<Option<A>, T>)` | `Option<V>(IntoIterator<Option<A>,S>, Function<?superGenericShunt<A,Tuple0>,?extendsV>)` | differs, stated |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.core.result.Result.fromIter` | `no rule: E: no Java class is tagged for this Rust type` | `Result<V,E>(IntoIterator<Result<A,E>,S>, Function<?superGenericShunt<A,E>,?extendsV>)` | differs, stated |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.std.path.PathBuf.fromIter` | `PathBuf(IntoIterator<A, T>)` | `PathBuf(IntoIterator<Path,S>)` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Short>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Integer>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Long>()` | differs, stated |
@@ -17779,18 +18606,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `VecDequeIntoIter<Long>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `VecDequeIntoIter<Byte>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `VecDequeIntoIter<Long>()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecF32.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterF32()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecF64.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterF64()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI16.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterI16()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI32.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterI32()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI64.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterI64()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI8.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterI8()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecISize.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterISize()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU16.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterU16()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU32.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterU32()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU64.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterU64()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU8.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterU8()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecUSize.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterUSize()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecF32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterF32()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecF64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterF64()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI16.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterI16()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterI32()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterI64()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI8.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterI8()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecISize.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterISize()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU16.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterU16()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterU32()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterU64()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU8.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterU8()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecUSize.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `IntoIterUSize()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.IntoIterator.intoIter` | `no rule: Self::IntoIter: associated type` | `I()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.Iterator.intoIter` | `no rule: Self::IntoIter: associated type` | `S()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.option.Option.intoIter` | `no rule: T: no Java class is tagged for this Rust type` | `OptionIntoIter<T>()` | differs, stated |
@@ -18493,6 +19320,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.env.SplitPaths.next` | `Option<PathBuf>()` | `Option<PathBuf>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.env.Vars.next` | `Option<Tuple2<String, String>>()` | `Option<Tuple2<RustString,RustString>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.env.VarsOs.next` | `Option<Tuple2<OsString, OsString>>()` | `Option<Tuple2<OsString,OsString>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.fs.ReadDir.next` | `Option<Result<DirEntry, IoError>>()` | `Option<Result<DirEntry,IoError>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.io.IoBytes.next` | `Option<Result<Byte, IoError>>()` | `Option<Result<Byte,IoError>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.io.IoLines.next` | `Option<Result<String, IoError>>()` | `Option<Result<RustString,IoError>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.io.IoSplit.next` | `Option<Result<VecU8, IoError>>()` | `Option<Result<VecU8,IoError>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.net.Incoming.next` | `Option<Result<TcpStream, IoError>>()` | `Option<Result<TcpStream,IoError>>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.net.SocketAddrs.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<SocketAddr>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.path.Ancestors.next` | `Option<Path>()` | `Option<Path>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.path.Components.next` | `Option<Component>()` | `Option<Component>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.path.PathIter.next` | `Option<OsStr>()` | `Option<OsStr>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -18825,6 +19664,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.io.IoBytes.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::skip` | `dev.rjc.rust.core.iter.Iterator.skip` | `Skip<S>(long)` | `Skip<T,S>(long)` | differs, stated |
 | `core::iter::Iterator::skip_while` | `dev.rjc.rust.core.iter.Iterator.skipWhile` | `SkipWhile<S, Predicate<T>>(Predicate<T>)` | `SkipWhile<T,S>(Predicate<T>)` | differs, stated |
 | `core::iter::Iterator::step_by` | `dev.rjc.rust.core.iter.Iterator.stepBy` | `StepBy<S>(long)` | `StepBy<T,S>(long)` | differs, stated |
@@ -23854,6 +24694,158 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::hash_map::VacantEntry::insert_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.insertEntry` | `HashMapOccupiedEntry<K, V>(V)` | `HashMapOccupiedEntry<K,V>(V)` | same |
 | `std::collections::hash_map::VacantEntry::into_key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `std::collections::hash_map::VacantEntry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.key` | `K()` | `K()` | same |
+| `std::env::current_dir` | `dev.rjc.rust.std.env.Env.currentDir` | `Result<PathBuf, IoError>()` | `Result<PathBuf,IoError>()` | same |
+| `std::env::home_dir` | `dev.rjc.rust.std.env.Env.homeDir` | `Option<PathBuf>()` | `Option<PathBuf>()` | same |
+| `std::env::join_paths` | `dev.rjc.rust.std.env.Env.joinPaths` | `Result<OsString, JoinPathsError>(IntoIterator<T, I>)` | `Result<OsString,JoinPathsError>(IntoIterator<T,S>)` | differs, stated |
+| `std::env::split_paths` | `dev.rjc.rust.std.env.Env.splitPaths` | `SplitPaths(T)` | `SplitPaths(String)` | differs, stated |
+| `std::env::temp_dir` | `dev.rjc.rust.std.env.Env.tempDir` | `PathBuf()` | `PathBuf()` | same |
+| `std::env::var` | `dev.rjc.rust.std.env.Env.var` | `Result<String, VarError>(K)` | `Result<RustString,VarError>(String)` | differs, stated |
+| `std::env::var_os` | `dev.rjc.rust.std.env.Env.varOs` | `Option<OsString>(K)` | `Option<OsString>(String)` | differs, stated |
+| `std::env::vars` | `dev.rjc.rust.std.env.Env.vars` | `Vars()` | `Vars()` | same |
+| `std::env::vars_os` | `dev.rjc.rust.std.env.Env.varsOs` | `VarsOs()` | `VarsOs()` | same |
+| `std::ffi::OsStr::as_encoded_bytes` | `dev.rjc.rust.std.ffi.OsStr.asEncodedBytes` | `SliceU8()` | `SliceU8()` | same |
+| `std::ffi::OsStr::display` | `dev.rjc.rust.std.ffi.OsStr.display` | `no rule: std::ffi::os_str::Display: no Java class is tagged for this Rust type` | `String()` | differs, stated |
+| `std::ffi::OsStr::eq_ignore_ascii_case` | `dev.rjc.rust.std.ffi.OsStr.eqIgnoreAsciiCase` | `boolean(S)` | `boolean(String)` | differs, stated |
+| `std::ffi::OsStr::is_ascii` | `dev.rjc.rust.std.ffi.OsStr.isAscii` | `boolean()` | `boolean()` | same |
+| `std::ffi::OsStr::is_empty` | `dev.rjc.rust.std.ffi.OsStr.isEmpty` | `boolean()` | `boolean()` | same |
+| `std::ffi::OsStr::len` | `dev.rjc.rust.std.ffi.OsStr.len` | `long()` | `long()` | same |
+| `std::ffi::OsStr::make_ascii_lowercase` | `dev.rjc.rust.std.ffi.OsString.makeAsciiLowercase` | `void()` | `void()` | same |
+| `std::ffi::OsStr::make_ascii_uppercase` | `dev.rjc.rust.std.ffi.OsString.makeAsciiUppercase` | `void()` | `void()` | same |
+| `std::ffi::OsStr::new` | `dev.rjc.rust.std.ffi.OsStr.OsStr` | `new(S)` | `new(String)` | differs, stated |
+| `std::ffi::OsStr::to_ascii_lowercase` | `dev.rjc.rust.std.ffi.OsStr.toAsciiLowercase` | `OsString()` | `OsString()` | same |
+| `std::ffi::OsStr::to_ascii_uppercase` | `dev.rjc.rust.std.ffi.OsStr.toAsciiUppercase` | `OsString()` | `OsString()` | same |
+| `std::ffi::OsStr::to_os_string` | `dev.rjc.rust.std.ffi.OsStr.toOsString` | `OsString()` | `OsString()` | same |
+| `std::ffi::OsStr::to_str` | `dev.rjc.rust.std.ffi.OsStr.toStr` | `Option<String>()` | `Option<String>()` | same |
+| `std::ffi::OsStr::to_string_lossy` | `dev.rjc.rust.std.ffi.OsStr.toStringLossy` | `no rule: Cow: no Java class is tagged for this Rust type` | `String()` | differs, stated |
+| `std::ffi::OsString::as_os_str` | `dev.rjc.rust.std.ffi.OsString.asOsStr` | `OsStr()` | `OsStr()` | same |
+| `std::ffi::OsString::capacity` | `dev.rjc.rust.std.ffi.OsString.capacity` | `long()` | `long()` | same |
+| `std::ffi::OsString::clear` | `dev.rjc.rust.std.ffi.OsString.clear` | `void()` | `void()` | same |
+| `std::ffi::OsString::into_encoded_bytes` | `dev.rjc.rust.std.ffi.OsString.intoEncodedBytes` | `VecU8()` | `VecU8()` | same |
+| `std::ffi::OsString::into_string` | `dev.rjc.rust.std.ffi.OsString.intoString` | `Result<String, OsString>()` | `Result<RustString,OsString>()` | differs, stated |
+| `std::ffi::OsString::new` | `dev.rjc.rust.std.ffi.OsString.OsString` | `new()` | `new()` | same |
+| `std::ffi::OsString::push` | `dev.rjc.rust.std.ffi.OsString.push` | `void(T)` | `void(String)` | differs, stated |
+| `std::ffi::OsString::reserve` | `dev.rjc.rust.std.ffi.OsString.reserve` | `void(long)` | `void(long)` | same |
+| `std::ffi::OsString::reserve_exact` | `dev.rjc.rust.std.ffi.OsString.reserveExact` | `void(long)` | `void(long)` | same |
+| `std::ffi::OsString::shrink_to` | `dev.rjc.rust.std.ffi.OsString.shrinkTo` | `void(long)` | `void(long)` | same |
+| `std::ffi::OsString::shrink_to_fit` | `dev.rjc.rust.std.ffi.OsString.shrinkToFit` | `void()` | `void()` | same |
+| `std::ffi::OsString::try_reserve` | `dev.rjc.rust.std.ffi.OsString.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
+| `std::ffi::OsString::try_reserve_exact` | `dev.rjc.rust.std.ffi.OsString.tryReserveExact` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
+| `std::ffi::OsString::with_capacity` | `dev.rjc.rust.std.ffi.OsString.withCapacity` | `OsString(long)` | `OsString(long)` | same |
+| `std::fs::DirBuilder::create` | `dev.rjc.rust.std.fs.DirBuilder.create` | `Result<Tuple0, IoError>(P)` | `Result<Tuple0,IoError>(String)` | differs, stated |
+| `std::fs::DirBuilder::new` | `dev.rjc.rust.std.fs.DirBuilder.DirBuilder` | `new()` | `new()` | same |
+| `std::fs::DirBuilder::recursive` | `dev.rjc.rust.std.fs.DirBuilder.recursive` | `DirBuilder(boolean)` | `DirBuilder(boolean)` | same |
+| `std::fs::DirEntry::file_name` | `dev.rjc.rust.std.fs.DirEntry.fileName` | `OsString()` | `OsString()` | same |
+| `std::fs::DirEntry::file_type` | `dev.rjc.rust.std.fs.DirEntry.fileType` | `Result<FileType, IoError>()` | `Result<FileType,IoError>()` | same |
+| `std::fs::DirEntry::metadata` | `dev.rjc.rust.std.fs.DirEntry.metadata` | `Result<Metadata, IoError>()` | `Result<Metadata,IoError>()` | same |
+| `std::fs::DirEntry::path` | `dev.rjc.rust.std.fs.DirEntry.path` | `PathBuf()` | `PathBuf()` | same |
+| `std::fs::File::create` | `dev.rjc.rust.std.fs.File.create` | `Result<File, IoError>(P)` | `Result<File,IoError>(String)` | differs, stated |
+| `std::fs::File::create_new` | `dev.rjc.rust.std.fs.File.createNew` | `Result<File, IoError>(P)` | `Result<File,IoError>(String)` | differs, stated |
+| `std::fs::File::lock` | `dev.rjc.rust.std.fs.File.lock` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::fs::File::lock_shared` | `dev.rjc.rust.std.fs.File.lockShared` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::fs::File::metadata` | `dev.rjc.rust.std.fs.File.metadata` | `Result<Metadata, IoError>()` | `Result<Metadata,IoError>()` | same |
+| `std::fs::File::open` | `dev.rjc.rust.std.fs.File.open` | `Result<File, IoError>(P)` | `Result<File,IoError>(String)` | differs, stated |
+| `std::fs::File::options` | `dev.rjc.rust.std.fs.File.options` | `OpenOptions()` | `OpenOptions()` | same |
+| `std::fs::File::set_len` | `dev.rjc.rust.std.fs.File.setLen` | `Result<Tuple0, IoError>(long)` | `Result<Tuple0,IoError>(long)` | same |
+| `std::fs::File::set_modified` | `dev.rjc.rust.std.fs.File.setModified` | `Result<Tuple0, IoError>(SystemTime)` | `Result<Tuple0,IoError>(SystemTime)` | same |
+| `std::fs::File::set_permissions` | `dev.rjc.rust.std.fs.File.setPermissions` | `Result<Tuple0, IoError>(Permissions)` | `Result<Tuple0,IoError>(Permissions)` | same |
+| `std::fs::File::set_times` | `dev.rjc.rust.std.fs.File.setTimes` | `Result<Tuple0, IoError>(FileTimes)` | `Result<Tuple0,IoError>(FileTimes)` | same |
+| `std::fs::File::sync_all` | `dev.rjc.rust.std.fs.File.syncAll` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::fs::File::sync_data` | `dev.rjc.rust.std.fs.File.syncData` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::fs::File::try_clone` | `dev.rjc.rust.std.fs.File.tryClone` | `Result<File, IoError>()` | `Result<File,IoError>()` | same |
+| `std::fs::File::try_lock` | `dev.rjc.rust.std.fs.File.tryLock` | `Result<Tuple0, FileTryLockError>()` | `Result<Tuple0,FileTryLockError>()` | same |
+| `std::fs::File::try_lock_shared` | `dev.rjc.rust.std.fs.File.tryLockShared` | `Result<Tuple0, FileTryLockError>()` | `Result<Tuple0,FileTryLockError>()` | same |
+| `std::fs::File::unlock` | `dev.rjc.rust.std.fs.File.unlock` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::fs::FileTimes::new` | `dev.rjc.rust.std.fs.FileTimes.FileTimes` | `new()` | `new()` | same |
+| `std::fs::FileTimes::set_accessed` | `dev.rjc.rust.std.fs.FileTimes.setAccessed` | `FileTimes(SystemTime)` | `FileTimes(SystemTime)` | same |
+| `std::fs::FileTimes::set_modified` | `dev.rjc.rust.std.fs.FileTimes.setModified` | `FileTimes(SystemTime)` | `FileTimes(SystemTime)` | same |
+| `std::fs::FileType::is_dir` | `dev.rjc.rust.std.fs.FileType.isDir` | `boolean()` | `boolean()` | same |
+| `std::fs::FileType::is_file` | `dev.rjc.rust.std.fs.FileType.isFile` | `boolean()` | `boolean()` | same |
+| `std::fs::FileType::is_symlink` | `dev.rjc.rust.std.fs.FileType.isSymlink` | `boolean()` | `boolean()` | same |
+| `std::fs::Metadata::accessed` | `dev.rjc.rust.std.fs.Metadata.accessed` | `Result<SystemTime, IoError>()` | `Result<SystemTime,IoError>()` | same |
+| `std::fs::Metadata::created` | `dev.rjc.rust.std.fs.Metadata.created` | `Result<SystemTime, IoError>()` | `Result<SystemTime,IoError>()` | same |
+| `std::fs::Metadata::file_type` | `dev.rjc.rust.std.fs.Metadata.fileType` | `FileType()` | `FileType()` | same |
+| `std::fs::Metadata::is_dir` | `dev.rjc.rust.std.fs.Metadata.isDir` | `boolean()` | `boolean()` | same |
+| `std::fs::Metadata::is_file` | `dev.rjc.rust.std.fs.Metadata.isFile` | `boolean()` | `boolean()` | same |
+| `std::fs::Metadata::is_symlink` | `dev.rjc.rust.std.fs.Metadata.isSymlink` | `boolean()` | `boolean()` | same |
+| `std::fs::Metadata::len` | `dev.rjc.rust.std.fs.Metadata.len` | `long()` | `long()` | same |
+| `std::fs::Metadata::modified` | `dev.rjc.rust.std.fs.Metadata.modified` | `Result<SystemTime, IoError>()` | `Result<SystemTime,IoError>()` | same |
+| `std::fs::Metadata::permissions` | `dev.rjc.rust.std.fs.Metadata.permissions` | `Permissions()` | `Permissions()` | same |
+| `std::fs::OpenOptions::append` | `dev.rjc.rust.std.fs.OpenOptions.append` | `OpenOptions(boolean)` | `OpenOptions(boolean)` | same |
+| `std::fs::OpenOptions::create` | `dev.rjc.rust.std.fs.OpenOptions.create` | `OpenOptions(boolean)` | `OpenOptions(boolean)` | same |
+| `std::fs::OpenOptions::create_new` | `dev.rjc.rust.std.fs.OpenOptions.createNew` | `OpenOptions(boolean)` | `OpenOptions(boolean)` | same |
+| `std::fs::OpenOptions::new` | `dev.rjc.rust.std.fs.OpenOptions.OpenOptions` | `new()` | `new()` | same |
+| `std::fs::OpenOptions::open` | `dev.rjc.rust.std.fs.OpenOptions.open` | `Result<File, IoError>(P)` | `Result<File,IoError>(String)` | differs, stated |
+| `std::fs::OpenOptions::read` | `dev.rjc.rust.std.fs.OpenOptions.read` | `OpenOptions(boolean)` | `OpenOptions(boolean)` | same |
+| `std::fs::OpenOptions::truncate` | `dev.rjc.rust.std.fs.OpenOptions.truncate` | `OpenOptions(boolean)` | `OpenOptions(boolean)` | same |
+| `std::fs::OpenOptions::write` | `dev.rjc.rust.std.fs.OpenOptions.write` | `OpenOptions(boolean)` | `OpenOptions(boolean)` | same |
+| `std::fs::Permissions::readonly` | `dev.rjc.rust.std.fs.Permissions.readonly` | `boolean()` | `boolean()` | same |
+| `std::fs::Permissions::set_readonly` | `dev.rjc.rust.std.fs.Permissions.setReadonly` | `void(boolean)` | `void(boolean)` | same |
+| `std::fs::canonicalize` | `dev.rjc.rust.std.fs.Fs.canonicalize` | `Result<PathBuf, IoError>(P)` | `Result<PathBuf,IoError>(String)` | differs, stated |
+| `std::fs::copy` | `dev.rjc.rust.std.fs.Fs.copy` | `Result<Long, IoError>(P, Q)` | `Result<Long,IoError>(String, String)` | differs, stated |
+| `std::fs::create_dir` | `dev.rjc.rust.std.fs.Fs.createDir` | `Result<Tuple0, IoError>(P)` | `Result<Tuple0,IoError>(String)` | differs, stated |
+| `std::fs::create_dir_all` | `dev.rjc.rust.std.fs.Fs.createDirAll` | `Result<Tuple0, IoError>(P)` | `Result<Tuple0,IoError>(String)` | differs, stated |
+| `std::fs::exists` | `dev.rjc.rust.std.fs.Fs.exists` | `Result<Boolean, IoError>(P)` | `Result<Boolean,IoError>(String)` | differs, stated |
+| `std::fs::hard_link` | `dev.rjc.rust.std.fs.Fs.hardLink` | `Result<Tuple0, IoError>(P, Q)` | `Result<Tuple0,IoError>(String, String)` | differs, stated |
+| `std::fs::metadata` | `dev.rjc.rust.std.fs.Fs.metadata` | `Result<Metadata, IoError>(P)` | `Result<Metadata,IoError>(String)` | differs, stated |
+| `std::fs::read` | `dev.rjc.rust.std.fs.Fs.read` | `Result<VecU8, IoError>(P)` | `Result<VecU8,IoError>(String)` | differs, stated |
+| `std::fs::read_dir` | `dev.rjc.rust.std.fs.Fs.readDir` | `Result<ReadDir, IoError>(P)` | `Result<ReadDir,IoError>(String)` | differs, stated |
+| `std::fs::read_link` | `dev.rjc.rust.std.fs.Fs.readLink` | `Result<PathBuf, IoError>(P)` | `Result<PathBuf,IoError>(String)` | differs, stated |
+| `std::fs::read_to_string` | `dev.rjc.rust.std.fs.Fs.readToString` | `Result<String, IoError>(P)` | `Result<RustString,IoError>(String)` | differs, stated |
+| `std::fs::remove_dir` | `dev.rjc.rust.std.fs.Fs.removeDir` | `Result<Tuple0, IoError>(P)` | `Result<Tuple0,IoError>(String)` | differs, stated |
+| `std::fs::remove_dir_all` | `dev.rjc.rust.std.fs.Fs.removeDirAll` | `Result<Tuple0, IoError>(P)` | `Result<Tuple0,IoError>(String)` | differs, stated |
+| `std::fs::remove_file` | `dev.rjc.rust.std.fs.Fs.removeFile` | `Result<Tuple0, IoError>(P)` | `Result<Tuple0,IoError>(String)` | differs, stated |
+| `std::fs::rename` | `dev.rjc.rust.std.fs.Fs.rename` | `Result<Tuple0, IoError>(P, Q)` | `Result<Tuple0,IoError>(String, String)` | differs, stated |
+| `std::fs::set_permissions` | `dev.rjc.rust.std.fs.Fs.setPermissions` | `Result<Tuple0, IoError>(P, Permissions)` | `Result<Tuple0,IoError>(String, Permissions)` | differs, stated |
+| `std::fs::soft_link` | `dev.rjc.rust.std.fs.Fs.softLink` | `Result<Tuple0, IoError>(P, Q)` | `Result<Tuple0,IoError>(String, String)` | differs, stated |
+| `std::fs::symlink_metadata` | `dev.rjc.rust.std.fs.Fs.symlinkMetadata` | `Result<Metadata, IoError>(P)` | `Result<Metadata,IoError>(String)` | differs, stated |
+| `std::fs::write` | `dev.rjc.rust.std.fs.Fs.write` | `Result<Tuple0, IoError>(P, C)` | `Result<Tuple0,IoError>(String, SliceU8)` | differs, stated |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.BufRead.consume` | `void(long)` | `void(long)` | same |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.BufReader.consume` | `void(long)` | `void(long)` | same |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.Cursor.consume` | `void(long)` | `void(long)` | same |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.IoChain.consume` | `void(long)` | `void(long)` | same |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.IoEmpty.consume` | `void(long)` | `void(long)` | same |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.IoTake.consume` | `void(long)` | `void(long)` | same |
+| `std::io::BufRead::consume` | `dev.rjc.rust.std.io.StdinLock.consume` | `void(long)` | `void(long)` | same |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.BufRead.fillBuf` | `Result<SliceU8, IoError>()` | `Result<SliceU8,IoError>()` | same |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.BufReader.fillBuf` | `Result<SliceU8, IoError>()` | `Result<SliceU8,IoError>()` | same |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.Cursor.fillBuf` | `Result<SliceU8, IoError>()` | `Result<SliceU8,IoError>()` | same |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.IoChain.fillBuf` | `Result<SliceU8, IoError>()` | `Result<SliceU8,IoError>()` | same |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.IoEmpty.fillBuf` | `Result<SliceU8, IoError>()` | `Result<SliceU8,IoError>()` | same |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.IoTake.fillBuf` | `Result<SliceU8, IoError>()` | `Result<SliceU8,IoError>()` | same |
+| `std::io::BufRead::fill_buf` | `dev.rjc.rust.std.io.StdinLock.fillBuf` | `Result<SliceU8, IoError>()` | `Result<SliceU8,IoError>()` | same |
+| `std::io::BufRead::lines` | `dev.rjc.rust.std.io.BufRead.lines` | `IoLines<S>()` | `IoLines<S>()` | same |
+| `std::io::BufRead::read_line` | `dev.rjc.rust.std.io.BufRead.readLine` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::BufRead::read_line` | `dev.rjc.rust.std.io.StdinLock.readLine` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::BufRead::read_until` | `dev.rjc.rust.std.io.BufRead.readUntil` | `Result<Long, IoError>(byte, VecU8)` | `Result<Long,IoError>(byte, VecU8)` | same |
+| `std::io::BufRead::read_until` | `dev.rjc.rust.std.io.IoChain.readUntil` | `Result<Long, IoError>(byte, VecU8)` | `Result<Long,IoError>(byte, VecU8)` | same |
+| `std::io::BufRead::read_until` | `dev.rjc.rust.std.io.StdinLock.readUntil` | `Result<Long, IoError>(byte, VecU8)` | `Result<Long,IoError>(byte, VecU8)` | same |
+| `std::io::BufRead::skip_until` | `dev.rjc.rust.std.io.BufRead.skipUntil` | `Result<Long, IoError>(byte)` | `Result<Long,IoError>(byte)` | same |
+| `std::io::BufRead::split` | `dev.rjc.rust.std.io.BufRead.split` | `IoSplit<S>(byte)` | `IoSplit<S>(byte)` | same |
+| `std::io::BufReader::buffer` | `dev.rjc.rust.std.io.BufReader.buffer` | `SliceU8()` | `SliceU8()` | same |
+| `std::io::BufReader::capacity` | `dev.rjc.rust.std.io.BufReader.capacity` | `long()` | `long()` | same |
+| `std::io::BufReader::get_mut` | `dev.rjc.rust.std.io.BufReader.getMut` | `R()` | `R()` | same |
+| `std::io::BufReader::get_ref` | `dev.rjc.rust.std.io.BufReader.getRef` | `R()` | `R()` | same |
+| `std::io::BufReader::into_inner` | `dev.rjc.rust.std.io.BufReader.intoInner` | `R()` | `R()` | same |
+| `std::io::BufReader::new` | `dev.rjc.rust.std.io.BufReader.BufReader` | `new(R)` | `new(R)` | same |
+| `std::io::BufReader::seek_relative` | `dev.rjc.rust.std.io.BufReader.seekRelative` | `Result<Tuple0, IoError>(long)` | `Result<Tuple0,IoError>(long)` | same |
+| `std::io::BufReader::with_capacity` | `dev.rjc.rust.std.io.BufReader.BufReader` | `BufReader<R>(long, R)` | `new(long, R)` | differs, stated |
+| `std::io::BufWriter::buffer` | `dev.rjc.rust.std.io.BufWriter.buffer` | `SliceU8()` | `SliceU8()` | same |
+| `std::io::BufWriter::capacity` | `dev.rjc.rust.std.io.BufWriter.capacity` | `long()` | `long()` | same |
+| `std::io::BufWriter::get_mut` | `dev.rjc.rust.std.io.BufWriter.getMut` | `W()` | `W()` | same |
+| `std::io::BufWriter::get_ref` | `dev.rjc.rust.std.io.BufWriter.getRef` | `W()` | `W()` | same |
+| `std::io::BufWriter::into_inner` | `dev.rjc.rust.std.io.BufWriter.intoInner` | `Result<W, IntoInnerError<BufWriter<W>>>()` | `Result<W,IntoInnerError<BufWriter<W>>>()` | same |
+| `std::io::BufWriter::into_parts` | `dev.rjc.rust.std.io.BufWriter.intoParts` | `Tuple2<W, Result<VecU8, WriterPanicked>>()` | `Tuple2<W,Result<VecU8,WriterPanicked>>()` | same |
+| `std::io::BufWriter::new` | `dev.rjc.rust.std.io.BufWriter.BufWriter` | `new(W)` | `new(W)` | same |
+| `std::io::BufWriter::with_capacity` | `dev.rjc.rust.std.io.BufWriter.BufWriter` | `BufWriter<W>(long, W)` | `new(long, W)` | differs, stated |
+| `std::io::Chain::get_mut` | `dev.rjc.rust.std.io.IoChain.getRef` | `Tuple2<T, U>()` | `Tuple2<T,U>()` | same |
+| `std::io::Chain::get_ref` | `dev.rjc.rust.std.io.IoChain.getRef` | `Tuple2<T, U>()` | `Tuple2<T,U>()` | same |
+| `std::io::Chain::into_inner` | `dev.rjc.rust.std.io.IoChain.intoInner` | `Tuple2<T, U>()` | `Tuple2<T,U>()` | same |
+| `std::io::Cursor::get_mut` | `dev.rjc.rust.std.io.Cursor.getMut` | `T()` | `T()` | same |
+| `std::io::Cursor::get_ref` | `dev.rjc.rust.std.io.Cursor.getRef` | `T()` | `T()` | same |
+| `std::io::Cursor::into_inner` | `dev.rjc.rust.std.io.Cursor.intoInner` | `T()` | `T()` | same |
+| `std::io::Cursor::new` | `dev.rjc.rust.std.io.Cursor.Cursor` | `new(T)` | `new(T)` | same |
+| `std::io::Cursor::position` | `dev.rjc.rust.std.io.Cursor.position` | `long()` | `long()` | same |
+| `std::io::Cursor::set_position` | `dev.rjc.rust.std.io.Cursor.setPosition` | `void(long)` | `void(long)` | same |
 | `std::io::Error::downcast` | `dev.rjc.rust.std.io.IoError.downcast` | `Result<E, IoError>()` | `Result<E,IoError>(Class<E>)` | differs, stated |
 | `std::io::Error::from_raw_os_error` | `dev.rjc.rust.std.io.IoError.fromRawOsError` | `no rule: RawOsError: no Java class is tagged for this Rust type` | `IoError(int)` | differs, stated |
 | `std::io::Error::get_mut` | `dev.rjc.rust.std.io.IoError.getMut` | `no rule: dyn error::Error + Send + Sync + 'static: trait object` | `Option<Object>()` | differs, stated |
@@ -23863,6 +24855,186 @@ the method or its class; an unstated difference fails the gate.
 | `std::io::Error::new` | `dev.rjc.rust.std.io.IoError.IoError` | `new(ErrorKind, E)` | `new(ErrorKind, E)` | same |
 | `std::io::Error::other` | `dev.rjc.rust.std.io.IoError.other` | `IoError(E)` | `IoError(E)` | same |
 | `std::io::Error::raw_os_error` | `dev.rjc.rust.std.io.IoError.rawOsError` | `no rule: RawOsError: no Java class is tagged for this Rust type` | `Option<Integer>()` | differs, stated |
+| `std::io::IntoInnerError::error` | `dev.rjc.rust.std.io.IntoInnerError.error` | `IoError()` | `IoError()` | same |
+| `std::io::IntoInnerError::into_error` | `dev.rjc.rust.std.io.IntoInnerError.intoError` | `IoError()` | `IoError()` | same |
+| `std::io::IntoInnerError::into_inner` | `dev.rjc.rust.std.io.IntoInnerError.intoInner` | `W()` | `W()` | same |
+| `std::io::IntoInnerError::into_parts` | `dev.rjc.rust.std.io.IntoInnerError.intoParts` | `Tuple2<IoError, W>()` | `Tuple2<IoError,W>()` | same |
+| `std::io::LineWriter::get_mut` | `dev.rjc.rust.std.io.LineWriter.getMut` | `W()` | `W()` | same |
+| `std::io::LineWriter::get_ref` | `dev.rjc.rust.std.io.LineWriter.getRef` | `W()` | `W()` | same |
+| `std::io::LineWriter::into_inner` | `dev.rjc.rust.std.io.LineWriter.intoInner` | `Result<W, IntoInnerError<LineWriter<W>>>()` | `Result<W,IntoInnerError<LineWriter<W>>>()` | same |
+| `std::io::LineWriter::new` | `dev.rjc.rust.std.io.LineWriter.LineWriter` | `new(W)` | `new(W)` | same |
+| `std::io::LineWriter::with_capacity` | `dev.rjc.rust.std.io.LineWriter.LineWriter` | `LineWriter<W>(long, W)` | `new(long, W)` | differs, stated |
+| `std::io::PipeReader::try_clone` | `dev.rjc.rust.std.io.PipeReader.tryClone` | `Result<PipeReader, IoError>()` | `Result<PipeReader,IoError>()` | same |
+| `std::io::PipeWriter::try_clone` | `dev.rjc.rust.std.io.PipeWriter.tryClone` | `Result<PipeWriter, IoError>()` | `Result<PipeWriter,IoError>()` | same |
+| `std::io::Read::by_ref` | `dev.rjc.rust.std.io.Read.byRef` | `S()` | `S()` | same |
+| `std::io::Read::bytes` | `dev.rjc.rust.std.io.Read.bytes` | `IoBytes<S>()` | `IoBytes<S>()` | same |
+| `std::io::Read::chain` | `dev.rjc.rust.std.io.Read.chain` | `IoChain<S, R>(R)` | `IoChain<S,R>(R)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.fs.File.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.BufReader.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.Cursor.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.IoChain.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.IoEmpty.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.IoRepeat.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.IoTake.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.PipeReader.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.Read.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.Stdin.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.io.StdinLock.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.net.TcpStream.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.BufReader.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Cursor.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.IoEmpty.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.IoRepeat.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Read.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Stdin.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read_exact` | `dev.rjc.rust.std.io.StdinLock.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.fs.File.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.BufReader.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.Cursor.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.IoChain.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.IoEmpty.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.IoRepeat.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.Read.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.Stdin.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_end` | `dev.rjc.rust.std.io.StdinLock.readToEnd` | `Result<Long, IoError>(VecU8)` | `Result<Long,IoError>(VecU8)` | same |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.fs.File.readToString` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.BufReader.readToString` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.Cursor.readToString` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.IoEmpty.readToString` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.IoRepeat.readToString` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.Read.readToString` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.Stdin.readToString` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Read::read_to_string` | `dev.rjc.rust.std.io.StdinLock.readToString` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Read::take` | `dev.rjc.rust.std.io.Read.take` | `IoTake<S>(long)` | `IoTake<S>(long)` | same |
+| `std::io::Seek::rewind` | `dev.rjc.rust.std.io.Seek.rewind` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.fs.File.seek` | `Result<Long, IoError>(SeekFrom)` | `Result<Long,IoError>(SeekFrom)` | same |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.BufReader.seek` | `Result<Long, IoError>(SeekFrom)` | `Result<Long,IoError>(SeekFrom)` | same |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.BufWriter.seek` | `Result<Long, IoError>(SeekFrom)` | `Result<Long,IoError>(SeekFrom)` | same |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.Cursor.seek` | `Result<Long, IoError>(SeekFrom)` | `Result<Long,IoError>(SeekFrom)` | same |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.IoEmpty.seek` | `Result<Long, IoError>(SeekFrom)` | `Result<Long,IoError>(SeekFrom)` | same |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.IoTake.seek` | `Result<Long, IoError>(SeekFrom)` | `Result<Long,IoError>(SeekFrom)` | same |
+| `std::io::Seek::seek` | `dev.rjc.rust.std.io.Seek.seek` | `Result<Long, IoError>(SeekFrom)` | `Result<Long,IoError>(SeekFrom)` | same |
+| `std::io::Seek::seek_relative` | `dev.rjc.rust.std.io.BufReader.seekRelative` | `Result<Tuple0, IoError>(long)` | `Result<Tuple0,IoError>(long)` | same |
+| `std::io::Seek::seek_relative` | `dev.rjc.rust.std.io.IoTake.seekRelative` | `Result<Tuple0, IoError>(long)` | `Result<Tuple0,IoError>(long)` | same |
+| `std::io::Seek::seek_relative` | `dev.rjc.rust.std.io.Seek.seekRelative` | `Result<Tuple0, IoError>(long)` | `Result<Tuple0,IoError>(long)` | same |
+| `std::io::Seek::stream_position` | `dev.rjc.rust.std.io.BufReader.streamPosition` | `Result<Long, IoError>()` | `Result<Long,IoError>()` | same |
+| `std::io::Seek::stream_position` | `dev.rjc.rust.std.io.Cursor.streamPosition` | `Result<Long, IoError>()` | `Result<Long,IoError>()` | same |
+| `std::io::Seek::stream_position` | `dev.rjc.rust.std.io.IoTake.streamPosition` | `Result<Long, IoError>()` | `Result<Long,IoError>()` | same |
+| `std::io::Seek::stream_position` | `dev.rjc.rust.std.io.Seek.streamPosition` | `Result<Long, IoError>()` | `Result<Long,IoError>()` | same |
+| `std::io::Stderr::lock` | `dev.rjc.rust.std.io.Stderr.lock` | `StderrLock()` | `StderrLock()` | same |
+| `std::io::Stdin::lines` | `dev.rjc.rust.std.io.Stdin.lines` | `IoLines<StdinLock>()` | `IoLines<StdinLock>()` | same |
+| `std::io::Stdin::lock` | `dev.rjc.rust.std.io.Stdin.lock` | `StdinLock()` | `StdinLock()` | same |
+| `std::io::Stdin::read_line` | `dev.rjc.rust.std.io.Stdin.readLine` | `Result<Long, IoError>(String)` | `Result<Long,IoError>(RustString)` | differs, stated |
+| `std::io::Stdout::lock` | `dev.rjc.rust.std.io.Stdout.lock` | `StdoutLock()` | `StdoutLock()` | same |
+| `std::io::Take::get_mut` | `dev.rjc.rust.std.io.IoTake.getMut` | `T()` | `T()` | same |
+| `std::io::Take::get_ref` | `dev.rjc.rust.std.io.IoTake.getRef` | `T()` | `T()` | same |
+| `std::io::Take::into_inner` | `dev.rjc.rust.std.io.IoTake.intoInner` | `T()` | `T()` | same |
+| `std::io::Take::limit` | `dev.rjc.rust.std.io.IoTake.limit` | `long()` | `long()` | same |
+| `std::io::Take::set_limit` | `dev.rjc.rust.std.io.IoTake.setLimit` | `void(long)` | `void(long)` | same |
+| `std::io::Write::by_ref` | `dev.rjc.rust.std.io.Write.byRef` | `S()` | `S()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.alloc.vec.VecU8.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.fs.File.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.BufWriter.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.Cursor.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.IoEmpty.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.IoSink.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.LineWriter.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.PipeWriter.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.Stderr.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.StderrLock.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.Stdout.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.StdoutLock.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.io.Write.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.net.TcpStream.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::write` | `dev.rjc.rust.alloc.vec.VecU8.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.fs.File.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.BufWriter.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.Cursor.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.IoEmpty.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.IoSink.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.LineWriter.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.PipeWriter.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.Stderr.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.StderrLock.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.Stdout.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.StdoutLock.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.io.Write.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.net.TcpStream.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write_all` | `dev.rjc.rust.alloc.vec.VecU8.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.BufWriter.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.Cursor.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.IoEmpty.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.IoSink.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.LineWriter.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
+| `std::io::Write::write_all` | `dev.rjc.rust.std.io.Write.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
+| `std::io::WriterPanicked::into_inner` | `dev.rjc.rust.std.io.WriterPanicked.intoInner` | `VecU8()` | `VecU8()` | same |
+| `std::io::copy` | `dev.rjc.rust.std.io.Io.copy` | `Result<Long, IoError>(R, W)` | `Result<Long,IoError>(R, W)` | same |
+| `std::io::empty` | `dev.rjc.rust.std.io.Io.empty` | `IoEmpty()` | `IoEmpty()` | same |
+| `std::io::pipe` | `dev.rjc.rust.std.io.Io.pipe` | `Result<Tuple2<PipeReader, PipeWriter>, IoError>()` | `Result<Tuple2<PipeReader,PipeWriter>,IoError>()` | same |
+| `std::io::read_to_string` | `dev.rjc.rust.std.io.Io.readToString` | `Result<String, IoError>(R)` | `Result<RustString,IoError>(R)` | differs, stated |
+| `std::io::repeat` | `dev.rjc.rust.std.io.Io.repeat` | `IoRepeat(byte)` | `IoRepeat(byte)` | same |
+| `std::io::sink` | `dev.rjc.rust.std.io.Io.sink` | `IoSink()` | `IoSink()` | same |
+| `std::io::stderr` | `dev.rjc.rust.std.io.Io.stderr` | `Stderr()` | `Stderr()` | same |
+| `std::io::stdin` | `dev.rjc.rust.std.io.Io.stdin` | `Stdin()` | `Stdin()` | same |
+| `std::io::stdout` | `dev.rjc.rust.std.io.Io.stdout` | `Stdout()` | `Stdout()` | same |
+| `std::net::TcpListener::accept` | `dev.rjc.rust.std.net.TcpListener.accept` | `Result<Tuple2<TcpStream, SocketAddr>, IoError>()` | `Result<Tuple2<TcpStream,SocketAddr>,IoError>()` | same |
+| `std::net::TcpListener::bind` | `dev.rjc.rust.std.net.TcpListener.bind` | `Result<TcpListener, IoError>(A)` | `Result<TcpListener,IoError>(String)` | differs, stated |
+| `std::net::TcpListener::incoming` | `dev.rjc.rust.std.net.TcpListener.incoming` | `Incoming()` | `Incoming()` | same |
+| `std::net::TcpListener::local_addr` | `dev.rjc.rust.std.net.TcpListener.localAddr` | `Result<SocketAddr, IoError>()` | `Result<SocketAddr,IoError>()` | same |
+| `std::net::TcpListener::set_nonblocking` | `dev.rjc.rust.std.net.TcpListener.setNonblocking` | `Result<Tuple0, IoError>(boolean)` | `Result<Tuple0,IoError>(boolean)` | same |
+| `std::net::TcpListener::set_ttl` | `dev.rjc.rust.std.net.TcpListener.setTtl` | `Result<Tuple0, IoError>(int)` | `Result<Tuple0,IoError>(int)` | same |
+| `std::net::TcpListener::take_error` | `dev.rjc.rust.std.net.TcpListener.takeError` | `Result<Option<IoError>, IoError>()` | `Result<Option<IoError>,IoError>()` | same |
+| `std::net::TcpListener::try_clone` | `dev.rjc.rust.std.net.TcpListener.tryClone` | `Result<TcpListener, IoError>()` | `Result<TcpListener,IoError>()` | same |
+| `std::net::TcpListener::ttl` | `dev.rjc.rust.std.net.TcpListener.ttl` | `Result<Integer, IoError>()` | `Result<Integer,IoError>()` | same |
+| `std::net::TcpStream::connect` | `dev.rjc.rust.std.net.TcpStream.connect` | `Result<TcpStream, IoError>(A)` | `Result<TcpStream,IoError>(String)` | differs, stated |
+| `std::net::TcpStream::connect_timeout` | `dev.rjc.rust.std.net.TcpStream.connectTimeout` | `Result<TcpStream, IoError>(SocketAddr, Duration)` | `Result<TcpStream,IoError>(SocketAddr, Duration)` | same |
+| `std::net::TcpStream::local_addr` | `dev.rjc.rust.std.net.TcpStream.localAddr` | `Result<SocketAddr, IoError>()` | `Result<SocketAddr,IoError>()` | same |
+| `std::net::TcpStream::nodelay` | `dev.rjc.rust.std.net.TcpStream.nodelay` | `Result<Boolean, IoError>()` | `Result<Boolean,IoError>()` | same |
+| `std::net::TcpStream::peek` | `dev.rjc.rust.std.net.TcpStream.peek` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::net::TcpStream::peer_addr` | `dev.rjc.rust.std.net.TcpStream.peerAddr` | `Result<SocketAddr, IoError>()` | `Result<SocketAddr,IoError>()` | same |
+| `std::net::TcpStream::read_timeout` | `dev.rjc.rust.std.net.TcpStream.readTimeout` | `Result<Option<Duration>, IoError>()` | `Result<Option<Duration>,IoError>()` | same |
+| `std::net::TcpStream::set_nodelay` | `dev.rjc.rust.std.net.TcpStream.setNodelay` | `Result<Tuple0, IoError>(boolean)` | `Result<Tuple0,IoError>(boolean)` | same |
+| `std::net::TcpStream::set_nonblocking` | `dev.rjc.rust.std.net.TcpStream.setNonblocking` | `Result<Tuple0, IoError>(boolean)` | `Result<Tuple0,IoError>(boolean)` | same |
+| `std::net::TcpStream::set_read_timeout` | `dev.rjc.rust.std.net.TcpStream.setReadTimeout` | `Result<Tuple0, IoError>(Option<Duration>)` | `Result<Tuple0,IoError>(Option<Duration>)` | same |
+| `std::net::TcpStream::set_ttl` | `dev.rjc.rust.std.net.TcpStream.setTtl` | `Result<Tuple0, IoError>(int)` | `Result<Tuple0,IoError>(int)` | same |
+| `std::net::TcpStream::set_write_timeout` | `dev.rjc.rust.std.net.TcpStream.setWriteTimeout` | `Result<Tuple0, IoError>(Option<Duration>)` | `Result<Tuple0,IoError>(Option<Duration>)` | same |
+| `std::net::TcpStream::shutdown` | `dev.rjc.rust.std.net.TcpStream.shutdown` | `Result<Tuple0, IoError>(Shutdown)` | `Result<Tuple0,IoError>(Shutdown)` | same |
+| `std::net::TcpStream::take_error` | `dev.rjc.rust.std.net.TcpStream.takeError` | `Result<Option<IoError>, IoError>()` | `Result<Option<IoError>,IoError>()` | same |
+| `std::net::TcpStream::try_clone` | `dev.rjc.rust.std.net.TcpStream.tryClone` | `Result<TcpStream, IoError>()` | `Result<TcpStream,IoError>()` | same |
+| `std::net::TcpStream::ttl` | `dev.rjc.rust.std.net.TcpStream.ttl` | `Result<Integer, IoError>()` | `Result<Integer,IoError>()` | same |
+| `std::net::TcpStream::write_timeout` | `dev.rjc.rust.std.net.TcpStream.writeTimeout` | `Result<Option<Duration>, IoError>()` | `Result<Option<Duration>,IoError>()` | same |
+| `std::net::ToSocketAddrs::to_socket_addrs` | `dev.rjc.rust.std.net.ToSocketAddrs.toSocketAddrs` | `no rule: Self::Iter: associated type` | `Result<SocketAddrs,IoError>(String)` | differs, stated |
+| `std::net::UdpSocket::bind` | `dev.rjc.rust.std.net.UdpSocket.bind` | `Result<UdpSocket, IoError>(A)` | `Result<UdpSocket,IoError>(String)` | differs, stated |
+| `std::net::UdpSocket::broadcast` | `dev.rjc.rust.std.net.UdpSocket.broadcast` | `Result<Boolean, IoError>()` | `Result<Boolean,IoError>()` | same |
+| `std::net::UdpSocket::connect` | `dev.rjc.rust.std.net.UdpSocket.connect` | `Result<Tuple0, IoError>(A)` | `Result<Tuple0,IoError>(String)` | differs, stated |
+| `std::net::UdpSocket::join_multicast_v4` | `dev.rjc.rust.std.net.UdpSocket.joinMulticastV4` | `Result<Tuple0, IoError>(Ipv4Addr, Ipv4Addr)` | `Result<Tuple0,IoError>(Ipv4Addr, Ipv4Addr)` | same |
+| `std::net::UdpSocket::join_multicast_v6` | `dev.rjc.rust.std.net.UdpSocket.joinMulticastV6` | `Result<Tuple0, IoError>(Ipv6Addr, int)` | `Result<Tuple0,IoError>(Ipv6Addr, int)` | same |
+| `std::net::UdpSocket::leave_multicast_v4` | `dev.rjc.rust.std.net.UdpSocket.leaveMulticastV4` | `Result<Tuple0, IoError>(Ipv4Addr, Ipv4Addr)` | `Result<Tuple0,IoError>(Ipv4Addr, Ipv4Addr)` | same |
+| `std::net::UdpSocket::leave_multicast_v6` | `dev.rjc.rust.std.net.UdpSocket.leaveMulticastV6` | `Result<Tuple0, IoError>(Ipv6Addr, int)` | `Result<Tuple0,IoError>(Ipv6Addr, int)` | same |
+| `std::net::UdpSocket::local_addr` | `dev.rjc.rust.std.net.UdpSocket.localAddr` | `Result<SocketAddr, IoError>()` | `Result<SocketAddr,IoError>()` | same |
+| `std::net::UdpSocket::multicast_loop_v4` | `dev.rjc.rust.std.net.UdpSocket.multicastLoopV4` | `Result<Boolean, IoError>()` | `Result<Boolean,IoError>()` | same |
+| `std::net::UdpSocket::multicast_loop_v6` | `dev.rjc.rust.std.net.UdpSocket.multicastLoopV6` | `Result<Boolean, IoError>()` | `Result<Boolean,IoError>()` | same |
+| `std::net::UdpSocket::multicast_ttl_v4` | `dev.rjc.rust.std.net.UdpSocket.multicastTtlV4` | `Result<Integer, IoError>()` | `Result<Integer,IoError>()` | same |
+| `std::net::UdpSocket::peek` | `dev.rjc.rust.std.net.UdpSocket.peek` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::net::UdpSocket::peek_from` | `dev.rjc.rust.std.net.UdpSocket.peekFrom` | `Result<Tuple2<Long, SocketAddr>, IoError>(SliceMutU8)` | `Result<Tuple2<Long,SocketAddr>,IoError>(SliceMutU8)` | same |
+| `std::net::UdpSocket::peer_addr` | `dev.rjc.rust.std.net.UdpSocket.peerAddr` | `Result<SocketAddr, IoError>()` | `Result<SocketAddr,IoError>()` | same |
+| `std::net::UdpSocket::read_timeout` | `dev.rjc.rust.std.net.UdpSocket.readTimeout` | `Result<Option<Duration>, IoError>()` | `Result<Option<Duration>,IoError>()` | same |
+| `std::net::UdpSocket::recv` | `dev.rjc.rust.std.net.UdpSocket.recv` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::net::UdpSocket::recv_from` | `dev.rjc.rust.std.net.UdpSocket.recvFrom` | `Result<Tuple2<Long, SocketAddr>, IoError>(SliceMutU8)` | `Result<Tuple2<Long,SocketAddr>,IoError>(SliceMutU8)` | same |
+| `std::net::UdpSocket::send` | `dev.rjc.rust.std.net.UdpSocket.send` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::net::UdpSocket::send_to` | `dev.rjc.rust.std.net.UdpSocket.sendTo` | `Result<Long, IoError>(SliceU8, A)` | `Result<Long,IoError>(SliceU8, String)` | differs, stated |
+| `std::net::UdpSocket::set_broadcast` | `dev.rjc.rust.std.net.UdpSocket.setBroadcast` | `Result<Tuple0, IoError>(boolean)` | `Result<Tuple0,IoError>(boolean)` | same |
+| `std::net::UdpSocket::set_multicast_loop_v4` | `dev.rjc.rust.std.net.UdpSocket.setMulticastLoopV4` | `Result<Tuple0, IoError>(boolean)` | `Result<Tuple0,IoError>(boolean)` | same |
+| `std::net::UdpSocket::set_multicast_loop_v6` | `dev.rjc.rust.std.net.UdpSocket.setMulticastLoopV6` | `Result<Tuple0, IoError>(boolean)` | `Result<Tuple0,IoError>(boolean)` | same |
+| `std::net::UdpSocket::set_multicast_ttl_v4` | `dev.rjc.rust.std.net.UdpSocket.setMulticastTtlV4` | `Result<Tuple0, IoError>(int)` | `Result<Tuple0,IoError>(int)` | same |
+| `std::net::UdpSocket::set_nonblocking` | `dev.rjc.rust.std.net.UdpSocket.setNonblocking` | `Result<Tuple0, IoError>(boolean)` | `Result<Tuple0,IoError>(boolean)` | same |
+| `std::net::UdpSocket::set_read_timeout` | `dev.rjc.rust.std.net.UdpSocket.setReadTimeout` | `Result<Tuple0, IoError>(Option<Duration>)` | `Result<Tuple0,IoError>(Option<Duration>)` | same |
+| `std::net::UdpSocket::set_ttl` | `dev.rjc.rust.std.net.UdpSocket.setTtl` | `Result<Tuple0, IoError>(int)` | `Result<Tuple0,IoError>(int)` | same |
+| `std::net::UdpSocket::set_write_timeout` | `dev.rjc.rust.std.net.UdpSocket.setWriteTimeout` | `Result<Tuple0, IoError>(Option<Duration>)` | `Result<Tuple0,IoError>(Option<Duration>)` | same |
+| `std::net::UdpSocket::take_error` | `dev.rjc.rust.std.net.UdpSocket.takeError` | `Result<Option<IoError>, IoError>()` | `Result<Option<IoError>,IoError>()` | same |
+| `std::net::UdpSocket::try_clone` | `dev.rjc.rust.std.net.UdpSocket.tryClone` | `Result<UdpSocket, IoError>()` | `Result<UdpSocket,IoError>()` | same |
+| `std::net::UdpSocket::ttl` | `dev.rjc.rust.std.net.UdpSocket.ttl` | `Result<Integer, IoError>()` | `Result<Integer,IoError>()` | same |
+| `std::net::UdpSocket::write_timeout` | `dev.rjc.rust.std.net.UdpSocket.writeTimeout` | `Result<Option<Duration>, IoError>()` | `Result<Option<Duration>,IoError>()` | same |
 | `std::panic::PanicHookInfo::location` | `dev.rjc.rust.std.panic.PanicHookInfo.location` | `Option<Location>()` | `Option<Location>()` | same |
 | `std::panic::PanicHookInfo::payload` | `dev.rjc.rust.std.panic.PanicHookInfo.payload` | `no rule: dyn Any + Send: trait object` | `Throwable()` | differs, stated |
 | `std::panic::PanicHookInfo::payload_as_str` | `dev.rjc.rust.std.panic.PanicHookInfo.payloadAsStr` | `Option<String>()` | `Option<String>()` | same |
@@ -23871,6 +25043,66 @@ the method or its class; an unstated difference fails the gate.
 | `std::panic::resume_unwind` | `dev.rjc.rust.std.panic.Panics.resumeUnwind` | `no rule: dyn Any + Send: trait object; never: no Java class is tagged for this Rust type` | `R(Throwable)` | differs, stated |
 | `std::panic::set_hook` | `dev.rjc.rust.std.panic.Panics.setHook` | `no rule: dyn Fn(&crate::panic::PanicHookInfo<'_>) + Sync + Send + 'static: trait object` | `void(Consumer<PanicHookInfo>)` | differs, stated |
 | `std::panic::take_hook` | `dev.rjc.rust.std.panic.Panics.takeHook` | `no rule: dyn Fn(&crate::panic::PanicHookInfo<'_>) + Sync + Send + 'static: trait object` | `Consumer<PanicHookInfo>()` | differs, stated |
+| `std::path::Component::as_os_str` | `dev.rjc.rust.std.path.Component.asOsStr` | `OsStr()` | `OsStr()` | same |
+| `std::path::Components::as_path` | `dev.rjc.rust.std.path.Components.asPath` | `Path()` | `Path()` | same |
+| `std::path::Iter::as_path` | `dev.rjc.rust.std.path.PathIter.asPath` | `Path()` | `Path()` | same |
+| `std::path::Path::ancestors` | `dev.rjc.rust.std.path.Path.ancestors` | `Ancestors()` | `Ancestors()` | same |
+| `std::path::Path::as_os_str` | `dev.rjc.rust.std.path.Path.asOsStr` | `OsStr()` | `OsStr()` | same |
+| `std::path::Path::canonicalize` | `dev.rjc.rust.std.path.Path.canonicalize` | `Result<PathBuf, IoError>()` | `Result<PathBuf,IoError>()` | same |
+| `std::path::Path::components` | `dev.rjc.rust.std.path.Path.components` | `Components()` | `Components()` | same |
+| `std::path::Path::display` | `dev.rjc.rust.std.path.Path.display` | `no rule: std::path::Display: no Java class is tagged for this Rust type` | `String()` | differs, stated |
+| `std::path::Path::ends_with` | `dev.rjc.rust.std.path.Path.endsWith` | `boolean(P)` | `boolean(String)` | differs, stated |
+| `std::path::Path::exists` | `dev.rjc.rust.std.path.Path.exists` | `boolean()` | `boolean()` | same |
+| `std::path::Path::extension` | `dev.rjc.rust.std.path.Path.extension` | `Option<OsStr>()` | `Option<OsStr>()` | same |
+| `std::path::Path::file_name` | `dev.rjc.rust.std.path.Path.fileName` | `Option<OsStr>()` | `Option<OsStr>()` | same |
+| `std::path::Path::file_prefix` | `dev.rjc.rust.std.path.Path.filePrefix` | `Option<OsStr>()` | `Option<OsStr>()` | same |
+| `std::path::Path::file_stem` | `dev.rjc.rust.std.path.Path.fileStem` | `Option<OsStr>()` | `Option<OsStr>()` | same |
+| `std::path::Path::has_root` | `dev.rjc.rust.std.path.Path.hasRoot` | `boolean()` | `boolean()` | same |
+| `std::path::Path::is_absolute` | `dev.rjc.rust.std.path.Path.isAbsolute` | `boolean()` | `boolean()` | same |
+| `std::path::Path::is_dir` | `dev.rjc.rust.std.path.Path.isDir` | `boolean()` | `boolean()` | same |
+| `std::path::Path::is_file` | `dev.rjc.rust.std.path.Path.isFile` | `boolean()` | `boolean()` | same |
+| `std::path::Path::is_relative` | `dev.rjc.rust.std.path.Path.isRelative` | `boolean()` | `boolean()` | same |
+| `std::path::Path::is_symlink` | `dev.rjc.rust.std.path.Path.isSymlink` | `boolean()` | `boolean()` | same |
+| `std::path::Path::iter` | `dev.rjc.rust.std.path.Path.iter` | `PathIter()` | `PathIter()` | same |
+| `std::path::Path::join` | `dev.rjc.rust.std.path.Path.join` | `PathBuf(P)` | `PathBuf(String)` | differs, stated |
+| `std::path::Path::metadata` | `dev.rjc.rust.std.path.Path.metadata` | `Result<Metadata, IoError>()` | `Result<Metadata,IoError>()` | same |
+| `std::path::Path::new` | `dev.rjc.rust.std.path.Path.Path` | `new(S)` | `new(String)` | differs, stated |
+| `std::path::Path::parent` | `dev.rjc.rust.std.path.Path.parent` | `Option<Path>()` | `Option<Path>()` | same |
+| `std::path::Path::read_dir` | `dev.rjc.rust.std.path.Path.readDir` | `Result<ReadDir, IoError>()` | `Result<ReadDir,IoError>()` | same |
+| `std::path::Path::read_link` | `dev.rjc.rust.std.path.Path.readLink` | `Result<PathBuf, IoError>()` | `Result<PathBuf,IoError>()` | same |
+| `std::path::Path::starts_with` | `dev.rjc.rust.std.path.Path.startsWith` | `boolean(P)` | `boolean(String)` | differs, stated |
+| `std::path::Path::strip_prefix` | `dev.rjc.rust.std.path.Path.stripPrefix` | `Result<Path, StripPrefixError>(P)` | `Result<Path,StripPrefixError>(String)` | differs, stated |
+| `std::path::Path::symlink_metadata` | `dev.rjc.rust.std.path.Path.symlinkMetadata` | `Result<Metadata, IoError>()` | `Result<Metadata,IoError>()` | same |
+| `std::path::Path::to_path_buf` | `dev.rjc.rust.std.path.Path.toPathBuf` | `PathBuf()` | `PathBuf()` | same |
+| `std::path::Path::to_str` | `dev.rjc.rust.std.path.Path.toStr` | `Option<String>()` | `Option<String>()` | same |
+| `std::path::Path::to_string_lossy` | `dev.rjc.rust.std.path.Path.toStringLossy` | `no rule: Cow: no Java class is tagged for this Rust type` | `String()` | differs, stated |
+| `std::path::Path::try_exists` | `dev.rjc.rust.std.path.Path.tryExists` | `Result<Boolean, IoError>()` | `Result<Boolean,IoError>()` | same |
+| `std::path::Path::with_added_extension` | `dev.rjc.rust.std.path.Path.withAddedExtension` | `PathBuf(S)` | `PathBuf(String)` | differs, stated |
+| `std::path::Path::with_extension` | `dev.rjc.rust.std.path.Path.withExtension` | `PathBuf(S)` | `PathBuf(String)` | differs, stated |
+| `std::path::Path::with_file_name` | `dev.rjc.rust.std.path.Path.withFileName` | `PathBuf(S)` | `PathBuf(String)` | differs, stated |
+| `std::path::PathBuf::add_extension` | `dev.rjc.rust.std.path.PathBuf.addExtension` | `boolean(S)` | `boolean(String)` | differs, stated |
+| `std::path::PathBuf::as_mut_os_string` | `dev.rjc.rust.std.path.PathBuf.asMutOsString` | `OsString()` | `OsString()` | same |
+| `std::path::PathBuf::as_path` | `dev.rjc.rust.std.path.PathBuf.asPath` | `Path()` | `Path()` | same |
+| `std::path::PathBuf::capacity` | `dev.rjc.rust.std.path.PathBuf.capacity` | `long()` | `long()` | same |
+| `std::path::PathBuf::clear` | `dev.rjc.rust.std.path.PathBuf.clear` | `void()` | `void()` | same |
+| `std::path::PathBuf::into_os_string` | `dev.rjc.rust.std.path.PathBuf.intoOsString` | `OsString()` | `OsString()` | same |
+| `std::path::PathBuf::new` | `dev.rjc.rust.std.path.PathBuf.PathBuf` | `new()` | `new()` | same |
+| `std::path::PathBuf::pop` | `dev.rjc.rust.std.path.PathBuf.pop` | `boolean()` | `boolean()` | same |
+| `std::path::PathBuf::push` | `dev.rjc.rust.std.path.PathBuf.push` | `void(P)` | `void(String)` | differs, stated |
+| `std::path::PathBuf::reserve` | `dev.rjc.rust.std.path.PathBuf.reserve` | `void(long)` | `void(long)` | same |
+| `std::path::PathBuf::reserve_exact` | `dev.rjc.rust.std.path.PathBuf.reserveExact` | `void(long)` | `void(long)` | same |
+| `std::path::PathBuf::set_extension` | `dev.rjc.rust.std.path.PathBuf.setExtension` | `boolean(S)` | `boolean(String)` | differs, stated |
+| `std::path::PathBuf::set_file_name` | `dev.rjc.rust.std.path.PathBuf.setFileName` | `void(S)` | `void(String)` | differs, stated |
+| `std::path::PathBuf::shrink_to` | `dev.rjc.rust.std.path.PathBuf.shrinkTo` | `void(long)` | `void(long)` | same |
+| `std::path::PathBuf::shrink_to_fit` | `dev.rjc.rust.std.path.PathBuf.shrinkToFit` | `void()` | `void()` | same |
+| `std::path::PathBuf::try_reserve` | `dev.rjc.rust.std.path.PathBuf.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
+| `std::path::PathBuf::try_reserve_exact` | `dev.rjc.rust.std.path.PathBuf.tryReserveExact` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
+| `std::path::PathBuf::with_capacity` | `dev.rjc.rust.std.path.PathBuf.withCapacity` | `PathBuf(long)` | `PathBuf(long)` | same |
+| `std::path::Prefix::is_verbatim` | `dev.rjc.rust.std.path.Prefix.isVerbatim` | `boolean()` | `boolean()` | same |
+| `std::path::PrefixComponent::as_os_str` | `dev.rjc.rust.std.path.PrefixComponent.asOsStr` | `OsStr()` | `OsStr()` | same |
+| `std::path::PrefixComponent::kind` | `dev.rjc.rust.std.path.PrefixComponent.kind` | `Prefix()` | `Prefix()` | same |
+| `std::path::absolute` | `dev.rjc.rust.std.path.Paths.absolute` | `Result<PathBuf, IoError>(P)` | `Result<PathBuf,IoError>(String)` | differs, stated |
+| `std::path::is_separator` | `dev.rjc.rust.std.path.Paths.isSeparator` | `boolean(int)` | `boolean(int)` | same |
 | `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.Barrier` | `new(long)` | `new(long)` | same |
 | `std::sync::Barrier::wait` | `dev.rjc.rust.std.sync.Barrier.wait_` | `BarrierWaitResult()` | `BarrierWaitResult()` | same |
 | `std::sync::BarrierWaitResult::is_leader` | `dev.rjc.rust.std.sync.BarrierWaitResult.isLeader` | `boolean()` | `boolean()` | same |
@@ -24755,7 +25987,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1668 exactly and 3540 with notes; 14690 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1728 exactly and 3606 with notes; 14564 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -24779,9 +26011,9 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `process::Command` | 17 |
 | `int16x4_t` | 16 |
 | `int32x2_t` | 16 |
-| `OsStr` | 15 |
 | `core::fmt::Result` | 15 |
 | `float32x4_t` | 15 |
+| `__m512` | 14 |
 
 ## Tags the snapshot does not contain
 

@@ -30,9 +30,22 @@ core::iter::Iterator::next	ReceiverTryIter	next	native code starts no threads, s
 core::panic::Location::caller	Location	caller	it is read from the stack of the JVM
 core::panic::Location::file	Location	file	it is read from the stack of the JVM
 core::panic::Location::line	Location	line	it is read from the stack of the JVM
+std::io::Chain::get_ref	IoChain	getRef	a pair of borrows of readers has no native form; intoInner gives both
 std::io::Error::get_mut	IoError	getMut	a Rust error has no Object form in native code; take the error out by its class with downcast
 std::io::Error::get_ref	IoError	getRef	a Rust error has no Object form in native code; take the error out by its class with downcast
 std::io::Error::into_inner	IoError	intoInner	a Rust error has no Object form in native code; take the error out by its class with downcast
+std::io::PipeReader::try_clone	PipeReader	tryClone	the pipe is in the memory of the JVM
+std::io::PipeWriter::try_clone	PipeWriter	tryClone	the pipe is in the memory of the JVM
+std::io::Stderr::lock	Stderr	lock	the stream belongs to the JVM, and a second buffer beside Java's would mix the order
+std::io::Stdin::lines	Stdin	lines	the stream belongs to the JVM, and a second buffer beside Java's would mix the order
+std::io::Stdin::lock	Stdin	lock	the stream belongs to the JVM, and a second buffer beside Java's would mix the order
+std::io::Stdin::read_line	Stdin	readLine	the stream belongs to the JVM, and a second buffer beside Java's would mix the order
+std::io::Stdout::lock	Stdout	lock	the stream belongs to the JVM, and a second buffer beside Java's would mix the order
+std::io::pipe	Io	pipe	the pipe is in the memory of the JVM
+std::io::stderr	Io	stderr	the stream belongs to the JVM, and a second buffer beside Java's would mix the order
+std::io::stdin	Io	stdin	the stream belongs to the JVM, and a second buffer beside Java's would mix the order
+std::io::stdout	Io	stdout	the stream belongs to the JVM, and a second buffer beside Java's would mix the order
+std::net::Shutdown::Read	Shutdown	Rust	no native form yet
 std::panic::PanicHookInfo::location	PanicHookInfo	location	a panic in native code has no payload; catch it where the JVM calls the native method
 std::panic::PanicHookInfo::payload	PanicHookInfo	payload	a panic in native code has no payload; catch it where the JVM calls the native method
 std::panic::PanicHookInfo::payload_as_str	PanicHookInfo	payloadAsStr	a panic in native code has no payload; catch it where the JVM calls the native method

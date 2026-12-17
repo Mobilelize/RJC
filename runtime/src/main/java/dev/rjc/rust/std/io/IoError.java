@@ -19,11 +19,22 @@ public final class IoError {
     private final ErrorKind kind;       // null: a code of the system
     private final int code;
     private final Object error;         // null: none
+    private final String message;       // null: none; a message of the library itself, which is no error inside
 
     private IoError(ErrorKind kind, int code, Object error) {
+        this(kind, code, error, null);
+    }
+
+    private IoError(ErrorKind kind, int code, Object error, String message) {
         this.kind = kind;
         this.code = code;
         this.error = error;
+        this.message = message;
+    }
+
+    /** An error of the library itself: a kind with a fixed message, as Rust's internal {@code const_error!} makes it. Not a Rust function. */
+    public static IoError simple(ErrorKind kind, String message) {
+        return new IoError(kind, 0, null, message);
     }
 
     /** The kind of a code of the system this runs on, as Rust's {@code decode_error_kind}. */
@@ -265,6 +276,6 @@ public final class IoError {
 
     /** The message, as Rust's {@code Display}; that of a code of the system has the text of its kind, not that of the system. */
     @Override public String toString() {
-        return error != null ? error.toString() : kind != null ? kind.toString() : kindOf(code) + " (os error " + code + ")";
+        return error != null ? error.toString() : message != null ? message : kind != null ? kind.toString() : kindOf(code) + " (os error " + code + ")";
     }
 }

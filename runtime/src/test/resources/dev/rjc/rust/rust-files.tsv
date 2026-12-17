@@ -1,0 +1,453 @@
+std::fs::OpenOptions::open	Windows nothing	<InvalidInput None must specify at least one of read, write, or append access> <InvalidInput None must specify at least one of read, write, or append access> <InvalidInput None must specify at least one of read, write, or append access> <InvalidInput None must specify at least one of read, write, or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows append	[2 7 1 1 8 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:8
+std::fs::OpenOptions::open	Windows truncate	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows append+truncate	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows create	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows append+create	[2 7 1 1 8 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:8
+std::fs::OpenOptions::open	Windows truncate+create	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows append+truncate+create	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows create_new	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows append+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows truncate+create_new	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows append+truncate+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows create+create_new	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows append+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows truncate+create+create_new	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows append+truncate+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::read	Windows old	"5 5" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows dir/	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows ./dir/./in	"3 3" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows old	"hello" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows dir/	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows ./dir/./in	"abc" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows old	() dir/ dir/in:3 empty/ full:0 old:8
+std::fs::write	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows dir/	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows ./dir/./in	() dir/ dir/in:8 empty/ full:0 old:5
+std::fs::metadata	Windows old	"5 false true false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows dir/	"0 true false false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows ./dir/./in	"3 false true false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows old	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows dir/	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows ./dir/./in	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows old	"old" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows dir/	"dir" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows ./dir/./in	"dir/in" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows old	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows dir/	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows ./dir/./in	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows new/deep/er	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows dir	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows dir/in	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows old.	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows dir	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows dir/in	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows old.	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows dir/in	() dir/ empty/ full:0 old:5
+std::fs::remove_file	Windows old.	() dir/ dir/in:3 empty/ full:0
+std::fs::remove_file	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows dir	<DirectoryNotEmpty Some(145) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows dir/in	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows old.	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows dir/new/	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows old 	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows full	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows the empty path	<NotFound Some(3) >
+std::fs::create_dir	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows dir/../old	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows empty	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows old	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows old/x	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows dir/	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows ./dir/./in	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows new/deep/er	() dir/ dir/in:3 empty/ full:0 new/ new/deep/ new/deep/er/ old:5
+std::fs::rename	Windows old to old	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows old to dir/in	() dir/ dir/in:5 empty/ full:0
+std::fs::rename	Windows dir to old	() empty/ full:0 old/ old/in:3
+std::fs::rename	Windows dir to dir/in	<InvalidInput Some(87) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows none to old	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows none to dir/in	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows empty to old	() dir/ dir/in:3 full:0 old/
+std::fs::rename	Windows empty to dir/in	() dir/ dir/in/ full:0 old:5
+std::fs::rename	Windows full to old	() dir/ dir/in:3 empty/ old:0
+std::fs::rename	Windows full to dir/in	() dir/ dir/in:0 empty/ old:5
+std::fs::copy	Windows old to old	<Uncategorized Some(32) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows old to dir/in	5 dir/ dir/in:5 empty/ full:0 old:5
+std::fs::copy	Windows dir to old	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows dir to dir/in	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows none to old	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows none to dir/in	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows empty to old	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows empty to dir/in	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows full to old	0 dir/ dir/in:3 empty/ full:0 old:0
+std::fs::copy	Windows full to dir/in	0 dir/ dir/in:0 empty/ full:0 old:5
+std::fs::hard_link	Windows old to old	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows old to dir/in	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows dir to old	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows dir to dir/in	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows none to old	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows none to dir/in	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows empty to old	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows empty to dir/in	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows full to old	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows full to dir/in	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::path::Path::is_dir	all	false true false false false 
+std::path::Path::metadata	Windows all	5 5 () <Uncategorized Some(4390) > 1
+std::fs::set_permissions	Windows removed with its directory	false () false
+std::fs::set_permissions	Windows free again	false ()() true
+std::fs::File::set_len	Windows grows and shrinks	() [104, 101, 108, 108, 111, 0, 0, 0] 2 [104, 101, 0, 0, 0, 88] () <AlreadyExists Some(80) >
+std::fs::File::lock	waits	true
+std::fs::read_dir	Windows the paths	dir false empty false full true old true 
+std::fs::OpenOptions::new	Windows a clone	<NotFound Some(2) > ()
+std::fs::OpenOptions::open	Windows read	[<PermissionDenied Some(5) > 0 1 <PermissionDenied Some(5) > 1 5 hello <PermissionDenied Some(5) > 5 <PermissionDenied Some(5) > <PermissionDenied Some(5) >] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:5
+std::fs::OpenOptions::open	Windows read+append	[2 7 1 1 8 8 helloABC <PermissionDenied Some(5) > 8 () ()] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:8
+std::fs::OpenOptions::open	Windows read+truncate	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+append+truncate	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+create	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+append+create	[2 7 1 1 8 8 helloABC <PermissionDenied Some(5) > 8 () ()] [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:8
+std::fs::OpenOptions::open	Windows read+truncate+create	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+append+truncate+create	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+create_new	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+append+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows read+truncate+create_new	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+append+truncate+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows read+create+create_new	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+append+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows read+truncate+create+create_new	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+append+truncate+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::read	Windows dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows dir/in	"3 3" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows old.	"5 5" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows dir/in	"abc" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows old.	"hello" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows dir/in	() dir/ dir/in:8 empty/ full:0 old:5
+std::fs::write	Windows old.	() dir/ dir/in:3 empty/ full:0 old:8
+std::fs::write	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows dir	"0 true false false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows dir/in	"3 false true false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows old.	"5 false true false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows dir	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows dir/in	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows old.	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows dir	"dir" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows dir/in	"dir/in" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows old.	"old" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows dir	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows dir/in	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows old.	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows dir/new/	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows none	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows old 	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows full	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows old 	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows full	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows old 	() dir/ dir/in:3 empty/ full:0
+std::fs::remove_file	Windows full	() dir/ dir/in:3 empty/ old:5
+std::fs::remove_dir	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows old 	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows full	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows the empty path	<NotFound Some(3) >
+std::fs::remove_dir_all	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows dir/../old	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows empty	() dir/ dir/in:3 full:0 old:5
+std::fs::create_dir	Windows old	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows dir/	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows ./dir/./in	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows new/deep/er	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows dir	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows dir/in	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows old.	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows dir/new/	() dir/ dir/in:3 dir/new/ empty/ full:0 old:5
+std::fs::rename	Windows old to dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows old to full	() dir/ dir/in:3 empty/ full:5
+std::fs::rename	Windows dir to dir	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows dir to full	() empty/ full/ full/in:3 old:5
+std::fs::rename	Windows none to dir	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows none to full	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows empty to dir	<DirectoryNotEmpty Some(145) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows empty to full	() dir/ dir/in:3 full/ old:5
+std::fs::rename	Windows full to dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows full to full	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows old to dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows old to full	5 dir/ dir/in:3 empty/ full:5 old:5
+std::fs::copy	Windows dir to dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows dir to full	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows none to dir	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows none to full	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows empty to dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows empty to full	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows full to dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows full to full	<Uncategorized Some(32) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows old to dir	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows old to full	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows dir to dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows dir to full	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows none to dir	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows none to full	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows empty to dir	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows empty to full	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows full to dir	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows full to full	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::path::Path::is_symlink	all	false false false false false 
+std::fs::set_permissions	Windows opened	false <PermissionDenied Some(5) > true
+std::fs::set_permissions	Windows copied	false 5 true true
+std::fs::File::try_clone	shares the position	[50, 51, 52] 5 3
+std::fs::File::set_times	Windows both	true true true
+core::convert::From::from	TryLockError	<WouldBlock None operation would block>
+std::fs::read_to_string	not UTF-8	<InvalidData None stream did not contain valid UTF-8> <InvalidData None stream did not contain valid UTF-8> s
+std::fs::OpenOptions::open	Windows write	[2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:2
+std::fs::OpenOptions::open	Windows write+append	[2 7 1 1 8 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:8
+std::fs::OpenOptions::open	Windows write+truncate	[2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:2
+std::fs::OpenOptions::open	Windows write+append+truncate	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows write+create	[2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] [2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:2
+std::fs::OpenOptions::open	Windows write+append+create	[2 7 1 1 8 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:8
+std::fs::OpenOptions::open	Windows write+truncate+create	[2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] [2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:2
+std::fs::OpenOptions::open	Windows write+append+truncate+create	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows write+create_new	<AlreadyExists Some(80) > [2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:5
+std::fs::OpenOptions::open	Windows write+append+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows write+truncate+create_new	<AlreadyExists Some(80) > [2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:5
+std::fs::OpenOptions::open	Windows write+append+truncate+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows write+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:5
+std::fs::OpenOptions::open	Windows write+append+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows write+truncate+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 2 <PermissionDenied Some(5) >  () 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:5
+std::fs::OpenOptions::open	Windows write+append+truncate+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 <PermissionDenied Some(5) >  <PermissionDenied Some(5) > 0 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::read	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows old 	"5 5" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows full	"0 0" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows old 	"hello" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows full	"" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows none	() dir/ dir/in:3 empty/ full:0 none:8 old:5
+std::fs::write	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows old 	() dir/ dir/in:3 empty/ full:0 old:8
+std::fs::write	Windows full	() dir/ dir/in:3 empty/ full:8 old:5
+std::fs::metadata	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows old 	"5 false true false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows full	"0 false true false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows old 	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows full	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows none	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows old 	"old" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows full	"full" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows old 	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows full	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows the empty path	<NotFound Some(3) >
+std::fs::exists	Windows no/none	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows dir/../old	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows the empty path	false
+std::fs::read_link	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows dir/../old	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows the empty path	<NotFound Some(3) >
+std::fs::remove_file	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows dir/../old	() dir/ dir/in:3 empty/ full:0
+std::fs::remove_file	Windows the empty path	<NotFound Some(3) >
+std::fs::remove_dir	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows dir/../old	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows empty	() dir/ dir/in:3 full:0 old:5
+std::fs::remove_dir_all	Windows old	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows dir/	() empty/ full:0 old:5
+std::fs::remove_dir_all	Windows ./dir/./in	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows new/deep/er	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows dir	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows dir/in	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows old.	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows dir/new/	() dir/ dir/in:3 dir/new/ empty/ full:0 old:5
+std::fs::create_dir_all	Windows none	() dir/ dir/in:3 empty/ full:0 none/ old:5
+std::fs::create_dir_all	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows old 	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows full	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows the empty path	()
+std::fs::rename	Windows old to empty	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows old to a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows dir to empty	() empty/ empty/in:3 full:0 old:5
+std::fs::rename	Windows dir to a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows none to empty	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows none to a?b	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows empty to empty	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows empty to a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows full to empty	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows full to a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows old to empty	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows old to a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows dir to empty	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows dir to a?b	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows none to empty	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows none to a?b	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows empty to empty	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows empty to a?b	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows full to empty	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows full to a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows old to empty	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows old to a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows dir to empty	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows dir to a?b	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows none to empty	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows none to a?b	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows empty to empty	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows empty to a?b	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows full to empty	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows full to a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::path::Path::exists	all	true true false true false 
+std::fs::set_permissions	Windows written	false <PermissionDenied Some(5) > true
+std::fs::set_permissions	Windows copied over	false <PermissionDenied Some(5) > true
+std::fs::File::open	Windows moves	7 8 <Uncategorized Some(131) > 50 15 <Uncategorized Some(131) > 06 [52, 53, 54, 55, 56, 57] 8
+std::fs::File::set_times	Windows zero	<InvalidInput None cannot set file timestamp to 0> ()
+std::fs::File::unlock	a clone has the lock	lock acquisition failed because the operation would block ok
+std::fs::read	large	true 3000000 2500000 500000 true
+std::fs::OpenOptions::open	Windows read+write	[2 2 1 1 2 5 ACllo () 5 () ()] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:2
+std::fs::OpenOptions::open	Windows read+write+append	[2 7 1 1 8 8 helloABC <PermissionDenied Some(5) > 8 () ()] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:8
+std::fs::OpenOptions::open	Windows read+write+truncate	[2 2 1 1 2 2 AC () 2 () ()] <NotFound Some(2) > <PermissionDenied Some(5) > <NotFound Some(3) > dir/ old:2
+std::fs::OpenOptions::open	Windows read+write+append+truncate	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+write+create	[2 2 1 1 2 5 ACllo () 5 () ()] [2 2 1 1 2 2 AC () 2 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:2
+std::fs::OpenOptions::open	Windows read+write+append+create	[2 7 1 1 8 8 helloABC <PermissionDenied Some(5) > 8 () ()] [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:8
+std::fs::OpenOptions::open	Windows read+write+truncate+create	[2 2 1 1 2 2 AC () 2 () ()] [2 2 1 1 2 2 AC () 2 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:2
+std::fs::OpenOptions::open	Windows read+write+append+truncate+create	<InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> <InvalidInput None creating or truncating a file requires write or append access> dir/ old:5
+std::fs::OpenOptions::open	Windows read+write+create_new	<AlreadyExists Some(80) > [2 2 1 1 2 2 AC () 2 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:5
+std::fs::OpenOptions::open	Windows read+write+append+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows read+write+truncate+create_new	<AlreadyExists Some(80) > [2 2 1 1 2 2 AC () 2 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:5
+std::fs::OpenOptions::open	Windows read+write+append+truncate+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows read+write+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 2 2 AC () 2 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:5
+std::fs::OpenOptions::open	Windows read+write+append+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::OpenOptions::open	Windows read+write+truncate+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 2 2 AC () 2 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:2 old:5
+std::fs::OpenOptions::open	Windows read+write+append+truncate+create+create_new	<AlreadyExists Some(80) > [2 2 1 1 3 3 ABC <PermissionDenied Some(5) > 3 () ()] <PermissionDenied Some(5) > <NotFound Some(3) > dir/ new:3 old:5
+std::fs::read	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows dir/../old	"5 5" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read	Windows the empty path	<NotFound Some(3) >
+std::fs::read_to_string	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows dir/../old	"hello" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_to_string	Windows the empty path	<NotFound Some(3) >
+std::fs::write	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::write	Windows dir/../old	() dir/ dir/in:3 empty/ full:0 old:8
+std::fs::write	Windows the empty path	<NotFound Some(3) >
+std::fs::metadata	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows dir/../old	"5 false true false false" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::metadata	Windows the empty path	<NotFound Some(3) >
+std::fs::symlink_metadata	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows dir/../old	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::symlink_metadata	Windows the empty path	<NotFound Some(3) >
+std::fs::canonicalize	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows dir/../old	"old" dir/ dir/in:3 empty/ full:0 old:5
+std::fs::canonicalize	Windows the empty path	<NotFound Some(3) >
+std::fs::read_dir	Windows no/none	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows dir/../old	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_dir	Windows empty	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows old	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows old/x	false dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows dir/	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::exists	Windows ./dir/./in	true dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows old	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows dir/	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::read_link	Windows ./dir/./in	<Uncategorized Some(4390) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows old	() dir/ dir/in:3 empty/ full:0
+std::fs::remove_file	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows dir/	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_file	Windows ./dir/./in	() dir/ empty/ full:0 old:5
+std::fs::remove_dir	Windows old	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows old/x	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows dir/	<DirectoryNotEmpty Some(145) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows ./dir/./in	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir	Windows new/deep/er	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows dir	() empty/ full:0 old:5
+std::fs::remove_dir_all	Windows dir/in	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows old.	<NotADirectory Some(267) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows aNULb	<InvalidInput None strings passed to WinAPI cannot contain NULs> dir/ dir/in:3 empty/ full:0 old:5
+std::fs::remove_dir_all	Windows dir/new/	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows none	() dir/ dir/in:3 empty/ full:0 none/ old:5
+std::fs::create_dir	Windows a?b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows old 	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows full	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir	Windows the empty path	<NotFound Some(3) >
+std::fs::create_dir_all	Windows no/none	() dir/ dir/in:3 empty/ full:0 no/ no/none/ old:5
+std::fs::create_dir_all	Windows a<b	<InvalidFilename Some(123) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows dir/../old	<AlreadyExists Some(183) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::create_dir_all	Windows empty	() dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows old to new	() dir/ dir/in:3 empty/ full:0 new:5
+std::fs::rename	Windows old to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows dir to new	() empty/ full:0 new/ new/in:3 old:5
+std::fs::rename	Windows dir to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows none to new	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows none to no/new	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows empty to new	() dir/ dir/in:3 full:0 new/ old:5
+std::fs::rename	Windows empty to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::rename	Windows full to new	() dir/ dir/in:3 empty/ new:0 old:5
+std::fs::rename	Windows full to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows old to new	5 dir/ dir/in:3 empty/ full:0 new:5 old:5
+std::fs::copy	Windows old to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows dir to new	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows dir to no/new	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows none to new	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows none to no/new	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows empty to new	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows empty to no/new	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::copy	Windows full to new	0 dir/ dir/in:3 empty/ full:0 new:0 old:5
+std::fs::copy	Windows full to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows old to new	() dir/ dir/in:3 empty/ full:0 new:5 old:5
+std::fs::hard_link	Windows old to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows dir to new	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows dir to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows none to new	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows none to no/new	<NotFound Some(2) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows empty to new	<PermissionDenied Some(5) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows empty to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::fs::hard_link	Windows full to new	() dir/ dir/in:3 empty/ full:0 new:0 old:5
+std::fs::hard_link	Windows full to no/new	<NotFound Some(3) > dir/ dir/in:3 empty/ full:0 old:5
+std::path::Path::is_file	all	true false false true false 
+std::path::Path::try_exists	all	true true false true false 
+std::fs::set_permissions	Windows removed	false () true
+std::fs::set_permissions	Windows renamed over	false <PermissionDenied Some(5) > true
+std::fs::File::create	buffers	40 270 310
+std::fs::File::try_lock	among files	ok lock acquisition failed because the operation would block lock acquisition failed because the operation would block () <Uncategorized Some(158) > ok ok lock acquisition failed because the operation would block lock acquisition failed because the operation would block ok ok
+std::fs::DirBuilder::create	Windows both ways	<NotFound Some(3) > () <AlreadyExists Some(183) > () a/ a/b/
+std::fs::metadata	the empty time	5 true

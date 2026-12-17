@@ -10,6 +10,7 @@ import dev.rjc.rust.primitive.F64;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.slice.SliceF64;
 import dev.rjc.rust.primitive.slice.SliceMutF64;
+import dev.rjc.rust.std.io.Read;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 

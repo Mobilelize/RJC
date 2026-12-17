@@ -2798,7 +2798,7 @@ public final class RustKernelEmitter {
                 if (intrinsic.moves.moves(0) && lent(valueType(typeOf(select.getExpression())), held)) throw consumesParameter(select);
                 arguments.add(receiver);
                 parameters.add(receiver.type());
-                if (library.getQualifiedName().contentEquals(ITERATOR) && target.getSimpleName().contentEquals("byRef")) {
+                if (BY_REFS.contains(intrinsic.rustName)) {
                     String iterator = held.rust();
                     for (String borrow : List.of(RustValue.BY_REF, "&mut ")) if (iterator.startsWith(borrow)) iterator = iterator.substring(borrow.length());
                     result = new RustValue(RustValue.BY_REF + iterator, RustValue.ASSIGNED, RustValue.Access.REBORROW);
@@ -2886,6 +2886,8 @@ public final class RustKernelEmitter {
             return unsupported(tree, "this call uses up a value that the caller of this method still owns; make the call where the value is created");
         }
 
+        /** The functions by_ref of Iterator, Read and Write: the result borrows its receiver. */
+        private static final Set<String> BY_REFS = Set.of("__rjc_iterator_byref", "__rjc_read_byref", "__rjc_write_byref");
         private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator", ITERATOR = "dev.rjc.rust.core.iter.Iterator";
 
         /**

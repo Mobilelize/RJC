@@ -679,7 +679,10 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
-                dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class));
+                dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,
+                dev.rjc.runtime.support.OsText.class, dev.rjc.runtime.support.PathParts.class, dev.rjc.runtime.support.AbsolutePath.class, dev.rjc.runtime.support.Streams.class,
+                dev.rjc.runtime.support.PipeBuffer.class, dev.rjc.runtime.support.DiskErrors.class, dev.rjc.runtime.support.OpenFile.class, dev.rjc.runtime.support.Disk.class,
+                dev.rjc.runtime.support.net.NetAddress.class, dev.rjc.runtime.support.net.OpenSocket.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.bridge.JniNative.class)
                 : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.bridge.NativeSlices.class));
         for (Class<?> helper : helpers) {
@@ -692,6 +695,9 @@ public final class NativeJarPackager {
             var cleaner = Class.forName("dev.rjc.runtime.bridge.NativeCleaner");
             classes.add(cleaner);
             classes.addAll(List.of(cleaner.getDeclaredClasses()));
+            var errors = Class.forName("dev.rjc.runtime.support.net.NetErrors");
+            classes.add(errors);
+            classes.addAll(List.of(errors.getDeclaredClasses()));
             var primitives = Class.forName("dev.rjc.runtime.bridge.SharedPrimitives");
             classes.add(primitives);
             classes.add(Class.forName("dev.rjc.runtime.bridge.SharedMemory"));

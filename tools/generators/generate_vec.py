@@ -612,6 +612,7 @@ def owned_buffer(name, carrier, min_capacity):
 
 
 def vec_class(integer, group, more=""):
+    import generate_stream
     name, carrier = class_name(integer), integer.carrier
     return f"""{families.HEADER}package dev.rjc.rust;
 
@@ -635,7 +636,7 @@ import java.util.function.Supplier;
  * Rust panics, these methods throw {{@link Panic}}. The capacity grows by Rust's rule.
  */
 @Rust(value = "{VEC}", instance = "Vec<{integer.rust}>", part = "Vec<{integer.rust}>")
-public final class {name} implements IntoIterator<{integer.wrapper}, IntoIter{integer.java_class}> {{
+public final class {name} implements IntoIterator<{integer.wrapper}, IntoIter{integer.java_class}>{", Write<VecU8>" if name == "VecU8" else ""} {{
 {owned_buffer(name, carrier, 8 if integer.width == 8 else 4)}
     /** The elements as Rust's {{@code Debug}} prints them. */
     @Override public String toString() {{
@@ -647,7 +648,7 @@ public final class {name} implements IntoIterator<{integer.wrapper}, IntoIter{in
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}{generate_sources.vec_members(integer)}{more}}}
+{chr(10).join(member.java() for member in group)}{generate_sources.vec_members(integer)}{generate_stream.vector_members() if name == "VecU8" else ""}{more}}}
 """
 
 
@@ -1379,6 +1380,7 @@ def string_members(items, rules):
 
 
 def string_class(group):
+    import generate_stream
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;
@@ -1399,7 +1401,7 @@ import java.util.function.Predicate;
  */
 @Rust("{STRING}")
 public final class {STRING_CLASS} {{
-{owned_buffer(STRING_CLASS, "byte", 8)}
+{owned_buffer(STRING_CLASS, "byte", 8)}{generate_stream.STRING_MEMBERS}
     /** Inserts bytes at a boundary, growing as Rust's reserve does. */
     private void append(int at, byte[] bytes) {{
         reserve(bytes.length);

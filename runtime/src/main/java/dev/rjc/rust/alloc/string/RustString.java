@@ -54,6 +54,17 @@ public final class RustString {
     private void grow(long required) {
         data = Arrays.copyOf(data, checked(Math.max(Math.max(data.length * 2L, required), MIN_CAPACITY)));
     }
+    /** The array itself, as long as the capacity. Not a Rust function. */
+    public byte[] array() {
+        return data;
+    }
+
+    /** Takes an array of UTF-8 as its own. Not a Rust function. */
+    public void hold(byte[] data, int length) {
+        this.data = data;
+        this.length = length;
+    }
+
 
     /** Inserts bytes at a boundary, growing as Rust's reserve does. */
     private void append(int at, byte[] bytes) {
