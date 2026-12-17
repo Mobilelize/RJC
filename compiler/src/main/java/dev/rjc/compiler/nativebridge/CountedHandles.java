@@ -79,8 +79,9 @@ final class CountedHandles {
     /** The writers that pass on at their end what they hold: the end shows in what is written, after a method that Java calls too. */
     private static final Set<String> WRITERS = Set.of(BUFFERED, LINES);
     private static final String STREAM = "dev.rjc.rust.std.net.TcpStream";
-    /** The sockets, whose end the other side sees. */
-    private static final Set<String> SOCKETS = Set.of(STREAM, "dev.rjc.rust.std.net.TcpListener", "dev.rjc.rust.std.net.UdpSocket");
+    /** The sockets and the pipes of a child, whose end the other side sees. */
+    private static final Set<String> SOCKETS = Set.of(STREAM, "dev.rjc.rust.std.net.TcpListener", "dev.rjc.rust.std.net.UdpSocket",
+            "dev.rjc.rust.std.process.Child", "dev.rjc.rust.std.process.ChildStdin", "dev.rjc.rust.std.process.ChildStdout", "dev.rjc.rust.std.process.ChildStderr");
     /** The functions that lock a file, whose end gives the lock back. */
     private static final Set<String> LOCKS = Set.of("lock", "lockShared", "tryLock", "tryLockShared");
     /** The functions whose result depends on how many handles there are. */
@@ -89,7 +90,7 @@ final class CountedHandles {
     private static final String OPTION = "dev.rjc.rust.core.option.Option", RESULT = "dev.rjc.rust.core.result.Result",
             CELL = "dev.rjc.rust.core.cell.Cell", ONCE = "dev.rjc.rust.core.cell.OnceCell", MEM = "dev.rjc.rust.core.mem.Mem";
     /** Functions that take a handle and pass it on, or end it on the JVM too. Any other may drop it unseen. */
-    private static final Set<String> KEEPS = Set.of(MEM + ".drop", MEM + ".replace", OPTION + ".some", OPTION + ".unwrap", OPTION + ".expect",
+    private static final Set<String> KEEPS = Set.of("dev.rjc.rust.std.process.Stdio.from", "dev.rjc.rust.std.process.Child.waitWithOutput", MEM + ".drop", MEM + ".replace", OPTION + ".some", OPTION + ".unwrap", OPTION + ".expect",
             RESULT + ".unwrap", RESULT + ".unwrapErr", RESULT + ".expect", RESULT + ".expectErr", CELL + ".replace", CELL + ".intoInner",
             ONCE + ".set", ONCE + ".intoInner", REFCELL + ".replace", REFCELL + ".intoInner",
             POLL + ".ready", POLL + ".readyValue", BOX + ".from", BOX + ".intoInner",
@@ -122,7 +123,7 @@ final class CountedHandles {
     static boolean uses(CharSequence source) {
         String text = source.toString();
         return text.contains("alloc.rc.") || text.contains("alloc.sync.") || text.contains("core.cell.") || text.contains("alloc.boxed.") || text.contains("std.sync.")
-                || text.contains("std.io.") || text.contains("std.fs.") || text.contains("std.net.");
+                || text.contains("std.io.") || text.contains("std.fs.") || text.contains("std.net.") || text.contains("std.process.");
     }
 
     /** Adds the types whose end a source can see: it calls a function whose result depends on a count or a borrow. */
@@ -149,7 +150,7 @@ final class CountedHandles {
                 if (READERS.contains(name) && HANDLES.contains(owner(target))) tracked.addAll(HANDLES);
                 if (BORROWS.contains(name) && LENDERS.contains(owner(target))) tracked.addAll(GUARDS);
                 if (LOCKS.contains(name) && owner(target).equals(FILE)) tracked.add(FILE);
-                if (SOCKETS.contains(owner(target))) tracked.addAll(SOCKETS);
+                if (SOCKETS.contains(owner(target)) || name.equals("spawn") && owner(target).equals("dev.rjc.rust.std.process.Command")) tracked.addAll(SOCKETS);
                 if (name.equals("new") && WRITERS.contains(owner(target))) tracked.addAll(WRITERS);
             }
         }.scan(unit, null);
@@ -282,7 +283,7 @@ final class CountedHandles {
                 if (statements.get(index) instanceof VariableTree local && handle(type.apply(local)) && (!unseen || lasting(type.apply(local)))
                         && !ended(statements, index + 1, element.apply(local))) {
                     if (lasting(type.apply(local))) {
-                        throw unsupported.apply(local, "Rust ends " + local.getName() + " at the end of this block: it writes what it holds, gives back its lock or closes its socket, which the"
+                        throw unsupported.apply(local, "Rust ends " + local.getName() + " at the end of this block: it writes what it holds, gives back its lock or closes its socket or pipe, which the"
                                 + " JVM does not: end it with Mem.drop(" + local.getName() + ") or intoInner() in this block, on every path");
                     }
                     throw unsupported.apply(local, "Rust ends " + local.getName() + " at the end of this block, and a count or a borrow with it, which the"
@@ -314,7 +315,7 @@ final class CountedHandles {
 
         private void header(StatementTree statement) {
             if (statement instanceof VariableTree local && handle(type.apply(local))) {
-                throw unsupported.apply(local, "a loop variable that holds an Rc, an Arc, a Weak, a borrow of a RefCell, the guard of a lock, a writer or a socket ends unseen by the JVM: declare it in the loop's body");
+                throw unsupported.apply(local, "a loop variable that holds an Rc, an Arc, a Weak, a borrow of a RefCell, the guard of a lock, a writer, a socket or a child ends unseen by the JVM: declare it in the loop's body");
             }
         }
 
@@ -373,7 +374,7 @@ final class CountedHandles {
                     taken(operand);
                     // The JVM's drop does not look into the fields of an object of the program.
                     if (!part && !keeps(target) || !handles(type.apply(operand))) {
-                        throw unsupported.apply(call, target.getSimpleName() + " may end a handle of an Rc or an Arc, a borrow of a RefCell, the guard of a lock, a writer or a socket, inside Rust, which the JVM does not see:"
+                        throw unsupported.apply(call, target.getSimpleName() + " may end a handle of an Rc or an Arc, a borrow of a RefCell, the guard of a lock, a writer, a socket or a child, inside Rust, which the JVM does not see:"
                                 + " take the value apart with isSome, isOk and unwrap, and end it with Mem.drop");
                     }
                 }
@@ -389,7 +390,7 @@ final class CountedHandles {
         }
 
         private UnsupportedJava once(Tree expression) {
-            return unsupported.apply(expression, "this value holds an Rc, an Arc, a Weak, a borrow of a RefCell, the guard of a lock, a writer or a socket that Rust ends at once, which the JVM does not see:"
+            return unsupported.apply(expression, "this value holds an Rc, an Arc, a Weak, a borrow of a RefCell, the guard of a lock, a writer, a socket or a child that Rust ends at once, which the JVM does not see:"
                     + " keep it in a local and end it with Mem.drop");
         }
 

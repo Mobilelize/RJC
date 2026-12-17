@@ -944,7 +944,8 @@ final class RustRegionSource {
         if (argument instanceof StaticCall lent && RustIntrinsic.lends(lent.target())) return expression(argument, checkedCalls);
         if (argument instanceof Read read && component(read.place())) return (moved ? "" : "&mut ") + componentName(read.place());
         if (argument instanceof Read read) return moved ? read.place().base().name() : expression(argument, checkedCalls);
-        return moved ? expression(argument, checkedCalls) : "&mut " + expression(argument, checkedCalls);
+        boolean chained = argument instanceof StaticCall builder && RustIntrinsic.chained(builder.target());
+        return moved ? expression(argument, checkedCalls) : (chained ? "&mut *" : "&mut ") + expression(argument, checkedCalls);
     }
 
     /** Whether a place is a component of a tuple local that is not Copy. */
@@ -1142,6 +1143,10 @@ final class RustRegionSource {
                     statements(code, loop.body(), inner, targets, checkedCalls, checked, assigned);
                     code.append(indent).append("}\n");
                 }
+                case ScalarFlow.Scope scope when scope.locals().size() == 1 && scope.body().size() == 1 && scope.body().getFirst() instanceof ScalarFlow.Store store
+                        && store.destination().equals(scope.locals().getFirst()) && store.value() instanceof StaticCall call && RustIntrinsic.chained(call.target()) ->
+                        // The result is the receiver's own &mut, which no local of the Java type can hold.
+                        code.append(indent).append(expression(call, checkedCalls)).append(";\n");
                 case ScalarFlow.Scope scope -> {
                     code.append(indent).append(label(scope.label(), targets)).append("{\n");
                     declare(code, scope.locals(), assigned, inner);

@@ -200,6 +200,9 @@ final class JavaScalarControlFlow {
                 if (declaration.getInitializer() != null) {
                     var value = kept(expression(declaration.getInitializer()), output);
                     var local = names.get(element.apply(declaration));
+                    if (value instanceof StaticCall call && RustIntrinsic.chained(call.target())) {
+                        throw diagnostic.apply(statement, RustKernelEmitter.LENT_RECEIVER);
+                    }
                     // Java's type does not tell an iterator from a reborrow of one (byRef): the value does.
                     if (value.type() instanceof RustValue given && !given.equals(local.type()) && given.reborrows(local.type())) {
                         var reborrow = new Local(local.name(), given);

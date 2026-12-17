@@ -222,7 +222,8 @@ def cases():
         'm.created().unwrap().elapsed().unwrap() < Duration::from_secs(600))',
         'var x = p.file("a", "x"); var f = new OpenOptions().write(true).open(x).unwrap(); var t = time(1_000_000_000, 123_456_000); var u = time(1_100_000_000, 0); '
         'f.setTimes(new FileTimes().setModified(t).setAccessed(u)).unwrap(); var m = Fs.metadata(x).unwrap(); var a = m.modified().unwrap().eq(t) && m.accessed().unwrap().eq(u); f.setModified(u).unwrap(); var out = a + " " + f.metadata().unwrap().modified().unwrap().eq(u); close(f); '
-        'return out + " " + (m.created().unwrap().elapsed().unwrap().cmp(new Duration(600, 0)) == dev.rjc.rust.Ordering.Less);')
+        # The clock of Java 8 counts milliseconds: the time of a new file may lie after it.
+        'return out + " " + (m.created().unwrap().elapsed().unwrapOr(new Duration(0, 0)).cmp(new Duration(600, 0)) == dev.rjc.rust.Ordering.Less);')
     add(FILE + "set_times", "zero", 'let x = &p.file("a", "x"); let f = OpenOptions::new().write(true).open(x).unwrap(); let z = UNIX_EPOCH - Duration::from_secs(11_644_473_600); format!("{} {}", e(f.set_modified(z)), e(f.set_times(FileTimes::new())))',
         'var x = p.file("a", "x"); var f = new OpenOptions().write(true).open(x).unwrap(); var z = SystemTime.UNIX_EPOCH.checkedSub(new Duration(11_644_473_600L, 0)).unwrap(); var out = e(f.setModified(z)) + " " + e(f.setTimes(new FileTimes())); close(f); return out;')
     open2 = 'p.file("a", "x"); let open = || OpenOptions::new().read(true).write(true).open(p.at("a")).unwrap(); let (f, g, h) = (open(), open(), open()); '

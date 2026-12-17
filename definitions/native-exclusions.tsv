@@ -10,6 +10,7 @@ core::clone::Clone::clone	SyncSender	clone	native code starts no threads, so nob
 core::clone::Clone::clone	ThreadId	clone	native code starts no threads
 core::cmp::Ord::cmp	Location	cmp	it is read from the stack of the JVM
 core::cmp::PartialEq::eq	AccessError	eq	a thread-local value belongs to the JVM's thread
+core::cmp::PartialEq::eq	ExitCode	eq	the program that ends with the code is the JVM
 core::cmp::PartialEq::eq	Location	eq	it is read from the stack of the JVM
 core::cmp::PartialEq::eq	RecvError	eq	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::eq	RecvTimeoutError	eq	native code starts no threads, so nobody is at the other end of a channel
@@ -18,9 +19,11 @@ core::cmp::PartialEq::eq	ThreadId	eq	native code starts no threads
 core::cmp::PartialEq::eq	TryRecvError	eq	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::eq	TrySendError	eq	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::eq	WaitTimeoutResult	eq	native code starts no threads and shares no lock, so nothing could end a wait
+core::convert::From::from	ExitCode	from	the program that ends with the code is the JVM
 core::convert::From::from	RecvTimeoutError	from	native code starts no threads, so nobody is at the other end of a channel
 core::convert::From::from	TryRecvError	from	native code starts no threads, so nobody is at the other end of a channel
 core::convert::From::from	TrySendError	from	native code starts no threads, so nobody is at the other end of a channel
+core::default::Default::default	ExitCode	default_	the program that ends with the code is the JVM
 core::error::Error::source	IoError	source	a Rust error has no Object form in native code; take the error out by its class with downcast
 core::iter::IntoIterator::into_iter	IntoIterator	intoIter	the method of an interface; native code calls intoIter of the class it holds
 core::iter::IntoIterator::into_iter	Receiver	intoIter	native code starts no threads, so nobody is at the other end of a channel
@@ -54,6 +57,9 @@ std::panic::panic_any	Panics	panicAny	a panic in native code has no payload; cat
 std::panic::resume_unwind	Panics	resumeUnwind	a panic in native code has no payload; catch it where the JVM calls the native method
 std::panic::set_hook	Panics	setHook	a panic in native code has no payload; catch it where the JVM calls the native method
 std::panic::take_hook	Panics	takeHook	a panic in native code has no payload; catch it where the JVM calls the native method
+std::process::Termination::report	Termination	report	the program that ends with the code is the JVM
+std::process::abort	Processes	abort	it would end the JVM behind Java's back: do it in Java
+std::process::exit	Processes	exit	it would end the JVM behind Java's back: do it in Java
 std::sync::Barrier::new	Barrier	<init>	native code starts no threads and shares no lock, so nothing could end a wait
 std::sync::Barrier::wait	Barrier	wait_	native code starts no threads and shares no lock, so nothing could end a wait
 std::sync::BarrierWaitResult::is_leader	BarrierWaitResult	isLeader	native code starts no threads and shares no lock, so nothing could end a wait

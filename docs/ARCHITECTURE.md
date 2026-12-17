@@ -333,6 +333,27 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-17-05 — Starting programs
+
+`std::process` has Java forms: `Command`, `Child`, its three pipes, `Stdio`, `Output`, `ExitStatus`, `ExitCode`, `Termination`, `id`, `exit` and `abort`.
+
+- **Native code** calls Rust's own functions. A `Child` does not cross between Java and native code.
+- **On the JVM** `runtime/support/process` works over `ProcessBuilder`, whose rules for a command line differ from Rust's. `CommandLine` writes each argument
+  so that Java passes it on unchanged, and the arguments of a batch file as Rust does. `Programs` searches for the program in Rust's order.
+  `Launch` starts it; `Relay` is a thread that carries the bytes of a `File` or of another child's pipe, as Java cannot hand those to a child.
+- **The end of a pipe.** The child sees it. Native code refuses a `Child` or a pipe that is not ended in its block by `Mem.drop` or `waitWithOutput` (`CountedHandles`).
+- **Builders.** `command.arg(a).arg(b)` works as in Rust: the functions give back their receiver. `Command c = new Command(p).arg(a)` is refused in native code, as Rust
+  lends the receiver there; the message says to name the new value first. `OpenOptions` follows the same rule.
+- **Names:** `Child.wait_`, as Java has a `wait`; `Stdio.null_`. The fields of `Child` are places: `Option.take(child.stdin())`.
+- **JVM only:** `exit`, `abort`, `ExitCode` and `Termination`: they end the JVM.
+- **Limits on the JVM:** the first argument that the program sees of itself is its full path. A cleared environment keeps `SystemRoot` on Windows. No `=` in the name of a variable.
+  A `Relay` stops with the JVM and may read more of an input file than the child does. The pipe of another child goes to the first child of a `Command`, a second gets `Unsupported`.
+  `Child.id` on Java 8 and Windows throws `UnsupportedOperationException`. A child of Unix that a signal ended has the code 128 and more.
+- **Limit in native code:** a pipe is read and written after `Option.take`, not through `child.stdout().get()`.
+- **No form:** `exit_ok`, `makes_pipe`, `exit_process` (unstable) and what only one system has (`raw_arg`, `creation_flags`, `pre_exec`).
+- **Checked:** 96 cases equal to rustc on Windows; 25 hard arguments come to a Java child unchanged (`ChildArgumentsTest`); both also on Java 8, 11 and 17. The example `ProcessForms` gives the
+  same on plain Java, with FFM and with JNI on Java 8. 20 small programs gave plain Java's result or were refused. Not run: Unix. No speed was measured.
+
 ### D-2026-12-17-04 — Sockets
 
 `TcpStream`, `TcpListener`, `Incoming`, `UdpSocket`, `Shutdown` and `ToSocketAddrs` of `std::net` have Java forms.

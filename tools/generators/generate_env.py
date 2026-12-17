@@ -46,7 +46,7 @@ def members():
         for (Option<T> next = all.next(); next.isSome(); next = all.next()) {
             if (!first) joined.push(SEPARATOR);
             first = false;
-            String path = text(next.unwrap());
+            String path = OsText.of(next.unwrap());
             if (path.contains(WINDOWS ? "\\"" : SEPARATOR)) return Result.err(new JoinPathsError());
             joined.push(path.contains(SEPARATOR) ? '"' + path + '"' : path);
         }
@@ -54,17 +54,6 @@ def members():
         joined.shrinkToFit();
         return Result.ok(joined);""", (["a0: I"], f"core::result::Result<{OS}, std::env::JoinPathsError>", "std::env::join_paths(a0)"), generics=["T: AsRef<std::ffi::OsStr>", "I: IntoIterator<Item = T>"],
         adapted="an item is a Path, PathBuf, OsStr, OsString, RustString or String, which are AsRef<OsStr> in Rust", moves=True)
-    MODULE.plain("Env", """
-    private static String text(Object path) {
-        if (path instanceof Path) return ((Path) path).text();
-        if (path instanceof PathBuf) return ((PathBuf) path).asPath().text();
-        if (path instanceof OsStr) return ((OsStr) path).text();
-        if (path instanceof OsString) return ((OsString) path).asOsStr().text();
-        if (path instanceof String) return (String) path;
-        if (path instanceof RustString) return ((RustString) path).asStr();
-        throw new UnsupportedOperationException(path.getClass().getName() + " is not AsRef<OsStr>: Rust does not compile this call");
-    }
-""")
     add("current_dir", "static Result<PathBuf, IoError> currentDir()", "return Result.ok(PathBuf.from(AbsolutePath.currentDirectory()));", ([], result(PB), "std::env::current_dir()"))
     add("home_dir", "static Option<PathBuf> homeDir()", """var own = varOs(WINDOWS ? "USERPROFILE" : "HOME");
         String home = own.isSome() && !own.unwrap().asOsStr().isEmpty() ? own.unwrap().asOsStr().text() : System.getProperty("user.home");
@@ -128,6 +117,7 @@ public final class {java} implements Iterator<{kind}, {java}> {{
         "Env": HEAD + f"""import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.AbsolutePath;
+import dev.rjc.runtime.support.OsText;
 import dev.rjc.upstream.Rust;
 
 /**

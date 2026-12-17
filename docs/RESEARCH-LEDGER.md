@@ -49,6 +49,8 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Starting programs (D-2026-12-17-05), rust-src 1.94.1: std/src/process.rs, std/src/sys/process/{env,windows}.rs, std/src/sys/process/unix/common.rs,
+  std/src/sys/args/windows.rs. OpenJDK 8, 11, 22 and 26: ProcessImpl of Windows, for how Java quotes a command line.
 - Sockets (D-2026-12-17-04), rust-src 1.94.1: std/src/net/{mod,tcp,udp,socket_addr}.rs, std/src/sys/net/connection/mod.rs (`each_addr`),
   std/src/sys/net/connection/socket/{mod,windows,unix}.rs.
 - Paths, files, streams, environment (D-2026-12-17-03), rust-src 1.94.1: std/src/path.rs, std/src/sys/path/{windows,windows_prefix,unix}.rs,

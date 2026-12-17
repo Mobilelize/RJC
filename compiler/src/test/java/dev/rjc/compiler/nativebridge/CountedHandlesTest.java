@@ -45,6 +45,9 @@ class CountedHandlesTest {
                 import dev.rjc.rust.alloc.vec.VecU8;
                 import dev.rjc.rust.std.fs.File;
                 import dev.rjc.rust.std.net.TcpListener;
+                import dev.rjc.rust.std.process.Child;
+                import dev.rjc.rust.std.process.ChildStdin;
+                import dev.rjc.rust.std.process.Command;
                 import dev.rjc.rust.std.net.TcpStream;
                 import dev.rjc.rust.std.net.UdpSocket;
                 import dev.rjc.rust.std.io.BufReader;
@@ -189,6 +192,22 @@ class CountedHandlesTest {
     @Test void aSocketThatIsEnded() {
         assertDoesNotThrow(() -> translate("TcpListener l = TcpListener.bind(\"a\").unwrap(); TcpStream s = l.accept().unwrap()._0(); Mem.drop(s); Mem.drop(l); return 1;"));
         assertDoesNotThrow(() -> translate("TcpStream s = TcpStream.connect(\"a\").unwrap(); s.byRef().flush().unwrap(); Mem.drop(s); return 1;"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Child c = new Command(\"p\").spawn().unwrap(); return 1;",
+            "Child c = new Command(\"p\").spawn().unwrap(); ChildStdin w = Option.take(c.stdin()).unwrap(); c.wait_().unwrap(); Mem.drop(c); return 1;",
+            "new Command(\"p\").spawn().unwrap().wait_().unwrap(); return 1;"})
+    void aChildThatEndsUnseen(String body) {
+        refused("which the JVM does not", body);
+    }
+
+    @Test void aChildThatIsEnded() {
+        assertDoesNotThrow(() -> translate("Child c = new Command(\"p\").arg(\"q\").spawn().unwrap(); c.wait_().unwrap(); Mem.drop(c); return 1;"));
+        assertDoesNotThrow(() -> translate("Child c = new Command(\"p\").spawn().unwrap(); return c.waitWithOutput().unwrap().status().success() ? 1 : 0;"));
+        refused("put the new value in a local first", "Command c = new Command(\"p\").arg(\"q\"); return 1;");
+        refused("put the new value in a local first", "if (x > 0) { Command c = new Command(\"p\").envClear(); } return 1;");
     }
 
     @Test void aWriterThatIsEnded() {

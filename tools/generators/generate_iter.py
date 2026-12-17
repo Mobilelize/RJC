@@ -1679,6 +1679,7 @@ def native_rows(slice_iterators):
     import generate_fs
     import generate_env
     import generate_socket
+    import generate_process
     rows = []
 
     def add(owner, java_name, rule):
@@ -1726,7 +1727,7 @@ def native_rows(slice_iterators):
     # so this one, which calls the item trait, stands before it.
     rows.append(families.Row("dev.rjc.rust.Peekable", "<slot>", -2, False, False, "RjcSlot::slot", SLOT_TRAIT))
     rows.append(families.Row("dev.rjc.rust.Iterator", "<item>", -2, False, False, "RjcItem::java", ITEM_TRAIT + BACK_TRAIT + generate_text_iter.ITEM_IMPLS + "".join(
-        f"impl<'a> RjcItem for {rust} {{ type Java = Self; #[inline] fn java(self) -> Self {{ self }} }}\n" for rust in generate_path.ITEMS + generate_fs.ITEMS + generate_env.ITEMS + generate_socket.ITEMS) + generate_stream.ITEM_IMPLS))
+        f"impl<'a> RjcItem for {rust} {{ type Java = Self; #[inline] fn java(self) -> Self {{ self }} }}\n" for rust in generate_path.ITEMS + generate_fs.ITEMS + generate_env.ITEMS + generate_socket.ITEMS + generate_process.ITEMS) + generate_stream.ITEM_IMPLS))
     rows.append(families.Row("dev.rjc.rust.Iterator", "<answer>", -2, False, False, "RjcAnswer::answer", TRY_TRAIT))
     return rows
 

@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 5926 | provided | has a Java counterpart (@Rust) |
+| 6006 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7379 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7351 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 1697 | open | stable, safe, on every target, no Java counterpart yet |
+| 1645 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -323,6 +323,18 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::path::Prefix` | 7 of 7 | 7 of 7 |
 | `std::path::PrefixComponent` | 2 of 2 | 2 of 2 |
 | `std::path::StripPrefixError` | 0 of 0 | 0 of 0 |
+| `std::process::Child` | 8 of 8 | 8 of 8 |
+| `std::process::ChildStderr` | 0 of 0 | 0 of 0 |
+| `std::process::ChildStdin` | 0 of 0 | 0 of 0 |
+| `std::process::ChildStdout` | 0 of 0 | 0 of 0 |
+| `std::process::Command` | 18 of 18 | 18 of 19 |
+| `std::process::CommandArgs` | 0 of 0 | 0 of 0 |
+| `std::process::CommandEnvs` | 0 of 0 | 0 of 0 |
+| `std::process::ExitCode` | 2 of 2 | 2 of 3 |
+| `std::process::ExitStatus` | 2 of 2 | 2 of 3 |
+| `std::process::Output` | 3 of 3 | 3 of 4 |
+| `std::process::Stdio` | 3 of 3 | 3 of 4 |
+| `std::process::Termination` | 1 of 1 | 1 of 1 |
 | `std::sync::Barrier` | 2 of 2 | 2 of 2 |
 | `std::sync::BarrierWaitResult` | 1 of 1 | 1 of 1 |
 | `std::sync::Condvar` | 7 of 8 | 7 of 8 |
@@ -2886,6 +2898,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathIter.clone` | part: std::path::Iter |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathBuf.clone` | part: std::path::PathBuf |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.StripPrefixError.clone` | part: std::path::StripPrefixError |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.process.Output.clone` | part: std::process::Output |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.OnceLock.clone` | part: std::sync::OnceLock; adapted: T: Clone is the clone of a library value; a class of the program has none |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SendError.clone` | part: std::sync::mpsc::SendError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.Sender.clone` | part: std::sync::mpsc::Sender |
@@ -3273,6 +3286,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.Prefix.eq` | part: std::path::Prefix |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.PrefixComponent.eq` | part: std::path::PrefixComponent |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.StripPrefixError.eq` | part: std::path::StripPrefixError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.process.ExitCode.eq` | part: std::process::ExitCode |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.process.ExitStatus.eq` | part: std::process::ExitStatus |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.process.Output.eq` | part: std::process::Output |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | part: std::sync::OnceLock |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | part: std::sync::WaitTimeoutResult |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvError.eq` | part: std::sync::mpsc::RecvError |
@@ -3767,6 +3783,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.from` | part: std::path::PathBuf; adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
 | `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.fromOsString` | part: std::path::PathBuf; adapted: the table of native functions knows a function by its name and parameter count: the parameter is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.fromString` | part: std::path::PathBuf; adapted: the table of native functions knows a function by its name and parameter count: the parameter is in the name; an owned Rust String is a RustString |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.ExitCode.from` | part: std::process::ExitCode |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | part: std::process::Stdio |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | part: std::process::Stdio |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | part: std::process::Stdio |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | part: std::process::Stdio |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | part: std::process::Stdio |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | part: std::process::Stdio |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | part: std::process::Stdio |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | part: std::process::Stdio |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.Mutex.from` | part: std::sync::Mutex |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.OnceLock.from` | part: std::sync::OnceLock |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | part: std::sync::RwLock |
@@ -3945,6 +3970,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.I64.default_` | part: i64 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.I8.default_` | part: i8 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.ISize.default_` | part: isize |
+| `core::default::Default::default` | `dev.rjc.rust.std.process.ExitCode.default_` | part: std::process::ExitCode |
+| `core::default::Default::default` | `dev.rjc.rust.std.process.ExitStatus.default_` | part: std::process::ExitStatus |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U128.default_` | part: u128 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U16.default_` | part: u16 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U32.default_` | part: u32 |
@@ -4219,6 +4246,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIntoIter.len` | part: result::IntoIter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIter.len` | part: result::Iter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIterMut.len` | part: result::IterMut |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.process.CommandArgs.len` | part: std::process::CommandArgs |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.process.CommandEnvs.len` | part: std::process::CommandEnvs |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.str.iter.StrBytes.len` | part: str::Bytes |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecDrain.len` | part: vec::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecSplice.len` | part: vec::Splice |
@@ -5047,6 +5076,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.path.Ancestors.next` | part: std::path::Ancestors; adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.path.Components.next` | part: std::path::Components; adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.path.PathIter.next` | part: std::path::Iter; adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.process.CommandArgs.next` | part: std::process::CommandArgs |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.process.CommandEnvs.next` | part: std::process::CommandEnvs |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter.next` | part: std::sync::mpsc::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter.next` | part: std::sync::mpsc::Iter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter.next` | part: std::sync::mpsc::TryIter |
@@ -8414,6 +8445,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
 | `impl core::clone::Clone for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
 | `impl core::clone::Clone for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
+| `impl core::clone::Clone for std::process::ExitCode` | `dev.rjc.rust.std.process.ExitCode` |  |
+| `impl core::clone::Clone for std::process::ExitStatus` | `dev.rjc.rust.std.process.ExitStatus` |  |
+| `impl core::clone::Clone for std::process::Output` | `dev.rjc.rust.std.process.Output` |  |
 | `impl core::clone::Clone for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::clone::Clone for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::clone::Clone for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -8466,6 +8500,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
 | `impl core::cmp::Eq for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
 | `impl core::cmp::Eq for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
+| `impl core::cmp::Eq for std::process::ExitStatus` | `dev.rjc.rust.std.process.ExitStatus` |  |
+| `impl core::cmp::Eq for std::process::Output` | `dev.rjc.rust.std.process.Output` |  |
 | `impl core::cmp::Eq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::Eq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::cmp::Eq for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -8651,6 +8687,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
 | `impl core::cmp::PartialEq for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
 | `impl core::cmp::PartialEq for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
+| `impl core::cmp::PartialEq for std::process::ExitCode` | `dev.rjc.rust.std.process.ExitCode` |  |
+| `impl core::cmp::PartialEq for std::process::ExitStatus` | `dev.rjc.rust.std.process.ExitStatus` |  |
+| `impl core::cmp::PartialEq for std::process::Output` | `dev.rjc.rust.std.process.Output` |  |
 | `impl core::cmp::PartialEq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::PartialEq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::cmp::PartialEq for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
@@ -9066,6 +9105,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `impl core::default::Default for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::default::Default for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
+| `impl core::default::Default for std::process::ExitCode` | `dev.rjc.rust.std.process.ExitCode` |  |
+| `impl core::default::Default for std::process::ExitStatus` | `dev.rjc.rust.std.process.ExitStatus` |  |
 | `impl core::default::Default for u128` | `dev.rjc.rust.primitive.U128` |  |
 | `impl core::default::Default for u16` | `dev.rjc.rust.primitive.U16` |  |
 | `impl core::default::Default for u32` | `dev.rjc.rust.primitive.U32` |  |
@@ -9079,6 +9120,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Debug for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
 | `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::fmt::Debug for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
+| `impl core::fmt::Debug for std::process::Child` | `dev.rjc.rust.std.process.Child` |  |
+| `impl core::fmt::Debug for std::process::ChildStderr` | `dev.rjc.rust.std.process.ChildStderr` |  |
+| `impl core::fmt::Debug for std::process::ChildStdin` | `dev.rjc.rust.std.process.ChildStdin` |  |
+| `impl core::fmt::Debug for std::process::ChildStdout` | `dev.rjc.rust.std.process.ChildStdout` |  |
+| `impl core::fmt::Debug for std::process::Command` | `dev.rjc.rust.std.process.Command` |  |
+| `impl core::fmt::Debug for std::process::ExitCode` | `dev.rjc.rust.std.process.ExitCode` |  |
+| `impl core::fmt::Debug for std::process::Output` | `dev.rjc.rust.std.process.Output` |  |
+| `impl core::fmt::Debug for std::process::Stdio` | `dev.rjc.rust.std.process.Stdio` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
 | `impl core::fmt::Display for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
@@ -9104,6 +9153,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for std::io::WriterPanicked` | `dev.rjc.rust.std.io.WriterPanicked` |  |
 | `impl core::fmt::Display for std::panic::PanicHookInfo<'_>` | `dev.rjc.rust.std.panic.PanicHookInfo` |  |
 | `impl core::fmt::Display for std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
+| `impl core::fmt::Display for std::process::ExitStatus` | `dev.rjc.rust.std.process.ExitStatus` |  |
 | `impl core::fmt::Display for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
 | `impl core::fmt::Display for std::sync::PoisonError<T>` | `dev.rjc.rust.std.sync.PoisonError` |  |
 | `impl core::fmt::Display for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
@@ -9345,6 +9395,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::ExactSizeIterator for std::collections::hash_set::Drain<'_, K, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for std::collections::hash_set::IntoIter<K, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::ExactSizeIterator for std::collections::hash_set::Iter<'_, K>` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::process::CommandArgs<'a>` | `dev.rjc.rust.std.process.CommandArgs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::ExactSizeIterator for std::process::CommandEnvs<'a>` | `dev.rjc.rust.std.process.CommandEnvs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `impl core::iter::Extend<&'a str> for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `impl core::iter::Extend<String> for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `impl core::iter::Extend<T> for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32` | part: VecDeque<f32> |
@@ -9757,6 +9809,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for std::path::Ancestors<'a>` | `dev.rjc.rust.std.path.Ancestors` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `impl core::iter::Iterator for std::path::Components<'a>` | `dev.rjc.rust.std.path.Components` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `impl core::iter::Iterator for std::path::Iter<'a>` | `dev.rjc.rust.std.path.PathIter` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::process::CommandArgs<'a>` | `dev.rjc.rust.std.process.CommandArgs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `impl core::iter::Iterator for std::process::CommandEnvs<'a>` | `dev.rjc.rust.std.process.CommandEnvs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `impl core::iter::Iterator for std::sync::mpsc::IntoIter<T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter` | adapted: Java has no associated type: the item type is the type parameter T |
 | `impl core::iter::Iterator for std::sync::mpsc::Iter<'a, T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter` | adapted: Java has no associated type: the item type is the type parameter T |
 | `impl core::iter::Iterator for std::sync::mpsc::TryIter<'a, T>` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter` | adapted: Java has no associated type: the item type is the type parameter T |
@@ -9882,6 +9936,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::marker::Copy for std::path::Component<'a>` | `dev.rjc.rust.std.path.Component` |  |
 | `impl core::marker::Copy for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
 | `impl core::marker::Copy for std::path::PrefixComponent<'a>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
+| `impl core::marker::Copy for std::process::ExitCode` | `dev.rjc.rust.std.process.ExitCode` |  |
+| `impl core::marker::Copy for std::process::ExitStatus` | `dev.rjc.rust.std.process.ExitStatus` |  |
 | `impl core::marker::Copy for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
@@ -10659,6 +10715,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl std::io::Read for std::io::StdinLock<'_>` | `dev.rjc.rust.std.io.StdinLock` |  |
 | `impl std::io::Read for std::io::Take<T>` | `dev.rjc.rust.std.io.IoTake` |  |
 | `impl std::io::Read for std::net::TcpStream` | `dev.rjc.rust.std.net.TcpStream` |  |
+| `impl std::io::Read for std::process::ChildStderr` | `dev.rjc.rust.std.process.ChildStderr` |  |
+| `impl std::io::Read for std::process::ChildStdout` | `dev.rjc.rust.std.process.ChildStdout` |  |
 | `impl std::io::Seek for std::fs::File` | `dev.rjc.rust.std.fs.File` |  |
 | `impl std::io::Seek for std::io::BufReader<R>` | `dev.rjc.rust.std.io.BufReader` |  |
 | `impl std::io::Seek for std::io::BufWriter<W>` | `dev.rjc.rust.std.io.BufWriter` |  |
@@ -10681,6 +10739,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl std::io::Write for std::io::Stdout` | `dev.rjc.rust.std.io.Stdout` |  |
 | `impl std::io::Write for std::io::StdoutLock<'_>` | `dev.rjc.rust.std.io.StdoutLock` |  |
 | `impl std::io::Write for std::net::TcpStream` | `dev.rjc.rust.std.net.TcpStream` |  |
+| `impl std::io::Write for std::process::ChildStdin` | `dev.rjc.rust.std.process.ChildStdin` |  |
 | `isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `isize::BITS` | `dev.rjc.rust.primitive.ISize.BITS` |  |
 | `isize::MAX` | `dev.rjc.rust.primitive.ISize.MAX` |  |
@@ -13568,6 +13627,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::io::Read::read` | `dev.rjc.rust.std.io.StdinLock.read` | part: std::io::StdinLock |
 | `std::io::Read::read` | `dev.rjc.rust.std.io.IoTake.read` | part: std::io::Take |
 | `std::io::Read::read` | `dev.rjc.rust.std.net.TcpStream.read` | part: std::net::TcpStream |
+| `std::io::Read::read` | `dev.rjc.rust.std.process.ChildStderr.read` | part: std::process::ChildStderr |
+| `std::io::Read::read` | `dev.rjc.rust.std.process.ChildStdout.read` | part: std::process::ChildStdout |
 | `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Read.readExact` |  |
 | `std::io::Read::read_exact` | `dev.rjc.rust.std.io.BufReader.readExact` | part: std::io::BufReader |
 | `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Cursor.readExact` | part: std::io::Cursor |
@@ -13649,6 +13710,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::io::Write::flush` | `dev.rjc.rust.std.io.Stdout.flush` | part: std::io::Stdout |
 | `std::io::Write::flush` | `dev.rjc.rust.std.io.StdoutLock.flush` | part: std::io::StdoutLock |
 | `std::io::Write::flush` | `dev.rjc.rust.std.net.TcpStream.flush` | part: std::net::TcpStream |
+| `std::io::Write::flush` | `dev.rjc.rust.std.process.ChildStdin.flush` | part: std::process::ChildStdin |
 | `std::io::Write::write` | `dev.rjc.rust.std.io.Write.write` |  |
 | `std::io::Write::write` | `dev.rjc.rust.alloc.vec.VecU8.write` | part: Vec<u8> |
 | `std::io::Write::write` | `dev.rjc.rust.std.fs.File.write` | part: std::fs::File |
@@ -13663,6 +13725,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::io::Write::write` | `dev.rjc.rust.std.io.Stdout.write` | part: std::io::Stdout |
 | `std::io::Write::write` | `dev.rjc.rust.std.io.StdoutLock.write` | part: std::io::StdoutLock |
 | `std::io::Write::write` | `dev.rjc.rust.std.net.TcpStream.write` | part: std::net::TcpStream |
+| `std::io::Write::write` | `dev.rjc.rust.std.process.ChildStdin.write` | part: std::process::ChildStdin |
 | `std::io::Write::write_all` | `dev.rjc.rust.std.io.Write.writeAll` |  |
 | `std::io::Write::write_all` | `dev.rjc.rust.alloc.vec.VecU8.writeAll` | part: Vec<u8> |
 | `std::io::Write::write_all` | `dev.rjc.rust.std.io.BufWriter.writeAll` | part: std::io::BufWriter |
@@ -13839,6 +13902,60 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::path::StripPrefixError` | `dev.rjc.rust.std.path.StripPrefixError` |  |
 | `std::path::absolute` | `dev.rjc.rust.std.path.Paths.absolute` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
 | `std::path::is_separator` | `dev.rjc.rust.std.path.Paths.isSeparator` |  |
+| `std::process::Child` | `dev.rjc.rust.std.process.Child` |  |
+| `std::process::Child::id` | `dev.rjc.rust.std.process.Child.id` | adapted: Java 8 does not know it on Windows and throws UnsupportedOperationException |
+| `std::process::Child::kill` | `dev.rjc.rust.std.process.Child.kill` |  |
+| `std::process::Child::stderr` | `dev.rjc.rust.std.process.Child.stderr` | adapted: a field of Rust: Option.take(child.stderr()) takes the pipe |
+| `std::process::Child::stdin` | `dev.rjc.rust.std.process.Child.stdin` | adapted: a field of Rust: Option.take(child.stdin()) takes the pipe |
+| `std::process::Child::stdout` | `dev.rjc.rust.std.process.Child.stdout` | adapted: a field of Rust: Option.take(child.stdout()) takes the pipe |
+| `std::process::Child::try_wait` | `dev.rjc.rust.std.process.Child.tryWait` |  |
+| `std::process::Child::wait` | `dev.rjc.rust.std.process.Child.wait_` | adapted: Java has a wait of its own in every object |
+| `std::process::Child::wait_with_output` | `dev.rjc.rust.std.process.Child.waitWithOutput` |  |
+| `std::process::ChildStderr` | `dev.rjc.rust.std.process.ChildStderr` |  |
+| `std::process::ChildStdin` | `dev.rjc.rust.std.process.ChildStdin` |  |
+| `std::process::ChildStdout` | `dev.rjc.rust.std.process.ChildStdout` |  |
+| `std::process::Command` | `dev.rjc.rust.std.process.Command` |  |
+| `std::process::Command::arg` | `dev.rjc.rust.std.process.Command.arg` | adapted: Rust takes every type that is AsRef<OsStr>: a String, an OsStr or a Path here |
+| `std::process::Command::args` | `dev.rjc.rust.std.process.Command.args` | adapted: an item is a String, RustString, OsStr, OsString, Path or PathBuf, which are AsRef<OsStr> in Rust |
+| `std::process::Command::current_dir` | `dev.rjc.rust.std.process.Command.currentDir` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::process::Command::env` | `dev.rjc.rust.std.process.Command.env` | adapted: Rust takes every type that is AsRef<OsStr>: a String, an OsStr or a Path here |
+| `std::process::Command::env_clear` | `dev.rjc.rust.std.process.Command.envClear` | adapted: Java gives a child of Windows the variable SystemRoot also then |
+| `std::process::Command::env_remove` | `dev.rjc.rust.std.process.Command.envRemove` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
+| `std::process::Command::envs` | `dev.rjc.rust.std.process.Command.envs` | adapted: an item is a String, RustString, OsStr, OsString, Path or PathBuf, which are AsRef<OsStr> in Rust |
+| `std::process::Command::get_args` | `dev.rjc.rust.std.process.Command.getArgs` |  |
+| `std::process::Command::get_current_dir` | `dev.rjc.rust.std.process.Command.getCurrentDir` |  |
+| `std::process::Command::get_envs` | `dev.rjc.rust.std.process.Command.getEnvs` |  |
+| `std::process::Command::get_program` | `dev.rjc.rust.std.process.Command.getProgram` |  |
+| `std::process::Command::new` | `dev.rjc.rust.std.process.Command.Command` | adapted: Rust takes every type that is AsRef<OsStr>: a String, an OsStr or a Path here |
+| `std::process::Command::output` | `dev.rjc.rust.std.process.Command.output` |  |
+| `std::process::Command::spawn` | `dev.rjc.rust.std.process.Command.spawn` |  |
+| `std::process::Command::status` | `dev.rjc.rust.std.process.Command.status` |  |
+| `std::process::Command::stderr` | `dev.rjc.rust.std.process.Command.stderr` | adapted: Rust takes every type that is Into<Stdio>: call Stdio.from here |
+| `std::process::Command::stdin` | `dev.rjc.rust.std.process.Command.stdin` | adapted: Rust takes every type that is Into<Stdio>: call Stdio.from here |
+| `std::process::Command::stdout` | `dev.rjc.rust.std.process.Command.stdout` | adapted: Rust takes every type that is Into<Stdio>: call Stdio.from here |
+| `std::process::CommandArgs` | `dev.rjc.rust.std.process.CommandArgs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::process::CommandEnvs` | `dev.rjc.rust.std.process.CommandEnvs` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
+| `std::process::ExitCode` | `dev.rjc.rust.std.process.ExitCode` |  |
+| `std::process::ExitCode::FAILURE` | `dev.rjc.rust.std.process.ExitCode.FAILURE` |  |
+| `std::process::ExitCode::SUCCESS` | `dev.rjc.rust.std.process.ExitCode.SUCCESS` |  |
+| `std::process::ExitStatus` | `dev.rjc.rust.std.process.ExitStatus` |  |
+| `std::process::ExitStatus::code` | `dev.rjc.rust.std.process.ExitStatus.code` | adapted: Java tells the end of a child by a signal of Unix as a code of 128 and more, where Rust has none |
+| `std::process::ExitStatus::success` | `dev.rjc.rust.std.process.ExitStatus.success` |  |
+| `std::process::Output` | `dev.rjc.rust.std.process.Output` |  |
+| `std::process::Output::status` | `dev.rjc.rust.std.process.Output.status` | adapted: a field of Rust |
+| `std::process::Output::stderr` | `dev.rjc.rust.std.process.Output.stderr` | adapted: a field of Rust, lent: intoStderr gives the vector itself |
+| `std::process::Output::stdout` | `dev.rjc.rust.std.process.Output.stdout` | adapted: a field of Rust, lent: intoStdout gives the vector itself |
+| `std::process::Stdio` | `dev.rjc.rust.std.process.Stdio` |  |
+| `std::process::Stdio::inherit` | `dev.rjc.rust.std.process.Stdio.inherit` |  |
+| `std::process::Stdio::null` | `dev.rjc.rust.std.process.Stdio.null_` | adapted: null is a word of Java |
+| `std::process::Stdio::piped` | `dev.rjc.rust.std.process.Stdio.piped` |  |
+| `std::process::Termination` | `dev.rjc.rust.std.process.Termination` |  |
+| `std::process::Termination::report` | `dev.rjc.rust.std.process.Termination.report` | part: core::result::Result; adapted: the value is the parameter: main of Java gives nothing back; an error is printed by its toString |
+| `std::process::Termination::report` | `dev.rjc.rust.std.process.Termination.report` | part: std::process::ExitCode; adapted: the value is the parameter: main of Java gives nothing back |
+| `std::process::Termination::report` | `dev.rjc.rust.std.process.Termination.report` | part: unit; adapted: the value is the parameter: main of Java gives nothing back |
+| `std::process::abort` | `dev.rjc.rust.std.process.Processes.abort` | adapted: it never returns, and its result fits where a value must stand; Java's shutdown hooks do not run |
+| `std::process::exit` | `dev.rjc.rust.std.process.Processes.exit` | adapted: it never returns, and its result fits where a value must stand; Java's shutdown hooks run |
+| `std::process::id` | `dev.rjc.rust.std.process.Processes.id` |  |
 | `std::sync::Barrier` | `dev.rjc.rust.std.sync.Barrier` |  |
 | `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.Barrier` |  |
 | `std::sync::Barrier::wait` | `dev.rjc.rust.std.sync.Barrier.wait_` | adapted: Java's Object has the final methods wait and notifyAll |
@@ -17170,6 +17287,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathBuf.clone` | `PathBuf()` | `PathBuf()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathIter.clone` | `PathIter()` | `PathIter()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.StripPrefixError.clone` | `StripPrefixError()` | `StripPrefixError()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.process.Output.clone` | `Output()` | `Output()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.OnceLock.clone` | `OnceLock<T>()` | `OnceLock<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.SendError.clone` | `SendError<T>()` | `SendError<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.mpsc.Sender.clone` | `Sender<T>()` | `Sender<T>()` | same |
@@ -17554,6 +17672,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.Prefix.eq` | `boolean(Prefix)` | `boolean(Prefix)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.PrefixComponent.eq` | `boolean(PrefixComponent)` | `boolean(PrefixComponent)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.path.StripPrefixError.eq` | `boolean(StripPrefixError)` | `boolean(StripPrefixError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.process.ExitCode.eq` | `boolean(ExitCode)` | `boolean(ExitCode)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.process.ExitStatus.eq` | `boolean(ExitStatus)` | `boolean(ExitStatus)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.process.Output.eq` | `boolean(Output)` | `boolean(Output)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | `boolean(OnceLock<T>)` | `boolean(OnceLock<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | `boolean(WaitTimeoutResult)` | `boolean(WaitTimeoutResult)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.mpsc.RecvError.eq` | `boolean(RecvError)` | `boolean(RecvError)` | same |
@@ -18060,6 +18181,15 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.from` | `PathBuf(T)` | `PathBuf(String)` | differs, stated |
 | `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.fromOsString` | `PathBuf(T)` | `PathBuf(OsString)` | differs, stated |
 | `core::convert::From::from` | `dev.rjc.rust.std.path.PathBuf.fromString` | `PathBuf(String)` | `PathBuf(RustString)` | differs, stated |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.ExitCode.from` | `ExitCode(byte)` | `ExitCode(byte)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | `Stdio(File)` | `Stdio(File)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | `Stdio(ChildStdin)` | `Stdio(ChildStdin)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | `Stdio(ChildStdout)` | `Stdio(ChildStdout)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | `Stdio(ChildStderr)` | `Stdio(ChildStderr)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | `Stdio(PipeReader)` | `Stdio(PipeReader)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | `Stdio(PipeWriter)` | `Stdio(PipeWriter)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | `Stdio(Stdout)` | `Stdio(Stdout)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.std.process.Stdio.from` | `Stdio(Stderr)` | `Stdio(Stderr)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.Mutex.from` | `Mutex<T>(T)` | `Mutex<T>(T)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.OnceLock.from` | `OnceLock<T>(T)` | `OnceLock<T>(T)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.std.sync.RwLock.from` | `RwLock<T>(T)` | `RwLock<T>(T)` | same |
@@ -18225,6 +18355,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | `long()` | `long()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | `byte()` | `byte()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | `long()` | `long()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.process.ExitCode.default_` | `ExitCode()` | `ExitCode()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.process.ExitStatus.default_` | `ExitStatus()` | `ExitStatus()` | same |
 | `core::error::Error::source` | `dev.rjc.rust.std.io.IoError.source` | `no rule: dyn Error + 'static: trait object` | `Option<Object>()` | differs, stated |
 | `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | `T(T)` | `T(T)` | same |
 | `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` | `T(boolean, T, T)` | `T(boolean, T, T)` | same |
@@ -18494,6 +18626,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.process.CommandArgs.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.process.CommandEnvs.len` | `long()` | `long()` | same |
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.extend` | `void(IntoIterator<Float, T>)` | `void(IntoIterator<Float,S>)` | differs, stated |
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.extend` | `void(IntoIterator<Double, T>)` | `void(IntoIterator<Double,S>)` | differs, stated |
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.extend` | `void(IntoIterator<Short, T>)` | `void(IntoIterator<Short,S>)` | differs, stated |
@@ -19332,6 +19466,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.path.Ancestors.next` | `Option<Path>()` | `Option<Path>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.path.Components.next` | `Option<Component>()` | `Option<Component>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.path.PathIter.next` | `Option<OsStr>()` | `Option<OsStr>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.process.CommandArgs.next` | `Option<OsStr>()` | `Option<OsStr>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.process.CommandEnvs.next` | `Option<Tuple2<OsStr, Option<OsStr>>>()` | `Option<Tuple2<OsStr,Option<OsStr>>>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.sync.mpsc.ReceiverTryIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -24881,6 +25017,8 @@ the method or its class; an unstated difference fails the gate.
 | `std::io::Read::read` | `dev.rjc.rust.std.io.Stdin.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
 | `std::io::Read::read` | `dev.rjc.rust.std.io.StdinLock.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
 | `std::io::Read::read` | `dev.rjc.rust.std.net.TcpStream.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.process.ChildStderr.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
+| `std::io::Read::read` | `dev.rjc.rust.std.process.ChildStdout.read` | `Result<Long, IoError>(SliceMutU8)` | `Result<Long,IoError>(SliceMutU8)` | same |
 | `std::io::Read::read_exact` | `dev.rjc.rust.std.io.BufReader.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
 | `std::io::Read::read_exact` | `dev.rjc.rust.std.io.Cursor.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
 | `std::io::Read::read_exact` | `dev.rjc.rust.std.io.IoEmpty.readExact` | `Result<Tuple0, IoError>(SliceMutU8)` | `Result<Tuple0,IoError>(SliceMutU8)` | same |
@@ -24946,6 +25084,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::io::Write::flush` | `dev.rjc.rust.std.io.StdoutLock.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
 | `std::io::Write::flush` | `dev.rjc.rust.std.io.Write.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
 | `std::io::Write::flush` | `dev.rjc.rust.std.net.TcpStream.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::io::Write::flush` | `dev.rjc.rust.std.process.ChildStdin.flush` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
 | `std::io::Write::write` | `dev.rjc.rust.alloc.vec.VecU8.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
 | `std::io::Write::write` | `dev.rjc.rust.std.fs.File.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
 | `std::io::Write::write` | `dev.rjc.rust.std.io.BufWriter.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
@@ -24960,6 +25099,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::io::Write::write` | `dev.rjc.rust.std.io.StdoutLock.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
 | `std::io::Write::write` | `dev.rjc.rust.std.io.Write.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
 | `std::io::Write::write` | `dev.rjc.rust.std.net.TcpStream.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
+| `std::io::Write::write` | `dev.rjc.rust.std.process.ChildStdin.write` | `Result<Long, IoError>(SliceU8)` | `Result<Long,IoError>(SliceU8)` | same |
 | `std::io::Write::write_all` | `dev.rjc.rust.alloc.vec.VecU8.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
 | `std::io::Write::write_all` | `dev.rjc.rust.std.io.BufWriter.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
 | `std::io::Write::write_all` | `dev.rjc.rust.std.io.Cursor.writeAll` | `Result<Tuple0, IoError>(SliceU8)` | `Result<Tuple0,IoError>(SliceU8)` | same |
@@ -25103,6 +25243,40 @@ the method or its class; an unstated difference fails the gate.
 | `std::path::PrefixComponent::kind` | `dev.rjc.rust.std.path.PrefixComponent.kind` | `Prefix()` | `Prefix()` | same |
 | `std::path::absolute` | `dev.rjc.rust.std.path.Paths.absolute` | `Result<PathBuf, IoError>(P)` | `Result<PathBuf,IoError>(String)` | differs, stated |
 | `std::path::is_separator` | `dev.rjc.rust.std.path.Paths.isSeparator` | `boolean(int)` | `boolean(int)` | same |
+| `std::process::Child::id` | `dev.rjc.rust.std.process.Child.id` | `int()` | `int()` | same |
+| `std::process::Child::kill` | `dev.rjc.rust.std.process.Child.kill` | `Result<Tuple0, IoError>()` | `Result<Tuple0,IoError>()` | same |
+| `std::process::Child::try_wait` | `dev.rjc.rust.std.process.Child.tryWait` | `Result<Option<ExitStatus>, IoError>()` | `Result<Option<ExitStatus>,IoError>()` | same |
+| `std::process::Child::wait` | `dev.rjc.rust.std.process.Child.wait_` | `Result<ExitStatus, IoError>()` | `Result<ExitStatus,IoError>()` | same |
+| `std::process::Child::wait_with_output` | `dev.rjc.rust.std.process.Child.waitWithOutput` | `Result<Output, IoError>()` | `Result<Output,IoError>()` | same |
+| `std::process::Command::arg` | `dev.rjc.rust.std.process.Command.arg` | `Command(S)` | `Command(String)` | differs, stated |
+| `std::process::Command::args` | `dev.rjc.rust.std.process.Command.args` | `Command(IntoIterator<S, I>)` | `Command(IntoIterator<T,S>)` | differs, stated |
+| `std::process::Command::current_dir` | `dev.rjc.rust.std.process.Command.currentDir` | `Command(P)` | `Command(String)` | differs, stated |
+| `std::process::Command::env` | `dev.rjc.rust.std.process.Command.env` | `Command(K, V)` | `Command(String, String)` | differs, stated |
+| `std::process::Command::env_clear` | `dev.rjc.rust.std.process.Command.envClear` | `Command()` | `Command()` | same |
+| `std::process::Command::env_remove` | `dev.rjc.rust.std.process.Command.envRemove` | `Command(K)` | `Command(String)` | differs, stated |
+| `std::process::Command::envs` | `dev.rjc.rust.std.process.Command.envs` | `Command(IntoIterator<Tuple2<K, V>, I>)` | `Command(IntoIterator<Tuple2<K,V>,S>)` | differs, stated |
+| `std::process::Command::get_args` | `dev.rjc.rust.std.process.Command.getArgs` | `CommandArgs()` | `CommandArgs()` | same |
+| `std::process::Command::get_current_dir` | `dev.rjc.rust.std.process.Command.getCurrentDir` | `Option<Path>()` | `Option<Path>()` | same |
+| `std::process::Command::get_envs` | `dev.rjc.rust.std.process.Command.getEnvs` | `CommandEnvs()` | `CommandEnvs()` | same |
+| `std::process::Command::get_program` | `dev.rjc.rust.std.process.Command.getProgram` | `OsStr()` | `OsStr()` | same |
+| `std::process::Command::new` | `dev.rjc.rust.std.process.Command.Command` | `new(S)` | `new(String)` | differs, stated |
+| `std::process::Command::output` | `dev.rjc.rust.std.process.Command.output` | `Result<Output, IoError>()` | `Result<Output,IoError>()` | same |
+| `std::process::Command::spawn` | `dev.rjc.rust.std.process.Command.spawn` | `Result<Child, IoError>()` | `Result<Child,IoError>()` | same |
+| `std::process::Command::status` | `dev.rjc.rust.std.process.Command.status` | `Result<ExitStatus, IoError>()` | `Result<ExitStatus,IoError>()` | same |
+| `std::process::Command::stderr` | `dev.rjc.rust.std.process.Command.stderr` | `Command(T)` | `Command(Stdio)` | differs, stated |
+| `std::process::Command::stdin` | `dev.rjc.rust.std.process.Command.stdin` | `Command(T)` | `Command(Stdio)` | differs, stated |
+| `std::process::Command::stdout` | `dev.rjc.rust.std.process.Command.stdout` | `Command(T)` | `Command(Stdio)` | differs, stated |
+| `std::process::ExitStatus::code` | `dev.rjc.rust.std.process.ExitStatus.code` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `std::process::ExitStatus::success` | `dev.rjc.rust.std.process.ExitStatus.success` | `boolean()` | `boolean()` | same |
+| `std::process::Stdio::inherit` | `dev.rjc.rust.std.process.Stdio.inherit` | `Stdio()` | `Stdio()` | same |
+| `std::process::Stdio::null` | `dev.rjc.rust.std.process.Stdio.null_` | `Stdio()` | `Stdio()` | same |
+| `std::process::Stdio::piped` | `dev.rjc.rust.std.process.Stdio.piped` | `Stdio()` | `Stdio()` | same |
+| `std::process::Termination::report` | `dev.rjc.rust.std.process.Termination.report` | `ExitCode()` | `ExitCode(ExitCode)` | differs, stated |
+| `std::process::Termination::report` | `dev.rjc.rust.std.process.Termination.report` | `ExitCode()` | `ExitCode(Tuple0)` | differs, stated |
+| `std::process::Termination::report` | `dev.rjc.rust.std.process.Termination.report` | `ExitCode()` | `ExitCode(Result<T,E>)` | differs, stated |
+| `std::process::abort` | `dev.rjc.rust.std.process.Processes.abort` | `no rule: never: no Java class is tagged for this Rust type` | `R()` | differs, stated |
+| `std::process::exit` | `dev.rjc.rust.std.process.Processes.exit` | `no rule: never: no Java class is tagged for this Rust type` | `R(int)` | differs, stated |
+| `std::process::id` | `dev.rjc.rust.std.process.Processes.id` | `int()` | `int()` | same |
 | `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.Barrier` | `new(long)` | `new(long)` | same |
 | `std::sync::Barrier::wait` | `dev.rjc.rust.std.sync.Barrier.wait_` | `BarrierWaitResult()` | `BarrierWaitResult()` | same |
 | `std::sync::BarrierWaitResult::is_leader` | `dev.rjc.rust.std.sync.BarrierWaitResult.isLeader` | `boolean()` | `boolean()` | same |
@@ -25987,7 +26161,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1728 exactly and 3606 with notes; 14564 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1741 exactly and 3635 with notes; 14522 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -26008,12 +26182,12 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `__m128h` | 18 |
 | `int16x8_t` | 17 |
 | `int32x4_t` | 17 |
-| `process::Command` | 17 |
 | `int16x4_t` | 16 |
 | `int32x2_t` | 16 |
 | `core::fmt::Result` | 15 |
 | `float32x4_t` | 15 |
 | `__m512` | 14 |
+| `std::collections::HashSet` | 14 |
 
 ## Tags the snapshot does not contain
 

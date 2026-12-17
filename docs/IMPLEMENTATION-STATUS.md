@@ -4,6 +4,11 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Starting programs (2026-12-17)
+
+New in Java: `Command`, `Child`, `ChildStdin`, `ChildStdout`, `ChildStderr`, `Stdio`, `Output`, `ExitStatus`, `ExitCode`, `Termination`, `Processes`.
+Tests: `RustProcessTest`, `ChildArgumentsTest`. Example: `ProcessForms`. The limits are in D-2026-12-17-05.
+
 ### Sockets (2026-12-17)
 
 New in Java: `TcpStream`, `TcpListener`, `Incoming`, `UdpSocket`, `Shutdown`, `ToSocketAddrs`. Test: `RustSocketTest`. Example: `SocketForms`. The limits are in D-2026-12-17-04.

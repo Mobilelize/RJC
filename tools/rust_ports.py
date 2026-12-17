@@ -43,12 +43,14 @@ class Port:
 
 
 def tokens(text):
-    result = []
+    result, line, counted = [], 1, 0
     for match in TOKEN.finditer(text):
         token = match.group()
         if token.startswith("//") or token.startswith("/*"):
             continue
-        result.append((token, text.count("\n", 0, match.start()) + 1))
+        line += text.count("\n", counted, match.start())
+        counted = match.start()
+        result.append((token, line))
     return result
 
 
@@ -285,9 +287,19 @@ def analyse(ports, items, aliases):
     return ports
 
 
+def member_index(items, held=[None, None]):
+    """{container: the ids that start with it and `::` or `<`, in the snapshot's order}, kept for the last snapshot."""
+    if held[0] is not items:
+        index = {}
+        for identifier in items:
+            for match in re.finditer("::|<", identifier):
+                index.setdefault(identifier[:match.start()], []).append(identifier)
+        held[:] = items, index
+    return held[1]
+
+
 def members(container, items):
-    return [identifier for identifier in items
-            if identifier.startswith(container + "::") or identifier.startswith(container + "<")]
+    return member_index(items).get(container, [])
 
 
 def coverage(ports, items):

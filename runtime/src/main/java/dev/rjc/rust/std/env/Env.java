@@ -7,11 +7,11 @@ import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.std.ffi.OsStr;
 import dev.rjc.rust.std.ffi.OsString;
 import dev.rjc.rust.std.io.IoError;
-import dev.rjc.rust.std.path.Path;
 import dev.rjc.rust.std.path.PathBuf;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.AbsolutePath;
+import dev.rjc.runtime.support.OsText;
 import dev.rjc.upstream.Rust;
 
 /**
@@ -139,23 +139,13 @@ public final class Env {
         for (Option<T> next = all.next(); next.isSome(); next = all.next()) {
             if (!first) joined.push(SEPARATOR);
             first = false;
-            String path = text(next.unwrap());
+            String path = OsText.of(next.unwrap());
             if (path.contains(WINDOWS ? "\"" : SEPARATOR)) return Result.err(new JoinPathsError());
             joined.push(path.contains(SEPARATOR) ? '"' + path + '"' : path);
         }
         // Rust makes the text at once.
         joined.shrinkToFit();
         return Result.ok(joined);
-    }
-
-    private static String text(Object path) {
-        if (path instanceof Path) return ((Path) path).text();
-        if (path instanceof PathBuf) return ((PathBuf) path).asPath().text();
-        if (path instanceof OsStr) return ((OsStr) path).text();
-        if (path instanceof OsString) return ((OsString) path).asOsStr().text();
-        if (path instanceof String) return (String) path;
-        if (path instanceof RustString) return ((RustString) path).asStr();
-        throw new UnsupportedOperationException(path.getClass().getName() + " is not AsRef<OsStr>: Rust does not compile this call");
     }
 
     /**

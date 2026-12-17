@@ -682,7 +682,9 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,
                 dev.rjc.runtime.support.OsText.class, dev.rjc.runtime.support.PathParts.class, dev.rjc.runtime.support.AbsolutePath.class, dev.rjc.runtime.support.Streams.class,
                 dev.rjc.runtime.support.PipeBuffer.class, dev.rjc.runtime.support.DiskErrors.class, dev.rjc.runtime.support.OpenFile.class, dev.rjc.runtime.support.Disk.class,
-                dev.rjc.runtime.support.net.NetAddress.class, dev.rjc.runtime.support.net.OpenSocket.class));
+                dev.rjc.runtime.support.net.NetAddress.class, dev.rjc.runtime.support.net.OpenSocket.class,
+                dev.rjc.runtime.support.process.ChildEnd.class, dev.rjc.runtime.support.process.Launch.class, dev.rjc.runtime.support.process.Shown.class,
+                dev.rjc.runtime.support.process.StreamSource.class, dev.rjc.runtime.support.process.Variables.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.bridge.JniNative.class)
                 : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.bridge.NativeSlices.class));
         for (Class<?> helper : helpers) {
@@ -695,6 +697,7 @@ public final class NativeJarPackager {
             var cleaner = Class.forName("dev.rjc.runtime.bridge.NativeCleaner");
             classes.add(cleaner);
             classes.addAll(List.of(cleaner.getDeclaredClasses()));
+            for (String name : List.of("CommandLine", "Programs", "Relay")) classes.add(Class.forName("dev.rjc.runtime.support.process." + name));
             var errors = Class.forName("dev.rjc.runtime.support.net.NetErrors");
             classes.add(errors);
             classes.addAll(List.of(errors.getDeclaredClasses()));

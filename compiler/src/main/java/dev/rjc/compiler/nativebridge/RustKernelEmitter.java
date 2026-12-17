@@ -66,6 +66,9 @@ import static dev.rjc.compiler.nativebridge.NativeIr.*;
 
 /** Emits Rust source for a deliberately small, checked set of native kernels. */
 public final class RustKernelEmitter {
+    /** Why a local cannot be what a builder gives back ({@code Command.arg}). */
+    static final String LENT_RECEIVER = "this call gives back its receiver, which Rust lends: put the new value in a local first and call the function on it";
+
     private RustKernelEmitter() {}
 
     public static void main(String[] args) {
@@ -1857,6 +1860,7 @@ public final class RustKernelEmitter {
                     value = new Borrow(new Read(array), borrow.type());
                 }
                 // Java's type does not tell an iterator from a reborrow of one (byRef): the value does.
+                if (value instanceof StaticCall call && RustIntrinsic.chained(call.target())) throw unsupported(local, LENT_RECEIVER);
                 if (value.type() instanceof RustValue given && !given.equals(type) && given.reborrows(type)) binding = new Local(binding.name(), given);
                 locals.add(new Let(binding, value));
                 names.put(symbol, binding);

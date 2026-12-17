@@ -2,8 +2,13 @@ package dev.rjc.runtime.support;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.collections.TryReserveError;
+import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.Tuple0;
+import dev.rjc.rust.std.ffi.OsStr;
+import dev.rjc.rust.std.ffi.OsString;
+import dev.rjc.rust.std.path.Path;
+import dev.rjc.rust.std.path.PathBuf;
 
 /**
  * The growable text of an {@code OsString} and a {@code PathBuf}. A Java String is UTF-16 that may hold half of a
@@ -170,5 +175,16 @@ public final class OsText {
     public void shrinkTo(long least) {
         long needed = Long.compareUnsigned(length(), least) > 0 ? length() : least;
         if (Long.compareUnsigned(capacity, needed) > 0) capacity = needed;
+    }
+
+    /** The text of what is {@code AsRef<OsStr>} in Rust. */
+    public static String of(Object value) {
+        if (value instanceof Path) return ((Path) value).text();
+        if (value instanceof PathBuf) return ((PathBuf) value).asPath().text();
+        if (value instanceof OsStr) return ((OsStr) value).text();
+        if (value instanceof OsString) return ((OsString) value).asOsStr().text();
+        if (value instanceof String) return (String) value;
+        if (value instanceof RustString) return ((RustString) value).asStr();
+        throw new UnsupportedOperationException(value.getClass().getName() + " is not AsRef<OsStr>: Rust does not compile this call");
     }
 }

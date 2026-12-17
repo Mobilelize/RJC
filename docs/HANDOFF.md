@@ -5,17 +5,15 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `5047040`.
-- **Uncommitted, finished:** paths, files, streams and the environment (D-2026-12-17-03 in [ARCHITECTURE.md](ARCHITECTURE.md)):
-  `generate_path.py`, `generate_stream.py`, `generate_fs.py`, `generate_env.py` over `generate_forms.py`; by hand in `runtime/support`:
-  `PathParts`, `Streams`, `Disk`, `OpenFile`, `DiskErrors`. Examples in `examples/native-jar/demo/nativejar/files`.
-- **Uncommitted, finished:** sockets (D-2026-12-17-04): `generate_socket.py`; by hand in `runtime/support/net`: `OpenSocket`, `NetAddress`,
-  `NetErrors`. Example in `examples/native-jar/demo/nativejar/net`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 562 tests, 0 failed, 3m 40s. After it only
+- Branch `guarantees`, last commit `66763e2`: files (D-2026-12-17-03) and sockets (D-2026-12-17-04) are in it.
+- **Uncommitted, finished:** starting programs (D-2026-12-17-05 in [ARCHITECTURE.md](ARCHITECTURE.md)): `generate_process.py`; by hand in
+  `runtime/support/process`: `Launch`, `CommandLine`, `Programs`, `Variables`, `Relay`, `StreamSource`, `ChildEnd`, `Shown`.
+  Example in `examples/native-jar/demo/nativejar/process`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 569 tests, 0 failed, 3m 50s. After it only
   documentation changed.
-- 11,423 members can be called from native code. Every function that the generated Java classes provide has a
+- 11,473 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
-- Not run yet: files and sockets on Unix, symbolic links (Windows wants a privilege).
+- Not run yet: files, sockets and programs on Unix, symbolic links (Windows wants a privilege).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
 
@@ -34,7 +32,7 @@ their reason.
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** the network (`std::net`: `TcpStream`, `TcpListener`, `UdpSocket`). `Read`, `Write` and `IoError` are there for it.
+**Suggested next step:** `LazyLock`, `LazyCell`, `CString` and `CStr`, which have no Java class yet. `OnceLock` and `OnceCell` are there for the first two.
 A new module of rules is named once, in the list `later` in `generate_families.main()`.
 
 ## How to add a function

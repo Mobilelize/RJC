@@ -6,6 +6,7 @@ result type. It says nothing about allocation, panics or ownership effects.
 """
 
 from dataclasses import dataclass, field
+import functools
 import re
 
 PRIMITIVES = {"i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32", "u64", "u128", "usize",
@@ -41,6 +42,11 @@ JAVA_KEYWORDS = {"abstract", "assert", "boolean", "break", "byte", "case", "catc
 
 def split(text, separator):
     """Splits at a separator that is outside every bracket. `->` is not a closing bracket."""
+    return list(_split(text, separator))
+
+
+@functools.lru_cache(maxsize=None)
+def _split(text, separator):
     parts, depth, start, index = [], 0, 0, 0
     while index < len(text):
         character = text[index]
@@ -58,7 +64,7 @@ def split(text, separator):
             continue
         index += 1
     parts.append(text[start:])
-    return [part.strip() for part in parts if part.strip()]
+    return tuple(part.strip() for part in parts if part.strip())
 
 
 def group(text, start):

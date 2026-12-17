@@ -591,6 +591,7 @@ NOT_A_FUNCTION = {("IntoIterator", "intoIter"): "the method of an interface; nat
     ("Box", "downcast"): "native code has no Object, whose type is known only when the program runs",
     **{("Io", name): "the stream belongs to the JVM, and a second buffer beside Java's would mix the order" for name in ("stdin", "stdout", "stderr")},
     ("Io", "pipe"): "the pipe is in the memory of the JVM",
+    **{("Processes", name): "it would end the JVM behind Java's back: do it in Java" for name in ("exit", "abort")},
     ("IoChain", "getRef"): "a pair of borrows of readers has no native form; intoInner gives both",
     ("OnceLock", "wait_"): "native code starts no threads and shares no lock, so nothing could end a wait",
 }
@@ -602,6 +603,7 @@ JVM_CLASSES = {
                      "ReceiverIter", "ReceiverTryIter", "ReceiverIntoIter"), "native code starts no threads, so nobody is at the other end of a channel"),
     **dict.fromkeys(("Threads", "RustThread", "ThreadId", "ThreadBuilder", "ThreadScope", "JoinHandle", "ScopedJoinHandle"), "native code starts no threads"),
     **dict.fromkeys(("Panics", "PanicHookInfo"), "a panic in native code has no payload; catch it where the JVM calls the native method"),
+    **dict.fromkeys(("ExitCode", "Termination"), "the program that ends with the code is the JVM"),
     "Location": "it is read from the stack of the JVM",
     **dict.fromkeys(("Stdin", "StdinLock", "Stdout", "StdoutLock", "Stderr", "StderrLock"), "the stream belongs to the JVM, and a second buffer beside Java's would mix the order"),
     **dict.fromkeys(("PipeReader", "PipeWriter"), "the pipe is in the memory of the JVM"),
@@ -4048,7 +4050,7 @@ final class RustIntrinsic {{
     /** Wrapper -> the arguments it takes as a shared reference, where it takes any. */
     private static final Map<String, Set<Integer>> SHARED = new java.util.HashMap<>();
     /** The wrappers that return a shared reference to a value of any type, as {{@code Rc::as_ref}}. */
-    private static final Set<String> LENDING = new java.util.HashSet<>();
+    private static final Set<String> LENDING = new java.util.HashSet<>(), CHAINED = new java.util.HashSet<>();
 
     static {{
         var parameter = java.util.regex.Pattern.compile("\\\\ba(\\\\d+): &(?:'\\\\w+ )?(?!mut\\\\b|'|\\\\[|str\\\\b)");
@@ -4056,6 +4058,8 @@ final class RustIntrinsic {{
             int body = intrinsic.rustSource.indexOf(" {{\\n");
             if (body < 0) continue;
             if (intrinsic.rustSource.startsWith(") -> &T", body - 7) || intrinsic.rustSource.startsWith(") -> &'a T", body - 10)) LENDING.add(intrinsic.rustName);
+            int result = intrinsic.rustSource.lastIndexOf(") -> ", body);
+            if (intrinsic.rustSource.startsWith(") -> &mut std::", result) || intrinsic.rustSource.startsWith(") -> Result<&mut std::", result)) CHAINED.add(intrinsic.rustName);
             var matcher = parameter.matcher(intrinsic.rustSource).region(0, body);
             while (matcher.find()) SHARED.computeIfAbsent(intrinsic.rustName, name -> new java.util.HashSet<>()).add(Integer.parseInt(matcher.group(1)));
         }}
@@ -4072,6 +4076,11 @@ final class RustIntrinsic {{
     /** Whether the result is already a {{@code &T}}: it is given on as it is, and only to a function that reads. */
     static boolean lends(String rustName) {{
         return LENDING.contains(rustName);
+    }}
+
+    /** Whether a builder gives back its own {{@code &mut}} ({{@code Command.arg}}): behind a {{@code ?}}, rustc wants its reborrow written out. */
+    static boolean chained(String rustName) {{
+        return CHAINED.contains(rustName);
     }}
 
     static RustIntrinsic find(String javaOwner, String javaName, int parameters) {{
@@ -4687,7 +4696,7 @@ def direct(path, text):
     return NEGATED.sub(lambda match: f"({match.group(1)} {OPPOSITE[match.group(2)]} {match.group(3)})", text)
 
 
-COMMON_WORDS = tuple(f"{LIBRARY}.std.{module}" for module in ("env", "ffi", "fs", "io", "net", "path"))
+COMMON_WORDS = tuple(f"{LIBRARY}.std.{module}" for module in ("env", "ffi", "fs", "io", "net", "path", "process"))
 
 
 def layout(expected, types):
@@ -4808,7 +4817,8 @@ def main():
         import generate_fs
         import generate_env
         import generate_socket
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket)]
+        import generate_process
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]

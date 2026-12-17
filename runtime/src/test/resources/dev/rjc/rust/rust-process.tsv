@@ -1,0 +1,96 @@
+std::process::Command::arg	Windows 0	Output { status: ExitStatus(ExitStatus(0)), stdout: "plain end\r\n", stderr: "" }
+std::process::Command::arg	Windows 2	Output { status: ExitStatus(ExitStatus(0)), stdout: "\" \" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 4	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"a\tb\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 6	Output { status: ExitStatus(ExitStatus(0)), stdout: "a\\\"b end\r\n", stderr: "" }
+std::process::Command::arg	Windows 8	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"\\\"a b\\\"\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 10	Output { status: ExitStatus(ExitStatus(0)), stdout: "\\ end\r\n", stderr: "" }
+std::process::Command::arg	Windows 12	Output { status: ExitStatus(ExitStatus(0)), stdout: "a\\\\b end\r\n", stderr: "" }
+std::process::Command::arg	Windows 14	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"a b\\\\\\\"c\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 16	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"-x=\\\"1 2\\\"\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 18	Output { status: ExitStatus(ExitStatus(1)), stdout: "Displays messages, or turns command-echoing on or off.\r\n\r\n  ECHO [ON | OFF]\r\n  ECHO [message]\r\n\r\nType ECHO without parameters to display the current echo setting.\r\n", stderr: "" }
+std::process::Command::arg	Windows 20	Output { status: ExitStatus(ExitStatus(0)), stdout: "*.txt end\r\n", stderr: "" }
+std::process::Command::arg	Windows 22	Output { status: ExitStatus(ExitStatus(0)), stdout: "a\\\\\\\\\\\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 1	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"\"] [second] \"\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 3	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a\\\\\"] [second] \"a\\\\\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 5	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"%PATH%\"] [second] \"%PATH%\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 7	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a&b\"] [second] \"a&b\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 9	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a>b\"] [second] \"a>b\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 11	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a\"\"&echo x\"] [second] \"a\"\"&echo x\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 13	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"!x!\"] [second] \"!x!\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 15	Output { status: ExitStatus(ExitStatus(3)), stdout: "[$#*+-./:?@_] [second] $#*+-./:?@_ second\r\n", stderr: "" }
+std::process::Command::arg	Windows a line break for a batch file	<InvalidInput None batch file arguments are invalid>Output { status: ExitStatus(ExitStatus(0)), stdout: "1\r\n", stderr: "" }
+std::process::Command::output	Windows a NUL in an argument	<InvalidInput None nul byte found in provided data>
+std::process::Command::output	Windows a NUL in a directory	<InvalidInput None nul byte found in provided data>
+std::process::Command::output	Windows a NUL in a value	<InvalidInput None nul byte found in provided data>
+std::process::Command::new	Windows nothing	<InvalidInput None program path has no file name>
+std::process::Command::new	Windows a_	<InvalidInput None program path has no file name>
+std::process::Command::new	Windows no-such	<NotFound Some(3) >
+std::process::Command::new	Windows cmd	exit code: 1
+std::process::Command::new	Windows cmd.com	<NotFound None program not found>
+std::process::Command::new	Windows where	exit code: 0
+std::process::Command::new	Windows C:-Windows-System32-drivers-etc-hosts	<Uncategorized Some(193) >
+std::process::Command::env	Windows set, changed and removed	Output { status: ExitStatus(ExitStatus(0)), stdout: "x y 2 %RJC_C%\r\n", stderr: "" }
+std::process::Command::env_clear	Windows nothing but one	Output { status: ExitStatus(ExitStatus(0)), stdout: "%OS% %RJC_A% 2\r\n", stderr: "" }
+std::process::Command::current_dir	Windows another	Output { status: ExitStatus(ExitStatus(0)), stdout: "C:\\Windows\r\n", stderr: "" }<NotADirectory Some(267) ><InvalidFilename Some(123) >
+std::process::Command::get_args	Windows and the rest	1 b c true p q true x\y
+std::process::Command::status	Windows code 0	exit code: 0 Some(0) true true
+std::process::Command::status	Windows code 255	exit code: 255 Some(255) false false
+std::process::Command::status	Windows code -1	exit code: 0xffffffff Some(-1) false false
+std::process::Command::status	Windows code 2147483647	exit code: 2147483647 Some(2147483647) false false
+std::process::Command::output	Windows no text	Output { status: ExitStatus(ExitStatus(0)), stdout: [65, 200, 10], stderr: "" }
+std::process::Command::output	Windows reads nothing	Output { status: ExitStatus(ExitStatus(1)), stdout: "", stderr: "" }
+std::process::Child::wait	Windows ends its input	exit code: 1 true exit code: 1
+std::process::Child::try_wait	Windows then kill	None () exit code: 1 () Some(Some(1)) true
+std::io::Read::read	Windows line by line	a+b
+core::convert::From::from	Windows a file for the input, from its middle	Output { status: ExitStatus(ExitStatus(0)), stdout: "cb\nb\n", stderr: "" }
+core::convert::From::from	Windows both streams in one file	5
+std::process::Stdio::piped	Windows Debug	Stdio { .. } Stdio { .. }
+std::process::Termination::report	Windows of each	ExitCode(ExitCode(0)) ExitCode(ExitCode(3)) ExitCode(ExitCode(0))
+std::process::Command::arg	Windows 1	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 3	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"a b\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 5	Output { status: ExitStatus(ExitStatus(0)), stdout: "\\\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 7	Output { status: ExitStatus(ExitStatus(0)), stdout: "\\\"a\\\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 9	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"a b\\\"\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 11	Output { status: ExitStatus(ExitStatus(0)), stdout: "a\\ end\r\n", stderr: "" }
+std::process::Command::arg	Windows 13	Output { status: ExitStatus(ExitStatus(0)), stdout: "a\\\\\\\"b end\r\n", stderr: "" }
+std::process::Command::arg	Windows 15	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"c:\\x y\\z\" end\r\n", stderr: "" }
+std::process::Command::arg	Windows 17	Output { status: ExitStatus(ExitStatus(0)), stdout: "a'b end\r\n", stderr: "" }
+std::process::Command::arg	Windows 19	Output { status: ExitStatus(ExitStatus(0)), stdout: "a,b;c=d end\r\n", stderr: "" }
+std::process::Command::arg	Windows 21	Output { status: ExitStatus(ExitStatus(0)), stdout: "\\\\a\\b end\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 0	Output { status: ExitStatus(ExitStatus(3)), stdout: "[plain] [second] plain second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 2	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a b\"] [second] \"a b\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 4	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a\"\"b\"] [second] \"a\"\"b\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 6	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"100%\"] [second] \"100%\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 8	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a|b\"] [second] \"a|b\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 10	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"^\"] [second] \"^\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 12	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"(x)\"] [second] \"(x)\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 14	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a,b\"] [second] \"a,b\" second\r\n", stderr: "" }
+std::process::Command::arg	Windows of a batch file 16	Output { status: ExitStatus(ExitStatus(3)), stdout: "[\"a b\\\\\"] [second] \"a b\\\\\" second\r\n", stderr: "" }
+std::process::Command::args	Windows an iterator	Output { status: ExitStatus(ExitStatus(0)), stdout: "a b \"c d\"\r\n", stderr: "" }
+std::process::Command::output	Windows a NUL in a program	<InvalidInput None nul byte found in provided data>
+std::process::Command::output	Windows a NUL in a name	<InvalidInput None nul byte found in provided data>
+std::process::Command::new	Windows no-such-program	<NotFound None program not found>
+std::process::Command::new	Windows a-	<InvalidInput None program path has no file name>
+std::process::Command::new	Windows .	<PermissionDenied Some(5) >
+std::process::Command::new	Windows no-such.exe	<NotFound Some(3) >
+std::process::Command::new	Windows CMD.EXE	exit code: 1
+std::process::Command::new	Windows cmd.ex	<NotFound None program not found>
+std::process::Command::new	Windows C:-Windows-System32-where	exit code: 0
+std::process::Command::new	Windows found by the PATH of the child	Output { status: ExitStatus(ExitStatus(0)), stdout: "found\r\n", stderr: "" }<NotFound None program not found>
+std::process::Command::env	Windows a child without a variable of this program	Output { status: ExitStatus(ExitStatus(0)), stdout: "%OS% e\r\n", stderr: "" }
+std::process::Command::envs	Windows pairs	Output { status: ExitStatus(ExitStatus(0)), stdout: "12\r\n", stderr: "" }
+std::process::Command::get_envs	Windows in order	4 A=Some(1) b=Some(1) c=None _=Some(1) 0
+std::process::Command::new	Windows its Debug text	"a'b\\c" "d \"e\"" "\né\u{301}😀"
+std::process::Command::status	Windows code 1	exit code: 1 Some(1) false false
+std::process::Command::status	Windows code 256	exit code: 256 Some(256) false false
+std::process::Command::status	Windows code -1073741510	exit code: 0xc000013a Some(-1073741510) false false
+std::process::Command::output	Windows both streams	Output { status: ExitStatus(ExitStatus(5)), stdout: "out\r\n", stderr: "err\r\n" } true 5
+std::process::Command::output	Windows much of both	126000 66000
+std::process::Command::spawn	Windows writes and reads	Child { stdin: Some(ChildStdin { .. }), stdout: Some(ChildStdout { .. }), stderr: None, .. } abc/b/ exit code: 0 Child { stdin: None, stdout: None, stderr: None, .. }
+std::process::Child::wait_with_output	Windows after a write	Output { status: ExitStatus(ExitStatus(0)), stdout: "abc\n", stderr: "" }
+std::io::Write::write	Windows to a child that has ended	<BrokenPipe Some(232) >
+core::convert::From::from	Windows a file for the output, twice	start|out/out/end
+core::convert::From::from	Windows one child reads another	Output { status: ExitStatus(ExitStatus(0)), stdout: "b1\r\nb2\r\n", stderr: "" }exit code: 0
+std::process::Stdio::null	Windows takes everything	exit code: 4
+std::process::ExitCode::SUCCESS	Windows and others	ExitCode(ExitCode(0)) ExitCode(ExitCode(1)) ExitCode(ExitCode(200)) true
+std::process::id	Windows of this program	true
