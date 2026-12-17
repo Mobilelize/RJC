@@ -4,6 +4,11 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Lazy values and the strings of C (2026-12-17)
+
+New in Java: `LazyCell`, `LazyLock`, `CStr`, `CString`, `NulError`, `FromBytesWithNulError`, `FromBytesUntilNulError`, `FromVecWithNulError`, `IntoStringError`.
+Tests: `RustLazyTest`, `RustCStringTest`. Example: `LazyCStrings`. The limits are in D-2026-12-17-06.
+
 ### Starting programs (2026-12-17)
 
 New in Java: `Command`, `Child`, `ChildStdin`, `ChildStdout`, `ChildStderr`, `Stdio`, `Output`, `ExitStatus`, `ExitCode`, `Termination`, `Processes`.

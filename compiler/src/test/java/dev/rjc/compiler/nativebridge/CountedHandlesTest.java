@@ -33,6 +33,7 @@ class CountedHandlesTest {
                 import dev.rjc.rust.alloc.rc.RcWeak;
                 import dev.rjc.rust.alloc.vec.VecI32;
                 import dev.rjc.rust.core.cell.Cell;
+                import dev.rjc.rust.core.cell.LazyCell;
                 import dev.rjc.rust.core.cell.OnceCell;
                 import dev.rjc.rust.core.cell.BorrowError;
                 import dev.rjc.rust.core.cell.Ref;
@@ -192,6 +193,12 @@ class CountedHandlesTest {
     @Test void aSocketThatIsEnded() {
         assertDoesNotThrow(() -> translate("TcpListener l = TcpListener.bind(\"a\").unwrap(); TcpStream s = l.accept().unwrap()._0(); Mem.drop(s); Mem.drop(l); return 1;"));
         assertDoesNotThrow(() -> translate("TcpStream s = TcpStream.connect(\"a\").unwrap(); s.byRef().flush().unwrap(); Mem.drop(s); return 1;"));
+    }
+
+    @Test void aLazyValueLends() {
+        assertDoesNotThrow(() -> translate("LazyCell<Rc<Integer>> m = new LazyCell<>(() -> a.clone()); m.deref(); Mem.drop(m); return Rc.strongCount(a);".replace("m.deref();", "long n = Rc.strongCount(m.deref());")));
+        refused("at the end of this block", "if (x > 0) { LazyCell<Rc<Integer>> m = new LazyCell<>(() -> a.clone()); } return Rc.strongCount(a);");
+        refused("deref() lends", "LazyCell<Integer> m = new LazyCell<>(() -> x); return m.deref() + 1;");
     }
 
     @ParameterizedTest

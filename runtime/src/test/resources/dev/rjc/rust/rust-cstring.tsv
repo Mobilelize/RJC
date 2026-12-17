@@ -1,0 +1,70 @@
+core::ffi::CStr::from_bytes_with_nul	nothing	err data provided is not nul terminated
+core::ffi::CStr::from_bytes_with_nul	0	ok ""
+core::ffi::CStr::from_bytes_with_nul	97 0	ok "a"
+core::ffi::CStr::from_bytes_with_nul	97 98	err data provided is not nul terminated
+core::ffi::CStr::from_bytes_with_nul	97 0 98 0	err data provided contains an interior nul byte at byte position 1
+core::ffi::CStr::from_bytes_with_nul	0 0	err data provided contains an interior nul byte at byte position 0
+core::ffi::CStr::from_bytes_with_nul	97 0 98	err data provided contains an interior nul byte at byte position 1
+core::ffi::CStr::from_bytes_with_nul	255 0	ok "\xff"
+core::fmt::Debug::fmt	CString 97 98	\"ab\"
+core::ffi::CStr::to_str	9 10 13 34 39 92 1 127 31	ok \t\n\r\"\'\\\u{1}\u{7f}\u{1f}\t\n\r\"\'\\\u{1}\u{7f}\u{1f}
+alloc::ffi::CString::into_string	195 169 204 129	ok \u{e9}\u{301}
+core::fmt::Debug::fmt	CString 228 184 173 240 159 152 128	\"\u{4e2d}\u{1f600}\"
+core::ffi::CStr::to_str	228 97 184	err invalid utf-8 sequence of 1 bytes from index 0\u{fffd}a\u{fffd}
+alloc::ffi::CString::into_string	194 160 194 128	ok \u{a0}\u{80}
+core::ffi::CStr::count_bytes	and the bytes	3 false [97, 98, 99] [97, 98, 99, 0] true
+core::ops::Index::index	CStr 4	panic
+core::str::FromStr::from_str	CString	ok "a b"err nul byte found in provided data at position: 1ok "x"
+core::ffi::FromBytesWithNulError::InteriorNul	of each	None trueSome(1) true
+core::ffi::CStr::from_bytes_until_nul	nothing	err data provided does not contain a nul
+core::ffi::CStr::from_bytes_until_nul	0	ok ""
+core::ffi::CStr::from_bytes_until_nul	97 0	ok "a"
+core::ffi::CStr::from_bytes_until_nul	97 98	err data provided does not contain a nul
+core::ffi::CStr::from_bytes_until_nul	97 0 98 0	ok "a"
+core::ffi::CStr::from_bytes_until_nul	0 0	ok ""
+core::ffi::CStr::from_bytes_until_nul	97 0 98	ok "a"
+core::ffi::CStr::from_bytes_until_nul	255 0	ok "\xff"
+core::ffi::CStr::to_str	97 98	ok abab
+alloc::ffi::CString::into_string	9 10 13 34 39 92 1 127 31	ok \t\n\r\"\'\\\u{1}\u{7f}\u{1f}
+core::fmt::Debug::fmt	CString 255 97 228 184	\"\\xffa\\xe4\\xb8\"
+core::ffi::CStr::to_str	228 184 173 240 159 152 128	ok \u{4e2d}\u{1f600}\u{4e2d}\u{1f600}
+alloc::ffi::CString::into_string	228 97 184	err C string contained non-utf8 bytes
+core::fmt::Debug::fmt	CString nothing	\"\"
+core::ops::Index::index	CStr 0	"abc"
+core::ops::Index::index	CStr -1	panic
+alloc::ffi::NulError::nul_position	and the vector	2 [97, 98, 0, 99, 0]
+core::convert::From::from	an io::Error of a NulError	InvalidInput data provided contains a nul byte
+alloc::ffi::CString::new	nothing	ok ""ok ""
+alloc::ffi::CString::new	0	err nul byte found in provided data at position: 0err nul byte found in provided data at position: 0
+alloc::ffi::CString::new	97 0	err nul byte found in provided data at position: 1err nul byte found in provided data at position: 1
+alloc::ffi::CString::new	97 98	ok "ab"ok "ab"
+alloc::ffi::CString::new	97 0 98 0	err nul byte found in provided data at position: 1err nul byte found in provided data at position: 1
+alloc::ffi::CString::new	0 0	err nul byte found in provided data at position: 0err nul byte found in provided data at position: 0
+alloc::ffi::CString::new	97 0 98	err nul byte found in provided data at position: 1err nul byte found in provided data at position: 1
+alloc::ffi::CString::new	255 0	err nul byte found in provided data at position: 1err nul byte found in provided data at position: 1
+alloc::ffi::CString::into_string	97 98	ok ab
+core::fmt::Debug::fmt	CString 195 169 204 129	\"\u{e9}\\u{301}\"
+core::ffi::CStr::to_str	255 97 228 184	err invalid utf-8 sequence of 1 bytes from index 0\u{fffd}a\u{fffd}
+alloc::ffi::CString::into_string	228 184 173 240 159 152 128	ok \u{4e2d}\u{1f600}
+core::fmt::Debug::fmt	CString 194 160 194 128	\"\\u{a0}\\u{80}\"
+core::ffi::CStr::to_str	nothing	ok 
+core::ops::Index::index	CStr 2	"c"
+core::cmp::Ord::cmp	CStr	Equaltrue Lessfalse Lessfalse Lessfalse Lessfalse Greaterfalse Equaltrue Lessfalse Lessfalse Lessfalse Greaterfalse Greaterfalse Equaltrue Lessfalse Lessfalse Greaterfalse Greaterfalse Greaterfalse Equaltrue Lessfalse Greaterfalse Greaterfalse Greaterfalse Greaterfalse Equaltrue 
+alloc::ffi::FromVecWithNulError::as_bytes	both	[1, 2] [1, 2]
+alloc::ffi::CString::from_vec_with_nul	nothing	err data provided is not nul terminated
+alloc::ffi::CString::from_vec_with_nul	0	ok ""
+alloc::ffi::CString::from_vec_with_nul	97 0	ok "a"
+alloc::ffi::CString::from_vec_with_nul	97 98	err data provided is not nul terminated
+alloc::ffi::CString::from_vec_with_nul	97 0 98 0	err data provided contains an interior nul byte at pos 1
+alloc::ffi::CString::from_vec_with_nul	0 0	err data provided contains an interior nul byte at pos 0
+alloc::ffi::CString::from_vec_with_nul	97 0 98	err data provided contains an interior nul byte at pos 1
+alloc::ffi::CString::from_vec_with_nul	255 0	ok "\xff"
+core::fmt::Debug::fmt	CString 9 10 13 34 39 92 1 127 31	\"\\t\\n\\r\\\"\\\'\\\\\\x01\\x7f\\x1f\"
+core::ffi::CStr::to_str	195 169 204 129	ok \u{e9}\u{301}\u{e9}\u{301}
+alloc::ffi::CString::into_string	255 97 228 184	err C string contained non-utf8 bytes
+core::fmt::Debug::fmt	CString 228 97 184	\"\\xe4a\\xb8\"
+core::ffi::CStr::to_str	194 160 194 128	ok \u{a0}\u{80}\u{a0}\u{80}
+alloc::ffi::CString::into_string	nothing	ok 
+core::ops::Index::index	CStr 3	""
+alloc::ffi::CString::into_bytes	each	[97, 98] [97, 98, 0] [97, 98] [97, 98, 0] ""
+alloc::ffi::IntoStringError::utf8_error	both	invalid utf-8 sequence of 1 bytes from index 1 "a\xff"

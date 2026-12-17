@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-17-06 — Values made when first read, and the strings of C
+
+`LazyCell`, `LazyLock`, `CStr`, `CString` and their five error types have Java forms.
+
+- **Lazy values.** `LazyCell.force(cell)` and the other functions are static, as Rust's take the cell as an argument. Native code holds the cell in a local: the type of its
+  function has no name in Rust, so a helper method cannot take it. A constructor may now take a lambda there. `force` and `get` need a Copy type in native code;
+  `deref()` lends any other value to one function, as `Rc.asRef()` does (`CountedHandles`).
+- **After a failure** there is never a value, as in Rust: a `LazyLock` differs here from a `OnceLock`, which tries again.
+- **Strings of C.** `CString.tryNew` is Rust's `new`, as a constructor of Java gives no `Result`. `CStr` lends its bytes. `toString` is Rust's `Debug` text.
+  `FromBytesWithNulError` is asked for its variant by `interiorNul()` and `isNotNulTerminated()`.
+- **No form:** pointers (`as_ptr`, `from_ptr`, `into_raw`, `from_raw`), the unchecked constructors, a `Box` of a `CStr`, `Default` of a lazy value (it needs `Default` of a Java type parameter), `into_inner` (unstable).
+- **Limits:** `CStr.toStringLossy` has no `@Rust` tag, as the snapshot does not list it. A lazy value in a static field has no native form.
+- **Checked:** 83 cases equal to rustc. The example `LazyCStrings` gives the same on plain Java, with FFM and with JNI on Java 8. 11 small programs gave plain Java's result or were refused. No speed was measured.
+
 ### D-2026-12-17-05 — Starting programs
 
 `std::process` has Java forms: `Command`, `Child`, its three pipes, `Stdio`, `Output`, `ExitStatus`, `ExitCode`, `Termination`, `id`, `exit` and `abort`.

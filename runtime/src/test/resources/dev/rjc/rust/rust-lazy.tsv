@@ -1,0 +1,13 @@
+core::cell::LazyCell::force	twice	true 14 1 Some(7)
+core::cell::LazyCell::new	Debug	LazyCell(<uninit>) LazyCell(3)
+std::sync::LazyLock::force_mut	then a write	20
+std::sync::LazyLock::force	four threads	4 1
+core::cell::LazyCell::force	after a panic	true LazyCell instance has previously been poisoned true LazyCell(<uninit>)
+core::cell::LazyCell::new	dropped	3 2
+std::sync::LazyLock::get_mut	before and after	true 9
+core::cell::LazyCell::force_mut	then a write	20
+std::sync::LazyLock::force	twice	true 14 1 Some(7)
+std::sync::LazyLock::new	Debug	LazyLock(<uninit>) LazyLock(3)
+core::cell::LazyCell::get_mut	before and after	true 9
+std::sync::LazyLock::force	after a panic	true LazyLock instance has previously been poisoned true LazyLock(<uninit>)
+std::sync::LazyLock::new	dropped	3 2

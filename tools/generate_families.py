@@ -4059,6 +4059,7 @@ final class RustIntrinsic {{
             if (body < 0) continue;
             if (intrinsic.rustSource.startsWith(") -> &T", body - 7) || intrinsic.rustSource.startsWith(") -> &'a T", body - 10)) LENDING.add(intrinsic.rustName);
             int result = intrinsic.rustSource.lastIndexOf(") -> ", body);
+            if (intrinsic.rustSource.startsWith(") -> Result<&T, ", result)) LENDING.add(intrinsic.rustName);
             if (intrinsic.rustSource.startsWith(") -> &mut std::", result) || intrinsic.rustSource.startsWith(") -> Result<&mut std::", result)) CHAINED.add(intrinsic.rustName);
             var matcher = parameter.matcher(intrinsic.rustSource).region(0, body);
             while (matcher.find()) SHARED.computeIfAbsent(intrinsic.rustName, name -> new java.util.HashSet<>()).add(Integer.parseInt(matcher.group(1)));
@@ -4818,7 +4819,9 @@ def main():
         import generate_env
         import generate_socket
         import generate_process
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process)]
+        import generate_lazy
+        import generate_cstring
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]

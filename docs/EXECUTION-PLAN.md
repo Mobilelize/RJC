@@ -288,6 +288,7 @@ No `unsafe` to satisfy the borrow checker.
 | 2026-12-14 | Shared layouts between JVM and native code | Done, limits listed | `SharedArray<T>` over a record of the native scope: `&mut [T]` in Rust, `get`/`set` on the same bytes in Java. `NativeIr.Slice.mutable`, `Lowering.sharedLayout`, `SharedMemory`; records are now ordinary values in native code (locals, helper parameters and results). Native entry methods may return `void`. D-2026-12-14-06. |
 | 2026-12-17 | Sockets: std::net | Done, limits listed | `TcpStream`, `TcpListener`, `UdpSocket`; threads of Java with native bytes. Not run on Unix. D-2026-12-17-04. |
 | 2026-12-17 | Starting programs: std::process | Done, limits listed | `Command`, `Child`, `Stdio`, `Output`, `ExitStatus`. Chained builders in native code. Not run on Unix. D-2026-12-17-05. |
+| 2026-12-17 | LazyCell, LazyLock, CStr, CString | Done, limits listed | Lambdas in constructors of native code. No pointers. D-2026-12-17-06. |
 | 2026-12-17 | Paths, files, streams and the environment | Done, limits listed | `std::path`, `ffi`, `fs`, `io`, `env`; native calls go straight to the system. Files of Unix not run yet. D-2026-12-17-03. |
 | 2026-12-17 | Helper methods return values that own something | Done, limits listed | `Result<Integer, IoError>`, vectors, texts; private methods of native objects too. D-2026-12-17-02. |
 | 2026-12-17 | Errors of input and output: std::io::Error | Done, limits listed | `IoError` and `ErrorKind`, native too; threads give them. D-2026-12-17-01. |

@@ -2739,6 +2739,13 @@ public final class RustKernelEmitter {
                         parameters.add(primitive);
                         continue;
                     }
+                    // new LazyCell<>(() -> 5): a function, with the types that javac gave it.
+                    var function = closure(given, typeOf(given), names, callees);
+                    if (function != null) {
+                        arguments.add(function);
+                        parameters.add(function.type());
+                        continue;
+                    }
                     // A type parameter of a generic value (a tuple's component): the Rust function is
                     // generic too, so the argument's own type, as javac attributed it, is the parameter's.
                     var expected = valueType(declared.getKind() == TypeKind.TYPEVAR ? typeOf(given) : declared);

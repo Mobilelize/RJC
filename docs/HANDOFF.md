@@ -5,13 +5,12 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `66763e2`: files (D-2026-12-17-03) and sockets (D-2026-12-17-04) are in it.
-- **Uncommitted, finished:** starting programs (D-2026-12-17-05 in [ARCHITECTURE.md](ARCHITECTURE.md)): `generate_process.py`; by hand in
-  `runtime/support/process`: `Launch`, `CommandLine`, `Programs`, `Variables`, `Relay`, `StreamSource`, `ChildEnd`, `Shown`.
-  Example in `examples/native-jar/demo/nativejar/process`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 569 tests, 0 failed, 3m 50s. After it only
+- Branch `guarantees`, last commit `48a0cb4`: files, sockets and starting programs (D-2026-12-17-03 to -05) are in it.
+- **Uncommitted, finished:** lazy values and the strings of C (D-2026-12-17-06 in [ARCHITECTURE.md](ARCHITECTURE.md)): `generate_lazy.py`, `generate_cstring.py`.
+  Example `examples/native-jar/demo/nativejar/values/LazyCStrings.java`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 573 tests, 0 failed, 5m 35s. After it only
   documentation changed.
-- 11,473 members can be called from native code. Every function that the generated Java classes provide has a
+- 11,526 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
 - Not run yet: files, sockets and programs on Unix, symbolic links (Windows wants a privilege).
 - No speed was measured in the rounds of 2026-12-16.
@@ -32,7 +31,8 @@ their reason.
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** `LazyLock`, `LazyCell`, `CString` and `CStr`, which have no Java class yet. `OnceLock` and `OnceCell` are there for the first two.
+**Suggested next step:** the builders of `core::fmt` (`DebugStruct`, `DebugTuple`, `DebugList`, `DebugSet`, `DebugMap`) with `Formatter`, so that a Java class can print as Rust does.
+The full gate reads and writes much on the disk: run it once, at the end of a round.
 A new module of rules is named once, in the list `later` in `generate_families.main()`.
 
 ## How to add a function

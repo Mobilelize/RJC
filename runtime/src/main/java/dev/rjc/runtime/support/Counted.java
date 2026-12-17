@@ -8,6 +8,7 @@ import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.alloc.sync.Arc;
 import dev.rjc.rust.alloc.sync.ArcWeak;
 import dev.rjc.rust.core.cell.Cell;
+import dev.rjc.rust.core.cell.LazyCell;
 import dev.rjc.rust.core.cell.OnceCell;
 import dev.rjc.rust.core.cell.RefCell;
 import dev.rjc.rust.core.ops.ControlFlow;
@@ -19,6 +20,7 @@ import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.Tuple3;
 import dev.rjc.rust.primitive.Tuple4;
 import dev.rjc.rust.std.sync.Mutex;
+import dev.rjc.rust.std.sync.LazyLock;
 import dev.rjc.rust.std.sync.OnceLock;
 import dev.rjc.rust.std.sync.PoisonError;
 import dev.rjc.rust.std.sync.RwLock;
@@ -56,6 +58,10 @@ public interface Counted {
             drop(((OnceCell<?>) value).get());
         } else if (value instanceof OnceLock) {
             drop(((OnceLock<?>) value).intoInner());
+        } else if (value instanceof LazyCell) {
+            drop(LazyCell.get((LazyCell<?>) value));
+        } else if (value instanceof LazyLock) {
+            drop(LazyLock.get((LazyLock<?>) value));
         } else if (value instanceof RefCell) {
             drop(((RefCell<?>) value).intoInner());
         } else if (value instanceof Mutex) {

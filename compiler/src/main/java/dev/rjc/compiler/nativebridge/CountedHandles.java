@@ -87,6 +87,8 @@ final class CountedHandles {
     /** The functions whose result depends on how many handles there are. */
     private static final Set<String> READERS = Set.of("strongCount", "weakCount", "tryUnwrap", "intoInner", "getMut", "upgrade");
     private static final String POLL = "dev.rjc.rust.core.task.Poll", BOX = "dev.rjc.rust.alloc.boxed.Box";
+    /** The values made when they are first read, whose deref lends. */
+    private static final Set<String> LAZY = Set.of("dev.rjc.rust.core.cell.LazyCell", "dev.rjc.rust.std.sync.LazyLock");
     private static final String OPTION = "dev.rjc.rust.core.option.Option", RESULT = "dev.rjc.rust.core.result.Result",
             CELL = "dev.rjc.rust.core.cell.Cell", ONCE = "dev.rjc.rust.core.cell.OnceCell", MEM = "dev.rjc.rust.core.mem.Mem";
     /** Functions that take a handle and pass it on, or end it on the JVM too. Any other may drop it unseen. */
@@ -219,11 +221,12 @@ final class CountedHandles {
         return plain(expression) instanceof IdentifierTree name && local.equals(element.apply(name));
     }
 
-    /** {@code rc.asRef()} or {@code error.getRef()}: a borrow of the value, which Java writes as the value. */
+    /** {@code rc.asRef()}, {@code error.getRef()} or {@code lazy.deref()}: a borrow of the value, which Java writes as the value. */
     private boolean borrow(ExpressionTree expression) {
         return expression instanceof MethodInvocationTree call && element.apply(call) instanceof ExecutableElement target
                 && (target.getSimpleName().contentEquals("getRef") && owner(target).equals(POISON)
-                || target.getSimpleName().contentEquals("asRef") && (HANDLES.contains(owner(target)) || GUARDS.contains(owner(target)) || owner(target).equals(BOX)));
+                || target.getSimpleName().contentEquals("asRef") && (HANDLES.contains(owner(target)) || GUARDS.contains(owner(target)) || owner(target).equals(BOX))
+                || target.getSimpleName().contentEquals("deref") && LAZY.contains(owner(target)));
     }
 
     /** The receiver (first, or null for a static method) and the arguments of a call. */
@@ -354,7 +357,7 @@ final class CountedHandles {
             if (!(element.apply(call) instanceof ExecutableElement target)) return super.visitMethodInvocation(call, ignored);
             if (borrow(call) && !lent.contains(call)) {
                 throw unsupported.apply(call, target.getSimpleName() + "() lends the value to one function that only reads it: call that at once, as in shared.asRef().len();"
-                        + " a primitive, a text and any other value that Rust copies is read with get() or taken out");
+                        + " a primitive, a text and any other value that Rust copies is read with get(), by LazyCell.force(cell), or taken out");
             }
             if (target.getSimpleName().contentEquals("byRef") && !owner(target).equals(FILE) && !owner(target).equals(STREAM) && call.getMethodSelect() instanceof MemberSelectTree select
                     && holds(type.apply(select.getExpression()), Set.of(FILE, BUFFERED, LINES, STREAM), new HashSet<>())) {

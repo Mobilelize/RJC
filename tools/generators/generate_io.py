@@ -117,6 +117,8 @@ MEMBERS = {
         trait(FROM, ERROR, "static IoError from(ErrorKind kind)", "return new IoError(Objects.requireNonNull(kind), 0, null);", instance="From<ErrorKind>"),
         trait(FROM, ERROR, "static IoError fromTryReserveError(TryReserveError error)", "Objects.requireNonNull(error);\n        return from(ErrorKind.OutOfMemory);",
               "named after its argument, as from takes a kind", "From<alloc::collections::TryReserveError>"),
+        trait(FROM, ERROR, "static IoError fromNulError(NulError error)", "Objects.requireNonNull(error);\n        return simple(ErrorKind.InvalidInput, \"data provided contains a nul byte\");",
+              "named after its argument, as from takes a kind", "From<NulError>"),
     ],
 }
 
@@ -252,6 +254,7 @@ def native_rows():
         ["E: core::error::Error + Send + Sync + 'static"])
     add("IoError", "from", [f"a0: {KIND}"], ERROR, f"{ERROR}::from(a0)")
     add("IoError", "fromTryReserveError", ["a0: std::collections::TryReserveError"], ERROR, f"{ERROR}::from(a0)")
+    add("IoError", "fromNulError", ["a0: std::ffi::NulError"], ERROR, f"{ERROR}::from(a0)")
     return rows
 
 

@@ -2,6 +2,7 @@
 package dev.rjc.rust.std.io;
 
 import dev.rjc.rust.alloc.collections.TryReserveError;
+import dev.rjc.rust.alloc.ffi.NulError;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
@@ -272,6 +273,16 @@ public final class IoError {
     public static IoError fromTryReserveError(TryReserveError error) {
         Objects.requireNonNull(error);
         return from(ErrorKind.OutOfMemory);
+    }
+
+    /**
+     * {@code core::convert::From::from} for {@code std::io::Error}.
+     * <p>named after its argument, as from takes a kind.
+     */
+    @Rust(value = "core::convert::From::from", part = "std::io::Error", instance = "From<NulError>", adapted = "named after its argument, as from takes a kind")
+    public static IoError fromNulError(NulError error) {
+        Objects.requireNonNull(error);
+        return simple(ErrorKind.InvalidInput, "data provided contains a nul byte");
     }
 
     /** The message, as Rust's {@code Display}; that of a code of the system has the text of its kind, not that of the system. */
