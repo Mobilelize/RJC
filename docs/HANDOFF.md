@@ -5,13 +5,12 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `8fe77cf`.
-- **Uncommitted, finished:** `tryNew`, the checked `NonZero` constructor and `SocketAddr.of` (D-2026-12-16-22 in
-  [ARCHITECTURE.md](ARCHITECTURE.md)), and the channels of `std::sync::mpsc` (D-2026-12-16-23): `tools/generators/generate_mpsc.py`
-  with its cases in `generate_mpsc_cases.py`, `RustMpscTest` with `rust-mpsc.tsv`. They are for the JVM only.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 530 tests, 0 failed, 4 min 36 s. After it only
+- Branch `guarantees`, last commit `2c3bdf4`.
+- **Uncommitted, finished:** `Layout` and the sizes of `core::mem` (D-2026-12-16-24 in [ARCHITECTURE.md](ARCHITECTURE.md)):
+  `tools/generators/generate_layout.py`, `RustLayoutTest`, example `LayoutForms`. A class literal is now Rust's type argument in native code.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 533 tests, 0 failed, 2 min 38 s (part of it was up to date from the run before). After it only
   documentation changed.
-- 10,862 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,882 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread.
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
@@ -32,7 +31,8 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): `Layout`, and the types of `std::thread`, such as `JoinHandle`.
+(`python tools/rjc_dev.py inventory`, status `open`): the types of `std::thread`, such as `JoinHandle`, and then `TypeId` and
+`type_name` of `core::any`, which take a type argument as `Layout` does.
 
 ## How to add a function
 

@@ -286,6 +286,7 @@ No `unsafe` to satisfy the borrow checker.
 | 2026-12-14 | Effects and `@Guarantee`, phases 1 and 2 of the owner's brief | Done for native code, limits listed | `Guarantee`, `CompiledEffects`, `GuaranteeCheck`, `[guarantees]` in `rjc.toml`, report in the JAR, critical calls for proven short methods. See [GUARANTEES.md](GUARANTEES.md) and D-2026-12-14-01. Next: the `GENERATED` stage, then limits such as `maxAllocations`. |
 | 2026-12-14 | Critical calls without an annotation | Done | `GuaranteeCheck.candidate`, `execution.critical_calls`, limit of 64 instructions by measurement, D-2026-12-14-05. |
 | 2026-12-14 | Shared layouts between JVM and native code | Done, limits listed | `SharedArray<T>` over a record of the native scope: `&mut [T]` in Rust, `get`/`set` on the same bytes in Java. `NativeIr.Slice.mutable`, `Lowering.sharedLayout`, `SharedMemory`; records are now ordinary values in native code (locals, helper parameters and results). Native entry methods may return `void`. D-2026-12-14-06. |
+| 2026-12-16 | Layout, and the sizes of core::mem | Done | `new Layout(int.class)`, native too. D-2026-12-16-24. |
 | 2026-12-16 | Channels of std::sync::mpsc | Done, limits listed | On the JVM; native code starts no threads. D-2026-12-16-23. |
 | 2026-12-16 | `tryNew`, checked NonZero constructor, `SocketAddr.of` | Done | No `new_` is left, D-2026-12-16-22. |
 | 2026-12-16 | Instant and SystemTime | Done, limits listed | On the JVM and in native code, by the rules of the system; TimeForms example on both bridges. Later: the limits in D-2026-12-16-21. |

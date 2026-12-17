@@ -1,0 +1,263 @@
+core::mem::size_of	I8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	ISize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	U64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	Bool	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	Tuple0	0 1 false Layout { size: 0, align: 1 (1 << 0) }
+core::mem::size_of	Layout	16 8 false Layout { size: 16, align: 8 (1 << 3) }
+core::mem::size_of	SocketAddrV4	6 2 false Layout { size: 6, align: 2 (1 << 1) }
+core::mem::size_of	RangeI8	2 1 false Layout { size: 2, align: 1 (1 << 0) }
+core::mem::size_of	BTreeSetI8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeI16	4 2 false Layout { size: 4, align: 2 (1 << 1) }
+core::mem::size_of	BTreeSetI16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeI32	8 4 false Layout { size: 8, align: 4 (1 << 2) }
+core::mem::size_of	BTreeSetI32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeI64	16 8 false Layout { size: 16, align: 8 (1 << 3) }
+core::mem::size_of	BTreeSetI64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeISize	16 8 false Layout { size: 16, align: 8 (1 << 3) }
+core::mem::size_of	BTreeSetISize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeU8	2 1 false Layout { size: 2, align: 1 (1 << 0) }
+core::mem::size_of	BTreeSetU8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeU16	4 2 false Layout { size: 4, align: 2 (1 << 1) }
+core::mem::size_of	BTreeSetU16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeU32	8 4 false Layout { size: 8, align: 4 (1 << 2) }
+core::mem::size_of	BTreeSetU32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeU64	16 8 false Layout { size: 16, align: 8 (1 << 3) }
+core::mem::size_of	BTreeSetU64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RangeUSize	16 8 false Layout { size: 16, align: 8 (1 << 3) }
+core::mem::size_of	BTreeSetUSize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	WrappingI8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	SaturatingI16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	NonZeroI64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	WrappingISize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	SaturatingU8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	NonZeroU32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	WrappingU64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	SaturatingUSize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	NonZeroI128	16 16 false Layout { size: 16, align: 16 (1 << 4) }
+core::mem::size_of	VecDequeI8	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListI16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecI64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeISize	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListU8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecU32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeU64	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListUSize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecF64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	Box	8 8 true Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	ArcWeak	8 8 true Layout { size: 8, align: 8 (1 << 3) }
+core::alloc::Layout::from_size_align	3	error; error; error; error; error; error; error; error; error; error; error; error; error; error; error
+core::alloc::Layout::from_size_align	4096	Layout { size: 0, align: 4096 (1 << 12) }; Layout { size: 1, align: 4096 (1 << 12) }; Layout { size: 3, align: 4096 (1 << 12) }; Layout { size: 4, align: 4096 (1 << 12) }; Layout { size: 7, align: 4096 (1 << 12) }; Layout { size: 8, align: 4096 (1 << 12) }; Layout { size: 17, align: 4096 (1 << 12) }; Layout { size: 4096, align: 4096 (1 << 12) }; Layout { size: 4611686018427387904, align: 4096 (1 << 12) }; Layout { size: 9223372036854771712, align: 4096 (1 << 12) }; error; error; error; error; error
+core::alloc::Layout::pad_to_align	0 1	Layout { size: 0, align: 1 (1 << 0) } 0 1
+core::alloc::Layout::pad_to_align	1 1	Layout { size: 1, align: 1 (1 << 0) } 1 1
+core::alloc::Layout::pad_to_align	3 1	Layout { size: 3, align: 1 (1 << 0) } 3 1
+core::alloc::Layout::pad_to_align	5 2	Layout { size: 6, align: 2 (1 << 1) } 5 2
+core::alloc::Layout::pad_to_align	4 4	Layout { size: 4, align: 4 (1 << 2) } 4 4
+core::alloc::Layout::pad_to_align	9 8	Layout { size: 16, align: 8 (1 << 3) } 9 8
+core::alloc::Layout::pad_to_align	4611686018427387904 4	Layout { size: 4611686018427387904, align: 4 (1 << 2) } 4611686018427387904 4
+core::alloc::Layout::pad_to_align	9223372036854775800 8	Layout { size: 9223372036854775800, align: 8 (1 << 3) } 9223372036854775800 8
+core::alloc::Layout::pad_to_align	9223372036854775806 1	Layout { size: 9223372036854775806, align: 1 (1 << 0) } 9223372036854775806 1
+core::alloc::Layout::pad_to_align	1 4611686018427387904	Layout { size: 4611686018427387904, align: 4611686018427387904 (1 << 62) } 1 4611686018427387904
+core::alloc::Layout::pad_to_align	0 9223372036854775808	Layout { size: 0, align: 9223372036854775808 (1 << 63) } 0 9223372036854775808
+core::alloc::Layout::array	i32	Layout { size: 0, align: 4 (1 << 2) }; Layout { size: 4, align: 4 (1 << 2) }; Layout { size: 12, align: 4 (1 << 2) }; Layout { size: 1152921504606846976, align: 4 (1 << 2) }; Layout { size: 2305843009213693948, align: 4 (1 << 2) }; Layout { size: 2305843009213693952, align: 4 (1 << 2) }; Layout { size: 9223372036854775804, align: 4 (1 << 2) }; error; error; error; error
+core::alloc::Layout::array	u128	Layout { size: 0, align: 16 (1 << 4) }; Layout { size: 16, align: 16 (1 << 4) }; Layout { size: 48, align: 16 (1 << 4) }; Layout { size: 4611686018427387904, align: 16 (1 << 4) }; Layout { size: 9223372036854775792, align: 16 (1 << 4) }; error; error; error; error; error; error
+core::alloc::Layout::for_value	f64	Layout { size: 8, align: 8 (1 << 3) } 8 8
+core::alloc::Layout::for_value	no items	Layout { size: 0, align: 2 (1 << 1) } 0 2
+core::alloc::Layout::for_value	&mut	Layout { size: 8, align: 8 (1 << 3) } 8 8
+core::alloc::Layout::for_value	HashMap	Layout { size: 48, align: 8 (1 << 3) } 48 8
+core::mem::size_of	I16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	U8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	USize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	Char	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	Ordering	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	Ipv4Addr	4 1 false Layout { size: 4, align: 1 (1 << 0) }
+core::mem::size_of	SocketAddrV6	28 4 false Layout { size: 28, align: 4 (1 << 2) }
+core::mem::size_of	RangeInclusiveI8	3 1 false Layout { size: 3, align: 1 (1 << 0) }
+core::mem::size_of	HashMapI8	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveI16	6 2 false Layout { size: 6, align: 2 (1 << 1) }
+core::mem::size_of	HashMapI16	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveI32	12 4 false Layout { size: 12, align: 4 (1 << 2) }
+core::mem::size_of	HashMapI32	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveI64	24 8 false Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	HashMapI64	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveISize	24 8 false Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	HashMapISize	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveU8	3 1 false Layout { size: 3, align: 1 (1 << 0) }
+core::mem::size_of	HashMapU8	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveU16	6 2 false Layout { size: 6, align: 2 (1 << 1) }
+core::mem::size_of	HashMapU16	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveU32	12 4 false Layout { size: 12, align: 4 (1 << 2) }
+core::mem::size_of	HashMapU32	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveU64	24 8 false Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	HashMapU64	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	RangeInclusiveUSize	24 8 false Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	HashMapUSize	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	SaturatingI8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	NonZeroI32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	WrappingI64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	SaturatingISize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	NonZeroU16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	WrappingU32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	SaturatingU64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	NonZeroU128	16 16 false Layout { size: 16, align: 16 (1 << 4) }
+core::mem::size_of	WrappingI128	16 16 false Layout { size: 16, align: 16 (1 << 4) }
+core::mem::size_of	LinkedListI8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecI32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeI64	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListISize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecU16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeU32	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListU64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecF32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeF64	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	Rc	8 8 true Layout { size: 8, align: 8 (1 << 3) }
+core::alloc::Layout::from_size_align	0	error; error; error; error; error; error; error; error; error; error; error; error; error; error; error
+core::alloc::Layout::from_size_align	4	Layout { size: 0, align: 4 (1 << 2) }; Layout { size: 1, align: 4 (1 << 2) }; Layout { size: 3, align: 4 (1 << 2) }; Layout { size: 4, align: 4 (1 << 2) }; Layout { size: 7, align: 4 (1 << 2) }; Layout { size: 8, align: 4 (1 << 2) }; Layout { size: 17, align: 4 (1 << 2) }; Layout { size: 4096, align: 4 (1 << 2) }; Layout { size: 4611686018427387904, align: 4 (1 << 2) }; Layout { size: 9223372036854771712, align: 4 (1 << 2) }; Layout { size: 9223372036854775800, align: 4 (1 << 2) }; Layout { size: 9223372036854775801, align: 4 (1 << 2) }; error; error; error
+core::alloc::Layout::from_size_align	4611686018427387904	Layout { size: 0, align: 4611686018427387904 (1 << 62) }; Layout { size: 1, align: 4611686018427387904 (1 << 62) }; Layout { size: 3, align: 4611686018427387904 (1 << 62) }; Layout { size: 4, align: 4611686018427387904 (1 << 62) }; Layout { size: 7, align: 4611686018427387904 (1 << 62) }; Layout { size: 8, align: 4611686018427387904 (1 << 62) }; Layout { size: 17, align: 4611686018427387904 (1 << 62) }; Layout { size: 4096, align: 4611686018427387904 (1 << 62) }; Layout { size: 4611686018427387904, align: 4611686018427387904 (1 << 62) }; error; error; error; error; error; error
+core::alloc::Layout::align_to	0 1	error; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 2 (1 << 1) }; error; Layout { size: 0, align: 4 (1 << 2) }; Layout { size: 0, align: 8 (1 << 3) }; error; Layout { size: 0, align: 4096 (1 << 12) }; Layout { size: 0, align: 4611686018427387904 (1 << 62) }; Layout { size: 0, align: 9223372036854775808 (1 << 63) }; error
+core::alloc::Layout::align_to	1 1	error; Layout { size: 1, align: 1 (1 << 0) }; Layout { size: 1, align: 2 (1 << 1) }; error; Layout { size: 1, align: 4 (1 << 2) }; Layout { size: 1, align: 8 (1 << 3) }; error; Layout { size: 1, align: 4096 (1 << 12) }; Layout { size: 1, align: 4611686018427387904 (1 << 62) }; error; error
+core::alloc::Layout::align_to	3 1	error; Layout { size: 3, align: 1 (1 << 0) }; Layout { size: 3, align: 2 (1 << 1) }; error; Layout { size: 3, align: 4 (1 << 2) }; Layout { size: 3, align: 8 (1 << 3) }; error; Layout { size: 3, align: 4096 (1 << 12) }; Layout { size: 3, align: 4611686018427387904 (1 << 62) }; error; error
+core::alloc::Layout::align_to	5 2	error; Layout { size: 5, align: 2 (1 << 1) }; Layout { size: 5, align: 2 (1 << 1) }; error; Layout { size: 5, align: 4 (1 << 2) }; Layout { size: 5, align: 8 (1 << 3) }; error; Layout { size: 5, align: 4096 (1 << 12) }; Layout { size: 5, align: 4611686018427387904 (1 << 62) }; error; error
+core::alloc::Layout::align_to	4 4	error; Layout { size: 4, align: 4 (1 << 2) }; Layout { size: 4, align: 4 (1 << 2) }; error; Layout { size: 4, align: 4 (1 << 2) }; Layout { size: 4, align: 8 (1 << 3) }; error; Layout { size: 4, align: 4096 (1 << 12) }; Layout { size: 4, align: 4611686018427387904 (1 << 62) }; error; error
+core::alloc::Layout::align_to	9 8	error; Layout { size: 9, align: 8 (1 << 3) }; Layout { size: 9, align: 8 (1 << 3) }; error; Layout { size: 9, align: 8 (1 << 3) }; Layout { size: 9, align: 8 (1 << 3) }; error; Layout { size: 9, align: 4096 (1 << 12) }; Layout { size: 9, align: 4611686018427387904 (1 << 62) }; error; error
+core::alloc::Layout::align_to	4611686018427387904 4	error; Layout { size: 4611686018427387904, align: 4 (1 << 2) }; Layout { size: 4611686018427387904, align: 4 (1 << 2) }; error; Layout { size: 4611686018427387904, align: 4 (1 << 2) }; Layout { size: 4611686018427387904, align: 8 (1 << 3) }; error; Layout { size: 4611686018427387904, align: 4096 (1 << 12) }; Layout { size: 4611686018427387904, align: 4611686018427387904 (1 << 62) }; error; error
+core::alloc::Layout::align_to	9223372036854775800 8	error; Layout { size: 9223372036854775800, align: 8 (1 << 3) }; Layout { size: 9223372036854775800, align: 8 (1 << 3) }; error; Layout { size: 9223372036854775800, align: 8 (1 << 3) }; Layout { size: 9223372036854775800, align: 8 (1 << 3) }; error; error; error; error; error
+core::alloc::Layout::align_to	9223372036854775806 1	error; Layout { size: 9223372036854775806, align: 1 (1 << 0) }; Layout { size: 9223372036854775806, align: 2 (1 << 1) }; error; error; error; error; error; error; error; error
+core::alloc::Layout::align_to	1 4611686018427387904	error; Layout { size: 1, align: 4611686018427387904 (1 << 62) }; Layout { size: 1, align: 4611686018427387904 (1 << 62) }; error; Layout { size: 1, align: 4611686018427387904 (1 << 62) }; Layout { size: 1, align: 4611686018427387904 (1 << 62) }; error; Layout { size: 1, align: 4611686018427387904 (1 << 62) }; Layout { size: 1, align: 4611686018427387904 (1 << 62) }; error; error
+core::alloc::Layout::align_to	0 9223372036854775808	error; Layout { size: 0, align: 9223372036854775808 (1 << 63) }; Layout { size: 0, align: 9223372036854775808 (1 << 63) }; error; Layout { size: 0, align: 9223372036854775808 (1 << 63) }; Layout { size: 0, align: 9223372036854775808 (1 << 63) }; error; Layout { size: 0, align: 9223372036854775808 (1 << 63) }; Layout { size: 0, align: 9223372036854775808 (1 << 63) }; Layout { size: 0, align: 9223372036854775808 (1 << 63) }; error
+core::alloc::Layout::array	u8	Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 1, align: 1 (1 << 0) }; Layout { size: 3, align: 1 (1 << 0) }; Layout { size: 288230376151711744, align: 1 (1 << 0) }; Layout { size: 576460752303423487, align: 1 (1 << 0) }; Layout { size: 576460752303423488, align: 1 (1 << 0) }; Layout { size: 2305843009213693951, align: 1 (1 << 0) }; Layout { size: 2305843009213693952, align: 1 (1 << 0) }; Layout { size: 9223372036854775807, align: 1 (1 << 0) }; error; error
+core::alloc::Layout::for_value	i32	Layout { size: 4, align: 4 (1 << 2) } 4 4
+core::alloc::Layout::for_value	str	Layout { size: 6, align: 1 (1 << 0) } 6 1
+core::alloc::Layout::for_value	slice	Layout { size: 8, align: 4 (1 << 2) } 8 4
+core::alloc::Layout::for_value	Vec	Layout { size: 24, align: 8 (1 << 3) } 24 8
+core::alloc::Layout::for_value	Layout	Layout { size: 16, align: 8 (1 << 3) } 16 8
+core::mem::size_of	I32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	U16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	F32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	U128	16 16 false Layout { size: 16, align: 16 (1 << 4) }
+core::mem::size_of	Duration	16 8 false Layout { size: 16, align: 8 (1 << 3) }
+core::mem::size_of	Ipv6Addr	16 1 false Layout { size: 16, align: 1 (1 << 0) }
+core::mem::size_of	AtomicBool	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	BinaryHeapI8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapI8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapI16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapI16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapI32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapI32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapI64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapI64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapISize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapISize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapU8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapU8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapU16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapU16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapU32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapU32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapU64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapU64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BinaryHeapUSize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	BTreeMapUSize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	NonZeroI16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	WrappingI32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	SaturatingI64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	NonZeroU8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	WrappingU16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	SaturatingU32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	NonZeroUSize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	WrappingU128	16 16 false Layout { size: 16, align: 16 (1 << 4) }
+core::mem::size_of	SaturatingI128	16 16 false Layout { size: 16, align: 16 (1 << 4) }
+core::mem::size_of	VecI16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeI32	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListI64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecU8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeU16	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListU32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecUSize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeF32	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListF64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RcWeak	8 8 true Layout { size: 8, align: 8 (1 << 3) }
+core::alloc::Layout::from_size_align	1	Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 1, align: 1 (1 << 0) }; Layout { size: 3, align: 1 (1 << 0) }; Layout { size: 4, align: 1 (1 << 0) }; Layout { size: 7, align: 1 (1 << 0) }; Layout { size: 8, align: 1 (1 << 0) }; Layout { size: 17, align: 1 (1 << 0) }; Layout { size: 4096, align: 1 (1 << 0) }; Layout { size: 4611686018427387904, align: 1 (1 << 0) }; Layout { size: 9223372036854771712, align: 1 (1 << 0) }; Layout { size: 9223372036854775800, align: 1 (1 << 0) }; Layout { size: 9223372036854775801, align: 1 (1 << 0) }; Layout { size: 9223372036854775807, align: 1 (1 << 0) }; error; error
+core::alloc::Layout::from_size_align	8	Layout { size: 0, align: 8 (1 << 3) }; Layout { size: 1, align: 8 (1 << 3) }; Layout { size: 3, align: 8 (1 << 3) }; Layout { size: 4, align: 8 (1 << 3) }; Layout { size: 7, align: 8 (1 << 3) }; Layout { size: 8, align: 8 (1 << 3) }; Layout { size: 17, align: 8 (1 << 3) }; Layout { size: 4096, align: 8 (1 << 3) }; Layout { size: 4611686018427387904, align: 8 (1 << 3) }; Layout { size: 9223372036854771712, align: 8 (1 << 3) }; Layout { size: 9223372036854775800, align: 8 (1 << 3) }; error; error; error; error
+core::alloc::Layout::from_size_align	9223372036854775808	Layout { size: 0, align: 9223372036854775808 (1 << 63) }; error; error; error; error; error; error; error; error; error; error; error; error; error; error
+core::alloc::Layout::extend	0 1	Layout { size: 0, align: 1 (1 << 0) } 0; Layout { size: 1, align: 1 (1 << 0) } 0; Layout { size: 3, align: 1 (1 << 0) } 0; Layout { size: 5, align: 2 (1 << 1) } 0; Layout { size: 4, align: 4 (1 << 2) } 0; Layout { size: 9, align: 8 (1 << 3) } 0; Layout { size: 4611686018427387904, align: 4 (1 << 2) } 0; Layout { size: 9223372036854775800, align: 8 (1 << 3) } 0; Layout { size: 9223372036854775806, align: 1 (1 << 0) } 0; Layout { size: 1, align: 4611686018427387904 (1 << 62) } 0; Layout { size: 0, align: 9223372036854775808 (1 << 63) } 0
+core::alloc::Layout::extend	1 1	Layout { size: 1, align: 1 (1 << 0) } 1; Layout { size: 2, align: 1 (1 << 0) } 1; Layout { size: 4, align: 1 (1 << 0) } 1; Layout { size: 7, align: 2 (1 << 1) } 2; Layout { size: 8, align: 4 (1 << 2) } 4; Layout { size: 17, align: 8 (1 << 3) } 8; Layout { size: 4611686018427387908, align: 4 (1 << 2) } 4; error; Layout { size: 9223372036854775807, align: 1 (1 << 0) } 1; error; error
+core::alloc::Layout::extend	3 1	Layout { size: 3, align: 1 (1 << 0) } 3; Layout { size: 4, align: 1 (1 << 0) } 3; Layout { size: 6, align: 1 (1 << 0) } 3; Layout { size: 9, align: 2 (1 << 1) } 4; Layout { size: 8, align: 4 (1 << 2) } 4; Layout { size: 17, align: 8 (1 << 3) } 8; Layout { size: 4611686018427387908, align: 4 (1 << 2) } 4; error; error; error; error
+core::alloc::Layout::extend	5 2	Layout { size: 5, align: 2 (1 << 1) } 5; Layout { size: 6, align: 2 (1 << 1) } 5; Layout { size: 8, align: 2 (1 << 1) } 5; Layout { size: 11, align: 2 (1 << 1) } 6; Layout { size: 12, align: 4 (1 << 2) } 8; Layout { size: 17, align: 8 (1 << 3) } 8; Layout { size: 4611686018427387912, align: 4 (1 << 2) } 8; error; error; error; error
+core::alloc::Layout::extend	4 4	Layout { size: 4, align: 4 (1 << 2) } 4; Layout { size: 5, align: 4 (1 << 2) } 4; Layout { size: 7, align: 4 (1 << 2) } 4; Layout { size: 9, align: 4 (1 << 2) } 4; Layout { size: 8, align: 4 (1 << 2) } 4; Layout { size: 17, align: 8 (1 << 3) } 8; Layout { size: 4611686018427387908, align: 4 (1 << 2) } 4; error; error; error; error
+core::alloc::Layout::extend	9 8	Layout { size: 9, align: 8 (1 << 3) } 9; Layout { size: 10, align: 8 (1 << 3) } 9; Layout { size: 12, align: 8 (1 << 3) } 9; Layout { size: 15, align: 8 (1 << 3) } 10; Layout { size: 16, align: 8 (1 << 3) } 12; Layout { size: 25, align: 8 (1 << 3) } 16; Layout { size: 4611686018427387916, align: 8 (1 << 3) } 12; error; error; error; error
+core::alloc::Layout::extend	4611686018427387904 4	Layout { size: 4611686018427387904, align: 4 (1 << 2) } 4611686018427387904; Layout { size: 4611686018427387905, align: 4 (1 << 2) } 4611686018427387904; Layout { size: 4611686018427387907, align: 4 (1 << 2) } 4611686018427387904; Layout { size: 4611686018427387909, align: 4 (1 << 2) } 4611686018427387904; Layout { size: 4611686018427387908, align: 4 (1 << 2) } 4611686018427387904; Layout { size: 4611686018427387913, align: 8 (1 << 3) } 4611686018427387904; error; error; error; error; error
+core::alloc::Layout::extend	9223372036854775800 8	Layout { size: 9223372036854775800, align: 8 (1 << 3) } 9223372036854775800; error; error; error; error; error; error; error; error; error; error
+core::alloc::Layout::extend	9223372036854775806 1	Layout { size: 9223372036854775806, align: 1 (1 << 0) } 9223372036854775806; Layout { size: 9223372036854775807, align: 1 (1 << 0) } 9223372036854775806; error; error; error; error; error; error; error; error; error
+core::alloc::Layout::extend	1 4611686018427387904	Layout { size: 1, align: 4611686018427387904 (1 << 62) } 1; Layout { size: 2, align: 4611686018427387904 (1 << 62) } 1; Layout { size: 4, align: 4611686018427387904 (1 << 62) } 1; Layout { size: 7, align: 4611686018427387904 (1 << 62) } 2; Layout { size: 8, align: 4611686018427387904 (1 << 62) } 4; Layout { size: 17, align: 4611686018427387904 (1 << 62) } 8; error; error; error; error; error
+core::alloc::Layout::extend	0 9223372036854775808	Layout { size: 0, align: 9223372036854775808 (1 << 63) } 0; error; error; error; error; error; error; error; error; error; Layout { size: 0, align: 9223372036854775808 (1 << 63) } 0
+core::alloc::Layout::array	()	Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }; Layout { size: 0, align: 1 (1 << 0) }
+core::alloc::Layout::for_value	bool	Layout { size: 1, align: 1 (1 << 0) } 1 1
+core::alloc::Layout::for_value	empty str	Layout { size: 0, align: 1 (1 << 0) } 0 1
+core::alloc::Layout::for_value	slice of u8	Layout { size: 3, align: 1 (1 << 0) } 3 1
+core::alloc::Layout::for_value	Duration	Layout { size: 16, align: 8 (1 << 3) } 16 8
+core::cmp::PartialEq::eq	LayoutError	invalid parameters to Layout::from_size_align true
+core::mem::size_of	I64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	U32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	F64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	I128	16 16 false Layout { size: 16, align: 16 (1 << 4) }
+core::mem::size_of	Instant	16 8 false Layout { size: 16, align: 8 (1 << 3) }
+core::mem::size_of	IpAddr	17 1 false Layout { size: 17, align: 1 (1 << 0) }
+core::mem::size_of	AtomicI8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	HashSetI8	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicI16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	HashSetI16	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicI32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	HashSetI32	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicI64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	HashSetI64	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicIsize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	HashSetISize	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicU8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	HashSetU8	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicU16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	HashSetU16	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicU32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	HashSetU32	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicU64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	HashSetU64	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	AtomicUsize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	HashSetUSize	48 8 true Layout { size: 48, align: 8 (1 << 3) }
+core::mem::size_of	NonZeroI8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	WrappingI16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	SaturatingI32	4 4 false Layout { size: 4, align: 4 (1 << 2) }
+core::mem::size_of	NonZeroISize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	WrappingU8	1 1 false Layout { size: 1, align: 1 (1 << 0) }
+core::mem::size_of	SaturatingU16	2 2 false Layout { size: 2, align: 2 (1 << 1) }
+core::mem::size_of	NonZeroU64	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	WrappingUSize	8 8 false Layout { size: 8, align: 8 (1 << 3) }
+core::mem::size_of	SaturatingU128	16 16 false Layout { size: 16, align: 16 (1 << 4) }
+core::mem::size_of	VecI8	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeI16	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListI32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecISize	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeU8	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListU16	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecU64	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	VecDequeUSize	32 8 true Layout { size: 32, align: 8 (1 << 3) }
+core::mem::size_of	LinkedListF32	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	RustString	24 8 true Layout { size: 24, align: 8 (1 << 3) }
+core::mem::size_of	Arc	8 8 true Layout { size: 8, align: 8 (1 << 3) }
+core::alloc::Layout::from_size_align	2	Layout { size: 0, align: 2 (1 << 1) }; Layout { size: 1, align: 2 (1 << 1) }; Layout { size: 3, align: 2 (1 << 1) }; Layout { size: 4, align: 2 (1 << 1) }; Layout { size: 7, align: 2 (1 << 1) }; Layout { size: 8, align: 2 (1 << 1) }; Layout { size: 17, align: 2 (1 << 1) }; Layout { size: 4096, align: 2 (1 << 1) }; Layout { size: 4611686018427387904, align: 2 (1 << 1) }; Layout { size: 9223372036854771712, align: 2 (1 << 1) }; Layout { size: 9223372036854775800, align: 2 (1 << 1) }; Layout { size: 9223372036854775801, align: 2 (1 << 1) }; error; error; error
+core::alloc::Layout::from_size_align	12	error; error; error; error; error; error; error; error; error; error; error; error; error; error; error
+core::alloc::Layout::from_size_align	18446744073709551615	error; error; error; error; error; error; error; error; error; error; error; error; error; error; error
+core::cmp::PartialEq::eq	Layout 0 1	true false
+core::cmp::PartialEq::eq	Layout 1 1	true false
+core::cmp::PartialEq::eq	Layout 3 1	true false
+core::cmp::PartialEq::eq	Layout 5 2	true false
+core::cmp::PartialEq::eq	Layout 4 4	true true
+core::cmp::PartialEq::eq	Layout 9 8	true false
+core::cmp::PartialEq::eq	Layout 4611686018427387904 4	true false
+core::cmp::PartialEq::eq	Layout 9223372036854775800 8	true false
+core::cmp::PartialEq::eq	Layout 9223372036854775806 1	true false
+core::cmp::PartialEq::eq	Layout 1 4611686018427387904	true false
+core::cmp::PartialEq::eq	Layout 0 9223372036854775808	true false
+core::alloc::Layout::array	Vec<i32>	Layout { size: 0, align: 8 (1 << 3) }; Layout { size: 24, align: 8 (1 << 3) }; Layout { size: 72, align: 8 (1 << 3) }; Layout { size: 6917529027641081856, align: 8 (1 << 3) }; error; error; error; error; error; error; error
+core::alloc::Layout::for_value	u16	Layout { size: 2, align: 2 (1 << 1) } 2 2
+core::alloc::Layout::for_value	array	Layout { size: 24, align: 8 (1 << 3) } 24 8
+core::alloc::Layout::for_value	mutable slice	Layout { size: 6, align: 2 (1 << 1) } 6 2
+core::alloc::Layout::for_value	Rc	Layout { size: 8, align: 8 (1 << 3) } 8 8

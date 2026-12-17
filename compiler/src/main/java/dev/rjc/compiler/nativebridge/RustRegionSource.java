@@ -896,6 +896,9 @@ final class RustRegionSource {
             return (reads ? "&*" : "") + expression(got.arguments().getFirst(), checkedCalls);
         }
         String text = argument(call.moves().moves(index), value, checkedCalls);
+        // A function that reads a value of any type (Layout.forValue) takes a number by reference too.
+        if (RustIntrinsic.shares(call.target(), index) && (value.type() instanceof Primitive
+                || value.type() instanceof RustValue copied && copied.access() == RustValue.Access.COPY && !copied.rust().startsWith("&"))) return "&(" + text + ")";
         return borrowsOwned(value) && text.startsWith("&mut ") && reads ? "&" + text.substring(5) : text;
     }
 

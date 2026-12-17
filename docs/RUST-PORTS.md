@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 5165 | provided | has a Java counterpart (@Rust) |
+| 5191 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7621 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7611 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2215 | open | stable, safe, on every target, no Java counterpart yet |
+| 2199 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -83,6 +83,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::vec::Vec` | 35 of 44 | 35 of 66 |
 | `bool` | 2 of 2 | 2 of 4 |
 | `char` | 41 of 44 | 41 of 47 |
+| `core::alloc::Layout` | 9 of 10 | 9 of 16 |
+| `core::alloc::LayoutError` | 0 of 0 | 0 of 0 |
 | `core::ascii::EscapeDefault` | 0 of 0 | 0 of 0 |
 | `core::cell::BorrowError` | 0 of 0 | 0 of 0 |
 | `core::cell::BorrowMutError` | 0 of 0 | 0 of 0 |
@@ -2645,6 +2647,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` |  |
 | `char::to_lowercase` | `dev.rjc.rust.primitive.Char.toLowercase` |  |
 | `char::to_uppercase` | `dev.rjc.rust.primitive.Char.toUppercase` |  |
+| `core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
+| `core::alloc::Layout::align` | `dev.rjc.rust.core.alloc.Layout.align` |  |
+| `core::alloc::Layout::align_to` | `dev.rjc.rust.core.alloc.Layout.alignTo` |  |
+| `core::alloc::Layout::array` | `dev.rjc.rust.core.alloc.Layout.array` | adapted: the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32> |
+| `core::alloc::Layout::extend` | `dev.rjc.rust.core.alloc.Layout.extend` |  |
+| `core::alloc::Layout::for_value` | `dev.rjc.rust.core.alloc.Layout.forValue` | adapted: a String, a slice, an array or a Place stands for what it refers to; a value whose layout its class does not say is refused |
+| `core::alloc::Layout::from_size_align` | `dev.rjc.rust.core.alloc.Layout.fromSizeAlign` |  |
+| `core::alloc::Layout::new` | `dev.rjc.rust.core.alloc.Layout.Layout` | adapted: the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32> |
+| `core::alloc::Layout::pad_to_align` | `dev.rjc.rust.core.alloc.Layout.padToAlign` |  |
+| `core::alloc::Layout::size` | `dev.rjc.rust.core.alloc.Layout.size` |  |
+| `core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
 | `core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
 | `core::ascii::escape_default` | `dev.rjc.rust.primitive.U8.escapeAscii` |  |
 | `core::cell::BorrowError` | `dev.rjc.rust.core.cell.BorrowError` |  |
@@ -2763,6 +2776,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.RcWeak.clone` | part: alloc::rc::Weak |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.Arc.clone` | part: alloc::sync::Arc |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.ArcWeak.clone` | part: alloc::sync::Weak |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.alloc.Layout.clone` | part: core::alloc::Layout |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.alloc.LayoutError.clone` | part: core::alloc::LayoutError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.cell.RefCell.clone` | part: core::cell::RefCell; adapted: T: Clone is the clone of a library value; a class of the program has none |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | part: core::char::DecodeUtf16Error |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | part: core::char::ParseCharError |
@@ -3113,6 +3128,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.boxed.Box.eq` | part: alloc::boxed::Box |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.rc.Rc.eq` | part: alloc::rc::Rc |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.sync.Arc.eq` | part: alloc::sync::Arc |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.alloc.Layout.eq` | part: core::alloc::Layout |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.alloc.LayoutError.eq` | part: core::alloc::LayoutError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cell.RefCell.eq` | part: core::cell::RefCell |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | part: core::char::DecodeUtf16Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | part: core::char::ParseCharError |
@@ -5334,8 +5351,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::repeat_with` | `dev.rjc.rust.core.iter.sources.RepeatWith.repeatWith` |  |
 | `core::iter::successors` | `dev.rjc.rust.core.iter.sources.Successors.successors` |  |
 | `core::iter::zip` | `dev.rjc.rust.core.iter.adapters.Zip.zip` |  |
+| `core::mem::align_of` | `dev.rjc.rust.core.mem.Mem.alignOf` | adapted: the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32> |
+| `core::mem::align_of_val` | `dev.rjc.rust.core.mem.Mem.alignOfVal` | adapted: a String, a slice, an array or a Place stands for what it refers to; a value whose layout its class does not say is refused |
 | `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | adapted: native code frees the value here; on the JVM it ends the handles of an Rc or an Arc in the value, the garbage collector frees the memory, and Java does not refuse a later use |
+| `core::mem::needs_drop` | `dev.rjc.rust.core.mem.Mem.needsDrop` | adapted: the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32> |
 | `core::mem::replace` | `dev.rjc.rust.core.mem.Mem.replace` | adapted: the &mut is a Place |
+| `core::mem::size_of` | `dev.rjc.rust.core.mem.Mem.sizeOf` | adapted: the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32> |
+| `core::mem::size_of_val` | `dev.rjc.rust.core.mem.Mem.sizeOfVal` | adapted: a String, a slice, an array or a Place stands for what it refers to; a value whose layout its class does not say is refused |
 | `core::mem::swap` | `dev.rjc.rust.core.mem.Mem.swap` | adapted: each &mut is a Place |
 | `core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
 | `core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
@@ -8141,6 +8163,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU64` | part: Vec<u64> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecUSize` | part: Vec<usize> |
+| `impl core::clone::Clone for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
+| `impl core::clone::Clone for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
 | `impl core::clone::Clone for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::clone::Clone for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::clone::Clone for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
@@ -8241,6 +8265,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
 | `impl core::cmp::Eq for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::Eq for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::cmp::Eq for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
+| `impl core::cmp::Eq for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
 | `impl core::cmp::Eq for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::cmp::Eq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
 | `impl core::cmp::Eq for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
@@ -8324,6 +8350,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
 | `impl core::cmp::PartialEq for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::PartialEq for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::cmp::PartialEq for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
+| `impl core::cmp::PartialEq for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
 | `impl core::cmp::PartialEq for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::cmp::PartialEq for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
 | `impl core::cmp::PartialEq for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
@@ -8752,11 +8780,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::default::Default for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::default::Default for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::error::Error for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
 | `impl core::fmt::Debug for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
 | `impl core::fmt::Debug for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
 | `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
 | `impl core::fmt::Display for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
+| `impl core::fmt::Display for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
 | `impl core::fmt::Display for core::cell::BorrowError` | `dev.rjc.rust.core.cell.BorrowError` |  |
 | `impl core::fmt::Display for core::cell::BorrowMutError` | `dev.rjc.rust.core.cell.BorrowMutError` |  |
 | `impl core::fmt::Display for core::cell::Ref<'_, T>` | `dev.rjc.rust.core.cell.Ref` |  |
@@ -8780,6 +8810,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for std::sync::mpsc::TryRecvError` | `dev.rjc.rust.std.sync.mpsc.TryRecvError` |  |
 | `impl core::fmt::Display for std::sync::mpsc::TrySendError<T>` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
 | `impl core::fmt::Display for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
+| `impl core::hash::Hash for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9508,6 +9539,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::TrustedLen for core::slice::RChunksMut<'_, T>` | `dev.rjc.rust.core.slice.RChunksMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::slice::Windows<'_, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::str::Bytes<'_>` | `dev.rjc.rust.core.str.iter.StrBytes` | unstable trusted_len |
+| `impl core::marker::Copy for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::marker::Copy for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvError` | `dev.rjc.rust.std.sync.mpsc.RecvError` |  |
 | `impl core::marker::Copy for std::sync::mpsc::RecvTimeoutError` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError` |  |
@@ -16021,6 +16053,15 @@ the method or its class; an unstated difference fails the gate.
 | `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `char::to_lowercase` | `dev.rjc.rust.primitive.Char.toLowercase` | `ToLowercase(int)` | `ToLowercase(int)` | same |
 | `char::to_uppercase` | `dev.rjc.rust.primitive.Char.toUppercase` | `ToUppercase(int)` | `ToUppercase(int)` | same |
+| `core::alloc::Layout::align` | `dev.rjc.rust.core.alloc.Layout.align` | `long()` | `long()` | same |
+| `core::alloc::Layout::align_to` | `dev.rjc.rust.core.alloc.Layout.alignTo` | `Result<Layout, LayoutError>(long)` | `Result<Layout,LayoutError>(long)` | same |
+| `core::alloc::Layout::array` | `dev.rjc.rust.core.alloc.Layout.array` | `Result<Layout, LayoutError>(long)` | `Result<Layout,LayoutError>(Class<T>, long)` | differs, stated |
+| `core::alloc::Layout::extend` | `dev.rjc.rust.core.alloc.Layout.extend` | `Result<Tuple2<Layout, Long>, LayoutError>(Layout)` | `Result<Tuple2<Layout,Long>,LayoutError>(Layout)` | same |
+| `core::alloc::Layout::for_value` | `dev.rjc.rust.core.alloc.Layout.forValue` | `Layout(T)` | `Layout(T)` | same |
+| `core::alloc::Layout::from_size_align` | `dev.rjc.rust.core.alloc.Layout.fromSizeAlign` | `Result<Layout, LayoutError>(long, long)` | `Result<Layout,LayoutError>(long, long)` | same |
+| `core::alloc::Layout::new` | `dev.rjc.rust.core.alloc.Layout.Layout` | `new()` | `new(Class<T>)` | differs, stated |
+| `core::alloc::Layout::pad_to_align` | `dev.rjc.rust.core.alloc.Layout.padToAlign` | `Layout()` | `Layout()` | same |
+| `core::alloc::Layout::size` | `dev.rjc.rust.core.alloc.Layout.size` | `long()` | `long()` | same |
 | `core::ascii::escape_default` | `dev.rjc.rust.primitive.U8.escapeAscii` | `AsciiEscapeDefault(byte)` | `AsciiEscapeDefault(byte)` | same |
 | `core::cell::Cell::get` | `dev.rjc.rust.core.cell.Cell.get` | `T()` | `T()` | same |
 | `core::cell::Cell::get_mut` | `dev.rjc.rust.core.cell.Cell.getMut` | `T()` | `Place<T>()` | differs, stated |
@@ -16067,6 +16108,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU64.clone` | `VecU64()` | `VecU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU8.clone` | `VecU8()` | `VecU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecUSize.clone` | `VecUSize()` | `VecUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.alloc.Layout.clone` | `Layout()` | `Layout()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.alloc.LayoutError.clone` | `LayoutError()` | `LayoutError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.cell.RefCell.clone` | `RefCell<T>()` | `RefCell<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | `DecodeUtf16Error()` | `DecodeUtf16Error()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | `ParseCharError()` | `ParseCharError()` | same |
@@ -16389,6 +16432,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU64.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU8.eq` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecUSize.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.alloc.Layout.eq` | `boolean(Layout)` | `boolean(Layout)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.alloc.LayoutError.eq` | `boolean(LayoutError)` | `boolean(LayoutError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cell.RefCell.eq` | `boolean(RefCell<T>)` | `boolean(RefCell<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.DecodeUtf16Error.eq` | `boolean(DecodeUtf16Error)` | `boolean(DecodeUtf16Error)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.char_.ParseCharError.eq` | `boolean(ParseCharError)` | `boolean(ParseCharError)` | same |
@@ -18655,8 +18700,13 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::repeat_with` | `dev.rjc.rust.core.iter.sources.RepeatWith.repeatWith` | `RepeatWith<Supplier<A>>(Supplier<A>)` | `RepeatWith<T>(Supplier<T>)` | differs, stated |
 | `core::iter::successors` | `dev.rjc.rust.core.iter.sources.Successors.successors` | `Successors<T, Function<T, Option<T>>>(Option<T>, Function<T, Option<T>>)` | `Successors<T>(Option<T>, Function<T,Option<T>>)` | differs, stated |
 | `core::iter::zip` | `dev.rjc.rust.core.iter.adapters.Zip.zip` | `no rule: A::IntoIter: associated type; B::IntoIter: associated type` | `Zip<T,U,A,B>(IntoIterator<T,A>, IntoIterator<U,B>)` | differs, stated |
+| `core::mem::align_of` | `dev.rjc.rust.core.mem.Mem.alignOf` | `long()` | `long(Class<T>)` | differs, stated |
+| `core::mem::align_of_val` | `dev.rjc.rust.core.mem.Mem.alignOfVal` | `long(T)` | `long(T)` | same |
 | `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | `void(T)` | `void(T)` | same |
+| `core::mem::needs_drop` | `dev.rjc.rust.core.mem.Mem.needsDrop` | `boolean()` | `boolean(Class<T>)` | differs, stated |
 | `core::mem::replace` | `dev.rjc.rust.core.mem.Mem.replace` | `T(T, T)` | `T(Place<T>, T)` | differs, stated |
+| `core::mem::size_of` | `dev.rjc.rust.core.mem.Mem.sizeOf` | `long()` | `long(Class<T>)` | differs, stated |
+| `core::mem::size_of_val` | `dev.rjc.rust.core.mem.Mem.sizeOfVal` | `long(T)` | `long(T)` | same |
 | `core::mem::swap` | `dev.rjc.rust.core.mem.Mem.swap` | `void(T, T)` | `void(Place<T>, Place<T>)` | differs, stated |
 | `core::net::IpAddr::is_ipv4` | `dev.rjc.rust.core.net.IpAddr.isIpv4` | `boolean()` | `boolean()` | same |
 | `core::net::IpAddr::is_ipv6` | `dev.rjc.rust.core.net.IpAddr.isIpv6` | `boolean()` | `boolean()` | same |
@@ -24455,7 +24505,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1605 exactly and 3408 with notes; 14885 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1607 exactly and 3415 with notes; 14876 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -24466,8 +24516,8 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `__m128i` | 43 |
 | `__m128` | 37 |
 | `__m256i` | 36 |
+| `never` | 36 |
 | `__m128d` | 35 |
-| `never` | 35 |
 | `__m512i` | 34 |
 | `v128` | 29 |
 | `m128i` | 27 |

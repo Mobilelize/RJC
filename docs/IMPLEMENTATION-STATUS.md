@@ -4,6 +4,11 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Layout and sizes (2026-12-16)
+
+New in Java and in native code: `Layout`, `LayoutError`, `Mem.sizeOf`, `alignOf`, `sizeOfVal`, `alignOfVal`, `needsDrop`. Tests: `RustLayoutTest`,
+example `LayoutForms`. The limits are in D-2026-12-16-24.
+
 ### Channels (2026-12-16)
 
 New in Java: `Mpsc.channel`, `Mpsc.syncChannel`, their ends, iterators and errors. Test: `RustMpscTest`. The limits are in

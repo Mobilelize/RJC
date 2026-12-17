@@ -18,6 +18,7 @@ no command line of its own.
 import generate_cases
 from generate_cases import Case, Member
 import generate_families as families
+import generate_layout
 
 JAVA = families.JAVA
 TEST = families.TEST.with_name("RustCoreTest.java")
@@ -92,6 +93,7 @@ _MEMBERS = {
          "T old = dest.get();\n        dest.set(src);\n        return old;"),
         (["core::mem::drop"], "native code frees the value here; on the JVM it ends the handles of an Rc or an Arc in the value, the garbage collector frees the memory, and Java does not refuse a later use",
          "public static <T> void drop(T _x)", "Counted.drop(_x);"),
+        *generate_layout.MEM,
     ],
     "Cmp": [
         (["core::cmp::min"], "", "public static <T extends Comparable<? super T>> T min(T v1, T v2)",
@@ -135,7 +137,7 @@ def module_class(name, module, about):
 public final class {name} {{
     private {name}() {{}}
 
-{body(name)}
+{generate_layout.java_table() + chr(10) if name == "Mem" else ""}{body(name)}
 }}
 """
 
@@ -313,6 +315,7 @@ NATIVE = (
     ("Mem", "swap", 2, False, ["T"], ["a0: &mut T", "a1: &mut T"], "()", "core::mem::swap(a0, a1)", False),
     ("Mem", "replace", 2, False, ["T"], ["a0: &mut T", "a1: T"], "T", "core::mem::replace(a0, a1)", "rest"),
     ("Mem", "drop", 1, False, ["T"], ["a0: T"], "()", "core::mem::drop(a0)", True),
+    *generate_layout.MEM_NATIVE,
     ("Cmp", "min", 2, False, ["T: Ord"], ["a0: T", "a1: T"], "T", "core::cmp::min(a0, a1)", True),
     ("Cmp", "max", 2, False, ["T: Ord"], ["a0: T", "a1: T"], "T", "core::cmp::max(a0, a1)", True),
     ("Cmp", "minBy", 3, False, ["T: Copy", "F: FnOnce(T, T) -> core::cmp::Ordering"], ["a0: T", "a1: T", "a2: F"], "T",
@@ -330,7 +333,7 @@ NATIVE = (
 # Functions that only move or read a value: nothing in them panics. The others run a closure, an
 # order of the program's own type, or drop a value.
 PLAIN = {"continue_", "break_", "isBreak", "isContinue", "<init>", "get", "getMut", "swap", "blackBox", "spinLoop",
-         "ready", "pending", "isReady", "isPending"}
+         "ready", "pending", "isReady", "isPending", "sizeOf", "alignOf", "sizeOfVal", "alignOfVal", "needsDrop"}
 
 
 def native_rows():

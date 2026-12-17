@@ -2494,7 +2494,8 @@ public final class RustKernelEmitter {
                     // A value that holds an owned value (a Result of a String) is owned too: it is
                     // lent as &mut and moved where Rust moves it, never copied.
                     // So is one that holds a &mut (an Option of a Place): a &mut is not Copy.
-                    if (access == RustValue.Access.COPY && (value.owned() || value.access() == RustValue.Access.REBORROW)) {
+                    // A class literal only names its type: PhantomData is Copy for every type.
+                    if (access == RustValue.Access.COPY && !name.equals("java.lang.Class") && (value.owned() || value.access() == RustValue.Access.REBORROW)) {
                         access = RustValue.Access.OWNED;
                     }
                     unassigned |= value.initial().equals(RustValue.ASSIGNED);
@@ -2668,6 +2669,11 @@ public final class RustKernelEmitter {
          * expression is not such a use.
          */
         private Expr rustLibrary(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            // int.class stands for Rust's type i32: a PhantomData<i32>, from which rustc infers a type argument.
+            if (expression instanceof MemberSelectTree literal && literal.getIdentifier().contentEquals("class")) {
+                if (!(valueType(typeOf(expression)) instanceof RustValue type)) throw unsupported(expression, "this class stands for no Rust type in native code");
+                return new StaticCall("__rjc_class::" + type.rust().substring(type.rust().indexOf('<')), new Signature(type, List.of()), List.of());
+            }
             if ((expression instanceof IdentifierTree || expression instanceof MemberSelectTree)
                     && element(expression) instanceof VariableElement field
                     && field.getEnclosingElement() instanceof TypeElement owner && rustClass(owner, expression)) {
@@ -2698,6 +2704,8 @@ public final class RustKernelEmitter {
                     // A type parameter of a generic value (a tuple's component): the Rust function is
                     // generic too, so the argument's own type, as javac attributed it, is the parameter's.
                     var expected = valueType(declared.getKind() == TypeKind.TYPEVAR ? typeOf(given) : declared);
+                    // A constructor with a type parameter of its own (new Layout(int.class)): the argument says it.
+                    if (expected == null && !constructor.getTypeParameters().isEmpty()) expected = valueType(typeOf(given));
                     if (expected == null) throw unsupported(creation, "this constructor parameter type has no native form");
                     var passed = intrinsic.moves.moves(index) ? ownedLocal(given, names) : null;
                     var value = passed != null ? new Read(passed) : scalar(given, names, callees);

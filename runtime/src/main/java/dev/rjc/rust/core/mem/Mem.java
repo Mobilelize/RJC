@@ -3,6 +3,8 @@ package dev.rjc.rust.core.mem;
 
 import dev.rjc.rust.alloc.rc.Rc;
 import dev.rjc.rust.alloc.sync.Arc;
+import dev.rjc.rust.alloc.vec.VecI32;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -12,6 +14,90 @@ import dev.rjc.upstream.Rust;
  */
 public final class Mem {
     private Mem() {}
+
+    /**
+     * The layout of the Rust type that a class stands for: size << 6 | alignment << 1 | whether it needs a drop. The
+     * library types have that of the pinned rustc on a system with 64 bits.
+     */
+    private static int known(String name) {
+        return switch (name) {
+            case "dev.rjc.rust.primitive.Tuple0" -> 2;
+            case "byte", "java.lang.Byte", "dev.rjc.rust.primitive.I8", "dev.rjc.rust.primitive.U8", "boolean", "java.lang.Boolean", "dev.rjc.rust.primitive.Bool",
+                "dev.rjc.rust.core.cmp.Ordering", "dev.rjc.rust.core.sync.atomic.AtomicBool", "dev.rjc.rust.core.sync.atomic.AtomicI8", "dev.rjc.rust.core.sync.atomic.AtomicU8",
+                "dev.rjc.rust.core.num.nonzero.NonZeroI8", "dev.rjc.rust.core.num.wrapping.WrappingI8", "dev.rjc.rust.core.num.saturating.SaturatingI8", "dev.rjc.rust.core.num.nonzero.NonZeroU8",
+                "dev.rjc.rust.core.num.wrapping.WrappingU8", "dev.rjc.rust.core.num.saturating.SaturatingU8" -> 66;
+            case "dev.rjc.rust.core.ops.range.RangeI8", "dev.rjc.rust.core.ops.range.RangeU8" -> 130;
+            case "short", "java.lang.Short", "dev.rjc.rust.primitive.I16", "char", "java.lang.Character", "dev.rjc.rust.primitive.U16",
+                "dev.rjc.rust.core.sync.atomic.AtomicI16", "dev.rjc.rust.core.sync.atomic.AtomicU16", "dev.rjc.rust.core.num.nonzero.NonZeroI16", "dev.rjc.rust.core.num.wrapping.WrappingI16",
+                "dev.rjc.rust.core.num.saturating.SaturatingI16", "dev.rjc.rust.core.num.nonzero.NonZeroU16", "dev.rjc.rust.core.num.wrapping.WrappingU16", "dev.rjc.rust.core.num.saturating.SaturatingU16" -> 132;
+            case "dev.rjc.rust.core.ops.range.RangeInclusiveI8", "dev.rjc.rust.core.ops.range.RangeInclusiveU8" -> 194;
+            case "dev.rjc.rust.core.net.Ipv4Addr" -> 258;
+            case "dev.rjc.rust.core.ops.range.RangeI16", "dev.rjc.rust.core.ops.range.RangeU16" -> 260;
+            case "int", "java.lang.Integer", "dev.rjc.rust.primitive.I32", "dev.rjc.rust.primitive.U32", "float", "java.lang.Float", "dev.rjc.rust.primitive.F32",
+                "dev.rjc.rust.primitive.Char", "dev.rjc.rust.core.sync.atomic.AtomicI32", "dev.rjc.rust.core.sync.atomic.AtomicU32", "dev.rjc.rust.core.num.nonzero.NonZeroI32",
+                "dev.rjc.rust.core.num.wrapping.WrappingI32", "dev.rjc.rust.core.num.saturating.SaturatingI32", "dev.rjc.rust.core.num.nonzero.NonZeroU32", "dev.rjc.rust.core.num.wrapping.WrappingU32",
+                "dev.rjc.rust.core.num.saturating.SaturatingU32" -> 264;
+            case "dev.rjc.rust.core.net.SocketAddrV4", "dev.rjc.rust.core.ops.range.RangeInclusiveI16", "dev.rjc.rust.core.ops.range.RangeInclusiveU16" -> 388;
+            case "dev.rjc.rust.core.ops.range.RangeI32", "dev.rjc.rust.core.ops.range.RangeU32" -> 520;
+            case "long", "java.lang.Long", "dev.rjc.rust.primitive.I64", "dev.rjc.rust.primitive.ISize", "dev.rjc.rust.primitive.U64", "dev.rjc.rust.primitive.USize", "double",
+                "java.lang.Double", "dev.rjc.rust.primitive.F64", "dev.rjc.rust.core.sync.atomic.AtomicI64", "dev.rjc.rust.core.sync.atomic.AtomicIsize", "dev.rjc.rust.core.sync.atomic.AtomicU64",
+                "dev.rjc.rust.core.sync.atomic.AtomicUsize", "dev.rjc.rust.core.num.nonzero.NonZeroI64", "dev.rjc.rust.core.num.wrapping.WrappingI64", "dev.rjc.rust.core.num.saturating.SaturatingI64",
+                "dev.rjc.rust.core.num.nonzero.NonZeroISize", "dev.rjc.rust.core.num.wrapping.WrappingISize", "dev.rjc.rust.core.num.saturating.SaturatingISize", "dev.rjc.rust.core.num.nonzero.NonZeroU64",
+                "dev.rjc.rust.core.num.wrapping.WrappingU64", "dev.rjc.rust.core.num.saturating.SaturatingU64", "dev.rjc.rust.core.num.nonzero.NonZeroUSize", "dev.rjc.rust.core.num.wrapping.WrappingUSize",
+                "dev.rjc.rust.core.num.saturating.SaturatingUSize" -> 528;
+            case "dev.rjc.rust.alloc.boxed.Box", "dev.rjc.rust.alloc.rc.Rc", "dev.rjc.rust.alloc.rc.RcWeak", "dev.rjc.rust.alloc.sync.Arc", "dev.rjc.rust.alloc.sync.ArcWeak" -> 529;
+            case "dev.rjc.rust.core.ops.range.RangeInclusiveI32", "dev.rjc.rust.core.ops.range.RangeInclusiveU32" -> 776;
+            case "dev.rjc.rust.core.net.Ipv6Addr" -> 1026;
+            case "dev.rjc.rust.core.time.Duration", "dev.rjc.rust.std.time.Instant", "dev.rjc.rust.core.alloc.Layout", "dev.rjc.rust.core.ops.range.RangeI64",
+                "dev.rjc.rust.core.ops.range.RangeISize", "dev.rjc.rust.core.ops.range.RangeU64", "dev.rjc.rust.core.ops.range.RangeUSize" -> 1040;
+            case "dev.rjc.rust.primitive.U128", "dev.rjc.rust.primitive.I128", "dev.rjc.rust.core.num.nonzero.NonZeroU128", "dev.rjc.rust.core.num.wrapping.WrappingU128",
+                "dev.rjc.rust.core.num.saturating.SaturatingU128", "dev.rjc.rust.core.num.nonzero.NonZeroI128", "dev.rjc.rust.core.num.wrapping.WrappingI128", "dev.rjc.rust.core.num.saturating.SaturatingI128" -> 1056;
+            case "dev.rjc.rust.core.net.IpAddr" -> 1090;
+            case "dev.rjc.rust.core.ops.range.RangeInclusiveI64", "dev.rjc.rust.core.ops.range.RangeInclusiveISize", "dev.rjc.rust.core.ops.range.RangeInclusiveU64",
+                "dev.rjc.rust.core.ops.range.RangeInclusiveUSize" -> 1552;
+            case "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8", "dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8", "dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8", "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16",
+                "dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16", "dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16", "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32", "dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32",
+                "dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32", "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64", "dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64", "dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64",
+                "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize", "dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize", "dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize",
+                "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8", "dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8", "dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8", "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16",
+                "dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16", "dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16", "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32", "dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32",
+                "dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32", "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64", "dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64", "dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64",
+                "dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize", "dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize", "dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize", "dev.rjc.rust.alloc.vec.VecI8",
+                "dev.rjc.rust.alloc.collections.linked_list.LinkedListI8", "dev.rjc.rust.alloc.vec.VecI16", "dev.rjc.rust.alloc.collections.linked_list.LinkedListI16", "dev.rjc.rust.alloc.vec.VecI32",
+                "dev.rjc.rust.alloc.collections.linked_list.LinkedListI32", "dev.rjc.rust.alloc.vec.VecI64", "dev.rjc.rust.alloc.collections.linked_list.LinkedListI64", "dev.rjc.rust.alloc.vec.VecISize",
+                "dev.rjc.rust.alloc.collections.linked_list.LinkedListISize", "dev.rjc.rust.alloc.vec.VecU8", "dev.rjc.rust.alloc.collections.linked_list.LinkedListU8", "dev.rjc.rust.alloc.vec.VecU16",
+                "dev.rjc.rust.alloc.collections.linked_list.LinkedListU16", "dev.rjc.rust.alloc.vec.VecU32", "dev.rjc.rust.alloc.collections.linked_list.LinkedListU32", "dev.rjc.rust.alloc.vec.VecU64",
+                "dev.rjc.rust.alloc.collections.linked_list.LinkedListU64", "dev.rjc.rust.alloc.vec.VecUSize", "dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize", "dev.rjc.rust.alloc.vec.VecF32",
+                "dev.rjc.rust.alloc.collections.linked_list.LinkedListF32", "dev.rjc.rust.alloc.vec.VecF64", "dev.rjc.rust.alloc.collections.linked_list.LinkedListF64", "dev.rjc.rust.alloc.string.RustString" -> 1553;
+            case "dev.rjc.rust.core.net.SocketAddrV6" -> 1800;
+            case "dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64",
+                "dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32",
+                "dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32", "dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64" -> 2065;
+            case "dev.rjc.rust.std.collections.hash_set.HashSetI8", "dev.rjc.rust.std.collections.hash_map.HashMapI8", "dev.rjc.rust.std.collections.hash_set.HashSetI16", "dev.rjc.rust.std.collections.hash_map.HashMapI16",
+                "dev.rjc.rust.std.collections.hash_set.HashSetI32", "dev.rjc.rust.std.collections.hash_map.HashMapI32", "dev.rjc.rust.std.collections.hash_set.HashSetI64", "dev.rjc.rust.std.collections.hash_map.HashMapI64",
+                "dev.rjc.rust.std.collections.hash_set.HashSetISize", "dev.rjc.rust.std.collections.hash_map.HashMapISize", "dev.rjc.rust.std.collections.hash_set.HashSetU8", "dev.rjc.rust.std.collections.hash_map.HashMapU8",
+                "dev.rjc.rust.std.collections.hash_set.HashSetU16", "dev.rjc.rust.std.collections.hash_map.HashMapU16", "dev.rjc.rust.std.collections.hash_set.HashSetU32", "dev.rjc.rust.std.collections.hash_map.HashMapU32",
+                "dev.rjc.rust.std.collections.hash_set.HashSetU64", "dev.rjc.rust.std.collections.hash_map.HashMapU64", "dev.rjc.rust.std.collections.hash_set.HashSetUSize", "dev.rjc.rust.std.collections.hash_map.HashMapUSize" -> 3089;
+            default -> throw new IllegalArgumentException("no Rust layout is known for " + name);
+        };
+    }
+
+    private static final String SLICE = "dev.rjc.rust.primitive.slice.Slice";
+
+    /** The class of the items of a slice or an array, or null for any other value. */
+    private static String items(Object value) {
+        String name = value.getClass().getName();
+        if (value instanceof String) return "byte";
+        if (value.getClass().isArray()) return value.getClass().getComponentType().getName();
+        if (!name.startsWith(SLICE)) return null;
+        name = name.substring(SLICE.length());
+        return "dev.rjc.rust.primitive." + (name.startsWith("Mut") ? name.substring(3) : name);
+    }
+
+    private static long count(Object value) {
+        if (value instanceof String text) return text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+        return value.getClass().isArray() ? java.lang.reflect.Array.getLength(value) : ((IntoIterator<?, ?>) value).intoIter().sizeHint()._0();
+    }
 
     /**
      * {@code core::mem::swap}.
@@ -42,5 +128,54 @@ public final class Mem {
     @Rust(value = "core::mem::drop", adapted = "native code frees the value here; on the JVM it ends the handles of an Rc or an Arc in the value, the garbage collector frees the memory, and Java does not refuse a later use")
     public static <T> void drop(T _x) {
         Counted.drop(_x);
+    }
+
+    /**
+     * {@code core::mem::size_of}.
+     * <p>the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32>.
+     */
+    @Rust(value = "core::mem::size_of", adapted = "the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32>")
+    public static <T> long sizeOf(Class<T> type) {
+        return known(type.getName()) >> 6;
+    }
+
+    /**
+     * {@code core::mem::align_of}.
+     * <p>the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32>.
+     */
+    @Rust(value = "core::mem::align_of", adapted = "the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32>")
+    public static <T> long alignOf(Class<T> type) {
+        return known(type.getName()) >> 1 & 31;
+    }
+
+    /**
+     * {@code core::mem::size_of_val}.
+     * <p>a String, a slice, an array or a Place stands for what it refers to; a value whose layout its class does not say is refused.
+     */
+    @Rust(value = "core::mem::size_of_val", adapted = "a String, a slice, an array or a Place stands for what it refers to; a value whose layout its class does not say is refused")
+    public static <T> long sizeOfVal(T val) {
+        if (val instanceof Place<?> place) return sizeOfVal(place.get());
+        String items = items(val);
+        return items == null ? sizeOf(val.getClass()) : count(val) * (known(items) >> 6);
+    }
+
+    /**
+     * {@code core::mem::align_of_val}.
+     * <p>a String, a slice, an array or a Place stands for what it refers to; a value whose layout its class does not say is refused.
+     */
+    @Rust(value = "core::mem::align_of_val", adapted = "a String, a slice, an array or a Place stands for what it refers to; a value whose layout its class does not say is refused")
+    public static <T> long alignOfVal(T val) {
+        if (val instanceof Place<?> place) return alignOfVal(place.get());
+        String items = items(val);
+        return known(items == null ? val.getClass().getName() : items) >> 1 & 31;
+    }
+
+    /**
+     * {@code core::mem::needs_drop}.
+     * <p>the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32>.
+     */
+    @Rust(value = "core::mem::needs_drop", adapted = "the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32>")
+    public static <T> boolean needsDrop(Class<T> type) {
+        return (known(type.getName()) & 1) != 0;
     }
 }

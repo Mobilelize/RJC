@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-24 — Layout, and a class as Rust's type argument
+
+`Layout` and `LayoutError` of `core::alloc`, and `Mem.sizeOf`, `alignOf`, `sizeOfVal`, `alignOfVal`, `needsDrop` of `core::mem`
+(`tools/generators/generate_layout.py`), on the JVM and in native code.
+
+- **A class stands for a type:** Rust's `Layout::new::<i32>()` is `new Layout(int.class)`. In native code a class literal is a
+  `PhantomData<i32>`, from which rustc infers the type argument; `Class<T>` is a Copy type in the table of native types. Later functions
+  with a type argument can use the same.
+- **On the JVM** the layouts are a table of 185 Rust types, by class name, so that no class is loaded for it. The test compares each one with
+  rustc. It holds for the pinned rustc and 64 bits: Rust does not promise the layout of its library types.
+- **Refused in both:** a type whose layout its Java class does not say, such as `Option<T>`, a tuple or a program's own class. Native code fails the
+  build, by the trait `RjcLayout` that the types of the table alone have; the JVM throws an IllegalArgumentException.
+- **Values:** `forValue` of a String, a slice or an array is the layout of what it refers to, and of a Place that of its value.
+- **Compiler:** a Copy value is lent as `&` where a wrapper takes `&T` of any type; a constructor may have a type parameter of its own.
+- **Limits:** `HashMapI32.class` and `Rc.class`, generic classes, work on the JVM only; their values work in both. `SystemTime` is left out, as its
+  layout is another one on Windows.
+
+Members callable from native code: 10,862 to 10,882, with two entries that only the compiler uses. No speed was measured.
+
 ### D-2026-12-16-23 — The channels of std::sync::mpsc
 
 `Mpsc.channel` and `Mpsc.syncChannel` with `Sender`, `SyncSender`, `Receiver`, its three iterators and the five errors
