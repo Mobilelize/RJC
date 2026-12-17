@@ -170,4 +170,4 @@ A signal says which recipe to read first. A port is done when its rustc comparis
 | rustc E0405 "cannot find trait RjcItem" in a packaged program | Name RjcItem only in wrappers that call RjcItem::java( (the compiler adds the trait on that call); tools/test_native_table.py checks it. |
 | javac "cannot find symbol import dev.rjc.runtime.X" in the generated bindings | A runtime support class used by generated classes must be staged (NativeJarPackager.supportClasses). |
 | A patch script writes a real line break into a Python f-string | In a patch file, code that should contain \n must escape it, or the generator no longer parses. |
-| A helper or entry with a library value is refused | Entries keep boundary types; helpers take values and lend owned ones (D-2026-12-10-28). |
+| A helper or entry with a library value is refused | Entries keep boundary types; helpers take values and lend owned ones (D-2026-12-10-28), and return what they made (D-2026-12-17-02). |

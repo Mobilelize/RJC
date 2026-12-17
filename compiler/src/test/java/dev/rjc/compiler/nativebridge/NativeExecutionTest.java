@@ -92,6 +92,7 @@ class NativeExecutionTest {
                 new Example("values/TimeForms.java", "demo.nativejar.values.TimeFormsApp", List.of(), List.of("values/TimeFormsApp.java"), false),
                 new Example("values/LayoutForms.java", "demo.nativejar.values.LayoutFormsApp", List.of(), List.of("values/LayoutFormsApp.java"), false),
                 new Example("values/ErrorForms.java", "demo.nativejar.values.ErrorFormsApp", List.of(), List.of("values/ErrorFormsApp.java"), false),
+                new Example("values/HelperResults.java", "demo.nativejar.values.HelperResultsApp", List.of(), List.of("values/HelperResultsApp.java"), false),
                 new Example("values/Atomics.java", "demo.nativejar.values.AtomicsApp", List.of(), List.of("values/AtomicsApp.java"), false),
                 new Example("collections/Disjoint.java", "demo.nativejar.collections.DisjointApp", List.of(), List.of("collections/DisjointApp.java"), false),
                 new Example("iterators/FunctionSources.java", "demo.nativejar.iterators.FunctionSourcesApp", List.of(), List.of("iterators/FunctionSourcesApp.java"), false),

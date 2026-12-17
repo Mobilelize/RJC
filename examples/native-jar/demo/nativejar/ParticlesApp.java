@@ -76,6 +76,8 @@ public final class ParticlesApp {
         try (var tally = new Tally(4); var other = new Tally(-1); var particles = new Particles(2, 1.0)) {
             tally.add(6);
             other.add(1);
+            text.append(tally.findOr(1, 50)).append(' ').append(tally.findOr(2, 50)).append(' ').append(tally.findOr(-1, 50)).append(' ')
+                    .append(tally.nextTotal(5)).append(' ');
             particles.step(1.0);
             text.append(tally.total()).append(' ').append(other.total()).append(' ').append(tally.at(1)).append(' ')
                     .append(particles.steps()).append(' ');

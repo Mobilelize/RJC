@@ -4,6 +4,10 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Helper methods return values that own something (2026-12-17)
+
+A native helper method returns a `Result` with an error, a vector, a box or a text. Example: `HelperResults`. The limits are in D-2026-12-17-02.
+
 ### Errors of input and output (2026-12-17)
 
 New in Java: `IoError` and `ErrorKind`. Test: `RustIoTest`. The limits are in D-2026-12-17-01.

@@ -1210,12 +1210,12 @@ public final class RustKernelEmitter {
                     || !method.getThrows().isEmpty() || method.getBody() == null || symbol.isVarArgs()
                     || !constructor && !asciiIdentifier(method.getName().toString())
                     || !constructor && returned.getKind() != TypeKind.VOID && Primitive.from(returned.getKind()) == null
-                            && recordResult(returned) == null
+                            && recordResult(returned) == null && (exported || ownResult(returned) == null)
                     || symbol.getParameters().stream().anyMatch(parameter -> Primitive.from(parameter.asType().getKind()) == null
                             && (constructor || objectReference(parameter.asType()) == null && carriedType(parameter.asType()) == null
                                     && RustRegionSource.SliceParameter.of(valueType(parameter.asType())) == null))) {
                 throw unsupported(method, "a method of a native object takes primitives, native objects, shared arrays and views, "
-                        + "records, and slices of primitives; its constructor primitives; a method returns a primitive, a record or nothing");
+                        + "records, and slices of primitives; its constructor primitives; a method returns a primitive, a record or nothing, a private one also a Rust library value that it made");
             }
             boolean slices = symbol.getParameters().stream()
                     .anyMatch(parameter -> RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null);
@@ -1233,7 +1233,7 @@ public final class RustKernelEmitter {
                         : carriedType(parameter.asType()) != null ? carriedType(parameter.asType()) : valueType(parameter.asType())));
             }
             Type result = constructor || returned.getKind() == TypeKind.VOID ? UNIT
-                    : returned.getKind().isPrimitive() ? Primitive.from(returned.getKind()) : recordResult(returned);
+                    : returned.getKind().isPrimitive() ? Primitive.from(returned.getKind()) : recordResult(returned) != null ? recordResult(returned) : ownResult(returned);
             if (slices && result instanceof ValueRecord) {
                 throw unsupported(method, "a method of a native object that takes a slice (such as SliceI32) returns no record: "
                         + "use a SharedArray instead of the slice");
@@ -1404,8 +1404,7 @@ public final class RustKernelEmitter {
                 var params = region.parameters().stream()
                         .map(param -> param.name() + ": " + RustRegionSource.type(param.type())).collect(Collectors.joining(", "));
                 String result = RustRegionSource.type(region.signature().result());
-                String declaration = (compact ? "#[no_mangle]\npub extern \"C\" " : "") + "fn " + rustName
-                        + "(" + params + ") -> " + (fallible ? "Result<" + result + ", JavaFault>" : result);
+                String declaration = (compact ? "#[no_mangle]\npub extern \"C\" " : "") + declaration(rustName, params, result, fallible);
                 generated.append(switch (region) {
                     case ScalarRegion simple -> RustRegionSource.scalar(declaration, simple, checked, fallible);
                     case ScalarFlow.Graph flow -> RustRegionSource.flow(declaration, flow, checked, fallible);
@@ -1621,6 +1620,14 @@ public final class RustKernelEmitter {
             if (exported && element(method) instanceof ExecutableElement returning && bundle(returning.getReturnType()) != null) {
                 throw unsupported(method, "a native method returns no record that holds a shared array: the array is only lent to the call");
             }
+            if (element(method) instanceof ExecutableElement made && made.getReturnType().getKind() == TypeKind.DECLARED
+                    && !(exported && textResult(made)) && record(made.getReturnType()) == null && valueType(made.getReturnType()) instanceof RustValue) {
+                if (exported) {
+                    throw unsupported(method, "a native method that Java calls returns a primitive, a String, a record or nothing:"
+                            + " only a private helper method returns another value of Rust's library");
+                }
+                if (helperType(made.getReturnType(), false) == null) throw unsupported(method, BORROWED_HELPER);
+            }
             if (!(element(method) instanceof ExecutableElement symbol)
                     || Primitive.from(symbol.getReturnType().getKind()) == null && !(exported && textResult(symbol))
                             && !(exported && recordResult(symbol.getReturnType()) != null)
@@ -1691,7 +1698,8 @@ public final class RustKernelEmitter {
                     : symbol.getReturnType().getKind().isPrimitive() ? Primitive.from(symbol.getReturnType().getKind())
                     : symbol.getReturnType().getKind() == TypeKind.VOID ? UNIT : helperType(symbol.getReturnType(), false);
             ScalarBody body;
-            if (statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
+            boolean owned = resultType != RustRegionSource.TEXT_RESULT && resultType instanceof RustValue given && given.owned();     // a value given away: the other lowering moves it
+            if (!owned && statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
                     .allMatch(statement -> statement instanceof VariableTree local && local.getInitializer() != null)) {
                 var locals = lowerLocals(statements, names, callees);
                 var value = scalar(ret.getExpression(), names, callees);
@@ -2053,7 +2061,7 @@ public final class RustKernelEmitter {
                 }
                 if (local != null && local.type() instanceof RustValue value && value.owned()) {
                     throw unsupported(expression, "an owned Rust value such as a Vec has one local in native code: "
-                            + "call its methods, but do not copy, return or compare it");
+                            + "call its methods or return it from a helper method, but do not copy or compare it");
                 }
                 if (local != null && (local.type() instanceof Primitive || local.type() instanceof RustValue
                         || sharedArray(typeOf(expression)))) return new Read(local);
@@ -2188,8 +2196,8 @@ public final class RustKernelEmitter {
                 }
                 var returned = target.getReturnType().getKind();
                 Type result = returned == TypeKind.VOID ? UNIT : returned.isPrimitive() ? Primitive.from(returned)
-                        : recordResult(target.getReturnType());
-                if (result == null) throw unsupported(call, "a method of a native object returns a primitive, a record or nothing");
+                        : recordResult(target.getReturnType()) != null ? recordResult(target.getReturnType()) : ownResult(target.getReturnType());
+                if (result == null) throw unsupported(call, "a method of a native object returns a primitive, a record or nothing, a private one also a Rust library value that it made");
                 callees.add(target);
                 return new StaticCall(rustNames.get(target), new Signature(result, parameters), arguments);
             }
@@ -2577,24 +2585,50 @@ public final class RustKernelEmitter {
          * The native type of a Rust library value that a helper method (one native code calls, not
          * an entry) takes or returns, or null. A Copy value (an Option of a primitive, a Bound, a
          * tuple of them) is passed and returned by value, as Java passes its reference to an
-         * immutable object. An owned value (a Vec, a String) is a parameter only, lent as
+         * immutable object. An owned value (a Vec, a Result with an error) as a parameter is lent as
          * {@code &mut}: Java passes the reference, and the callee's changes are the caller's, as
-         * they are through the borrow; rustc refuses keeping it. An owned result is refused: Java
-         * may return the object it was given, which a borrow cannot give back. A borrowed result (a
-         * str, a slice) is refused too: its lifetime would have to be named.
+         * they are through the borrow; rustc refuses keeping it. As a result it is moved out: the
+         * helper gives away a value it made. One that it received is still the caller's, which the
+         * lowering of the return statement refuses. A text is a result too, with the lifetime of the
+         * text parameters ({@link #declaration}). Any other borrow (a slice, an iterator of a
+         * collection) is no result: its lifetime would have to be named.
          */
         private RustValue helperValue(TypeMirror mirror, boolean parameter) {
             if (mirror.getKind().isPrimitive() || !(valueType(mirror) instanceof RustValue value) || value.inferred() && (parameter ? UNNAMED : BORROWED_RESULT).matcher(value.rust()).find()) return null;
             // A borrow (a str, a slice) as a result would need a lifetime the signature does not name.
-            if (value.access() == RustValue.Access.COPY && (parameter || !value.rust().startsWith("&"))) return value;
+            if (value.access() == RustValue.Access.COPY && (parameter || !value.rust().startsWith("&") || value.rust().equals("&str"))) return value;
+            if (!parameter && value.owned() && !BORROWED.matcher(value.rust()).find()) return value;
             if (parameter && value.owned()) return new RustValue("&mut " + value.rust(), "<borrowed parameter>", RustValue.Access.REBORROW);
             return null;
+        }
+
+        /** What a private method of a native object returns besides primitives and records: a Rust library value without a borrow. */
+        private RustValue ownResult(TypeMirror mirror) {
+            return record(mirror) == null && helperValue(mirror, false) instanceof RustValue value && !value.rust().contains("&") ? value : null;
         }
 
         /** A part of a type that only rustc knows: a signature cannot name it. */
         private static final java.util.regex.Pattern UNNAMED = java.util.regex.Pattern.compile("(?<![\\w:'])_(?!\\w)");
         /** In a result also a borrow of something else, whose lifetime would have to be named. */
         private static final java.util.regex.Pattern BORROWED_RESULT = java.util.regex.Pattern.compile("(?<![\\w:])_(?!\\w)");
+
+        private static final String BORROWED_HELPER = "a native helper returns no slice, iterator or guard of a collection: make it where it is used";
+
+        /** A borrow in an owned value that is not of a text, or a part without a name. */
+        private static final java.util.regex.Pattern BORROWED = java.util.regex.Pattern.compile("&(?!str\\b)|'_|(?<![\\w:'])_(?!\\w)");
+
+        /**
+         * The head of a helper, {@code fn name(parameters) -> result}. A text in the result lives as long as the
+         * texts that the helper received, and a constant text longer than that: all of them have the lifetime 'a.
+         */
+        private static String declaration(String name, String parameters, String result, boolean fallible) {
+            boolean text = result.contains("&str");
+            if (text) {
+                parameters = parameters.replace("&str", "&'a str");
+                result = result.replace("&str", "&'a str");
+            }
+            return "fn " + name + (text ? "<'a>" : "") + "(" + parameters + ") -> " + (fallible ? "Result<" + result + ", JavaFault>" : result);
+        }
 
         /** The Rust types that change through a shared reference, or that several handles share. */
         private static final Set<String> SHARED_TYPES = Set.of("dev.rjc.rust.core.cell.Cell", "dev.rjc.rust.core.cell.OnceCell", "dev.rjc.rust.core.cell.RefCell",
@@ -2871,7 +2905,7 @@ public final class RustKernelEmitter {
                     || RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null)) return null;
             Type result = valued ? helperType(target.getReturnType(), false)
                     : target.getReturnType().getKind() == TypeKind.VOID ? UNIT : Primitive.from(target.getReturnType().getKind());
-            if (result == null) throw unsupported(call, "a native helper returns a primitive, a Copy Rust value or nothing");
+            if (result == null) throw unsupported(call, BORROWED_HELPER);
             var arguments = new ArrayList<Expr>();
             var parameters = new ArrayList<Type>();
             var lent = new java.util.HashMap<Local, Boolean>();           // -> whether only to read it

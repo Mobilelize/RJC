@@ -143,12 +143,44 @@ class RustKernelEmitterTest {
         assertTrue(rust.contains("arg0: &mut Vec<i32>"), rust);
         assertTrue(rust.contains("-> Result<core::ops::Bound<i64>, JavaFault>") || rust.contains("-> core::ops::Bound<i64>"), rust);
         assertTrue(rust.contains("(&mut local0"), rust);
-        // A helper may not return an owned value: Java could return the object it was given.
+        // A helper returns no value that it was given: the caller still has it.
         assertThrows(IllegalArgumentException.class, () -> emit(source.replace(" + (bound.equals(bound) ? 0 : 1)", "")
                 .replace("private static Option<Integer> last(VecI32 values) { return values.pop(); }",
                         "private static VecI32 same(VecI32 values) { return values; }\n"
                                 + "    private static Option<Integer> last(VecI32 values) { return values.pop(); }")
                 .replace("fill(values, count);", "fill(values, count); same(values);")));
+    }
+
+    /** A helper gives away a value it made. Not one that it received, and no borrow but a text. */
+    @Test void aHelperReturnsAValueItMade() throws Exception {
+        String head = """
+                import dev.rjc.rust.alloc.vec.VecI32;
+                import dev.rjc.rust.core.cell.Ref;
+                import dev.rjc.rust.core.cell.RefCell;
+                import dev.rjc.rust.core.option.Option;
+                import dev.rjc.rust.core.result.Result;
+                import dev.rjc.rust.std.io.IoError;
+                class Kernels {
+                    private static VecI32 made(int x) { VecI32 values = new VecI32(); values.push(x); return (values); }
+                    private static Result<String, IoError> checked(String text, int x) { return x > 0 ? Result.ok(text) : Result.err(IoError.other("low")); }
+                    private static String name(int x) { return x > 0 ? "yes" : "no"; }
+                """;
+        String rust = emit(head + "    public static long run(int x) { return made(x).len() + (checked(name(x), x).isOk() ? 1 : 0); }\n}\n");
+        assertTrue(rust.contains("return Ok(core::convert::identity(local0));") || rust.contains("return core::convert::identity(local0);"), rust);
+        assertTrue(rust.contains("<'a>(arg0: &'a str, arg1: i32) -> Result<core::result::Result<&'a str, std::io::Error>, JavaFault>"), rust);
+        assertTrue(rust.contains("<'a>(arg0: i32) -> &'a str"), rust);
+        String received = "not one that it received", run = "    public static long run(int x) { VecI32 v = new VecI32(); return ";
+        for (String[] refused : new String[][] {
+                {"    private static VecI32 same(VecI32 v) { return v; }\n" + run + "same(v).len(); }\n}\n", received},
+                {"    private static VecI32 pick(VecI32 v, int x) { VecI32 w = made(x); return x > 0 ? w : v; }\n" + run + "pick(v, x).len(); }\n}\n", received},
+                {"    private static Option<VecI32> kept(VecI32 v) { return Option.some(v); }\n" + run + "kept(v).unwrap().len(); }\n}\n", "uses up a value that the caller"},
+                {"    private static Ref<Integer> look(RefCell<Integer> c) { return c.borrow(); }\n"
+                        + "    public static int run(int x) { RefCell<Integer> c = new RefCell<>(x); Ref<Integer> r = look(c); int k = r.get(); dev.rjc.rust.core.mem.Mem.drop(r); return k; }\n}\n",
+                        "returns no slice, iterator or guard"},
+                {"    public static VecI32 run(int x) { return made(x); }\n}\n", "only a private helper method"}}) {
+            var failure = assertThrows(IllegalArgumentException.class, () -> emit(head + refused[0]), refused[0]);
+            assertTrue(failure.getMessage().contains(refused[1]), failure::getMessage);
+        }
     }
 
     /** A helper's collection belongs to its caller: a call that uses it up is refused before rustc sees it. */

@@ -125,10 +125,7 @@ class NativeJarPackagingTest {
         cases.put("public static int boxed(int x, int y) { Integer sum = dev.rjc.rust.primitive.I32.checkedAdd(x, y).unwrap(); if (sum > 0) { return sum; } return 0; }",
                 "locals require unannotated primitive or Rust library value types");
         cases.put("public static dev.rjc.rust.core.cmp.Ordering exported(int x, int y) { return dev.rjc.rust.primitive.I32.cmp(x, y); }",
-                "expected a static primitive kernel");
-        // A String result crosses the boundary from an entry; inside native code a call returns no owned String.
-        cases.put("private static String inner(String s) { return s; } public static int outer(String s) { return inner(s).length(); }",
-                "expected a static primitive kernel");
+                "only a private helper method returns another value");
         // A Java null is no Rust str.
         cases.put("public static String none(int x) { return null; }", "native expression requires a primitive type without boxing");
         // JVM code may only enter native code through a binding.
@@ -145,6 +142,13 @@ class NativeJarPackagingTest {
                 () -> RustKernelEmitter.translate(entry, true, List.of(), List.of(managed))).getMessage();
         assertTrue(guidance.contains("Mixed.java:5"), guidance);
         assertTrue(guidance.contains("Fix:") && guidance.contains("@dev.rjc.runtime.Jvm"), guidance);
+
+        // A helper gives a text on as a borrow (D-2026-12-17-02); only an entry makes a String for Java.
+        Files.writeString(entry, template.formatted("private static String inner(String s) { return s; } "
+                + "public static long outer(String s) { return dev.rjc.rust.primitive.Str.len(inner(s)); }"));
+        var text = RustKernelEmitter.translate(entry, true, List.of(), List.of(managed));
+        assertTrue(text.rust().contains("<'a>(arg0: &'a str) -> &'a str"), text::rust);
+        assertEquals(List.of("outer", "compute"), text.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
 
         // The explicit boundary makes the same source valid, and @NativeOnly is accepted on native code.
         Files.writeString(entry, template.formatted(
@@ -437,6 +441,10 @@ class NativeJarPackagingTest {
                 "a field of another native object that holds a Rust value or an object is used through the methods");
         cases.put("private long total; public Box(int x) { total = x; } public long pick(Box other, boolean mine) { return (mine ? this : other).total; }",
                 "a field of another native object is used through the local, parameter or field that holds the object");
+        cases.put("private final dev.rjc.rust.alloc.vec.VecI32 held; public Box(int x) { held = new dev.rjc.rust.alloc.vec.VecI32(); } "
+                + "private dev.rjc.rust.alloc.vec.VecI32 give() { return held; } public long get() { return give().len(); }", "that its object holds");
+        cases.put("private final dev.rjc.rust.alloc.vec.VecI32 held; public Box(int x) { held = new dev.rjc.rust.alloc.vec.VecI32(); } "
+                + "private dev.rjc.rust.alloc.vec.VecI32 give() { return this.held; } public long get() { return give().len(); }", "that its object holds");
         // The constructor takes primitives only; a static method has no object to call a method on.
         cases.put("private long total; public Box(dev.rjc.rust.primitive.slice.SliceI32 x) { total = x.len(); } public long get() { return total; }",
                 "a method of a native object takes primitives, native objects, shared arrays");

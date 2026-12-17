@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-17-02 — Helper methods return values that own something
+
+A helper method of the native sources returns a value of Rust's library that owns something: a `Result` with an `IoError`, a vector, a `Box`, an `Rc`.
+So does a private method of a native object, also another native object that it made. Before, a result was a primitive, a record or a Copy value.
+
+- **A helper gives away what it made.** Rust moves the value out, and in Java the helper's own reference ends with the method, so both see one owner.
+- **A value that the helper received, or that its object holds, is refused:** in Java the caller and the owner would then share it.
+- **A text is a result too**, alone or in a `Result` or an `Option`. It lives as long as the texts that the helper received (one lifetime `'a`),
+  which a constant text fits too. rustc refuses a text of a `RustString`, which the helper drops or was lent.
+- **`return c ? a : b`** gives away only the chosen value: it is lowered as an if with two returns.
+- **Counts and borrows** (`CountedHandles`, D-2026-12-16-14) hold: an `Rc` that a helper returns is not ended in it, one that it leaves behind is refused.
+- **Limits:** no slice, iterator or guard as a result. A method that Java calls returns a primitive, a String or a record, as before, and says so now.
+  Native methods still cannot call themselves. A method of a native object returns no text.
+- **Checked:** the example `HelperResults` and new methods of `Tally` against plain Java, with FFM and JNI; refusals in `RustKernelEmitterTest` and
+  `NativeJarPackagingTest`. 29 more small programs gave plain Java's result or were refused.
+
+No speed was measured.
+
 ### D-2026-12-17-01 — Errors of input and output: std::io::Error
 
 `IoError` and `ErrorKind` (`tools/generators/generate_io.py`), on the JVM and in native code. The threads of D-2026-12-16-25 give an `IoError` now, where
@@ -354,7 +372,7 @@ they gave an IOException.
   `ParseIntError` and `TryReserveError` are lent like other owned values, so `isErr` can come before `unwrapErr`.
 - **Limits:** the text of a code has the words of its kind, `entity not found (os error 2)`, where Rust asks the system for its own. `last_os_error` is
   missing, as plain Java cannot read the last code. `getRef`, `getMut`, `intoInner` and `source` give an Object, so they are for the JVM; native code
-  uses `downcast`. A native helper method cannot return a `Result` with an `IoError`, as it cannot return any owned value yet.
+  uses `downcast`. A native helper method could not return one until D-2026-12-17-02.
 - **Checked:** 99 cases of `RustIoTest`, all compared with rustc, also on Java 8, and one more of `RustThreadTest`. `ErrorForms` runs the native forms.
 
 Members callable from native code: 10,892 to 10,942. No speed was measured. Ten native examples stood twice in the list of `NativeExecutionTest`, so each

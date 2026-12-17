@@ -264,7 +264,7 @@ FAILURES = (
     ("A patch script writes a real line break into a Python f-string",
      "In a patch file, code that should contain \\n must escape it, or the generator no longer parses."),
     ("A helper or entry with a library value is refused",
-     "Entries keep boundary types; helpers take values and lend owned ones (D-2026-12-10-28)."),
+     "Entries keep boundary types; helpers take values and lend owned ones (D-2026-12-10-28), and return what they made (D-2026-12-17-02)."),
 )
 
 

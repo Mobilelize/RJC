@@ -5,10 +5,10 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `a6f2b6c`.
-- **Uncommitted, finished:** `std::io::Error` (D-2026-12-17-01 in [ARCHITECTURE.md](ARCHITECTURE.md)): `tools/generators/generate_io.py`, `RustIoTest`,
-  `ErrorForms`; threads give an `IoError`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 532 tests, 0 failed, 4 min 24 s. After it only
+- Branch `guarantees`, last commit `e0ea38f`.
+- **Uncommitted, finished:** native helper methods return values that own something (D-2026-12-17-02 in [ARCHITECTURE.md](ARCHITECTURE.md)):
+  `JavaScalarControlFlow.returned`, `RustKernelEmitter.helperValue` and `declaration`, example `HelperResults`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 534 tests, 0 failed, 3m 19s. After it only
   documentation changed.
 - 10,942 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread.
@@ -32,8 +32,7 @@ A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
 (`python tools/rjc_dev.py inventory`, status `open`): files
-(`Path`, `PathBuf`, `File`) and then the network. Both give an `IoError`. A native helper method that returns a `Result`
-with an owned error would help them, and is not there yet.
+(`Path`, `PathBuf`, `File`) and then the network. Both give an `IoError`.
 
 ## How to add a function
 
@@ -65,8 +64,7 @@ with an owned error would help them, and is not there yet.
 
 ## Left for the polish round
 
-The limits are listed in D-2026-12-16-07, -08 and -09. The main ones: a helper method cannot return an owned
-Vec; `String.length` has no native form; some refusals are rustc's message without one from RJC; the
+The limits are listed in D-2026-12-16-07, -08 and -09. The main ones: `String.length` has no native form; some refusals are rustc's message without one from RJC; the
 JVM body of `selectNthUnstable` sorts the whole slice; `extend` and `fromIter` abort the process when memory
 runs out, as Rust does.
 

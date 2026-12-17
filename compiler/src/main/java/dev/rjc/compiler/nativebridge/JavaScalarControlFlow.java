@@ -240,21 +240,7 @@ final class JavaScalarControlFlow {
                     output.add(new Return(nothing()));
                     break;
                 }
-                // A lambda that yields an owned local gives it away, as Rust's closure does.
-                var value = resultType instanceof RustValue owned && owned.owned() && ret.getExpression() instanceof IdentifierTree
-                        && names.get(element.apply(ret.getExpression())) instanceof Local local && local.type().equals(resultType)
-                        ? new StaticCall("core::convert::identity", new Signature(resultType, List.of(resultType)), List.of(new Read(local)),
-                                false, StaticCall.Moves.ALL)
-                        : expression(ret.getExpression());
-                if (resultType instanceof Primitive primitive && value.type() instanceof Primitive) {
-                    value = PrimitiveSemantics.convert(value, primitive);
-                } else if (resultType.equals(RustRegionSource.TEXT_RESULT)) {
-                    var owned = RustRegionSource.ownText(value);
-                    if (owned == null) throw diagnostic.apply(statement, "a native method that returns a String returns a string");
-                    value = owned;
-                }
-                if (!resultType.equals(value.type())) throw diagnostic.apply(statement, "the returned value disagrees with the result type");
-                output.add(new Return(value));
+                returned(ret.getExpression(), output);
             }
             case IfTree branch -> {
                 var condition = expression(branch.getCondition());
@@ -274,6 +260,42 @@ final class JavaScalarControlFlow {
             }
             default -> throw diagnostic.apply(statement, "unsupported primitive control-flow statement");
         }
+    }
+
+    /** {@code return expression;}. An owned local is given away, as Rust's function or closure gives it. */
+    private void returned(ExpressionTree expression, List<Statement> output) {
+        while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+        Expr value;
+        if (resultType instanceof RustValue owned && owned.owned() && resultType != RustRegionSource.TEXT_RESULT) {     // RustString has an equal type
+            if (expression instanceof com.sun.source.tree.ConditionalExpressionTree choice) {
+                // Only the chosen value is given away: return c ? a : b is an if with two returns.
+                var chosen = new ArrayList<Statement>();
+                var other = new ArrayList<Statement>();
+                returned(choice.getTrueExpression(), chosen);
+                returned(choice.getFalseExpression(), other);
+                output.add(new If(expression(choice.getCondition()), chosen, other));
+                return;
+            }
+            var local = expression instanceof IdentifierTree || thisField(expression) ? names.get(element.apply(expression)) : null;
+            if (local != null && (RustRegionSource.member(local) || local.type() instanceof RustValue held && held.access() == RustValue.Access.REBORROW)) {
+                throw diagnostic.apply(expression, "a method gives back a value that it made, not one that it received or that its object holds: "
+                        + "the owner still has that one");
+            }
+            value = local == null || !local.type().equals(resultType) ? expression(expression)
+                    : new StaticCall("core::convert::identity", new Signature(resultType, List.of(resultType)), List.of(new Read(local)),
+                            false, StaticCall.Moves.ALL);
+        } else {
+            value = expression(expression);
+        }
+        if (resultType instanceof Primitive primitive && value.type() instanceof Primitive) {
+            value = PrimitiveSemantics.convert(value, primitive);
+        } else if (resultType == RustRegionSource.TEXT_RESULT) {
+            var owned = RustRegionSource.ownText(value);
+            if (owned == null) throw diagnostic.apply(expression, "a native method that returns a String returns a string");
+            value = owned;
+        }
+        if (!resultType.equals(value.type())) throw diagnostic.apply(expression, "the returned value disagrees with the result type");
+        output.add(new Return(value));
     }
 
     private Target target(StatementTree statement, Name label, boolean loopOnly) {
