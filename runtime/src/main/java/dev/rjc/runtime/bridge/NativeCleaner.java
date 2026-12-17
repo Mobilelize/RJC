@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * java.lang.ref.Cleaner (Java 9) does, written with what Java 8 has: phantom references, a queue
  * and one daemon thread.
  */
-final class NativeCleaner {
+public final class NativeCleaner {
     private static final ReferenceQueue<Object> QUEUE = new ReferenceQueue<>();
     /** Keeps the references themselves reachable until they are cleaned. */
     private static final Set<Registration> LIVE = ConcurrentHashMap.newKeySet();
@@ -25,7 +25,7 @@ final class NativeCleaner {
     private NativeCleaner() {}
 
     /** One registered action. The action must not refer to the holder. */
-    static final class Registration extends PhantomReference<Object> {
+    public static final class Registration extends PhantomReference<Object> {
         private final Runnable action;
 
         private Registration(Object holder, Runnable action) {
@@ -34,7 +34,7 @@ final class NativeCleaner {
         }
 
         /** Runs the action unless it has run. */
-        void clean() {
+        public void clean() {
             clean(action);
         }
 
@@ -48,7 +48,7 @@ final class NativeCleaner {
         }
     }
 
-    static Registration register(Object holder, Runnable action) {
+    public static Registration register(Object holder, Runnable action) {
         var registration = new Registration(java.util.Objects.requireNonNull(holder, "holder"),
                 java.util.Objects.requireNonNull(action, "action"));
         LIVE.add(registration);
