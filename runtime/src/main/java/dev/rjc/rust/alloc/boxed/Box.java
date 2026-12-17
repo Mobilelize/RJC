@@ -20,10 +20,6 @@ import java.util.Objects;
 public final class Box<T> implements Counted {
     private T value;        // null: the box was dropped or taken
 
-    private Box(T value) {
-        this.value = Objects.requireNonNull(value);
-    }
-
     private T held() {
         if (value == null) throw new Panic("use of a moved value: the Box was dropped or taken");
         return value;
@@ -33,8 +29,8 @@ public final class Box<T> implements Counted {
      * {@code alloc::boxed::Box::new}.
      */
     @Rust(value = "alloc::boxed::Box::new")
-    public static <T> Box<T> new_(T x) {
-        return new Box<>(x);
+    public Box(T x) {
+        value = Objects.requireNonNull(x);
     }
 
     /**

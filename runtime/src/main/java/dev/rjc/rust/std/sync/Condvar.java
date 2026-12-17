@@ -23,8 +23,6 @@ public final class Condvar {
     // One per thread that sleeps. A java.util.concurrent Condition would need the lock to give a notice; Rust does not.
     private final ConcurrentLinkedQueue<Semaphore> sleepers = new ConcurrentLinkedQueue<>();
 
-    private Condvar() {}
-
     /** Frees the lock, sleeps, and takes the lock again. Nanoseconds below zero are no limit. Whether a notice came. */
     private boolean sleep(MutexGuard<?> guard, long nanos) {
         Mutex<?> mutex = guard.held();
@@ -70,7 +68,7 @@ public final class Condvar {
 
     private static <T> Result<Tuple2<MutexGuard<T>, WaitTimeoutResult>, PoisonError<Tuple2<MutexGuard<T>, WaitTimeoutResult>>> timed(MutexGuard<T> guard, boolean notice) {
         Tuple2<MutexGuard<T>, WaitTimeoutResult> answer = new Tuple2<>(guard, new WaitTimeoutResult(!notice));
-        return guard.held().isPoisoned() ? Result.err(PoisonError.new_(answer)) : Result.ok(answer);
+        return guard.held().isPoisoned() ? Result.err(new PoisonError<>(answer)) : Result.ok(answer);
     }
 
     /** The nanoseconds of a duration, at most the 292 years that a long holds. */
@@ -83,8 +81,8 @@ public final class Condvar {
      * {@code std::sync::Condvar::new}.
      */
     @Rust(value = "std::sync::Condvar::new")
-    public static Condvar new_() {
-        return new Condvar();
+    public Condvar() {
+        // Nobody sleeps yet.
     }
 
     /**
@@ -94,7 +92,7 @@ public final class Condvar {
     @Rust(value = "std::sync::Condvar::wait", adapted = "Java's Object has the final methods wait and notifyAll")
     public <T> Result<MutexGuard<T>, PoisonError<MutexGuard<T>>> wait_(MutexGuard<T> guard) {
         sleep(guard, -1);
-        return guard.held().isPoisoned() ? Result.err(PoisonError.new_(guard)) : Result.ok(guard);
+        return guard.held().isPoisoned() ? Result.err(new PoisonError<>(guard)) : Result.ok(guard);
     }
 
     /**

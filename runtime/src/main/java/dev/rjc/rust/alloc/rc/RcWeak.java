@@ -27,8 +27,8 @@ public final class RcWeak<T> implements Counted {
      * {@code alloc::rc::Weak::new}.
      */
     @Rust(value = "alloc::rc::Weak::new")
-    public static <T> RcWeak<T> new_() {
-        return new RcWeak<>(new Rc.Inner<>(null, 0, true));
+    public RcWeak() {
+        this(new Rc.Inner<>(null, 0, true));
     }
 
     /**
@@ -39,7 +39,7 @@ public final class RcWeak<T> implements Counted {
         if (inner == null) throw moved();
         if (inner.strong == 0) return Option.none();
         inner.strong++;
-        return Option.some(new Rc<>(inner));
+        return Option.some(new Rc<T>(inner));
     }
 
     /**

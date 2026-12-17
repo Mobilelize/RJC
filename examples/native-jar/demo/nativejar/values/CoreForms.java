@@ -43,8 +43,8 @@ public final class CoreForms {
     public static long shared(int count) {
         VecI32 values = new VecI32();
         fill(values, count);
-        Cell<Integer> highest = Cell.new_(Integer.MIN_VALUE);
-        Cell<Long> steps = Cell.new_(0L);
+        Cell<Integer> highest = new Cell<>(Integer.MIN_VALUE);
+        Cell<Long> steps = new Cell<>(0L);
         long records = values.asSlice().iter()
                 .inspect(value -> steps.update(old -> old + 1))
                 .filter(value -> value > highest.get())
@@ -53,7 +53,7 @@ public final class CoreForms {
                     return before == Integer.MIN_VALUE ? 1L : (long) value - before;
                 })
                 .fold(0L, (total, value) -> total * 31 + value + steps.get());
-        Cell<Integer> other = Cell.new_(count);
+        Cell<Integer> other = new Cell<>(count);
         highest.swap(other);
         Place<Integer> place = other.getMut();
         place.set(place.get() / 2);
@@ -63,8 +63,8 @@ public final class CoreForms {
     public static long once(int count, int limit) {
         VecI32 values = new VecI32();
         fill(values, count);
-        OnceCell<Integer> first = OnceCell.new_();
-        Cell<Integer> made = Cell.new_(0);
+        OnceCell<Integer> first = new OnceCell<>();
+        Cell<Integer> made = new Cell<>(0);
         long sum = 0;
         for (int index = 0; index < count; index++) {
             int value = values.asSlice().index(index);

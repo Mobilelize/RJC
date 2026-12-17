@@ -333,6 +333,37 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-16-21 — Instant and SystemTime
+
+The clocks of `std::time` and `SystemTimeError` (`tools/generators/generate_time.py`), on the JVM and in native code. Members
+callable from native code: 10,824 to 10,850.
+
+- **They follow the system, as Rust's do.** On Windows a `SystemTime` counts 100 ns from 1601 on, so a finer part of a
+  `Duration` is dropped and nothing is earlier; elsewhere it has i64 seconds and nanoseconds. An `Instant` has u64 seconds on
+  Windows and i64 seconds elsewhere. One rule for all would give other results than native code on the same machine.
+- **The clocks** are `System.nanoTime` and `java.time.Instant.now`; Java 8 reads the time in milliseconds.
+- **Names:** `Instant - Instant` is `subInstant`, because a native function is found by its name and parameter count.
+- **Limits:** on Windows Rust takes a difference of one tick of the counter as none. Java cannot ask for the tick, so it is
+  100 ns, that of a 10 MHz counter. No `AddAssign` and `SubAssign` (write `time = time.add(d)`), as for `Duration`. An
+  Instant's text is not Rust's `Debug`.
+- **Checked:** 153 cases compared with rustc, 80 of them valid on Windows only (`RustTimeTest`). The rules of other systems
+  were read in the source and are tested in a JVM that is told it runs on Linux (`ClockSystemsTest`); they were not compared
+  with rustc on such a system. The example `TimeForms` equals plain Java over FFM and over JNI on Java 8.
+
+No speed was measured.
+
+### D-2026-12-16-20 — Rust's `new` is the Java constructor
+
+Owner request. `new Mutex<>(5)`, `new HashSetI32()` and `new Ipv4Addr(...)` replace `Mutex.new_(5)` and the like. `new_` came from
+`new` being a word of Java; only `Vec` had constructors before.
+
+- **Rule:** the signature translator (`tools/rust_signature.py`) makes a constructor of every `new` that returns its own type. Its
+  row in the table of native functions is `<init>`.
+- **Still `new_`:** `NonZeroI32.new_` and its relatives, because they return an `Option` (zero is refused), and
+  `SocketAddr.new_`, because `SocketAddr` is an interface.
+- **Native code:** a constructor takes what a method takes: an owned value moves into it, and a library value may be a
+  parameter. A later use of the moved value fails the build, as it did.
+
 ### D-2026-12-16-19 — Once, OnceLock, Condvar and Barrier
 
 Four types of `std::sync` with their results (`tools/generators/generate_sync.py`), on the JVM. `OnceLock` also has native

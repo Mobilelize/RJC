@@ -26,10 +26,6 @@ public final class RefCell<T> {
     T value;
     private long borrow;        // the readers, or -1 for a writer
 
-    private RefCell(T value) {
-        this.value = Objects.requireNonNull(value);
-    }
-
     private void readable() {
         if (borrow < 0) throw new Panic("RefCell already mutably borrowed");
     }
@@ -51,8 +47,8 @@ public final class RefCell<T> {
      * {@code core::cell::RefCell::new}.
      */
     @Rust(value = "core::cell::RefCell::new")
-    public static <T> RefCell<T> new_(T value) {
-        return new RefCell<>(value);
+    public RefCell(T value) {
+        this.value = Objects.requireNonNull(value);
     }
 
     /**

@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 5078 | provided | has a Java counterpart (@Rust) |
+| 5110 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 152 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7663 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7649 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2260 | open | stable, safe, on every target, no Java counterpart yet |
+| 2242 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -271,6 +271,9 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::sync::RwLockWriteGuard` | 1 of 1 | 1 of 3 |
 | `std::sync::TryLockError` | 2 of 2 | 2 of 2 |
 | `std::sync::WaitTimeoutResult` | 1 of 1 | 1 of 1 |
+| `std::time::Instant` | 7 of 7 | 7 of 7 |
+| `std::time::SystemTime` | 6 of 6 | 6 of 8 |
+| `std::time::SystemTimeError` | 1 of 1 | 1 of 1 |
 | `str` | 58 of 81 | 58 of 88 |
 | `tuple` | 0 of 0 | 0 of 0 |
 | `u128` | 112 of 117 | 112 of 140 |
@@ -288,7 +291,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 |---|---|---|
 | `alloc::borrow::ToOwned::to_owned` | `dev.rjc.rust.primitive.Str.toOwned` | part: str; adapted: an owned Rust String is a RustString |
 | `alloc::boxed::Box` | `dev.rjc.rust.alloc.boxed.Box` |  |
-| `alloc::boxed::Box::new` | `dev.rjc.rust.alloc.boxed.Box.new_` |  |
+| `alloc::boxed::Box::new` | `dev.rjc.rust.alloc.boxed.Box.Box` |  |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
@@ -499,16 +502,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.len` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.len` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.len` | part: BTreeMap<usize> |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.new_` | part: BTreeMap<i16>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.new_` | part: BTreeMap<i32>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.new_` | part: BTreeMap<i64>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.new_` | part: BTreeMap<i8>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.new_` | part: BTreeMap<isize>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.new_` | part: BTreeMap<u16>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.new_` | part: BTreeMap<u32>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.new_` | part: BTreeMap<u64>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.new_` | part: BTreeMap<u8>; adapted: a static method of a class generic in the value V declares V itself |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.new_` | part: BTreeMap<usize>; adapted: a static method of a class generic in the value V declares V itself |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.BTreeMapI16` | part: BTreeMap<i16> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.BTreeMapI32` | part: BTreeMap<i32> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.BTreeMapI64` | part: BTreeMap<i64> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.BTreeMapI8` | part: BTreeMap<i8> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.BTreeMapISize` | part: BTreeMap<isize> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.BTreeMapU16` | part: BTreeMap<u16> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.BTreeMapU32` | part: BTreeMap<u32> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.BTreeMapU64` | part: BTreeMap<u64> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.BTreeMapU8` | part: BTreeMap<u8> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.BTreeMapUSize` | part: BTreeMap<usize> |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.popFirst` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.popFirst` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.popFirst` | part: BTreeMap<i64> |
@@ -779,16 +782,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.len` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.len` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.len` | part: BTreeSet<usize> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.new_` | part: BTreeSet<i16> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.new_` | part: BTreeSet<i32> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.new_` | part: BTreeSet<i64> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.new_` | part: BTreeSet<i8> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.new_` | part: BTreeSet<isize> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.new_` | part: BTreeSet<u16> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.new_` | part: BTreeSet<u32> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.new_` | part: BTreeSet<u64> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.new_` | part: BTreeSet<u8> |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.new_` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.BTreeSetI16` | part: BTreeSet<i16> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.BTreeSetI32` | part: BTreeSet<i32> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.BTreeSetI64` | part: BTreeSet<i64> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.BTreeSetI8` | part: BTreeSet<i8> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.BTreeSetISize` | part: BTreeSet<isize> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.BTreeSetU16` | part: BTreeSet<u16> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.BTreeSetU32` | part: BTreeSet<u32> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.BTreeSetU64` | part: BTreeSet<u64> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.BTreeSetU8` | part: BTreeSet<u8> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.BTreeSetUSize` | part: BTreeSet<usize> |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.popFirst` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.popFirst` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.popFirst` | part: BTreeSet<i64> |
@@ -999,16 +1002,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BinaryHeap::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.len` | part: BinaryHeap<u64> |
 | `alloc::collections::BinaryHeap::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.len` | part: BinaryHeap<u8> |
 | `alloc::collections::BinaryHeap::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.len` | part: BinaryHeap<usize> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.new_` | part: BinaryHeap<i16> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.new_` | part: BinaryHeap<i32> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.new_` | part: BinaryHeap<i64> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.new_` | part: BinaryHeap<i8> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.new_` | part: BinaryHeap<isize> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.new_` | part: BinaryHeap<u16> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.new_` | part: BinaryHeap<u32> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.new_` | part: BinaryHeap<u64> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.new_` | part: BinaryHeap<u8> |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.new_` | part: BinaryHeap<usize> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.BinaryHeapI16` | part: BinaryHeap<i16> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.BinaryHeapI32` | part: BinaryHeap<i32> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.BinaryHeapI64` | part: BinaryHeap<i64> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.BinaryHeapI8` | part: BinaryHeap<i8> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.BinaryHeapISize` | part: BinaryHeap<isize> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.BinaryHeapU16` | part: BinaryHeap<u16> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.BinaryHeapU32` | part: BinaryHeap<u32> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.BinaryHeapU64` | part: BinaryHeap<u64> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.BinaryHeapU8` | part: BinaryHeap<u8> |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.BinaryHeapUSize` | part: BinaryHeap<usize> |
 | `alloc::collections::BinaryHeap::peek` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.peek` | part: BinaryHeap<i16> |
 | `alloc::collections::BinaryHeap::peek` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.peek` | part: BinaryHeap<i32> |
 | `alloc::collections::BinaryHeap::peek` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.peek` | part: BinaryHeap<i64> |
@@ -1632,18 +1635,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::VecDeque::make_contiguous` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.makeContiguous` | part: VecDeque<u64> |
 | `alloc::collections::VecDeque::make_contiguous` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.makeContiguous` | part: VecDeque<u8> |
 | `alloc::collections::VecDeque::make_contiguous` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.makeContiguous` | part: VecDeque<usize> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.new_` | part: VecDeque<f32> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.new_` | part: VecDeque<f64> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.new_` | part: VecDeque<i16> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.new_` | part: VecDeque<i32> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.new_` | part: VecDeque<i64> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.new_` | part: VecDeque<i8> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.new_` | part: VecDeque<isize> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.new_` | part: VecDeque<u16> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.new_` | part: VecDeque<u32> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.new_` | part: VecDeque<u64> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.new_` | part: VecDeque<u8> |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.new_` | part: VecDeque<usize> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.VecDequeF32` | part: VecDeque<f32> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.VecDequeF64` | part: VecDeque<f64> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.VecDequeI16` | part: VecDeque<i16> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.VecDequeI32` | part: VecDeque<i32> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.VecDequeI64` | part: VecDeque<i64> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.VecDequeI8` | part: VecDeque<i8> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.VecDequeISize` | part: VecDeque<isize> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.VecDequeU16` | part: VecDeque<u16> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.VecDequeU32` | part: VecDeque<u32> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.VecDequeU64` | part: VecDeque<u64> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.VecDequeU8` | part: VecDeque<u8> |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.VecDequeUSize` | part: VecDeque<usize> |
 | `alloc::collections::VecDeque::partition_point` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.partitionPoint` | part: VecDeque<f32> |
 | `alloc::collections::VecDeque::partition_point` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.partitionPoint` | part: VecDeque<f64> |
 | `alloc::collections::VecDeque::partition_point` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.partitionPoint` | part: VecDeque<i16> |
@@ -2039,7 +2042,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::rc::Rc::get_mut` | `dev.rjc.rust.alloc.rc.Rc.getMut` | adapted: the &mut is a Place over the value |
 | `alloc::rc::Rc::into_inner` | `dev.rjc.rust.alloc.rc.Rc.intoInner` |  |
 | `alloc::rc::Rc::make_mut` | `dev.rjc.rust.alloc.rc.Rc.makeMut` | adapted: the &mut is a Place over the value; T: Clone is the clone of a library value; a class of the program has none |
-| `alloc::rc::Rc::new` | `dev.rjc.rust.alloc.rc.Rc.new_` |  |
+| `alloc::rc::Rc::new` | `dev.rjc.rust.alloc.rc.Rc.Rc` |  |
 | `alloc::rc::Rc::new_cyclic` | `dev.rjc.rust.alloc.rc.Rc.newCyclic` | adapted: the &Weak is a handle that ends with the function: keep a clone |
 | `alloc::rc::Rc::ptr_eq` | `dev.rjc.rust.alloc.rc.Rc.ptrEq` |  |
 | `alloc::rc::Rc::strong_count` | `dev.rjc.rust.alloc.rc.Rc.strongCount` |  |
@@ -2047,7 +2050,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::rc::Rc::unwrap_or_clone` | `dev.rjc.rust.alloc.rc.Rc.unwrapOrClone` | adapted: T: Clone is the clone of a library value; a class of the program has none |
 | `alloc::rc::Rc::weak_count` | `dev.rjc.rust.alloc.rc.Rc.weakCount` |  |
 | `alloc::rc::Weak` | `dev.rjc.rust.alloc.rc.RcWeak` |  |
-| `alloc::rc::Weak::new` | `dev.rjc.rust.alloc.rc.RcWeak.new_` |  |
+| `alloc::rc::Weak::new` | `dev.rjc.rust.alloc.rc.RcWeak.RcWeak` |  |
 | `alloc::rc::Weak::ptr_eq` | `dev.rjc.rust.alloc.rc.RcWeak.ptrEq` |  |
 | `alloc::rc::Weak::strong_count` | `dev.rjc.rust.alloc.rc.RcWeak.strongCount` |  |
 | `alloc::rc::Weak::upgrade` | `dev.rjc.rust.alloc.rc.RcWeak.upgrade` |  |
@@ -2075,7 +2078,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` |  |
 | `alloc::string::String::is_empty` | `dev.rjc.rust.alloc.string.RustString.isEmpty` |  |
 | `alloc::string::String::len` | `dev.rjc.rust.alloc.string.RustString.len` |  |
-| `alloc::string::String::new` | `dev.rjc.rust.alloc.string.RustString.new_` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
+| `alloc::string::String::new` | `dev.rjc.rust.alloc.string.RustString.RustString` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
 | `alloc::string::String::pop` | `dev.rjc.rust.alloc.string.RustString.pop` |  |
 | `alloc::string::String::push` | `dev.rjc.rust.alloc.string.RustString.push` |  |
 | `alloc::string::String::push_str` | `dev.rjc.rust.alloc.string.RustString.pushStr` |  |
@@ -2102,7 +2105,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::sync::Arc::get_mut` | `dev.rjc.rust.alloc.sync.Arc.getMut` | adapted: the &mut is a Place over the value |
 | `alloc::sync::Arc::into_inner` | `dev.rjc.rust.alloc.sync.Arc.intoInner` |  |
 | `alloc::sync::Arc::make_mut` | `dev.rjc.rust.alloc.sync.Arc.makeMut` | adapted: the &mut is a Place over the value; T: Clone is the clone of a library value; a class of the program has none |
-| `alloc::sync::Arc::new` | `dev.rjc.rust.alloc.sync.Arc.new_` |  |
+| `alloc::sync::Arc::new` | `dev.rjc.rust.alloc.sync.Arc.Arc` |  |
 | `alloc::sync::Arc::new_cyclic` | `dev.rjc.rust.alloc.sync.Arc.newCyclic` | adapted: the &Weak is a handle that ends with the function: keep a clone |
 | `alloc::sync::Arc::ptr_eq` | `dev.rjc.rust.alloc.sync.Arc.ptrEq` |  |
 | `alloc::sync::Arc::strong_count` | `dev.rjc.rust.alloc.sync.Arc.strongCount` |  |
@@ -2110,7 +2113,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::sync::Arc::unwrap_or_clone` | `dev.rjc.rust.alloc.sync.Arc.unwrapOrClone` | adapted: T: Clone is the clone of a library value; a class of the program has none |
 | `alloc::sync::Arc::weak_count` | `dev.rjc.rust.alloc.sync.Arc.weakCount` |  |
 | `alloc::sync::Weak` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
-| `alloc::sync::Weak::new` | `dev.rjc.rust.alloc.sync.ArcWeak.new_` |  |
+| `alloc::sync::Weak::new` | `dev.rjc.rust.alloc.sync.ArcWeak.ArcWeak` |  |
 | `alloc::sync::Weak::ptr_eq` | `dev.rjc.rust.alloc.sync.ArcWeak.ptrEq` |  |
 | `alloc::sync::Weak::strong_count` | `dev.rjc.rust.alloc.sync.ArcWeak.strongCount` |  |
 | `alloc::sync::Weak::upgrade` | `dev.rjc.rust.alloc.sync.ArcWeak.upgrade` |  |
@@ -2639,7 +2642,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cell::Cell::get` | `dev.rjc.rust.core.cell.Cell.get` |  |
 | `core::cell::Cell::get_mut` | `dev.rjc.rust.core.cell.Cell.getMut` | adapted: the &mut is a Place over the value |
 | `core::cell::Cell::into_inner` | `dev.rjc.rust.core.cell.Cell.intoInner` | adapted: Rust consumes the cell; here it stays usable |
-| `core::cell::Cell::new` | `dev.rjc.rust.core.cell.Cell.new_` |  |
+| `core::cell::Cell::new` | `dev.rjc.rust.core.cell.Cell.Cell` |  |
 | `core::cell::Cell::replace` | `dev.rjc.rust.core.cell.Cell.replace` |  |
 | `core::cell::Cell::set` | `dev.rjc.rust.core.cell.Cell.set` |  |
 | `core::cell::Cell::swap` | `dev.rjc.rust.core.cell.Cell.swap` |  |
@@ -2649,7 +2652,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cell::OnceCell::get_mut` | `dev.rjc.rust.core.cell.OnceCell.getMut` | adapted: the &mut is a Place over the value |
 | `core::cell::OnceCell::get_or_init` | `dev.rjc.rust.core.cell.OnceCell.getOrInit` | adapted: a reference to a Java value is the value |
 | `core::cell::OnceCell::into_inner` | `dev.rjc.rust.core.cell.OnceCell.intoInner` | adapted: Rust consumes the cell; here it stays usable |
-| `core::cell::OnceCell::new` | `dev.rjc.rust.core.cell.OnceCell.new_` |  |
+| `core::cell::OnceCell::new` | `dev.rjc.rust.core.cell.OnceCell.OnceCell` |  |
 | `core::cell::OnceCell::set` | `dev.rjc.rust.core.cell.OnceCell.set` |  |
 | `core::cell::OnceCell::take` | `dev.rjc.rust.core.cell.OnceCell.take` |  |
 | `core::cell::Ref` | `dev.rjc.rust.core.cell.Ref` |  |
@@ -2659,7 +2662,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cell::RefCell::borrow_mut` | `dev.rjc.rust.core.cell.RefCell.borrowMut` |  |
 | `core::cell::RefCell::get_mut` | `dev.rjc.rust.core.cell.RefCell.getMut` | adapted: the &mut is a Place over the value |
 | `core::cell::RefCell::into_inner` | `dev.rjc.rust.core.cell.RefCell.intoInner` | adapted: native code refuses a later use of the cell; Java does not |
-| `core::cell::RefCell::new` | `dev.rjc.rust.core.cell.RefCell.new_` |  |
+| `core::cell::RefCell::new` | `dev.rjc.rust.core.cell.RefCell.RefCell` |  |
 | `core::cell::RefCell::replace` | `dev.rjc.rust.core.cell.RefCell.replace` |  |
 | `core::cell::RefCell::replace_with` | `dev.rjc.rust.core.cell.RefCell.replaceWith` | adapted: the &mut is a Place over the value |
 | `core::cell::RefCell::swap` | `dev.rjc.rust.core.cell.RefCell.swap` |  |
@@ -2766,6 +2769,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I8.clone` | part: i8 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.ISize.clone` | part: isize |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.OnceLock.clone` | part: std::sync::OnceLock; adapted: T: Clone is the clone of a library value; a class of the program has none |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.time.Instant.clone` | part: std::time::Instant |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTime.clone` | part: std::time::SystemTime |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTimeError.clone` | part: std::time::SystemTimeError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U128.clone` | part: u128 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U16.clone` | part: u16 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U32.clone` | part: u32 |
@@ -2876,6 +2882,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I64.cmp` | part: i64 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I8.cmp` | part: i8 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.ISize.cmp` | part: isize |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.Instant.cmp` | part: std::time::Instant |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.SystemTime.cmp` | part: std::time::SystemTime |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.Str.cmp` | part: str |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U128.cmp` | part: u128 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U16.cmp` | part: u16 |
@@ -3117,6 +3125,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.ISize.eq` | part: isize |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | part: std::sync::OnceLock |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | part: std::sync::WaitTimeoutResult |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.Instant.eq` | part: std::time::Instant |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.SystemTime.eq` | part: std::time::SystemTime |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.Str.eq` | part: str |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U128.eq` | part: u128 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U16.eq` | part: u16 |
@@ -5325,7 +5335,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::net::Ipv4Addr::is_multicast` | `dev.rjc.rust.core.net.Ipv4Addr.isMulticast` |  |
 | `core::net::Ipv4Addr::is_private` | `dev.rjc.rust.core.net.Ipv4Addr.isPrivate` |  |
 | `core::net::Ipv4Addr::is_unspecified` | `dev.rjc.rust.core.net.Ipv4Addr.isUnspecified` |  |
-| `core::net::Ipv4Addr::new` | `dev.rjc.rust.core.net.Ipv4Addr.new_` |  |
+| `core::net::Ipv4Addr::new` | `dev.rjc.rust.core.net.Ipv4Addr.Ipv4Addr` |  |
 | `core::net::Ipv4Addr::octets` | `dev.rjc.rust.core.net.Ipv4Addr.octets` |  |
 | `core::net::Ipv4Addr::to_bits` | `dev.rjc.rust.core.net.Ipv4Addr.toBits` |  |
 | `core::net::Ipv4Addr::to_ipv6_compatible` | `dev.rjc.rust.core.net.Ipv4Addr.toIpv6Compatible` |  |
@@ -5342,7 +5352,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::net::Ipv6Addr::is_unicast_link_local` | `dev.rjc.rust.core.net.Ipv6Addr.isUnicastLinkLocal` |  |
 | `core::net::Ipv6Addr::is_unique_local` | `dev.rjc.rust.core.net.Ipv6Addr.isUniqueLocal` |  |
 | `core::net::Ipv6Addr::is_unspecified` | `dev.rjc.rust.core.net.Ipv6Addr.isUnspecified` |  |
-| `core::net::Ipv6Addr::new` | `dev.rjc.rust.core.net.Ipv6Addr.new_` |  |
+| `core::net::Ipv6Addr::new` | `dev.rjc.rust.core.net.Ipv6Addr.Ipv6Addr` |  |
 | `core::net::Ipv6Addr::octets` | `dev.rjc.rust.core.net.Ipv6Addr.octets` |  |
 | `core::net::Ipv6Addr::segments` | `dev.rjc.rust.core.net.Ipv6Addr.segments` |  |
 | `core::net::Ipv6Addr::to_bits` | `dev.rjc.rust.core.net.Ipv6Addr.toBits` |  |
@@ -5361,14 +5371,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::net::SocketAddr::set_port` | `dev.rjc.rust.core.net.SocketAddr.setPort` | adapted: the &mut self is the Place that holds the value |
 | `core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
 | `core::net::SocketAddrV4::ip` | `dev.rjc.rust.core.net.SocketAddrV4.ip` | adapted: a reference to a Java value is the value |
-| `core::net::SocketAddrV4::new` | `dev.rjc.rust.core.net.SocketAddrV4.new_` |  |
+| `core::net::SocketAddrV4::new` | `dev.rjc.rust.core.net.SocketAddrV4.SocketAddrV4` |  |
 | `core::net::SocketAddrV4::port` | `dev.rjc.rust.core.net.SocketAddrV4.port` |  |
 | `core::net::SocketAddrV4::set_ip` | `dev.rjc.rust.core.net.SocketAddrV4.setIp` | adapted: the &mut self is the Place that holds the value |
 | `core::net::SocketAddrV4::set_port` | `dev.rjc.rust.core.net.SocketAddrV4.setPort` | adapted: the &mut self is the Place that holds the value |
 | `core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `core::net::SocketAddrV6::flowinfo` | `dev.rjc.rust.core.net.SocketAddrV6.flowinfo` |  |
 | `core::net::SocketAddrV6::ip` | `dev.rjc.rust.core.net.SocketAddrV6.ip` | adapted: a reference to a Java value is the value |
-| `core::net::SocketAddrV6::new` | `dev.rjc.rust.core.net.SocketAddrV6.new_` |  |
+| `core::net::SocketAddrV6::new` | `dev.rjc.rust.core.net.SocketAddrV6.SocketAddrV6` |  |
 | `core::net::SocketAddrV6::port` | `dev.rjc.rust.core.net.SocketAddrV6.port` |  |
 | `core::net::SocketAddrV6::scope_id` | `dev.rjc.rust.core.net.SocketAddrV6.scopeId` |  |
 | `core::net::SocketAddrV6::set_flowinfo` | `dev.rjc.rust.core.net.SocketAddrV6.setFlowinfo` | adapted: the &mut self is the Place that holds the value |
@@ -5976,6 +5986,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.I64.add` | part: i64 |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.I8.add` | part: i8 |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.ISize.add` | part: isize |
+| `core::ops::Add::add` | `dev.rjc.rust.std.time.Instant.add` | part: std::time::Instant |
+| `core::ops::Add::add` | `dev.rjc.rust.std.time.SystemTime.add` | part: std::time::SystemTime |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U128.add` | part: u128 |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U16.add` | part: u16 |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U32.add` | part: u32 |
@@ -6848,6 +6860,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.I64.sub` | part: i64 |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.I8.sub` | part: i8 |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.ISize.sub` | part: isize |
+| `core::ops::Sub::sub` | `dev.rjc.rust.std.time.Instant.sub` | part: std::time::Instant |
+| `core::ops::Sub::sub` | `dev.rjc.rust.std.time.Instant.subInstant` | part: std::time::Instant; adapted: the table of native functions knows a function by its name and parameter count: the parameter is in the name |
+| `core::ops::Sub::sub` | `dev.rjc.rust.std.time.SystemTime.sub` | part: std::time::SystemTime |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.U128.sub` | part: u128 |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.U16.sub` | part: u16 |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.U32.sub` | part: u32 |
@@ -7101,7 +7116,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicBool::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicBool.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicBool::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicBool.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicBool::load` | `dev.rjc.rust.core.sync.atomic.AtomicBool.load` |  |
-| `core::sync::atomic::AtomicBool::new` | `dev.rjc.rust.core.sync.atomic.AtomicBool.new_` |  |
+| `core::sync::atomic::AtomicBool::new` | `dev.rjc.rust.core.sync.atomic.AtomicBool.AtomicBool` |  |
 | `core::sync::atomic::AtomicBool::store` | `dev.rjc.rust.core.sync.atomic.AtomicBool.store` |  |
 | `core::sync::atomic::AtomicBool::swap` | `dev.rjc.rust.core.sync.atomic.AtomicBool.swap` |  |
 | `core::sync::atomic::AtomicI16` | `dev.rjc.rust.core.sync.atomic.AtomicI16` |  |
@@ -7119,7 +7134,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicI16::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI16.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicI16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI16.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicI16::load` | `dev.rjc.rust.core.sync.atomic.AtomicI16.load` |  |
-| `core::sync::atomic::AtomicI16::new` | `dev.rjc.rust.core.sync.atomic.AtomicI16.new_` |  |
+| `core::sync::atomic::AtomicI16::new` | `dev.rjc.rust.core.sync.atomic.AtomicI16.AtomicI16` |  |
 | `core::sync::atomic::AtomicI16::store` | `dev.rjc.rust.core.sync.atomic.AtomicI16.store` |  |
 | `core::sync::atomic::AtomicI16::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI16.swap` |  |
 | `core::sync::atomic::AtomicI32` | `dev.rjc.rust.core.sync.atomic.AtomicI32` |  |
@@ -7137,7 +7152,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicI32::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI32.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicI32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI32.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicI32::load` | `dev.rjc.rust.core.sync.atomic.AtomicI32.load` |  |
-| `core::sync::atomic::AtomicI32::new` | `dev.rjc.rust.core.sync.atomic.AtomicI32.new_` |  |
+| `core::sync::atomic::AtomicI32::new` | `dev.rjc.rust.core.sync.atomic.AtomicI32.AtomicI32` |  |
 | `core::sync::atomic::AtomicI32::store` | `dev.rjc.rust.core.sync.atomic.AtomicI32.store` |  |
 | `core::sync::atomic::AtomicI32::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI32.swap` |  |
 | `core::sync::atomic::AtomicI64` | `dev.rjc.rust.core.sync.atomic.AtomicI64` |  |
@@ -7155,7 +7170,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicI64::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI64.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicI64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI64.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicI64::load` | `dev.rjc.rust.core.sync.atomic.AtomicI64.load` |  |
-| `core::sync::atomic::AtomicI64::new` | `dev.rjc.rust.core.sync.atomic.AtomicI64.new_` |  |
+| `core::sync::atomic::AtomicI64::new` | `dev.rjc.rust.core.sync.atomic.AtomicI64.AtomicI64` |  |
 | `core::sync::atomic::AtomicI64::store` | `dev.rjc.rust.core.sync.atomic.AtomicI64.store` |  |
 | `core::sync::atomic::AtomicI64::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI64.swap` |  |
 | `core::sync::atomic::AtomicI8` | `dev.rjc.rust.core.sync.atomic.AtomicI8` |  |
@@ -7173,7 +7188,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicI8::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI8.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicI8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI8.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicI8::load` | `dev.rjc.rust.core.sync.atomic.AtomicI8.load` |  |
-| `core::sync::atomic::AtomicI8::new` | `dev.rjc.rust.core.sync.atomic.AtomicI8.new_` |  |
+| `core::sync::atomic::AtomicI8::new` | `dev.rjc.rust.core.sync.atomic.AtomicI8.AtomicI8` |  |
 | `core::sync::atomic::AtomicI8::store` | `dev.rjc.rust.core.sync.atomic.AtomicI8.store` |  |
 | `core::sync::atomic::AtomicI8::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI8.swap` |  |
 | `core::sync::atomic::AtomicIsize` | `dev.rjc.rust.core.sync.atomic.AtomicIsize` |  |
@@ -7191,7 +7206,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicIsize::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicIsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicIsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.load` |  |
-| `core::sync::atomic::AtomicIsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.new_` |  |
+| `core::sync::atomic::AtomicIsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.AtomicIsize` |  |
 | `core::sync::atomic::AtomicIsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.store` |  |
 | `core::sync::atomic::AtomicIsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.swap` |  |
 | `core::sync::atomic::AtomicU16` | `dev.rjc.rust.core.sync.atomic.AtomicU16` |  |
@@ -7209,7 +7224,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicU16::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU16.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicU16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU16.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicU16::load` | `dev.rjc.rust.core.sync.atomic.AtomicU16.load` |  |
-| `core::sync::atomic::AtomicU16::new` | `dev.rjc.rust.core.sync.atomic.AtomicU16.new_` |  |
+| `core::sync::atomic::AtomicU16::new` | `dev.rjc.rust.core.sync.atomic.AtomicU16.AtomicU16` |  |
 | `core::sync::atomic::AtomicU16::store` | `dev.rjc.rust.core.sync.atomic.AtomicU16.store` |  |
 | `core::sync::atomic::AtomicU16::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU16.swap` |  |
 | `core::sync::atomic::AtomicU32` | `dev.rjc.rust.core.sync.atomic.AtomicU32` |  |
@@ -7227,7 +7242,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicU32::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU32.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicU32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU32.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicU32::load` | `dev.rjc.rust.core.sync.atomic.AtomicU32.load` |  |
-| `core::sync::atomic::AtomicU32::new` | `dev.rjc.rust.core.sync.atomic.AtomicU32.new_` |  |
+| `core::sync::atomic::AtomicU32::new` | `dev.rjc.rust.core.sync.atomic.AtomicU32.AtomicU32` |  |
 | `core::sync::atomic::AtomicU32::store` | `dev.rjc.rust.core.sync.atomic.AtomicU32.store` |  |
 | `core::sync::atomic::AtomicU32::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU32.swap` |  |
 | `core::sync::atomic::AtomicU64` | `dev.rjc.rust.core.sync.atomic.AtomicU64` |  |
@@ -7245,7 +7260,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicU64::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU64.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicU64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU64.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicU64::load` | `dev.rjc.rust.core.sync.atomic.AtomicU64.load` |  |
-| `core::sync::atomic::AtomicU64::new` | `dev.rjc.rust.core.sync.atomic.AtomicU64.new_` |  |
+| `core::sync::atomic::AtomicU64::new` | `dev.rjc.rust.core.sync.atomic.AtomicU64.AtomicU64` |  |
 | `core::sync::atomic::AtomicU64::store` | `dev.rjc.rust.core.sync.atomic.AtomicU64.store` |  |
 | `core::sync::atomic::AtomicU64::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU64.swap` |  |
 | `core::sync::atomic::AtomicU8` | `dev.rjc.rust.core.sync.atomic.AtomicU8` |  |
@@ -7263,7 +7278,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicU8::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU8.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicU8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU8.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicU8::load` | `dev.rjc.rust.core.sync.atomic.AtomicU8.load` |  |
-| `core::sync::atomic::AtomicU8::new` | `dev.rjc.rust.core.sync.atomic.AtomicU8.new_` |  |
+| `core::sync::atomic::AtomicU8::new` | `dev.rjc.rust.core.sync.atomic.AtomicU8.AtomicU8` |  |
 | `core::sync::atomic::AtomicU8::store` | `dev.rjc.rust.core.sync.atomic.AtomicU8.store` |  |
 | `core::sync::atomic::AtomicU8::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU8.swap` |  |
 | `core::sync::atomic::AtomicUsize` | `dev.rjc.rust.core.sync.atomic.AtomicUsize` |  |
@@ -7281,7 +7296,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::AtomicUsize::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.getMut` | adapted: the &mut is a Place over the value; Java does not check that no other thread uses the atomic meanwhile, as Rust's &mut self does |
 | `core::sync::atomic::AtomicUsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
 | `core::sync::atomic::AtomicUsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.load` |  |
-| `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.new_` |  |
+| `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.AtomicUsize` |  |
 | `core::sync::atomic::AtomicUsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.store` |  |
 | `core::sync::atomic::AtomicUsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.swap` |  |
 | `core::sync::atomic::Ordering` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering` |  |
@@ -7330,7 +7345,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::time::Duration::is_zero` | `dev.rjc.rust.core.time.Duration.isZero` |  |
 | `core::time::Duration::mul_f32` | `dev.rjc.rust.core.time.Duration.mulF32` |  |
 | `core::time::Duration::mul_f64` | `dev.rjc.rust.core.time.Duration.mulF64` |  |
-| `core::time::Duration::new` | `dev.rjc.rust.core.time.Duration.new_` |  |
+| `core::time::Duration::new` | `dev.rjc.rust.core.time.Duration.Duration` |  |
 | `core::time::Duration::saturating_add` | `dev.rjc.rust.core.time.Duration.saturatingAdd` |  |
 | `core::time::Duration::saturating_mul` | `dev.rjc.rust.core.time.Duration.saturatingMul` |  |
 | `core::time::Duration::saturating_sub` | `dev.rjc.rust.core.time.Duration.saturatingSub` |  |
@@ -8182,6 +8197,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `impl core::clone::Clone for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::clone::Clone for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
+| `impl core::clone::Clone for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
+| `impl core::clone::Clone for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
+| `impl core::clone::Clone for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
 | `impl core::clone::Clone for u128` | `dev.rjc.rust.primitive.U128` |  |
 | `impl core::clone::Clone for u16` | `dev.rjc.rust.primitive.U16` |  |
 | `impl core::clone::Clone for u32` | `dev.rjc.rust.primitive.U32` |  |
@@ -8203,6 +8221,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Eq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::Eq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
+| `impl core::cmp::Eq for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
+| `impl core::cmp::Eq for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::Ord for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
 | `impl core::cmp::Ord for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::Ord for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
@@ -8256,6 +8276,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::Ord for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::Ord for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::Ord for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
+| `impl core::cmp::Ord for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::Ord for u128` | `dev.rjc.rust.primitive.U128` |  |
 | `impl core::cmp::Ord for u16` | `dev.rjc.rust.primitive.U16` |  |
 | `impl core::cmp::Ord for u32` | `dev.rjc.rust.primitive.U32` |  |
@@ -8348,6 +8370,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `impl core::cmp::PartialEq for std::sync::OnceLock<T>` | `dev.rjc.rust.std.sync.OnceLock` |  |
 | `impl core::cmp::PartialEq for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
+| `impl core::cmp::PartialEq for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
+| `impl core::cmp::PartialEq for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::PartialEq for u128` | `dev.rjc.rust.primitive.U128` |  |
 | `impl core::cmp::PartialEq for u16` | `dev.rjc.rust.primitive.U16` |  |
 | `impl core::cmp::PartialEq for u32` | `dev.rjc.rust.primitive.U32` |  |
@@ -8411,6 +8435,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialOrd for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::PartialOrd for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::PartialOrd for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::PartialOrd for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
+| `impl core::cmp::PartialOrd for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::PartialOrd for u128` | `dev.rjc.rust.primitive.U128` |  |
 | `impl core::cmp::PartialOrd for u16` | `dev.rjc.rust.primitive.U16` |  |
 | `impl core::cmp::PartialOrd for u32` | `dev.rjc.rust.primitive.U32` |  |
@@ -8706,6 +8732,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
 | `impl core::fmt::Display for std::sync::RwLockWriteGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockWriteGuard` |  |
 | `impl core::fmt::Display for std::sync::TryLockError<T>` | `dev.rjc.rust.std.sync.TryLockError` |  |
+| `impl core::fmt::Display for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9431,6 +9458,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::TrustedLen for core::slice::Windows<'_, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions; unstable trusted_len |
 | `impl core::iter::TrustedLen for core::str::Bytes<'_>` | `dev.rjc.rust.core.str.iter.StrBytes` | unstable trusted_len |
 | `impl core::marker::Copy for std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
+| `impl core::marker::Copy for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
+| `impl core::marker::Copy for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::ops::Add for core::num::Saturating<i128>` | `dev.rjc.rust.core.num.saturating.SaturatingI128` |  |
 | `impl core::ops::Add for core::num::Saturating<i16>` | `dev.rjc.rust.core.num.saturating.SaturatingI16` |  |
 | `impl core::ops::Add for core::num::Saturating<i32>` | `dev.rjc.rust.core.num.saturating.SaturatingI32` |  |
@@ -12371,16 +12400,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.len` | part: HashMap<u64> |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.len` | part: HashMap<u8> |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.len` | part: HashMap<usize> |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.new_` | part: HashMap<i16>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.new_` | part: HashMap<i32>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.new_` | part: HashMap<i64>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.new_` | part: HashMap<i8>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.new_` | part: HashMap<isize>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.new_` | part: HashMap<u16>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.new_` | part: HashMap<u32>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.new_` | part: HashMap<u64>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.new_` | part: HashMap<u8>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.new_` | part: HashMap<usize>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.HashMapI16` | part: HashMap<i16>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.HashMapI32` | part: HashMap<i32>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.HashMapI64` | part: HashMap<i64>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.HashMapI8` | part: HashMap<i8>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.HashMapISize` | part: HashMap<isize>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.HashMapU16` | part: HashMap<u16>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.HashMapU32` | part: HashMap<u32>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.HashMapU64` | part: HashMap<u64>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.HashMapU8` | part: HashMap<u8>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.HashMapUSize` | part: HashMap<usize>; adapted: RandomState is the only hasher |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.remove` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.remove` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.remove` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -12641,16 +12670,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.len` | part: HashSet<u64> |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.len` | part: HashSet<u8> |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.len` | part: HashSet<usize> |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.new_` | part: HashSet<i16>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.new_` | part: HashSet<i32>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.new_` | part: HashSet<i64>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.new_` | part: HashSet<i8>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.new_` | part: HashSet<isize>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.new_` | part: HashSet<u16>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.new_` | part: HashSet<u32>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.new_` | part: HashSet<u64>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.new_` | part: HashSet<u8>; adapted: RandomState is the only hasher |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.new_` | part: HashSet<usize>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.HashSetI16` | part: HashSet<i16>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.HashSetI32` | part: HashSet<i32>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.HashSetI64` | part: HashSet<i64>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.HashSetI8` | part: HashSet<i8>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.HashSetISize` | part: HashSet<isize>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.HashSetU16` | part: HashSet<u16>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.HashSetU32` | part: HashSet<u32>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.HashSetU64` | part: HashSet<u64>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.HashSetU8` | part: HashSet<u8>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.HashSetUSize` | part: HashSet<usize>; adapted: RandomState is the only hasher |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.remove` | part: HashSet<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.remove` | part: HashSet<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.remove` | part: HashSet<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -12802,12 +12831,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_set::SymmetricDifference` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Union` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::sync::Barrier` | `dev.rjc.rust.std.sync.Barrier` |  |
-| `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.new_` |  |
+| `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.Barrier` |  |
 | `std::sync::Barrier::wait` | `dev.rjc.rust.std.sync.Barrier.wait_` | adapted: Java's Object has the final methods wait and notifyAll |
 | `std::sync::BarrierWaitResult` | `dev.rjc.rust.std.sync.BarrierWaitResult` |  |
 | `std::sync::BarrierWaitResult::is_leader` | `dev.rjc.rust.std.sync.BarrierWaitResult.isLeader` |  |
 | `std::sync::Condvar` | `dev.rjc.rust.std.sync.Condvar` |  |
-| `std::sync::Condvar::new` | `dev.rjc.rust.std.sync.Condvar.new_` |  |
+| `std::sync::Condvar::new` | `dev.rjc.rust.std.sync.Condvar.Condvar` |  |
 | `std::sync::Condvar::notify_all` | `dev.rjc.rust.std.sync.Condvar.notifyAll_` | adapted: Java's Object has the final methods wait and notifyAll |
 | `std::sync::Condvar::notify_one` | `dev.rjc.rust.std.sync.Condvar.notifyOne` |  |
 | `std::sync::Condvar::wait` | `dev.rjc.rust.std.sync.Condvar.wait_` | adapted: Java's Object has the final methods wait and notifyAll |
@@ -12820,14 +12849,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::sync::Mutex::into_inner` | `dev.rjc.rust.std.sync.Mutex.intoInner` | adapted: native code refuses a later use of the lock; Java does not |
 | `std::sync::Mutex::is_poisoned` | `dev.rjc.rust.std.sync.Mutex.isPoisoned` |  |
 | `std::sync::Mutex::lock` | `dev.rjc.rust.std.sync.Mutex.lock` | adapted: a thread that already holds the lock gets a Panic; Rust says only that the call does not return |
-| `std::sync::Mutex::new` | `dev.rjc.rust.std.sync.Mutex.new_` |  |
+| `std::sync::Mutex::new` | `dev.rjc.rust.std.sync.Mutex.Mutex` |  |
 | `std::sync::Mutex::try_lock` | `dev.rjc.rust.std.sync.Mutex.tryLock` |  |
 | `std::sync::MutexGuard` | `dev.rjc.rust.std.sync.MutexGuard` |  |
 | `std::sync::Once` | `dev.rjc.rust.std.sync.SyncOnce` |  |
 | `std::sync::Once::call_once` | `dev.rjc.rust.std.sync.SyncOnce.callOnce` | adapted: a function that starts itself again, or waits for itself, is a Panic; Rust leaves open whether that call panics or never returns |
 | `std::sync::Once::call_once_force` | `dev.rjc.rust.std.sync.SyncOnce.callOnceForce` | adapted: a function that starts itself again, or waits for itself, is a Panic; Rust leaves open whether that call panics or never returns |
 | `std::sync::Once::is_completed` | `dev.rjc.rust.std.sync.SyncOnce.isCompleted` |  |
-| `std::sync::Once::new` | `dev.rjc.rust.std.sync.SyncOnce.new_` |  |
+| `std::sync::Once::new` | `dev.rjc.rust.std.sync.SyncOnce.SyncOnce` |  |
 | `std::sync::Once::wait` | `dev.rjc.rust.std.sync.SyncOnce.wait_` | adapted: Java's Object has the final methods wait and notifyAll |
 | `std::sync::Once::wait_force` | `dev.rjc.rust.std.sync.SyncOnce.waitForce` |  |
 | `std::sync::OnceLock` | `dev.rjc.rust.std.sync.OnceLock` |  |
@@ -12835,7 +12864,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::sync::OnceLock::get_mut` | `dev.rjc.rust.std.sync.OnceLock.getMut` | adapted: the &mut is a Place over the value |
 | `std::sync::OnceLock::get_or_init` | `dev.rjc.rust.std.sync.OnceLock.getOrInit` | adapted: a reference to a Java value is the value |
 | `std::sync::OnceLock::into_inner` | `dev.rjc.rust.std.sync.OnceLock.intoInner` | adapted: native code refuses a later use of the lock; Java does not |
-| `std::sync::OnceLock::new` | `dev.rjc.rust.std.sync.OnceLock.new_` |  |
+| `std::sync::OnceLock::new` | `dev.rjc.rust.std.sync.OnceLock.OnceLock` |  |
 | `std::sync::OnceLock::set` | `dev.rjc.rust.std.sync.OnceLock.set` |  |
 | `std::sync::OnceLock::take` | `dev.rjc.rust.std.sync.OnceLock.take` |  |
 | `std::sync::OnceLock::wait` | `dev.rjc.rust.std.sync.OnceLock.wait_` | adapted: Java's Object has the final methods wait and notifyAll |
@@ -12845,13 +12874,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::sync::PoisonError::get_mut` | `dev.rjc.rust.std.sync.PoisonError.getMut` | adapted: the &mut is a Place over the value |
 | `std::sync::PoisonError::get_ref` | `dev.rjc.rust.std.sync.PoisonError.getRef` | adapted: a reference to a Java value is the value |
 | `std::sync::PoisonError::into_inner` | `dev.rjc.rust.std.sync.PoisonError.intoInner` |  |
-| `std::sync::PoisonError::new` | `dev.rjc.rust.std.sync.PoisonError.new_` |  |
+| `std::sync::PoisonError::new` | `dev.rjc.rust.std.sync.PoisonError.PoisonError` |  |
 | `std::sync::RwLock` | `dev.rjc.rust.std.sync.RwLock` |  |
 | `std::sync::RwLock::clear_poison` | `dev.rjc.rust.std.sync.RwLock.clearPoison` |  |
 | `std::sync::RwLock::get_mut` | `dev.rjc.rust.std.sync.RwLock.getMut` | adapted: the &mut is a Place over the value |
 | `std::sync::RwLock::into_inner` | `dev.rjc.rust.std.sync.RwLock.intoInner` | adapted: native code refuses a later use of the lock; Java does not |
 | `std::sync::RwLock::is_poisoned` | `dev.rjc.rust.std.sync.RwLock.isPoisoned` |  |
-| `std::sync::RwLock::new` | `dev.rjc.rust.std.sync.RwLock.new_` |  |
+| `std::sync::RwLock::new` | `dev.rjc.rust.std.sync.RwLock.RwLock` |  |
 | `std::sync::RwLock::read` | `dev.rjc.rust.std.sync.RwLock.read` | adapted: a thread that already holds the lock gets a Panic; Rust says only that the call does not return |
 | `std::sync::RwLock::try_read` | `dev.rjc.rust.std.sync.RwLock.tryRead` |  |
 | `std::sync::RwLock::try_write` | `dev.rjc.rust.std.sync.RwLock.tryWrite` |  |
@@ -12864,6 +12893,24 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::sync::TryLockError::WouldBlock` | `dev.rjc.rust.std.sync.TryLockError.WouldBlock` |  |
 | `std::sync::WaitTimeoutResult` | `dev.rjc.rust.std.sync.WaitTimeoutResult` |  |
 | `std::sync::WaitTimeoutResult::timed_out` | `dev.rjc.rust.std.sync.WaitTimeoutResult.timedOut` |  |
+| `std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
+| `std::time::Instant::checked_add` | `dev.rjc.rust.std.time.Instant.checkedAdd` |  |
+| `std::time::Instant::checked_duration_since` | `dev.rjc.rust.std.time.Instant.checkedDurationSince` | adapted: on Windows a difference of one tick of the counter counts as none; the tick is taken as 100 ns |
+| `std::time::Instant::checked_sub` | `dev.rjc.rust.std.time.Instant.checkedSub` |  |
+| `std::time::Instant::duration_since` | `dev.rjc.rust.std.time.Instant.durationSince` |  |
+| `std::time::Instant::elapsed` | `dev.rjc.rust.std.time.Instant.elapsed` |  |
+| `std::time::Instant::now` | `dev.rjc.rust.std.time.Instant.now` |  |
+| `std::time::Instant::saturating_duration_since` | `dev.rjc.rust.std.time.Instant.saturatingDurationSince` |  |
+| `std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
+| `std::time::SystemTime::UNIX_EPOCH` | `dev.rjc.rust.std.time.SystemTime.UNIX_EPOCH` |  |
+| `std::time::SystemTime::checked_add` | `dev.rjc.rust.std.time.SystemTime.checkedAdd` |  |
+| `std::time::SystemTime::checked_sub` | `dev.rjc.rust.std.time.SystemTime.checkedSub` |  |
+| `std::time::SystemTime::duration_since` | `dev.rjc.rust.std.time.SystemTime.durationSince` |  |
+| `std::time::SystemTime::elapsed` | `dev.rjc.rust.std.time.SystemTime.elapsed` |  |
+| `std::time::SystemTime::now` | `dev.rjc.rust.std.time.SystemTime.now` |  |
+| `std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
+| `std::time::SystemTimeError::duration` | `dev.rjc.rust.std.time.SystemTimeError.duration` |  |
+| `std::time::UNIX_EPOCH` | `dev.rjc.rust.std.time.SystemTime.UNIX_EPOCH` |  |
 | `str` | `dev.rjc.rust.primitive.Str` |  |
 | `str::as_bytes` | `dev.rjc.rust.primitive.Str.asBytes` | adapted: on the JVM a copy: a Java String has no UTF-8 bytes to view |
 | `str::bytes` | `dev.rjc.rust.primitive.Str.bytes` |  |
@@ -13683,7 +13730,7 @@ the method or its class; an unstated difference fails the gate.
 | Rust item | Java | Translated | Declared | Verdict |
 |---|---|---|---|---|
 | `alloc::borrow::ToOwned::to_owned` | `dev.rjc.rust.primitive.Str.toOwned` | `no rule: Self::Owned: associated type` | `RustString(String)` | differs, stated |
-| `alloc::boxed::Box::new` | `dev.rjc.rust.alloc.boxed.Box.new_` | `Box<T>(T)` | `Box<T>(T)` | same |
+| `alloc::boxed::Box::new` | `dev.rjc.rust.alloc.boxed.Box.Box` | `new(T)` | `new(T)` | same |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.append` | `void(BTreeMapI16)` | `void(BTreeMapI16<V>)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.append` | `void(BTreeMapI32)` | `void(BTreeMapI32<V>)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.append` | `void(BTreeMapI64)` | `void(BTreeMapI64<V>)` | differs, stated |
@@ -13884,16 +13931,16 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.len` | `long()` | `long()` | same |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapI16<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapI32<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapI64<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapI8<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapISize<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapU16<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapU32<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapU64<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapU8<V>()` | differs, stated |
-| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.new_` | `no rule: BTreeMap: no Java class is tagged for this Rust type` | `BTreeMapUSize<V>()` | differs, stated |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.BTreeMapI16` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.BTreeMapI32` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.BTreeMapI64` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.BTreeMapI8` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.BTreeMapISize` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.BTreeMapU16` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.BTreeMapU32` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.BTreeMapU64` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.BTreeMapU8` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.BTreeMapUSize` | `new()` | `new()` | same |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.popFirst` | `Option<Tuple2<Short, V>>()` | `Option<Tuple2<Short,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.popFirst` | `Option<Tuple2<Integer, V>>()` | `Option<Tuple2<Integer,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.popFirst` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
@@ -14154,16 +14201,16 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.len` | `long()` | `long()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.new_` | `BTreeSetI16()` | `BTreeSetI16()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.new_` | `BTreeSetI32()` | `BTreeSetI32()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.new_` | `BTreeSetI64()` | `BTreeSetI64()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.new_` | `BTreeSetI8()` | `BTreeSetI8()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.new_` | `BTreeSetISize()` | `BTreeSetISize()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.new_` | `BTreeSetU16()` | `BTreeSetU16()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.new_` | `BTreeSetU32()` | `BTreeSetU32()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.new_` | `BTreeSetU64()` | `BTreeSetU64()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.new_` | `BTreeSetU8()` | `BTreeSetU8()` | same |
-| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.new_` | `BTreeSetUSize()` | `BTreeSetUSize()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.BTreeSetI16` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.BTreeSetI32` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.BTreeSetI64` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.BTreeSetI8` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.BTreeSetISize` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.BTreeSetU16` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.BTreeSetU32` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.BTreeSetU64` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.BTreeSetU8` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.BTreeSetUSize` | `new()` | `new()` | same |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.popFirst` | `Option<Short>()` | `Option<Short>()` | same |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.popFirst` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.popFirst` | `Option<Long>()` | `Option<Long>()` | same |
@@ -14364,16 +14411,16 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BinaryHeap::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.len` | `long()` | `long()` | same |
 | `alloc::collections::BinaryHeap::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.len` | `long()` | `long()` | same |
 | `alloc::collections::BinaryHeap::len` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.len` | `long()` | `long()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.new_` | `BinaryHeapI16()` | `BinaryHeapI16()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.new_` | `BinaryHeapI32()` | `BinaryHeapI32()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.new_` | `BinaryHeapI64()` | `BinaryHeapI64()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.new_` | `BinaryHeapI8()` | `BinaryHeapI8()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.new_` | `BinaryHeapISize()` | `BinaryHeapISize()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.new_` | `BinaryHeapU16()` | `BinaryHeapU16()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.new_` | `BinaryHeapU32()` | `BinaryHeapU32()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.new_` | `BinaryHeapU64()` | `BinaryHeapU64()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.new_` | `BinaryHeapU8()` | `BinaryHeapU8()` | same |
-| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.new_` | `BinaryHeapUSize()` | `BinaryHeapUSize()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.BinaryHeapI16` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.BinaryHeapI32` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.BinaryHeapI64` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.BinaryHeapI8` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.BinaryHeapISize` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.BinaryHeapU16` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.BinaryHeapU32` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.BinaryHeapU64` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.BinaryHeapU8` | `new()` | `new()` | same |
+| `alloc::collections::BinaryHeap::new` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.BinaryHeapUSize` | `new()` | `new()` | same |
 | `alloc::collections::BinaryHeap::peek` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.peek` | `Option<Short>()` | `Option<Short>()` | same |
 | `alloc::collections::BinaryHeap::peek` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.peek` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `alloc::collections::BinaryHeap::peek` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.peek` | `Option<Long>()` | `Option<Long>()` | same |
@@ -14972,18 +15019,18 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::VecDeque::make_contiguous` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.makeContiguous` | `SliceMutU64()` | `SliceMutU64()` | same |
 | `alloc::collections::VecDeque::make_contiguous` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.makeContiguous` | `SliceMutU8()` | `SliceMutU8()` | same |
 | `alloc::collections::VecDeque::make_contiguous` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.makeContiguous` | `SliceMutUSize()` | `SliceMutUSize()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.new_` | `VecDequeF32()` | `VecDequeF32()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.new_` | `VecDequeF64()` | `VecDequeF64()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.new_` | `VecDequeI16()` | `VecDequeI16()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.new_` | `VecDequeI32()` | `VecDequeI32()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.new_` | `VecDequeI64()` | `VecDequeI64()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.new_` | `VecDequeI8()` | `VecDequeI8()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.new_` | `VecDequeISize()` | `VecDequeISize()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.new_` | `VecDequeU16()` | `VecDequeU16()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.new_` | `VecDequeU32()` | `VecDequeU32()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.new_` | `VecDequeU64()` | `VecDequeU64()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.new_` | `VecDequeU8()` | `VecDequeU8()` | same |
-| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.new_` | `VecDequeUSize()` | `VecDequeUSize()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.VecDequeF32` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.VecDequeF64` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.VecDequeI16` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.VecDequeI32` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.VecDequeI64` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.VecDequeI8` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.VecDequeISize` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.VecDequeU16` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.VecDequeU32` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.VecDequeU64` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.VecDequeU8` | `new()` | `new()` | same |
+| `alloc::collections::VecDeque::new` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.VecDequeUSize` | `new()` | `new()` | same |
 | `alloc::collections::VecDeque::partition_point` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.partitionPoint` | `long(Predicate<Float>)` | `long(Predicate<Float>)` | same |
 | `alloc::collections::VecDeque::partition_point` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.partitionPoint` | `long(Predicate<Double>)` | `long(Predicate<Double>)` | same |
 | `alloc::collections::VecDeque::partition_point` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.partitionPoint` | `long(Predicate<Short>)` | `long(Predicate<Short>)` | same |
@@ -15342,14 +15389,14 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::rc::Rc::get_mut` | `dev.rjc.rust.alloc.rc.Rc.getMut` | `Option<T>(Rc<T>)` | `Option<Place<T>>(Rc<T>)` | differs, stated |
 | `alloc::rc::Rc::into_inner` | `dev.rjc.rust.alloc.rc.Rc.intoInner` | `Option<T>(Rc<T>)` | `Option<T>(Rc<T>)` | same |
 | `alloc::rc::Rc::make_mut` | `dev.rjc.rust.alloc.rc.Rc.makeMut` | `T(Rc<T>)` | `Place<T>(Rc<T>)` | differs, stated |
-| `alloc::rc::Rc::new` | `dev.rjc.rust.alloc.rc.Rc.new_` | `Rc<T>(T)` | `Rc<T>(T)` | same |
+| `alloc::rc::Rc::new` | `dev.rjc.rust.alloc.rc.Rc.Rc` | `new(T)` | `new(T)` | same |
 | `alloc::rc::Rc::new_cyclic` | `dev.rjc.rust.alloc.rc.Rc.newCyclic` | `Rc<T>(Function<RcWeak<T>, T>)` | `Rc<T>(Function<RcWeak<T>,T>)` | same |
 | `alloc::rc::Rc::ptr_eq` | `dev.rjc.rust.alloc.rc.Rc.ptrEq` | `boolean(Rc<T>, Rc<T>)` | `boolean(Rc<T>, Rc<T>)` | same |
 | `alloc::rc::Rc::strong_count` | `dev.rjc.rust.alloc.rc.Rc.strongCount` | `long(Rc<T>)` | `long(Rc<T>)` | same |
 | `alloc::rc::Rc::try_unwrap` | `dev.rjc.rust.alloc.rc.Rc.tryUnwrap` | `Result<T, Rc<T>>(Rc<T>)` | `Result<T,Rc<T>>(Rc<T>)` | same |
 | `alloc::rc::Rc::unwrap_or_clone` | `dev.rjc.rust.alloc.rc.Rc.unwrapOrClone` | `T(Rc<T>)` | `T(Rc<T>)` | same |
 | `alloc::rc::Rc::weak_count` | `dev.rjc.rust.alloc.rc.Rc.weakCount` | `long(Rc<T>)` | `long(Rc<T>)` | same |
-| `alloc::rc::Weak::new` | `dev.rjc.rust.alloc.rc.RcWeak.new_` | `RcWeak<T>()` | `RcWeak<T>()` | same |
+| `alloc::rc::Weak::new` | `dev.rjc.rust.alloc.rc.RcWeak.RcWeak` | `new()` | `new()` | same |
 | `alloc::rc::Weak::ptr_eq` | `dev.rjc.rust.alloc.rc.RcWeak.ptrEq` | `boolean(RcWeak<T>)` | `boolean(RcWeak<T>)` | same |
 | `alloc::rc::Weak::strong_count` | `dev.rjc.rust.alloc.rc.RcWeak.strongCount` | `long()` | `long()` | same |
 | `alloc::rc::Weak::upgrade` | `dev.rjc.rust.alloc.rc.RcWeak.upgrade` | `Option<Rc<T>>()` | `Option<Rc<T>>()` | same |
@@ -15373,7 +15420,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` | `VecU8()` | `VecU8()` | same |
 | `alloc::string::String::is_empty` | `dev.rjc.rust.alloc.string.RustString.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::string::String::len` | `dev.rjc.rust.alloc.string.RustString.len` | `long()` | `long()` | same |
-| `alloc::string::String::new` | `dev.rjc.rust.alloc.string.RustString.new_` | `String()` | `RustString()` | differs, stated |
+| `alloc::string::String::new` | `dev.rjc.rust.alloc.string.RustString.RustString` | `new()` | `new()` | same |
 | `alloc::string::String::pop` | `dev.rjc.rust.alloc.string.RustString.pop` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `alloc::string::String::push` | `dev.rjc.rust.alloc.string.RustString.push` | `void(int)` | `void(int)` | same |
 | `alloc::string::String::push_str` | `dev.rjc.rust.alloc.string.RustString.pushStr` | `void(String)` | `void(String)` | same |
@@ -15399,14 +15446,14 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::sync::Arc::get_mut` | `dev.rjc.rust.alloc.sync.Arc.getMut` | `Option<T>(Arc<T>)` | `Option<Place<T>>(Arc<T>)` | differs, stated |
 | `alloc::sync::Arc::into_inner` | `dev.rjc.rust.alloc.sync.Arc.intoInner` | `Option<T>(Arc<T>)` | `Option<T>(Arc<T>)` | same |
 | `alloc::sync::Arc::make_mut` | `dev.rjc.rust.alloc.sync.Arc.makeMut` | `T(Arc<T>)` | `Place<T>(Arc<T>)` | differs, stated |
-| `alloc::sync::Arc::new` | `dev.rjc.rust.alloc.sync.Arc.new_` | `Arc<T>(T)` | `Arc<T>(T)` | same |
+| `alloc::sync::Arc::new` | `dev.rjc.rust.alloc.sync.Arc.Arc` | `new(T)` | `new(T)` | same |
 | `alloc::sync::Arc::new_cyclic` | `dev.rjc.rust.alloc.sync.Arc.newCyclic` | `Arc<T>(Function<ArcWeak<T>, T>)` | `Arc<T>(Function<ArcWeak<T>,T>)` | same |
 | `alloc::sync::Arc::ptr_eq` | `dev.rjc.rust.alloc.sync.Arc.ptrEq` | `boolean(Arc<T>, Arc<T>)` | `boolean(Arc<T>, Arc<T>)` | same |
 | `alloc::sync::Arc::strong_count` | `dev.rjc.rust.alloc.sync.Arc.strongCount` | `long(Arc<T>)` | `long(Arc<T>)` | same |
 | `alloc::sync::Arc::try_unwrap` | `dev.rjc.rust.alloc.sync.Arc.tryUnwrap` | `Result<T, Arc<T>>(Arc<T>)` | `Result<T,Arc<T>>(Arc<T>)` | same |
 | `alloc::sync::Arc::unwrap_or_clone` | `dev.rjc.rust.alloc.sync.Arc.unwrapOrClone` | `T(Arc<T>)` | `T(Arc<T>)` | same |
 | `alloc::sync::Arc::weak_count` | `dev.rjc.rust.alloc.sync.Arc.weakCount` | `long(Arc<T>)` | `long(Arc<T>)` | same |
-| `alloc::sync::Weak::new` | `dev.rjc.rust.alloc.sync.ArcWeak.new_` | `ArcWeak<T>()` | `ArcWeak<T>()` | same |
+| `alloc::sync::Weak::new` | `dev.rjc.rust.alloc.sync.ArcWeak.ArcWeak` | `new()` | `new()` | same |
 | `alloc::sync::Weak::ptr_eq` | `dev.rjc.rust.alloc.sync.ArcWeak.ptrEq` | `boolean(ArcWeak<T>)` | `boolean(ArcWeak<T>)` | same |
 | `alloc::sync::Weak::strong_count` | `dev.rjc.rust.alloc.sync.ArcWeak.strongCount` | `long()` | `long()` | same |
 | `alloc::sync::Weak::upgrade` | `dev.rjc.rust.alloc.sync.ArcWeak.upgrade` | `Option<Arc<T>>()` | `Option<Arc<T>>()` | same |
@@ -15897,7 +15944,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cell::Cell::get` | `dev.rjc.rust.core.cell.Cell.get` | `T()` | `T()` | same |
 | `core::cell::Cell::get_mut` | `dev.rjc.rust.core.cell.Cell.getMut` | `T()` | `Place<T>()` | differs, stated |
 | `core::cell::Cell::into_inner` | `dev.rjc.rust.core.cell.Cell.intoInner` | `T()` | `T()` | same |
-| `core::cell::Cell::new` | `dev.rjc.rust.core.cell.Cell.new_` | `Cell<T>(T)` | `Cell<T>(T)` | same |
+| `core::cell::Cell::new` | `dev.rjc.rust.core.cell.Cell.Cell` | `new(T)` | `new(T)` | same |
 | `core::cell::Cell::replace` | `dev.rjc.rust.core.cell.Cell.replace` | `T(T)` | `T(T)` | same |
 | `core::cell::Cell::set` | `dev.rjc.rust.core.cell.Cell.set` | `void(T)` | `void(T)` | same |
 | `core::cell::Cell::swap` | `dev.rjc.rust.core.cell.Cell.swap` | `void(Cell<T>)` | `void(Cell<T>)` | same |
@@ -15906,7 +15953,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cell::OnceCell::get_mut` | `dev.rjc.rust.core.cell.OnceCell.getMut` | `Option<T>()` | `Option<Place<T>>()` | differs, stated |
 | `core::cell::OnceCell::get_or_init` | `dev.rjc.rust.core.cell.OnceCell.getOrInit` | `T(Supplier<T>)` | `T(Supplier<T>)` | same |
 | `core::cell::OnceCell::into_inner` | `dev.rjc.rust.core.cell.OnceCell.intoInner` | `Option<T>()` | `Option<T>()` | same |
-| `core::cell::OnceCell::new` | `dev.rjc.rust.core.cell.OnceCell.new_` | `OnceCell<T>()` | `OnceCell<T>()` | same |
+| `core::cell::OnceCell::new` | `dev.rjc.rust.core.cell.OnceCell.OnceCell` | `new()` | `new()` | same |
 | `core::cell::OnceCell::set` | `dev.rjc.rust.core.cell.OnceCell.set` | `Result<Tuple0, T>(T)` | `Result<Tuple0,T>(T)` | same |
 | `core::cell::OnceCell::take` | `dev.rjc.rust.core.cell.OnceCell.take` | `Option<T>()` | `Option<T>()` | same |
 | `core::cell::Ref::clone` | `dev.rjc.rust.core.cell.Ref.clone` | `Ref<T>(Ref<T>)` | `Ref<T>(Ref<T>)` | same |
@@ -15914,7 +15961,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cell::RefCell::borrow_mut` | `dev.rjc.rust.core.cell.RefCell.borrowMut` | `RefMut<T>()` | `RefMut<T>()` | same |
 | `core::cell::RefCell::get_mut` | `dev.rjc.rust.core.cell.RefCell.getMut` | `T()` | `Place<T>()` | differs, stated |
 | `core::cell::RefCell::into_inner` | `dev.rjc.rust.core.cell.RefCell.intoInner` | `T()` | `T()` | same |
-| `core::cell::RefCell::new` | `dev.rjc.rust.core.cell.RefCell.new_` | `RefCell<T>(T)` | `RefCell<T>(T)` | same |
+| `core::cell::RefCell::new` | `dev.rjc.rust.core.cell.RefCell.RefCell` | `new(T)` | `new(T)` | same |
 | `core::cell::RefCell::replace` | `dev.rjc.rust.core.cell.RefCell.replace` | `T(T)` | `T(T)` | same |
 | `core::cell::RefCell::replace_with` | `dev.rjc.rust.core.cell.RefCell.replaceWith` | `T(Function<T, T>)` | `T(Function<Place<T>,T>)` | differs, stated |
 | `core::cell::RefCell::swap` | `dev.rjc.rust.core.cell.RefCell.swap` | `void(RefCell<T>)` | `void(RefCell<T>)` | same |
@@ -16018,6 +16065,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | `byte(byte)` | `byte(byte)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | `long(long)` | `long(long)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.sync.OnceLock.clone` | `OnceLock<T>()` | `OnceLock<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.time.Instant.clone` | `Instant()` | `Instant()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTime.clone` | `SystemTime()` | `SystemTime()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTimeError.clone` | `SystemTimeError()` | `SystemTimeError()` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.cmp.Ordering.clamp` | `Ordering(Ordering, Ordering)` | `Ordering(Ordering, Ordering)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.clamp` | `NonZeroI128(NonZeroI128, NonZeroI128)` | `NonZeroI128(NonZeroI128, NonZeroI128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.clamp` | `NonZeroI16(NonZeroI16, NonZeroI16)` | `NonZeroI16(NonZeroI16, NonZeroI16)` | same |
@@ -16129,6 +16179,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U64.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U8.cmp` | `Ordering(byte, byte)` | `Ordering(byte, byte)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.USize.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.Instant.cmp` | `Ordering(Instant)` | `Ordering(Instant)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.SystemTime.cmp` | `Ordering(SystemTime)` | `Ordering(SystemTime)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.max` | `NonZeroI128(NonZeroI128)` | `NonZeroI128(NonZeroI128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.max` | `NonZeroI16(NonZeroI16)` | `NonZeroI16(NonZeroI16)` | same |
@@ -16366,6 +16418,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.OnceLock.eq` | `boolean(OnceLock<T>)` | `boolean(OnceLock<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.sync.WaitTimeoutResult.eq` | `boolean(WaitTimeoutResult)` | `boolean(WaitTimeoutResult)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.Instant.eq` | `boolean(Instant)` | `boolean(Instant)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.SystemTime.eq` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecF32.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecF64.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF64)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecI16.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI16)` | differs, stated |
@@ -18523,7 +18577,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::net::Ipv4Addr::is_multicast` | `dev.rjc.rust.core.net.Ipv4Addr.isMulticast` | `boolean()` | `boolean()` | same |
 | `core::net::Ipv4Addr::is_private` | `dev.rjc.rust.core.net.Ipv4Addr.isPrivate` | `boolean()` | `boolean()` | same |
 | `core::net::Ipv4Addr::is_unspecified` | `dev.rjc.rust.core.net.Ipv4Addr.isUnspecified` | `boolean()` | `boolean()` | same |
-| `core::net::Ipv4Addr::new` | `dev.rjc.rust.core.net.Ipv4Addr.new_` | `Ipv4Addr(byte, byte, byte, byte)` | `Ipv4Addr(byte, byte, byte, byte)` | same |
+| `core::net::Ipv4Addr::new` | `dev.rjc.rust.core.net.Ipv4Addr.Ipv4Addr` | `new(byte, byte, byte, byte)` | `new(byte, byte, byte, byte)` | same |
 | `core::net::Ipv4Addr::octets` | `dev.rjc.rust.core.net.Ipv4Addr.octets` | `byte[]()` | `byte[]()` | same |
 | `core::net::Ipv4Addr::to_bits` | `dev.rjc.rust.core.net.Ipv4Addr.toBits` | `int()` | `int()` | same |
 | `core::net::Ipv4Addr::to_ipv6_compatible` | `dev.rjc.rust.core.net.Ipv4Addr.toIpv6Compatible` | `Ipv6Addr()` | `Ipv6Addr()` | same |
@@ -18536,7 +18590,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::net::Ipv6Addr::is_unicast_link_local` | `dev.rjc.rust.core.net.Ipv6Addr.isUnicastLinkLocal` | `boolean()` | `boolean()` | same |
 | `core::net::Ipv6Addr::is_unique_local` | `dev.rjc.rust.core.net.Ipv6Addr.isUniqueLocal` | `boolean()` | `boolean()` | same |
 | `core::net::Ipv6Addr::is_unspecified` | `dev.rjc.rust.core.net.Ipv6Addr.isUnspecified` | `boolean()` | `boolean()` | same |
-| `core::net::Ipv6Addr::new` | `dev.rjc.rust.core.net.Ipv6Addr.new_` | `Ipv6Addr(char, char, char, char, char, char, char, char)` | `Ipv6Addr(char, char, char, char, char, char, char, char)` | same |
+| `core::net::Ipv6Addr::new` | `dev.rjc.rust.core.net.Ipv6Addr.Ipv6Addr` | `new(char, char, char, char, char, char, char, char)` | `new(char, char, char, char, char, char, char, char)` | same |
 | `core::net::Ipv6Addr::octets` | `dev.rjc.rust.core.net.Ipv6Addr.octets` | `byte[]()` | `byte[]()` | same |
 | `core::net::Ipv6Addr::segments` | `dev.rjc.rust.core.net.Ipv6Addr.segments` | `char[]()` | `char[]()` | same |
 | `core::net::Ipv6Addr::to_bits` | `dev.rjc.rust.core.net.Ipv6Addr.toBits` | `U128()` | `U128()` | same |
@@ -18551,13 +18605,13 @@ the method or its class; an unstated difference fails the gate.
 | `core::net::SocketAddr::set_ip` | `dev.rjc.rust.core.net.SocketAddr.setIp` | `void(IpAddr)` | `void(Place<SocketAddr>, IpAddr)` | differs, stated |
 | `core::net::SocketAddr::set_port` | `dev.rjc.rust.core.net.SocketAddr.setPort` | `void(char)` | `void(Place<SocketAddr>, char)` | differs, stated |
 | `core::net::SocketAddrV4::ip` | `dev.rjc.rust.core.net.SocketAddrV4.ip` | `Ipv4Addr()` | `Ipv4Addr()` | same |
-| `core::net::SocketAddrV4::new` | `dev.rjc.rust.core.net.SocketAddrV4.new_` | `SocketAddrV4(Ipv4Addr, char)` | `SocketAddrV4(Ipv4Addr, char)` | same |
+| `core::net::SocketAddrV4::new` | `dev.rjc.rust.core.net.SocketAddrV4.SocketAddrV4` | `new(Ipv4Addr, char)` | `new(Ipv4Addr, char)` | same |
 | `core::net::SocketAddrV4::port` | `dev.rjc.rust.core.net.SocketAddrV4.port` | `char()` | `char()` | same |
 | `core::net::SocketAddrV4::set_ip` | `dev.rjc.rust.core.net.SocketAddrV4.setIp` | `void(Ipv4Addr)` | `void(Place<SocketAddrV4>, Ipv4Addr)` | differs, stated |
 | `core::net::SocketAddrV4::set_port` | `dev.rjc.rust.core.net.SocketAddrV4.setPort` | `void(char)` | `void(Place<SocketAddrV4>, char)` | differs, stated |
 | `core::net::SocketAddrV6::flowinfo` | `dev.rjc.rust.core.net.SocketAddrV6.flowinfo` | `int()` | `int()` | same |
 | `core::net::SocketAddrV6::ip` | `dev.rjc.rust.core.net.SocketAddrV6.ip` | `Ipv6Addr()` | `Ipv6Addr()` | same |
-| `core::net::SocketAddrV6::new` | `dev.rjc.rust.core.net.SocketAddrV6.new_` | `SocketAddrV6(Ipv6Addr, char, int, int)` | `SocketAddrV6(Ipv6Addr, char, int, int)` | same |
+| `core::net::SocketAddrV6::new` | `dev.rjc.rust.core.net.SocketAddrV6.SocketAddrV6` | `new(Ipv6Addr, char, int, int)` | `new(Ipv6Addr, char, int, int)` | same |
 | `core::net::SocketAddrV6::port` | `dev.rjc.rust.core.net.SocketAddrV6.port` | `char()` | `char()` | same |
 | `core::net::SocketAddrV6::scope_id` | `dev.rjc.rust.core.net.SocketAddrV6.scopeId` | `int()` | `int()` | same |
 | `core::net::SocketAddrV6::set_flowinfo` | `dev.rjc.rust.core.net.SocketAddrV6.setFlowinfo` | `void(int)` | `void(Place<SocketAddrV6>, int)` | differs, stated |
@@ -19048,6 +19102,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U64.add` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U8.add` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.USize.add` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.std.time.Instant.add` | `Instant(Duration)` | `Instant(Duration)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.std.time.SystemTime.add` | `SystemTime(Duration)` | `SystemTime(Duration)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.net.Ipv4Addr.bitand` | `Ipv4Addr(Ipv4Addr)` | `Ipv4Addr(Ipv4Addr)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.net.Ipv6Addr.bitand` | `Ipv6Addr(Ipv6Addr)` | `Ipv6Addr(Ipv6Addr)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.saturating.SaturatingI128.bitand` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
@@ -19873,6 +19929,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.U64.sub` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.U8.sub` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.USize.sub` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.std.time.Instant.sub` | `Instant(Duration)` | `Instant(Duration)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.std.time.Instant.subInstant` | `Duration(Instant)` | `Duration(Instant)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.std.time.SystemTime.sub` | `SystemTime(Duration)` | `SystemTime(Duration)` | same |
 | `core::option::Option::and` | `dev.rjc.rust.core.option.Option.and` | `Option<U>(Option<U>)` | `Option<U>(Option<U>)` | same |
 | `core::option::Option::and_then` | `dev.rjc.rust.core.option.Option.andThen` | `Option<U>(Function<T, Option<U>>)` | `Option<U>(Function<T,Option<U>>)` | same |
 | `core::option::Option::as_mut` | `dev.rjc.rust.core.option.Option.asMut` | `Option<T>()` | `Option<Place<T>>(Place<Option<T>>)` | differs, stated |
@@ -20032,7 +20091,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicBool::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicBool.getMut` | `no rule: &mut bool: Java has no reference to a primitive` | `Place<Boolean>()` | differs, stated |
 | `core::sync::atomic::AtomicBool::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicBool.intoInner` | `boolean()` | `boolean()` | same |
 | `core::sync::atomic::AtomicBool::load` | `dev.rjc.rust.core.sync.atomic.AtomicBool.load` | `boolean(AtomicOrdering)` | `boolean(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicBool::new` | `dev.rjc.rust.core.sync.atomic.AtomicBool.new_` | `AtomicBool(boolean)` | `AtomicBool(boolean)` | same |
+| `core::sync::atomic::AtomicBool::new` | `dev.rjc.rust.core.sync.atomic.AtomicBool.AtomicBool` | `new(boolean)` | `new(boolean)` | same |
 | `core::sync::atomic::AtomicBool::store` | `dev.rjc.rust.core.sync.atomic.AtomicBool.store` | `void(boolean, AtomicOrdering)` | `void(boolean, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicBool::swap` | `dev.rjc.rust.core.sync.atomic.AtomicBool.swap` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI16::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicI16.compareExchange` | `Result<Short, Short>(short, short, AtomicOrdering, AtomicOrdering)` | `Result<Short,Short>(short, short, AtomicOrdering, AtomicOrdering)` | same |
@@ -20049,7 +20108,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicI16::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI16.getMut` | `no rule: &mut i16: Java has no reference to a primitive` | `Place<Short>()` | differs, stated |
 | `core::sync::atomic::AtomicI16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI16.intoInner` | `short()` | `short()` | same |
 | `core::sync::atomic::AtomicI16::load` | `dev.rjc.rust.core.sync.atomic.AtomicI16.load` | `short(AtomicOrdering)` | `short(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicI16::new` | `dev.rjc.rust.core.sync.atomic.AtomicI16.new_` | `AtomicI16(short)` | `AtomicI16(short)` | same |
+| `core::sync::atomic::AtomicI16::new` | `dev.rjc.rust.core.sync.atomic.AtomicI16.AtomicI16` | `new(short)` | `new(short)` | same |
 | `core::sync::atomic::AtomicI16::store` | `dev.rjc.rust.core.sync.atomic.AtomicI16.store` | `void(short, AtomicOrdering)` | `void(short, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI16::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI16.swap` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI32::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicI32.compareExchange` | `Result<Integer, Integer>(int, int, AtomicOrdering, AtomicOrdering)` | `Result<Integer,Integer>(int, int, AtomicOrdering, AtomicOrdering)` | same |
@@ -20066,7 +20125,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicI32::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI32.getMut` | `no rule: &mut i32: Java has no reference to a primitive` | `Place<Integer>()` | differs, stated |
 | `core::sync::atomic::AtomicI32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI32.intoInner` | `int()` | `int()` | same |
 | `core::sync::atomic::AtomicI32::load` | `dev.rjc.rust.core.sync.atomic.AtomicI32.load` | `int(AtomicOrdering)` | `int(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicI32::new` | `dev.rjc.rust.core.sync.atomic.AtomicI32.new_` | `AtomicI32(int)` | `AtomicI32(int)` | same |
+| `core::sync::atomic::AtomicI32::new` | `dev.rjc.rust.core.sync.atomic.AtomicI32.AtomicI32` | `new(int)` | `new(int)` | same |
 | `core::sync::atomic::AtomicI32::store` | `dev.rjc.rust.core.sync.atomic.AtomicI32.store` | `void(int, AtomicOrdering)` | `void(int, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI32::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI32.swap` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI64::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicI64.compareExchange` | `Result<Long, Long>(long, long, AtomicOrdering, AtomicOrdering)` | `Result<Long,Long>(long, long, AtomicOrdering, AtomicOrdering)` | same |
@@ -20083,7 +20142,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicI64::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI64.getMut` | `no rule: &mut i64: Java has no reference to a primitive` | `Place<Long>()` | differs, stated |
 | `core::sync::atomic::AtomicI64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI64.intoInner` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicI64::load` | `dev.rjc.rust.core.sync.atomic.AtomicI64.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicI64::new` | `dev.rjc.rust.core.sync.atomic.AtomicI64.new_` | `AtomicI64(long)` | `AtomicI64(long)` | same |
+| `core::sync::atomic::AtomicI64::new` | `dev.rjc.rust.core.sync.atomic.AtomicI64.AtomicI64` | `new(long)` | `new(long)` | same |
 | `core::sync::atomic::AtomicI64::store` | `dev.rjc.rust.core.sync.atomic.AtomicI64.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI64::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI64.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI8::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicI8.compareExchange` | `Result<Byte, Byte>(byte, byte, AtomicOrdering, AtomicOrdering)` | `Result<Byte,Byte>(byte, byte, AtomicOrdering, AtomicOrdering)` | same |
@@ -20100,7 +20159,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicI8::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicI8.getMut` | `no rule: &mut i8: Java has no reference to a primitive` | `Place<Byte>()` | differs, stated |
 | `core::sync::atomic::AtomicI8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI8.intoInner` | `byte()` | `byte()` | same |
 | `core::sync::atomic::AtomicI8::load` | `dev.rjc.rust.core.sync.atomic.AtomicI8.load` | `byte(AtomicOrdering)` | `byte(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicI8::new` | `dev.rjc.rust.core.sync.atomic.AtomicI8.new_` | `AtomicI8(byte)` | `AtomicI8(byte)` | same |
+| `core::sync::atomic::AtomicI8::new` | `dev.rjc.rust.core.sync.atomic.AtomicI8.AtomicI8` | `new(byte)` | `new(byte)` | same |
 | `core::sync::atomic::AtomicI8::store` | `dev.rjc.rust.core.sync.atomic.AtomicI8.store` | `void(byte, AtomicOrdering)` | `void(byte, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicI8::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI8.swap` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicIsize::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.compareExchange` | `Result<Long, Long>(long, long, AtomicOrdering, AtomicOrdering)` | `Result<Long,Long>(long, long, AtomicOrdering, AtomicOrdering)` | same |
@@ -20117,7 +20176,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicIsize::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.getMut` | `no rule: &mut isize: Java has no reference to a primitive` | `Place<Long>()` | differs, stated |
 | `core::sync::atomic::AtomicIsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.intoInner` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicIsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicIsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.new_` | `AtomicIsize(long)` | `AtomicIsize(long)` | same |
+| `core::sync::atomic::AtomicIsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.AtomicIsize` | `new(long)` | `new(long)` | same |
 | `core::sync::atomic::AtomicIsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicIsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU16::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicU16.compareExchange` | `Result<Character, Character>(char, char, AtomicOrdering, AtomicOrdering)` | `Result<Character,Character>(char, char, AtomicOrdering, AtomicOrdering)` | same |
@@ -20134,7 +20193,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicU16::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU16.getMut` | `no rule: &mut u16: Java has no reference to a primitive` | `Place<Character>()` | differs, stated |
 | `core::sync::atomic::AtomicU16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU16.intoInner` | `char()` | `char()` | same |
 | `core::sync::atomic::AtomicU16::load` | `dev.rjc.rust.core.sync.atomic.AtomicU16.load` | `char(AtomicOrdering)` | `char(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicU16::new` | `dev.rjc.rust.core.sync.atomic.AtomicU16.new_` | `AtomicU16(char)` | `AtomicU16(char)` | same |
+| `core::sync::atomic::AtomicU16::new` | `dev.rjc.rust.core.sync.atomic.AtomicU16.AtomicU16` | `new(char)` | `new(char)` | same |
 | `core::sync::atomic::AtomicU16::store` | `dev.rjc.rust.core.sync.atomic.AtomicU16.store` | `void(char, AtomicOrdering)` | `void(char, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU16::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU16.swap` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU32::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicU32.compareExchange` | `Result<Integer, Integer>(int, int, AtomicOrdering, AtomicOrdering)` | `Result<Integer,Integer>(int, int, AtomicOrdering, AtomicOrdering)` | same |
@@ -20151,7 +20210,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicU32::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU32.getMut` | `no rule: &mut u32: Java has no reference to a primitive` | `Place<Integer>()` | differs, stated |
 | `core::sync::atomic::AtomicU32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU32.intoInner` | `int()` | `int()` | same |
 | `core::sync::atomic::AtomicU32::load` | `dev.rjc.rust.core.sync.atomic.AtomicU32.load` | `int(AtomicOrdering)` | `int(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicU32::new` | `dev.rjc.rust.core.sync.atomic.AtomicU32.new_` | `AtomicU32(int)` | `AtomicU32(int)` | same |
+| `core::sync::atomic::AtomicU32::new` | `dev.rjc.rust.core.sync.atomic.AtomicU32.AtomicU32` | `new(int)` | `new(int)` | same |
 | `core::sync::atomic::AtomicU32::store` | `dev.rjc.rust.core.sync.atomic.AtomicU32.store` | `void(int, AtomicOrdering)` | `void(int, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU32::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU32.swap` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU64::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicU64.compareExchange` | `Result<Long, Long>(long, long, AtomicOrdering, AtomicOrdering)` | `Result<Long,Long>(long, long, AtomicOrdering, AtomicOrdering)` | same |
@@ -20168,7 +20227,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicU64::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU64.getMut` | `no rule: &mut u64: Java has no reference to a primitive` | `Place<Long>()` | differs, stated |
 | `core::sync::atomic::AtomicU64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU64.intoInner` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicU64::load` | `dev.rjc.rust.core.sync.atomic.AtomicU64.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicU64::new` | `dev.rjc.rust.core.sync.atomic.AtomicU64.new_` | `AtomicU64(long)` | `AtomicU64(long)` | same |
+| `core::sync::atomic::AtomicU64::new` | `dev.rjc.rust.core.sync.atomic.AtomicU64.AtomicU64` | `new(long)` | `new(long)` | same |
 | `core::sync::atomic::AtomicU64::store` | `dev.rjc.rust.core.sync.atomic.AtomicU64.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU64::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU64.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU8::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicU8.compareExchange` | `Result<Byte, Byte>(byte, byte, AtomicOrdering, AtomicOrdering)` | `Result<Byte,Byte>(byte, byte, AtomicOrdering, AtomicOrdering)` | same |
@@ -20185,7 +20244,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicU8::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicU8.getMut` | `no rule: &mut u8: Java has no reference to a primitive` | `Place<Byte>()` | differs, stated |
 | `core::sync::atomic::AtomicU8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU8.intoInner` | `byte()` | `byte()` | same |
 | `core::sync::atomic::AtomicU8::load` | `dev.rjc.rust.core.sync.atomic.AtomicU8.load` | `byte(AtomicOrdering)` | `byte(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicU8::new` | `dev.rjc.rust.core.sync.atomic.AtomicU8.new_` | `AtomicU8(byte)` | `AtomicU8(byte)` | same |
+| `core::sync::atomic::AtomicU8::new` | `dev.rjc.rust.core.sync.atomic.AtomicU8.AtomicU8` | `new(byte)` | `new(byte)` | same |
 | `core::sync::atomic::AtomicU8::store` | `dev.rjc.rust.core.sync.atomic.AtomicU8.store` | `void(byte, AtomicOrdering)` | `void(byte, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicU8::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU8.swap` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicUsize::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.compareExchange` | `Result<Long, Long>(long, long, AtomicOrdering, AtomicOrdering)` | `Result<Long,Long>(long, long, AtomicOrdering, AtomicOrdering)` | same |
@@ -20202,7 +20261,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicUsize::get_mut` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.getMut` | `no rule: &mut usize: Java has no reference to a primitive` | `Place<Long>()` | differs, stated |
 | `core::sync::atomic::AtomicUsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.intoInner` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicUsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
-| `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.new_` | `AtomicUsize(long)` | `AtomicUsize(long)` | same |
+| `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.AtomicUsize` | `new(long)` | `new(long)` | same |
 | `core::sync::atomic::AtomicUsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicUsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::task::Poll::is_pending` | `dev.rjc.rust.core.task.Poll.isPending` | `boolean()` | `boolean()` | same |
@@ -20239,7 +20298,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::time::Duration::is_zero` | `dev.rjc.rust.core.time.Duration.isZero` | `boolean()` | `boolean()` | same |
 | `core::time::Duration::mul_f32` | `dev.rjc.rust.core.time.Duration.mulF32` | `Duration(float)` | `Duration(float)` | same |
 | `core::time::Duration::mul_f64` | `dev.rjc.rust.core.time.Duration.mulF64` | `Duration(double)` | `Duration(double)` | same |
-| `core::time::Duration::new` | `dev.rjc.rust.core.time.Duration.new_` | `Duration(long, int)` | `Duration(long, int)` | same |
+| `core::time::Duration::new` | `dev.rjc.rust.core.time.Duration.Duration` | `new(long, int)` | `new(long, int)` | same |
 | `core::time::Duration::saturating_add` | `dev.rjc.rust.core.time.Duration.saturatingAdd` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::time::Duration::saturating_mul` | `dev.rjc.rust.core.time.Duration.saturatingMul` | `Duration(int)` | `Duration(int)` | same |
 | `core::time::Duration::saturating_sub` | `dev.rjc.rust.core.time.Duration.saturatingSub` | `Duration(Duration)` | `Duration(Duration)` | same |
@@ -23052,16 +23111,16 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.len` | `long()` | `long()` | same |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.len` | `long()` | `long()` | same |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.len` | `long()` | `long()` | same |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapI16<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapI32<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapI64<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapI8<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapISize<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapU16<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapU32<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapU64<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapU8<V>()` | differs, stated |
-| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.new_` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapUSize<V>()` | differs, stated |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.HashMapI16` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.HashMapI32` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.HashMapI64` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.HashMapI8` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.HashMapISize` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.HashMapU16` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.HashMapU32` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.HashMapU64` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.HashMapU8` | `new()` | `new()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.HashMapUSize` | `new()` | `new()` | same |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.remove` | `Option<V>(Q)` | `Option<V>(short)` | differs, stated |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.remove` | `Option<V>(Q)` | `Option<V>(int)` | differs, stated |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.remove` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
@@ -23312,16 +23371,16 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.len` | `long()` | `long()` | same |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.len` | `long()` | `long()` | same |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.len` | `long()` | `long()` | same |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetI16()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetI32()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetI64()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetI8()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetISize()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU16()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU32()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU64()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU8()` | differs, stated |
-| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.new_` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUSize()` | differs, stated |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.HashSetI16` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.HashSetI32` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.HashSetI64` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.HashSetI8` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.HashSetISize` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.HashSetU16` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.HashSetU32` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.HashSetU64` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.HashSetU8` | `new()` | `new()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.HashSetUSize` | `new()` | `new()` | same |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.remove` | `boolean(Q)` | `boolean(short)` | differs, stated |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.remove` | `boolean(Q)` | `boolean(int)` | differs, stated |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.remove` | `boolean(Q)` | `boolean(long)` | differs, stated |
@@ -23449,10 +23508,10 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::hash_map::VacantEntry::insert_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.insertEntry` | `HashMapOccupiedEntry<K, V>(V)` | `HashMapOccupiedEntry<K,V>(V)` | same |
 | `std::collections::hash_map::VacantEntry::into_key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `std::collections::hash_map::VacantEntry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.key` | `K()` | `K()` | same |
-| `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.new_` | `Barrier(long)` | `Barrier(long)` | same |
+| `std::sync::Barrier::new` | `dev.rjc.rust.std.sync.Barrier.Barrier` | `new(long)` | `new(long)` | same |
 | `std::sync::Barrier::wait` | `dev.rjc.rust.std.sync.Barrier.wait_` | `BarrierWaitResult()` | `BarrierWaitResult()` | same |
 | `std::sync::BarrierWaitResult::is_leader` | `dev.rjc.rust.std.sync.BarrierWaitResult.isLeader` | `boolean()` | `boolean()` | same |
-| `std::sync::Condvar::new` | `dev.rjc.rust.std.sync.Condvar.new_` | `Condvar()` | `Condvar()` | same |
+| `std::sync::Condvar::new` | `dev.rjc.rust.std.sync.Condvar.Condvar` | `new()` | `new()` | same |
 | `std::sync::Condvar::notify_all` | `dev.rjc.rust.std.sync.Condvar.notifyAll_` | `void()` | `void()` | same |
 | `std::sync::Condvar::notify_one` | `dev.rjc.rust.std.sync.Condvar.notifyOne` | `void()` | `void()` | same |
 | `std::sync::Condvar::wait` | `dev.rjc.rust.std.sync.Condvar.wait_` | `Result<MutexGuard<T>, PoisonError<MutexGuard<T>>>(MutexGuard<T>)` | `Result<MutexGuard<T>,PoisonError<MutexGuard<T>>>(MutexGuard<T>)` | same |
@@ -23464,19 +23523,19 @@ the method or its class; an unstated difference fails the gate.
 | `std::sync::Mutex::into_inner` | `dev.rjc.rust.std.sync.Mutex.intoInner` | `Result<T, PoisonError<T>>()` | `Result<T,PoisonError<T>>()` | same |
 | `std::sync::Mutex::is_poisoned` | `dev.rjc.rust.std.sync.Mutex.isPoisoned` | `boolean()` | `boolean()` | same |
 | `std::sync::Mutex::lock` | `dev.rjc.rust.std.sync.Mutex.lock` | `Result<MutexGuard<T>, PoisonError<MutexGuard<T>>>()` | `Result<MutexGuard<T>,PoisonError<MutexGuard<T>>>()` | same |
-| `std::sync::Mutex::new` | `dev.rjc.rust.std.sync.Mutex.new_` | `Mutex<T>(T)` | `Mutex<T>(T)` | same |
+| `std::sync::Mutex::new` | `dev.rjc.rust.std.sync.Mutex.Mutex` | `new(T)` | `new(T)` | same |
 | `std::sync::Mutex::try_lock` | `dev.rjc.rust.std.sync.Mutex.tryLock` | `Result<MutexGuard<T>, TryLockError<MutexGuard<T>>>()` | `Result<MutexGuard<T>,TryLockError<MutexGuard<T>>>()` | same |
 | `std::sync::Once::call_once` | `dev.rjc.rust.std.sync.SyncOnce.callOnce` | `void(Runnable)` | `void(Runnable)` | same |
 | `std::sync::Once::call_once_force` | `dev.rjc.rust.std.sync.SyncOnce.callOnceForce` | `void(Consumer<OnceState>)` | `void(Consumer<OnceState>)` | same |
 | `std::sync::Once::is_completed` | `dev.rjc.rust.std.sync.SyncOnce.isCompleted` | `boolean()` | `boolean()` | same |
-| `std::sync::Once::new` | `dev.rjc.rust.std.sync.SyncOnce.new_` | `SyncOnce()` | `SyncOnce()` | same |
+| `std::sync::Once::new` | `dev.rjc.rust.std.sync.SyncOnce.SyncOnce` | `new()` | `new()` | same |
 | `std::sync::Once::wait` | `dev.rjc.rust.std.sync.SyncOnce.wait_` | `void()` | `void()` | same |
 | `std::sync::Once::wait_force` | `dev.rjc.rust.std.sync.SyncOnce.waitForce` | `void()` | `void()` | same |
 | `std::sync::OnceLock::get` | `dev.rjc.rust.std.sync.OnceLock.get` | `Option<T>()` | `Option<T>()` | same |
 | `std::sync::OnceLock::get_mut` | `dev.rjc.rust.std.sync.OnceLock.getMut` | `Option<T>()` | `Option<Place<T>>()` | differs, stated |
 | `std::sync::OnceLock::get_or_init` | `dev.rjc.rust.std.sync.OnceLock.getOrInit` | `T(Supplier<T>)` | `T(Supplier<T>)` | same |
 | `std::sync::OnceLock::into_inner` | `dev.rjc.rust.std.sync.OnceLock.intoInner` | `Option<T>()` | `Option<T>()` | same |
-| `std::sync::OnceLock::new` | `dev.rjc.rust.std.sync.OnceLock.new_` | `OnceLock<T>()` | `OnceLock<T>()` | same |
+| `std::sync::OnceLock::new` | `dev.rjc.rust.std.sync.OnceLock.OnceLock` | `new()` | `new()` | same |
 | `std::sync::OnceLock::set` | `dev.rjc.rust.std.sync.OnceLock.set` | `Result<Tuple0, T>(T)` | `Result<Tuple0,T>(T)` | same |
 | `std::sync::OnceLock::take` | `dev.rjc.rust.std.sync.OnceLock.take` | `Option<T>()` | `Option<T>()` | same |
 | `std::sync::OnceLock::wait` | `dev.rjc.rust.std.sync.OnceLock.wait_` | `T()` | `T()` | same |
@@ -23484,18 +23543,31 @@ the method or its class; an unstated difference fails the gate.
 | `std::sync::PoisonError::get_mut` | `dev.rjc.rust.std.sync.PoisonError.getMut` | `T()` | `Place<T>()` | differs, stated |
 | `std::sync::PoisonError::get_ref` | `dev.rjc.rust.std.sync.PoisonError.getRef` | `T()` | `T()` | same |
 | `std::sync::PoisonError::into_inner` | `dev.rjc.rust.std.sync.PoisonError.intoInner` | `T()` | `T()` | same |
-| `std::sync::PoisonError::new` | `dev.rjc.rust.std.sync.PoisonError.new_` | `PoisonError<T>(T)` | `PoisonError<T>(T)` | same |
+| `std::sync::PoisonError::new` | `dev.rjc.rust.std.sync.PoisonError.PoisonError` | `new(T)` | `new(T)` | same |
 | `std::sync::RwLock::clear_poison` | `dev.rjc.rust.std.sync.RwLock.clearPoison` | `void()` | `void()` | same |
 | `std::sync::RwLock::get_mut` | `dev.rjc.rust.std.sync.RwLock.getMut` | `Result<T, PoisonError<T>>()` | `Result<Place<T>,PoisonError<Place<T>>>()` | differs, stated |
 | `std::sync::RwLock::into_inner` | `dev.rjc.rust.std.sync.RwLock.intoInner` | `Result<T, PoisonError<T>>()` | `Result<T,PoisonError<T>>()` | same |
 | `std::sync::RwLock::is_poisoned` | `dev.rjc.rust.std.sync.RwLock.isPoisoned` | `boolean()` | `boolean()` | same |
-| `std::sync::RwLock::new` | `dev.rjc.rust.std.sync.RwLock.new_` | `RwLock<T>(T)` | `RwLock<T>(T)` | same |
+| `std::sync::RwLock::new` | `dev.rjc.rust.std.sync.RwLock.RwLock` | `new(T)` | `new(T)` | same |
 | `std::sync::RwLock::read` | `dev.rjc.rust.std.sync.RwLock.read` | `Result<RwLockReadGuard<T>, PoisonError<RwLockReadGuard<T>>>()` | `Result<RwLockReadGuard<T>,PoisonError<RwLockReadGuard<T>>>()` | same |
 | `std::sync::RwLock::try_read` | `dev.rjc.rust.std.sync.RwLock.tryRead` | `Result<RwLockReadGuard<T>, TryLockError<RwLockReadGuard<T>>>()` | `Result<RwLockReadGuard<T>,TryLockError<RwLockReadGuard<T>>>()` | same |
 | `std::sync::RwLock::try_write` | `dev.rjc.rust.std.sync.RwLock.tryWrite` | `Result<RwLockWriteGuard<T>, TryLockError<RwLockWriteGuard<T>>>()` | `Result<RwLockWriteGuard<T>,TryLockError<RwLockWriteGuard<T>>>()` | same |
 | `std::sync::RwLock::write` | `dev.rjc.rust.std.sync.RwLock.write` | `Result<RwLockWriteGuard<T>, PoisonError<RwLockWriteGuard<T>>>()` | `Result<RwLockWriteGuard<T>,PoisonError<RwLockWriteGuard<T>>>()` | same |
 | `std::sync::RwLockWriteGuard::downgrade` | `dev.rjc.rust.std.sync.RwLockWriteGuard.downgrade` | `RwLockReadGuard<T>(RwLockWriteGuard<T>)` | `RwLockReadGuard<T>(RwLockWriteGuard<T>)` | same |
 | `std::sync::WaitTimeoutResult::timed_out` | `dev.rjc.rust.std.sync.WaitTimeoutResult.timedOut` | `boolean()` | `boolean()` | same |
+| `std::time::Instant::checked_add` | `dev.rjc.rust.std.time.Instant.checkedAdd` | `Option<Instant>(Duration)` | `Option<Instant>(Duration)` | same |
+| `std::time::Instant::checked_duration_since` | `dev.rjc.rust.std.time.Instant.checkedDurationSince` | `Option<Duration>(Instant)` | `Option<Duration>(Instant)` | same |
+| `std::time::Instant::checked_sub` | `dev.rjc.rust.std.time.Instant.checkedSub` | `Option<Instant>(Duration)` | `Option<Instant>(Duration)` | same |
+| `std::time::Instant::duration_since` | `dev.rjc.rust.std.time.Instant.durationSince` | `Duration(Instant)` | `Duration(Instant)` | same |
+| `std::time::Instant::elapsed` | `dev.rjc.rust.std.time.Instant.elapsed` | `Duration()` | `Duration()` | same |
+| `std::time::Instant::now` | `dev.rjc.rust.std.time.Instant.now` | `Instant()` | `Instant()` | same |
+| `std::time::Instant::saturating_duration_since` | `dev.rjc.rust.std.time.Instant.saturatingDurationSince` | `Duration(Instant)` | `Duration(Instant)` | same |
+| `std::time::SystemTime::checked_add` | `dev.rjc.rust.std.time.SystemTime.checkedAdd` | `Option<SystemTime>(Duration)` | `Option<SystemTime>(Duration)` | same |
+| `std::time::SystemTime::checked_sub` | `dev.rjc.rust.std.time.SystemTime.checkedSub` | `Option<SystemTime>(Duration)` | `Option<SystemTime>(Duration)` | same |
+| `std::time::SystemTime::duration_since` | `dev.rjc.rust.std.time.SystemTime.durationSince` | `Result<Duration, SystemTimeError>(SystemTime)` | `Result<Duration,SystemTimeError>(SystemTime)` | same |
+| `std::time::SystemTime::elapsed` | `dev.rjc.rust.std.time.SystemTime.elapsed` | `Result<Duration, SystemTimeError>()` | `Result<Duration,SystemTimeError>()` | same |
+| `std::time::SystemTime::now` | `dev.rjc.rust.std.time.SystemTime.now` | `SystemTime()` | `SystemTime()` | same |
+| `std::time::SystemTimeError::duration` | `dev.rjc.rust.std.time.SystemTimeError.duration` | `Duration()` | `Duration()` | same |
 | `str::as_bytes` | `dev.rjc.rust.primitive.Str.asBytes` | `SliceU8(String)` | `SliceU8(String)` | same |
 | `str::bytes` | `dev.rjc.rust.primitive.Str.bytes` | `StrBytes(String)` | `StrBytes(String)` | same |
 | `str::ceil_char_boundary` | `dev.rjc.rust.primitive.Str.ceilCharBoundary` | `long(String, long)` | `long(String, long)` | same |
@@ -24277,14 +24349,14 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1556 exactly and 3390 with notes; 14952 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1595 exactly and 3399 with notes; 14904 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
 
 | Rust type | Functions |
 |---|---|
-| `std::io::Result` | 226 |
+| `std::io::Result` | 227 |
 | `__m128i` | 43 |
 | `__m128` | 37 |
 | `__m256i` | 36 |

@@ -42,9 +42,6 @@ public final class BTreeSetU8 implements IntoIterator<Byte, BTreeSetIntoIter<Byt
     }
 
 
-    private BTreeSetU8() {
-    }
-
     /** The elements in order as Rust's {@code Debug} prints the set. */
     @Override public String toString() {
         var text = new StringBuilder("{");
@@ -59,8 +56,8 @@ public final class BTreeSetU8 implements IntoIterator<Byte, BTreeSetIntoIter<Byt
      * {@code alloc::collections::BTreeSet::new}: {@code impl<T> const fn() -> BTreeSet<T>}.
      */
     @Rust(value = "#new", part = "BTreeSet<u8>")
-    public static BTreeSetU8 new_() {
-        return new BTreeSetU8();
+    public BTreeSetU8() {
+        // An empty set.
     }
 
     /**

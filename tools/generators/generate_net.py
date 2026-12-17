@@ -34,9 +34,9 @@ def fixed(count):
 # Per Java class: (Rust name without the type, adapted, Java declaration, body).
 _MEMBERS = {
     "Ipv4Addr": [
-        ("new", "", "static Ipv4Addr new_(byte a, byte b, byte c, byte d)", "return new Ipv4Addr(a << 24 | (b & 0xff) << 16 | (c & 0xff) << 8 | d & 0xff);"),
+        ("new", "", "Ipv4Addr(byte a, byte b, byte c, byte d)", "this(a << 24 | (b & 0xff) << 16 | (c & 0xff) << 8 | d & 0xff);"),
         ("from_bits", "", "static Ipv4Addr fromBits(int bits)", "return new Ipv4Addr(bits);"),
-        ("from_octets", "", "static Ipv4Addr fromOctets(byte[] octets)", fixed(4) + "return new_(octets[0], octets[1], octets[2], octets[3]);"),
+        ("from_octets", "", "static Ipv4Addr fromOctets(byte[] octets)", fixed(4) + "return new Ipv4Addr(octets[0], octets[1], octets[2], octets[3]);"),
         ("to_bits", "", "int toBits()", "return bits;"),
         ("octets", "", "byte[] octets()", "return new byte[] {(byte) (bits >> 24), (byte) (bits >> 16), (byte) (bits >> 8), (byte) bits};"),
         ("is_unspecified", "", "boolean isUnspecified()", "return bits == 0;"),
@@ -50,13 +50,13 @@ _MEMBERS = {
         ("to_ipv6_mapped", "", "Ipv6Addr toIpv6Mapped()", "return Ipv6Addr.fromBits(U128.ofParts(0, 0xffff00000000L | bits & 0xffffffffL));"),
     ],
     "Ipv6Addr": [
-        ("new", "", "static Ipv6Addr new_(char a, char b, char c, char d, char e, char f, char g, char h)",
-         "return new Ipv6Addr((long) a << 48 | (long) b << 32 | (long) c << 16 | d, (long) e << 48 | (long) f << 32 | (long) g << 16 | h);"),
+        ("new", "", "Ipv6Addr(char a, char b, char c, char d, char e, char f, char g, char h)",
+         "this((long) a << 48 | (long) b << 32 | (long) c << 16 | d, (long) e << 48 | (long) f << 32 | (long) g << 16 | h);"),
         ("from_bits", "", "static Ipv6Addr fromBits(U128 bits)", "return new Ipv6Addr(bits.high(), bits.low());"),
         ("from_octets", "", "static Ipv6Addr fromOctets(byte[] octets)", fixed(16) + "return fromBits(U128.fromBeBytes(octets));"),
         ("from_segments", "", "static Ipv6Addr fromSegments(char[] segments)",
          "if (segments.length != 8) throw new Panic(\"the array does not have 8 elements\");\n"
-         "        return new_(segments[0], segments[1], segments[2], segments[3], segments[4], segments[5], segments[6], segments[7]);"),
+         "        return new Ipv6Addr(segments[0], segments[1], segments[2], segments[3], segments[4], segments[5], segments[6], segments[7]);"),
         ("to_bits", "", "U128 toBits()", "return U128.ofParts(high, low);"),
         ("octets", "", "byte[] octets()", "return U128.toBeBytes(toBits());"),
         ("segments", "", "char[] segments()",
@@ -79,30 +79,31 @@ _MEMBERS = {
         ("to_canonical", "", "IpAddr toCanonical()", "return this instanceof V6 held ? held.value().toCanonical() : this;"),
     ],
     "SocketAddrV4": [
-        ("new", "", "static SocketAddrV4 new_(Ipv4Addr ip, char port)", "return new SocketAddrV4(ip, port);"),
+        ("new", "", "SocketAddrV4(Ipv4Addr ip, char port)", "this.ip = java.util.Objects.requireNonNull(ip);\n        this.port = port;"),
         ("ip", REFERENCE, "Ipv4Addr ip()", "return ip;"),
         ("port", "", "char port()", "return port;"),
-        ("set_ip", PLACED, "static void setIp(Place<SocketAddrV4> self, Ipv4Addr newIp)", "self.set(new_(newIp, self.get().port));"),
-        ("set_port", PLACED, "static void setPort(Place<SocketAddrV4> self, char newPort)", "self.set(new_(self.get().ip, newPort));"),
+        ("set_ip", PLACED, "static void setIp(Place<SocketAddrV4> self, Ipv4Addr newIp)", "self.set(new SocketAddrV4(newIp, self.get().port));"),
+        ("set_port", PLACED, "static void setPort(Place<SocketAddrV4> self, char newPort)", "self.set(new SocketAddrV4(self.get().ip, newPort));"),
     ],
     "SocketAddrV6": [
-        ("new", "", "static SocketAddrV6 new_(Ipv6Addr ip, char port, int flowinfo, int scopeId)", "return new SocketAddrV6(ip, port, flowinfo, scopeId);"),
+        ("new", "", "SocketAddrV6(Ipv6Addr ip, char port, int flowinfo, int scopeId)",
+         "this.ip = java.util.Objects.requireNonNull(ip);\n        this.port = port;\n        this.flowinfo = flowinfo;\n        this.scopeId = scopeId;"),
         ("ip", REFERENCE, "Ipv6Addr ip()", "return ip;"),
         ("port", "", "char port()", "return port;"),
         ("flowinfo", "", "int flowinfo()", "return flowinfo;"),
         ("scope_id", "", "int scopeId()", "return scopeId;"),
         ("set_ip", PLACED, "static void setIp(Place<SocketAddrV6> self, Ipv6Addr newIp)",
-         "SocketAddrV6 held = self.get();\n        self.set(new_(newIp, held.port, held.flowinfo, held.scopeId));"),
+         "SocketAddrV6 held = self.get();\n        self.set(new SocketAddrV6(newIp, held.port, held.flowinfo, held.scopeId));"),
         ("set_port", PLACED, "static void setPort(Place<SocketAddrV6> self, char newPort)",
-         "SocketAddrV6 held = self.get();\n        self.set(new_(held.ip, newPort, held.flowinfo, held.scopeId));"),
+         "SocketAddrV6 held = self.get();\n        self.set(new SocketAddrV6(held.ip, newPort, held.flowinfo, held.scopeId));"),
         ("set_flowinfo", PLACED, "static void setFlowinfo(Place<SocketAddrV6> self, int newFlowinfo)",
-         "SocketAddrV6 held = self.get();\n        self.set(new_(held.ip, held.port, newFlowinfo, held.scopeId));"),
+         "SocketAddrV6 held = self.get();\n        self.set(new SocketAddrV6(held.ip, held.port, newFlowinfo, held.scopeId));"),
         ("set_scope_id", PLACED, "static void setScopeId(Place<SocketAddrV6> self, int newScopeId)",
-         "SocketAddrV6 held = self.get();\n        self.set(new_(held.ip, held.port, held.flowinfo, newScopeId));"),
+         "SocketAddrV6 held = self.get();\n        self.set(new SocketAddrV6(held.ip, held.port, held.flowinfo, newScopeId));"),
     ],
     "SocketAddr": [
         ("new", "", "static SocketAddr new_(IpAddr ip, char port)",
-         "return ip instanceof IpAddr.V4 held ? v4(SocketAddrV4.new_(held.value(), port)) : v6(SocketAddrV6.new_(((IpAddr.V6) ip).value(), port, 0, 0));"),
+         "return ip instanceof IpAddr.V4 held ? v4(new SocketAddrV4(held.value(), port)) : v6(new SocketAddrV6(((IpAddr.V6) ip).value(), port, 0, 0));"),
         ("ip", "", "IpAddr ip()", "return this instanceof V4 held ? IpAddr.v4(held.value().ip()) : IpAddr.v6(((V6) this).value().ip());"),
         ("port", "", "char port()", "return this instanceof V4 held ? held.value().port() : ((V6) this).value().port();"),
         ("is_ipv4", "", "boolean isIpv4()", "return this instanceof V4;"),
@@ -110,13 +111,13 @@ _MEMBERS = {
         # A new address of the same kind keeps the flow and the scope; one of the other kind does not.
         ("set_ip", PLACED, "static void setIp(Place<SocketAddr> self, IpAddr newIp)",
          """if (self.get() instanceof V6 held && newIp instanceof IpAddr.V6 next) {
-            self.set(v6(SocketAddrV6.new_(next.value(), held.value().port(), held.value().flowinfo(), held.value().scopeId())));
+            self.set(v6(new SocketAddrV6(next.value(), held.value().port(), held.value().flowinfo(), held.value().scopeId())));
         } else {
             self.set(new_(newIp, self.get().port()));
         }"""),
         ("set_port", PLACED, "static void setPort(Place<SocketAddr> self, char newPort)",
          """if (self.get() instanceof V6 held) {
-            self.set(v6(SocketAddrV6.new_(held.value().ip(), newPort, held.value().flowinfo(), held.value().scopeId())));
+            self.set(v6(new SocketAddrV6(held.value().ip(), newPort, held.value().flowinfo(), held.value().scopeId())));
         } else {
             self.set(new_(self.get().ip(), newPort));
         }"""),
@@ -238,6 +239,7 @@ def value_class(items, java):
     assigned = "".join(f"        this.{name} = {name if plain else f'java.util.Objects.requireNonNull({name})'};\n" for name, plain in zip(names, primitive))
     body = "".join(member.java() for member in members(java))
     private = "".join(f"    private final {field};\n" for field in fields)
+    constructor = "" if java.startswith("Socket") else f"    private {java}({', '.join(fields)}) {{\n{assigned}    }}\n\n"
     unsigned = {"Ipv4Addr": "its octets are the bytes of an {@code int}", "Ipv6Addr": "its bits are a {@link U128}",
                 "SocketAddrV4": "the port, a u16, is a {@code char}", "SocketAddrV6": "the port, a u16, is a {@code char}; the two u32 are {@code int}"}[java]
     return HEAD + imports(body) + f"""
@@ -247,10 +249,7 @@ def value_class(items, java):
 {families.rust_tag([NET + java] + implementations(items, java))}
 public final class {java} implements Comparable<{java}> {{
 {constants}{private}
-    private {java}({", ".join(fields)}) {{
-{assigned}    }}
-
-{body}    /** Rust's order, as {{@link #cmp}}. */
+{constructor}{body}    /** Rust's order, as {{@link #cmp}}. */
     @Override public int compareTo({java} other) {{
         return {order};
     }}
@@ -474,7 +473,7 @@ final class AddrParser {
         int start = at;
         Ipv4Addr ip = ipv4();
         long port = ip == null ? -1 : port();
-        if (port >= 0) return SocketAddrV4.new_(ip, (char) port);
+        if (port >= 0) return new SocketAddrV4(ip, (char) port);
         at = start;
         return null;
     }
@@ -487,7 +486,7 @@ final class AddrParser {
             long scope = given('%') ? number(10, Integer.MAX_VALUE, true, 0xffffffffL) : -1;
             if (scope < 0) at = before;
             long port = given(']') ? port() : -1;
-            if (port >= 0) return SocketAddrV6.new_(ip, (char) port, 0, scope < 0 ? 0 : (int) scope);
+            if (port >= 0) return new SocketAddrV6(ip, (char) port, 0, scope < 0 ? 0 : (int) scope);
         }
         at = start;
         return null;
@@ -513,7 +512,7 @@ def native_rows():
     rows = []
 
     def add(java, java_name, inputs, result, body, receiver=True, fallible=False, moves=False):
-        name = f"__rjc_{java.lower()}_{java_name.lower().strip('_')}"
+        name = f"__rjc_{java.lower()}_{java_name.lower().strip('_<>')}"
         rows.append(families.Row(f"dev.rjc.rust.{java}", java_name, len(inputs) - receiver, receiver, fallible, name,
                                  families.wrapper(name, [], inputs, result, body, fallible), moves))
 
@@ -528,12 +527,12 @@ def native_rows():
         for name, (kind, _, _) in constants.items():
             constant(java, name, "i32" if kind == "int" else path(java), f"{path(java)}::{name}" + (" as i32" if kind == "int" else ""))
     v4, v6 = path("Ipv4Addr"), path("Ipv6Addr")
-    add("Ipv4Addr", "new_", [f"a{index}: i8" for index in range(4)], v4, f"{v4}::new({', '.join(f'a{index} as u8' for index in range(4))})", False)
+    add("Ipv4Addr", "<init>", [f"a{index}: i8" for index in range(4)], v4, f"{v4}::new({', '.join(f'a{index} as u8' for index in range(4))})", False)
     add("Ipv4Addr", "fromBits", ["a0: i32"], v4, f"{v4}::from_bits(a0 as u32)", False)
     add("Ipv4Addr", "fromOctets", ["a0: &[i8]"], v4, f"{v4}::from_octets({octets('a0', 4)})", False, True)
     add("Ipv4Addr", "toBits", [f"a0: {v4}"], "i32", "a0.to_bits() as i32")
     add("Ipv4Addr", "octets", [f"a0: {v4}"], "[i8; 4]", "a0.octets().map(|byte| byte as i8)")
-    add("Ipv6Addr", "new_", [f"a{index}: u16" for index in range(8)], v6, f"{v6}::new({', '.join(f'a{index}' for index in range(8))})", False)
+    add("Ipv6Addr", "<init>", [f"a{index}: u16" for index in range(8)], v6, f"{v6}::new({', '.join(f'a{index}' for index in range(8))})", False)
     add("Ipv6Addr", "fromBits", ["a0: u128"], v6, f"{v6}::from_bits(a0)", False)
     add("Ipv6Addr", "fromOctets", ["a0: &[i8]"], v6, f"{v6}::from_octets({octets('a0', 16)})", False, True)
     add("Ipv6Addr", "fromSegments", ["a0: &[u16]"], v6, f"{v6}::from_segments({octets('a0', 8, 'u16', '')})", False, True)
@@ -544,14 +543,16 @@ def native_rows():
     for java in TYPES:
         done = {row.java_name for row in rows if row.java_class == f"dev.rjc.rust.{java}"}
         for name, _, declaration, _ in _MEMBERS[java]:
+            if name == "new":
+                continue
             result, java_name = declaration.split("(")[0].split()[-2:]
             if java_name in done or declaration.startswith("static"):
                 continue
             body = f"a0.{name}()" + (" as i32" if result == "int" else "")
             add(java, java_name, [f"a0: {path(java)}"], results[result], f"*{body}" if name == "ip" and java != "SocketAddr" else body)
     s4, s6, s = path("SocketAddrV4"), path("SocketAddrV6"), path("SocketAddr")
-    add("SocketAddrV4", "new_", [f"a0: {v4}", "a1: u16"], s4, f"{s4}::new(a0, a1)", False)
-    add("SocketAddrV6", "new_", [f"a0: {v6}", "a1: u16", "a2: i32", "a3: i32"], s6, f"{s6}::new(a0, a1, a2 as u32, a3 as u32)", False)
+    add("SocketAddrV4", "<init>", [f"a0: {v4}", "a1: u16"], s4, f"{s4}::new(a0, a1)", False)
+    add("SocketAddrV6", "<init>", [f"a0: {v6}", "a1: u16", "a2: i32", "a3: i32"], s6, f"{s6}::new(a0, a1, a2 as u32, a3 as u32)", False)
     add("SocketAddr", "new_", [f"a0: {path('IpAddr')}", "a1: u16"], s, f"{s}::new(a0, a1)", False)
     for java, ip in (("SocketAddrV4", v4), ("SocketAddrV6", v6), ("SocketAddr", path("IpAddr"))):
         add(java, "setIp", [f"a0: &mut {path(java)}", f"a1: {ip}"], "()", "a0.set_ip(a1)", False)
@@ -620,11 +621,11 @@ def rust_v6(segments):
 
 JAVA_HELPERS = """
     private static Ipv4Addr v4(int a, int b, int c, int d) {
-        return Ipv4Addr.new_((byte) a, (byte) b, (byte) c, (byte) d);
+        return new Ipv4Addr((byte) a, (byte) b, (byte) c, (byte) d);
     }
 
     private static Ipv6Addr v6(int a, int b, int c, int d, int e, int f, int g, int h) {
-        return Ipv6Addr.new_((char) a, (char) b, (char) c, (char) d, (char) e, (char) f, (char) g, (char) h);
+        return new Ipv6Addr((char) a, (char) b, (char) c, (char) d, (char) e, (char) f, (char) g, (char) h);
     }
 
     /** The parts of an address that a set function may change. */
@@ -653,6 +654,8 @@ def cases():
             add(f"{owner}::new", label, f"{rust}.to_string()", f"{made}.toString()")
             add("alloc::string::ToString::to_string", f"{java} {label}", f"{{ let t = {rust}.to_string(); t.len().to_string() + &t }}", f"{made}.toRustString().len() + {made}.toRustString().asStr()")
             for name, _, declaration, _ in _MEMBERS[java]:
+                if name == "new":
+                    continue
                 result, java_name = declaration.split("(")[0].split()[-2:]
                 if name.startswith(("is_", "to_ip", "to_can")):
                     add(f"{owner}::{name}", label, f"format!(\"{{:?}}\", {rust}.{name}())", f"d({made}.{java_name}())")
@@ -679,9 +682,9 @@ def cases():
             add(f"{owner}::new", constant, f"format!(\"{{}} {{}}\", {owner}::{constant}, {owner}::BITS)", f"{java}.{constant} + \" \" + {java}.BITS")
     addresses = [(f"IpAddr::V4({rust_v4(V4[2])})", f"IpAddr.fromIpv4Addr({java_v4(V4[2])})"), (f"IpAddr::V6({rust_v6(V6[6])})", f"IpAddr.fromIpv6Addr({java_v6(V6[6])})"),
                  (f"IpAddr::V4({rust_v4(V4[14])})", f"IpAddr.v4({java_v4(V4[14])})"), (f"IpAddr::V6({rust_v6(V6[0])})", f"IpAddr.v6({java_v6(V6[0])})")]
-    sockets = [(f"SocketAddr::from(SocketAddrV4::new({rust_v4(V4[2])}, 80))", f"SocketAddr.fromSocketAddrV4(SocketAddrV4.new_({java_v4(V4[2])}, (char) 80))"),
-               (f"SocketAddr::from(SocketAddrV6::new({rust_v6(V6[6])}, 65535, 7, 4294967295))", f"SocketAddr.fromSocketAddrV6(SocketAddrV6.new_({java_v6(V6[6])}, (char) 65535, 7, -1))"),
-               (f"SocketAddr::from(SocketAddrV6::new({rust_v6(V6[6])}, 65535, 4294967295, 3))", f"SocketAddr.v6(SocketAddrV6.new_({java_v6(V6[6])}, (char) 65535, -1, 3))"),
+    sockets = [(f"SocketAddr::from(SocketAddrV4::new({rust_v4(V4[2])}, 80))", f"SocketAddr.fromSocketAddrV4(new SocketAddrV4({java_v4(V4[2])}, (char) 80))"),
+               (f"SocketAddr::from(SocketAddrV6::new({rust_v6(V6[6])}, 65535, 7, 4294967295))", f"SocketAddr.fromSocketAddrV6(new SocketAddrV6({java_v6(V6[6])}, (char) 65535, 7, -1))"),
+               (f"SocketAddr::from(SocketAddrV6::new({rust_v6(V6[6])}, 65535, 4294967295, 3))", f"SocketAddr.v6(new SocketAddrV6({java_v6(V6[6])}, (char) 65535, -1, 3))"),
                (f"SocketAddr::new({addresses[2][0]}, 0)", f"SocketAddr.new_({addresses[2][1]}, (char) 0)"),
                (f"SocketAddr::new({addresses[1][0]}, 65535)", f"SocketAddr.new_({addresses[1][1]}, (char) 65535)")]
     for index, (rust, java) in enumerate(addresses):
@@ -697,9 +700,9 @@ def cases():
         for second, (rust_other, java_other) in enumerate(sockets):
             add("core::cmp::Ord::cmp", f"SocketAddr {index} {second}", f"format!(\"{{:?}} {{}}\", {rust}.cmp(&{rust_other}), {rust} == {rust_other})", f"{java}.cmp({java_other}) + \" \" + {java}.eq({java_other})")
     found.append(Case(f"{NET}SocketAddrV4::set_ip", "all", f"let mut a = SocketAddrV4::new({rust_v4(V4[2])}, 80); let b = a; a.set_ip({rust_v4(V4[1])}); a.set_port(81); format!(\"{{}} {{}} {{}} {{}}\", a, b, a.ip(), a.port())",
-                      f"var a = cell(SocketAddrV4.new_({java_v4(V4[2])}, (char) 80)); var b = a.get(); SocketAddrV4.setIp(a, {java_v4(V4[1])}); SocketAddrV4.setPort(a, (char) 81); return a.get() + \" \" + b + \" \" + a.get().ip() + \" \" + (int) a.get().port();"))
+                      f"var a = cell(new SocketAddrV4({java_v4(V4[2])}, (char) 80)); var b = a.get(); SocketAddrV4.setIp(a, {java_v4(V4[1])}); SocketAddrV4.setPort(a, (char) 81); return a.get() + \" \" + b + \" \" + a.get().ip() + \" \" + (int) a.get().port();"))
     found.append(Case(f"{NET}SocketAddrV6::set_ip", "all", f"let mut a = SocketAddrV6::new({rust_v6(V6[6])}, 80, 1, 2); let b = a; a.set_ip({rust_v6(V6[1])}); a.set_port(81); a.set_flowinfo(4294967295); a.set_scope_id(9); format!(\"{{}} {{}} {{}} {{}} {{}} {{}}\", a, b, a.ip(), a.port(), a.flowinfo() as i32, a.scope_id())",
-                      f"var a = cell(SocketAddrV6.new_({java_v6(V6[6])}, (char) 80, 1, 2)); var b = a.get(); SocketAddrV6.setIp(a, {java_v6(V6[1])}); SocketAddrV6.setPort(a, (char) 81); SocketAddrV6.setFlowinfo(a, -1); SocketAddrV6.setScopeId(a, 9); "
+                      f"var a = cell(new SocketAddrV6({java_v6(V6[6])}, (char) 80, 1, 2)); var b = a.get(); SocketAddrV6.setIp(a, {java_v6(V6[1])}); SocketAddrV6.setPort(a, (char) 81); SocketAddrV6.setFlowinfo(a, -1); SocketAddrV6.setScopeId(a, 9); "
                       "return a.get() + \" \" + b + \" \" + a.get().ip() + \" \" + (int) a.get().port() + \" \" + a.get().flowinfo() + \" \" + a.get().scopeId();"))
     add("core::convert::From::from", "integers", "format!(\"{} {}\", Ipv4Addr::from(0xfffefdfcu32), Ipv6Addr::from(0x1_0000_0000_0000_0002u128))", "Ipv4Addr.fromU32(0xfffefdfc) + \" \" + Ipv6Addr.fromU128(U128.ofParts(1, 2))")
     for index, text in enumerate(TEXTS):

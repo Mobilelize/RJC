@@ -138,8 +138,8 @@ public final class BinaryHeapI16 implements IntoIterator<Short, BinaryHeapIntoIt
      * {@code alloc::collections::BinaryHeap::new}: {@code impl<T> const fn() -> BinaryHeap<T>}.
      */
     @Rust(value = "#new", part = "BinaryHeap<i16>")
-    public static BinaryHeapI16 new_() {
-        return new BinaryHeapI16(0);
+    public BinaryHeapI16() {
+        this(0);
     }
 
     /**

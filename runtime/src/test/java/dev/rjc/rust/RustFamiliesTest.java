@@ -216,7 +216,7 @@ class RustFamiliesTest {
 
     private static Duration duration(String text) {
         String[] parts = text.split(":");
-        return Duration.new_(Long.parseLong(parts[0]), Integer.parseInt(parts[1]));
+        return new Duration(Long.parseLong(parts[0]), Integer.parseInt(parts[1]));
     }
 
     private static byte[] bytes(String text) {
@@ -2831,7 +2831,7 @@ class RustFamiliesTest {
             case "core::time::Duration::MAX" -> show(Duration.MAX);
             case "core::time::Duration::from_secs_f32#rounding" -> guard(() -> show(Duration.fromSecsF32(f32(a[0]))));
             case "core::time::Duration::from_secs_f64#rounding" -> guard(() -> show(Duration.fromSecsF64(f64(a[0]))));
-            case "core::time::Duration::new" -> guard(() -> show(Duration.new_(Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "core::time::Duration::new" -> guard(() -> show(new Duration(Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "core::time::Duration::from_secs" -> guard(() -> show(Duration.fromSecs(Long.parseLong(a[0]))));
             case "core::time::Duration::from_millis" -> guard(() -> show(Duration.fromMillis(Long.parseLong(a[0]))));
             case "core::time::Duration::from_micros" -> guard(() -> show(Duration.fromMicros(Long.parseLong(a[0]))));

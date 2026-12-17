@@ -42,9 +42,6 @@ public final class BTreeSetU64 implements IntoIterator<Long, BTreeSetIntoIter<Lo
     }
 
 
-    private BTreeSetU64() {
-    }
-
     /** The elements in order as Rust's {@code Debug} prints the set. */
     @Override public String toString() {
         var text = new StringBuilder("{");
@@ -59,8 +56,8 @@ public final class BTreeSetU64 implements IntoIterator<Long, BTreeSetIntoIter<Lo
      * {@code alloc::collections::BTreeSet::new}: {@code impl<T> const fn() -> BTreeSet<T>}.
      */
     @Rust(value = "#new", part = "BTreeSet<u64>")
-    public static BTreeSetU64 new_() {
-        return new BTreeSetU64();
+    public BTreeSetU64() {
+        // An empty set.
     }
 
     /**

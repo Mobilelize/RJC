@@ -909,7 +909,7 @@ class Member:
             lifetime = f"<{', '.join(([lifetime[1:-1]] if lifetime else []) + generics)}>"
         source = (f"#[inline]\nfn {rust_name}{lifetime}({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
                   f"    __rjc_catch(move || {body})\n}}\n")
-        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters),
+        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.row_name, len(self.translation.parameters),
                             True, True, rust_name, source)
 
 
@@ -927,7 +927,7 @@ class Member:
             parameters, result, body = [], f"&'a mut {carrier}", f"{function}(a0)" + ("" if carrier == t else ".map(|item| RjcItem::java(item))")
         else:
             parameters, result, body = [], carrier, f"{function}(a0).map(|item| *item{'' if carrier == t else f' as {carrier}'})"
-        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters), False, True, rust_name,
+        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.row_name, len(self.translation.parameters), False, True, rust_name,
                             families.wrapper(rust_name, ["'a"], [f"a0: &mut {held}"] + parameters, f"Option<{result}>", body, True))
 
 
@@ -1265,7 +1265,7 @@ class IterMember:
         }[self.result]
         source = (f"#[inline]\nfn {rust_name}<'a>({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
                   f"    __rjc_catch(move || {body})\n}}\n")
-        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters),
+        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.row_name, len(self.translation.parameters),
                             True, True, rust_name, source)
 
 

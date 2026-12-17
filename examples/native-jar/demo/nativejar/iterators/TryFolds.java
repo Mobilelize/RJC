@@ -100,15 +100,15 @@ public final class TryFolds {
     }
 
     public static long atomics(int value) {
-        AtomicU32 word = AtomicU32.new_(value);
+        AtomicU32 word = new AtomicU32(value);
         Place<Integer> place = word.getMut();
         place.set(place.get() * 3 - 1);
-        AtomicU8 small = AtomicU8.new_((byte) value);
+        AtomicU8 small = new AtomicU8((byte) value);
         small.getMut().set((byte) (value + 200));
-        AtomicI64 wide = AtomicI64.new_(value);
+        AtomicI64 wide = new AtomicI64(value);
         long sum = wide.load(AtomicOrdering.Relaxed) + word.load(AtomicOrdering.Relaxed);
         wide.getMut().set(sum);
-        AtomicBool flag = AtomicBool.new_(value > 3);
+        AtomicBool flag = new AtomicBool(value > 3);
         Place<Boolean> held = flag.getMut();
         held.set(!held.get());
         return wide.load(AtomicOrdering.SeqCst) * 1000 + small.load(AtomicOrdering.SeqCst) * 2 + (flag.intoInner() ? 1 : 0);

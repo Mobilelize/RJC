@@ -39,8 +39,8 @@ public final class Ipv6Addr implements Comparable<Ipv6Addr> {
      * {@code core::net::Ipv6Addr::new}.
      */
     @Rust(value = "core::net::Ipv6Addr::new")
-    public static Ipv6Addr new_(char a, char b, char c, char d, char e, char f, char g, char h) {
-        return new Ipv6Addr((long) a << 48 | (long) b << 32 | (long) c << 16 | d, (long) e << 48 | (long) f << 32 | (long) g << 16 | h);
+    public Ipv6Addr(char a, char b, char c, char d, char e, char f, char g, char h) {
+        this((long) a << 48 | (long) b << 32 | (long) c << 16 | d, (long) e << 48 | (long) f << 32 | (long) g << 16 | h);
     }
 
     /**
@@ -66,7 +66,7 @@ public final class Ipv6Addr implements Comparable<Ipv6Addr> {
     @Rust(value = "core::net::Ipv6Addr::from_segments")
     public static Ipv6Addr fromSegments(char[] segments) {
         if (segments.length != 8) throw new Panic("the array does not have 8 elements");
-        return new_(segments[0], segments[1], segments[2], segments[3], segments[4], segments[5], segments[6], segments[7]);
+        return new Ipv6Addr(segments[0], segments[1], segments[2], segments[3], segments[4], segments[5], segments[6], segments[7]);
     }
 
     /**

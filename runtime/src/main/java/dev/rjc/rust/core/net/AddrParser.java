@@ -123,7 +123,7 @@ final class AddrParser {
         int start = at;
         Ipv4Addr ip = ipv4();
         long port = ip == null ? -1 : port();
-        if (port >= 0) return SocketAddrV4.new_(ip, (char) port);
+        if (port >= 0) return new SocketAddrV4(ip, (char) port);
         at = start;
         return null;
     }
@@ -136,7 +136,7 @@ final class AddrParser {
             long scope = given('%') ? number(10, Integer.MAX_VALUE, true, 0xffffffffL) : -1;
             if (scope < 0) at = before;
             long port = given(']') ? port() : -1;
-            if (port >= 0) return SocketAddrV6.new_(ip, (char) port, 0, scope < 0 ? 0 : (int) scope);
+            if (port >= 0) return new SocketAddrV6(ip, (char) port, 0, scope < 0 ? 0 : (int) scope);
         }
         at = start;
         return null;

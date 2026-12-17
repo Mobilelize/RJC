@@ -100,9 +100,6 @@ public final class HashMapI8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashMapI8() {
-    }
-
     /** The entries in the key type's order, as {@code {k: v, ...}}. Not a Rust function. */
     public String sorted() {
         var keys = new java.util.ArrayList<>(map.keySet());
@@ -118,9 +115,9 @@ public final class HashMapI8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
     /**
      * {@code std::collections::HashMap::new}: {@code impl<K, V> fn() -> std::collections::HashMap<K, V, RandomState>}.
      */
-    @Rust(value = "#new", part = "HashMap<i8>", adapted = "RandomState is the only hasher; a static method of a class generic in V declares V itself")
-    public static <V> HashMapI8<V> new_() {
-        return new HashMapI8<>();
+    @Rust(value = "#new", part = "HashMap<i8>", adapted = "RandomState is the only hasher")
+    public HashMapI8() {
+        // An empty map.
     }
 
     /**

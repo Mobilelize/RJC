@@ -85,9 +85,11 @@ JAVA_HELPERS = """
 class Table:
     """The generated files of one table family."""
 
-    def __init__(self, test, vectors, cases, description, rust_prelude="", java_helpers="", parts=4):
+    def __init__(self, test, vectors, cases, description, rust_prelude="", java_helpers="", parts=4, system=""):
         self.test, self.vectors, self.cases = test, vectors, list(cases)
         self.description, self.rust_prelude, self.java_helpers, self.parts = description, rust_prelude, java_helpers, parts
+        # A case whose label starts with this system's name is compared there alone; the vectors must be made there too.
+        self.system = system
         seen = set()
         for case in self.cases:
             key = (case.item, case.label)
@@ -114,6 +116,12 @@ class Table:
     def test_class(self):
         name = self.test.stem
         arms = "".join(f'            case "{case.item}|{case.label}" -> guard(() -> {{ {case.java} }});\n' for case in self.cases)
+        skip = "" if not self.system else f"""                if (fields[1].startsWith("{self.system}") && !System.getProperty("os.name").startsWith("{self.system}")) {{
+                    seen.add(fields[0]);
+                    cases++;
+                    continue;
+                }}
+"""
         return f"""{families.HEADER}package dev.rjc.rust;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -143,7 +151,7 @@ class {name} {{
                 {name}.class.getResourceAsStream("{self.vectors.name}"), StandardCharsets.UTF_8))) {{
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
                 String[] fields = line.split("\\t", -1);
-                assertEquals(fields[2], run(fields[0] + "|" + fields[1]), fields[0] + " " + fields[1]);
+{skip}                assertEquals(fields[2], run(fields[0] + "|" + fields[1]), fields[0] + " " + fields[1]);
                 seen.add(fields[0]);
                 cases++;
             }}

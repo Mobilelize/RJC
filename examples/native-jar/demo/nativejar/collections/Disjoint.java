@@ -61,7 +61,7 @@ public final class Disjoint {
 
     /** The values of three keys, one of which is absent. Two equal keys that are present panic. */
     public static long keys(int count, int first, int second) {
-        HashMapI32<Long> map = HashMapI32.new_();
+        HashMapI32<Long> map = new HashMapI32<>();
         for (int index = 0; index < count; index++) map.insert(index, index * 7L);
         long answer;
         {

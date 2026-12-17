@@ -63,8 +63,8 @@ public final class Rc<T> implements Counted {
      * {@code alloc::rc::Rc::new}.
      */
     @Rust(value = "alloc::rc::Rc::new")
-    public static <T> Rc<T> new_(T value) {
-        return new Rc<>(new Inner<>(Objects.requireNonNull(value), 1));
+    public Rc(T value) {
+        this(new Inner<T>(Objects.requireNonNull(value), 1));
     }
 
     /**
@@ -78,7 +78,7 @@ public final class Rc<T> implements Counted {
         inner.value = Objects.requireNonNull(data_fn.apply(given));
         given.inner = null;
         inner.strong = 1;
-        return new Rc<>(inner);
+        return new Rc<T>(inner);
     }
 
     /**
@@ -187,7 +187,7 @@ public final class Rc<T> implements Counted {
     @Rust(value = "core::clone::Clone::clone", part = "alloc::rc::Rc")
     public Rc<T> clone() {
         held().strong++;
-        return new Rc<>(inner);
+        return new Rc<T>(inner);
     }
 
     /**

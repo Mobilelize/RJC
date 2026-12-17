@@ -16,16 +16,12 @@ public final class Barrier {
     private final long threads;
     private long count, generation;     // used with the lock held
 
-    private Barrier(long threads) {
-        this.threads = threads;
-    }
-
     /**
      * {@code std::sync::Barrier::new}.
      */
     @Rust(value = "std::sync::Barrier::new")
-    public static Barrier new_(long n) {
-        return new Barrier(n);
+    public Barrier(long n) {
+        threads = n;
     }
 
     /**

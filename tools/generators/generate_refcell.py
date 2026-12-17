@@ -38,7 +38,7 @@ def cell_members():
         return Member((identifier,), f"public {declaration}", body, adapted, CELL)
 
     return [
-        own("new", "", "static <T> RefCell<T> new_(T value)", "return new RefCell<>(value);"),
+        own("new", "", "RefCell(T value)", "this.value = Objects.requireNonNull(value);"),
         own("into_inner", CONSUMED, "T intoInner()", "return value;"),
         own("replace", "", "T replace(T t)", "free();\n        T old = value;\n        value = Objects.requireNonNull(t);\n        return old;"),
         # The borrow lasts while the function runs, and ends when it panics too.
@@ -106,10 +106,6 @@ import java.util.function.Function;
 public final class RefCell<T> {{
     T value;
     private long borrow;        // the readers, or -1 for a writer
-
-    private RefCell(T value) {{
-        this.value = Objects.requireNonNull(value);
-    }}
 
     private void readable() {{
         if (borrow < 0) throw new Panic("{ERRORS['BorrowError']}");
@@ -199,7 +195,7 @@ def native_rows():
     other = f"a1: &{CELL}<T>"
 
     def add(owner, name, parameters, receiver, generics, inputs, result, body, moves=False, fallible=False):
-        rust = f"__rjc_{owner.lower()}_{name.lower().strip('_')}"
+        rust = f"__rjc_{owner.lower()}_{name.lower().strip('_<>')}"
         rows.append(families.Row(f"dev.rjc.rust.{owner}", name, parameters, receiver, fallible, rust,
                                  families.wrapper(rust, generics, inputs, result, body, fallible), moves))
 
@@ -209,7 +205,7 @@ def native_rows():
         rows.append(families.Row("dev.rjc.rust.RefCell", name, 0, True, True, rust,
                                  f"#[inline]\nfn {rust}<T>({lent}) -> Result<{result}, JavaFault> {{\n    {body}.map_err(|_| JavaFault::Panic)\n}}\n"))
 
-    add("RefCell", "new_", 1, False, ["T"], ["a0: T"], cell, f"{CELL}::new(a0)", True)
+    add("RefCell", "<init>", 1, False, ["T"], ["a0: T"], cell, f"{CELL}::new(a0)", True)
     add("RefCell", "intoInner", 0, True, ["T"], [f"a0: {cell}"], "T", "a0.into_inner()", True)
     add("RefCell", "replace", 1, True, ["T"], [lent, "a1: T"], "T", "a0.replace(a1)", "rest", True)
     add("RefCell", "replaceWith", 1, True, ["T", "F: FnOnce(&mut T) -> T"], [lent, "a1: F"], "T", "a0.replace_with(a1)", False, True)
@@ -246,67 +242,67 @@ def cases():
     asked = 'state(c)'
     table = [
         (f"{CELL}::new", "i32", "let c = RefCell::new(5); let v = *c.borrow(); format!(\"{} {}\", v, " + state + ")",
-         f"var c = RefCell.new_(5); var r = c.borrow(); int v = r.get(); Mem.drop(r); return v + \" \" + {asked};"),
+         f"var c = new RefCell<>(5); var r = c.borrow(); int v = r.get(); Mem.drop(r); return v + \" \" + {asked};"),
         (f"{CELL}::into_inner", "i32", "let c = RefCell::new(5); *c.borrow_mut() += 1; format!(\"{}\", c.into_inner())",
-         "var c = RefCell.new_(5); var m = c.borrowMut(); m.set(m.get() + 1); Mem.drop(m); return String.valueOf(c.intoInner());"),
+         "var c = new RefCell<>(5); var m = c.borrowMut(); m.set(m.get() + 1); Mem.drop(m); return String.valueOf(c.intoInner());"),
         (f"{CELL}::replace", "i32", "let c = RefCell::new(5); let o = c.replace(6); format!(\"{} {} {}\", o, read(&c), " + state + ")",
-         f"var c = RefCell.new_(5); var o = c.replace(6); var r = c.borrow(); String v = r.toString(); Mem.drop(r); return o + \" \" + v + \" \" + {asked};"),
+         f"var c = new RefCell<>(5); var o = c.replace(6); var r = c.borrow(); String v = r.toString(); Mem.drop(r); return o + \" \" + v + \" \" + {asked};"),
         (f"{CELL}::replace", "while read", "let c = RefCell::new(5); let _r = c.borrow(); format!(\"{}\", c.replace(6))",
-         "var c = RefCell.new_(5); var r = c.borrow(); return String.valueOf(c.replace(6));"),
+         "var c = new RefCell<>(5); var r = c.borrow(); return String.valueOf(c.replace(6));"),
         (f"{CELL}::replace_with", "i32", "let c = RefCell::new(5); let o = c.replace_with(|v| { *v += 10; *v * 2 }); format!(\"{} {} {}\", o, read(&c), " + state + ")",
-         f"var c = RefCell.new_(5); var o = c.replaceWith(v -> {{ v.set(v.get() + 10); return v.get() * 2; }}); var r = c.borrow(); var v = r.get(); Mem.drop(r); return o + \" \" + v + \" \" + {asked};"),
+         f"var c = new RefCell<>(5); var o = c.replaceWith(v -> {{ v.set(v.get() + 10); return v.get() * 2; }}); var r = c.borrow(); var v = r.get(); Mem.drop(r); return o + \" \" + v + \" \" + {asked};"),
         (f"{CELL}::replace_with", "reads the cell", "let c = RefCell::new(5); format!(\"{}\", c.replace_with(|_| *c.borrow()))",
-         "var c = RefCell.new_(5); return String.valueOf(c.replaceWith(v -> c.borrow().get()));"),
+         "var c = new RefCell<>(5); return String.valueOf(c.replaceWith(v -> c.borrow().get()));"),
         (f"{CELL}::replace_with", "asks the cell", "let c = RefCell::new(5); let o = c.replace_with(|_| c.try_borrow().is_ok() as i32); format!(\"{} {}\", o, c.borrow())",
-         "var c = RefCell.new_(5); var o = c.replaceWith(v -> c.tryBorrow().isOk() ? 1 : 0); return o + \" \" + c.borrow().get();"),
+         "var c = new RefCell<>(5); var o = c.replaceWith(v -> c.tryBorrow().isOk() ? 1 : 0); return o + \" \" + c.borrow().get();"),
         (f"{CELL}::replace_with", "ends on a panic", "let c = RefCell::new(5); let e = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c.replace_with(|v| { *v = 9; panic!() }))).is_err(); format!(\"{} {} {}\", e, read(&c), " + state + ")",
-         f"var c = RefCell.new_(5); boolean e = false; try {{ c.replaceWith(v -> {{ v.set(9); throw new Panic(\"\"); }}); }} catch (Panic p) {{ e = true; }} var r = c.borrow(); var v = r.get(); Mem.drop(r); return e + \" \" + v + \" \" + {asked};"),
+         f"var c = new RefCell<>(5); boolean e = false; try {{ c.replaceWith(v -> {{ v.set(9); throw new Panic(\"\"); }}); }} catch (Panic p) {{ e = true; }} var r = c.borrow(); var v = r.get(); Mem.drop(r); return e + \" \" + v + \" \" + {asked};"),
         (f"{CELL}::swap", "two", "let a = RefCell::new(1); let b = RefCell::new(2); a.swap(&b); format!(\"{} {}\", a.borrow(), b.borrow())",
-         "var a = RefCell.new_(1); var b = RefCell.new_(2); a.swap(b); return a.borrow().get() + \" \" + b.borrow().get();"),
-        (f"{CELL}::swap", "itself", "let a = RefCell::new(1); a.swap(&a); String::new()", "var a = RefCell.new_(1); a.swap(a); return \"\";"),
+         "var a = new RefCell<>(1); var b = new RefCell<>(2); a.swap(b); return a.borrow().get() + \" \" + b.borrow().get();"),
+        (f"{CELL}::swap", "itself", "let a = RefCell::new(1); a.swap(&a); String::new()", "var a = new RefCell<>(1); a.swap(a); return \"\";"),
         (f"{CELL}::swap", "other is read", "let a = RefCell::new(1); let b = RefCell::new(2); let _r = b.borrow(); a.swap(&b); String::new()",
-         "var a = RefCell.new_(1); var b = RefCell.new_(2); var r = b.borrow(); a.swap(b); return \"\";"),
+         "var a = new RefCell<>(1); var b = new RefCell<>(2); var r = b.borrow(); a.swap(b); return \"\";"),
         (f"{CELL}::borrow", "two readers", "let c = RefCell::new(5); let a = c.borrow(); let b = c.borrow(); let x = " + state + "; drop(a); let y = " + state + "; drop(b); format!(\"{} {} {}\", x, y, " + state + ")",
-         f"var c = RefCell.new_(5); var a = c.borrow(); var b = c.borrow(); var x = {asked}; Mem.drop(a); var y = {asked}; Mem.drop(b); return x + \" \" + y + \" \" + {asked};"),
+         f"var c = new RefCell<>(5); var a = c.borrow(); var b = c.borrow(); var x = {asked}; Mem.drop(a); var y = {asked}; Mem.drop(b); return x + \" \" + y + \" \" + {asked};"),
         (f"{CELL}::borrow", "while written", "let c = RefCell::new(5); let _m = c.borrow_mut(); format!(\"{}\", c.borrow())",
-         "var c = RefCell.new_(5); var m = c.borrowMut(); return String.valueOf(c.borrow().get());"),
+         "var c = new RefCell<>(5); var m = c.borrowMut(); return String.valueOf(c.borrow().get());"),
         (f"{CELL}::borrow_mut", "writer", "let c = RefCell::new(5); let mut m = c.borrow_mut(); *m = 8; let x = " + state + "; let v = *m; drop(m); format!(\"{} {} {} {}\", v, x, " + state + ", read(&c))",
-         f"var c = RefCell.new_(5); var m = c.borrowMut(); m.set(8); var x = {asked}; var v = m.get(); Mem.drop(m); var y = {asked}; return v + \" \" + x + \" \" + y + \" \" + c.borrow().get();"),
+         f"var c = new RefCell<>(5); var m = c.borrowMut(); m.set(8); var x = {asked}; var v = m.get(); Mem.drop(m); var y = {asked}; return v + \" \" + x + \" \" + y + \" \" + c.borrow().get();"),
         (f"{CELL}::borrow_mut", "while read", "let c = RefCell::new(5); let _r = c.borrow(); *c.borrow_mut() = 1; String::new()",
-         "var c = RefCell.new_(5); var r = c.borrow(); c.borrowMut().set(1); return \"\";"),
+         "var c = new RefCell<>(5); var r = c.borrow(); c.borrowMut().set(1); return \"\";"),
         (f"{CELL}::borrow_mut", "while written", "let c = RefCell::new(5); let _r = c.borrow_mut(); *c.borrow_mut() = 1; String::new()",
-         "var c = RefCell.new_(5); var r = c.borrowMut(); c.borrowMut().set(1); return \"\";"),
+         "var c = new RefCell<>(5); var r = c.borrowMut(); c.borrowMut().set(1); return \"\";"),
         (f"{CELL}::borrow_mut", "vector", "let c = RefCell::new(vec![1]); c.borrow_mut().push(2); let n = c.borrow().len(); format!(\"{}\", n)",
-         "var v = new VecI32(); v.push(1); var c = RefCell.new_(v); var m = c.borrowMut(); m.asMut().get().push(2); Mem.drop(m); return String.valueOf(c.borrow().asRef().len());"),
+         "var v = new VecI32(); v.push(1); var c = new RefCell<>(v); var m = c.borrowMut(); m.asMut().get().push(2); Mem.drop(m); return String.valueOf(c.borrow().asRef().len());"),
         (f"{CELL}::try_borrow", "errors", "let c = RefCell::new(5); let m = c.borrow_mut(); let e = c.try_borrow().err().unwrap().to_string(); drop(m); let r = c.try_borrow(); format!(\"{} {}\", e, r.unwrap())",
-         "var c = RefCell.new_(5); var m = c.borrowMut(); var e = c.tryBorrow().err().unwrap().toString(); Mem.drop(m); var r = c.tryBorrow(); return e + \" \" + r.unwrap();"),
+         "var c = new RefCell<>(5); var m = c.borrowMut(); var e = c.tryBorrow().err().unwrap().toString(); Mem.drop(m); var r = c.tryBorrow(); return e + \" \" + r.unwrap();"),
         (f"{CELL}::try_borrow_mut", "errors", "let c = RefCell::new(5); let m = c.borrow(); let e = c.try_borrow_mut().err().unwrap().to_string(); drop(m); let r = c.try_borrow_mut(); format!(\"{} {}\", e, r.unwrap())",
-         "var c = RefCell.new_(5); var m = c.borrow(); var e = c.tryBorrowMut().err().unwrap().toString(); Mem.drop(m); var r = c.tryBorrowMut(); return e + \" \" + r.unwrap();"),
+         "var c = new RefCell<>(5); var m = c.borrow(); var e = c.tryBorrowMut().err().unwrap().toString(); Mem.drop(m); var r = c.tryBorrowMut(); return e + \" \" + r.unwrap();"),
         (f"{CELL}::try_borrow", "dropped result", "let c = RefCell::new(5); let r = c.try_borrow_mut(); let x = " + state + "; drop(r); format!(\"{} {}\", x, " + state + ")",
-         f"var c = RefCell.new_(5); var r = c.tryBorrowMut(); var x = {asked}; Mem.drop(r); return x + \" \" + {asked};"),
+         f"var c = new RefCell<>(5); var r = c.tryBorrowMut(); var x = {asked}; Mem.drop(r); return x + \" \" + {asked};"),
         (f"{CELL}::get_mut", "i32", "let mut c = RefCell::new(5); *c.get_mut() += 1; format!(\"{} {}\", read(&c), " + state + ")",
-         f"var c = RefCell.new_(5); var p = c.getMut(); p.set(p.get() + 1); var s = {asked}; return c.borrow().get() + \" \" + s;"),
+         f"var c = new RefCell<>(5); var p = c.getMut(); p.set(p.get() + 1); var s = {asked}; return c.borrow().get() + \" \" + s;"),
         (f"{REF}::clone", "counts", "let c = RefCell::new(5); let a = c.borrow(); let b = Ref::clone(&a); drop(a); let x = " + state + "; let v = *b; drop(b); format!(\"{} {} {}\", v, x, " + state + ")",
-         f"var c = RefCell.new_(5); var a = c.borrow(); var b = Ref.clone(a); Mem.drop(a); var x = {asked}; var v = b.get(); Mem.drop(b); return v + \" \" + x + \" \" + {asked};"),
+         f"var c = new RefCell<>(5); var a = c.borrow(); var b = Ref.clone(a); Mem.drop(a); var x = {asked}; var v = b.get(); Mem.drop(b); return v + \" \" + x + \" \" + {asked};"),
         ("core::clone::Clone::clone", "cell", "let c = RefCell::new(vec![1]); let d = c.clone(); d.borrow_mut().push(2); let n = (c.borrow().len(), d.borrow().len()); format!(\"{} {}\", n.0, n.1)",
-         "var v = new VecI32(); v.push(1); var c = RefCell.new_(v); var d = c.clone(); var m = d.borrowMut(); m.asMut().get().push(2); Mem.drop(m); return c.borrow().asRef().len() + \" \" + d.borrow().asRef().len();"),
+         "var v = new VecI32(); v.push(1); var c = new RefCell<>(v); var d = c.clone(); var m = d.borrowMut(); m.asMut().get().push(2); Mem.drop(m); return c.borrow().asRef().len() + \" \" + d.borrow().asRef().len();"),
         ("core::clone::Clone::clone", "while written", "let c = RefCell::new(5); let _m = c.borrow_mut(); let _ = c.clone(); String::new()",
-         "var c = RefCell.new_(5); var m = c.borrowMut(); c.clone(); return \"\";"),
+         "var c = new RefCell<>(5); var m = c.borrowMut(); c.clone(); return \"\";"),
         ("core::cmp::PartialEq::eq", "cells", "let a = RefCell::new(1); let b = RefCell::new(1); let _r = a.borrow(); let x = a == b; b.replace(2); format!(\"{} {} {:?}\", x, a == b, a.cmp(&b))",
-         "var a = RefCell.new_(1); var b = RefCell.new_(1); var r = a.borrow(); var x = a.eq(b); b.replace(2); return x + \" \" + a.eq(b) + \" \" + a.cmp(b);"),
+         "var a = new RefCell<>(1); var b = new RefCell<>(1); var r = a.borrow(); var x = a.eq(b); b.replace(2); return x + \" \" + a.eq(b) + \" \" + a.cmp(b);"),
         ("core::cmp::PartialEq::eq", "while written", "let a = RefCell::new(1); let b = RefCell::new(1); let _m = b.borrow_mut(); format!(\"{}\", a == b)",
-         "var a = RefCell.new_(1); var b = RefCell.new_(1); var m = b.borrowMut(); return String.valueOf(a.eq(b));"),
+         "var a = new RefCell<>(1); var b = new RefCell<>(1); var m = b.borrowMut(); return String.valueOf(a.eq(b));"),
         ("core::cmp::Ord::cmp", "while written", "let a = RefCell::new(1); let b = RefCell::new(1); let _m = a.borrow_mut(); format!(\"{:?}\", a.cmp(&b))",
-         "var a = RefCell.new_(1); var b = RefCell.new_(1); var m = a.borrowMut(); return String.valueOf(a.cmp(b));"),
+         "var a = new RefCell<>(1); var b = new RefCell<>(1); var m = a.borrowMut(); return String.valueOf(a.cmp(b));"),
         (f"{CELL}::new", "shared by Rc", "let a = Rc::new(RefCell::new(vec![1])); let b = a.clone(); a.borrow_mut().push(2); let n = b.borrow().len(); let x = Rc::new(RefCell::new(3)) == Rc::new(RefCell::new(3)); format!(\"{} {}\", n, x)",
-         "var v = new VecI32(); v.push(1); var a = Rc.new_(RefCell.new_(v)); var b = a.clone(); var m = a.asRef().borrowMut(); m.asMut().get().push(2); Mem.drop(m); return b.asRef().borrow().asRef().len() + \" \" + Rc.new_(RefCell.new_(3)).eq(Rc.new_(RefCell.new_(3)));"),
+         "var v = new VecI32(); v.push(1); var a = new Rc<>(new RefCell<>(v)); var b = a.clone(); var m = a.asRef().borrowMut(); m.asMut().get().push(2); Mem.drop(m); return b.asRef().borrow().asRef().len() + \" \" + new Rc<>(new RefCell<>(3)).eq(new Rc<>(new RefCell<>(3)));"),
         (f"{CELL}::new", "holds an Rc", "let a = Rc::new(1); let c = RefCell::new(a.clone()); let n = Rc::strong_count(&a); drop(c); format!(\"{} {}\", n, Rc::strong_count(&a))",
-         "var a = Rc.new_(1); var c = RefCell.new_(a.clone()); var n = Rc.strongCount(a); Mem.drop(c); return n + \" \" + Rc.strongCount(a);"),
+         "var a = new Rc<>(1); var c = new RefCell<>(a.clone()); var n = Rc.strongCount(a); Mem.drop(c); return n + \" \" + Rc.strongCount(a);"),
     ]
     found = [Case(item, label, rust, java) for item, label, rust, java in table]
     # Rust refuses these programs; the JVM class panics.
     for label, code in (("dropped", "Mem.drop(r); return String.valueOf(r.get());"), ("dropped twice", "Mem.drop(r); Mem.drop(r); return \"\";")):
-        found.append(Case(f"{CELL}::borrow", f"used when {label}", "panic!()", f"var c = RefCell.new_(1); var r = c.borrow(); {code}"))
+        found.append(Case(f"{CELL}::borrow", f"used when {label}", "panic!()", f"var c = new RefCell<>(1); var r = c.borrow(); {code}"))
     return found
 
 

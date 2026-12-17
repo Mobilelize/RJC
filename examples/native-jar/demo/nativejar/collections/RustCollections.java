@@ -93,7 +93,7 @@ public final class RustCollections {
 
     /** Pushes at both ends, then pops from both ends; the head wraps around the buffer. */
     public static long pushAndPop(int count, int seed) {
-        VecDequeI32 values = VecDequeI32.new_();
+        VecDequeI32 values = new VecDequeI32();
         for (int index = 0; index < count; index++) {
             if (index % 3 == 0) {
                 values.pushFront(seed + index);
@@ -133,7 +133,7 @@ public final class RustCollections {
 
     /** rotate, swap and makeContiguous: the slice is the deque's buffer, which it sorts in place. */
     public static long rotate(int count, long by) {
-        VecDequeI32 values = VecDequeI32.new_();
+        VecDequeI32 values = new VecDequeI32();
         for (int index = 0; index < count; index++) {
             values.pushFront(index * 13 % 7);
         }
@@ -151,7 +151,7 @@ public final class RustCollections {
 
     /** Two deques: splitOff makes the second, append moves it back; reserve follows Rust's rule. */
     public static long splitAndAppend(int count, long at) {
-        VecDequeI32 head = VecDequeI32.new_();
+        VecDequeI32 head = new VecDequeI32();
         for (int index = 0; index < count; index++) {
             head.pushBack(index);
         }
@@ -167,7 +167,7 @@ public final class RustCollections {
 
     /** An unsigned element type: a u8 is carried in a byte. */
     public static int bytes(byte first, byte second) {
-        VecDequeU8 values = VecDequeU8.new_();
+        VecDequeU8 values = new VecDequeU8();
         values.pushBack(first);
         values.pushFront(second);
         values.reserveExact(5);
@@ -194,8 +194,8 @@ public final class RustCollections {
 
     /** append moves the shorter heap into the longer one, whose capacity then grows. */
     public static long merge(int first, int second, long reserve) {
-        BinaryHeapI32 left = BinaryHeapI32.new_();
-        BinaryHeapI32 right = BinaryHeapI32.new_();
+        BinaryHeapI32 left = new BinaryHeapI32();
+        BinaryHeapI32 right = new BinaryHeapI32();
         for (int index = 0; index < first; index++) {
             left.push(index * 3 % 11);
         }
@@ -213,7 +213,7 @@ public final class RustCollections {
 
     /** An unsigned element type, carried in a char: the order is u16's, so 65535 is the largest. */
     public static int heapBytes(char first, char second) {
-        BinaryHeapU16 values = BinaryHeapU16.new_();
+        BinaryHeapU16 values = new BinaryHeapU16();
         values.push(first);
         values.push(second);
         values.push((char) 7);
@@ -239,8 +239,8 @@ public final class RustCollections {
 
     /** Subset, superset and disjoint: a shared borrow of the other set. */
     public static int compare(int first, int second) {
-        HashSetU64 left = HashSetU64.new_();
-        HashSetU64 right = HashSetU64.new_();
+        HashSetU64 left = new HashSetU64();
+        HashSetU64 right = new HashSetU64();
         for (int index = 0; index < first; index++) {
             left.insert(index * 2L);
         }
@@ -255,7 +255,7 @@ public final class RustCollections {
 
     /** An ordered set: first, last and pops in key order, split_off at a key and append back. */
     public static long ordered(int count, int at) {
-        BTreeSetI32 values = BTreeSetI32.new_();
+        BTreeSetI32 values = new BTreeSetI32();
         long added = 0;
         for (int index = 0; index < count; index++) {
             added = added * 2 + (values.insert(index * 11 % 19 - 9) ? 1 : 0);
@@ -276,7 +276,7 @@ public final class RustCollections {
 
     /** u8 keys order as unsigned: 255 is the last. */
     public static int orderedBytes(byte first, byte second) {
-        BTreeSetU8 values = BTreeSetU8.new_();
+        BTreeSetU8 values = new BTreeSetU8();
         values.insert(first);
         values.insert(second);
         values.insert((byte) 7);
@@ -331,7 +331,7 @@ public final class RustCollections {
 
     /** An ordered map with long values: first and last by key, pops, split_off and append. */
     public static long orderedMap(int count, int at) {
-        BTreeMapI32<Long> values = BTreeMapI32.new_();
+        BTreeMapI32<Long> values = new BTreeMapI32<>();
         for (int index = 0; index < count; index++) {
             values.insert(index * 7 % 11 - 4, index * 1000L);
         }
@@ -356,11 +356,11 @@ public final class RustCollections {
     public static long tryReserve(long additional) {
         VecI32 vector = new VecI32();
         vector.push(1);
-        VecDequeI32 deque = VecDequeI32.new_();
-        BinaryHeapI32 heap = BinaryHeapI32.new_();
-        RustString text = RustString.new_();
-        HashSetI64 set = HashSetI64.new_();
-        HashMapI64<Integer> map = HashMapI64.new_();
+        VecDequeI32 deque = new VecDequeI32();
+        BinaryHeapI32 heap = new BinaryHeapI32();
+        RustString text = new RustString();
+        HashSetI64 set = new HashSetI64();
+        HashMapI64<Integer> map = new HashMapI64<>();
         int refused = (vector.tryReserve(additional).isErr() ? 1 : 0)
                 + (vector.tryReserveExact(additional).isErr() ? 2 : 0)
                 + (deque.tryReserve(additional).isErr() ? 4 : 0)
@@ -405,7 +405,7 @@ public final class RustCollections {
             sum = sum * 3 + popped.unwrap();
             popped = values.pop();
         }
-        RustString text = RustString.new_();
+        RustString text = new RustString();
         for (int index = 0; index < count; index++) {
             text.push(index % 3 == 0 ? 0xE9 : 0x61 + index);
         }
@@ -419,10 +419,10 @@ public final class RustCollections {
      * is unspecified (native code and the JVM class may differ), so only its sum and count are used.
      */
     public static long iterate(int count) {
-        VecDequeI32 deque = VecDequeI32.new_();
-        BinaryHeapI32 heap = BinaryHeapI32.new_();
-        BTreeSetI32 ordered = BTreeSetI32.new_();
-        HashSetI64 hashed = HashSetI64.new_();
+        VecDequeI32 deque = new VecDequeI32();
+        BinaryHeapI32 heap = new BinaryHeapI32();
+        BTreeSetI32 ordered = new BTreeSetI32();
+        HashSetI64 hashed = new HashSetI64();
         LinkedListF64 list = new LinkedListF64();
         for (int index = 0; index < count; index++) {
             int value = index * 7 % 10 - 3;
@@ -480,8 +480,8 @@ public final class RustCollections {
      * only order-free sums of it are used.
      */
     public static long iterateMaps(int count) {
-        BTreeMapI32<Long> ordered = BTreeMapI32.new_();
-        HashMapI64<Integer> hashed = HashMapI64.new_();
+        BTreeMapI32<Long> ordered = new BTreeMapI32<>();
+        HashMapI64<Integer> hashed = new HashMapI64<>();
         for (int index = 0; index < count; index++) {
             ordered.insert(index * 5 % 9 - 2, index * 10L);
             hashed.insert(index * 3L - 4, index);
@@ -538,9 +538,9 @@ public final class RustCollections {
             last = Bound.excluded(end);
             high = Bound.excluded((int) end);
         }
-        VecDequeI32 deque = VecDequeI32.new_();
-        BTreeSetI32 set = BTreeSetI32.new_();
-        BTreeMapI32<Long> map = BTreeMapI32.new_();
+        VecDequeI32 deque = new VecDequeI32();
+        BTreeSetI32 set = new BTreeSetI32();
+        BTreeMapI32<Long> map = new BTreeMapI32<>();
         for (int index = 0; index < count; index++) {
             deque.pushFront(index * 5 + 1);
             set.insert(index * 3 % 11 - 1);
@@ -612,9 +612,9 @@ public final class RustCollections {
 
     /** Drains of a BinaryHeap (any order, so order-free sums), a HashSet and a HashMap. */
     public static long drains(int count) {
-        BinaryHeapI32 heap = BinaryHeapI32.new_();
-        HashSetI64 set = HashSetI64.new_();
-        HashMapI64<Integer> map = HashMapI64.new_();
+        BinaryHeapI32 heap = new BinaryHeapI32();
+        HashSetI64 set = new HashSetI64();
+        HashMapI64<Integer> map = new HashMapI64<>();
         for (int index = 0; index < count; index++) {
             heap.push(index * 9 % 7 - 3);
             set.insert(index * 4L - 5);
@@ -665,13 +665,13 @@ public final class RustCollections {
      * collection an unspecified one, so those are summed without regard to order.
      */
     public static long consume(int count) {
-        VecDequeI32 deque = VecDequeI32.new_();
-        BinaryHeapI32 heap = BinaryHeapI32.new_();
-        BTreeSetI32 set = BTreeSetI32.new_();
-        HashSetI64 hashed = HashSetI64.new_();
+        VecDequeI32 deque = new VecDequeI32();
+        BinaryHeapI32 heap = new BinaryHeapI32();
+        BTreeSetI32 set = new BTreeSetI32();
+        HashSetI64 hashed = new HashSetI64();
         LinkedListF64 list = new LinkedListF64();
-        BTreeMapI32<Long> ordered = BTreeMapI32.new_();
-        HashMapI64<Integer> map = HashMapI64.new_();
+        BTreeMapI32<Long> ordered = new BTreeMapI32<>();
+        HashMapI64<Integer> map = new HashMapI64<>();
         for (int index = 0; index < count; index++) {
             int value = index * 7 % 11 - 4;
             deque.pushFront(value);
@@ -735,10 +735,10 @@ public final class RustCollections {
 
     /** Move each map into a key or value iterator, keeping Rust's order for the tree. */
     public static long consumeMapProjections(int count) {
-        BTreeMapU32<Long> sortedKeys = BTreeMapU32.new_();
-        BTreeMapU32<Long> sortedValues = BTreeMapU32.new_();
-        HashMapU32<Long> hashedKeys = HashMapU32.new_();
-        HashMapU32<Long> hashedValues = HashMapU32.new_();
+        BTreeMapU32<Long> sortedKeys = new BTreeMapU32<>();
+        BTreeMapU32<Long> sortedValues = new BTreeMapU32<>();
+        HashMapU32<Long> hashedKeys = new HashMapU32<>();
+        HashMapU32<Long> hashedValues = new HashMapU32<>();
         for (int index = 0; index < count; index++) {
             int signedKey = index * 7 % 11 - 4;
             int unsignedKey = index % 2 == 0 ? signedKey : index;
@@ -795,7 +795,7 @@ public final class RustCollections {
         } else if (endKind == 1) {
             last = Bound.excluded(end);
         }
-        RustString text = RustString.new_();
+        RustString text = new RustString();
         for (int index = 0; index < count; index++) {
             text.push(index % 3 == 0 ? 0xE9 : index % 3 == 1 ? 0x61 + index : 0x20AC);
         }
@@ -828,7 +828,7 @@ public final class RustCollections {
         } else if (endKind == 1) {
             last = Bound.excluded(end);
         }
-        RustString text = RustString.new_();
+        RustString text = new RustString();
         for (int index = 0; index < count; index++) {
             text.push(index % 3 == 0 ? 0xE9 : index % 3 == 1 ? 0x61 + index : 0x20AC);
         }
@@ -1027,10 +1027,10 @@ public final class RustCollections {
     public static long extractClosures(int count, int seed) {
         VecU32 values = VecU32.withCapacity(0);
         LinkedListU8 list = new LinkedListU8();
-        HashSetI64 hashed = HashSetI64.new_();
-        HashMapI64<Integer> counted = HashMapI64.new_();
-        BTreeSetI32 ordered = BTreeSetI32.new_();
-        BTreeMapU32<Long> keyed = BTreeMapU32.new_();
+        HashSetI64 hashed = new HashSetI64();
+        HashMapI64<Integer> counted = new HashMapI64<>();
+        BTreeSetI32 ordered = new BTreeSetI32();
+        BTreeMapU32<Long> keyed = new BTreeMapU32<>();
         for (int index = 0; index < count; index++) {
             values.push(index * seed * 0x2800_0001);
             list.pushBack((byte) (index * seed * 43));
@@ -1446,7 +1446,7 @@ public final class RustCollections {
             int value = values.asSlice().get(index).unwrapOr(0);
             sum = sum * 31 + ((long) value & 0xFFFF_FFFFL);
         }
-        VecDequeU8 deque = VecDequeU8.new_();
+        VecDequeU8 deque = new VecDequeU8();
         for (int index = 0; index < count; index++) {
             deque.pushBack((byte) (index * seed * 37));
             deque.pushFront((byte) (index + seed * 50));
@@ -1476,11 +1476,11 @@ public final class RustCollections {
         sum = sum * 5 + (found.isOk() ? found.unwrap() : -found.unwrapErr() - 1);
         Result<Long, Long> exact = sorted.binarySearch((byte) 141);
         sum = sum * 5 + (exact.isOk() ? exact.unwrap() : -exact.unwrapErr() - 1);
-        HashSetI64 hashed = HashSetI64.new_();
-        BTreeSetU8 ordered = BTreeSetU8.new_();
-        HashMapI64<Integer> counted = HashMapI64.new_();
-        BTreeMapU32<Long> keyed = BTreeMapU32.new_();
-        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        HashSetI64 hashed = new HashSetI64();
+        BTreeSetU8 ordered = new BTreeSetU8();
+        HashMapI64<Integer> counted = new HashMapI64<>();
+        BTreeMapU32<Long> keyed = new BTreeMapU32<>();
+        BinaryHeapI32 heap = new BinaryHeapI32();
         for (int index = 0; index < count; index++) {
             hashed.insert((long) index * seed - 9);
             ordered.insert((byte) (index * seed * 29));
@@ -1514,8 +1514,8 @@ public final class RustCollections {
      * or_insert_with_key, on a HashMap and a BTreeMap of u32 keys above i32::MAX.
      */
     public static long entryClosures(int count, int seed) {
-        HashMapI32<Long> counts = HashMapI32.new_();
-        BTreeMapU32<Long> ordered = BTreeMapU32.new_();
+        HashMapI32<Long> counts = new HashMapI32<>();
+        BTreeMapU32<Long> ordered = new BTreeMapU32<>();
         for (int index = 0; index < count; index++) {
             int key = (index * seed) % 5 - 2;
             {
@@ -1539,8 +1539,8 @@ public final class RustCollections {
      * remove and remove_entry, a vacant entry's insert_entry, and get_mut. Keys repeat by the seed.
      */
     public static long entries(int count, int seed) {
-        HashMapI32<Long> counts = HashMapI32.new_();
-        BTreeMapU32<Long> ordered = BTreeMapU32.new_();
+        HashMapI32<Long> counts = new HashMapI32<>();
+        BTreeMapU32<Long> ordered = new BTreeMapU32<>();
         for (int index = 0; index < count; index++) {
             int key = (index * seed) % 7 - 3;
             {

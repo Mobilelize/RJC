@@ -34,7 +34,7 @@ public final class HeapVectors {
 
     /** Ascending order, with equal elements. The answer says where the order is broken, or minus one. */
     public static long sorted(int count, int seed) {
-        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        BinaryHeapI32 heap = new BinaryHeapI32();
         for (int index = 0; index < count; index++) heap.push(value(index, seed));
         VecI32 values = heap.intoSortedVec();
         long sum = values.capacity();
@@ -44,9 +44,9 @@ public final class HeapVectors {
 
     /** Unsigned elements sort by Rust's order: 0x80 after 0x7f. */
     public static long unsigned(int count, int seed) {
-        BinaryHeapU8 bytes = BinaryHeapU8.new_();
-        BinaryHeapU16 chars = BinaryHeapU16.new_();
-        BinaryHeapI64 longs = BinaryHeapI64.new_();
+        BinaryHeapU8 bytes = new BinaryHeapU8();
+        BinaryHeapU16 chars = new BinaryHeapU16();
+        BinaryHeapI64 longs = new BinaryHeapI64();
         for (int index = 0; index < count; index++) {
             bytes.push((byte) (index * 67 + seed));
             chars.push((char) (index * 25013 + seed));

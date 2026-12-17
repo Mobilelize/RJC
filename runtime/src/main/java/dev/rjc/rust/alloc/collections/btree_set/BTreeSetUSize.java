@@ -42,9 +42,6 @@ public final class BTreeSetUSize implements IntoIterator<Long, BTreeSetIntoIter<
     }
 
 
-    private BTreeSetUSize() {
-    }
-
     /** The elements in order as Rust's {@code Debug} prints the set. */
     @Override public String toString() {
         var text = new StringBuilder("{");
@@ -59,8 +56,8 @@ public final class BTreeSetUSize implements IntoIterator<Long, BTreeSetIntoIter<
      * {@code alloc::collections::BTreeSet::new}: {@code impl<T> const fn() -> BTreeSet<T>}.
      */
     @Rust(value = "#new", part = "BTreeSet<usize>")
-    public static BTreeSetUSize new_() {
-        return new BTreeSetUSize();
+    public BTreeSetUSize() {
+        // An empty set.
     }
 
     /**

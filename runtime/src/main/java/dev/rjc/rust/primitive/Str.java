@@ -532,7 +532,7 @@ public final class Str {
     @Rust(value = "str::repeat", adapted = "an owned Rust String is a RustString")
     public static RustString repeat(String self, long n) {
         long length = len(self);
-        if (length == 0) return RustString.new_();
+        if (length == 0) return new RustString();
         if (n < 0 || n > Long.MAX_VALUE / length) throw new Panic("capacity overflow");
         RustString text = RustString.withCapacity(length * n);
         for (long count = 0; count < n; count++) text.pushStr(self);

@@ -18,10 +18,6 @@ import dev.rjc.upstream.Rust;
 public final class AtomicU64 {
     private final java.util.concurrent.atomic.AtomicLong cell;
 
-    private AtomicU64(long v) {
-        cell = new java.util.concurrent.atomic.AtomicLong(v);
-    }
-
     /** Rust's panic for an ordering a load cannot have. */
     private static void loadOrder(AtomicOrdering order) {
         if (order == AtomicOrdering.Release) throw new Panic("there is no such thing as a release load");
@@ -44,8 +40,8 @@ public final class AtomicU64 {
      * {@code core::sync::atomic::new}.
      */
     @Rust(value = "#new")
-    public static AtomicU64 new_(long v) {
-        return new AtomicU64(v);
+    public AtomicU64(long v) {
+        cell = new java.util.concurrent.atomic.AtomicLong(v);
     }
 
     /**

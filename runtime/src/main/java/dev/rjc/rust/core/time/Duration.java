@@ -18,12 +18,6 @@ public final class Duration {
     private final long secs;
     private final int nanos;
 
-    /** Only functions of this class make a value, so the nanoseconds stay below one second. */
-    private Duration(long secs, int nanos) {
-        this.secs = secs;
-        this.nanos = nanos;
-    }
-
     /** {@code Duration::ZERO}. */
     @Rust("#ZERO")
     public static final Duration ZERO = new Duration(0, 0);
@@ -129,8 +123,11 @@ public final class Duration {
      * <p>u32 is carried in int: same bits, unsigned meaning.
      */
     @Rust("#new")
-    public static Duration new_(long secs, int nanos) {
-        if (Integer.compareUnsigned(nanos, 1_000_000_000) < 0) return new Duration(secs, nanos); long total = secs + Integer.toUnsignedLong(nanos) / 1_000_000_000; if (Long.compareUnsigned(total, secs) < 0) throw new Panic("overflow in Duration::new"); return new Duration(total, (int) (Integer.toUnsignedLong(nanos) % 1_000_000_000));
+    public Duration(long secs, int nanos) {
+        boolean below = Integer.compareUnsigned(nanos, 1_000_000_000) < 0;
+        this.secs = below ? secs : secs + Integer.toUnsignedLong(nanos) / 1_000_000_000;
+        this.nanos = below ? nanos : (int) (Integer.toUnsignedLong(nanos) % 1_000_000_000);
+        if (Long.compareUnsigned(this.secs, secs) < 0) throw new Panic("overflow in Duration::new");
     }
 
     /**

@@ -100,9 +100,6 @@ public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, Hash
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashMapISize() {
-    }
-
     /** The entries in the key type's order, as {@code {k: v, ...}}. Not a Rust function. */
     public String sorted() {
         var keys = new java.util.ArrayList<>(map.keySet());
@@ -118,9 +115,9 @@ public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, Hash
     /**
      * {@code std::collections::HashMap::new}: {@code impl<K, V> fn() -> std::collections::HashMap<K, V, RandomState>}.
      */
-    @Rust(value = "#new", part = "HashMap<isize>", adapted = "RandomState is the only hasher; a static method of a class generic in V declares V itself")
-    public static <V> HashMapISize<V> new_() {
-        return new HashMapISize<>();
+    @Rust(value = "#new", part = "HashMap<isize>", adapted = "RandomState is the only hasher")
+    public HashMapISize() {
+        // An empty map.
     }
 
     /**

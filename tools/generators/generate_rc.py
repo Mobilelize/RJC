@@ -53,11 +53,11 @@ def strong_members(java):
         return Member((identifier,), f"public {declaration}", body, adapted, path)
 
     return [
-        static("new", "", f"{own} new_(T {'value' if java == 'Rc' else 'data'})", f"return new {java}<>(new Inner<>(Objects.requireNonNull({'value' if java == 'Rc' else 'data'}), 1));"),
+        Member((f"{path}::new",), f"public {java}(T {'value' if java == 'Rc' else 'data'})", f"this(new Inner<T>(Objects.requireNonNull({'value' if java == 'Rc' else 'data'}), 1));"),
         static("new_cyclic", BORROWED, f"{own} newCyclic(Function<{weak}<T>, T> data_fn)",
                f"Inner<T> inner = new Inner<>(null, 0);\n        {weak}<T> given = new {weak}<>(inner);\n"
                f"        inner.value = Objects.requireNonNull(data_fn.apply(given));\n        given.inner = null;\n"
-               f"        inner.strong = 1;\n        return new {java}<>(inner);"),
+               f"        inner.strong = 1;\n        return new {java}<T>(inner);"),
         static("downgrade", "", f"{weak}<T> downgrade({own} self)", lock(f"self.held().weak++;\n        return new {weak}<>(self.inner);")),
         static("strong_count", "", f"long strongCount({own} self)", lock("return self.held().strong;")),
         static("weak_count", "", f"long weakCount({own} self)", lock("return self.held().weak;")),
@@ -78,7 +78,7 @@ def strong_members(java):
         static("unwrap_or_clone", CLONED, f"T unwrapOrClone({own} self)",
                f"Result<T, {own}> result = tryUnwrap(self);\n        if (result.isOk()) return result.unwrap();\n"
                "        T value = Counted.cloned(self.inner.value);\n        self.dropped();\n        return value;"),
-        trait("core::clone::Clone::clone", f"{own} clone()", locked(java, f"held().strong++;\n        return new {java}<>(inner);")),
+        trait("core::clone::Clone::clone", f"{own} clone()", locked(java, f"held().strong++;\n        return new {java}<T>(inner);")),
         trait("core::ops::Deref::deref", "T get()", "return held().value;",
               "the copy of a Copy value: Java has no * on an object"),
         trait("core::convert::AsRef::as_ref", "T asRef()", "return held().value;", REFERENCE),
@@ -97,9 +97,9 @@ def weak_members(java):
         return start + (body if java == "Rc" else "synchronized (inner) {\n            " + body.replace("\n", "\n    ") + "\n        }")
 
     return [
-        Member((f"{path}::new",), f"public static <T> {weak}<T> new_()", f"return new {weak}<>(new {java}.Inner<>(null, 0, true));"),
+        Member((f"{path}::new",), f"public {weak}()", f"this(new {java}.Inner<>(null, 0, true));"),
         Member((f"{path}::upgrade",), f"public Option<{java}<T>> upgrade()",
-               lock("", f"if (inner.strong == 0) return Option.none();\n        inner.strong++;\n        return Option.some(new {java}<>(inner));")),
+               lock("", f"if (inner.strong == 0) return Option.none();\n        inner.strong++;\n        return Option.some(new {java}<T>(inner));")),
         Member((f"{path}::strong_count",), "public long strongCount()", lock("", "return inner.strong;")),
         # The Weaks of a value that is gone are not counted.
         Member((f"{path}::weak_count",), "public long weakCount()", lock("", "return inner.strong == 0 ? 0 : inner.weak;")),
@@ -243,11 +243,11 @@ def native_rows():
         plain, lent = f"std::{module}::{java}", f"a0: &{strong}"
 
         def add(owner, name, parameters, receiver, generics, inputs, result, body, moves=False, fallible=False):
-            rust = f"__rjc_{owner.lower()}_{name.lower().strip('_')}"
+            rust = f"__rjc_{owner.lower()}_{name.lower().strip('_<>')}"
             rows.append(families.Row(f"dev.rjc.rust.{owner}", name, parameters, receiver, fallible, rust,
                                      families.wrapper(rust, generics, inputs, result, body, fallible), moves))
 
-        add(java, "new_", 1, False, ["T"], ["a0: T"], strong, f"{plain}::new(a0)", True, True)
+        add(java, "<init>", 1, False, ["T"], ["a0: T"], strong, f"{plain}::new(a0)", True, True)
         # The function gets a handle of its own, because a Java lambda takes its parameter by value.
         add(java, "newCyclic", 1, False, ["T", f"F: FnOnce({weak}) -> T"], ["a0: F"], strong, f"{plain}::new_cyclic(|given| a0(given.clone()))", True, True)
         add(java, "downgrade", 1, False, ["T"], [lent], weak, f"{plain}::downgrade(a0)")
@@ -266,7 +266,7 @@ def native_rows():
         add(java, "cmp", 1, True, ["T: Ord"], [lent, f"a1: &{strong}"], "core::cmp::Ordering", "a0.cmp(a1)", False, True)
         lent = f"a0: &{weak}"
         owner = f"{java}Weak"
-        add(owner, "new_", 0, False, ["T"], [], weak, f"std::{module}::Weak::new()")
+        add(owner, "<init>", 0, False, ["T"], [], weak, f"std::{module}::Weak::new()")
         add(owner, "upgrade", 0, True, ["T"], [lent], f"Option<{strong}>", "a0.upgrade()")
         add(owner, "strongCount", 0, True, ["T"], [lent], "i64", "a0.strong_count() as i64")
         add(owner, "weakCount", 0, True, ["T"], [lent], "i64", "a0.weak_count() as i64")
@@ -286,53 +286,53 @@ def cases():
     """One script per function; RC, WEAK and their Java names are replaced for each family."""
     script = [
         ("{S}::new", "i32", "let a = RC::new(5); format!(\"{} {} {}\", *a, RC::strong_count(&a), RC::weak_count(&a))",
-         "var a = RC.new_(5); return a.get() + \" \" + RC.strongCount(a) + \" \" + RC.weakCount(a);"),
+         "var a = new RC<>(5); return a.get() + \" \" + RC.strongCount(a) + \" \" + RC.weakCount(a);"),
         ("core::clone::Clone::clone", "S counts", "let a = RC::new(5); let b = a.clone(); let c = b.clone(); let n = RC::strong_count(&a); drop(b); format!(\"{} {} {}\", n, RC::strong_count(&c), *a)",
-         "var a = RC.new_(5); var b = a.clone(); var c = b.clone(); var n = RC.strongCount(a); Mem.drop(b); return n + \" \" + RC.strongCount(c) + \" \" + a.get();"),
+         "var a = new RC<>(5); var b = a.clone(); var c = b.clone(); var n = RC.strongCount(a); Mem.drop(b); return n + \" \" + RC.strongCount(c) + \" \" + a.get();"),
         ("core::clone::Clone::clone", "S shares a cell", "let a = RC::new(Cell::new(1)); let b = a.clone(); b.set(7); format!(\"{}\", a.get())",
-         "var a = RC.new_(Cell.new_(1)); var b = a.clone(); b.asRef().set(7); return String.valueOf(a.asRef().get());"),
+         "var a = new RC<>(new Cell<>(1)); var b = a.clone(); b.asRef().set(7); return String.valueOf(a.asRef().get());"),
         ("core::clone::Clone::clone", "W counts", "let a = RC::new(5); let w = RC::downgrade(&a); let v = w.clone(); let n = RC::weak_count(&a); drop(w); let m = v.weak_count(); drop(a); format!(\"{} {} {} {}\", n, m, v.weak_count(), v.strong_count())",
-         "var a = RC.new_(5); var w = RC.downgrade(a); var v = w.clone(); var n = RC.weakCount(a); Mem.drop(w); var m = v.weakCount(); Mem.drop(a); return n + \" \" + m + \" \" + v.weakCount() + \" \" + v.strongCount();"),
+         "var a = new RC<>(5); var w = RC.downgrade(a); var v = w.clone(); var n = RC.weakCount(a); Mem.drop(w); var m = v.weakCount(); Mem.drop(a); return n + \" \" + m + \" \" + v.weakCount() + \" \" + v.strongCount();"),
         ("{S}::new_cyclic", "value", "let mut n = 9; let mut s = 9; let mut none = false; let a = RC::new_cyclic(|w: &WEAK<i32>| { n = w.strong_count(); s = w.weak_count(); none = w.upgrade().is_none(); 4 }); "
          "format!(\"{} {} {} {} {} {}\", n, s, none, RC::weak_count(&a), RC::strong_count(&a), *a)",
          "long[] n = {9, 9}; boolean[] none = {false}; RC<Integer> a = RC.newCyclic(w -> { n[0] = w.strongCount(); n[1] = w.weakCount(); none[0] = w.upgrade().isNone(); return 4; }); "
          "return n[0] + \" \" + n[1] + \" \" + none[0] + \" \" + RC.weakCount(a) + \" \" + RC.strongCount(a) + \" \" + a.get();"),
         ("{S}::new_cyclic", "kept weak", "let keep: OnceCell<WEAK<i32>> = OnceCell::new(); let a = RC::new_cyclic(|w| { keep.set(w.clone()).ok(); 4 }); let w = keep.into_inner().unwrap(); "
          "let up = w.upgrade().unwrap(); format!(\"{} {} {}\", RC::weak_count(&a), RC::strong_count(&up), RC::ptr_eq(&a, &up))",
-         "OnceCell<WEAK<Integer>> keep = OnceCell.new_(); RC<Integer> a = RC.newCyclic(w -> { keep.set(w.clone()); return 4; }); var w = keep.intoInner().unwrap(); "
+         "OnceCell<WEAK<Integer>> keep = new OnceCell<>(); RC<Integer> a = RC.newCyclic(w -> { keep.set(w.clone()); return 4; }); var w = keep.intoInner().unwrap(); "
          "var up = w.upgrade().unwrap(); return RC.weakCount(a) + \" \" + RC.strongCount(up) + \" \" + RC.ptrEq(a, up);"),
         ("{S}::ptr_eq", "handles", "let a = RC::new(5); let b = RC::new(5); let c = a.clone(); format!(\"{} {} {}\", RC::ptr_eq(&a, &b), RC::ptr_eq(&a, &c), a == b)",
-         "var a = RC.new_(5); var b = RC.new_(5); var c = a.clone(); return RC.ptrEq(a, b) + \" \" + RC.ptrEq(a, c) + \" \" + a.eq(b);"),
+         "var a = new RC<>(5); var b = new RC<>(5); var c = a.clone(); return RC.ptrEq(a, b) + \" \" + RC.ptrEq(a, c) + \" \" + a.eq(b);"),
         ("{S}::get_mut", "unique", "let mut a = RC::new(5); *RC::get_mut(&mut a).unwrap() += 1; let w = RC::downgrade(&a); let x = RC::get_mut(&mut a).is_some(); drop(w); let y = RC::get_mut(&mut a).is_some(); let b = a.clone(); let z = RC::get_mut(&mut a).is_some(); format!(\"{} {} {} {}\", a, x, y, z)",
-         "var a = RC.new_(5); var p = RC.getMut(a).unwrap(); p.set(p.get() + 1); var w = RC.downgrade(a); var x = RC.getMut(a).isSome(); Mem.drop(w); var y = RC.getMut(a).isSome(); var b = a.clone(); var z = RC.getMut(a).isSome(); return a.get() + \" \" + x + \" \" + y + \" \" + z;"),
+         "var a = new RC<>(5); var p = RC.getMut(a).unwrap(); p.set(p.get() + 1); var w = RC.downgrade(a); var x = RC.getMut(a).isSome(); Mem.drop(w); var y = RC.getMut(a).isSome(); var b = a.clone(); var z = RC.getMut(a).isSome(); return a.get() + \" \" + x + \" \" + y + \" \" + z;"),
         ("{S}::make_mut", "unique", "let mut a = RC::new(5); *RC::make_mut(&mut a) = 6; format!(\"{} {}\", a, RC::strong_count(&a))",
-         "var a = RC.new_(5); RC.makeMut(a).set(6); return a.get() + \" \" + RC.strongCount(a);"),
+         "var a = new RC<>(5); RC.makeMut(a).set(6); return a.get() + \" \" + RC.strongCount(a);"),
         ("{S}::make_mut", "shared", "let mut a = RC::new(5); let b = a.clone(); let w = RC::downgrade(&b); *RC::make_mut(&mut a) = 6; format!(\"{} {} {} {} {} {}\", a, b, RC::strong_count(&a), RC::strong_count(&b), RC::weak_count(&a), w.strong_count())",
-         "var a = RC.new_(5); var b = a.clone(); var w = RC.downgrade(b); RC.makeMut(a).set(6); return a.get() + \" \" + b.get() + \" \" + RC.strongCount(a) + \" \" + RC.strongCount(b) + \" \" + RC.weakCount(a) + \" \" + w.strongCount();"),
+         "var a = new RC<>(5); var b = a.clone(); var w = RC.downgrade(b); RC.makeMut(a).set(6); return a.get() + \" \" + b.get() + \" \" + RC.strongCount(a) + \" \" + RC.strongCount(b) + \" \" + RC.weakCount(a) + \" \" + w.strongCount();"),
         ("{S}::make_mut", "weak only", "let mut a = RC::new(5); let w = RC::downgrade(&a); *RC::make_mut(&mut a) = 6; format!(\"{} {} {} {}\", a, RC::weak_count(&a), w.upgrade().is_none(), w.weak_count())",
-         "var a = RC.new_(5); var w = RC.downgrade(a); RC.makeMut(a).set(6); return a.get() + \" \" + RC.weakCount(a) + \" \" + w.upgrade().isNone() + \" \" + w.weakCount();"),
+         "var a = new RC<>(5); var w = RC.downgrade(a); RC.makeMut(a).set(6); return a.get() + \" \" + RC.weakCount(a) + \" \" + w.upgrade().isNone() + \" \" + w.weakCount();"),
         ("{S}::make_mut", "vector", "let mut a = RC::new(vec![1, 2]); let b = a.clone(); RC::make_mut(&mut a).push(3); format!(\"{} {}\", a.len(), b.len())",
-         "var v = new VecI32(); v.push(1); v.push(2); var a = RC.new_(v); var b = a.clone(); RC.makeMut(a).get().push(3); return a.asRef().len() + \" \" + b.asRef().len();"),
+         "var v = new VecI32(); v.push(1); v.push(2); var a = new RC<>(v); var b = a.clone(); RC.makeMut(a).get().push(3); return a.asRef().len() + \" \" + b.asRef().len();"),
         ("{S}::make_mut", "handles inside", "let x = RC::new(1); let mut a = RC::new(Some(x.clone())); let b = a.clone(); RC::make_mut(&mut a); let n = RC::strong_count(&x); drop(b); format!(\"{} {}\", n, RC::strong_count(&x))",
-         "var x = RC.new_(1); var a = RC.new_(Option.some(x.clone())); var b = a.clone(); RC.makeMut(a); var n = RC.strongCount(x); Mem.drop(b); return n + \" \" + RC.strongCount(x);"),
+         "var x = new RC<>(1); var a = new RC<>(Option.some(x.clone())); var b = a.clone(); RC.makeMut(a); var n = RC.strongCount(x); Mem.drop(b); return n + \" \" + RC.strongCount(x);"),
         ("{S}::try_unwrap", "both", "let a = RC::new(5); let b = a.clone(); let w = RC::downgrade(&a); let r = RC::try_unwrap(a); let e = r.is_err(); drop(r); let o = RC::try_unwrap(b); format!(\"{} {:?} {} {}\", e, o, w.strong_count(), w.upgrade().is_none())",
-         "var a = RC.new_(5); var b = a.clone(); var w = RC.downgrade(a); var r = RC.tryUnwrap(a); var e = r.isErr(); Mem.drop(r); var o = RC.tryUnwrap(b); return e + \" \" + d(o) + \" \" + w.strongCount() + \" \" + w.upgrade().isNone();"),
+         "var a = new RC<>(5); var b = a.clone(); var w = RC.downgrade(a); var r = RC.tryUnwrap(a); var e = r.isErr(); Mem.drop(r); var o = RC.tryUnwrap(b); return e + \" \" + d(o) + \" \" + w.strongCount() + \" \" + w.upgrade().isNone();"),
         ("{S}::into_inner", "both", "let a = RC::new(5); let b = a.clone(); let x = RC::into_inner(a); let n = RC::strong_count(&b); format!(\"{:?} {} {:?}\", x, n, RC::into_inner(b))",
-         "var a = RC.new_(5); var b = a.clone(); var x = RC.intoInner(a); var n = RC.strongCount(b); return d(x) + \" \" + n + \" \" + d(RC.intoInner(b));"),
+         "var a = new RC<>(5); var b = a.clone(); var x = RC.intoInner(a); var n = RC.strongCount(b); return d(x) + \" \" + n + \" \" + d(RC.intoInner(b));"),
         ("{S}::unwrap_or_clone", "both", "let a = RC::new(5); let b = a.clone(); let x = RC::unwrap_or_clone(a); let n = RC::strong_count(&b); format!(\"{} {} {}\", x, n, RC::unwrap_or_clone(b))",
-         "var a = RC.new_(5); var b = a.clone(); var x = RC.unwrapOrClone(a); var n = RC.strongCount(b); return x + \" \" + n + \" \" + RC.unwrapOrClone(b);"),
+         "var a = new RC<>(5); var b = a.clone(); var x = RC.unwrapOrClone(a); var n = RC.strongCount(b); return x + \" \" + n + \" \" + RC.unwrapOrClone(b);"),
         ("{S}::unwrap_or_clone", "cell", "let a = RC::new(Cell::new(5)); let b = a.clone(); let x = RC::unwrap_or_clone(a); x.set(6); format!(\"{} {}\", x.get(), b.get())",
-         "var a = RC.new_(Cell.new_(5)); var b = a.clone(); var x = RC.unwrapOrClone(a); x.set(6); return x.get() + \" \" + b.asRef().get();"),
+         "var a = new RC<>(new Cell<>(5)); var b = a.clone(); var x = RC.unwrapOrClone(a); x.set(6); return x.get() + \" \" + b.asRef().get();"),
         ("{S}::downgrade", "upgrade", "let a = RC::new(5); let w = RC::downgrade(&a); let b = w.upgrade().unwrap(); let n = RC::strong_count(&a); drop(a); let v = *b; drop(b); format!(\"{} {} {} {}\", n, v, w.upgrade().is_none(), w.weak_count())",
-         "var a = RC.new_(5); var w = RC.downgrade(a); var b = w.upgrade().unwrap(); var n = RC.strongCount(a); Mem.drop(a); int v = b.get(); Mem.drop(b); return n + \" \" + v + \" \" + w.upgrade().isNone() + \" \" + w.weakCount();"),
+         "var a = new RC<>(5); var w = RC.downgrade(a); var b = w.upgrade().unwrap(); var n = RC.strongCount(a); Mem.drop(a); int v = b.get(); Mem.drop(b); return n + \" \" + v + \" \" + w.upgrade().isNone() + \" \" + w.weakCount();"),
         ("{W}::new", "empty", "let w = WEAK::<i32>::new(); let v = WEAK::new(); let a = RC::new(1); let u = RC::downgrade(&a); let c = w.clone(); format!(\"{} {} {} {} {} {}\", w.upgrade().is_none(), w.strong_count(), w.weak_count(), w.ptr_eq(&v), w.ptr_eq(&u), c.weak_count())",
-         "WEAK<Integer> w = WEAK.new_(), v = WEAK.new_(); var a = RC.new_(1); var u = RC.downgrade(a); var c = w.clone(); return w.upgrade().isNone() + \" \" + w.strongCount() + \" \" + w.weakCount() + \" \" + w.ptrEq(v) + \" \" + w.ptrEq(u) + \" \" + c.weakCount();"),
+         "WEAK<Integer> w = new WEAK<>(), v = new WEAK<>(); var a = new RC<>(1); var u = RC.downgrade(a); var c = w.clone(); return w.upgrade().isNone() + \" \" + w.strongCount() + \" \" + w.weakCount() + \" \" + w.ptrEq(v) + \" \" + w.ptrEq(u) + \" \" + c.weakCount();"),
         ("{W}::ptr_eq", "values", "let a = RC::new(1); let b = RC::new(1); let (v, w, u) = (RC::downgrade(&a), RC::downgrade(&a), RC::downgrade(&b)); drop(a); format!(\"{} {}\", v.ptr_eq(&w), v.ptr_eq(&u))",
-         "var a = RC.new_(1); var b = RC.new_(1); var v = RC.downgrade(a); var w = RC.downgrade(a); var u = RC.downgrade(b); Mem.drop(a); return v.ptrEq(w) + \" \" + v.ptrEq(u);"),
+         "var a = new RC<>(1); var b = new RC<>(1); var v = RC.downgrade(a); var w = RC.downgrade(a); var u = RC.downgrade(b); Mem.drop(a); return v.ptrEq(w) + \" \" + v.ptrEq(u);"),
         ("core::ops::Drop::drop", "S inside another", "let a = RC::new(1); let b = RC::new(a.clone()); let c = b.clone(); drop(b); let n = RC::strong_count(&a); drop(c); format!(\"{} {}\", n, RC::strong_count(&a))",
-         "var a = RC.new_(1); var b = RC.new_(a.clone()); var c = b.clone(); Mem.drop(b); var n = RC.strongCount(a); Mem.drop(c); return n + \" \" + RC.strongCount(a);"),
+         "var a = new RC<>(1); var b = new RC<>(a.clone()); var c = b.clone(); Mem.drop(b); var n = RC.strongCount(a); Mem.drop(c); return n + \" \" + RC.strongCount(a);"),
         ("core::ops::Drop::drop", "S in values", "let a = RC::new(1); let t = (Some(a.clone()), Cell::new(RC::downgrade(&a))); let r: Result<RC<i32>, i32> = Ok(a.clone()); let n = (RC::strong_count(&a), RC::weak_count(&a)); drop(t); drop(r); format!(\"{} {} {} {}\", n.0, n.1, RC::strong_count(&a), RC::weak_count(&a))",
-         "var a = RC.new_(1); var t = new Tuple2<>(Option.some(a.clone()), Cell.new_(RC.downgrade(a))); Result<RC<Integer>, Integer> r = Result.ok(a.clone()); var n = RC.strongCount(a) + \" \" + RC.weakCount(a); Mem.drop(t); Mem.drop(r); return n + \" \" + RC.strongCount(a) + \" \" + RC.weakCount(a);"),
+         "var a = new RC<>(1); var t = new Tuple2<>(Option.some(a.clone()), new Cell<>(RC.downgrade(a))); Result<RC<Integer>, Integer> r = Result.ok(a.clone()); var n = RC.strongCount(a) + \" \" + RC.weakCount(a); Mem.drop(t); Mem.drop(r); return n + \" \" + RC.strongCount(a) + \" \" + RC.weakCount(a);"),
     ]
     found = []
     for java, module in (("Rc", "rc"), ("Arc", "sync")):
@@ -344,13 +344,13 @@ def cases():
             found.append(Case(item, f"{java} {label}", rust, code.replace("WEAK", f"{java}Weak").replace("RC", java)))
         for left, right in ((1, 2), (2, 1), (3, 3)):
             rust = f"let a = {java}::new({left}); let b = {java}::new({right}); format!(\"{{:?}} {{}}\", a.cmp(&b), a == b)"
-            found.append(Case("core::cmp::Ord::cmp", f"{java} {left} {right}", rust, f"var a = {java}.new_({left}); var b = {java}.new_({right}); return a.cmp(b) + \" \" + a.eq(b);"))
+            found.append(Case("core::cmp::Ord::cmp", f"{java} {left} {right}", rust, f"var a = new {java}<>({left}); var b = new {java}<>({right}); return a.cmp(b) + \" \" + a.eq(b);"))
         found.append(Case("core::cmp::PartialEq::eq", f"{java} NaN", f"let a = {java}::new(f64::NAN); let b = a.clone(); let c = {java}::new(Cell::new(1)); let e = {java}::new(Cell::new(1)); format!(\"{{}} {{}}\", a == b, c == e)",
-                          f"var a = {java}.new_(Double.NaN); var b = a.clone(); var c = {java}.new_(Cell.new_(1)); var e = {java}.new_(Cell.new_(1)); return a.eq(b) + \" \" + c.eq(e);"))
+                          f"var a = new {java}<>(Double.NaN); var b = a.clone(); var c = new {java}<>(new Cell<>(1)); var e = new {java}<>(new Cell<>(1)); return a.eq(b) + \" \" + c.eq(e);"))
         # Rust refuses these programs; the JVM class panics.
         for label, code in (("dropped", "Mem.drop(a); return String.valueOf(a.get());"), ("dropped twice", "Mem.drop(a); Mem.drop(a); return \"\";"),
                             ("taken", f"{java}.tryUnwrap(a); return String.valueOf({java}.strongCount(a));")):
-            found.append(Case("core::ops::Drop::drop", f"{java} used when {label}", "panic!()", f"var a = {java}.new_(1); {code}"))
+            found.append(Case("core::ops::Drop::drop", f"{java} used when {label}", "panic!()", f"var a = new {java}<>(1); {code}"))
     return found
 
 

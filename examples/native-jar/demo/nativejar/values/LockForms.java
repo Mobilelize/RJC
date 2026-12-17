@@ -19,7 +19,7 @@ public final class LockForms {
 
     /** A guard reads and writes, and its end frees the lock. */
     public static long locked(int value) {
-        Mutex<Integer> mutex = Mutex.new_(value);
+        Mutex<Integer> mutex = new Mutex<>(value);
         MutexGuard<Integer> guard = mutex.lock().unwrap();
         guard.set(guard.get() * 2);
         Place<Integer> inside = guard.asMut();
@@ -39,7 +39,7 @@ public final class LockForms {
 
     /** A list that two owners share. */
     public static long shared(int count) {
-        Arc<Mutex<VecI32>> first = Arc.new_(Mutex.new_(new VecI32()));
+        Arc<Mutex<VecI32>> first = new Arc<>(new Mutex<>(new VecI32()));
         Arc<Mutex<VecI32>> second = first.clone();
         for (int index = 0; index < count; index++) {
             MutexGuard<VecI32> guard = index % 2 == 0 ? first.asRef().lock().unwrap() : second.asRef().lock().unwrap();
@@ -55,7 +55,7 @@ public final class LockForms {
 
     /** A guard that ends in a panic poisons the lock until that is cleared. */
     public static long poisoned(int value) {
-        Mutex<Integer> mutex = Mutex.new_(value);
+        Mutex<Integer> mutex = new Mutex<>(value);
         MutexGuard<Integer> broken = mutex.lock().unwrap();
         broken.set(broken.get() + 1);
         broken.dropPanicking();
@@ -75,7 +75,7 @@ public final class LockForms {
 
     /** Many readers or one writer, and a writer that turns into a reader. */
     public static long readers(int value) {
-        RwLock<Integer> lock = RwLock.new_(value);
+        RwLock<Integer> lock = new RwLock<>(value);
         RwLockReadGuard<Integer> one = lock.read().unwrap();
         RwLockReadGuard<Integer> two = lock.read().unwrap();
         long seen = state(lock) * 10 + one.get() + two.get();
@@ -104,7 +104,7 @@ public final class LockForms {
 
     /** Locking twice on one thread is a Panic. */
     public static long twice(int value) {
-        Mutex<Integer> mutex = Mutex.new_(value);
+        Mutex<Integer> mutex = new Mutex<>(value);
         MutexGuard<Integer> guard = mutex.lock().unwrap();
         if (value > 4) {
             MutexGuard<Integer> second = mutex.lock().unwrap();

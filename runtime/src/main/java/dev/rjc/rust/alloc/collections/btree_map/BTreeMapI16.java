@@ -62,9 +62,6 @@ public final class BTreeMapI16<V> implements IntoIterator<Tuple2<Short, V>, BTre
         return taken;
     }
 
-    private BTreeMapI16() {
-    }
-
     private static <V> Option<Tuple2<Short, V>> pair(java.util.Map.Entry<Short, V> entry) {
         return entry == null ? Option.none() : Option.some(new Tuple2<>(entry.getKey(), entry.getValue()));
     }
@@ -83,9 +80,9 @@ public final class BTreeMapI16<V> implements IntoIterator<Tuple2<Short, V>, BTre
     /**
      * {@code alloc::collections::BTreeMap::new}: {@code impl<K, V> const fn() -> BTreeMap<K, V>}.
      */
-    @Rust(value = "#new", part = "BTreeMap<i16>", adapted = "a static method of a class generic in the value V declares V itself")
-    public static <V> BTreeMapI16<V> new_() {
-        return new BTreeMapI16<>();
+    @Rust(value = "#new", part = "BTreeMap<i16>")
+    public BTreeMapI16() {
+        // An empty map.
     }
 
     /**

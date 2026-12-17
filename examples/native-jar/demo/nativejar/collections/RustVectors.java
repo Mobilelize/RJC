@@ -167,7 +167,7 @@ public final class RustVectors {
      * gets a java.lang.String with the same text.
      */
     public static String repeat(int count, String piece) {
-        RustString text = RustString.new_();
+        RustString text = new RustString();
         for (int index = 0; index < count; index++) {
             text.pushStr(piece);
             text.push(0x30 + index % 10);

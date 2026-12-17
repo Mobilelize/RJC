@@ -27,8 +27,8 @@ public final class ArcWeak<T> implements Counted {
      * {@code alloc::sync::Weak::new}.
      */
     @Rust(value = "alloc::sync::Weak::new")
-    public static <T> ArcWeak<T> new_() {
-        return new ArcWeak<>(new Arc.Inner<>(null, 0, true));
+    public ArcWeak() {
+        this(new Arc.Inner<>(null, 0, true));
     }
 
     /**
@@ -40,7 +40,7 @@ public final class ArcWeak<T> implements Counted {
         synchronized (inner) {
             if (inner.strong == 0) return Option.none();
             inner.strong++;
-            return Option.some(new Arc<>(inner));
+            return Option.some(new Arc<T>(inner));
         }
     }
 

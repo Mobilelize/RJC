@@ -15,7 +15,7 @@ public final class BoxForms {
 
     /** A box is read, written and copied with its value. */
     public static long boxed(int value) {
-        Box<Integer> first = Box.new_(value);
+        Box<Integer> first = new Box<>(value);
         Box<Integer> second = first.clone();
         first.set(first.get() * 2 + 1);
         Place<Integer> inside = second.asMut();
@@ -36,8 +36,8 @@ public final class BoxForms {
 
     /** The end of a box ends the handle in it. */
     public static long counted(int value) {
-        Rc<Integer> shared = Rc.new_(value);
-        Box<Rc<Integer>> box = Box.new_(shared.clone());
+        Rc<Integer> shared = new Rc<>(value);
+        Box<Rc<Integer>> box = new Box<>(shared.clone());
         long seen = Rc.strongCount(shared);
         Mem.drop(box);
         return seen * 10 + Rc.strongCount(shared);

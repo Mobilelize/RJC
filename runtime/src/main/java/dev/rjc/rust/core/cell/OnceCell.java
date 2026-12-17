@@ -18,14 +18,12 @@ import java.util.function.Supplier;
 public final class OnceCell<T> {
     private T value;        // null: not written yet
 
-    private OnceCell() {}
-
     /**
      * {@code core::cell::OnceCell::new}.
      */
     @Rust(value = "core::cell::OnceCell::new")
-    public static <T> OnceCell<T> new_() {
-        return new OnceCell<>();
+    public OnceCell() {
+        // Not written yet.
     }
 
     /**

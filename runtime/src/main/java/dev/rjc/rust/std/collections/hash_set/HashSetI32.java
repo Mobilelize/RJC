@@ -84,9 +84,6 @@ public final class HashSetI32 implements IntoIterator<Integer, HashSetIntoIter<I
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashSetI32() {
-    }
-
     /** The elements in {@code i32}'s order, as a sorted Debug list. Not a Rust function. */
     public String sorted() {
         var ordered = new java.util.ArrayList<>(set);
@@ -103,8 +100,8 @@ public final class HashSetI32 implements IntoIterator<Integer, HashSetIntoIter<I
      * {@code std::collections::HashSet::new}: {@code impl<T> fn() -> std::collections::HashSet<T, RandomState>}.
      */
     @Rust(value = "#new", part = "HashSet<i32>", adapted = "RandomState is the only hasher")
-    public static HashSetI32 new_() {
-        return new HashSetI32();
+    public HashSetI32() {
+        // An empty set.
     }
 
     /**

@@ -88,7 +88,7 @@ public final class Places {
 
     /** The &mut of a deque and of a linked list. */
     public static long queues(int count) {
-        VecDequeU32 deque = VecDequeU32.new_();
+        VecDequeU32 deque = new VecDequeU32();
         LinkedListU16 list = new LinkedListU16();
         for (int i = 0; i < count; i++) {
             deque.pushBack(i);
@@ -119,8 +119,8 @@ public final class Places {
 
     /** The &mut of the values of both maps. A hash map's order is its own, so the sums do not depend on it. */
     public static long maps(int count) {
-        BTreeMapU32<Long> tree = BTreeMapU32.new_();
-        HashMapI32<Long> table = HashMapI32.new_();
+        BTreeMapU32<Long> tree = new BTreeMapU32<>();
+        HashMapI32<Long> table = new HashMapI32<>();
         for (int i = 0; i < count; i++) {
             tree.insert(i - 2, (long) i);
             table.insert(i, i * 10L);
@@ -157,7 +157,7 @@ public final class Places {
 
     /** Option's functions of &mut self on an Option held by a map. */
     public static long slots(int count) {
-        HashMapI32<Option<Long>> slots = HashMapI32.new_();
+        HashMapI32<Option<Long>> slots = new HashMapI32<>();
         long hash = 0;
         for (int i = 0; i < count; i++) {
             Option<Long> none = Option.none();

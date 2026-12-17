@@ -82,12 +82,12 @@ final class CountedHandles {
             CELL = "dev.rjc.rust.core.cell.Cell", ONCE = "dev.rjc.rust.core.cell.OnceCell", MEM = "dev.rjc.rust.core.mem.Mem";
     /** Functions that take a handle and pass it on, or end it on the JVM too. Any other may drop it unseen. */
     private static final Set<String> KEEPS = Set.of(MEM + ".drop", MEM + ".replace", OPTION + ".some", OPTION + ".unwrap", OPTION + ".expect",
-            RESULT + ".unwrap", RESULT + ".unwrapErr", RESULT + ".expect", RESULT + ".expectErr", CELL + ".new_", CELL + ".replace", CELL + ".intoInner",
-            ONCE + ".new_", ONCE + ".set", ONCE + ".intoInner", REFCELL + ".new_", REFCELL + ".replace", REFCELL + ".intoInner",
-            POLL + ".ready", POLL + ".readyValue", BOX + ".new_", BOX + ".from", BOX + ".intoInner",
-            MUTEX + ".new_", MUTEX + ".from", MUTEX + ".intoInner", RWLOCK + ".new_", RWLOCK + ".from", RWLOCK + ".intoInner",
+            RESULT + ".unwrap", RESULT + ".unwrapErr", RESULT + ".expect", RESULT + ".expectErr", CELL + ".replace", CELL + ".intoInner",
+            ONCE + ".set", ONCE + ".intoInner", REFCELL + ".replace", REFCELL + ".intoInner",
+            POLL + ".ready", POLL + ".readyValue", BOX + ".from", BOX + ".intoInner",
+            MUTEX + ".from", MUTEX + ".intoInner", RWLOCK + ".from", RWLOCK + ".intoInner",
             "dev.rjc.rust.std.sync.MutexGuard.dropPanicking", "dev.rjc.rust.std.sync.RwLockWriteGuard.dropPanicking", "dev.rjc.rust.std.sync.RwLockWriteGuard.downgrade",
-            "dev.rjc.rust.std.sync.OnceLock.from", "dev.rjc.rust.std.sync.OnceLock.set", "dev.rjc.rust.std.sync.OnceLock.intoInner", POISON + ".new_", POISON + ".intoInner", TRYLOCK + ".from", TRYLOCK + ".poisonError");
+            "dev.rjc.rust.std.sync.OnceLock.from", "dev.rjc.rust.std.sync.OnceLock.set", "dev.rjc.rust.std.sync.OnceLock.intoInner", POISON + ".intoInner", TRYLOCK + ".from", TRYLOCK + ".poisonError");
 
     private final Function<Tree, Element> element;
     private final Function<Tree, TypeMirror> type;

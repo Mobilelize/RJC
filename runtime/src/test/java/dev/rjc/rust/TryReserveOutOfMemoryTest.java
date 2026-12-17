@@ -28,7 +28,7 @@ class TryReserveOutOfMemoryTest {
 
     @org.junit.jupiter.api.Test void dequeReportsTheHeapsRefusalAsAllocError() {
         assumeTrue(Runtime.getRuntime().maxMemory() < ELEMENTS * 8, "the heap could hold the array");
-        var deque = VecDequeI64.new_();
+        var deque = new VecDequeI64();
         var result = deque.tryReserveExact(ELEMENTS);
         assertTrue(result.isErr());
         assertEquals(dev.rjc.rust.alloc.collections.TryReserveError.allocError(ELEMENTS * 8, 8), result.err().unwrap());

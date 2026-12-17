@@ -108,9 +108,9 @@ public interface Counted {
             ControlFlow<?, ?> flow = (ControlFlow<?, ?>) value;
             return flow.isBreak() ? ControlFlow.break_(copy(flow.breakValue().unwrap())) : ControlFlow.continue_(copy(flow.continueValue().unwrap()));
         }
-        if (value instanceof Cell) return Cell.new_(copy(((Cell<?>) value).get()));
+        if (value instanceof Cell) return new Cell<>(copy(((Cell<?>) value).get()));
         if (value instanceof OnceCell) {
-            OnceCell<Object> made = OnceCell.new_();
+            OnceCell<Object> made = new OnceCell<>();
             if (((OnceCell<?>) value).get().isSome()) made.set(copy(((OnceCell<?>) value).get().unwrap()));
             return made;
         }

@@ -18,17 +18,15 @@ import java.util.function.Supplier;
  */
 @Rust(value = {"std::sync::OnceLock", "impl core::clone::Clone for std::sync::OnceLock<T>", "impl core::cmp::PartialEq for std::sync::OnceLock<T>", "impl core::cmp::Eq for std::sync::OnceLock<T>"})
 public final class OnceLock<T> {
-    private SyncOnce once = SyncOnce.new_();
+    private SyncOnce once = new SyncOnce();
     private T value;        // read after the once has completed, which orders it after the write
-
-    private OnceLock() {}
 
     /**
      * {@code std::sync::OnceLock::new}.
      */
     @Rust(value = "std::sync::OnceLock::new")
-    public static <T> OnceLock<T> new_() {
-        return new OnceLock<>();
+    public OnceLock() {
+        // Not written yet.
     }
 
     /**
@@ -108,7 +106,7 @@ public final class OnceLock<T> {
     @Rust(value = "std::sync::OnceLock::take")
     public Option<T> take() {
         Option<T> old = get();
-        once = SyncOnce.new_();
+        once = new SyncOnce();
         value = null;
         return old;
     }

@@ -122,8 +122,8 @@ public final class VecDequeI64 implements IntoIterator<Long, VecDequeIntoIter<Lo
      * {@code alloc::collections::VecDeque::new}: {@code impl<T> const fn() -> VecDeque<T>}.
      */
     @Rust(value = "#new", part = "VecDeque<i64>")
-    public static VecDequeI64 new_() {
-        return new VecDequeI64(0);
+    public VecDequeI64() {
+        this(0);
     }
 
     /**

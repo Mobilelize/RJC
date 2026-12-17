@@ -219,7 +219,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapI8 makeI8(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapI8.<Integer>new_();
+        var made = new BTreeMapI8<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert((byte) Long.parseLong(keys[index]), index * 10);
@@ -281,7 +281,7 @@ class RustBTreeMapTest {
 
     private static String callI8(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<i8>::new" -> guard(() -> { var r = BTreeMapI8.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<i8>::new" -> guard(() -> { var r = new BTreeMapI8(); return String.join("~", show(r)); });
             case "BTreeMap<i8>::len" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i8>::is_empty" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i8>::clear" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -336,7 +336,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapI16 makeI16(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapI16.<Integer>new_();
+        var made = new BTreeMapI16<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert((short) Long.parseLong(keys[index]), index * 10);
@@ -398,7 +398,7 @@ class RustBTreeMapTest {
 
     private static String callI16(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<i16>::new" -> guard(() -> { var r = BTreeMapI16.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<i16>::new" -> guard(() -> { var r = new BTreeMapI16(); return String.join("~", show(r)); });
             case "BTreeMap<i16>::len" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i16>::is_empty" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i16>::clear" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -453,7 +453,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapI32 makeI32(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapI32.<Integer>new_();
+        var made = new BTreeMapI32<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert((int) Long.parseLong(keys[index]), index * 10);
@@ -515,7 +515,7 @@ class RustBTreeMapTest {
 
     private static String callI32(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<i32>::new" -> guard(() -> { var r = BTreeMapI32.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<i32>::new" -> guard(() -> { var r = new BTreeMapI32(); return String.join("~", show(r)); });
             case "BTreeMap<i32>::len" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i32>::is_empty" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i32>::clear" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -570,7 +570,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapI64 makeI64(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapI64.<Integer>new_();
+        var made = new BTreeMapI64<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert(Long.parseLong(keys[index]), index * 10);
@@ -632,7 +632,7 @@ class RustBTreeMapTest {
 
     private static String callI64(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<i64>::new" -> guard(() -> { var r = BTreeMapI64.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<i64>::new" -> guard(() -> { var r = new BTreeMapI64(); return String.join("~", show(r)); });
             case "BTreeMap<i64>::len" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i64>::is_empty" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i64>::clear" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -687,7 +687,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapISize makeISize(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapISize.<Integer>new_();
+        var made = new BTreeMapISize<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert(Long.parseLong(keys[index]), index * 10);
@@ -749,7 +749,7 @@ class RustBTreeMapTest {
 
     private static String callISize(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<isize>::new" -> guard(() -> { var r = BTreeMapISize.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<isize>::new" -> guard(() -> { var r = new BTreeMapISize(); return String.join("~", show(r)); });
             case "BTreeMap<isize>::len" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<isize>::is_empty" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<isize>::clear" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -804,7 +804,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapU8 makeU8(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapU8.<Integer>new_();
+        var made = new BTreeMapU8<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert((byte) Long.parseLong(keys[index]), index * 10);
@@ -866,7 +866,7 @@ class RustBTreeMapTest {
 
     private static String callU8(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<u8>::new" -> guard(() -> { var r = BTreeMapU8.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<u8>::new" -> guard(() -> { var r = new BTreeMapU8(); return String.join("~", show(r)); });
             case "BTreeMap<u8>::len" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u8>::is_empty" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u8>::clear" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -921,7 +921,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapU16 makeU16(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapU16.<Integer>new_();
+        var made = new BTreeMapU16<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert((char) Integer.parseInt(keys[index]), index * 10);
@@ -983,7 +983,7 @@ class RustBTreeMapTest {
 
     private static String callU16(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<u16>::new" -> guard(() -> { var r = BTreeMapU16.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<u16>::new" -> guard(() -> { var r = new BTreeMapU16(); return String.join("~", show(r)); });
             case "BTreeMap<u16>::len" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u16>::is_empty" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u16>::clear" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -1038,7 +1038,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapU32 makeU32(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapU32.<Integer>new_();
+        var made = new BTreeMapU32<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert((int) Long.parseLong(keys[index]), index * 10);
@@ -1100,7 +1100,7 @@ class RustBTreeMapTest {
 
     private static String callU32(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<u32>::new" -> guard(() -> { var r = BTreeMapU32.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<u32>::new" -> guard(() -> { var r = new BTreeMapU32(); return String.join("~", show(r)); });
             case "BTreeMap<u32>::len" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u32>::is_empty" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u32>::clear" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -1155,7 +1155,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapU64 makeU64(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapU64.<Integer>new_();
+        var made = new BTreeMapU64<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert(Long.parseLong(keys[index]), index * 10);
@@ -1217,7 +1217,7 @@ class RustBTreeMapTest {
 
     private static String callU64(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<u64>::new" -> guard(() -> { var r = BTreeMapU64.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<u64>::new" -> guard(() -> { var r = new BTreeMapU64(); return String.join("~", show(r)); });
             case "BTreeMap<u64>::len" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u64>::is_empty" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u64>::clear" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -1272,7 +1272,7 @@ class RustBTreeMapTest {
 
     private static BTreeMapUSize makeUSize(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeMapUSize.<Integer>new_();
+        var made = new BTreeMapUSize<Integer>();
         if (!parts[2].isEmpty()) {
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert(Long.parseLong(keys[index]), index * 10);
@@ -1334,7 +1334,7 @@ class RustBTreeMapTest {
 
     private static String callUSize(String function, String[] a) {
         return switch (function) {
-            case "BTreeMap<usize>::new" -> guard(() -> { var r = BTreeMapUSize.new_(); return String.join("~", show(r)); });
+            case "BTreeMap<usize>::new" -> guard(() -> { var r = new BTreeMapUSize(); return String.join("~", show(r)); });
             case "BTreeMap<usize>::len" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<usize>::is_empty" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<usize>::clear" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); v.clear(); return String.join("~", state(v)); });

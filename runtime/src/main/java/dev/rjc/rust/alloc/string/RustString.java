@@ -95,8 +95,8 @@ public final class RustString {
      * {@code alloc::string::String::new}: {@code const fn() -> String}.
      */
     @Rust(value = "#new", adapted = "an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return")
-    public static RustString new_() {
-        return new RustString(0);
+    public RustString() {
+        this(0);
     }
 
     /**

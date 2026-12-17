@@ -43,7 +43,7 @@ def panic(message):
 
 # Rust function -> Java body. {C} carrier, {W} wrapper, {V} class, {S}/{M} shared/mutable slice.
 RULES = {
-    "new": "return new {V}(0);",
+    "new": "this(0);",
     "with_capacity": "return new {V}(checked(capacity));",
     "len": "return length;",
     "is_empty": "return length == 0;",

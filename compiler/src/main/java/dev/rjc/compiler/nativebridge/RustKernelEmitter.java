@@ -2681,33 +2681,32 @@ public final class RustKernelEmitter {
                 if (intrinsic == null || creation.getClassBody() != null) {
                     throw unsupported(creation, "this constructor of " + created.getSimpleName() + " has no native form yet");
                 }
+                // javac's type of the creation, with the type arguments it inferred (Tuple2<Bound<Long>, ...>).
+                var made = valueType(typeOf(creation));
+                if (made == null) throw unsupported(creation, "the type of this value has no native form");
                 var arguments = new ArrayList<Expr>();
                 var parameters = new ArrayList<Type>();
                 for (int index = 0; index < creation.getArguments().size(); index++) {
+                    var given = creation.getArguments().get(index);
                     var declared = constructor.getParameters().get(index).asType();
                     var primitive = Primitive.from(declared.getKind());
                     if (primitive != null) {
-                        arguments.add(PrimitiveSemantics.convert(scalar(creation.getArguments().get(index), names, callees), primitive));
+                        arguments.add(PrimitiveSemantics.convert(scalar(given, names, callees), primitive));
                         parameters.add(primitive);
                         continue;
                     }
                     // A type parameter of a generic value (a tuple's component): the Rust function is
                     // generic too, so the argument's own type, as javac attributed it, is the parameter's.
-                    if (declared.getKind() != TypeKind.TYPEVAR) {
-                        throw unsupported(creation, "this constructor parameter type has no native form");
-                    }
-                    var value = scalar(creation.getArguments().get(index), names, callees);
-                    var expected = valueType(typeOf(creation.getArguments().get(index)));
-                    if (expected == null || !expected.equals(value.type())) {
-                        throw unsupported(creation.getArguments().get(index), "this constructor argument has no native form");
-                    }
+                    var expected = valueType(declared.getKind() == TypeKind.TYPEVAR ? typeOf(given) : declared);
+                    if (expected == null) throw unsupported(creation, "this constructor parameter type has no native form");
+                    var passed = intrinsic.moves.moves(index) ? ownedLocal(given, names) : null;
+                    var value = passed != null ? new Read(passed) : scalar(given, names, callees);
+                    if (intrinsic.moves.moves(index) && lent(expected, value.type())) throw consumesParameter(given);
+                    if (!expected.equals(value.type())) throw unsupported(given, "this constructor argument has no native form");
                     arguments.add(value);
                     parameters.add(expected);
                 }
-                // javac's type of the creation, with the type arguments it inferred (Tuple2<Bound<Long>, ...>).
-                var made = valueType(typeOf(creation));
-                if (made == null) throw unsupported(creation, "the type of this value has no native form");
-                return new StaticCall(intrinsic.rustName, new Signature(made, parameters), arguments, intrinsic.fallible);
+                return new StaticCall(intrinsic.rustName, new Signature(made, parameters), arguments, intrinsic.fallible, intrinsic.moves);
             }
             if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
                     || !(target.getEnclosingElement() instanceof TypeElement library) || !rustClass(library, expression)) return null;

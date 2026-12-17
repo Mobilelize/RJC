@@ -285,7 +285,7 @@ def cases():
                               f"let a: [&{t.rust}; {len(keys)}] = [{array}]; "
                               f"let r: Vec<Option<i32>> = m.get_disjoint_mut(a).into_iter().map(|p| p.map(|x| {{ *x += 5; *x }})).collect(); "
                               f"let mut e: Vec<_> = m.into_iter().collect(); e.sort(); format!(\"{{:?}} {{:?}}\", r, e)",
-                              f"var m = {families_map(t)}.<Integer>new_(); m.insert(({t.carrier}) 1, 10); m.insert(({t.carrier}) 2, 20); m.insert(({t.carrier}) 3, 30); "
+                              f"var m = new {families_map(t)}<Integer>(); m.insert(({t.carrier}) 1, 10); m.insert(({t.carrier}) 2, 20); m.insert(({t.carrier}) 3, 30); "
                               f"var ps = m.getDisjointMut(new {t.carrier}[] {{{', '.join(f'({t.carrier}) {key}' for key in keys)}}}); "
                               f"var r = new java.util.ArrayList<String>(); for (var p : ps) r.add(d(p.map(x -> {{ x.set(x.get() + 5); return x.get(); }}))); "
                               f"return \"[\" + String.join(\", \", r) + \"] \" + sortedPairs(m.sorted());"))

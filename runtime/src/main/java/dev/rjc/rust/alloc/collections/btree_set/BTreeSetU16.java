@@ -42,9 +42,6 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     }
 
 
-    private BTreeSetU16() {
-    }
-
     /** The elements in order as Rust's {@code Debug} prints the set. */
     @Override public String toString() {
         var text = new StringBuilder("{");
@@ -59,8 +56,8 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
      * {@code alloc::collections::BTreeSet::new}: {@code impl<T> const fn() -> BTreeSet<T>}.
      */
     @Rust(value = "#new", part = "BTreeSet<u16>")
-    public static BTreeSetU16 new_() {
-        return new BTreeSetU16();
+    public BTreeSetU16() {
+        // An empty set.
     }
 
     /**

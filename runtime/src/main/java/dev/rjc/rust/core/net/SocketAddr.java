@@ -65,7 +65,7 @@ public sealed interface SocketAddr extends Comparable<SocketAddr> permits Socket
      */
     @Rust(value = "core::net::SocketAddr::new")
     static SocketAddr new_(IpAddr ip, char port) {
-        return ip instanceof IpAddr.V4 held ? v4(SocketAddrV4.new_(held.value(), port)) : v6(SocketAddrV6.new_(((IpAddr.V6) ip).value(), port, 0, 0));
+        return ip instanceof IpAddr.V4 held ? v4(new SocketAddrV4(held.value(), port)) : v6(new SocketAddrV6(((IpAddr.V6) ip).value(), port, 0, 0));
     }
 
     /**
@@ -107,7 +107,7 @@ public sealed interface SocketAddr extends Comparable<SocketAddr> permits Socket
     @Rust(value = "core::net::SocketAddr::set_ip", adapted = "the &mut self is the Place that holds the value")
     static void setIp(Place<SocketAddr> self, IpAddr newIp) {
         if (self.get() instanceof V6 held && newIp instanceof IpAddr.V6 next) {
-            self.set(v6(SocketAddrV6.new_(next.value(), held.value().port(), held.value().flowinfo(), held.value().scopeId())));
+            self.set(v6(new SocketAddrV6(next.value(), held.value().port(), held.value().flowinfo(), held.value().scopeId())));
         } else {
             self.set(new_(newIp, self.get().port()));
         }
@@ -120,7 +120,7 @@ public sealed interface SocketAddr extends Comparable<SocketAddr> permits Socket
     @Rust(value = "core::net::SocketAddr::set_port", adapted = "the &mut self is the Place that holds the value")
     static void setPort(Place<SocketAddr> self, char newPort) {
         if (self.get() instanceof V6 held) {
-            self.set(v6(SocketAddrV6.new_(held.value().ip(), newPort, held.value().flowinfo(), held.value().scopeId())));
+            self.set(v6(new SocketAddrV6(held.value().ip(), newPort, held.value().flowinfo(), held.value().scopeId())));
         } else {
             self.set(new_(self.get().ip(), newPort));
         }

@@ -857,7 +857,7 @@ class RustVecTest {
 
     private static String callString(String function, String[] a) {
         return switch (function) {
-            case "String::new" -> guard(() -> { var r = RustString.new_(); return String.join("~", state(r)); });
+            case "String::new" -> guard(() -> { var r = new RustString(); return String.join("~", state(r)); });
             case "String::with_capacity" -> guard(() -> { var r = RustString.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", state(r)); });
             case "String::len" -> guard(() -> { RustString s = makeString(a[0]); var r = s.len(); return String.join("~", show(r), state(s)); });
             case "String::capacity" -> guard(() -> { RustString s = makeString(a[0]); var r = s.capacity(); return String.join("~", show(r), state(s)); });

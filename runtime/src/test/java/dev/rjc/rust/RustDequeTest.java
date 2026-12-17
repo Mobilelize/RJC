@@ -295,7 +295,7 @@ class RustDequeTest {
 
     private static String callI8(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<i8>::new" -> guard(() -> { var r = VecDequeI8.new_(); return String.join("~", show(r)); });
+            case "VecDeque<i8>::new" -> guard(() -> { var r = new VecDequeI8(); return String.join("~", show(r)); });
             case "VecDeque<i8>::with_capacity" -> guard(() -> { var r = VecDequeI8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<i8>::len" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<i8>::is_empty" -> guard(() -> { VecDequeI8 v = makeI8(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -417,7 +417,7 @@ class RustDequeTest {
 
     private static String callI16(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<i16>::new" -> guard(() -> { var r = VecDequeI16.new_(); return String.join("~", show(r)); });
+            case "VecDeque<i16>::new" -> guard(() -> { var r = new VecDequeI16(); return String.join("~", show(r)); });
             case "VecDeque<i16>::with_capacity" -> guard(() -> { var r = VecDequeI16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<i16>::len" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<i16>::is_empty" -> guard(() -> { VecDequeI16 v = makeI16(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -539,7 +539,7 @@ class RustDequeTest {
 
     private static String callI32(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<i32>::new" -> guard(() -> { var r = VecDequeI32.new_(); return String.join("~", show(r)); });
+            case "VecDeque<i32>::new" -> guard(() -> { var r = new VecDequeI32(); return String.join("~", show(r)); });
             case "VecDeque<i32>::with_capacity" -> guard(() -> { var r = VecDequeI32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<i32>::len" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<i32>::is_empty" -> guard(() -> { VecDequeI32 v = makeI32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -661,7 +661,7 @@ class RustDequeTest {
 
     private static String callI64(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<i64>::new" -> guard(() -> { var r = VecDequeI64.new_(); return String.join("~", show(r)); });
+            case "VecDeque<i64>::new" -> guard(() -> { var r = new VecDequeI64(); return String.join("~", show(r)); });
             case "VecDeque<i64>::with_capacity" -> guard(() -> { var r = VecDequeI64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<i64>::len" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<i64>::is_empty" -> guard(() -> { VecDequeI64 v = makeI64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -783,7 +783,7 @@ class RustDequeTest {
 
     private static String callISize(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<isize>::new" -> guard(() -> { var r = VecDequeISize.new_(); return String.join("~", show(r)); });
+            case "VecDeque<isize>::new" -> guard(() -> { var r = new VecDequeISize(); return String.join("~", show(r)); });
             case "VecDeque<isize>::with_capacity" -> guard(() -> { var r = VecDequeISize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<isize>::len" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<isize>::is_empty" -> guard(() -> { VecDequeISize v = makeISize(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -905,7 +905,7 @@ class RustDequeTest {
 
     private static String callU8(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<u8>::new" -> guard(() -> { var r = VecDequeU8.new_(); return String.join("~", show(r)); });
+            case "VecDeque<u8>::new" -> guard(() -> { var r = new VecDequeU8(); return String.join("~", show(r)); });
             case "VecDeque<u8>::with_capacity" -> guard(() -> { var r = VecDequeU8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<u8>::len" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<u8>::is_empty" -> guard(() -> { VecDequeU8 v = makeU8(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -1027,7 +1027,7 @@ class RustDequeTest {
 
     private static String callU16(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<u16>::new" -> guard(() -> { var r = VecDequeU16.new_(); return String.join("~", show(r)); });
+            case "VecDeque<u16>::new" -> guard(() -> { var r = new VecDequeU16(); return String.join("~", show(r)); });
             case "VecDeque<u16>::with_capacity" -> guard(() -> { var r = VecDequeU16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<u16>::len" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<u16>::is_empty" -> guard(() -> { VecDequeU16 v = makeU16(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -1149,7 +1149,7 @@ class RustDequeTest {
 
     private static String callU32(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<u32>::new" -> guard(() -> { var r = VecDequeU32.new_(); return String.join("~", show(r)); });
+            case "VecDeque<u32>::new" -> guard(() -> { var r = new VecDequeU32(); return String.join("~", show(r)); });
             case "VecDeque<u32>::with_capacity" -> guard(() -> { var r = VecDequeU32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<u32>::len" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<u32>::is_empty" -> guard(() -> { VecDequeU32 v = makeU32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -1271,7 +1271,7 @@ class RustDequeTest {
 
     private static String callU64(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<u64>::new" -> guard(() -> { var r = VecDequeU64.new_(); return String.join("~", show(r)); });
+            case "VecDeque<u64>::new" -> guard(() -> { var r = new VecDequeU64(); return String.join("~", show(r)); });
             case "VecDeque<u64>::with_capacity" -> guard(() -> { var r = VecDequeU64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<u64>::len" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<u64>::is_empty" -> guard(() -> { VecDequeU64 v = makeU64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -1393,7 +1393,7 @@ class RustDequeTest {
 
     private static String callUSize(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<usize>::new" -> guard(() -> { var r = VecDequeUSize.new_(); return String.join("~", show(r)); });
+            case "VecDeque<usize>::new" -> guard(() -> { var r = new VecDequeUSize(); return String.join("~", show(r)); });
             case "VecDeque<usize>::with_capacity" -> guard(() -> { var r = VecDequeUSize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<usize>::len" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<usize>::is_empty" -> guard(() -> { VecDequeUSize v = makeUSize(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -1515,7 +1515,7 @@ class RustDequeTest {
 
     private static String callF32(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<f32>::new" -> guard(() -> { var r = VecDequeF32.new_(); return String.join("~", show(r)); });
+            case "VecDeque<f32>::new" -> guard(() -> { var r = new VecDequeF32(); return String.join("~", show(r)); });
             case "VecDeque<f32>::with_capacity" -> guard(() -> { var r = VecDequeF32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<f32>::len" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<f32>::is_empty" -> guard(() -> { VecDequeF32 v = makeF32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
@@ -1636,7 +1636,7 @@ class RustDequeTest {
 
     private static String callF64(String function, String[] a) {
         return switch (function) {
-            case "VecDeque<f64>::new" -> guard(() -> { var r = VecDequeF64.new_(); return String.join("~", show(r)); });
+            case "VecDeque<f64>::new" -> guard(() -> { var r = new VecDequeF64(); return String.join("~", show(r)); });
             case "VecDeque<f64>::with_capacity" -> guard(() -> { var r = VecDequeF64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "VecDeque<f64>::len" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "VecDeque<f64>::is_empty" -> guard(() -> { VecDequeF64 v = makeF64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });

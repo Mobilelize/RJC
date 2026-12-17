@@ -62,7 +62,7 @@ _MEMBERS = {
          "return self.map(item -> item.map(result -> result.mapErr(f)));"),
     ],
     "Cell": [
-        ([f"{CELL}::new"], "", "public static <T> Cell<T> new_(T value)", "return new Cell<>(value);"),
+        ([f"{CELL}::new"], "", "public Cell(T value)", "this.value = Objects.requireNonNull(value);"),
         ([f"{CELL}::get"], "", "public T get()", "return value;"),
         ([f"{CELL}::set"], "", "public void set(T val)", "value = Objects.requireNonNull(val);"),
         ([f"{CELL}::replace"], "", "public T replace(T val)", "T old = value;\n        set(val);\n        return old;"),
@@ -72,7 +72,7 @@ _MEMBERS = {
         ([f"{CELL}::into_inner"], CONSUMED, "public T intoInner()", "return value;"),
     ],
     "OnceCell": [
-        ([f"{ONCE}::new"], "", "public static <T> OnceCell<T> new_()", "return new OnceCell<>();"),
+        ([f"{ONCE}::new"], "", "public OnceCell()", "// Not written yet."),
         ([f"{ONCE}::get"], REFERENCE, "public Option<T> get()", "return Option.fromNullable(value);"),
         ([f"{ONCE}::get_mut"], PLACED, "public Option<Place<T>> getMut()",
          "return value == null ? Option.none() : Option.some(Place.<T>of(() -> value, written -> value = Objects.requireNonNull(written)));"),
@@ -241,10 +241,6 @@ import java.util.function.Function;
 public final class Cell<T> {{
     private T value;
 
-    private Cell(T value) {{
-        this.value = Objects.requireNonNull(value);
-    }}
-
 {body("Cell")}
 }}
 """,
@@ -262,8 +258,6 @@ import java.util.function.Supplier;
 @Rust("{ONCE}")
 public final class OnceCell<T> {{
     private T value;        // null: not written yet
-
-    private OnceCell() {{}}
 
 {body("OnceCell")}
 }}
@@ -301,7 +295,7 @@ NATIVE = (
     ("Poll", "mapErr", 2, False, ["T", "E", "U", "F: FnOnce(E) -> U"], [f"a0: {POLL_RESULT}", "a1: F"], f"{POLL}<core::result::Result<T, U>>", "a0.map_err(a1)", True),
     ("Poll", "mapOkOption", 2, False, ["T", "E", "U", "F: FnOnce(T) -> U"], [f"a0: {POLL_OPTION}", "a1: F"], f"{POLL}<Option<core::result::Result<U, E>>>", "a0.map_ok(a1)", True),
     ("Poll", "mapErrOption", 2, False, ["T", "E", "U", "F: FnOnce(E) -> U"], [f"a0: {POLL_OPTION}", "a1: F"], f"{POLL}<Option<core::result::Result<T, U>>>", "a0.map_err(a1)", True),
-    ("Cell", "new_", 1, False, ["T"], ["a0: T"], f"{CELL}<T>", f"{CELL}::new(a0)", True),
+    ("Cell", "<init>", 1, False, ["T"], ["a0: T"], f"{CELL}<T>", f"{CELL}::new(a0)", True),
     ("Cell", "get", 0, True, ["T: Copy"], [_C], "T", "a0.get()", False),
     ("Cell", "set", 1, True, ["T"], [_C, "a1: T"], "()", "a0.set(a1)", "rest"),
     ("Cell", "replace", 1, True, ["T"], [_C, "a1: T"], "T", "a0.replace(a1)", "rest"),
@@ -309,7 +303,7 @@ NATIVE = (
     ("Cell", "update", 1, True, ["T: Copy", "F: FnOnce(T) -> T"], [_C, "a1: F"], "()", "a0.update(a1)", False),
     ("Cell", "getMut", 0, True, ["T"], [f"a0: &mut {CELL}<T>"], "&mut T", "a0.get_mut()", False),
     ("Cell", "intoInner", 0, True, ["T"], [f"a0: {CELL}<T>"], "T", "a0.into_inner()", True),
-    ("OnceCell", "new_", 0, False, ["T"], [], f"{ONCE}<T>", f"{ONCE}::new()", False),
+    ("OnceCell", "<init>", 0, False, ["T"], [], f"{ONCE}<T>", f"{ONCE}::new()", False),
     ("OnceCell", "get", 0, True, ["T: Copy"], [_O], "Option<T>", "a0.get().copied()", False),
     ("OnceCell", "getMut", 0, True, ["T"], [f"a0: &mut {ONCE}<T>"], "Option<&mut T>", "a0.get_mut()", False),
     ("OnceCell", "set", 1, True, ["T"], [_O, "a1: T"], "core::result::Result<(), T>", "a0.set(a1)", "rest"),
@@ -335,7 +329,7 @@ NATIVE = (
 )
 # Functions that only move or read a value: nothing in them panics. The others run a closure, an
 # order of the program's own type, or drop a value.
-PLAIN = {"continue_", "break_", "isBreak", "isContinue", "new_", "get", "getMut", "swap", "blackBox", "spinLoop",
+PLAIN = {"continue_", "break_", "isBreak", "isContinue", "<init>", "get", "getMut", "swap", "blackBox", "spinLoop",
          "ready", "pending", "isReady", "isPending"}
 
 
@@ -343,7 +337,7 @@ def native_rows():
     rows = []
     for java_class, java_name, parameters, receiver, generics, inputs, result, text, moves in NATIVE:
         fallible = java_name not in PLAIN
-        rust = f"__rjc_{java_class.lower()}_{java_name.lower().strip('_')}"
+        rust = f"__rjc_{java_class.lower()}_{java_name.lower().strip('_<>')}"
         rows.append(families.Row(f"dev.rjc.rust.{java_class}", java_name, parameters, receiver, fallible, rust,
                                  families.wrapper(rust, generics, inputs, result, text, fallible), moves))
     return rows
@@ -419,7 +413,7 @@ def cases():
     for first, second in ((1, 2), (5, 5), (-3, -8)):
         label = f"{first} {second}"
         cells = f"let a = core::cell::Cell::new({first}i32); let b = core::cell::Cell::new({second}i32); "
-        java_cells = f"var a = Cell.new_({first}); var b = Cell.new_({second}); "
+        java_cells = f"var a = new Cell<>({first}); var b = new Cell<>({second}); "
         add(f"{CELL}::new", label, cells + "format!(\"{} {}\", a.get(), b.get())", java_cells + "return a.get() + \" \" + b.get();")
         add(f"{CELL}::get", label, cells + "a.get().to_string()", java_cells + "return String.valueOf(a.get());")
         add(f"{CELL}::set", label, cells + "a.set(b.get()); b.set(9); format!(\"{} {}\", a.get(), b.get())",
@@ -457,7 +451,7 @@ def cases():
         add("core::cmp::min", label, f"let r = core::cmp::min(\"{left}\", \"{right}\"); format!(\"{{}} {{}}\", r.len(), r.chars().next().unwrap() as u32)",
             f"var r = Cmp.min({java_text(left)}, {java_text(right)}); return r.getBytes(StandardCharsets.UTF_8).length + \" \" + r.codePointAt(0);")
     once = "let mut c = core::cell::OnceCell::<i32>::new(); "
-    java_once = "var c = OnceCell.<Integer>new_(); "
+    java_once = "var c = new OnceCell<Integer>(); "
     for label, rust_set, java_set in (("empty", "", ""), ("set", "c.set(5).unwrap(); ", "c.set(5).unwrap(); ")):
         add(f"{ONCE}::new", label, once + rust_set + "c.get().is_none().to_string()", java_once + java_set + "return String.valueOf(c.get().isNone());")
         add(f"{ONCE}::get", label, once + rust_set + "format!(\"{:?}\", c.get())", java_once + java_set + "return d(c.get());")

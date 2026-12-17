@@ -84,9 +84,6 @@ public final class HashSetI64 implements IntoIterator<Long, HashSetIntoIter<Long
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashSetI64() {
-    }
-
     /** The elements in {@code i64}'s order, as a sorted Debug list. Not a Rust function. */
     public String sorted() {
         var ordered = new java.util.ArrayList<>(set);
@@ -103,8 +100,8 @@ public final class HashSetI64 implements IntoIterator<Long, HashSetIntoIter<Long
      * {@code std::collections::HashSet::new}: {@code impl<T> fn() -> std::collections::HashSet<T, RandomState>}.
      */
     @Rust(value = "#new", part = "HashSet<i64>", adapted = "RandomState is the only hasher")
-    public static HashSetI64 new_() {
-        return new HashSetI64();
+    public HashSetI64() {
+        // An empty set.
     }
 
     /**

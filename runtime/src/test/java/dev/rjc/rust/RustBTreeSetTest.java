@@ -219,7 +219,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetI8 makeI8(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetI8.new_();
+        var made = new BTreeSetI8();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert((byte) Long.parseLong(element));
         }
@@ -280,7 +280,7 @@ class RustBTreeSetTest {
 
     private static String callI8(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<i8>::new" -> guard(() -> { var r = BTreeSetI8.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<i8>::new" -> guard(() -> { var r = new BTreeSetI8(); return String.join("~", show(r)); });
             case "BTreeSet<i8>::len" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<i8>::is_empty" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<i8>::clear" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -314,7 +314,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetI16 makeI16(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetI16.new_();
+        var made = new BTreeSetI16();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert((short) Long.parseLong(element));
         }
@@ -375,7 +375,7 @@ class RustBTreeSetTest {
 
     private static String callI16(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<i16>::new" -> guard(() -> { var r = BTreeSetI16.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<i16>::new" -> guard(() -> { var r = new BTreeSetI16(); return String.join("~", show(r)); });
             case "BTreeSet<i16>::len" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<i16>::is_empty" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<i16>::clear" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -409,7 +409,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetI32 makeI32(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetI32.new_();
+        var made = new BTreeSetI32();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert((int) Long.parseLong(element));
         }
@@ -470,7 +470,7 @@ class RustBTreeSetTest {
 
     private static String callI32(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<i32>::new" -> guard(() -> { var r = BTreeSetI32.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<i32>::new" -> guard(() -> { var r = new BTreeSetI32(); return String.join("~", show(r)); });
             case "BTreeSet<i32>::len" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<i32>::is_empty" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<i32>::clear" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -504,7 +504,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetI64 makeI64(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetI64.new_();
+        var made = new BTreeSetI64();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert(Long.parseLong(element));
         }
@@ -565,7 +565,7 @@ class RustBTreeSetTest {
 
     private static String callI64(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<i64>::new" -> guard(() -> { var r = BTreeSetI64.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<i64>::new" -> guard(() -> { var r = new BTreeSetI64(); return String.join("~", show(r)); });
             case "BTreeSet<i64>::len" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<i64>::is_empty" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<i64>::clear" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -599,7 +599,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetISize makeISize(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetISize.new_();
+        var made = new BTreeSetISize();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert(Long.parseLong(element));
         }
@@ -660,7 +660,7 @@ class RustBTreeSetTest {
 
     private static String callISize(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<isize>::new" -> guard(() -> { var r = BTreeSetISize.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<isize>::new" -> guard(() -> { var r = new BTreeSetISize(); return String.join("~", show(r)); });
             case "BTreeSet<isize>::len" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<isize>::is_empty" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<isize>::clear" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -694,7 +694,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetU8 makeU8(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetU8.new_();
+        var made = new BTreeSetU8();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert((byte) Long.parseLong(element));
         }
@@ -755,7 +755,7 @@ class RustBTreeSetTest {
 
     private static String callU8(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<u8>::new" -> guard(() -> { var r = BTreeSetU8.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<u8>::new" -> guard(() -> { var r = new BTreeSetU8(); return String.join("~", show(r)); });
             case "BTreeSet<u8>::len" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<u8>::is_empty" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<u8>::clear" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -789,7 +789,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetU16 makeU16(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetU16.new_();
+        var made = new BTreeSetU16();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert((char) Integer.parseInt(element));
         }
@@ -850,7 +850,7 @@ class RustBTreeSetTest {
 
     private static String callU16(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<u16>::new" -> guard(() -> { var r = BTreeSetU16.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<u16>::new" -> guard(() -> { var r = new BTreeSetU16(); return String.join("~", show(r)); });
             case "BTreeSet<u16>::len" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<u16>::is_empty" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<u16>::clear" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -884,7 +884,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetU32 makeU32(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetU32.new_();
+        var made = new BTreeSetU32();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert((int) Long.parseLong(element));
         }
@@ -945,7 +945,7 @@ class RustBTreeSetTest {
 
     private static String callU32(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<u32>::new" -> guard(() -> { var r = BTreeSetU32.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<u32>::new" -> guard(() -> { var r = new BTreeSetU32(); return String.join("~", show(r)); });
             case "BTreeSet<u32>::len" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<u32>::is_empty" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<u32>::clear" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -979,7 +979,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetU64 makeU64(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetU64.new_();
+        var made = new BTreeSetU64();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert(Long.parseLong(element));
         }
@@ -1040,7 +1040,7 @@ class RustBTreeSetTest {
 
     private static String callU64(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<u64>::new" -> guard(() -> { var r = BTreeSetU64.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<u64>::new" -> guard(() -> { var r = new BTreeSetU64(); return String.join("~", show(r)); });
             case "BTreeSet<u64>::len" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<u64>::is_empty" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<u64>::clear" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); v.clear(); return String.join("~", state(v)); });
@@ -1074,7 +1074,7 @@ class RustBTreeSetTest {
 
     private static BTreeSetUSize makeUSize(String text) {
         String[] parts = text.split(":", -1);
-        var made = BTreeSetUSize.new_();
+        var made = new BTreeSetUSize();
         if (!parts[2].isEmpty()) {
             for (String element : parts[2].split(";")) made.insert(Long.parseLong(element));
         }
@@ -1135,7 +1135,7 @@ class RustBTreeSetTest {
 
     private static String callUSize(String function, String[] a) {
         return switch (function) {
-            case "BTreeSet<usize>::new" -> guard(() -> { var r = BTreeSetUSize.new_(); return String.join("~", show(r)); });
+            case "BTreeSet<usize>::new" -> guard(() -> { var r = new BTreeSetUSize(); return String.join("~", show(r)); });
             case "BTreeSet<usize>::len" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<usize>::is_empty" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BTreeSet<usize>::clear" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); v.clear(); return String.join("~", state(v)); });

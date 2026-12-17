@@ -99,7 +99,7 @@ _PLAIN = [
      "RustString text = RustString.withCapacity(len(self));\n        int[] chars = self.codePoints().toArray();\n"
      "        for (int held : chars) for (int ch : ToUppercase.mapped(held)) text.push(ch);\n        return text;"),
     (["str::repeat"], "", OWNED, "RustString repeat(String self, long n)",
-     "long length = len(self);\n        if (length == 0) return RustString.new_();\n"
+     "long length = len(self);\n        if (length == 0) return new RustString();\n"
      "        if (n < 0 || n > Long.MAX_VALUE / length) throw new Panic(\"capacity overflow\");\n"
      "        RustString text = RustString.withCapacity(length * n);\n        for (long count = 0; count < n; count++) text.pushStr(self);\n        return text;"),
     (["alloc::borrow::ToOwned::to_owned"], "str", OWNED, "RustString toOwned(String self)",

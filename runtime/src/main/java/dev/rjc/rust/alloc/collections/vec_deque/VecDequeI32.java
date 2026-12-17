@@ -122,8 +122,8 @@ public final class VecDequeI32 implements IntoIterator<Integer, VecDequeIntoIter
      * {@code alloc::collections::VecDeque::new}: {@code impl<T> const fn() -> VecDeque<T>}.
      */
     @Rust(value = "#new", part = "VecDeque<i32>")
-    public static VecDequeI32 new_() {
-        return new VecDequeI32(0);
+    public VecDequeI32() {
+        this(0);
     }
 
     /**

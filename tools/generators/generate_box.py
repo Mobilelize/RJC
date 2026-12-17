@@ -25,7 +25,7 @@ def members():
         return Member((identifier,), f"public {declaration}", body, adapted, BOX, instance)
 
     return [
-        Member((f"{BOX}::new",), "public static <T> Box<T> new_(T x)", "return new Box<>(x);"),
+        Member((f"{BOX}::new",), "public Box(T x)", "value = Objects.requireNonNull(x);"),
         trait("core::convert::From::from", "static <T> Box<T> from(T t)", "return new Box<>(t);", "", "From<T>"),
         trait("core::ops::Deref::deref", "T get()", "return held();", "the copy of a Copy value: Java has no * on an object"),
         trait("core::convert::AsRef::as_ref", "T asRef()", "return held();", "a reference to a Java value is the value"),
@@ -56,10 +56,6 @@ import java.util.Objects;
 {families.rust_tag([BOX] + impls, "", {"#pin": PIN, "#into_pin": PIN})}
 public final class Box<T> implements Counted {{
     private T value;        // null: the box was dropped or taken
-
-    private Box(T value) {{
-        this.value = Objects.requireNonNull(value);
-    }}
 
     private T held() {{
         if (value == null) throw new Panic("use of a moved value: the Box was dropped or taken");
@@ -99,11 +95,11 @@ def native_rows():
     own, lent = f"{BOX}<T>".replace("alloc::", "std::"), "a0: &std::boxed::Box<T>"
 
     def add(name, parameters, receiver, generics, inputs, result, body, moves=False, fallible=False):
-        rust = f"__rjc_box_{name.lower().strip('_')}"
+        rust = f"__rjc_box_{name.lower().strip('_<>')}"
         rows.append(families.Row("dev.rjc.rust.Box", name, parameters, receiver, fallible, rust,
                                  families.wrapper(rust, generics, inputs, result, body, fallible), moves))
 
-    add("new_", 1, False, ["T"], ["a0: T"], own, "std::boxed::Box::new(a0)", True, True)
+    add("<init>", 1, False, ["T"], ["a0: T"], own, "std::boxed::Box::new(a0)", True, True)
     add("from", 1, False, ["T"], ["a0: T"], own, "std::boxed::Box::from(a0)", True, True)
     add("get", 0, True, ["T: Copy"], [lent], "T", "**a0")
     add("asRef", 0, True, ["T"], [lent], "&T", "&**a0")
@@ -122,38 +118,38 @@ def native_types():
 
 def cases():
     table = [
-        (f"{BOX}::new", "i32", "let b = Box::new(5); format!(\"{} {}\", *b, b)", "var b = Box.new_(5); return b.get() + \" \" + b;"),
+        (f"{BOX}::new", "i32", "let b = Box::new(5); format!(\"{} {}\", *b, b)", "var b = new Box<>(5); return b.get() + \" \" + b;"),
         (f"{BOX}::new", "moved out", "let b = Box::new(vec![1, 2]); let v = *b; format!(\"{}\", v.len())",
-         "var v = new VecI32(); v.push(1); v.push(2); var b = Box.new_(v); return String.valueOf(b.intoInner().len());"),
-        (f"{BOX}::new", "moved out twice", "panic!()", "var b = Box.new_(5); b.intoInner(); return String.valueOf(b.intoInner());"),
-        (f"{BOX}::new", "used when dropped", "panic!()", "var b = Box.new_(5); Mem.drop(b); return String.valueOf(b.get());"),
+         "var v = new VecI32(); v.push(1); v.push(2); var b = new Box<>(v); return String.valueOf(b.intoInner().len());"),
+        (f"{BOX}::new", "moved out twice", "panic!()", "var b = new Box<>(5); b.intoInner(); return String.valueOf(b.intoInner());"),
+        (f"{BOX}::new", "used when dropped", "panic!()", "var b = new Box<>(5); Mem.drop(b); return String.valueOf(b.get());"),
         (f"{BOX}::new", "nested", "let b = Box::new(Box::new(Some(3))); format!(\"{:?} {}\", b, **b == Some(3))",
-         "var b = Box.new_(Box.new_(Option.some(3))); return d(b.asRef().get()) + \" \" + b.asRef().eq(Box.new_(Option.some(3)));"),
+         "var b = new Box<>(new Box<>(Option.some(3))); return d(b.asRef().get()) + \" \" + b.asRef().eq(new Box<>(Option.some(3)));"),
         ("core::convert::From::from", "i32", "let b: Box<i32> = Box::from(5); b.to_string()", "return Box.from(5).toString();"),
-        ("core::ops::DerefMut::deref_mut", "i32", "let mut b = Box::new(5); *b += 2; *b *= 3; b.to_string()", "var b = Box.new_(5); b.set(b.get() + 2); b.set(b.get() * 3); return b.toString();"),
-        ("core::convert::AsMut::as_mut", "i32", "let mut b = Box::new(5); *b.as_mut() += 2; b.to_string()", "var b = Box.new_(5); var p = b.asMut(); p.set(p.get() + 2); return b.toString();"),
+        ("core::ops::DerefMut::deref_mut", "i32", "let mut b = Box::new(5); *b += 2; *b *= 3; b.to_string()", "var b = new Box<>(5); b.set(b.get() + 2); b.set(b.get() * 3); return b.toString();"),
+        ("core::convert::AsMut::as_mut", "i32", "let mut b = Box::new(5); *b.as_mut() += 2; b.to_string()", "var b = new Box<>(5); var p = b.asMut(); p.set(p.get() + 2); return b.toString();"),
         ("core::convert::AsMut::as_mut", "vector", "let mut b = Box::new(vec![1]); b.as_mut().push(2); b.as_ref().len().to_string()",
-         "var v = new VecI32(); v.push(1); var b = Box.new_(v); b.asMut().get().push(2); return String.valueOf(b.asRef().len());"),
-        ("core::clone::Clone::clone", "own value", "let mut a = Box::new(5); let b = a.clone(); *a = 6; format!(\"{} {}\", a, b)", "var a = Box.new_(5); var b = a.clone(); a.set(6); return a + \" \" + b;"),
+         "var v = new VecI32(); v.push(1); var b = new Box<>(v); b.asMut().get().push(2); return String.valueOf(b.asRef().len());"),
+        ("core::clone::Clone::clone", "own value", "let mut a = Box::new(5); let b = a.clone(); *a = 6; format!(\"{} {}\", a, b)", "var a = new Box<>(5); var b = a.clone(); a.set(6); return a + \" \" + b;"),
         ("core::clone::Clone::clone", "vector", "let mut a = Box::new(vec![1]); let b = a.clone(); a.push(2); format!(\"{} {}\", a.len(), b.len())",
-         "var v = new VecI32(); v.push(1); var a = Box.new_(v); var b = a.clone(); a.asMut().get().push(2); return a.asRef().len() + \" \" + b.asRef().len();"),
-        ("core::cmp::PartialEq::eq", "NaN", "let a = Box::new(f64::NAN); let b = a.clone(); format!(\"{} {}\", a == b, a == a)", "var a = Box.new_(Double.NaN); var b = a.clone(); return a.eq(b) + \" \" + a.eq(a);"),
+         "var v = new VecI32(); v.push(1); var a = new Box<>(v); var b = a.clone(); a.asMut().get().push(2); return a.asRef().len() + \" \" + b.asRef().len();"),
+        ("core::cmp::PartialEq::eq", "NaN", "let a = Box::new(f64::NAN); let b = a.clone(); format!(\"{} {}\", a == b, a == a)", "var a = new Box<>(Double.NaN); var b = a.clone(); return a.eq(b) + \" \" + a.eq(a);"),
         ("core::ops::Drop::drop", "holds an Rc", "let a = Rc::new(1); let b = Box::new(a.clone()); let c = Box::new(a.clone()); let n = Rc::strong_count(&a); drop(b); let m = Rc::strong_count(&a); let d = *c; format!(\"{} {} {}\", n, m, Rc::strong_count(&d))",
-         "var a = Rc.new_(1); var b = Box.new_(a.clone()); var c = Box.new_(a.clone()); var n = Rc.strongCount(a); Mem.drop(b); var m = Rc.strongCount(a); var x = c.intoInner(); return n + \" \" + m + \" \" + Rc.strongCount(x);"),
+         "var a = new Rc<>(1); var b = new Box<>(a.clone()); var c = new Box<>(a.clone()); var n = Rc.strongCount(a); Mem.drop(b); var m = Rc.strongCount(a); var x = c.intoInner(); return n + \" \" + m + \" \" + Rc.strongCount(x);"),
     ]
     found = [Case(*case) for case in table]
     for left, right in ((1, 2), (2, 1), (3, 3)):
         found.append(Case("core::cmp::Ord::cmp", f"{left} {right}", f"let a = Box::new({left}); let b = Box::new({right}); format!(\"{{:?}} {{}}\", a.cmp(&b), a == b)",
-                          f"var a = Box.new_({left}); var b = Box.new_({right}); return a.cmp(b) + \" \" + a.eq(b);"))
+                          f"var a = new Box<>({left}); var b = new Box<>({right}); return a.cmp(b) + \" \" + a.eq(b);"))
     # The order of the library's own values inside another one.
     order = (("None", "Some(1)", "Option.<Integer>none()", "Option.some(1)"), ("Some(2)", "Some(1)", "Option.some(2)", "Option.some(1)"), ("Some(1)", "None", "Option.some(1)", "Option.<Integer>none()"),
              ("Poll::Ready(9)", "Poll::Pending", "Poll.ready(9)", "Poll.<Integer>pending()"), ("Poll::Ready(1)", "Poll::Ready(2)", "Poll.ready(1)", "Poll.ready(2)"),
              ("Ok::<i32, i32>(9)", "Err(1)", "Result.<Integer, Integer>ok(9)", "Result.<Integer, Integer>err(1)"), ("Err::<i32, i32>(2)", "Err(1)", "Result.<Integer, Integer>err(2)", "Result.<Integer, Integer>err(1)"),
-             ("Cell::new(2)", "Cell::new(1)", "Cell.new_(2)", "Cell.new_(1)"), ("RefCell::new(1)", "RefCell::new(1)", "RefCell.new_(1)", "RefCell.new_(1)"),
-             ("Rc::new(1)", "Rc::new(2)", "Rc.new_(1)", "Rc.new_(2)"), ("Arc::new(3)", "Arc::new(2)", "Arc.new_(3)", "Arc.new_(2)"))
+             ("Cell::new(2)", "Cell::new(1)", "new Cell<>(2)", "new Cell<>(1)"), ("RefCell::new(1)", "RefCell::new(1)", "new RefCell<>(1)", "new RefCell<>(1)"),
+             ("Rc::new(1)", "Rc::new(2)", "new Rc<>(1)", "new Rc<>(2)"), ("Arc::new(3)", "Arc::new(2)", "new Arc<>(3)", "new Arc<>(2)"))
     for left, right, java_left, java_right in order:
         found.append(Case("core::cmp::Ord::cmp", f"{left} {right}", f"format!(\"{{:?}} {{}}\", Box::new({left}).cmp(&Box::new({right})), Box::new({left}) == Box::new({right}))",
-                          f"return Box.new_({java_left}).cmp(Box.new_({java_right})) + \" \" + Box.new_({java_left}).eq(Box.new_({java_right}));"))
+                          f"return new Box<>({java_left}).cmp(new Box<>({java_right})) + \" \" + new Box<>({java_left}).eq(new Box<>({java_right}));"))
     return found
 
 

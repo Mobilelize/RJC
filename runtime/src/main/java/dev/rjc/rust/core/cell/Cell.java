@@ -19,16 +19,12 @@ import java.util.function.Function;
 public final class Cell<T> {
     private T value;
 
-    private Cell(T value) {
-        this.value = Objects.requireNonNull(value);
-    }
-
     /**
      * {@code core::cell::Cell::new}.
      */
     @Rust(value = "core::cell::Cell::new")
-    public static <T> Cell<T> new_(T value) {
-        return new Cell<>(value);
+    public Cell(T value) {
+        this.value = Objects.requireNonNull(value);
     }
 
     /**

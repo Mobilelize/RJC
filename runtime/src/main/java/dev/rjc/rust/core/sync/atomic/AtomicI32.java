@@ -18,10 +18,6 @@ import dev.rjc.upstream.Rust;
 public final class AtomicI32 {
     private final java.util.concurrent.atomic.AtomicInteger cell;
 
-    private AtomicI32(int v) {
-        cell = new java.util.concurrent.atomic.AtomicInteger(v);
-    }
-
     /** Rust's panic for an ordering a load cannot have. */
     private static void loadOrder(AtomicOrdering order) {
         if (order == AtomicOrdering.Release) throw new Panic("there is no such thing as a release load");
@@ -44,8 +40,8 @@ public final class AtomicI32 {
      * {@code core::sync::atomic::new}.
      */
     @Rust(value = "#new")
-    public static AtomicI32 new_(int v) {
-        return new AtomicI32(v);
+    public AtomicI32(int v) {
+        cell = new java.util.concurrent.atomic.AtomicInteger(v);
     }
 
     /**

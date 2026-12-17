@@ -63,8 +63,8 @@ public final class Arc<T> implements Counted {
      * {@code alloc::sync::Arc::new}.
      */
     @Rust(value = "alloc::sync::Arc::new")
-    public static <T> Arc<T> new_(T data) {
-        return new Arc<>(new Inner<>(Objects.requireNonNull(data), 1));
+    public Arc(T data) {
+        this(new Inner<T>(Objects.requireNonNull(data), 1));
     }
 
     /**
@@ -78,7 +78,7 @@ public final class Arc<T> implements Counted {
         inner.value = Objects.requireNonNull(data_fn.apply(given));
         given.inner = null;
         inner.strong = 1;
-        return new Arc<>(inner);
+        return new Arc<T>(inner);
     }
 
     /**
@@ -200,7 +200,7 @@ public final class Arc<T> implements Counted {
     public Arc<T> clone() {
         synchronized (held()) {
             held().strong++;
-            return new Arc<>(inner);
+            return new Arc<T>(inner);
         }
     }
 

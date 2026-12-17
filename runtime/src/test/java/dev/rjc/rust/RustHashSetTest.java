@@ -284,7 +284,7 @@ class RustHashSetTest {
 
     private static String callI8(String function, String[] a) {
         return switch (function) {
-            case "HashSet<i8>::new" -> guard(() -> { var r = HashSetI8.new_(); return String.join("~", show(r)); });
+            case "HashSet<i8>::new" -> guard(() -> { var r = new HashSetI8(); return String.join("~", show(r)); });
             case "HashSet<i8>::with_capacity" -> guard(() -> { var r = HashSetI8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<i8>::capacity" -> guard(() -> { HashSetI8 v = makeI8(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<i8>::len" -> guard(() -> { HashSetI8 v = makeI8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -383,7 +383,7 @@ class RustHashSetTest {
 
     private static String callI16(String function, String[] a) {
         return switch (function) {
-            case "HashSet<i16>::new" -> guard(() -> { var r = HashSetI16.new_(); return String.join("~", show(r)); });
+            case "HashSet<i16>::new" -> guard(() -> { var r = new HashSetI16(); return String.join("~", show(r)); });
             case "HashSet<i16>::with_capacity" -> guard(() -> { var r = HashSetI16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<i16>::capacity" -> guard(() -> { HashSetI16 v = makeI16(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<i16>::len" -> guard(() -> { HashSetI16 v = makeI16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -482,7 +482,7 @@ class RustHashSetTest {
 
     private static String callI32(String function, String[] a) {
         return switch (function) {
-            case "HashSet<i32>::new" -> guard(() -> { var r = HashSetI32.new_(); return String.join("~", show(r)); });
+            case "HashSet<i32>::new" -> guard(() -> { var r = new HashSetI32(); return String.join("~", show(r)); });
             case "HashSet<i32>::with_capacity" -> guard(() -> { var r = HashSetI32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<i32>::capacity" -> guard(() -> { HashSetI32 v = makeI32(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<i32>::len" -> guard(() -> { HashSetI32 v = makeI32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -581,7 +581,7 @@ class RustHashSetTest {
 
     private static String callI64(String function, String[] a) {
         return switch (function) {
-            case "HashSet<i64>::new" -> guard(() -> { var r = HashSetI64.new_(); return String.join("~", show(r)); });
+            case "HashSet<i64>::new" -> guard(() -> { var r = new HashSetI64(); return String.join("~", show(r)); });
             case "HashSet<i64>::with_capacity" -> guard(() -> { var r = HashSetI64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<i64>::capacity" -> guard(() -> { HashSetI64 v = makeI64(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<i64>::len" -> guard(() -> { HashSetI64 v = makeI64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -680,7 +680,7 @@ class RustHashSetTest {
 
     private static String callISize(String function, String[] a) {
         return switch (function) {
-            case "HashSet<isize>::new" -> guard(() -> { var r = HashSetISize.new_(); return String.join("~", show(r)); });
+            case "HashSet<isize>::new" -> guard(() -> { var r = new HashSetISize(); return String.join("~", show(r)); });
             case "HashSet<isize>::with_capacity" -> guard(() -> { var r = HashSetISize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<isize>::capacity" -> guard(() -> { HashSetISize v = makeISize(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<isize>::len" -> guard(() -> { HashSetISize v = makeISize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -779,7 +779,7 @@ class RustHashSetTest {
 
     private static String callU8(String function, String[] a) {
         return switch (function) {
-            case "HashSet<u8>::new" -> guard(() -> { var r = HashSetU8.new_(); return String.join("~", show(r)); });
+            case "HashSet<u8>::new" -> guard(() -> { var r = new HashSetU8(); return String.join("~", show(r)); });
             case "HashSet<u8>::with_capacity" -> guard(() -> { var r = HashSetU8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<u8>::capacity" -> guard(() -> { HashSetU8 v = makeU8(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<u8>::len" -> guard(() -> { HashSetU8 v = makeU8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -878,7 +878,7 @@ class RustHashSetTest {
 
     private static String callU16(String function, String[] a) {
         return switch (function) {
-            case "HashSet<u16>::new" -> guard(() -> { var r = HashSetU16.new_(); return String.join("~", show(r)); });
+            case "HashSet<u16>::new" -> guard(() -> { var r = new HashSetU16(); return String.join("~", show(r)); });
             case "HashSet<u16>::with_capacity" -> guard(() -> { var r = HashSetU16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<u16>::capacity" -> guard(() -> { HashSetU16 v = makeU16(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<u16>::len" -> guard(() -> { HashSetU16 v = makeU16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -977,7 +977,7 @@ class RustHashSetTest {
 
     private static String callU32(String function, String[] a) {
         return switch (function) {
-            case "HashSet<u32>::new" -> guard(() -> { var r = HashSetU32.new_(); return String.join("~", show(r)); });
+            case "HashSet<u32>::new" -> guard(() -> { var r = new HashSetU32(); return String.join("~", show(r)); });
             case "HashSet<u32>::with_capacity" -> guard(() -> { var r = HashSetU32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<u32>::capacity" -> guard(() -> { HashSetU32 v = makeU32(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<u32>::len" -> guard(() -> { HashSetU32 v = makeU32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -1076,7 +1076,7 @@ class RustHashSetTest {
 
     private static String callU64(String function, String[] a) {
         return switch (function) {
-            case "HashSet<u64>::new" -> guard(() -> { var r = HashSetU64.new_(); return String.join("~", show(r)); });
+            case "HashSet<u64>::new" -> guard(() -> { var r = new HashSetU64(); return String.join("~", show(r)); });
             case "HashSet<u64>::with_capacity" -> guard(() -> { var r = HashSetU64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<u64>::capacity" -> guard(() -> { HashSetU64 v = makeU64(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<u64>::len" -> guard(() -> { HashSetU64 v = makeU64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -1175,7 +1175,7 @@ class RustHashSetTest {
 
     private static String callUSize(String function, String[] a) {
         return switch (function) {
-            case "HashSet<usize>::new" -> guard(() -> { var r = HashSetUSize.new_(); return String.join("~", show(r)); });
+            case "HashSet<usize>::new" -> guard(() -> { var r = new HashSetUSize(); return String.join("~", show(r)); });
             case "HashSet<usize>::with_capacity" -> guard(() -> { var r = HashSetUSize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashSet<usize>::capacity" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashSet<usize>::len" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });

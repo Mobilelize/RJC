@@ -5,13 +5,13 @@ Written 2026-12-16. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `f9cf98e`.
-- **Uncommitted, finished:** the smaller folders (D-2026-12-16-18 in [ARCHITECTURE.md](ARCHITECTURE.md)): a class moves by a
-  row in `SUBPACKAGES`. And `SyncOnce`, `OnceLock`, `Condvar` and `Barrier` (D-2026-12-16-19): `tools/generators/generate_sync.py`,
-  `RustSyncTest` with `rust-sync.tsv`, the example `OnceForms`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 525 tests, 0 failed, 4 min 2 s. After it only
+- Branch `guarantees`, last commit `3c813c6`.
+- **Uncommitted, finished:** public constructors instead of `new_` (D-2026-12-16-20 in [ARCHITECTURE.md](ARCHITECTURE.md)), and
+  `Instant`, `SystemTime` and `SystemTimeError` (D-2026-12-16-21): `tools/generators/generate_time.py`, `RustTimeTest` with
+  `rust-time.tsv`, `ClockSystemsTest`, the example `TimeForms`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 529 tests, 0 failed, 5 min 6 s. After it only
   documentation changed.
-- 10,824 members can be called from native code. Every function that the generated Java classes provide has a
+- 10,850 members can be called from native code. Every function that the generated Java classes provide has a
   native form; `definitions/native-exclusions.tsv` lists any that does not (now one interface method).
 - No speed was measured in the rounds of 2026-12-16.
 - Agreed way of working: port first, broad coverage before polish. Record limits and go on.
@@ -32,7 +32,7 @@ their reason.
 A function can wait for more than one rule, so the groups overlap.
 
 **Suggested next step:** Rust types without any Java class, which this list does not show
-(`python tools/rjc_dev.py inventory`, status `open`): `Instant` and `SystemTime`, `Layout`, the channels of `std::sync::mpsc`.
+(`python tools/rjc_dev.py inventory`, status `open`): `Layout`, the channels of `std::sync::mpsc`.
 
 ## How to add a function
 
@@ -56,7 +56,8 @@ A function can wait for more than one rule, so the groups overlap.
 - A hidden local for a call is made by `RustRegionSource.stores`.
 - A lambda that reads `this` in a default method of an interface fails on Java 8. Write `T self = this;`
   first. Nothing checks this yet.
-- Vec classes use `new VecI32()`; most other collections use `new_()`.
+- Rust's `new` is the Java constructor: `new VecI32()`, `new Mutex<>(5)`. Only `NonZero*.new_` (it gives an Option) and
+  `SocketAddr.new_` (an interface) are methods.
 - A nested repetition in a regular expression of the generator made it run for more than ten minutes. If it
   takes much longer than a minute without a new rustc program, stop it and look there.
 - `build/` is ignored by Git and `gradlew clean` deletes the helper scripts in it.

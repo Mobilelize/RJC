@@ -45,7 +45,7 @@ class CountedHandlesTest {
                 public final class Handles {
                     private Handles() {}
                     public static long run(int x) {
-                        Rc<Integer> a = Rc.new_(x);
+                        Rc<Integer> a = new Rc<>(x);
                         %s
                     }
                     private static int helper(Rc<Integer> held, int x) {
@@ -79,7 +79,7 @@ class CountedHandlesTest {
             "if (x > 0) { Rc<Integer> b = a.clone(); if (x > 1) Mem.drop(b); } return Rc.strongCount(a);",
             "for (int i = 0; i < x; i++) { Rc<Integer> b = a.clone(); if (i == 2) continue; Mem.drop(b); } return Rc.strongCount(a);",
             "for (int i = 0; i < x; i++) { Option<RcWeak<Integer>> b = Option.some(Rc.downgrade(a)); if (b.isSome() && i > 1) Mem.drop(b); } return Rc.weakCount(a);",
-            "int[] n = {x}; Cell<Integer> c = Cell.new_(1); c.update(v -> { Rc<Integer> b = a.clone(); return b.get(); }); return Rc.strongCount(a);",
+            "int[] n = {x}; Cell<Integer> c = new Cell<>(1); c.update(v -> { Rc<Integer> b = a.clone(); return b.get(); }); return Rc.strongCount(a);",
     })
     void aHandleThatItsBlockEnds(String body) {
         refused("at the end of this block", body);
@@ -92,37 +92,37 @@ class CountedHandlesTest {
     }
 
     @Test void aHandleThatIsWrittenOver() {
-        refused("the handle that was there before", "Rc<Integer> b = a.clone(); b = Rc.new_(1); return Rc.strongCount(a);");
-        assertDoesNotThrow(() -> translate("Rc<Integer> b = a.clone(); Mem.drop(b); b = Rc.new_(1); return Rc.strongCount(a) + b.get();"));
+        refused("the handle that was there before", "Rc<Integer> b = a.clone(); b = new Rc<>(1); return Rc.strongCount(a);");
+        assertDoesNotThrow(() -> translate("Rc<Integer> b = a.clone(); Mem.drop(b); b = new Rc<>(1); return Rc.strongCount(a) + b.get();"));
     }
 
     @Test void aLibraryFunctionThatMayEndAHandle() {
         refused("map may end a handle", "return Option.some(a.clone()).map(b -> b.get()).unwrapOr(1) + Rc.strongCount(a);");
-        refused("set may end a handle", "Cell<Rc<Integer>> c = Cell.new_(a.clone()); c.set(a.clone()); return Rc.strongCount(a);");
+        refused("set may end a handle", "Cell<Rc<Integer>> c = new Cell<>(a.clone()); c.set(a.clone()); return Rc.strongCount(a);");
     }
 
     @Test void theWeakOfNewCyclicIsLent() {
-        refused("lent to this lambda", "OnceCell<RcWeak<Integer>> k = OnceCell.new_(); Rc<Integer> b = Rc.newCyclic(w -> {"
+        refused("lent to this lambda", "OnceCell<RcWeak<Integer>> k = new OnceCell<>(); Rc<Integer> b = Rc.newCyclic(w -> {"
                 + " Result<Tuple0, RcWeak<Integer>> r = k.set(w); Mem.drop(r); return 1; }); return Rc.weakCount(b);");
     }
 
     @Test void theValueIsLentToOneReader() {
-        refused("only reads it", "Rc<VecI32> v = Rc.new_(new VecI32()); v.asRef().push(1); return 1;");
+        refused("only reads it", "Rc<VecI32> v = new Rc<>(new VecI32()); v.asRef().push(1); return 1;");
         refused("only reads it", "return a.asRef() + 1;");
     }
 
     @Test void aBorrowOfARefCellThatEndsUnseen() {
-        String cell = "RefCell<Integer> c = RefCell.new_(x); ";
+        String cell = "RefCell<Integer> c = new RefCell<>(x); ";
         refused("at the end of this block", cell + "if (x > 0) { Ref<Integer> r = c.borrow(); } return 1;");
         refused("at the end of this block", cell + "for (int i = 0; i < x; i++) { RefMut<Integer> m = c.borrowMut(); m.set(i); } return 1;");
         refused("at the end of this block", cell + "for (int i = 0; i < x; i++) { Result<Ref<Integer>, BorrowError> r = c.tryBorrow(); if (r.isOk()) continue; Mem.drop(r); } return 1;");
         refused("ends at once", cell + "return c.borrow().get();");
         refused("the handle that was there before", cell + "RefMut<Integer> m = c.borrowMut(); m = c.borrowMut(); return m.get();");
-        refused("only reads it", "Rc<RefCell<Integer>> c = Rc.new_(RefCell.new_(x)); write(c.asRef()); return 1;");
+        refused("only reads it", "Rc<RefCell<Integer>> c = new Rc<>(new RefCell<>(x)); write(c.asRef()); return 1;");
     }
 
     @Test void aBorrowThatIsEnded() {
-        String cell = "RefCell<Integer> c = RefCell.new_(x); ";
+        String cell = "RefCell<Integer> c = new RefCell<>(x); ";
         assertDoesNotThrow(() -> translate(cell + "for (int i = 0; i < x; i++) { RefMut<Integer> m = c.borrowMut(); m.set(m.get() + i); Mem.drop(m); } return c.intoInner();"));
         assertDoesNotThrow(() -> translate(cell + "if (x > 1) { Result<Ref<Integer>, BorrowError> r = c.tryBorrow(); if (r.isOk()) { Ref<Integer> g = r.unwrap(); Mem.drop(g); } } return 1;"));
         assertDoesNotThrow(() -> translate(cell + "write(c); Ref<Integer> r = c.borrow(); return read(c, c) + r.get();"));
@@ -131,27 +131,27 @@ class CountedHandlesTest {
     }
 
     @Test void aHandleInABoxOrAPoll() {
-        refused("at the end of this block", "if (x > 0) { Box<Rc<Integer>> b = Box.new_(a.clone()); } return Rc.strongCount(a);");
-        refused("set may end a handle", "Box<Rc<Integer>> b = Box.new_(a.clone()); b.set(Rc.new_(2)); return Rc.strongCount(a);");
-        refused("only reads it", "Box<VecI32> b = Box.new_(new VecI32()); b.asRef().push(1); return 1;");
-        assertDoesNotThrow(() -> translate("if (x > 0) { Box<Rc<Integer>> b = Box.new_(a.clone()); Mem.drop(b); } return Rc.strongCount(a);"));
+        refused("at the end of this block", "if (x > 0) { Box<Rc<Integer>> b = new Box<>(a.clone()); } return Rc.strongCount(a);");
+        refused("set may end a handle", "Box<Rc<Integer>> b = new Box<>(a.clone()); b.set(new Rc<>(2)); return Rc.strongCount(a);");
+        refused("only reads it", "Box<VecI32> b = new Box<>(new VecI32()); b.asRef().push(1); return 1;");
+        assertDoesNotThrow(() -> translate("if (x > 0) { Box<Rc<Integer>> b = new Box<>(a.clone()); Mem.drop(b); } return Rc.strongCount(a);"));
         assertDoesNotThrow(() -> translate("if (x > 0) { Poll<Rc<Integer>> p = Poll.ready(a.clone()); if (p.isReady()) { Rc<Integer> b = p.readyValue().unwrap();"
                 + " Mem.drop(b); } } return Rc.strongCount(a);"));
     }
 
     @Test void theGuardOfALock() {
-        refused("at the end of this block", "Mutex<Integer> m = Mutex.new_(x); if (x > 0) { MutexGuard<Integer> g = m.lock().unwrap(); } return m.isPoisoned() ? 1 : 0;");
-        refused("ends at once", "Mutex<Integer> m = Mutex.new_(x); return m.lock().unwrap().get();");
-        refused("ends at once", "RwLock<Integer> m = RwLock.new_(x); m.read(); return 1;");
-        refused("getRef() lends", "PoisonError<Integer> e = PoisonError.new_(x); int n = e.getRef(); return n;");
-        assertDoesNotThrow(() -> translate("Mutex<Integer> m = Mutex.new_(x); if (x > 0) { MutexGuard<Integer> g = m.lock().unwrap(); g.dropPanicking(); } return m.isPoisoned() ? 1 : 0;"));
-        assertDoesNotThrow(() -> translate("RwLock<Integer> m = RwLock.new_(x); if (x > 0) { RwLockWriteGuard<Integer> w = m.write().unwrap();"
+        refused("at the end of this block", "Mutex<Integer> m = new Mutex<>(x); if (x > 0) { MutexGuard<Integer> g = m.lock().unwrap(); } return m.isPoisoned() ? 1 : 0;");
+        refused("ends at once", "Mutex<Integer> m = new Mutex<>(x); return m.lock().unwrap().get();");
+        refused("ends at once", "RwLock<Integer> m = new RwLock<>(x); m.read(); return 1;");
+        refused("getRef() lends", "PoisonError<Integer> e = new PoisonError<>(x); int n = e.getRef(); return n;");
+        assertDoesNotThrow(() -> translate("Mutex<Integer> m = new Mutex<>(x); if (x > 0) { MutexGuard<Integer> g = m.lock().unwrap(); g.dropPanicking(); } return m.isPoisoned() ? 1 : 0;"));
+        assertDoesNotThrow(() -> translate("RwLock<Integer> m = new RwLock<>(x); if (x > 0) { RwLockWriteGuard<Integer> w = m.write().unwrap();"
                 + " RwLockReadGuard<Integer> r = RwLockWriteGuard.downgrade(w); Mem.drop(r); } return 1;"));
     }
 
     @Test void aHandleInAOnceLock() {
         refused("at the end of this block", "if (x > 0) { OnceLock<Rc<Integer>> m = OnceLock.from(a.clone()); } return Rc.strongCount(a);");
-        refused("has no native form", "OnceLock<Integer> m = OnceLock.new_(); return m.wait_();");
+        refused("has no native form", "OnceLock<Integer> m = new OnceLock<>(); return m.wait_();");
         assertDoesNotThrow(() -> translate("if (x > 0) { OnceLock<Rc<Integer>> m = OnceLock.from(a.clone()); Mem.drop(m); } return Rc.strongCount(a);"));
     }
 

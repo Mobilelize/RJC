@@ -19,7 +19,7 @@ public final class HeapTop {
 
     /** Lowers the top until no element is above the limit; the answer holds the order of the heap's array. */
     public static long lower(int count, int seed, int limit) {
-        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        BinaryHeapI32 heap = new BinaryHeapI32();
         for (int index = 0; index < count; index++) heap.push(value(index, seed));
         long changed = 0;
         boolean above = true;
@@ -40,7 +40,7 @@ public final class HeapTop {
 
     /** Takes the top only when it is large enough, else replaces it. A written top is taken as written. */
     public static long take(int count, int seed, int least) {
-        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        BinaryHeapI32 heap = new BinaryHeapI32();
         for (int index = 0; index < count; index++) heap.push(value(index, seed));
         long sum = 0;
         if (!heap.isEmpty()) {
@@ -61,8 +61,8 @@ public final class HeapTop {
 
     /** Unsigned elements: a byte of 0x80 and more is greater than 0x7f. One statement without a local. */
     public static long unsigned(int count, int seed, int put) {
-        BinaryHeapU8 bytes = BinaryHeapU8.new_();
-        BinaryHeapU16 chars = BinaryHeapU16.new_();
+        BinaryHeapU8 bytes = new BinaryHeapU8();
+        BinaryHeapU16 chars = new BinaryHeapU16();
         for (int index = 0; index <= count; index++) {
             bytes.push((byte) (index * 67 + seed));
             chars.push((char) (index * 25013 + seed));

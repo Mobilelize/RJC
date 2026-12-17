@@ -24,10 +24,6 @@ public final class Mutex<T> {
     volatile boolean poisoned;
     final ReentrantLock lock = new ReentrantLock();
 
-    private Mutex(T value) {
-        this.value = Objects.requireNonNull(value);
-    }
-
     Place<T> place() {
         return Place.of(() -> value, written -> value = Objects.requireNonNull(written));
     }
@@ -36,8 +32,8 @@ public final class Mutex<T> {
      * {@code std::sync::Mutex::new}.
      */
     @Rust(value = "std::sync::Mutex::new")
-    public static <T> Mutex<T> new_(T t) {
-        return new Mutex<>(t);
+    public Mutex(T t) {
+        value = Objects.requireNonNull(t);
     }
 
     /**
@@ -57,7 +53,7 @@ public final class Mutex<T> {
         if (lock.isHeldByCurrentThread()) throw new Panic("the thread already holds this Mutex");
         lock.lock();
         MutexGuard<T> guard = new MutexGuard<>(this);
-        return poisoned ? Result.err(PoisonError.new_(guard)) : Result.ok(guard);
+        return poisoned ? Result.err(new PoisonError<>(guard)) : Result.ok(guard);
     }
 
     /**
@@ -67,7 +63,7 @@ public final class Mutex<T> {
     public Result<MutexGuard<T>, TryLockError<MutexGuard<T>>> tryLock() {
         if (lock.isHeldByCurrentThread() || !lock.tryLock()) return Result.err(TryLockError.wouldBlock());
         MutexGuard<T> guard = new MutexGuard<>(this);
-        return poisoned ? Result.err(TryLockError.from(PoisonError.new_(guard))) : Result.ok(guard);
+        return poisoned ? Result.err(TryLockError.from(new PoisonError<>(guard))) : Result.ok(guard);
     }
 
     /**
@@ -92,7 +88,7 @@ public final class Mutex<T> {
      */
     @Rust(value = "std::sync::Mutex::into_inner", adapted = "native code refuses a later use of the lock; Java does not")
     public Result<T, PoisonError<T>> intoInner() {
-        return poisoned ? Result.err(PoisonError.new_(value)) : Result.ok(value);
+        return poisoned ? Result.err(new PoisonError<>(value)) : Result.ok(value);
     }
 
     /**
@@ -102,6 +98,6 @@ public final class Mutex<T> {
     @Rust(value = "std::sync::Mutex::get_mut", adapted = "the &mut is a Place over the value")
     public Result<Place<T>, PoisonError<Place<T>>> getMut() {
         Place<T> place = place();
-        return poisoned ? Result.err(PoisonError.new_(place)) : Result.ok(place);
+        return poisoned ? Result.err(new PoisonError<>(place)) : Result.ok(place);
     }
 }

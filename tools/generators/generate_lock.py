@@ -58,7 +58,7 @@ def lock_members(java):
         return Member((f"{path}::{name}",), f"public {declaration}", body, adapted)
 
     members = [
-        own("new", "", f"static <T> {java}<T> new_(T t)", f"return new {java}<>(t);"),
+        own("new", "", f"{java}(T t)", "value = Objects.requireNonNull(t);"),
         Member(("core::convert::From::from",), f"public static <T> {java}<T> from(T t)", f"return new {java}<>(t);", "", path, "From<T>"),
     ]
     for rust, name, guard, try_rust, try_name in LOCKS[java]:
@@ -67,19 +67,19 @@ def lock_members(java):
             own(rust, RELOCKED, f"Result<{guard}<T>, PoisonError<{guard}<T>>> {name}()",
                 f"if ({waits}) throw new Panic(\"the thread already holds this {java}\");\n        {held}.lock();\n"
                 f"        {guard}<T> guard = new {guard}<>(this);\n"
-                f"        return poisoned ? Result.err(PoisonError.new_(guard)) : Result.ok(guard);"),
+                f"        return poisoned ? Result.err(new PoisonError<>(guard)) : Result.ok(guard);"),
             own(try_rust, "", f"Result<{guard}<T>, TryLockError<{guard}<T>>> {try_name}()",
                 f"if ({waits} || !{held}.tryLock()) return Result.err(TryLockError.wouldBlock());\n"
                 f"        {guard}<T> guard = new {guard}<>(this);\n"
-                f"        return poisoned ? Result.err(TryLockError.from(PoisonError.new_(guard))) : Result.ok(guard);"),
+                f"        return poisoned ? Result.err(TryLockError.from(new PoisonError<>(guard))) : Result.ok(guard);"),
         ]
     return members + [
         own("is_poisoned", "", "boolean isPoisoned()", "return poisoned;"),
         own("clear_poison", "", "void clearPoison()", "poisoned = false;"),
         own("into_inner", CONSUMED, "Result<T, PoisonError<T>> intoInner()",
-            "return poisoned ? Result.err(PoisonError.new_(value)) : Result.ok(value);"),
+            "return poisoned ? Result.err(new PoisonError<>(value)) : Result.ok(value);"),
         own("get_mut", PLACED, "Result<Place<T>, PoisonError<Place<T>>> getMut()",
-            "Place<T> place = place();\n        return poisoned ? Result.err(PoisonError.new_(place)) : Result.ok(place);"),
+            "Place<T> place = place();\n        return poisoned ? Result.err(new PoisonError<>(place)) : Result.ok(place);"),
     ]
 
 
@@ -103,7 +103,7 @@ def guard_members(java):
 
 ERROR_MEMBERS = {
     "PoisonError": [
-        Member((f"{SYNC}PoisonError::new",), "public static <T> PoisonError<T> new_(T data)", "return new PoisonError<>(data);"),
+        Member((f"{SYNC}PoisonError::new",), "public PoisonError(T data)", "this.data = Objects.requireNonNull(data);"),
         Member((f"{SYNC}PoisonError::into_inner",), "public T intoInner()", "T taken = getRef();\n        data = null;\n        return taken;"),
         Member((f"{SYNC}PoisonError::get_ref",), "public T getRef()",
                "if (data == null) throw new Panic(\"use of a moved value: the PoisonError was taken\");\n        return data;", REFERENCE),
@@ -142,10 +142,6 @@ public final class {java}<T> {{
     T value;                    // used only by the holder of the lock
     volatile boolean poisoned;
     final {kind} lock = new {kind}();
-
-    private {java}(T value) {{
-        this.value = Objects.requireNonNull(value);
-    }}
 
     Place<T> place() {{
         return Place.of(() -> value, written -> value = Objects.requireNonNull(written));
@@ -225,10 +221,6 @@ import java.util.Objects;
 public final class PoisonError<T> {{
     private T data;         // null: it was taken
 
-    private PoisonError(T data) {{
-        this.data = Objects.requireNonNull(data);
-    }}
-
 {"".join(member.java() for member in ERROR_MEMBERS["PoisonError"])}    /** The message, as Rust's {{@code Display}}. */
     @Override public String toString() {{
         return "{MESSAGES['PoisonError']}";
@@ -295,13 +287,13 @@ def native_rows():
     result = "core::result::Result"
 
     def add(owner, name, parameters, receiver, generics, inputs, kind, body, moves=False, fallible=False):
-        rust = f"__rjc_{owner.lower()}_{name.lower().strip('_')}"
+        rust = f"__rjc_{owner.lower()}_{name.lower().strip('_<>')}"
         rows.append(families.Row(f"dev.rjc.rust.{owner}", name, parameters, receiver, fallible, rust,
                                  families.wrapper(rust, generics, inputs, kind, body, fallible), moves))
 
     for java, takes in LOCKS.items():
         own, lent = f"{SYNC}{java}<T>", f"a0: &{SYNC}{java}<T>"
-        add(java, "new_", 1, False, ["T"], ["a0: T"], own, f"{SYNC}{java}::new(a0)", True)
+        add(java, "<init>", 1, False, ["T"], ["a0: T"], own, f"{SYNC}{java}::new(a0)", True)
         add(java, "from", 1, False, ["T"], ["a0: T"], own, f"{SYNC}{java}::from(a0)", True)
         for _, name, guard, try_rust, try_name in takes:
             held = f"{SYNC}{guard}<'_, T>"
@@ -331,7 +323,7 @@ def native_rows():
     add("RwLockWriteGuard", "downgrade", 1, False, ["'a", "T"], [f"a0: {SYNC}RwLockWriteGuard<'a, T>"],
         f"{SYNC}RwLockReadGuard<'a, T>", f"{SYNC}RwLockWriteGuard::downgrade(a0)", True)
     error = f"{SYNC}PoisonError<T>"
-    add("PoisonError", "new_", 1, False, ["T"], ["a0: T"], error, f"{SYNC}PoisonError::new(a0)", True)
+    add("PoisonError", "<init>", 1, False, ["T"], ["a0: T"], error, f"{SYNC}PoisonError::new(a0)", True)
     add("PoisonError", "intoInner", 0, True, ["T"], [f"a0: {error}"], "T", "a0.into_inner()", True)
     add("PoisonError", "getRef", 0, True, ["T"], [f"a0: &{error}"], "&T", "a0.get_ref()")
     add("PoisonError", "getMut", 0, True, ["T"], [f"a0: &mut {error}"], "&mut T", "a0.get_mut()")
@@ -356,49 +348,49 @@ POISON = "let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { let
 JAVA_POISON = "var d = m.LOCK().unwrap(); d.set(d.get() + 1); d.dropPanicking(); "
 BOTH = (
     ("new", "used", "let m = KIND::new(5); { let mut g = m.LOCK().unwrap(); *g += 1; } let v = *m.LOCK().unwrap(); format!(\"{} {}\", v, m.is_poisoned())",
-     "var m = KIND.new_(5); var g = m.LOCK().unwrap(); g.set(g.get() + 1); Mem.drop(g); var h = m.LOCK().unwrap(); int v = h.get(); Mem.drop(h); return v + \" \" + m.isPoisoned();"),
+     "var m = new KIND<>(5); var g = m.LOCK().unwrap(); g.set(g.get() + 1); Mem.drop(g); var h = m.LOCK().unwrap(); int v = h.get(); Mem.drop(h); return v + \" \" + m.isPoisoned();"),
     ("LOCK", "vector", "let m = KIND::new(vec![1]); m.LOCK().unwrap().push(2); let n = m.LOCK().unwrap().len(); n.to_string()",
-     "var v = new VecI32(); v.push(1); var m = KIND.new_(v); var g = m.LOCK().unwrap(); g.asMut().get().push(2); Mem.drop(g); return String.valueOf(m.LOCK().unwrap().asRef().len());"),
-    ("LOCK", "twice", "panic!()", "var m = KIND.new_(5); var g = m.LOCK().unwrap(); m.LOCK(); return \"\";"),
-    ("LOCK", "used when dropped", "panic!()", "var m = KIND.new_(5); var g = m.LOCK().unwrap(); Mem.drop(g); return String.valueOf(g.get());"),
+     "var v = new VecI32(); v.push(1); var m = new KIND<>(v); var g = m.LOCK().unwrap(); g.asMut().get().push(2); Mem.drop(g); return String.valueOf(m.LOCK().unwrap().asRef().len());"),
+    ("LOCK", "twice", "panic!()", "var m = new KIND<>(5); var g = m.LOCK().unwrap(); m.LOCK(); return \"\";"),
+    ("LOCK", "used when dropped", "panic!()", "var m = new KIND<>(5); var g = m.LOCK().unwrap(); Mem.drop(g); return String.valueOf(g.get());"),
     ("LOCK", "poisoned", "let m = KIND::new(5); POISON let r = m.LOCK(); let p = r.is_err(); let e = r.err().unwrap(); let t = e.to_string(); let v = *e.into_inner(); format!(\"{} {} {} {}\", p, t, v, m.is_poisoned())",
-     "var m = KIND.new_(5); JPOISON var r = m.LOCK(); var p = r.isErr(); var e = r.unwrapErr(); var t = e.toString(); var h = e.intoInner(); var v = h.get(); Mem.drop(h); return p + \" \" + t + \" \" + v + \" \" + m.isPoisoned();"),
-    ("LOCK", "poisoned unwrap", "let m = KIND::new(5); POISON let v = *m.LOCK().unwrap(); v.to_string()", "var m = KIND.new_(5); JPOISON return String.valueOf(m.LOCK().unwrap().get());"),
+     "var m = new KIND<>(5); JPOISON var r = m.LOCK(); var p = r.isErr(); var e = r.unwrapErr(); var t = e.toString(); var h = e.intoInner(); var v = h.get(); Mem.drop(h); return p + \" \" + t + \" \" + v + \" \" + m.isPoisoned();"),
+    ("LOCK", "poisoned unwrap", "let m = KIND::new(5); POISON let v = *m.LOCK().unwrap(); v.to_string()", "var m = new KIND<>(5); JPOISON return String.valueOf(m.LOCK().unwrap().get());"),
     ("is_poisoned", "before and after", "let m = KIND::new(5); let a = m.is_poisoned(); POISON format!(\"{} {}\", a, m.is_poisoned())",
-     "var m = KIND.new_(5); var a = m.isPoisoned(); JPOISON return a + \" \" + m.isPoisoned();"),
+     "var m = new KIND<>(5); var a = m.isPoisoned(); JPOISON return a + \" \" + m.isPoisoned();"),
     ("clear_poison", "after a panic", "let m = KIND::new(5); POISON let a = m.is_poisoned(); m.clear_poison(); let v = *m.LOCK().unwrap(); format!(\"{} {} {}\", a, m.is_poisoned(), v)",
-     "var m = KIND.new_(5); JPOISON var a = m.isPoisoned(); m.clearPoison(); var h = m.LOCK().unwrap(); var v = h.get(); Mem.drop(h); return a + \" \" + m.isPoisoned() + \" \" + v;"),
+     "var m = new KIND<>(5); JPOISON var a = m.isPoisoned(); m.clearPoison(); var h = m.LOCK().unwrap(); var v = h.get(); Mem.drop(h); return a + \" \" + m.isPoisoned() + \" \" + v;"),
     ("try_LOCK", "free and held", "let m = KIND::new(5); let g = m.try_LOCK().unwrap(); let e = m.try_LOCK().err().unwrap(); let t = e.to_string(); let w = matches!(e, TryLockError::WouldBlock); drop(e); drop(g); let f = m.try_LOCK().is_ok(); format!(\"{} {} {}\", t, w, f)",
-     "var m = KIND.new_(5); var g = m.TRY().unwrap(); var e = m.TRY().unwrapErr(); var t = e.toString(); var w = e.isWouldBlock(); Mem.drop(g); var f = m.TRY().isOk(); return t + \" \" + w + \" \" + f;"),
+     "var m = new KIND<>(5); var g = m.TRY().unwrap(); var e = m.TRY().unwrapErr(); var t = e.toString(); var w = e.isWouldBlock(); Mem.drop(g); var f = m.TRY().isOk(); return t + \" \" + w + \" \" + f;"),
     ("try_LOCK", "poisoned", "let m = KIND::new(5); POISON let e = m.try_LOCK().err().unwrap(); let t = e.to_string(); let v = match e { TryLockError::Poisoned(p) => *p.into_inner(), TryLockError::WouldBlock => 0 }; let f = m.try_LOCK().is_ok(); format!(\"{} {} {}\", t, v, f)",
-     "var m = KIND.new_(5); JPOISON var e = m.TRY().unwrapErr(); var t = e.toString(); var h = e.poisonError().unwrap().intoInner(); var v = h.get(); Mem.drop(h); return t + \" \" + v + \" \" + m.TRY().isOk();"),
+     "var m = new KIND<>(5); JPOISON var e = m.TRY().unwrapErr(); var t = e.toString(); var h = e.poisonError().unwrap().intoInner(); var v = h.get(); Mem.drop(h); return t + \" \" + v + \" \" + m.TRY().isOk();"),
     ("into_inner", "both", "let m = KIND::new(5); let a = KIND::new(1).into_inner().unwrap(); POISON let r = m.into_inner(); format!(\"{} {} {}\", a, r.is_err(), r.unwrap_err().into_inner())",
-     "var m = KIND.new_(5); int a = KIND.new_(1).intoInner().unwrap(); JPOISON var r = m.intoInner(); return a + \" \" + r.isErr() + \" \" + r.unwrapErr().intoInner();"),
+     "var m = new KIND<>(5); int a = new KIND<>(1).intoInner().unwrap(); JPOISON var r = m.intoInner(); return a + \" \" + r.isErr() + \" \" + r.unwrapErr().intoInner();"),
     ("get_mut", "both", "let mut m = KIND::new(5); *m.get_mut().unwrap() += 1; POISON let r = m.get_mut(); let e = r.is_err(); *r.unwrap_err().into_inner() *= 2; m.clear_poison(); let v = *m.LOCK().unwrap(); format!(\"{} {}\", e, v)",
-     "var m = KIND.new_(5); var p = m.getMut().unwrap(); p.set(p.get() + 1); JPOISON var r = m.getMut(); var e = r.isErr(); var q = r.unwrapErr().intoInner(); q.set(q.get() * 2); m.clearPoison(); return e + \" \" + m.LOCK().unwrap().get();"),
+     "var m = new KIND<>(5); var p = m.getMut().unwrap(); p.set(p.get() + 1); JPOISON var r = m.getMut(); var e = r.isErr(); var q = r.unwrapErr().intoInner(); q.set(q.get() * 2); m.clearPoison(); return e + \" \" + m.LOCK().unwrap().get();"),
     ("LOCK", "four threads", "let m = Arc::new(KIND::new(0)); let t: Vec<_> = (0..4).map(|_| { let m = m.clone(); std::thread::spawn(move || for _ in 0..500 { *m.LOCK().unwrap() += 1; }) }).collect(); for x in t { x.join().unwrap(); } let v = *m.LOCK().unwrap(); v.to_string()",
-     "var m = Arc.new_(KIND.new_(0)); threads(() -> { for (int i = 0; i < 500; i++) { var g = m.asRef().LOCK().unwrap(); g.set(g.get() + 1); Mem.drop(g); } }); return String.valueOf(m.asRef().LOCK().unwrap().get());"),
+     "var m = new Arc<>(new KIND<>(0)); threads(() -> { for (int i = 0; i < 500; i++) { var g = m.asRef().LOCK().unwrap(); g.set(g.get() + 1); Mem.drop(g); } }); return String.valueOf(m.asRef().LOCK().unwrap().get());"),
     ("try_LOCK", "other thread", "let m = Arc::new(KIND::new(0)); let g = m.LOCK().unwrap(); let n = m.clone(); let r = std::thread::spawn(move || n.try_LOCK().is_err()).join().unwrap(); drop(g); let f = m.try_LOCK().is_ok(); format!(\"{} {}\", r, f)",
-     "var m = KIND.new_(0); var g = m.LOCK().unwrap(); var held = new java.util.concurrent.atomic.AtomicInteger(); threads(() -> { if (m.TRY().isErr()) held.incrementAndGet(); }); Mem.drop(g); return (held.get() == 4) + \" \" + m.TRY().isOk();"),
+     "var m = new KIND<>(0); var g = m.LOCK().unwrap(); var held = new java.util.concurrent.atomic.AtomicInteger(); threads(() -> { if (m.TRY().isErr()) held.incrementAndGet(); }); Mem.drop(g); return (held.get() == 4) + \" \" + m.TRY().isOk();"),
     # A Rust guard is not Send, so this has no Rust form: the case asks that all four threads are refused.
-    ("LOCK", "dropped by another thread", "\"refused 4\".to_string()", "var m = KIND.new_(0); var g = m.LOCK().unwrap(); var refused = new java.util.concurrent.atomic.AtomicInteger(); "
+    ("LOCK", "dropped by another thread", "\"refused 4\".to_string()", "var m = new KIND<>(0); var g = m.LOCK().unwrap(); var refused = new java.util.concurrent.atomic.AtomicInteger(); "
      "threads(() -> { try { Mem.drop(g); } catch (Panic panic) { refused.incrementAndGet(); } }); Mem.drop(g); return \"refused \" + refused.get();"),
 )
 STATE = "let state = |m: &RwLock<i32>| { let r = m.try_read().is_ok(); let w = m.try_write().is_ok(); format!(\"{} {}\", r, w) }; "
 SINGLE = (
     ("RwLock::read", "two readers", "let m = RwLock::new(5); let a = m.read().unwrap(); let b = m.read().unwrap(); let x = state(&m); let v = *a + *b; drop(a); let y = state(&m); drop(b); format!(\"{} {} {} {}\", v, x, y, state(&m))",
-     "var m = RwLock.new_(5); var a = m.read().unwrap(); var b = m.read().unwrap(); var x = state(m); int v = a.get() + b.get(); Mem.drop(a); var y = state(m); Mem.drop(b); return v + \" \" + x + \" \" + y + \" \" + state(m);"),
-    ("RwLock::read", "while the thread writes", "panic!()", "var m = RwLock.new_(5); var a = m.write().unwrap(); m.read(); return \"\";"),
-    ("RwLock::write", "while the thread reads", "panic!()", "var m = RwLock.new_(5); var a = m.read().unwrap(); m.write(); return \"\";"),
+     "var m = new RwLock<>(5); var a = m.read().unwrap(); var b = m.read().unwrap(); var x = state(m); int v = a.get() + b.get(); Mem.drop(a); var y = state(m); Mem.drop(b); return v + \" \" + x + \" \" + y + \" \" + state(m);"),
+    ("RwLock::read", "while the thread writes", "panic!()", "var m = new RwLock<>(5); var a = m.write().unwrap(); m.read(); return \"\";"),
+    ("RwLock::write", "while the thread reads", "panic!()", "var m = new RwLock<>(5); var a = m.read().unwrap(); m.write(); return \"\";"),
     ("RwLock::try_write", "while read and written", "let m = RwLock::new(5); let a = m.write().unwrap(); let x = state(&m); drop(a); let b = m.read().unwrap(); let y = state(&m); drop(b); format!(\"{} {}\", x, y)",
-     "var m = RwLock.new_(5); var a = m.write().unwrap(); var x = state(m); Mem.drop(a); var b = m.read().unwrap(); var y = state(m); Mem.drop(b); return x + \" \" + y;"),
+     "var m = new RwLock<>(5); var a = m.write().unwrap(); var x = state(m); Mem.drop(a); var b = m.read().unwrap(); var y = state(m); Mem.drop(b); return x + \" \" + y;"),
     ("RwLock::read", "poisoned", "let m = RwLock::new(5); " + POISON.replace("LOCK", "write") + "let r = m.read(); let e = r.err().unwrap(); let v = **e.get_ref(); let w = *e.into_inner(); let f = m.try_read().is_err(); format!(\"{} {} {}\", v, w, f)",
-     "var m = RwLock.new_(5); " + JAVA_POISON.replace("LOCK", "write") + "var r = m.read(); var e = r.unwrapErr(); int v = e.getRef().get(); var h = e.intoInner(); int w = h.get(); Mem.drop(h); return v + \" \" + w + \" \" + m.tryRead().isErr();"),
+     "var m = new RwLock<>(5); " + JAVA_POISON.replace("LOCK", "write") + "var r = m.read(); var e = r.unwrapErr(); int v = e.getRef().get(); var h = e.intoInner(); int w = h.get(); Mem.drop(h); return v + \" \" + w + \" \" + m.tryRead().isErr();"),
     ("RwLockWriteGuard::downgrade", "i32", "let m = RwLock::new(5); let mut a = m.write().unwrap(); *a = 6; let b = RwLockWriteGuard::downgrade(a); let x = state(&m); let v = *b; drop(b); format!(\"{} {} {}\", v, x, state(&m))",
-     "var m = RwLock.new_(5); var a = m.write().unwrap(); a.set(6); var b = RwLockWriteGuard.downgrade(a); var x = state(m); int v = b.get(); Mem.drop(b); return v + \" \" + x + \" \" + state(m);"),
+     "var m = new RwLock<>(5); var a = m.write().unwrap(); a.set(6); var b = RwLockWriteGuard.downgrade(a); var x = state(m); int v = b.get(); Mem.drop(b); return v + \" \" + x + \" \" + state(m);"),
     ("PoisonError::new", "i32", "let mut e = PoisonError::new(5); *e.get_mut() += 1; let r = *e.get_ref(); let t = e.to_string(); format!(\"{} {} {}\", r, t, e.into_inner())",
-     "var e = PoisonError.new_(5); var p = e.getMut(); p.set(p.get() + 1); int r = e.getRef(); var t = e.toString(); return r + \" \" + t + \" \" + e.intoInner();"),
-    ("PoisonError::into_inner", "twice", "panic!()", "var e = PoisonError.new_(5); e.intoInner(); return String.valueOf(e.intoInner());"),
+     "var e = new PoisonError<>(5); var p = e.getMut(); p.set(p.get() + 1); int r = e.getRef(); var t = e.toString(); return r + \" \" + t + \" \" + e.intoInner();"),
+    ("PoisonError::into_inner", "twice", "panic!()", "var e = new PoisonError<>(5); e.intoInner(); return String.valueOf(e.intoInner());"),
 )
 
 
@@ -414,11 +406,11 @@ def cases():
     found += [Case(SYNC + item, label, (STATE if "state(" in rust else "") + rust, java) for item, label, rust, java in SINGLE]
     return found + [
         Case("core::convert::From::from", "TryLockError", "let e: TryLockError<i32> = PoisonError::new(5).into(); format!(\"{} {}\", matches!(e, TryLockError::WouldBlock), e)",
-             "TryLockError<Integer> e = TryLockError.from(PoisonError.new_(5)); return e.isWouldBlock() + \" \" + e;"),
+             "TryLockError<Integer> e = TryLockError.from(new PoisonError<>(5)); return e.isWouldBlock() + \" \" + e;"),
         Case("core::ops::Drop::drop", "guards in values", "let m = Mutex::new(5); let a = m.lock(); let x = m.try_lock().is_ok(); drop(a); let b = Some(m.try_lock()); let y = m.try_lock().is_ok(); drop(b); let z = m.try_lock().is_ok(); format!(\"{} {} {}\", x, y, z)",
-             "var m = Mutex.new_(5); var a = m.lock(); var x = m.tryLock().isOk(); Mem.drop(a); var b = Option.some(m.tryLock()); var y = m.tryLock().isOk(); Mem.drop(b); return x + \" \" + y + \" \" + m.tryLock().isOk();"),
+             "var m = new Mutex<>(5); var a = m.lock(); var x = m.tryLock().isOk(); Mem.drop(a); var b = Option.some(m.tryLock()); var y = m.tryLock().isOk(); Mem.drop(b); return x + \" \" + y + \" \" + m.tryLock().isOk();"),
         Case("core::ops::Drop::drop", "lock holds an Rc", "let a = Rc::new(1); let m = Mutex::new(a.clone()); let w = RwLock::new(a.clone()); let n = Rc::strong_count(&a); drop(m); drop(w); format!(\"{} {}\", n, Rc::strong_count(&a))",
-             "var a = Rc.new_(1); var m = Mutex.new_(a.clone()); var w = RwLock.new_(a.clone()); var n = Rc.strongCount(a); Mem.drop(m); Mem.drop(w); return n + \" \" + Rc.strongCount(a);"),
+             "var a = new Rc<>(1); var m = new Mutex<>(a.clone()); var w = new RwLock<>(a.clone()); var n = Rc.strongCount(a); Mem.drop(m); Mem.drop(w); return n + \" \" + Rc.strongCount(a);"),
     ]
 
 

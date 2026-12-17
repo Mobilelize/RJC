@@ -17,7 +17,7 @@ public final class RefCellForms {
 
     /** A writer in each round of a loop, then a reader. */
     public static long sum(int count) {
-        RefCell<Long> total = RefCell.new_(0L);
+        RefCell<Long> total = new RefCell<>(0L);
         for (int index = 0; index < count; index++) {
             RefMut<Long> writer = total.borrowMut();
             writer.set(writer.get() * 3 + index);
@@ -29,7 +29,7 @@ public final class RefCellForms {
 
     /** What the cell allows while it is read by two, by one and by nobody. */
     public static long states(int value) {
-        RefCell<Integer> cell = RefCell.new_(value);
+        RefCell<Integer> cell = new RefCell<>(value);
         Ref<Integer> first = cell.borrow();
         Ref<Integer> second = Ref.clone(first);
         long seen = state(cell);
@@ -60,7 +60,7 @@ public final class RefCellForms {
 
     /** One list with two owners: the value is in an Rc, and each owner may change it. */
     public static long shared(int count) {
-        Rc<RefCell<VecI32>> first = Rc.new_(RefCell.new_(new VecI32()));
+        Rc<RefCell<VecI32>> first = new Rc<>(new RefCell<>(new VecI32()));
         Rc<RefCell<VecI32>> second = first.clone();
         for (int index = 0; index < count; index++) {
             RefMut<VecI32> list = index % 2 == 0 ? first.asRef().borrowMut() : second.asRef().borrowMut();
@@ -73,7 +73,7 @@ public final class RefCellForms {
 
     /** The functions that borrow for one call. */
     public static long calls(int value) {
-        RefCell<Integer> left = RefCell.new_(value);
+        RefCell<Integer> left = new RefCell<>(value);
         RefCell<Integer> right = left.clone();
         long seen = left.eq(right) ? 1 : 0;
         seen = seen * 100 + left.replace(7);
@@ -90,7 +90,7 @@ public final class RefCellForms {
 
     /** A writer beside a reader is Rust's panic. */
     public static int refused(int value) {
-        RefCell<Integer> cell = RefCell.new_(value);
+        RefCell<Integer> cell = new RefCell<>(value);
         Ref<Integer> reader = cell.borrow();
         if (value > 2) {
             RefMut<Integer> writer = cell.borrowMut();

@@ -15,7 +15,7 @@ public final class OnceForms {
 
     /** The second write is refused, and gives its value back. */
     public static long written(int value) {
-        OnceLock<Integer> lock = OnceLock.new_();
+        OnceLock<Integer> lock = new OnceLock<>();
         long seen = lock.get().isNone() ? 1 : 0;
         Result<Tuple0, Integer> first = lock.set(value);
         Result<Tuple0, Integer> second = lock.set(value + 1);
@@ -25,7 +25,7 @@ public final class OnceForms {
 
     /** Only the first function runs. */
     public static long made(int rounds) {
-        OnceLock<Long> lock = OnceLock.new_();
+        OnceLock<Long> lock = new OnceLock<>();
         long sum = 0;
         for (int round = 0; round < rounds; round++) {
             long start = round + 5;
@@ -58,7 +58,7 @@ public final class OnceForms {
 
     /** The end of the lock ends the handle in it. */
     public static long counted(int value) {
-        Rc<Integer> shared = Rc.new_(value);
+        Rc<Integer> shared = new Rc<>(value);
         OnceLock<Rc<Integer>> lock = OnceLock.from(shared.clone());
         long seen = Rc.strongCount(shared);
         Mem.drop(lock);
@@ -66,7 +66,7 @@ public final class OnceForms {
     }
 
     public static int failing(int value) {
-        OnceLock<Integer> lock = OnceLock.new_();
+        OnceLock<Integer> lock = new OnceLock<>();
         return lock.getOrInit(() -> 60 / value);
     }
 }

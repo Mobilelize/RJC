@@ -121,7 +121,7 @@ public final class Shrinking {
 
     /** Most elements go and the table follows: it keeps room for the rest, and no more than it had. */
     public static boolean removed(int count, int kept) {
-        HashMapI64<Integer> map = HashMapI64.new_();
+        HashMapI64<Integer> map = new HashMapI64<>();
         for (int index = 0; index < count; index++) map.insert(index, index);
         long before = map.capacity();
         for (int index = kept; index < count; index++) map.remove(index);

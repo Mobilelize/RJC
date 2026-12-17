@@ -16,17 +16,13 @@ public final class SocketAddrV4 implements Comparable<SocketAddrV4> {
     private final Ipv4Addr ip;
     private final char port;
 
-    private SocketAddrV4(Ipv4Addr ip, char port) {
-        this.ip = java.util.Objects.requireNonNull(ip);
-        this.port = port;
-    }
-
     /**
      * {@code core::net::SocketAddrV4::new}.
      */
     @Rust(value = "core::net::SocketAddrV4::new")
-    public static SocketAddrV4 new_(Ipv4Addr ip, char port) {
-        return new SocketAddrV4(ip, port);
+    public SocketAddrV4(Ipv4Addr ip, char port) {
+        this.ip = java.util.Objects.requireNonNull(ip);
+        this.port = port;
     }
 
     /**
@@ -52,7 +48,7 @@ public final class SocketAddrV4 implements Comparable<SocketAddrV4> {
      */
     @Rust(value = "core::net::SocketAddrV4::set_ip", adapted = "the &mut self is the Place that holds the value")
     public static void setIp(Place<SocketAddrV4> self, Ipv4Addr newIp) {
-        self.set(new_(newIp, self.get().port));
+        self.set(new SocketAddrV4(newIp, self.get().port));
     }
 
     /**
@@ -61,7 +57,7 @@ public final class SocketAddrV4 implements Comparable<SocketAddrV4> {
      */
     @Rust(value = "core::net::SocketAddrV4::set_port", adapted = "the &mut self is the Place that holds the value")
     public static void setPort(Place<SocketAddrV4> self, char newPort) {
-        self.set(new_(self.get().ip, newPort));
+        self.set(new SocketAddrV4(self.get().ip, newPort));
     }
 
     /**

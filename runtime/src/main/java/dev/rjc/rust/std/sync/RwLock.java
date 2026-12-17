@@ -24,10 +24,6 @@ public final class RwLock<T> {
     volatile boolean poisoned;
     final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
-    private RwLock(T value) {
-        this.value = Objects.requireNonNull(value);
-    }
-
     Place<T> place() {
         return Place.of(() -> value, written -> value = Objects.requireNonNull(written));
     }
@@ -36,8 +32,8 @@ public final class RwLock<T> {
      * {@code std::sync::RwLock::new}.
      */
     @Rust(value = "std::sync::RwLock::new")
-    public static <T> RwLock<T> new_(T t) {
-        return new RwLock<>(t);
+    public RwLock(T t) {
+        value = Objects.requireNonNull(t);
     }
 
     /**
@@ -57,7 +53,7 @@ public final class RwLock<T> {
         if (lock.isWriteLockedByCurrentThread()) throw new Panic("the thread already holds this RwLock");
         lock.readLock().lock();
         RwLockReadGuard<T> guard = new RwLockReadGuard<>(this);
-        return poisoned ? Result.err(PoisonError.new_(guard)) : Result.ok(guard);
+        return poisoned ? Result.err(new PoisonError<>(guard)) : Result.ok(guard);
     }
 
     /**
@@ -67,7 +63,7 @@ public final class RwLock<T> {
     public Result<RwLockReadGuard<T>, TryLockError<RwLockReadGuard<T>>> tryRead() {
         if (lock.isWriteLockedByCurrentThread() || !lock.readLock().tryLock()) return Result.err(TryLockError.wouldBlock());
         RwLockReadGuard<T> guard = new RwLockReadGuard<>(this);
-        return poisoned ? Result.err(TryLockError.from(PoisonError.new_(guard))) : Result.ok(guard);
+        return poisoned ? Result.err(TryLockError.from(new PoisonError<>(guard))) : Result.ok(guard);
     }
 
     /**
@@ -79,7 +75,7 @@ public final class RwLock<T> {
         if (lock.isWriteLockedByCurrentThread() || lock.getReadHoldCount() != 0) throw new Panic("the thread already holds this RwLock");
         lock.writeLock().lock();
         RwLockWriteGuard<T> guard = new RwLockWriteGuard<>(this);
-        return poisoned ? Result.err(PoisonError.new_(guard)) : Result.ok(guard);
+        return poisoned ? Result.err(new PoisonError<>(guard)) : Result.ok(guard);
     }
 
     /**
@@ -89,7 +85,7 @@ public final class RwLock<T> {
     public Result<RwLockWriteGuard<T>, TryLockError<RwLockWriteGuard<T>>> tryWrite() {
         if (lock.isWriteLockedByCurrentThread() || lock.getReadHoldCount() != 0 || !lock.writeLock().tryLock()) return Result.err(TryLockError.wouldBlock());
         RwLockWriteGuard<T> guard = new RwLockWriteGuard<>(this);
-        return poisoned ? Result.err(TryLockError.from(PoisonError.new_(guard))) : Result.ok(guard);
+        return poisoned ? Result.err(TryLockError.from(new PoisonError<>(guard))) : Result.ok(guard);
     }
 
     /**
@@ -114,7 +110,7 @@ public final class RwLock<T> {
      */
     @Rust(value = "std::sync::RwLock::into_inner", adapted = "native code refuses a later use of the lock; Java does not")
     public Result<T, PoisonError<T>> intoInner() {
-        return poisoned ? Result.err(PoisonError.new_(value)) : Result.ok(value);
+        return poisoned ? Result.err(new PoisonError<>(value)) : Result.ok(value);
     }
 
     /**
@@ -124,6 +120,6 @@ public final class RwLock<T> {
     @Rust(value = "std::sync::RwLock::get_mut", adapted = "the &mut is a Place over the value")
     public Result<Place<T>, PoisonError<Place<T>>> getMut() {
         Place<T> place = place();
-        return poisoned ? Result.err(PoisonError.new_(place)) : Result.ok(place);
+        return poisoned ? Result.err(new PoisonError<>(place)) : Result.ok(place);
     }
 }

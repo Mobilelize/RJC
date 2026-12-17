@@ -84,9 +84,6 @@ public final class HashSetI8 implements IntoIterator<Byte, HashSetIntoIter<Byte>
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashSetI8() {
-    }
-
     /** The elements in {@code i8}'s order, as a sorted Debug list. Not a Rust function. */
     public String sorted() {
         var ordered = new java.util.ArrayList<>(set);
@@ -103,8 +100,8 @@ public final class HashSetI8 implements IntoIterator<Byte, HashSetIntoIter<Byte>
      * {@code std::collections::HashSet::new}: {@code impl<T> fn() -> std::collections::HashSet<T, RandomState>}.
      */
     @Rust(value = "#new", part = "HashSet<i8>", adapted = "RandomState is the only hasher")
-    public static HashSetI8 new_() {
-        return new HashSetI8();
+    public HashSetI8() {
+        // An empty set.
     }
 
     /**

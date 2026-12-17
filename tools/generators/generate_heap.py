@@ -34,7 +34,7 @@ def class_name(t):
 
 
 RULES = {
-    "new": "return new {H}(0);",
+    "new": "this(0);",
     "with_capacity": "return new {H}(checked(capacity));",
     **{name: generate_vec.RULES[name] for name in ("len", "capacity", "is_empty", "clear", "reserve", "reserve_exact",
                                                    "shrink_to_fit", "shrink_to")},

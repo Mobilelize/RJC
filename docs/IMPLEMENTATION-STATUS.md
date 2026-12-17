@@ -4,6 +4,12 @@ Updated: 2026-12-16
 
 ## Current checkpoint
 
+### Instant and SystemTime (2026-12-16)
+
+New in Java and in native code: `Instant`, `SystemTime` and `SystemTimeError`. Tests: `RustTimeTest`, `ClockSystemsTest`, and the
+example `TimeForms` on both bridges. The limits are in D-2026-12-16-21. Rust's `new` is now the Java constructor
+(D-2026-12-16-20).
+
 ### Once, OnceLock, Condvar and Barrier (2026-12-16)
 
 New in Java: `SyncOnce`, `OnceLock`, `Condvar` and `Barrier`; `OnceLock` also in native code. Tests: `RustSyncTest`,

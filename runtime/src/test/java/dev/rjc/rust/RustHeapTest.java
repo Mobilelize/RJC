@@ -281,7 +281,7 @@ class RustHeapTest {
 
     private static String callI8(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<i8>::new" -> guard(() -> { var r = BinaryHeapI8.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<i8>::new" -> guard(() -> { var r = new BinaryHeapI8(); return String.join("~", show(r)); });
             case "BinaryHeap<i8>::with_capacity" -> guard(() -> { var r = BinaryHeapI8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<i8>::len" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i8>::capacity" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -373,7 +373,7 @@ class RustHeapTest {
 
     private static String callI16(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<i16>::new" -> guard(() -> { var r = BinaryHeapI16.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<i16>::new" -> guard(() -> { var r = new BinaryHeapI16(); return String.join("~", show(r)); });
             case "BinaryHeap<i16>::with_capacity" -> guard(() -> { var r = BinaryHeapI16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<i16>::len" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i16>::capacity" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -465,7 +465,7 @@ class RustHeapTest {
 
     private static String callI32(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<i32>::new" -> guard(() -> { var r = BinaryHeapI32.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<i32>::new" -> guard(() -> { var r = new BinaryHeapI32(); return String.join("~", show(r)); });
             case "BinaryHeap<i32>::with_capacity" -> guard(() -> { var r = BinaryHeapI32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<i32>::len" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i32>::capacity" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -557,7 +557,7 @@ class RustHeapTest {
 
     private static String callI64(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<i64>::new" -> guard(() -> { var r = BinaryHeapI64.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<i64>::new" -> guard(() -> { var r = new BinaryHeapI64(); return String.join("~", show(r)); });
             case "BinaryHeap<i64>::with_capacity" -> guard(() -> { var r = BinaryHeapI64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<i64>::len" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i64>::capacity" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -649,7 +649,7 @@ class RustHeapTest {
 
     private static String callISize(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<isize>::new" -> guard(() -> { var r = BinaryHeapISize.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<isize>::new" -> guard(() -> { var r = new BinaryHeapISize(); return String.join("~", show(r)); });
             case "BinaryHeap<isize>::with_capacity" -> guard(() -> { var r = BinaryHeapISize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<isize>::len" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<isize>::capacity" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -741,7 +741,7 @@ class RustHeapTest {
 
     private static String callU8(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<u8>::new" -> guard(() -> { var r = BinaryHeapU8.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<u8>::new" -> guard(() -> { var r = new BinaryHeapU8(); return String.join("~", show(r)); });
             case "BinaryHeap<u8>::with_capacity" -> guard(() -> { var r = BinaryHeapU8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<u8>::len" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u8>::capacity" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -833,7 +833,7 @@ class RustHeapTest {
 
     private static String callU16(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<u16>::new" -> guard(() -> { var r = BinaryHeapU16.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<u16>::new" -> guard(() -> { var r = new BinaryHeapU16(); return String.join("~", show(r)); });
             case "BinaryHeap<u16>::with_capacity" -> guard(() -> { var r = BinaryHeapU16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<u16>::len" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u16>::capacity" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -925,7 +925,7 @@ class RustHeapTest {
 
     private static String callU32(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<u32>::new" -> guard(() -> { var r = BinaryHeapU32.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<u32>::new" -> guard(() -> { var r = new BinaryHeapU32(); return String.join("~", show(r)); });
             case "BinaryHeap<u32>::with_capacity" -> guard(() -> { var r = BinaryHeapU32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<u32>::len" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u32>::capacity" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -1017,7 +1017,7 @@ class RustHeapTest {
 
     private static String callU64(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<u64>::new" -> guard(() -> { var r = BinaryHeapU64.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<u64>::new" -> guard(() -> { var r = new BinaryHeapU64(); return String.join("~", show(r)); });
             case "BinaryHeap<u64>::with_capacity" -> guard(() -> { var r = BinaryHeapU64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<u64>::len" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u64>::capacity" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
@@ -1109,7 +1109,7 @@ class RustHeapTest {
 
     private static String callUSize(String function, String[] a) {
         return switch (function) {
-            case "BinaryHeap<usize>::new" -> guard(() -> { var r = BinaryHeapUSize.new_(); return String.join("~", show(r)); });
+            case "BinaryHeap<usize>::new" -> guard(() -> { var r = new BinaryHeapUSize(); return String.join("~", show(r)); });
             case "BinaryHeap<usize>::with_capacity" -> guard(() -> { var r = BinaryHeapUSize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<usize>::len" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<usize>::capacity" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });

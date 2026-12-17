@@ -14,16 +14,12 @@ import java.util.Objects;
 public final class PoisonError<T> {
     private T data;         // null: it was taken
 
-    private PoisonError(T data) {
-        this.data = Objects.requireNonNull(data);
-    }
-
     /**
      * {@code std::sync::PoisonError::new}.
      */
     @Rust(value = "std::sync::PoisonError::new")
-    public static <T> PoisonError<T> new_(T data) {
-        return new PoisonError<>(data);
+    public PoisonError(T data) {
+        this.data = Objects.requireNonNull(data);
     }
 
     /**

@@ -19,7 +19,7 @@ public final class RcForms {
 
     /** Two handles of one cell: what one writes, the other reads. */
     public static long shared(int count) {
-        Rc<Cell<Integer>> total = Rc.new_(Cell.new_(0));
+        Rc<Cell<Integer>> total = new Rc<>(new Cell<>(0));
         Rc<Cell<Integer>> other = total.clone();
         for (int index = 0; index < count; index++) {
             total.asRef().set(total.asRef().get() + index);
@@ -30,7 +30,7 @@ public final class RcForms {
 
     /** A value that lives as long as its last handle. */
     public static long counts(int value) {
-        Rc<Integer> first = Rc.new_(value);
+        Rc<Integer> first = new Rc<>(value);
         RcWeak<Integer> weak = Rc.downgrade(first);
         long seen = weak.strongCount() * 10 + Rc.weakCount(first);
         for (int index = 0; index < 3; index++) {
@@ -69,7 +69,7 @@ public final class RcForms {
     }
 
     public static long lent(int value) {
-        Rc<Cell<Integer>> shared = Rc.new_(Cell.new_(value));
+        Rc<Cell<Integer>> shared = new Rc<>(new Cell<>(value));
         RcWeak<Cell<Integer>> weak = Rc.downgrade(shared);
         long seen = look(shared, weak);
         seen = seen * 100 + look(shared, weak);
@@ -78,7 +78,7 @@ public final class RcForms {
 
     /** Copy on write: a handle that is shared gets a value of its own before it is changed. */
     public static long written(int value) {
-        Rc<Integer> first = Rc.new_(value);
+        Rc<Integer> first = new Rc<>(value);
         Place<Integer> alone = Rc.makeMut(first);
         alone.set(alone.get() + 1);
         Rc<Integer> second = first.clone();
@@ -92,7 +92,7 @@ public final class RcForms {
     }
 
     public static long taken(int value) {
-        Rc<Integer> first = Rc.new_(value);
+        Rc<Integer> first = new Rc<>(value);
         Rc<Integer> second = first.clone();
         Result<Integer, Rc<Integer>> refused = Rc.tryUnwrap(first);
         long seen = refused.isErr() ? 1 : 0;
@@ -105,13 +105,13 @@ public final class RcForms {
 
     /** A value made while its own handle is there already, and a handle kept in a cell. */
     public static long cyclic(int value) {
-        OnceCell<RcWeak<Integer>> own = OnceCell.new_();
-        Cell<Long> inside = Cell.new_(9L);
+        OnceCell<RcWeak<Integer>> own = new OnceCell<>();
+        Cell<Long> inside = new Cell<>(9L);
         Rc<Integer> made = Rc.newCyclic(weak -> {
             inside.set(weak.strongCount() + weak.weakCount());
             return value + 1;
         });
-        RcWeak<Integer> none = RcWeak.new_();
+        RcWeak<Integer> none = new RcWeak<>();
         long seen = inside.get() * 10 + made.get();
         Result<Tuple0, RcWeak<Integer>> kept = own.set(Rc.downgrade(made));
         Option<RcWeak<Integer>> itself = own.intoInner();
@@ -123,7 +123,7 @@ public final class RcForms {
     public static long list(int count) {
         VecI32 values = new VecI32();
         for (int index = 0; index < count; index++) values.push(index * 7 % 5);
-        Arc<VecI32> all = Arc.new_(values);
+        Arc<VecI32> all = new Arc<>(values);
         Arc<VecI32> same = all.clone();
         ArcWeak<VecI32> weak = Arc.downgrade(all);
         long sum = all.asRef().asSlice().iter().fold(0L, (total, value) -> total * 3 + value) + same.asRef().len();

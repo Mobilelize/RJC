@@ -91,26 +91,26 @@ class RustAtomicTest {
     }
 
     @Test void noUpdateIsLostBetweenThreads() throws Exception {
-        var counter = AtomicI32.new_(0);
+        var counter = new AtomicI32(0);
         together(8, 20000, () -> counter.fetchAdd(1, AtomicOrdering.Relaxed));
         assertEquals(160000, counter.load(AtomicOrdering.SeqCst));
         // A narrow type wraps as Rust's does: 8 * 20000 = 160000 = 625 * 256.
-        var narrow = AtomicU8.new_((byte) 0);
+        var narrow = new AtomicU8((byte) 0);
         together(8, 20000, () -> narrow.fetchAdd((byte) 1, AtomicOrdering.AcqRel));
         assertEquals((byte) 0, narrow.load(AtomicOrdering.Acquire));
-        var bits = AtomicU64.new_(0L);
+        var bits = new AtomicU64(0L);
         together(8, 64, () -> bits.fetchUpdate(AtomicOrdering.SeqCst, AtomicOrdering.SeqCst,
                 value -> Option.some(value * 2 + 1)));
         assertEquals(-1L, bits.load(AtomicOrdering.SeqCst));
-        var flag = AtomicBool.new_(false);
+        var flag = new AtomicBool(false);
         together(8, 1001, () -> flag.fetchNot(AtomicOrdering.SeqCst));
         assertEquals(false, flag.load(AtomicOrdering.SeqCst));
     }
 
     @Test void exactlyOneThreadWinsEachExchange() throws Exception {
-        var owner = AtomicUsize.new_(0L);
-        var wins = AtomicI64.new_(0L);
-        var highest = AtomicI16.new_((short) -1);
+        var owner = new AtomicUsize(0L);
+        var wins = new AtomicI64(0L);
+        var highest = new AtomicI16((short) -1);
         together(8, 5000, () -> {
             long seen = owner.load(AtomicOrdering.Acquire);
             if (owner.compareExchange(seen, seen + 1, AtomicOrdering.AcqRel, AtomicOrdering.Acquire).isOk()) {
@@ -132,21 +132,21 @@ class RustAtomicTest {
 
     private static String runBool(String operation, boolean v, boolean a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicBool.new_(v); String r = showBool(x.load(o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicBool.new_(v); x.store(a, o); String r = "()"; yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicBool.new_(v); String r = showBool(x.swap(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicBool.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showBool(old) + " " + showBool(place.get()) + " " + showBool(x.load(o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicBool.new_(v); String r = showBool(x.fetchAnd(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicBool.new_(v); String r = showBool(x.fetchNand(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicBool.new_(v); String r = showBool(x.fetchOr(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicBool.new_(v); String r = showBool(x.fetchXor(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_not" -> { var x = AtomicBool.new_(v); String r = showBool(x.fetchNot(o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicBool.new_(v); String r = resultBool(x.compareExchange(v, a, o, p)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicBool.new_(v); String r = resultBool(x.compareExchange(a, v, o, p)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicBool.new_(v); String r = resultBool(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicBool.new_(v); String r = resultBool(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicBool.new_(v); String r = resultBool(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some(!x2) : Option.none())); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showBool(AtomicBool.new_(v).intoInner());
+            case "load" -> { var x = new AtomicBool(v); String r = showBool(x.load(o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicBool(v); x.store(a, o); String r = "()"; yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicBool(v); String r = showBool(x.swap(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicBool(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showBool(old) + " " + showBool(place.get()) + " " + showBool(x.load(o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicBool(v); String r = showBool(x.fetchAnd(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicBool(v); String r = showBool(x.fetchNand(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicBool(v); String r = showBool(x.fetchOr(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicBool(v); String r = showBool(x.fetchXor(a, o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_not" -> { var x = new AtomicBool(v); String r = showBool(x.fetchNot(o)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicBool(v); String r = resultBool(x.compareExchange(v, a, o, p)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicBool(v); String r = resultBool(x.compareExchange(a, v, o, p)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicBool(v); String r = resultBool(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicBool(v); String r = resultBool(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicBool(v); String r = resultBool(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some(!x2) : Option.none())); yield r + " " + showBool(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showBool(new AtomicBool(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -169,24 +169,24 @@ class RustAtomicTest {
 
     private static String runI8(String operation, byte v, byte a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicI8.new_(v); String r = showI8(x.load(o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicI8.new_(v); x.store(a, o); String r = "()"; yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicI8.new_(v); String r = showI8(x.swap(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicI8.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI8(old) + " " + showI8(place.get()) + " " + showI8(x.load(o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchAdd(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchSub(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchAnd(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchNand(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchOr(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchXor(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchMax(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicI8.new_(v); String r = showI8(x.fetchMin(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicI8.new_(v); String r = resultI8(x.compareExchange(v, a, o, p)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicI8.new_(v); String r = resultI8(x.compareExchange(a, v, o, p)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicI8.new_(v); String r = resultI8(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicI8.new_(v); String r = resultI8(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicI8.new_(v); String r = resultI8(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((byte) (x2 + a)) : Option.none())); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showI8(AtomicI8.new_(v).intoInner());
+            case "load" -> { var x = new AtomicI8(v); String r = showI8(x.load(o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicI8(v); x.store(a, o); String r = "()"; yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicI8(v); String r = showI8(x.swap(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicI8(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI8(old) + " " + showI8(place.get()) + " " + showI8(x.load(o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicI8(v); String r = showI8(x.fetchAdd(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicI8(v); String r = showI8(x.fetchSub(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicI8(v); String r = showI8(x.fetchAnd(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicI8(v); String r = showI8(x.fetchNand(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicI8(v); String r = showI8(x.fetchOr(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicI8(v); String r = showI8(x.fetchXor(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicI8(v); String r = showI8(x.fetchMax(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicI8(v); String r = showI8(x.fetchMin(a, o)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicI8(v); String r = resultI8(x.compareExchange(v, a, o, p)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicI8(v); String r = resultI8(x.compareExchange(a, v, o, p)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicI8(v); String r = resultI8(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicI8(v); String r = resultI8(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicI8(v); String r = resultI8(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((byte) (x2 + a)) : Option.none())); yield r + " " + showI8(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showI8(new AtomicI8(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -209,24 +209,24 @@ class RustAtomicTest {
 
     private static String runI16(String operation, short v, short a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicI16.new_(v); String r = showI16(x.load(o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicI16.new_(v); x.store(a, o); String r = "()"; yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicI16.new_(v); String r = showI16(x.swap(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicI16.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI16(old) + " " + showI16(place.get()) + " " + showI16(x.load(o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchAdd(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchSub(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchAnd(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchNand(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchOr(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchXor(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchMax(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicI16.new_(v); String r = showI16(x.fetchMin(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicI16.new_(v); String r = resultI16(x.compareExchange(v, a, o, p)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicI16.new_(v); String r = resultI16(x.compareExchange(a, v, o, p)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicI16.new_(v); String r = resultI16(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicI16.new_(v); String r = resultI16(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicI16.new_(v); String r = resultI16(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((short) (x2 + a)) : Option.none())); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showI16(AtomicI16.new_(v).intoInner());
+            case "load" -> { var x = new AtomicI16(v); String r = showI16(x.load(o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicI16(v); x.store(a, o); String r = "()"; yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicI16(v); String r = showI16(x.swap(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicI16(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI16(old) + " " + showI16(place.get()) + " " + showI16(x.load(o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicI16(v); String r = showI16(x.fetchAdd(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicI16(v); String r = showI16(x.fetchSub(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicI16(v); String r = showI16(x.fetchAnd(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicI16(v); String r = showI16(x.fetchNand(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicI16(v); String r = showI16(x.fetchOr(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicI16(v); String r = showI16(x.fetchXor(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicI16(v); String r = showI16(x.fetchMax(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicI16(v); String r = showI16(x.fetchMin(a, o)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicI16(v); String r = resultI16(x.compareExchange(v, a, o, p)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicI16(v); String r = resultI16(x.compareExchange(a, v, o, p)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicI16(v); String r = resultI16(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicI16(v); String r = resultI16(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicI16(v); String r = resultI16(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((short) (x2 + a)) : Option.none())); yield r + " " + showI16(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showI16(new AtomicI16(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -249,24 +249,24 @@ class RustAtomicTest {
 
     private static String runI32(String operation, int v, int a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicI32.new_(v); String r = showI32(x.load(o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicI32.new_(v); x.store(a, o); String r = "()"; yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicI32.new_(v); String r = showI32(x.swap(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicI32.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI32(old) + " " + showI32(place.get()) + " " + showI32(x.load(o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchAdd(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchSub(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchAnd(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchNand(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchOr(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchXor(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchMax(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicI32.new_(v); String r = showI32(x.fetchMin(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicI32.new_(v); String r = resultI32(x.compareExchange(v, a, o, p)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicI32.new_(v); String r = resultI32(x.compareExchange(a, v, o, p)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicI32.new_(v); String r = resultI32(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicI32.new_(v); String r = resultI32(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicI32.new_(v); String r = resultI32(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((int) (x2 + a)) : Option.none())); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showI32(AtomicI32.new_(v).intoInner());
+            case "load" -> { var x = new AtomicI32(v); String r = showI32(x.load(o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicI32(v); x.store(a, o); String r = "()"; yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicI32(v); String r = showI32(x.swap(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicI32(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI32(old) + " " + showI32(place.get()) + " " + showI32(x.load(o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicI32(v); String r = showI32(x.fetchAdd(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicI32(v); String r = showI32(x.fetchSub(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicI32(v); String r = showI32(x.fetchAnd(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicI32(v); String r = showI32(x.fetchNand(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicI32(v); String r = showI32(x.fetchOr(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicI32(v); String r = showI32(x.fetchXor(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicI32(v); String r = showI32(x.fetchMax(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicI32(v); String r = showI32(x.fetchMin(a, o)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicI32(v); String r = resultI32(x.compareExchange(v, a, o, p)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicI32(v); String r = resultI32(x.compareExchange(a, v, o, p)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicI32(v); String r = resultI32(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicI32(v); String r = resultI32(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicI32(v); String r = resultI32(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((int) (x2 + a)) : Option.none())); yield r + " " + showI32(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showI32(new AtomicI32(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -289,24 +289,24 @@ class RustAtomicTest {
 
     private static String runI64(String operation, long v, long a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicI64.new_(v); String r = showI64(x.load(o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicI64.new_(v); x.store(a, o); String r = "()"; yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicI64.new_(v); String r = showI64(x.swap(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicI64.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI64(old) + " " + showI64(place.get()) + " " + showI64(x.load(o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchAdd(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchSub(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchAnd(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchNand(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchOr(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchXor(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchMax(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicI64.new_(v); String r = showI64(x.fetchMin(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicI64.new_(v); String r = resultI64(x.compareExchange(v, a, o, p)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicI64.new_(v); String r = resultI64(x.compareExchange(a, v, o, p)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicI64.new_(v); String r = resultI64(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicI64.new_(v); String r = resultI64(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicI64.new_(v); String r = resultI64(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((long) (x2 + a)) : Option.none())); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showI64(AtomicI64.new_(v).intoInner());
+            case "load" -> { var x = new AtomicI64(v); String r = showI64(x.load(o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicI64(v); x.store(a, o); String r = "()"; yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicI64(v); String r = showI64(x.swap(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicI64(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showI64(old) + " " + showI64(place.get()) + " " + showI64(x.load(o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicI64(v); String r = showI64(x.fetchAdd(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicI64(v); String r = showI64(x.fetchSub(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicI64(v); String r = showI64(x.fetchAnd(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicI64(v); String r = showI64(x.fetchNand(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicI64(v); String r = showI64(x.fetchOr(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicI64(v); String r = showI64(x.fetchXor(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicI64(v); String r = showI64(x.fetchMax(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicI64(v); String r = showI64(x.fetchMin(a, o)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicI64(v); String r = resultI64(x.compareExchange(v, a, o, p)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicI64(v); String r = resultI64(x.compareExchange(a, v, o, p)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicI64(v); String r = resultI64(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicI64(v); String r = resultI64(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicI64(v); String r = resultI64(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((long) (x2 + a)) : Option.none())); yield r + " " + showI64(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showI64(new AtomicI64(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -329,24 +329,24 @@ class RustAtomicTest {
 
     private static String runISize(String operation, long v, long a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicIsize.new_(v); String r = showISize(x.load(o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicIsize.new_(v); x.store(a, o); String r = "()"; yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicIsize.new_(v); String r = showISize(x.swap(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicIsize.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showISize(old) + " " + showISize(place.get()) + " " + showISize(x.load(o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchAdd(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchSub(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchAnd(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchNand(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchOr(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchXor(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchMax(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicIsize.new_(v); String r = showISize(x.fetchMin(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicIsize.new_(v); String r = resultISize(x.compareExchange(v, a, o, p)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicIsize.new_(v); String r = resultISize(x.compareExchange(a, v, o, p)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicIsize.new_(v); String r = resultISize(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicIsize.new_(v); String r = resultISize(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicIsize.new_(v); String r = resultISize(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((long) (x2 + a)) : Option.none())); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showISize(AtomicIsize.new_(v).intoInner());
+            case "load" -> { var x = new AtomicIsize(v); String r = showISize(x.load(o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicIsize(v); x.store(a, o); String r = "()"; yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicIsize(v); String r = showISize(x.swap(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicIsize(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showISize(old) + " " + showISize(place.get()) + " " + showISize(x.load(o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicIsize(v); String r = showISize(x.fetchAdd(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicIsize(v); String r = showISize(x.fetchSub(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicIsize(v); String r = showISize(x.fetchAnd(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicIsize(v); String r = showISize(x.fetchNand(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicIsize(v); String r = showISize(x.fetchOr(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicIsize(v); String r = showISize(x.fetchXor(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicIsize(v); String r = showISize(x.fetchMax(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicIsize(v); String r = showISize(x.fetchMin(a, o)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicIsize(v); String r = resultISize(x.compareExchange(v, a, o, p)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicIsize(v); String r = resultISize(x.compareExchange(a, v, o, p)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicIsize(v); String r = resultISize(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicIsize(v); String r = resultISize(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicIsize(v); String r = resultISize(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((long) (x2 + a)) : Option.none())); yield r + " " + showISize(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showISize(new AtomicIsize(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -369,24 +369,24 @@ class RustAtomicTest {
 
     private static String runU8(String operation, byte v, byte a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicU8.new_(v); String r = showU8(x.load(o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicU8.new_(v); x.store(a, o); String r = "()"; yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicU8.new_(v); String r = showU8(x.swap(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicU8.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU8(old) + " " + showU8(place.get()) + " " + showU8(x.load(o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchAdd(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchSub(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchAnd(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchNand(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchOr(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchXor(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchMax(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicU8.new_(v); String r = showU8(x.fetchMin(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicU8.new_(v); String r = resultU8(x.compareExchange(v, a, o, p)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicU8.new_(v); String r = resultU8(x.compareExchange(a, v, o, p)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicU8.new_(v); String r = resultU8(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicU8.new_(v); String r = resultU8(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicU8.new_(v); String r = resultU8(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((byte) (x2 + a)) : Option.none())); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showU8(AtomicU8.new_(v).intoInner());
+            case "load" -> { var x = new AtomicU8(v); String r = showU8(x.load(o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicU8(v); x.store(a, o); String r = "()"; yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicU8(v); String r = showU8(x.swap(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicU8(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU8(old) + " " + showU8(place.get()) + " " + showU8(x.load(o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicU8(v); String r = showU8(x.fetchAdd(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicU8(v); String r = showU8(x.fetchSub(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicU8(v); String r = showU8(x.fetchAnd(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicU8(v); String r = showU8(x.fetchNand(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicU8(v); String r = showU8(x.fetchOr(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicU8(v); String r = showU8(x.fetchXor(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicU8(v); String r = showU8(x.fetchMax(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicU8(v); String r = showU8(x.fetchMin(a, o)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicU8(v); String r = resultU8(x.compareExchange(v, a, o, p)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicU8(v); String r = resultU8(x.compareExchange(a, v, o, p)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicU8(v); String r = resultU8(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicU8(v); String r = resultU8(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicU8(v); String r = resultU8(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((byte) (x2 + a)) : Option.none())); yield r + " " + showU8(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showU8(new AtomicU8(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -409,24 +409,24 @@ class RustAtomicTest {
 
     private static String runU16(String operation, char v, char a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicU16.new_(v); String r = showU16(x.load(o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicU16.new_(v); x.store(a, o); String r = "()"; yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicU16.new_(v); String r = showU16(x.swap(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicU16.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU16(old) + " " + showU16(place.get()) + " " + showU16(x.load(o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchAdd(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchSub(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchAnd(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchNand(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchOr(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchXor(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchMax(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicU16.new_(v); String r = showU16(x.fetchMin(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicU16.new_(v); String r = resultU16(x.compareExchange(v, a, o, p)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicU16.new_(v); String r = resultU16(x.compareExchange(a, v, o, p)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicU16.new_(v); String r = resultU16(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicU16.new_(v); String r = resultU16(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicU16.new_(v); String r = resultU16(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((char) (x2 + a)) : Option.none())); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showU16(AtomicU16.new_(v).intoInner());
+            case "load" -> { var x = new AtomicU16(v); String r = showU16(x.load(o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicU16(v); x.store(a, o); String r = "()"; yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicU16(v); String r = showU16(x.swap(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicU16(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU16(old) + " " + showU16(place.get()) + " " + showU16(x.load(o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicU16(v); String r = showU16(x.fetchAdd(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicU16(v); String r = showU16(x.fetchSub(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicU16(v); String r = showU16(x.fetchAnd(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicU16(v); String r = showU16(x.fetchNand(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicU16(v); String r = showU16(x.fetchOr(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicU16(v); String r = showU16(x.fetchXor(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicU16(v); String r = showU16(x.fetchMax(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicU16(v); String r = showU16(x.fetchMin(a, o)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicU16(v); String r = resultU16(x.compareExchange(v, a, o, p)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicU16(v); String r = resultU16(x.compareExchange(a, v, o, p)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicU16(v); String r = resultU16(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicU16(v); String r = resultU16(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicU16(v); String r = resultU16(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((char) (x2 + a)) : Option.none())); yield r + " " + showU16(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showU16(new AtomicU16(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -449,24 +449,24 @@ class RustAtomicTest {
 
     private static String runU32(String operation, int v, int a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicU32.new_(v); String r = showU32(x.load(o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicU32.new_(v); x.store(a, o); String r = "()"; yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicU32.new_(v); String r = showU32(x.swap(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicU32.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU32(old) + " " + showU32(place.get()) + " " + showU32(x.load(o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchAdd(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchSub(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchAnd(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchNand(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchOr(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchXor(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchMax(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicU32.new_(v); String r = showU32(x.fetchMin(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicU32.new_(v); String r = resultU32(x.compareExchange(v, a, o, p)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicU32.new_(v); String r = resultU32(x.compareExchange(a, v, o, p)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicU32.new_(v); String r = resultU32(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicU32.new_(v); String r = resultU32(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicU32.new_(v); String r = resultU32(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((int) (x2 + a)) : Option.none())); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showU32(AtomicU32.new_(v).intoInner());
+            case "load" -> { var x = new AtomicU32(v); String r = showU32(x.load(o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicU32(v); x.store(a, o); String r = "()"; yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicU32(v); String r = showU32(x.swap(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicU32(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU32(old) + " " + showU32(place.get()) + " " + showU32(x.load(o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicU32(v); String r = showU32(x.fetchAdd(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicU32(v); String r = showU32(x.fetchSub(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicU32(v); String r = showU32(x.fetchAnd(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicU32(v); String r = showU32(x.fetchNand(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicU32(v); String r = showU32(x.fetchOr(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicU32(v); String r = showU32(x.fetchXor(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicU32(v); String r = showU32(x.fetchMax(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicU32(v); String r = showU32(x.fetchMin(a, o)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicU32(v); String r = resultU32(x.compareExchange(v, a, o, p)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicU32(v); String r = resultU32(x.compareExchange(a, v, o, p)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicU32(v); String r = resultU32(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicU32(v); String r = resultU32(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicU32(v); String r = resultU32(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((int) (x2 + a)) : Option.none())); yield r + " " + showU32(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showU32(new AtomicU32(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -489,24 +489,24 @@ class RustAtomicTest {
 
     private static String runU64(String operation, long v, long a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicU64.new_(v); String r = showU64(x.load(o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicU64.new_(v); x.store(a, o); String r = "()"; yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicU64.new_(v); String r = showU64(x.swap(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicU64.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU64(old) + " " + showU64(place.get()) + " " + showU64(x.load(o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchAdd(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchSub(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchAnd(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchNand(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchOr(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchXor(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchMax(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicU64.new_(v); String r = showU64(x.fetchMin(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicU64.new_(v); String r = resultU64(x.compareExchange(v, a, o, p)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicU64.new_(v); String r = resultU64(x.compareExchange(a, v, o, p)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicU64.new_(v); String r = resultU64(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicU64.new_(v); String r = resultU64(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicU64.new_(v); String r = resultU64(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((long) (x2 + a)) : Option.none())); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showU64(AtomicU64.new_(v).intoInner());
+            case "load" -> { var x = new AtomicU64(v); String r = showU64(x.load(o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicU64(v); x.store(a, o); String r = "()"; yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicU64(v); String r = showU64(x.swap(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicU64(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showU64(old) + " " + showU64(place.get()) + " " + showU64(x.load(o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicU64(v); String r = showU64(x.fetchAdd(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicU64(v); String r = showU64(x.fetchSub(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicU64(v); String r = showU64(x.fetchAnd(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicU64(v); String r = showU64(x.fetchNand(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicU64(v); String r = showU64(x.fetchOr(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicU64(v); String r = showU64(x.fetchXor(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicU64(v); String r = showU64(x.fetchMax(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicU64(v); String r = showU64(x.fetchMin(a, o)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicU64(v); String r = resultU64(x.compareExchange(v, a, o, p)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicU64(v); String r = resultU64(x.compareExchange(a, v, o, p)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicU64(v); String r = resultU64(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicU64(v); String r = resultU64(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicU64(v); String r = resultU64(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((long) (x2 + a)) : Option.none())); yield r + " " + showU64(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showU64(new AtomicU64(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -529,24 +529,24 @@ class RustAtomicTest {
 
     private static String runUSize(String operation, long v, long a, AtomicOrdering o, AtomicOrdering p) {
         return switch (operation) {
-            case "load" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.load(o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "store" -> { var x = AtomicUsize.new_(v); x.store(a, o); String r = "()"; yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "swap" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.swap(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "get_mut" -> { var x = AtomicUsize.new_(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showUSize(old) + " " + showUSize(place.get()) + " " + showUSize(x.load(o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_add" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchAdd(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_sub" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchSub(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_and" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchAnd(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_nand" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchNand(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_or" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchOr(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_xor" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchXor(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_max" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchMax(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_min" -> { var x = AtomicUsize.new_(v); String r = showUSize(x.fetchMin(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_held" -> { var x = AtomicUsize.new_(v); String r = resultUSize(x.compareExchange(v, a, o, p)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_other" -> { var x = AtomicUsize.new_(v); String r = resultUSize(x.compareExchange(a, v, o, p)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_held" -> { var x = AtomicUsize.new_(v); String r = resultUSize(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "compare_exchange_weak_other" -> { var x = AtomicUsize.new_(v); String r = resultUSize(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "fetch_update" -> { var x = AtomicUsize.new_(v); String r = resultUSize(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((long) (x2 + a)) : Option.none())); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
-            case "into_inner" -> showUSize(AtomicUsize.new_(v).intoInner());
+            case "load" -> { var x = new AtomicUsize(v); String r = showUSize(x.load(o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "store" -> { var x = new AtomicUsize(v); x.store(a, o); String r = "()"; yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "swap" -> { var x = new AtomicUsize(v); String r = showUSize(x.swap(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "get_mut" -> { var x = new AtomicUsize(v); var place = x.getMut(); var old = place.get(); place.set(a); String r = showUSize(old) + " " + showUSize(place.get()) + " " + showUSize(x.load(o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_add" -> { var x = new AtomicUsize(v); String r = showUSize(x.fetchAdd(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_sub" -> { var x = new AtomicUsize(v); String r = showUSize(x.fetchSub(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_and" -> { var x = new AtomicUsize(v); String r = showUSize(x.fetchAnd(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_nand" -> { var x = new AtomicUsize(v); String r = showUSize(x.fetchNand(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_or" -> { var x = new AtomicUsize(v); String r = showUSize(x.fetchOr(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_xor" -> { var x = new AtomicUsize(v); String r = showUSize(x.fetchXor(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_max" -> { var x = new AtomicUsize(v); String r = showUSize(x.fetchMax(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_min" -> { var x = new AtomicUsize(v); String r = showUSize(x.fetchMin(a, o)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_held" -> { var x = new AtomicUsize(v); String r = resultUSize(x.compareExchange(v, a, o, p)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_other" -> { var x = new AtomicUsize(v); String r = resultUSize(x.compareExchange(a, v, o, p)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_held" -> { var x = new AtomicUsize(v); String r = resultUSize(x.compareExchangeWeak(v, a, o, p)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "compare_exchange_weak_other" -> { var x = new AtomicUsize(v); String r = resultUSize(x.compareExchangeWeak(a, v, o, p)); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "fetch_update" -> { var x = new AtomicUsize(v); String r = resultUSize(x.fetchUpdate(o, p, x2 -> x2 != a ? Option.some((long) (x2 + a)) : Option.none())); yield r + " " + showUSize(x.load(AtomicOrdering.SeqCst)); }
+            case "into_inner" -> showUSize(new AtomicUsize(v).intoInner());
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }

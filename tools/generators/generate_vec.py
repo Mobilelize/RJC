@@ -837,7 +837,7 @@ STRING_CLASS = "RustString"
 # Shared by the bodies: a byte index is a char boundary when it starts a UTF-8 sequence or is the length.
 NOT_BOUNDARY = 'throw new Panic("assertion failed: self.is_char_boundary(idx)")'
 STRING_RULES = {
-    "new": "return new RustString(0);",
+    "new": "this(0);",
     "with_capacity": "return new RustString(checked(capacity));",
     # The bytes of a String are a Vec<u8>: these are the Vec rules.
     **{name: RULES[name] for name in ("len", "capacity", "is_empty", "clear", "reserve", "reserve_exact", "shrink_to_fit", "shrink_to")},
@@ -1107,7 +1107,7 @@ class StringMember:
         source = (f"#[inline]\nfn {rust_name}{type_parameters}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
                   f"    {body}\n}}\n")
         moves = consumes or any(kind.text == "Vec<u8>" for _, kind in self.signature.parameters)
-        return families.Row(f"dev.rjc.rust.{STRING_CLASS}", self.translation.name, len(self.translation.parameters),
+        return families.Row(f"dev.rjc.rust.{STRING_CLASS}", self.translation.row_name, len(self.translation.parameters),
                             bool(self.signature.receiver), True, rust_name, source, moves)
 
     # -- test cases --
@@ -1242,7 +1242,9 @@ class StringMember:
                 arguments.append(f"units({text})")
             else:
                 arguments.append(f"predicateString({text})")
-        if self.translation.static:
+        if self.translation.constructor:
+            call = f"new {STRING_CLASS}({', '.join(arguments)})"
+        elif self.translation.static:
             call = f"{STRING_CLASS}.{self.translation.name}({', '.join(arguments)})"
         else:
             call = f"s.{self.translation.name}({', '.join(arguments)})"

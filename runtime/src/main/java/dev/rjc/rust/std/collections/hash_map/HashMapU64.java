@@ -100,9 +100,6 @@ public final class HashMapU64<V> implements IntoIterator<Tuple2<Long, V>, HashMa
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashMapU64() {
-    }
-
     /** The entries in the key type's order, as {@code {k: v, ...}}. Not a Rust function. */
     public String sorted() {
         var keys = new java.util.ArrayList<>(map.keySet());
@@ -118,9 +115,9 @@ public final class HashMapU64<V> implements IntoIterator<Tuple2<Long, V>, HashMa
     /**
      * {@code std::collections::HashMap::new}: {@code impl<K, V> fn() -> std::collections::HashMap<K, V, RandomState>}.
      */
-    @Rust(value = "#new", part = "HashMap<u64>", adapted = "RandomState is the only hasher; a static method of a class generic in V declares V itself")
-    public static <V> HashMapU64<V> new_() {
-        return new HashMapU64<>();
+    @Rust(value = "#new", part = "HashMap<u64>", adapted = "RandomState is the only hasher")
+    public HashMapU64() {
+        // An empty map.
     }
 
     /**

@@ -89,6 +89,7 @@ class NativeExecutionTest {
                 new Example("values/BoxForms.java", "demo.nativejar.values.BoxFormsApp", List.of(), List.of("values/BoxFormsApp.java"), false),
                 new Example("values/LockForms.java", "demo.nativejar.values.LockFormsApp", List.of(), List.of("values/LockFormsApp.java"), false),
                 new Example("values/OnceForms.java", "demo.nativejar.values.OnceFormsApp", List.of(), List.of("values/OnceFormsApp.java"), false),
+                new Example("values/TimeForms.java", "demo.nativejar.values.TimeFormsApp", List.of(), List.of("values/TimeFormsApp.java"), false),
                 new Example("values/Atomics.java", "demo.nativejar.values.AtomicsApp", List.of(), List.of("values/AtomicsApp.java"), false),
                 new Example("collections/Disjoint.java", "demo.nativejar.collections.DisjointApp", List.of(), List.of("collections/DisjointApp.java"), false),
                 new Example("iterators/FunctionSources.java", "demo.nativejar.iterators.FunctionSourcesApp", List.of(), List.of("iterators/FunctionSourcesApp.java"), false),
@@ -103,6 +104,7 @@ class NativeExecutionTest {
                 new Example("values/BoxForms.java", "demo.nativejar.values.BoxFormsApp", List.of(), List.of("values/BoxFormsApp.java"), false),
                 new Example("values/LockForms.java", "demo.nativejar.values.LockFormsApp", List.of(), List.of("values/LockFormsApp.java"), false),
                 new Example("values/OnceForms.java", "demo.nativejar.values.OnceFormsApp", List.of(), List.of("values/OnceFormsApp.java"), false),
+                new Example("values/TimeForms.java", "demo.nativejar.values.TimeFormsApp", List.of(), List.of("values/TimeFormsApp.java"), false),
                 new Example("iterators/TextIterators.java", "demo.nativejar.iterators.TextIteratorsApp", List.of(), List.of("iterators/TextIteratorsApp.java"), false),
                 new Example("records/SmallRecords.java", "demo.nativejar.records.SmallRecordsApp",
                         List.of("records/Pair.java", "records/Flags.java", "records/Tiny.java", "records/Inner.java", "records/Wide.java", "records/Real.java"), List.of("records/SmallRecordsApp.java"), true),
@@ -427,7 +429,7 @@ class NativeExecutionTest {
                 import dev.rjc.rust.std.collections.hash_map.HashMapI32;
                 public final class StaleEntry {
                     public static long stale(int x) {
-                        HashMapI32<Long> counts = HashMapI32.new_();
+                        HashMapI32<Long> counts = new HashMapI32<>();
                         Place<Long> slot = counts.entry(x).orInsert(0L);
                         counts.insert(x + 1, 5L);
                         slot.set(slot.get() + 1);
@@ -518,7 +520,7 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void aStringUsedAfterIntoBytesTookItFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
-                var text = dev.rjc.rust.alloc.string.RustString.new_();
+                var text = new dev.rjc.rust.alloc.string.RustString();
                 text.push(x);
                 var bytes = text.intoBytes();
                 return bytes.len() + text.len();""");
@@ -528,7 +530,7 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void aMapUsedAfterIntoValuesTookItFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
-                var map = dev.rjc.rust.std.collections.hash_map.HashMapU32.<Long>new_();
+                var map = new dev.rjc.rust.std.collections.hash_map.HashMapU32<Long>();
                 map.insert(x, 4L);
                 var items = map.intoValues();
                 return items.len() + map.len();""");
@@ -647,8 +649,8 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void aSetChangedWhileASetOperationReadsItFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
-                var left = dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.new_();
-                var right = dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.new_();
+                var left = new dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32();
+                var right = new dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32();
                 var union = left.union(right);
                 long before = right.len();
                 right.insert(x);
@@ -663,7 +665,7 @@ class NativeExecutionTest {
     @org.junit.jupiter.api.Test
     void aHeapUsedAfterItBecameAVecFailsTheBuild(@TempDir Path directory) {
         var failure = iteratorBuildFailure(directory, """
-                var heap = dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.new_();
+                var heap = new dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32();
                 heap.push(x);
                 var moved = heap.intoVec();
                 return moved.len() + heap.len();

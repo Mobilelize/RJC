@@ -40,8 +40,8 @@ public final class Ipv4Addr implements Comparable<Ipv4Addr> {
      * {@code core::net::Ipv4Addr::new}.
      */
     @Rust(value = "core::net::Ipv4Addr::new")
-    public static Ipv4Addr new_(byte a, byte b, byte c, byte d) {
-        return new Ipv4Addr(a << 24 | (b & 0xff) << 16 | (c & 0xff) << 8 | d & 0xff);
+    public Ipv4Addr(byte a, byte b, byte c, byte d) {
+        this(a << 24 | (b & 0xff) << 16 | (c & 0xff) << 8 | d & 0xff);
     }
 
     /**
@@ -58,7 +58,7 @@ public final class Ipv4Addr implements Comparable<Ipv4Addr> {
     @Rust(value = "core::net::Ipv4Addr::from_octets")
     public static Ipv4Addr fromOctets(byte[] octets) {
         if (octets.length != 4) throw new Panic("the array does not have 4 elements");
-        return new_(octets[0], octets[1], octets[2], octets[3]);
+        return new Ipv4Addr(octets[0], octets[1], octets[2], octets[3]);
     }
 
     /**

@@ -109,7 +109,7 @@ def members(t):
     """The Rust functions of one atomic type: (Rust name, Java text)."""
     name, c, w = class_name(t), t.carrier, t.wrapper
     found = [
-        ("new", method("#new", f"static {name} new_({c} v)", f"return new {name}(v);")),
+        ("new", method("#new", f"{name}({c} v)", f"cell = new {cell(t)}({to_cell(t, 'v')});")),
         ("load", method("#load", f"{c} load({ORDERING_CLASS} order)", f"loadOrder(order);\n        return {from_cell(t, 'cell.get()')};")),
         ("store", method("#store", f"void store({c} val, {ORDERING_CLASS} order)", f"storeOrder(order);\n        cell.set({to_cell(t, 'val')});")),
         ("swap", method("#swap", f"{c} swap({c} val, {ORDERING_CLASS} order)", "return " + from_cell(t, "cell.getAndSet(" + to_cell(t, "val") + ")") + ";")),
@@ -172,10 +172,6 @@ import dev.rjc.upstream.Rust;
 @Rust("{MODULE}::{name}")
 public final class {name} {{
     private final {cell(t)} cell;
-
-    private {name}({c} v) {{
-        cell = new {cell(t)}({to_cell(t, 'v')});
-    }}
 
 {check('load', LOAD_PANICS)}
 {check('store', STORE_PANICS)}
@@ -287,9 +283,9 @@ def test_class():
         arms = ""
         for op, _, _, java in operations(t):
             java = java.replace("SHOW", f"show{j}").replace("RESULT", f"result{j}")
-            arms += (f'            case "{op}" -> {{ var x = {name}.new_(v); {java} '
+            arms += (f'            case "{op}" -> {{ var x = new {name}(v); {java} '
                      f"yield r + \" \" + show{j}(x.load({ORDERING_CLASS}.SeqCst)); }}\n")
-        arms += f'            case "into_inner" -> show{j}({name}.new_(v).intoInner());\n'
+        arms += f'            case "into_inner" -> show{j}(new {name}(v).intoInner());\n'
         dispatch += f'                        case "{t.rust}" -> run{j}(operation, a);\n'
         methods += f"""
     private static final {c}[] VALUES_{j} = {{{', '.join(java_value(t, value) for value in values(t))}}};
@@ -382,26 +378,26 @@ class RustAtomicTest {{
     }}
 
     @Test void noUpdateIsLostBetweenThreads() throws Exception {{
-        var counter = AtomicI32.new_(0);
+        var counter = new AtomicI32(0);
         together(8, 20000, () -> counter.fetchAdd(1, {ORDERING_CLASS}.Relaxed));
         assertEquals(160000, counter.load({ORDERING_CLASS}.SeqCst));
         // A narrow type wraps as Rust's does: 8 * 20000 = 160000 = 625 * 256.
-        var narrow = AtomicU8.new_((byte) 0);
+        var narrow = new AtomicU8((byte) 0);
         together(8, 20000, () -> narrow.fetchAdd((byte) 1, {ORDERING_CLASS}.AcqRel));
         assertEquals((byte) 0, narrow.load({ORDERING_CLASS}.Acquire));
-        var bits = AtomicU64.new_(0L);
+        var bits = new AtomicU64(0L);
         together(8, 64, () -> bits.fetchUpdate({ORDERING_CLASS}.SeqCst, {ORDERING_CLASS}.SeqCst,
                 value -> Option.some(value * 2 + 1)));
         assertEquals(-1L, bits.load({ORDERING_CLASS}.SeqCst));
-        var flag = AtomicBool.new_(false);
+        var flag = new AtomicBool(false);
         together(8, 1001, () -> flag.fetchNot({ORDERING_CLASS}.SeqCst));
         assertEquals(false, flag.load({ORDERING_CLASS}.SeqCst));
     }}
 
     @Test void exactlyOneThreadWinsEachExchange() throws Exception {{
-        var owner = AtomicUsize.new_(0L);
-        var wins = AtomicI64.new_(0L);
-        var highest = AtomicI16.new_((short) -1);
+        var owner = new AtomicUsize(0L);
+        var wins = new AtomicI64(0L);
+        var highest = new AtomicI16((short) -1);
         together(8, 5000, () -> {{
             long seen = owner.load({ORDERING_CLASS}.Acquire);
             if (owner.compareExchange(seen, seen + 1, {ORDERING_CLASS}.AcqRel, {ORDERING_CLASS}.Acquire).isOk()) {{
@@ -435,7 +431,7 @@ def native_rows():
         value, pair = f"{carrier}", f"core::result::Result<{carrier}, {carrier}>"
 
         def add(rust, parameters, receiver, generics, inputs, result, body, moves=False):
-            java = {"new": "new_"}.get(rust, camel(rust))
+            java = {"new": "<init>"}.get(rust, camel(rust))
             wrapper = f"__rjc_{name.lower()}_{rust}"
             rows.append(families.Row(f"dev.rjc.rust.{name}", java, parameters, receiver, rust not in ("new", "into_inner"), wrapper,
                                      families.wrapper(wrapper, generics, inputs, result, body, rust not in ("new", "into_inner")), moves))

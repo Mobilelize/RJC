@@ -124,7 +124,7 @@ COMMON = {
     "shrink_to_fit": "shrinkFor(0);",
 }
 SET_RULES = {
-    "new": "return new {X}();",
+    "new": "// An empty set.",
     **COMMON,
     "insert": """reserveFor(1);
         if (!set.add(value)) return false;
@@ -200,7 +200,7 @@ SET_RULES = {
         return new HashSetSymmetricDifference<>(Ends.forward(walk), walk::lower, walk::upper);""",
 }
 MAP_RULES = {
-    "new": "return new {X}<>();",
+    "new": "// An empty map.",
     "try_reserve": SET_RULES["try_reserve"],
     **{name: body.replace("new {X}()", "new {X}<V>()") for name, body in COMMON.items()},
     "insert": """reserveFor(1);
@@ -261,7 +261,7 @@ SET_ADAPTED = {**{name: BORROWED for name in ("contains", "get", "remove", "take
 MAP_ENTRY_SIZE = 16
 MAP_ADAPTED = {**{name: BORROWED for name in ("get", "get_key_value", "contains_key", "remove", "remove_entry")},
                "get_mut": BORROWED,
-               "new": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
+               "new": "RandomState is the only hasher",
                "with_capacity": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
                "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty",
                "try_reserve": "a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; "
@@ -437,9 +437,6 @@ import java.util.function.Predicate;
 public final class {name}{walks.into_clause("HashSet", t)} {{
     private java.util.HashSet<{w}> set = new java.util.HashSet<>();
 {table("set", t.width // 8)}
-    private {name}() {{
-    }}
-
     /** The elements in {{@code {t.rust}}}'s order, as a sorted Debug list. Not a Rust function. */
     public String sorted() {{
         var ordered = new java.util.ArrayList<>(set);
@@ -494,9 +491,6 @@ public final class {name}<V>{walks.into_clause("HashMap", t)} {{
         return new Tuple2<>(entry.getKey(), place(entry));
     }}
 {table("map", MAP_ENTRY_SIZE)}
-    private {name}() {{
-    }}
-
     /** The entries in the key type's order, as {{@code {{k: v, ...}}}}. Not a Rust function. */
     public String sorted() {{
         var keys = new java.util.ArrayList<>(map.keySet());

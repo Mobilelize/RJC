@@ -42,8 +42,8 @@ public final class SetOperations {
 
     /** Every element in order, with the size hint before and after it. */
     public static long ordered(int start, int end, int step, int otherStart, int otherEnd, int otherStep) {
-        BTreeSetI32 left = BTreeSetI32.new_();
-        BTreeSetI32 right = BTreeSetI32.new_();
+        BTreeSetI32 left = new BTreeSetI32();
+        BTreeSetI32 right = new BTreeSetI32();
         fill(left, start, end, step);
         fill(right, otherStart, otherEnd, otherStep);
         long sum = 7;
@@ -83,8 +83,8 @@ public final class SetOperations {
 
     /** The result collected, then a set changed by what another one lacks; u8 elements above 127 stay in Rust's order. */
     public static long bytes(int count, int shift) {
-        BTreeSetU8 left = BTreeSetU8.new_();
-        BTreeSetU8 right = BTreeSetU8.new_();
+        BTreeSetU8 left = new BTreeSetU8();
+        BTreeSetU8 right = new BTreeSetU8();
         for (int index = 0; index < count; index++) {
             left.insert((byte) (index * 3));
             right.insert((byte) (index * 5 + shift));
@@ -99,8 +99,8 @@ public final class SetOperations {
 
     /** Functions of every iterator on the result. */
     public static long chained(int count) {
-        BTreeSetI32 left = BTreeSetI32.new_();
-        BTreeSetI32 right = BTreeSetI32.new_();
+        BTreeSetI32 left = new BTreeSetI32();
+        BTreeSetI32 right = new BTreeSetI32();
         fill(left, 0, count, 2);
         fill(right, 0, count, 3);
         long sum = left.union(right).map(value -> value * 2).filter(value -> value % 4 == 0).fold(0L, (total, value) -> total * 3 + value);
@@ -112,8 +112,8 @@ public final class SetOperations {
 
     /** Hash tables: sums, counts and the hints, which depend on the sizes only. */
     public static long hashed(int count, int otherCount, int shift) {
-        HashSetI64 left = HashSetI64.new_();
-        HashSetI64 right = HashSetI64.new_();
+        HashSetI64 left = new HashSetI64();
+        HashSetI64 right = new HashSetI64();
         for (int index = 0; index < count; index++) left.insert(index * 1000003L);
         for (int index = 0; index < otherCount; index++) right.insert((index + shift) * 1000003L);
         long sum = 0;
@@ -141,8 +141,8 @@ public final class SetOperations {
 
     /** The sets may be read while an iterator reads them, by other iterators too, and one set may be both sides. */
     public static long reading(int count) {
-        BTreeSetI32 left = BTreeSetI32.new_();
-        BTreeSetI32 right = BTreeSetI32.new_();
+        BTreeSetI32 left = new BTreeSetI32();
+        BTreeSetI32 right = new BTreeSetI32();
         fill(left, 0, count, 2);
         fill(right, 1, count, 3);
         long sum = 0;
@@ -164,14 +164,14 @@ public final class SetOperations {
 
     /** The iterator of one u8 set and of a u32 vector as locals: their elements are unsigned in Rust. */
     public static long iterators(int count) {
-        BTreeSetU8 set = BTreeSetU8.new_();
+        BTreeSetU8 set = new BTreeSetU8();
         VecU32 vector = new VecU32();
         for (int index = 0; index < count; index++) {
             set.insert((byte) (index * 7));
             vector.push(-index);
         }
         BTreeSetIter<Byte> bytes = set.iter();
-        BTreeSetIntoIter<Byte> owned = BTreeSetU8.new_().intoIter();
+        BTreeSetIntoIter<Byte> owned = new BTreeSetU8().intoIter();
         VecDrain<Integer> drained = vector.drain(new Tuple2<>(Bound.included(1L), Bound.unbounded()));
         long sum = bytes.nextBack().unwrapOr((byte) 9) * 31L + bytes.len() + owned.len();
         return sum * 31 + drained.next().unwrapOr(8);
@@ -179,8 +179,8 @@ public final class SetOperations {
 
     /** u32 elements: an iterator of the result gives Java the carrier of the same bits. */
     public static long unsigned(int first, int second) {
-        HashSetU32 left = HashSetU32.new_();
-        HashSetU32 right = HashSetU32.new_();
+        HashSetU32 left = new HashSetU32();
+        HashSetU32 right = new HashSetU32();
         left.insert(first);
         left.insert(second);
         right.insert(second);

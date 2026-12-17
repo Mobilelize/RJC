@@ -122,8 +122,8 @@ public final class VecDequeU16 implements IntoIterator<Character, VecDequeIntoIt
      * {@code alloc::collections::VecDeque::new}: {@code impl<T> const fn() -> VecDeque<T>}.
      */
     @Rust(value = "#new", part = "VecDeque<u16>")
-    public static VecDequeU16 new_() {
-        return new VecDequeU16(0);
+    public VecDequeU16() {
+        this(0);
     }
 
     /**

@@ -84,9 +84,6 @@ public final class HashSetUSize implements IntoIterator<Long, HashSetIntoIter<Lo
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashSetUSize() {
-    }
-
     /** The elements in {@code usize}'s order, as a sorted Debug list. Not a Rust function. */
     public String sorted() {
         var ordered = new java.util.ArrayList<>(set);
@@ -103,8 +100,8 @@ public final class HashSetUSize implements IntoIterator<Long, HashSetIntoIter<Lo
      * {@code std::collections::HashSet::new}: {@code impl<T> fn() -> std::collections::HashSet<T, RandomState>}.
      */
     @Rust(value = "#new", part = "HashSet<usize>", adapted = "RandomState is the only hasher")
-    public static HashSetUSize new_() {
-        return new HashSetUSize();
+    public HashSetUSize() {
+        // An empty set.
     }
 
     /**

@@ -91,7 +91,7 @@ public final class Collected {
         RustString text = RustString.fromIterStr(new RangeI32(0, count).map(value -> value % 2 == 0 ? word : "-"));
         text.extendStr(new RangeUSize(0, 2).map(value -> word));
         text.extendString(new RangeI32(0, count).map(value -> {
-            RustString part = RustString.new_();
+            RustString part = new RustString();
             part.push('a' + value);
             part.pushStr(word);
             return part;
@@ -132,9 +132,9 @@ public final class Collected {
 
     /** What a Drain has left while it is read. */
     public static String drained(String text, int taken) {
-        RustString source = RustString.new_();
+        RustString source = new RustString();
         source.pushStr(text);
-        RustString seen = RustString.new_();
+        RustString seen = new RustString();
         StringDrain drain = source.drain(new Tuple2<>(Bound.included(1L), Bound.unbounded()));
         for (int index = 0; index < taken; index++) {
             Option<Integer> next = index % 2 == 0 ? drain.next() : drain.nextBack();

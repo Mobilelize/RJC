@@ -31,7 +31,7 @@ def class_name(t):
 
 
 RULES = {
-    "new": "return new {B}();",
+    "new": "// An empty set.",
     "len": "return set.size();",
     "is_empty": "return set.isEmpty();",
     "clear": "set.clear();",
@@ -169,7 +169,7 @@ fn state_btreeset<T: Debug>(set: &BTreeSet<T>) -> String {
 
 
 def java_make(t):
-    return f"""        var made = {class_name(t)}.new_();
+    return f"""        var made = new {class_name(t)}();
         if (!parts[2].isEmpty()) {{
             for (String element : parts[2].split(";")) made.insert({families.java_parse(t.carrier, "element")});
         }}
@@ -208,9 +208,6 @@ public final class {name}{walks.into_clause("BTreeSet", t)} {{
     private TreeSet<{w}> set = new TreeSet<>((a, b) -> {t.compare('a', 'b')});
 
 {view(t, "NavigableSet", "BTreeSet", "set.headSet(to, toIncluded)", "set.tailSet(from, fromIncluded)", "set.subSet(from, fromIncluded, to, toIncluded)")}
-
-    private {name}() {{
-    }}
 
     /** The elements in order as Rust's {{@code Debug}} prints the set. */
     @Override public String toString() {{
@@ -280,7 +277,7 @@ def map_class_name(t):
 
 
 MAP_RULES = {
-    "new": "return new {B}<>();",
+    "new": "// An empty map.",
     "len": "return map.size();",
     "is_empty": "return map.isEmpty();",
     "clear": "map.clear();",
@@ -332,7 +329,6 @@ MAP_RULES = {
 BORROWED = "Rust takes any borrowed form Q of the key; here the key type itself"
 MAP_ADAPTED = {"get_mut": BORROWED, "range_mut": KEY_RANGE,
                **{name: BORROWED for name in ("get", "get_key_value", "contains_key", "remove", "remove_entry", "split_off")},
-               "new": "a static method of a class generic in the value V declares V itself",
                "append": "the other map has the same key and value types: this class with V",
                "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty",
                "range": KEY_RANGE}
@@ -392,7 +388,7 @@ fn state_btreemap<K: Debug>(map: &BTreeMap<K, i32>) -> String {
 
 
 def map_java_make(t):
-    return f"""        var made = {map_class_name(t)}.<Integer>new_();
+    return f"""        var made = new {map_class_name(t)}<Integer>();
         if (!parts[2].isEmpty()) {{
             String[] keys = parts[2].split(";");
             for (int index = 0; index < keys.length; index++) made.insert({families.java_parse(t.carrier, "keys[index]")}, index * 10);
@@ -446,9 +442,6 @@ public final class {name}<V>{walks.into_clause("BTreeMap", t)} {{
         var taken = map;
         map = new TreeMap<>(taken.comparator());
         return taken;
-    }}
-
-    private {name}() {{
     }}
 
     private static <V> Option<Tuple2<{w}, V>> pair(java.util.Map.Entry<{w}, V> entry) {{

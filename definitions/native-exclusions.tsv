@@ -2,10 +2,10 @@
 # rust id (or id prefix)	Java class	Java method	reason
 core::cmp::PartialEq::eq	WaitTimeoutResult	eq	native code starts no threads and shares no lock, so nothing could end a wait
 core::iter::IntoIterator::into_iter	IntoIterator	intoIter	the method of an interface; native code calls intoIter of the class it holds
-std::sync::Barrier::new	Barrier	new_	native code starts no threads and shares no lock, so nothing could end a wait
+std::sync::Barrier::new	Barrier	<init>	native code starts no threads and shares no lock, so nothing could end a wait
 std::sync::Barrier::wait	Barrier	wait_	native code starts no threads and shares no lock, so nothing could end a wait
 std::sync::BarrierWaitResult::is_leader	BarrierWaitResult	isLeader	native code starts no threads and shares no lock, so nothing could end a wait
-std::sync::Condvar::new	Condvar	new_	native code starts no threads and shares no lock, so nothing could end a wait
+std::sync::Condvar::new	Condvar	<init>	native code starts no threads and shares no lock, so nothing could end a wait
 std::sync::Condvar::notify_all	Condvar	notifyAll_	native code starts no threads and shares no lock, so nothing could end a wait
 std::sync::Condvar::notify_one	Condvar	notifyOne	native code starts no threads and shares no lock, so nothing could end a wait
 std::sync::Condvar::wait	Condvar	wait_	native code starts no threads and shares no lock, so nothing could end a wait
@@ -15,7 +15,7 @@ std::sync::Condvar::wait_while	Condvar	waitWhile	native code starts no threads a
 std::sync::Once::call_once	SyncOnce	callOnce	a closure without a result has no native form
 std::sync::Once::call_once_force	SyncOnce	callOnceForce	a closure without a result has no native form
 std::sync::Once::is_completed	SyncOnce	isCompleted	a closure without a result has no native form
-std::sync::Once::new	SyncOnce	new_	a closure without a result has no native form
+std::sync::Once::new	SyncOnce	<init>	a closure without a result has no native form
 std::sync::Once::wait	SyncOnce	wait_	a closure without a result has no native form
 std::sync::Once::wait_force	SyncOnce	waitForce	a closure without a result has no native form
 std::sync::OnceLock::wait	OnceLock	wait_	native code starts no threads and shares no lock, so nothing could end a wait

@@ -18,19 +18,15 @@ public final class SocketAddrV6 implements Comparable<SocketAddrV6> {
     private final int flowinfo;
     private final int scopeId;
 
-    private SocketAddrV6(Ipv6Addr ip, char port, int flowinfo, int scopeId) {
-        this.ip = java.util.Objects.requireNonNull(ip);
-        this.port = port;
-        this.flowinfo = flowinfo;
-        this.scopeId = scopeId;
-    }
-
     /**
      * {@code core::net::SocketAddrV6::new}.
      */
     @Rust(value = "core::net::SocketAddrV6::new")
-    public static SocketAddrV6 new_(Ipv6Addr ip, char port, int flowinfo, int scopeId) {
-        return new SocketAddrV6(ip, port, flowinfo, scopeId);
+    public SocketAddrV6(Ipv6Addr ip, char port, int flowinfo, int scopeId) {
+        this.ip = java.util.Objects.requireNonNull(ip);
+        this.port = port;
+        this.flowinfo = flowinfo;
+        this.scopeId = scopeId;
     }
 
     /**
@@ -73,7 +69,7 @@ public final class SocketAddrV6 implements Comparable<SocketAddrV6> {
     @Rust(value = "core::net::SocketAddrV6::set_ip", adapted = "the &mut self is the Place that holds the value")
     public static void setIp(Place<SocketAddrV6> self, Ipv6Addr newIp) {
         SocketAddrV6 held = self.get();
-        self.set(new_(newIp, held.port, held.flowinfo, held.scopeId));
+        self.set(new SocketAddrV6(newIp, held.port, held.flowinfo, held.scopeId));
     }
 
     /**
@@ -83,7 +79,7 @@ public final class SocketAddrV6 implements Comparable<SocketAddrV6> {
     @Rust(value = "core::net::SocketAddrV6::set_port", adapted = "the &mut self is the Place that holds the value")
     public static void setPort(Place<SocketAddrV6> self, char newPort) {
         SocketAddrV6 held = self.get();
-        self.set(new_(held.ip, newPort, held.flowinfo, held.scopeId));
+        self.set(new SocketAddrV6(held.ip, newPort, held.flowinfo, held.scopeId));
     }
 
     /**
@@ -93,7 +89,7 @@ public final class SocketAddrV6 implements Comparable<SocketAddrV6> {
     @Rust(value = "core::net::SocketAddrV6::set_flowinfo", adapted = "the &mut self is the Place that holds the value")
     public static void setFlowinfo(Place<SocketAddrV6> self, int newFlowinfo) {
         SocketAddrV6 held = self.get();
-        self.set(new_(held.ip, held.port, newFlowinfo, held.scopeId));
+        self.set(new SocketAddrV6(held.ip, held.port, newFlowinfo, held.scopeId));
     }
 
     /**
@@ -103,7 +99,7 @@ public final class SocketAddrV6 implements Comparable<SocketAddrV6> {
     @Rust(value = "core::net::SocketAddrV6::set_scope_id", adapted = "the &mut self is the Place that holds the value")
     public static void setScopeId(Place<SocketAddrV6> self, int newScopeId) {
         SocketAddrV6 held = self.get();
-        self.set(new_(held.ip, held.port, held.flowinfo, newScopeId));
+        self.set(new SocketAddrV6(held.ip, held.port, held.flowinfo, newScopeId));
     }
 
     /**

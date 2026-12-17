@@ -100,9 +100,6 @@ public final class HashMapI32<V> implements IntoIterator<Tuple2<Integer, V>, Has
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashMapI32() {
-    }
-
     /** The entries in the key type's order, as {@code {k: v, ...}}. Not a Rust function. */
     public String sorted() {
         var keys = new java.util.ArrayList<>(map.keySet());
@@ -118,9 +115,9 @@ public final class HashMapI32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     /**
      * {@code std::collections::HashMap::new}: {@code impl<K, V> fn() -> std::collections::HashMap<K, V, RandomState>}.
      */
-    @Rust(value = "#new", part = "HashMap<i32>", adapted = "RandomState is the only hasher; a static method of a class generic in V declares V itself")
-    public static <V> HashMapI32<V> new_() {
-        return new HashMapI32<>();
+    @Rust(value = "#new", part = "HashMap<i32>", adapted = "RandomState is the only hasher")
+    public HashMapI32() {
+        // An empty map.
     }
 
     /**

@@ -158,7 +158,7 @@ class RustKernelEmitterTest {
                 class Kernels {
                     private static long drain(BinaryHeapI32 heap) { return heap.intoSortedVec().len(); }
                     public static long run(int x) {
-                        BinaryHeapI32 heap = BinaryHeapI32.new_();
+                        BinaryHeapI32 heap = new BinaryHeapI32();
                         heap.push(x);
                         return drain(heap);
                     }

@@ -49,6 +49,9 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Instant and SystemTime (D-2026-12-16-21), rust-src 1.94.1: std/src/time.rs; std/src/sys/pal/windows/time.rs (an Instant is
+  a Duration, a SystemTime a FILETIME; `checked_sub_instant` takes one tick of the counter as no difference) and
+  std/src/sys/pal/unix/time.rs (`Timespec`, i64 seconds and nanoseconds, for both).
 - Once, OnceLock, Condvar and Barrier (D-2026-12-16-19), rust-src 1.94.1: std/src/sync/once.rs, once_lock.rs (`initialize`
   uses `call_once_force`, so a function that failed is followed by the next one), poison/condvar.rs (`wait_timeout_while`
   measures from its start), barrier.rs (the thread that completes the group is the leader).

@@ -22,8 +22,6 @@ public final class SyncOnce {
     private volatile int state = INCOMPLETE;    // written with the lock held
     private Thread runner;                      // the thread whose function runs
 
-    private SyncOnce() {}
-
     private void call(boolean force, Consumer<OnceState> f) {
         if (state == COMPLETE) return;
         boolean poisoned;
@@ -77,8 +75,8 @@ public final class SyncOnce {
      * {@code std::sync::Once::new}.
      */
     @Rust(value = "std::sync::Once::new")
-    public static SyncOnce new_() {
-        return new SyncOnce();
+    public SyncOnce() {
+        // It has not run yet.
     }
 
     /**

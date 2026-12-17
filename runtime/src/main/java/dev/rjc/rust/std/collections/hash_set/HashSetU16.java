@@ -84,9 +84,6 @@ public final class HashSetU16 implements IntoIterator<Character, HashSetIntoIter
         if (bucketsFor(least) < buckets) table(least);
     }
 
-    private HashSetU16() {
-    }
-
     /** The elements in {@code u16}'s order, as a sorted Debug list. Not a Rust function. */
     public String sorted() {
         var ordered = new java.util.ArrayList<>(set);
@@ -103,8 +100,8 @@ public final class HashSetU16 implements IntoIterator<Character, HashSetIntoIter
      * {@code std::collections::HashSet::new}: {@code impl<T> fn() -> std::collections::HashSet<T, RandomState>}.
      */
     @Rust(value = "#new", part = "HashSet<u16>", adapted = "RandomState is the only hasher")
-    public static HashSetU16 new_() {
-        return new HashSetU16();
+    public HashSetU16() {
+        // An empty set.
     }
 
     /**

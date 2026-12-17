@@ -231,6 +231,11 @@ class Translation:
     def status(self):
         return "none" if self.reasons else "partial" if self.notes else "exact"
 
+    @property
+    def row_name(self):
+        """The name in the table of native functions, where a constructor is <init>."""
+        return "<init>" if self.constructor else self.name
+
     def java(self, owner=""):
         if self.reasons:
             return ""
@@ -529,11 +534,15 @@ class Translator:
             out.notes.append("self by value: the call consumes the receiver")
         for parameter, kind in signature.parameters:
             out.parameters.append((java_name(parameter) if parameter != "_" else "value", self.java(kind, out, generics)))
-        if signature.result is not None:
-            out.result = self.java(signature.result, out, generics)
         returns_self = signature.result is not None and signature.result.kind == "generic" and signature.result.name == "Self"
-        if method and name == "new" and out.static and returns_self and not primitive_owner:
+        # Also a `new` whose result is written as the type itself.
+        owner = identifier.rsplit("::", 1)[0]
+        returns_owner = signature.result is not None and signature.result.kind == "path" and signature.result.name in (owner, owner.rsplit("::", 1)[-1])
+        if method and name == "new" and out.static and (returns_self or returns_owner) and not primitive_owner:
             out.constructor, out.static = True, False
+            out.result = self.self_java                 # what `new` makes is the class itself, also one of an element type
+        elif signature.result is not None:
+            out.result = self.java(signature.result, out, generics)
         out.name = java_name(name)
         # A parameter bounded by Ord or PartialOrd compares as a Java Comparable.
         out.type_parameters = [parameter + (f" extends Iterator<{self.iterated[parameter]}, {parameter}>" if parameter in self.iterated

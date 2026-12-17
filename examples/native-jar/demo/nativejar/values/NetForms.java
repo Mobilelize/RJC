@@ -29,7 +29,7 @@ public final class NetForms {
         if (ip.isBroadcast()) kinds |= 32;
         if (ip.isDocumentation()) kinds |= 64;
         byte[] octets = ip.octets();
-        Ipv4Addr turned = Ipv4Addr.new_(octets[3], octets[2], octets[1], octets[0]);
+        Ipv4Addr turned = new Ipv4Addr(octets[3], octets[2], octets[1], octets[0]);
         if (!Ipv4Addr.fromOctets(octets).eq(ip)) return -1;
         return (long) kinds << 32 | turned.toBits() & 0xffffffffL;
     }
@@ -73,9 +73,9 @@ public final class NetForms {
     }
 
     public static long parts(int bits, char port, int flow) {
-        Place<SocketAddrV4> first = Place.holding(SocketAddrV4.new_(Ipv4Addr.LOCALHOST, port));
+        Place<SocketAddrV4> first = Place.holding(new SocketAddrV4(Ipv4Addr.LOCALHOST, port));
         SocketAddrV4.setIp(first, Ipv4Addr.fromBits(bits));
-        Place<SocketAddrV6> second = Place.holding(SocketAddrV6.new_(first.get().ip().toIpv6Mapped(), port, flow, 1));
+        Place<SocketAddrV6> second = Place.holding(new SocketAddrV6(first.get().ip().toIpv6Mapped(), port, flow, 1));
         SocketAddrV6.setPort(second, (char) (second.get().port() + 1));
         SocketAddrV6.setFlowinfo(second, second.get().flowinfo() * 3);
         SocketAddrV6.setScopeId(second, flow);

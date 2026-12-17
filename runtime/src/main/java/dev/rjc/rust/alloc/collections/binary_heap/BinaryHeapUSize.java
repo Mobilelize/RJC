@@ -138,8 +138,8 @@ public final class BinaryHeapUSize implements IntoIterator<Long, BinaryHeapIntoI
      * {@code alloc::collections::BinaryHeap::new}: {@code impl<T> const fn() -> BinaryHeap<T>}.
      */
     @Rust(value = "#new", part = "BinaryHeap<usize>")
-    public static BinaryHeapUSize new_() {
-        return new BinaryHeapUSize(0);
+    public BinaryHeapUSize() {
+        this(0);
     }
 
     /**

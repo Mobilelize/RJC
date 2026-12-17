@@ -62,7 +62,7 @@ public final class FunctionSources {
         long answer = (range.start() * 1000L + range.end()) * 1000 + bytes.start() * 300L + bytes.end();
         Bound<Integer> bound = kind == 0 ? Bound.included(first) : kind == 1 ? Bound.excluded(first) : Bound.unbounded();
         Bound<Integer> moved = bound.map(value -> value * 2 + last);
-        BTreeSetI32 values = BTreeSetI32.new_();
+        BTreeSetI32 values = new BTreeSetI32();
         for (int index = -10; index < 50; index++) values.insert(index);
         Bound<Integer> open = Bound.unbounded();
         BTreeSetRange<Integer> within = values.range(new Tuple2<>(moved, open));
