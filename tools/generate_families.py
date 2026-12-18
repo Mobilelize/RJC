@@ -4053,14 +4053,14 @@ final class RustIntrinsic {{
     private static final Set<String> LENDING = new java.util.HashSet<>(), CHAINED = new java.util.HashSet<>();
 
     static {{
-        var parameter = java.util.regex.Pattern.compile("\\\\ba(\\\\d+): &(?:'\\\\w+ )?(?!mut\\\\b|'|\\\\[|str\\\\b)");
+        var parameter = java.util.regex.Pattern.compile("\\\\ba(\\\\d+): (?:Shown|&(?:'\\\\w+ )?(?!mut\\\\b|'|\\\\[|str\\\\b))");
         for (var intrinsic : VALUES) {{
             int body = intrinsic.rustSource.indexOf(" {{\\n");
             if (body < 0) continue;
             if (intrinsic.rustSource.startsWith(") -> &T", body - 7) || intrinsic.rustSource.startsWith(") -> &'a T", body - 10)) LENDING.add(intrinsic.rustName);
             int result = intrinsic.rustSource.lastIndexOf(") -> ", body);
             if (intrinsic.rustSource.startsWith(") -> Result<&T, ", result)) LENDING.add(intrinsic.rustName);
-            if (intrinsic.rustSource.startsWith(") -> &mut std::", result) || intrinsic.rustSource.startsWith(") -> Result<&mut std::", result)) CHAINED.add(intrinsic.rustName);
+            if (intrinsic.rustSource.startsWith(") -> &mut std::", result) || intrinsic.rustSource.startsWith(") -> Result<&'a mut std::", result) || intrinsic.rustSource.startsWith(") -> Result<&mut std::", result)) CHAINED.add(intrinsic.rustName);
             var matcher = parameter.matcher(intrinsic.rustSource).region(0, body);
             while (matcher.find()) SHARED.computeIfAbsent(intrinsic.rustName, name -> new java.util.HashSet<>()).add(Integer.parseInt(matcher.group(1)));
         }}
@@ -4697,7 +4697,7 @@ def direct(path, text):
     return NEGATED.sub(lambda match: f"({match.group(1)} {OPPOSITE[match.group(2)]} {match.group(3)})", text)
 
 
-COMMON_WORDS = tuple(f"{LIBRARY}.std.{module}" for module in ("env", "ffi", "fs", "io", "net", "path", "process"))
+COMMON_WORDS = tuple(f"{LIBRARY}.std.{module}" for module in ("env", "ffi", "fs", "io", "net", "path", "process")) + (f"{LIBRARY}.core.fmt",)
 
 
 def layout(expected, types):
@@ -4821,7 +4821,8 @@ def main():
         import generate_process
         import generate_lazy
         import generate_cstring
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring)]
+        import generate_fmt
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
@@ -4930,6 +4931,9 @@ def main():
         types.update(threads.rust_types)
         types.update(panics.rust_types)
         for family in later:
+            for name in family.rust_types.keys() & types.keys():
+                if types[name] != family.rust_types[name]:
+                    raise ValueError(f"two classes are named {name}: {types[name]} and {family.rust_types[name]}")
             types.update(family.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)

@@ -5,12 +5,12 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `48a0cb4`: files, sockets and starting programs (D-2026-12-17-03 to -05) are in it.
-- **Uncommitted, finished:** lazy values and the strings of C (D-2026-12-17-06 in [ARCHITECTURE.md](ARCHITECTURE.md)): `generate_lazy.py`, `generate_cstring.py`.
-  Example `examples/native-jar/demo/nativejar/values/LazyCStrings.java`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 573 tests, 0 failed, 5m 35s. After it only
+- Branch `guarantees`, last commit `a19118a`: lazy values and the strings of C (D-2026-12-17-06) are in it.
+- **Uncommitted, finished:** printing as Rust does (D-2026-12-17-07 in [ARCHITECTURE.md](ARCHITECTURE.md)): `generate_fmt.py`, `generate_fmt_cases.py`, `runtime/support/fmt`.
+  Example `examples/native-jar/demo/nativejar/values/Printing.java`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 575 tests, 0 failed, 5m 27s. After it only
   documentation changed.
-- 11,526 members can be called from native code. Every function that the generated Java classes provide has a
+- 11,572 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
 - Not run yet: files, sockets and programs on Unix, symbolic links (Windows wants a privilege).
 - No speed was measured in the rounds of 2026-12-16.
@@ -31,7 +31,7 @@ their reason.
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** the builders of `core::fmt` (`DebugStruct`, `DebugTuple`, `DebugList`, `DebugSet`, `DebugMap`) with `Formatter`, so that a Java class can print as Rust does.
+**Suggested next step:** `Fmt.format` in native code: a constant format text becomes Rust's `format!`, checked by rustc. Then Debug for records of the program, as `#[derive(Debug)]`.
 The full gate reads and writes much on the disk: run it once, at the end of a round.
 A new module of rules is named once, in the list `later` in `generate_families.main()`.
 

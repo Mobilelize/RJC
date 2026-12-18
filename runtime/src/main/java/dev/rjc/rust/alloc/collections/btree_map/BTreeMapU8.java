@@ -72,7 +72,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
         for (var entry : map.entrySet()) {
             if (text.length() > 1) text.append(", ");
             Byte key = entry.getKey();
-            text.append((key & 0xff)).append(": ").append(entry.getValue());
+            text.append((key & 0xff)).append(": ").append(dev.rjc.runtime.support.fmt.Shown.text(entry.getValue()));
         }
         return text.append('}').toString();
     }

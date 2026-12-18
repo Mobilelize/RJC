@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 6085 | provided | has a Java counterpart (@Rust) |
+| 6159 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7314 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7300 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 1603 | open | stable, safe, on every target, no Java counterpart yet |
+| 1543 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -111,6 +111,18 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::ffi::CStr` | 7 of 10 | 7 of 13 |
 | `core::ffi::FromBytesUntilNulError` | 0 of 0 | 0 of 0 |
 | `core::ffi::FromBytesWithNulError` | 0 of 0 | 2 of 2 |
+| `core::fmt::Alignment` | 3 of 3 | 3 of 3 |
+| `core::fmt::Debug` | 1 of 1 | 1 of 1 |
+| `core::fmt::DebugList` | 4 of 4 | 4 of 5 |
+| `core::fmt::DebugMap` | 6 of 6 | 6 of 8 |
+| `core::fmt::DebugSet` | 4 of 4 | 4 of 5 |
+| `core::fmt::DebugStruct` | 3 of 3 | 3 of 4 |
+| `core::fmt::DebugTuple` | 3 of 3 | 3 of 4 |
+| `core::fmt::Display` | 1 of 1 | 1 of 1 |
+| `core::fmt::Error` | 0 of 0 | 0 of 0 |
+| `core::fmt::Formatter` | 17 of 18 | 17 of 22 |
+| `core::fmt::FromFn` | 0 of 0 | 0 of 0 |
+| `core::fmt::Write` | 3 of 3 | 3 of 3 |
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
 | `core::iter::Cloned` | 0 of 0 | 0 of 0 |
 | `core::iter::Copied` | 0 of 0 | 0 of 0 |
@@ -2165,6 +2177,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::ffi::NulError` | `dev.rjc.rust.alloc.ffi.NulError` |  |
 | `alloc::ffi::NulError::into_vec` | `dev.rjc.rust.alloc.ffi.NulError.intoVec` | part: alloc::ffi::NulError |
 | `alloc::ffi::NulError::nul_position` | `dev.rjc.rust.alloc.ffi.NulError.nulPosition` | part: alloc::ffi::NulError |
+| `alloc::fmt::format` | `dev.rjc.rust.core.fmt.Fmt.format` | part: core::fmt::Fmt; adapted: Rust's format_args! is the format text and its values, which Java reads when it runs; an owned Rust String is a RustString |
 | `alloc::rc::Rc` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `alloc::rc::Rc::downgrade` | `dev.rjc.rust.alloc.rc.Rc.downgrade` |  |
 | `alloc::rc::Rc::get_mut` | `dev.rjc.rust.alloc.rc.Rc.getMut` | adapted: the &mut is a Place over the value |
@@ -3295,6 +3308,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ffi.CStr.eq` | part: core::ffi::CStr |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError.eq` | part: core::ffi::FromBytesUntilNulError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ffi.FromBytesWithNulError.eq` | part: core::ffi::FromBytesWithNulError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.fmt.FmtError.eq` | part: core::fmt::Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.AddrParseError.eq` | part: core::net::AddrParseError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.IpAddr.eq` | part: core::net::IpAddr |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.Ipv4Addr.eq` | part: core::net::Ipv4Addr |
@@ -4037,6 +4051,66 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
 | `core::ffi::FromBytesWithNulError::InteriorNul` | `dev.rjc.rust.core.ffi.FromBytesWithNulError.interiorNul` | adapted: a variant of Rust's enum, asked for by a function; - |
 | `core::ffi::FromBytesWithNulError::NotNulTerminated` | `dev.rjc.rust.core.ffi.FromBytesWithNulError.isNotNulTerminated` | adapted: a variant of Rust's enum, asked for by a function; - |
+| `core::fmt::Alignment` | `dev.rjc.rust.core.fmt.Alignment` |  |
+| `core::fmt::Alignment::Center` | `dev.rjc.rust.core.fmt.Alignment.Center` |  |
+| `core::fmt::Alignment::Left` | `dev.rjc.rust.core.fmt.Alignment.Left` |  |
+| `core::fmt::Alignment::Right` | `dev.rjc.rust.core.fmt.Alignment.Right` |  |
+| `core::fmt::Debug` | `dev.rjc.rust.core.fmt.Debug` |  |
+| `core::fmt::Debug::fmt` | `dev.rjc.rust.core.fmt.Debug.debug` | part: core::fmt::Debug; adapted: Rust calls the method fmt, as that of the other formatting traits |
+| `core::fmt::DebugList` | `dev.rjc.rust.core.fmt.DebugList` |  |
+| `core::fmt::DebugList::entries` | `dev.rjc.rust.core.fmt.DebugList.entries` | part: core::fmt::DebugList |
+| `core::fmt::DebugList::entry` | `dev.rjc.rust.core.fmt.DebugList.entry` | part: core::fmt::DebugList; adapted: &dyn Debug is any object: one that implements Debug, a value of the library or of Java |
+| `core::fmt::DebugList::finish` | `dev.rjc.rust.core.fmt.DebugList.finish` | part: core::fmt::DebugList |
+| `core::fmt::DebugList::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugList.finishNonExhaustive` | part: core::fmt::DebugList |
+| `core::fmt::DebugMap` | `dev.rjc.rust.core.fmt.DebugMap` |  |
+| `core::fmt::DebugMap::entries` | `dev.rjc.rust.core.fmt.DebugMap.entries` | part: core::fmt::DebugMap |
+| `core::fmt::DebugMap::entry` | `dev.rjc.rust.core.fmt.DebugMap.entry` | part: core::fmt::DebugMap; adapted: &dyn Debug is any object: one that implements Debug, a value of the library or of Java |
+| `core::fmt::DebugMap::finish` | `dev.rjc.rust.core.fmt.DebugMap.finish` | part: core::fmt::DebugMap |
+| `core::fmt::DebugMap::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugMap.finishNonExhaustive` | part: core::fmt::DebugMap |
+| `core::fmt::DebugMap::key` | `dev.rjc.rust.core.fmt.DebugMap.key` | part: core::fmt::DebugMap; adapted: &dyn Debug is any object: one that implements Debug, a value of the library or of Java |
+| `core::fmt::DebugMap::value` | `dev.rjc.rust.core.fmt.DebugMap.value` | part: core::fmt::DebugMap; adapted: &dyn Debug is any object: one that implements Debug, a value of the library or of Java |
+| `core::fmt::DebugSet` | `dev.rjc.rust.core.fmt.DebugSet` |  |
+| `core::fmt::DebugSet::entries` | `dev.rjc.rust.core.fmt.DebugSet.entries` | part: core::fmt::DebugSet |
+| `core::fmt::DebugSet::entry` | `dev.rjc.rust.core.fmt.DebugSet.entry` | part: core::fmt::DebugSet; adapted: &dyn Debug is any object: one that implements Debug, a value of the library or of Java |
+| `core::fmt::DebugSet::finish` | `dev.rjc.rust.core.fmt.DebugSet.finish` | part: core::fmt::DebugSet |
+| `core::fmt::DebugSet::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugSet.finishNonExhaustive` | part: core::fmt::DebugSet |
+| `core::fmt::DebugStruct` | `dev.rjc.rust.core.fmt.DebugStruct` |  |
+| `core::fmt::DebugStruct::field` | `dev.rjc.rust.core.fmt.DebugStruct.field` | part: core::fmt::DebugStruct; adapted: &dyn Debug is any object: one that implements Debug, a value of the library or of Java |
+| `core::fmt::DebugStruct::finish` | `dev.rjc.rust.core.fmt.DebugStruct.finish` | part: core::fmt::DebugStruct |
+| `core::fmt::DebugStruct::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugStruct.finishNonExhaustive` | part: core::fmt::DebugStruct |
+| `core::fmt::DebugTuple` | `dev.rjc.rust.core.fmt.DebugTuple` |  |
+| `core::fmt::DebugTuple::field` | `dev.rjc.rust.core.fmt.DebugTuple.field` | part: core::fmt::DebugTuple; adapted: &dyn Debug is any object: one that implements Debug, a value of the library or of Java |
+| `core::fmt::DebugTuple::finish` | `dev.rjc.rust.core.fmt.DebugTuple.finish` | part: core::fmt::DebugTuple |
+| `core::fmt::DebugTuple::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugTuple.finishNonExhaustive` | part: core::fmt::DebugTuple |
+| `core::fmt::Display` | `dev.rjc.rust.core.fmt.Display` |  |
+| `core::fmt::Display::fmt` | `dev.rjc.rust.core.fmt.Display.display` | part: core::fmt::Display; adapted: Rust calls the method fmt, as that of the other formatting traits |
+| `core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
+| `core::fmt::Formatter` | `dev.rjc.rust.core.fmt.Formatter` |  |
+| `core::fmt::Formatter::align` | `dev.rjc.rust.core.fmt.Formatter.align` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::alternate` | `dev.rjc.rust.core.fmt.Formatter.alternate` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::debug_list` | `dev.rjc.rust.core.fmt.Formatter.debugList` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::debug_map` | `dev.rjc.rust.core.fmt.Formatter.debugMap` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::debug_set` | `dev.rjc.rust.core.fmt.Formatter.debugSet` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::debug_struct` | `dev.rjc.rust.core.fmt.Formatter.debugStruct` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::debug_tuple` | `dev.rjc.rust.core.fmt.Formatter.debugTuple` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::fill` | `dev.rjc.rust.core.fmt.Formatter.fill` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::pad` | `dev.rjc.rust.core.fmt.Formatter.pad` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::pad_integral` | `dev.rjc.rust.core.fmt.Formatter.padIntegral` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::precision` | `dev.rjc.rust.core.fmt.Formatter.precision` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::sign_aware_zero_pad` | `dev.rjc.rust.core.fmt.Formatter.signAwareZeroPad` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::sign_minus` | `dev.rjc.rust.core.fmt.Formatter.signMinus` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::sign_plus` | `dev.rjc.rust.core.fmt.Formatter.signPlus` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::width` | `dev.rjc.rust.core.fmt.Formatter.width` | part: core::fmt::Formatter |
+| `core::fmt::Formatter::write_fmt` | `dev.rjc.rust.core.fmt.Formatter.writeFmt` | part: core::fmt::Formatter; adapted: Rust's format_args! is the format text and its values, which Java reads when it runs |
+| `core::fmt::Formatter::write_str` | `dev.rjc.rust.core.fmt.Formatter.writeStr` | part: core::fmt::Formatter |
+| `core::fmt::FromFn` | `dev.rjc.rust.core.fmt.FmtFromFn` |  |
+| `core::fmt::Write` | `dev.rjc.rust.core.fmt.FmtWrite` |  |
+| `core::fmt::Write::write_char` | `dev.rjc.rust.core.fmt.Formatter.writeChar` | part: core::fmt::Formatter |
+| `core::fmt::Write::write_char` | `dev.rjc.rust.core.fmt.FmtWrite.writeChar` | part: core::fmt::Write |
+| `core::fmt::Write::write_fmt` | `dev.rjc.rust.core.fmt.FmtWrite.writeFmt` | part: core::fmt::Write; adapted: Rust's format_args! is the format text and its values, which Java reads when it runs |
+| `core::fmt::Write::write_str` | `dev.rjc.rust.core.fmt.FmtWrite.writeStr` | part: core::fmt::Write |
+| `core::fmt::from_fn` | `dev.rjc.rust.core.fmt.Fmt.fromFn` | part: core::fmt::Fmt; adapted: a Java class has no type parameter for its lambda |
+| `core::fmt::write` | `dev.rjc.rust.core.fmt.Fmt.write` | part: core::fmt::Fmt; adapted: Rust's format_args! is the format text and its values, which Java reads when it runs |
 | `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | adapted: the JVM has no such barrier: there the value is returned and the JIT may see through it |
 | `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` |  |
 | `core::hint::spin_loop` | `dev.rjc.rust.core.hint.Hint.spinLoop` | adapted: Java 8 has no such hint: on the JVM this does nothing |
@@ -8418,6 +8492,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
 | `impl core::clone::Clone for core::ffi::FromBytesUntilNulError` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError` |  |
 | `impl core::clone::Clone for core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
+| `impl core::clone::Clone for core::fmt::Alignment` | `dev.rjc.rust.core.fmt.Alignment` |  |
+| `impl core::clone::Clone for core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
 | `impl core::clone::Clone for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::clone::Clone for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
 | `impl core::clone::Clone for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
@@ -8546,6 +8622,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::ffi::CStr` | `dev.rjc.rust.core.ffi.CStr` |  |
 | `impl core::cmp::Eq for core::ffi::FromBytesUntilNulError` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError` |  |
 | `impl core::cmp::Eq for core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
+| `impl core::cmp::Eq for core::fmt::Alignment` | `dev.rjc.rust.core.fmt.Alignment` |  |
+| `impl core::cmp::Eq for core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
 | `impl core::cmp::Eq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
 | `impl core::cmp::Eq for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::cmp::Eq for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
@@ -8670,6 +8748,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for core::ffi::CStr` | `dev.rjc.rust.core.ffi.CStr` |  |
 | `impl core::cmp::PartialEq for core::ffi::FromBytesUntilNulError` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError` |  |
 | `impl core::cmp::PartialEq for core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
+| `impl core::cmp::PartialEq for core::fmt::Alignment` | `dev.rjc.rust.core.fmt.Alignment` |  |
+| `impl core::cmp::PartialEq for core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
 | `impl core::cmp::PartialEq for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
 | `impl core::cmp::PartialEq for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::cmp::PartialEq for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
@@ -9210,6 +9290,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Debug for core::ffi::CStr` | `dev.rjc.rust.core.ffi.CStr` |  |
 | `impl core::fmt::Debug for core::ffi::FromBytesUntilNulError` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError` |  |
 | `impl core::fmt::Debug for core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
+| `impl core::fmt::Debug for core::fmt::Alignment` | `dev.rjc.rust.core.fmt.Alignment` |  |
+| `impl core::fmt::Debug for core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
+| `impl core::fmt::Debug for core::fmt::FromFn<F>` | `dev.rjc.rust.core.fmt.FmtFromFn` |  |
 | `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::fmt::Debug for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::fmt::Debug for std::process::Child` | `dev.rjc.rust.std.process.Child` |  |
@@ -9233,6 +9316,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for core::cell::RefMut<'_, T>` | `dev.rjc.rust.core.cell.RefMut` |  |
 | `impl core::fmt::Display for core::ffi::FromBytesUntilNulError` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError` |  |
 | `impl core::fmt::Display for core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
+| `impl core::fmt::Display for core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
+| `impl core::fmt::Display for core::fmt::FromFn<F>` | `dev.rjc.rust.core.fmt.FmtFromFn` |  |
 | `impl core::fmt::Display for core::net::AddrParseError` | `dev.rjc.rust.core.net.AddrParseError` |  |
 | `impl core::fmt::Display for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::fmt::Display for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
@@ -9264,6 +9349,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for std::sync::mpsc::TrySendError<T>` | `dev.rjc.rust.std.sync.mpsc.TrySendError` |  |
 | `impl core::fmt::Display for std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
 | `impl core::fmt::Display for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
+| `impl core::fmt::Write for core::fmt::Formatter<'_>` | `dev.rjc.rust.core.fmt.Formatter` |  |
 | `impl core::hash::Hash for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::hash::Hash for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::hash::Hash for core::any::TypeId` | `dev.rjc.rust.core.any.TypeId` |  |
@@ -10028,6 +10114,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::marker::Copy for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::marker::Copy for core::any::TypeId` | `dev.rjc.rust.core.any.TypeId` |  |
 | `impl core::marker::Copy for core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
+| `impl core::marker::Copy for core::fmt::Alignment` | `dev.rjc.rust.core.fmt.Alignment` |  |
+| `impl core::marker::Copy for core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
 | `impl core::marker::Copy for core::panic::Location<'a>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::marker::Copy for std::fs::FileTimes` | `dev.rjc.rust.std.fs.FileTimes` |  |
 | `impl core::marker::Copy for std::fs::FileType` | `dev.rjc.rust.std.fs.FileType` |  |
@@ -16704,6 +16792,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::ffi::IntoStringError::utf8_error` | `dev.rjc.rust.alloc.ffi.IntoStringError.utf8Error` | `Utf8Error()` | `Utf8Error()` | same |
 | `alloc::ffi::NulError::into_vec` | `dev.rjc.rust.alloc.ffi.NulError.intoVec` | `VecU8()` | `VecU8()` | same |
 | `alloc::ffi::NulError::nul_position` | `dev.rjc.rust.alloc.ffi.NulError.nulPosition` | `long()` | `long()` | same |
+| `alloc::fmt::format` | `dev.rjc.rust.core.fmt.Fmt.format` | `no rule: Arguments: no Java class is tagged for this Rust type` | `RustString(String, Object...)` | differs, stated |
 | `alloc::rc::Rc::downgrade` | `dev.rjc.rust.alloc.rc.Rc.downgrade` | `RcWeak<T>(Rc<T>)` | `RcWeak<T>(Rc<T>)` | same |
 | `alloc::rc::Rc::get_mut` | `dev.rjc.rust.alloc.rc.Rc.getMut` | `Option<T>(Rc<T>)` | `Option<Place<T>>(Rc<T>)` | differs, stated |
 | `alloc::rc::Rc::into_inner` | `dev.rjc.rust.alloc.rc.Rc.intoInner` | `Option<T>(Rc<T>)` | `Option<T>(Rc<T>)` | same |
@@ -17687,6 +17776,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ffi.CStr.eq` | `boolean(CStr)` | `boolean(CStr)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError.eq` | `boolean(FromBytesUntilNulError)` | `boolean(FromBytesUntilNulError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ffi.FromBytesWithNulError.eq` | `boolean(FromBytesWithNulError)` | `boolean(FromBytesWithNulError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.fmt.FmtError.eq` | `boolean(FmtError)` | `boolean(FmtError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.AddrParseError.eq` | `boolean(AddrParseError)` | `boolean(AddrParseError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.IpAddr.eq` | `boolean(IpAddr)` | `boolean(IpAddr)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.Ipv4Addr.eq` | `boolean(Ipv4Addr)` | `boolean(Ipv4Addr)` | same |
@@ -18504,6 +18594,51 @@ the method or its class; an unstated difference fails the gate.
 | `core::ffi::CStr::to_bytes` | `dev.rjc.rust.core.ffi.CStr.toBytes` | `SliceU8()` | `SliceU8()` | same |
 | `core::ffi::CStr::to_bytes_with_nul` | `dev.rjc.rust.core.ffi.CStr.toBytesWithNul` | `SliceU8()` | `SliceU8()` | same |
 | `core::ffi::CStr::to_str` | `dev.rjc.rust.core.ffi.CStr.toStr` | `Result<String, Utf8Error>()` | `Result<String,Utf8Error>()` | same |
+| `core::fmt::Debug::fmt` | `dev.rjc.rust.core.fmt.Debug.debug` | `Result<Tuple0, FmtError>(Formatter)` | `Result<Tuple0,FmtError>(Formatter)` | same |
+| `core::fmt::DebugList::entries` | `dev.rjc.rust.core.fmt.DebugList.entries` | `DebugList(IntoIterator<D, I>)` | `DebugList(IntoIterator<D,I>)` | same |
+| `core::fmt::DebugList::entry` | `dev.rjc.rust.core.fmt.DebugList.entry` | `no rule: dyn fmt::Debug: trait object` | `DebugList(Object)` | differs, stated |
+| `core::fmt::DebugList::finish` | `dev.rjc.rust.core.fmt.DebugList.finish` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugList::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugList.finishNonExhaustive` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugMap::entries` | `dev.rjc.rust.core.fmt.DebugMap.entries` | `DebugMap(IntoIterator<Tuple2<K, V>, I>)` | `DebugMap(IntoIterator<Tuple2<K,V>,I>)` | same |
+| `core::fmt::DebugMap::entry` | `dev.rjc.rust.core.fmt.DebugMap.entry` | `no rule: dyn fmt::Debug: trait object; dyn fmt::Debug: trait object` | `DebugMap(Object, Object)` | differs, stated |
+| `core::fmt::DebugMap::finish` | `dev.rjc.rust.core.fmt.DebugMap.finish` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugMap::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugMap.finishNonExhaustive` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugMap::key` | `dev.rjc.rust.core.fmt.DebugMap.key` | `no rule: dyn fmt::Debug: trait object` | `DebugMap(Object)` | differs, stated |
+| `core::fmt::DebugMap::value` | `dev.rjc.rust.core.fmt.DebugMap.value` | `no rule: dyn fmt::Debug: trait object` | `DebugMap(Object)` | differs, stated |
+| `core::fmt::DebugSet::entries` | `dev.rjc.rust.core.fmt.DebugSet.entries` | `DebugSet(IntoIterator<D, I>)` | `DebugSet(IntoIterator<D,I>)` | same |
+| `core::fmt::DebugSet::entry` | `dev.rjc.rust.core.fmt.DebugSet.entry` | `no rule: dyn fmt::Debug: trait object` | `DebugSet(Object)` | differs, stated |
+| `core::fmt::DebugSet::finish` | `dev.rjc.rust.core.fmt.DebugSet.finish` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugSet::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugSet.finishNonExhaustive` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugStruct::field` | `dev.rjc.rust.core.fmt.DebugStruct.field` | `no rule: dyn fmt::Debug: trait object` | `DebugStruct(String, Object)` | differs, stated |
+| `core::fmt::DebugStruct::finish` | `dev.rjc.rust.core.fmt.DebugStruct.finish` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugStruct::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugStruct.finishNonExhaustive` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugTuple::field` | `dev.rjc.rust.core.fmt.DebugTuple.field` | `no rule: dyn fmt::Debug: trait object` | `DebugTuple(Object)` | differs, stated |
+| `core::fmt::DebugTuple::finish` | `dev.rjc.rust.core.fmt.DebugTuple.finish` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::DebugTuple::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugTuple.finishNonExhaustive` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
+| `core::fmt::Display::fmt` | `dev.rjc.rust.core.fmt.Display.display` | `Result<Tuple0, FmtError>(Formatter)` | `Result<Tuple0,FmtError>(Formatter)` | same |
+| `core::fmt::Formatter::align` | `dev.rjc.rust.core.fmt.Formatter.align` | `Option<Alignment>()` | `Option<Alignment>()` | same |
+| `core::fmt::Formatter::alternate` | `dev.rjc.rust.core.fmt.Formatter.alternate` | `boolean()` | `boolean()` | same |
+| `core::fmt::Formatter::debug_list` | `dev.rjc.rust.core.fmt.Formatter.debugList` | `DebugList()` | `DebugList()` | same |
+| `core::fmt::Formatter::debug_map` | `dev.rjc.rust.core.fmt.Formatter.debugMap` | `DebugMap()` | `DebugMap()` | same |
+| `core::fmt::Formatter::debug_set` | `dev.rjc.rust.core.fmt.Formatter.debugSet` | `DebugSet()` | `DebugSet()` | same |
+| `core::fmt::Formatter::debug_struct` | `dev.rjc.rust.core.fmt.Formatter.debugStruct` | `DebugStruct(String)` | `DebugStruct(String)` | same |
+| `core::fmt::Formatter::debug_tuple` | `dev.rjc.rust.core.fmt.Formatter.debugTuple` | `DebugTuple(String)` | `DebugTuple(String)` | same |
+| `core::fmt::Formatter::fill` | `dev.rjc.rust.core.fmt.Formatter.fill` | `int()` | `int()` | same |
+| `core::fmt::Formatter::pad` | `dev.rjc.rust.core.fmt.Formatter.pad` | `Result<Tuple0, FmtError>(String)` | `Result<Tuple0,FmtError>(String)` | same |
+| `core::fmt::Formatter::pad_integral` | `dev.rjc.rust.core.fmt.Formatter.padIntegral` | `Result<Tuple0, FmtError>(boolean, String, String)` | `Result<Tuple0,FmtError>(boolean, String, String)` | same |
+| `core::fmt::Formatter::precision` | `dev.rjc.rust.core.fmt.Formatter.precision` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::fmt::Formatter::sign_aware_zero_pad` | `dev.rjc.rust.core.fmt.Formatter.signAwareZeroPad` | `boolean()` | `boolean()` | same |
+| `core::fmt::Formatter::sign_minus` | `dev.rjc.rust.core.fmt.Formatter.signMinus` | `boolean()` | `boolean()` | same |
+| `core::fmt::Formatter::sign_plus` | `dev.rjc.rust.core.fmt.Formatter.signPlus` | `boolean()` | `boolean()` | same |
+| `core::fmt::Formatter::width` | `dev.rjc.rust.core.fmt.Formatter.width` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::fmt::Formatter::write_fmt` | `dev.rjc.rust.core.fmt.Formatter.writeFmt` | `no rule: Arguments: no Java class is tagged for this Rust type` | `Result<Tuple0,FmtError>(String, Object...)` | differs, stated |
+| `core::fmt::Formatter::write_str` | `dev.rjc.rust.core.fmt.Formatter.writeStr` | `Result<Tuple0, FmtError>(String)` | `Result<Tuple0,FmtError>(String)` | same |
+| `core::fmt::Write::write_char` | `dev.rjc.rust.core.fmt.FmtWrite.writeChar` | `Result<Tuple0, FmtError>(int)` | `Result<Tuple0,FmtError>(int)` | same |
+| `core::fmt::Write::write_char` | `dev.rjc.rust.core.fmt.Formatter.writeChar` | `Result<Tuple0, FmtError>(int)` | `Result<Tuple0,FmtError>(int)` | same |
+| `core::fmt::Write::write_fmt` | `dev.rjc.rust.core.fmt.FmtWrite.writeFmt` | `no rule: Arguments: no Java class is tagged for this Rust type` | `Result<Tuple0,FmtError>(String, Object...)` | differs, stated |
+| `core::fmt::Write::write_str` | `dev.rjc.rust.core.fmt.FmtWrite.writeStr` | `Result<Tuple0, FmtError>(String)` | `Result<Tuple0,FmtError>(String)` | same |
+| `core::fmt::from_fn` | `dev.rjc.rust.core.fmt.Fmt.fromFn` | `FmtFromFn<Function<Formatter, Result<Tuple0, FmtError>>>(Function<Formatter, Result<Tuple0, FmtError>>)` | `FmtFromFn(Function<Formatter,Result<Tuple0,FmtError>>)` | differs, stated |
+| `core::fmt::write` | `dev.rjc.rust.core.fmt.Fmt.write` | `no rule: dyn Write: trait object; Arguments: no Java class is tagged for this Rust type` | `Result<Tuple0,FmtError>(FmtWrite, String, Object...)` | differs, stated |
 | `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | `T(T)` | `T(T)` | same |
 | `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` | `T(boolean, T, T)` | `T(boolean, T, T)` | same |
 | `core::hint::spin_loop` | `dev.rjc.rust.core.hint.Hint.spinLoop` | `void()` | `void()` | same |
@@ -26318,7 +26453,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1751 exactly and 3643 with notes; 14504 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1758 exactly and 3675 with notes; 14465 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -26341,10 +26476,10 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `int32x4_t` | 17 |
 | `int16x4_t` | 16 |
 | `int32x2_t` | 16 |
-| `core::fmt::Result` | 15 |
 | `float32x4_t` | 15 |
 | `__m512` | 14 |
 | `std::collections::HashSet` | 14 |
+| `Pin` | 13 |
 
 ## Tags the snapshot does not contain
 

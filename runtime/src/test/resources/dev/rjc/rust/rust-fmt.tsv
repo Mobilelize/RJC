@@ -1,0 +1,499 @@
+alloc::fmt::format	<> of 7i32	7
+alloc::fmt::format	<:5> of 7i32	    7
+alloc::fmt::format	<:^6>/ of 7i32	  7   !
+alloc::fmt::format	<:05> of 7i32	00007
+alloc::fmt::format	<:#05?> of 7i32	00007
+alloc::fmt::format	<:x> of 255i32	ff
+alloc::fmt::format	<:#X> of -2i8	0xFE
+alloc::fmt::format	<:o> of 10i64	12
+alloc::fmt::format	<:#010x> of 255i32	0x000000ff
+alloc::fmt::format	<:x?> of -2i8	fe
+alloc::fmt::format	<:#X?> of 10i64	0xA
+alloc::fmt::format	<> of 0.5f64	0.5
+alloc::fmt::format	<> of 1.5e-7f64	0.00000015
+alloc::fmt::format	<:?> of 0.5f64	0.5
+alloc::fmt::format	<:?> of 1.5e-7f64	1.5e-7
+alloc::fmt::format	<:.0> of 0.5f64	0
+alloc::fmt::format	<:.0> of 1.5e-7f64	0
+alloc::fmt::format	<:.2> of 0.5f64	0.50
+alloc::fmt::format	<:.2> of 1.5e-7f64	0.00
+alloc::fmt::format	<:.3?> of 0.5f64	0.500
+alloc::fmt::format	<:.3?> of 1.5e-7f64	0.000
+alloc::fmt::format	<:8.1>/ of 0.5f64	     0.5!
+alloc::fmt::format	<:8.1>/ of 1.5e-7f64	     0.0!
+alloc::fmt::format	<:<8.1>/ of 0.5f64	0.5     !
+alloc::fmt::format	<:<8.1>/ of 1.5e-7f64	0.0     !
+alloc::fmt::format	<:+08.2> of 0.5f64	+0000.50
+alloc::fmt::format	<:+08.2> of 1.5e-7f64	+0000.00
+alloc::fmt::format	<:e> of 0.5f64	5e-1
+alloc::fmt::format	<:e> of 1.5e-7f64	1.5e-7
+alloc::fmt::format	<:.1E> of 0.5f64	5.0E-1
+alloc::fmt::format	<:.1E> of 1.5e-7f64	1.5E-7
+alloc::fmt::format	<:08> of 0.5f64	000000.5
+alloc::fmt::format	<:08> of 1.5e-7f64	0.00000015
+alloc::fmt::format	<> of f64::NAN	NaN
+alloc::fmt::format	<:?> of f64::INFINITY	inf
+alloc::fmt::format	<:06> of f64::NEG_INFINITY	-00inf
+alloc::fmt::format	<:.2> of f64::NAN	NaN
+alloc::fmt::format	<:e> of f64::INFINITY	inf
+alloc::fmt::format	<:+6.1?>/ of f64::NEG_INFINITY	  -inf!
+alloc::fmt::format	<:?> of 0.1f32	0.1
+alloc::fmt::format	<:.9> of 16777216f32	16777216.000000000
+alloc::fmt::format	<:e> of 1e-10f32	1e-10
+alloc::fmt::format	<:.2e> of 1500i32	1.50e3
+alloc::fmt::format	<:+E> of -12345i64	-1.2345E4
+alloc::fmt::format	<> of ''	
+alloc::fmt::format	<:6>/ of 'abc'	abc   !
+alloc::fmt::format	<:>6>/ of 'én'''	  é\n"'!
+alloc::fmt::format	<:^7>/ of ''	       !
+alloc::fmt::format	<:.2> of 'abc'	ab
+alloc::fmt::format	<:é>5.1>/ of 'én'''	ééééé!
+alloc::fmt::format	<:#?> of ''	""
+alloc::fmt::format	<> of true	true
+alloc::fmt::format	<:6>/ of true	true  !
+alloc::fmt::format	<:.1> of true	t
+alloc::fmt::format	<> <0> <> of 1, 2	1 1 2
+alloc::fmt::format	<:> of 5	5
+core::fmt::Debug::fmt	<:?> of vec![255u8, 0]	[255, 0]
+core::fmt::Debug::fmt	<:?> of None::<i32>	None
+core::fmt::Debug::fmt	<:?> of ((), true)	((), true)
+core::fmt::Debug::fmt	<:?> of BTreeMap::from([(1i32, Some('a, b'))])	{1: Some("a, b")}
+core::fmt::Debug::fmt	<:?> of RefCell::new('t')	RefCell { value: "t" }
+core::fmt::Debug::fmt	<:?> of OnceLock::from(3)	OnceLock(3)
+core::fmt::Debug::fmt	<:?> of std::cmp::Ordering::Less	Less
+core::fmt::Debug::fmt	<:?> of std::path::Path::new('a/b')	"a/b"
+core::fmt::Debug::fmt	<:?> of 'x'.parse::<i32>().unwrap_err()	ParseIntError { kind: InvalidDigit }
+core::fmt::Debug::fmt	<:?> of u8::try_from(300i32).unwrap_err()	TryFromIntError(())
+core::fmt::Debug::fmt	<:?> of std::ffi::CString::new('a0').unwrap_err()	NulError(1, [97, 0])
+core::fmt::Debug::fmt	<:?> of std::io::Error::new(std::io::ErrorKind::Other, 'why')	Custom { kind: Other, error: "why" }
+core::fmt::Debug::fmt	<:?> of std::sync::mpsc::SendError(1)	SendError { .. }
+core::fmt::Debug::fmt	<:?> of [1i32, 2]	[1, 2]
+core::fmt::Debug::fmt	<:?> of BTreeMap::from([('k', [1])])	{"k": [1]}
+core::fmt::Debug::fmt	<:#?> of Vec::<i32>::new()	[]
+core::fmt::Debug::fmt	<:#?> of Ok::<_, ()>(Some('a'))	Ok(\n    Some(\n        "a",\n    ),\n)
+core::fmt::Debug::fmt	<:#?> of Point(1, 2.5)	Point {\n    x: 1,\n    y: 2.5,\n}
+core::fmt::Debug::fmt	<:#?> of BTreeSet::from([3i32, 4])	{\n    3,\n    4,\n}
+core::fmt::Debug::fmt	<:#?> of Mutex::new(1)	Mutex {\n    data: 1,\n    poisoned: false,\n    ..\n}
+core::fmt::Debug::fmt	<:#?> of std::num::Wrapping(3i32)	3
+core::fmt::Debug::fmt	<:#?> of Duration::from_nanos(1_500_000)	1.5ms
+core::fmt::Debug::fmt	<:#?> of std::net::Ipv4Addr::LOCALHOST	127.0.0.1
+core::fmt::Debug::fmt	<:#?> of ''.parse::<f64>().unwrap_err()	ParseFloatError {\n    kind: Empty,\n}
+core::fmt::Debug::fmt	<:#?> of 'x'.parse::<std::net::Ipv4Addr>().unwrap_err()	AddrParseError(\n    Ipv4,\n)
+core::fmt::Debug::fmt	<:#?> of std::ffi::CStr::from_bytes_with_nul(&[0, 1]).unwrap_err()	InteriorNul {\n    position: 0,\n}
+core::fmt::Debug::fmt	<:#?> of fmt::Error	Error
+core::fmt::Debug::fmt	<:#?> of std::alloc::Layout::from_size_align(1, 3).unwrap_err()	LayoutError
+core::fmt::Debug::fmt	<:#?> of ['a', 'b']	[\n    "a",\n    "b",\n]
+core::fmt::Debug::fmt	<:4?> of vec![1i32, -2]	[   1,   -2]
+core::fmt::Debug::fmt	<:4?> of &[1i32, 2][..]	[   1,    2]
+core::fmt::Debug::fmt	<:4?> of Err::<(), _>(1.5f64)	Err( 1.5)
+core::fmt::Debug::fmt	<:4?> of Line(Point(1, 2.0), Some(Point(3, -0.5)), 'l')	Line { from: Point { x:    1, y:  2.0 }, to: Some(Point { x:    3, y: -0.5 }), name: "l", .. }
+core::fmt::Debug::fmt	<:4?> of VecDeque::from([1i32, 2])	[   1,    2]
+core::fmt::Debug::fmt	<:4?> of RwLock::new(Some(1))	RwLock { data: Some(   1), poisoned: false, .. }
+core::fmt::Debug::fmt	<:4?> of 1i32..4	   1..   4
+core::fmt::Debug::fmt	<:4?> of Duration::new(3, 0)	3s  
+core::fmt::Debug::fmt	<:4?> of '[::1]:80'.parse::<std::net::SocketAddr>().unwrap()	[::1]:80
+core::fmt::Debug::fmt	<:4?> of ''.parse::<bool>().unwrap_err()	ParseBoolError
+core::fmt::Debug::fmt	<:4?> of 'x'.parse::<std::net::SocketAddrV6>().unwrap_err()	AddrParseError(SocketV6)
+core::fmt::Debug::fmt	<:4?> of std::ffi::CStr::from_bytes_until_nul(&[1]).unwrap_err()	FromBytesUntilNulError(()  )
+core::fmt::Debug::fmt	<:4?> of std::sync::mpsc::RecvError	RecvError
+core::fmt::Debug::fmt	<:4?> of Duration::try_from_secs_f64(-1.0).unwrap_err()	TryFromFloatSecsError { kind: Negative }
+core::fmt::Debug::fmt	<:4?> of [[1.5f32], [2.0]]	[[ 1.5], [ 2.0]]
+core::fmt::Debug::fmt	<:.2?> of Point(1, 2.5)	Point { x: 1, y: 2.50 }
+core::fmt::Debug::fmt	<:02x?> of vec![255u8, 0]	[ff, 00]
+core::fmt::Debug::fmt	<:+?> of Duration::ZERO	+0ns
+core::fmt::Display::fmt	'x'.parse::<i32>().unwrap_err()	invalid digit found in string
+core::fmt::Display::fmt	u8::try_from(300i32).unwrap_err()	out of range integral type conversion attempted
+core::fmt::Display::fmt	std::ffi::CString::new('a0').unwrap_err()	nul byte found in provided data at position: 1
+core::fmt::Display::fmt	std::io::Error::new(std::io::ErrorKind::Other, 'why')	why
+core::fmt::Display::fmt	std::sync::mpsc::SendError(1)	sending on a closed channel
+core::fmt::Display::fmt	Point(3, 0.25)	(3, 0.2)
+core::fmt::DebugStruct::field	two fields	P { a: 1, b: Some("x") }|P {\n    a: 1,\n    b: Some(\n        "x",\n    ),\n}
+core::fmt::DebugStruct::finish_non_exhaustive	no field	P { .. }|P { .. }
+core::fmt::DebugTuple::finish	no field	T|T
+core::fmt::DebugMap::entry	two into a full writer	falsefalse;{false{false;{"false{\nfalse;{"afalse{\nfalse;{"a"false{\nfalse;{"a"false{\nfalse;{"a": false{\n    false;{"a": 1false{\n    "false;{"a": 1false{\n    "afalse;{"a": 1, false{\n    "a"false;{"a": 1, 2false{\n    "a"false;{"a": 1, 2false{\n    "a": false;{"a": 1, 2: false{\n    "a": 1false;{"a": 1, 2: [false{\n    "a": 1false;{"a": 1, 2: [1false{\n    "a": 1,\nfalse;{"a": 1, 2: [1false{\n    "a": 1,\nfalse;{"a": 1, 2: [1, false{\n    "a": 1,\nfalse;{"a": 1, 2: [1, 2false{\n    "a": 1,\nfalse;{"a": 1, 2: [1, 2]false{\n    "a": 1,\n    false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\nfalse;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\nfalse;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\nfalse;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\nfalse;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n    false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n    false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n    false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n    false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        1false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        1false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        1,\nfalse;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        1,\nfalse;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        1,\nfalse;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        1,\nfalse;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        1,\n    false;{"a": 1, 2: [1, 2]}true{\n    "a": 1,\n    2: [\n        1,\n    false;
+core::fmt::DebugMap::finish_non_exhaustive	an entry	{1: 2, ..}|{\n    1: 2,\n    ..\n}
+core::fmt::DebugMap::finish	a key without a value	panic
+core::fmt::DebugList::finish	no entry	[]|[]
+core::fmt::DebugSet::entry	two into a full writer	falsefalse;{false{false;{1false{\nfalse;{1false{\nfalse;{1, false{\nfalse;{1, "false{\nfalse;{1, "afalse{\n    false;{1, "a"false{\n    1false;{1, "a"}true{\n    1false;{1, "a"}true{\n    1,\nfalse;{1, "a"}true{\n    1,\nfalse;{1, "a"}true{\n    1,\nfalse;{1, "a"}true{\n    1,\nfalse;{1, "a"}true{\n    1,\n    false;{1, "a"}true{\n    1,\n    "false;{1, "a"}true{\n    1,\n    "afalse;{1, "a"}true{\n    1,\n    "a"false;{1, "a"}true{\n    1,\n    "a"false;{1, "a"}true{\n    1,\n    "a",\nfalse;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;{1, "a"}true{\n    1,\n    "a",\n}true;
+core::fmt::DebugSet::finish_non_exhaustive	no entry	{..}|{..}
+core::fmt::Formatter::fill	all of <:>0>	None None ' ' Some(Right) false false false true
+core::fmt::Formatter::sign_aware_zero_pad	all of <:00>	Some(0) None ' ' None false false false true
+core::fmt::Formatter::pad	<:*^7>	**aé😀**
+core::fmt::Formatter::pad_integral	<:#> true	0q12
+core::fmt::Formatter::pad_integral	<:#08> true	0q000012
+core::fmt::Formatter::pad_integral	<:+03> true	+12
+core::fmt::from_fn	an error	a formatting trait implementation returned an error when the underlying stream did not: Error
+alloc::fmt::format	<> of -42i32	-42
+alloc::fmt::format	<:5> of -42i32	  -42
+alloc::fmt::format	<:^6>/ of -42i32	 -42  !
+alloc::fmt::format	<:05> of -42i32	-0042
+alloc::fmt::format	<:#05?> of -42i32	-0042
+alloc::fmt::format	<:x> of -2i8	fe
+alloc::fmt::format	<:#X> of 10i64	0xA
+alloc::fmt::format	<:#b> of 255i32	0b11111111
+alloc::fmt::format	<:#010x> of -2i8	0x000000fe
+alloc::fmt::format	<:x?> of 10i64	a
+alloc::fmt::format	<:>#8x> of 255i32	    0xff
+alloc::fmt::format	<> of 2.5f64	2.5
+alloc::fmt::format	<> of 100.0f64	100
+alloc::fmt::format	<:?> of 2.5f64	2.5
+alloc::fmt::format	<:?> of 100.0f64	100.0
+alloc::fmt::format	<:.0> of 2.5f64	2
+alloc::fmt::format	<:.0> of 100.0f64	100
+alloc::fmt::format	<:.2> of 2.5f64	2.50
+alloc::fmt::format	<:.2> of 100.0f64	100.00
+alloc::fmt::format	<:.3?> of 2.5f64	2.500
+alloc::fmt::format	<:.3?> of 100.0f64	100.000
+alloc::fmt::format	<:8.1>/ of 2.5f64	     2.5!
+alloc::fmt::format	<:8.1>/ of 100.0f64	   100.0!
+alloc::fmt::format	<:<8.1>/ of 2.5f64	2.5     !
+alloc::fmt::format	<:<8.1>/ of 100.0f64	100.0   !
+alloc::fmt::format	<:+08.2> of 2.5f64	+0002.50
+alloc::fmt::format	<:+08.2> of 100.0f64	+0100.00
+alloc::fmt::format	<:e> of 2.5f64	2.5e0
+alloc::fmt::format	<:e> of 100.0f64	1e2
+alloc::fmt::format	<:.1E> of 2.5f64	2.5E0
+alloc::fmt::format	<:.1E> of 100.0f64	1.0E2
+alloc::fmt::format	<:08> of 2.5f64	000002.5
+alloc::fmt::format	<:08> of 100.0f64	00000100
+alloc::fmt::format	<> of f64::INFINITY	inf
+alloc::fmt::format	<:?> of f64::NEG_INFINITY	-inf
+alloc::fmt::format	<:+> of f64::NAN	NaN
+alloc::fmt::format	<:.2> of f64::INFINITY	inf
+alloc::fmt::format	<:e> of f64::NEG_INFINITY	-inf
+alloc::fmt::format	<> of 0.1f32	0.1
+alloc::fmt::format	<:?> of 16777216f32	16777216.0
+alloc::fmt::format	<:.9> of 1e-10f32	0.000000000
+alloc::fmt::format	<:e> of 1500i32	1.5e3
+alloc::fmt::format	<:.2e> of -12345i64	-1.23e4
+alloc::fmt::format	<:+E> of 0i32	+0E0
+alloc::fmt::format	<:?> of 'abc'	"abc"
+alloc::fmt::format	<:6>/ of 'én'''	é\n"'  !
+alloc::fmt::format	<:>6>/ of ''	      !
+alloc::fmt::format	<:-<6> of 'abc'	abc---
+alloc::fmt::format	<:.2> of 'én'''	é\n
+alloc::fmt::format	<:é>5.1>/ of ''	ééééé!
+alloc::fmt::format	<:06>/ of 'abc'	abc   !
+alloc::fmt::format	<> of false	false
+alloc::fmt::format	<:6>/ of false	false !
+alloc::fmt::format	<:.1> of false	f
+alloc::fmt::format	<:1$>/<:.*>/ of 7, 2, 1.23456f64	 7!1.23!
+alloc::fmt::format	< > of 5	5
+core::fmt::Debug::fmt	<:?> of Vec::<i32>::new()	[]
+core::fmt::Debug::fmt	<:?> of Ok::<_, ()>(Some('a'))	Ok(Some("a"))
+core::fmt::Debug::fmt	<:?> of Point(1, 2.5)	Point { x: 1, y: 2.5 }
+core::fmt::Debug::fmt	<:?> of BTreeSet::from([3i32, 4])	{3, 4}
+core::fmt::Debug::fmt	<:?> of Mutex::new(1)	Mutex { data: 1, poisoned: false, .. }
+core::fmt::Debug::fmt	<:?> of std::num::Wrapping(3i32)	3
+core::fmt::Debug::fmt	<:?> of Duration::from_nanos(1_500_000)	1.5ms
+core::fmt::Debug::fmt	<:?> of std::net::Ipv4Addr::LOCALHOST	127.0.0.1
+core::fmt::Debug::fmt	<:?> of ''.parse::<f64>().unwrap_err()	ParseFloatError { kind: Empty }
+core::fmt::Debug::fmt	<:?> of 'x'.parse::<std::net::Ipv4Addr>().unwrap_err()	AddrParseError(Ipv4)
+core::fmt::Debug::fmt	<:?> of std::ffi::CStr::from_bytes_with_nul(&[0, 1]).unwrap_err()	InteriorNul { position: 0 }
+core::fmt::Debug::fmt	<:?> of fmt::Error	Error
+core::fmt::Debug::fmt	<:?> of std::alloc::Layout::from_size_align(1, 3).unwrap_err()	LayoutError
+core::fmt::Debug::fmt	<:?> of ['a', 'b']	["a", "b"]
+core::fmt::Debug::fmt	<:#?> of vec![1i32, -2]	[\n    1,\n    -2,\n]
+core::fmt::Debug::fmt	<:#?> of &[1i32, 2][..]	[\n    1,\n    2,\n]
+core::fmt::Debug::fmt	<:#?> of Err::<(), _>(1.5f64)	Err(\n    1.5,\n)
+core::fmt::Debug::fmt	<:#?> of Line(Point(1, 2.0), Some(Point(3, -0.5)), 'l')	Line {\n    from: Point {\n        x: 1,\n        y: 2.0,\n    },\n    to: Some(\n        Point {\n            x: 3,\n            y: -0.5,\n        },\n    ),\n    name: "l",\n    ..\n}
+core::fmt::Debug::fmt	<:#?> of VecDeque::from([1i32, 2])	[\n    1,\n    2,\n]
+core::fmt::Debug::fmt	<:#?> of RwLock::new(Some(1))	RwLock {\n    data: Some(\n        1,\n    ),\n    poisoned: false,\n    ..\n}
+core::fmt::Debug::fmt	<:#?> of 1i32..4	1..4
+core::fmt::Debug::fmt	<:#?> of Duration::new(3, 0)	3s
+core::fmt::Debug::fmt	<:#?> of '[::1]:80'.parse::<std::net::SocketAddr>().unwrap()	[::1]:80
+core::fmt::Debug::fmt	<:#?> of ''.parse::<bool>().unwrap_err()	ParseBoolError
+core::fmt::Debug::fmt	<:#?> of 'x'.parse::<std::net::SocketAddrV6>().unwrap_err()	AddrParseError(\n    SocketV6,\n)
+core::fmt::Debug::fmt	<:#?> of std::ffi::CStr::from_bytes_until_nul(&[1]).unwrap_err()	FromBytesUntilNulError(\n    (),\n)
+core::fmt::Debug::fmt	<:#?> of std::sync::mpsc::RecvError	RecvError
+core::fmt::Debug::fmt	<:#?> of Duration::try_from_secs_f64(-1.0).unwrap_err()	TryFromFloatSecsError {\n    kind: Negative,\n}
+core::fmt::Debug::fmt	<:#?> of [[1.5f32], [2.0]]	[\n    [\n        1.5,\n    ],\n    [\n        2.0,\n    ],\n]
+core::fmt::Debug::fmt	<:4?> of vec![0.1f32, 1e20]	[ 0.1, 1e20]
+core::fmt::Debug::fmt	<:4?> of Some(5)	Some(   5)
+core::fmt::Debug::fmt	<:4?> of (1i32, 'x')	(   1, "x")
+core::fmt::Debug::fmt	<:4?> of BTreeMap::from([(1i32, -5i32), (2, 6)])	{   1:   -5,    2:    6}
+core::fmt::Debug::fmt	<:4?> of Rc::new(Cell::new(4))	Cell { value:    4 }
+core::fmt::Debug::fmt	<:4?> of OnceCell::<i32>::new()	OnceCell(<uninit>)
+core::fmt::Debug::fmt	<:4?> of Bound::Included(2)	Included(   2)
+core::fmt::Debug::fmt	<:4?> of String::from('atb')	"a\tb"
+core::fmt::Debug::fmt	<:4?> of std::ffi::CString::new('a, b').unwrap()	"a, b"
+core::fmt::Debug::fmt	<:4?> of 'ab'.parse::<char>().unwrap_err()	ParseCharError { kind: TooManyChars }
+core::fmt::Debug::fmt	<:4?> of std::str::from_utf8(&[97, 255]).unwrap_err()	Utf8Error { valid_up_to:    1, error_len: Some(   1) }
+core::fmt::Debug::fmt	<:4?> of std::io::Error::from(std::io::ErrorKind::NotFound)	Kind(NotFound)
+core::fmt::Debug::fmt	<:4?> of std::sync::mpsc::TryRecvError::Empty	Empty
+core::fmt::Debug::fmt	<:4?> of std::path::Path::new('a').strip_prefix('b').unwrap_err()	StripPrefixError(()  )
+core::fmt::Debug::fmt	<:4?> of BTreeSet::from([7])	{   7}
+core::fmt::Debug::fmt	<:x?> of vec![255u8, 0]	[ff, 0]
+core::fmt::Debug::fmt	<:.2?> of Duration::from_nanos(1_234_567)	1.23ms
+core::fmt::Debug::fmt	<:>14?>/ of std::net::Ipv4Addr::LOCALHOST	     127.0.0.1!
+core::fmt::Display::fmt	''.parse::<f64>().unwrap_err()	cannot parse float from empty string
+core::fmt::Display::fmt	'x'.parse::<std::net::Ipv4Addr>().unwrap_err()	invalid IPv4 address syntax
+core::fmt::Display::fmt	std::ffi::CStr::from_bytes_with_nul(&[0, 1]).unwrap_err()	data provided contains an interior nul byte at byte position 0
+core::fmt::Display::fmt	fmt::Error	an error occurred when formatting an argument
+core::fmt::Display::fmt	std::alloc::Layout::from_size_align(1, 3).unwrap_err()	invalid parameters to Layout::from_size_align
+core::fmt::Display::fmt	Rc::new(Box::new(5))	5
+core::fmt::DebugStruct::field	two fields into a full writer	falsefalse;PfalsePfalse;PfalsePfalse;PfalsePfalse;P { falseP {\nfalse;P { afalseP {\nfalse;P { afalseP {\nfalse;P { a: falseP {\nfalse;P { a: 1falseP {\n    false;P { a: 1falseP {\n    afalse;P { a: 1, falseP {\n    afalse;P { a: 1, bfalseP {\n    a: false;P { a: 1, bfalseP {\n    a: 1false;P { a: 1, b: falseP {\n    a: 1false;P { a: 1, b: falseP {\n    a: 1,\nfalse;P { a: 1, b: falseP {\n    a: 1,\nfalse;P { a: 1, b: falseP {\n    a: 1,\nfalse;P { a: 1, b: SomefalseP {\n    a: 1,\nfalse;P { a: 1, b: Some(falseP {\n    a: 1,\n    false;P { a: 1, b: Some("falseP {\n    a: 1,\n    bfalse;P { a: 1, b: Some("xfalseP {\n    a: 1,\n    bfalse;P { a: 1, b: Some("x"falseP {\n    a: 1,\n    b: false;P { a: 1, b: Some("x")falseP {\n    a: 1,\n    b: false;P { a: 1, b: Some("x")falseP {\n    a: 1,\n    b: false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Somefalse;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Somefalse;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\nfalse;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\nfalse;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\nfalse;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\nfalse;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n    false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n    false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n    false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n    false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n        false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n        "false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n        "xfalse;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n        "x"false;P { a: 1, b: Some("x") }trueP {\n    a: 1,\n    b: Some(\n        "x"false;
+core::fmt::DebugTuple::field	two fields	T(1, Some(-2))|T(\n    1,\n    Some(\n        -2,\n    ),\n)
+core::fmt::DebugTuple::finish_non_exhaustive	a field	T(1, ..)|T(\n    1,\n    ..\n)
+core::fmt::DebugMap::key	then value	{Point { x: 1, y: 2.0 }: 1}|{\n    Point {\n        x: 1,\n        y: 2.0,\n    }: 1,\n}
+core::fmt::DebugMap::finish_non_exhaustive	no entry	{..}|{..}
+core::fmt::DebugList::entry	two	[1, "a"]|[\n    1,\n    "a",\n]
+core::fmt::DebugList::finish_non_exhaustive	an entry	[1, ..]|[\n    1,\n    ..\n]
+core::fmt::DebugSet::entries	of a Vec	{1, -2, 0}|{\n    1,\n    -2,\n    0,\n}
+core::fmt::Formatter::width	all of <>	None None ' ' None false false false false
+core::fmt::Formatter::alternate	all of <:.0>	None Some(0) ' ' None false false false false
+core::fmt::Formatter::pad	<>	aé😀
+core::fmt::Formatter::pad	<:.0>	
+core::fmt::Formatter::pad_integral	<:#> false	-0q12
+core::fmt::Formatter::pad_integral	<:#08> false	-0q00012
+core::fmt::Formatter::pad_integral	<:+03> false	-12
+core::cmp::PartialEq::eq	Error	true
+alloc::fmt::format	<:?> of 7i32	7
+alloc::fmt::format	<:<5>/ of 7i32	7    !
+alloc::fmt::format	<:*^+7> of 7i32	**+7***
+alloc::fmt::format	<:+> of 7i32	+7
+alloc::fmt::format	<:+06> of 7i32	+00007
+alloc::fmt::format	<:x> of 10i64	a
+alloc::fmt::format	<:o> of 255i32	377
+alloc::fmt::format	<:#b> of -2i8	0b11111110
+alloc::fmt::format	<:#010x> of 10i64	0x0000000a
+alloc::fmt::format	<:#X?> of 255i32	0xFF
+alloc::fmt::format	<:>#8x> of -2i8	    0xfe
+alloc::fmt::format	<> of -0.125f64	-0.125
+alloc::fmt::format	<> of 0.0f64	0
+alloc::fmt::format	<:?> of -0.125f64	-0.125
+alloc::fmt::format	<:?> of 0.0f64	0.0
+alloc::fmt::format	<:.0> of -0.125f64	-0
+alloc::fmt::format	<:.0> of 0.0f64	0
+alloc::fmt::format	<:.2> of -0.125f64	-0.12
+alloc::fmt::format	<:.2> of 0.0f64	0.00
+alloc::fmt::format	<:.3?> of -0.125f64	-0.125
+alloc::fmt::format	<:.3?> of 0.0f64	0.000
+alloc::fmt::format	<:8.1>/ of -0.125f64	    -0.1!
+alloc::fmt::format	<:8.1>/ of 0.0f64	     0.0!
+alloc::fmt::format	<:<8.1>/ of -0.125f64	-0.1    !
+alloc::fmt::format	<:<8.1>/ of 0.0f64	0.0     !
+alloc::fmt::format	<:+08.2> of -0.125f64	-0000.12
+alloc::fmt::format	<:+08.2> of 0.0f64	+0000.00
+alloc::fmt::format	<:e> of -0.125f64	-1.25e-1
+alloc::fmt::format	<:e> of 0.0f64	0e0
+alloc::fmt::format	<:.1E> of -0.125f64	-1.2E-1
+alloc::fmt::format	<:.1E> of 0.0f64	0.0E0
+alloc::fmt::format	<:08> of -0.125f64	-000.125
+alloc::fmt::format	<:08> of 0.0f64	00000000
+alloc::fmt::format	<> of f64::NEG_INFINITY	-inf
+alloc::fmt::format	<:06> of f64::NAN	000NaN
+alloc::fmt::format	<:+> of f64::INFINITY	+inf
+alloc::fmt::format	<:.2> of f64::NEG_INFINITY	-inf
+alloc::fmt::format	<:+6.1?>/ of f64::NAN	   NaN!
+alloc::fmt::format	<> of 16777216f32	16777216
+alloc::fmt::format	<:?> of 1e-10f32	1e-10
+alloc::fmt::format	<:e> of 0.1f32	1e-1
+alloc::fmt::format	<:e> of -12345i64	-1.2345e4
+alloc::fmt::format	<:.2e> of 0i32	0.00e0
+alloc::fmt::format	<> of 'abc'	abc
+alloc::fmt::format	<:?> of 'én'''	"é\n\"'"
+alloc::fmt::format	<:6>/ of ''	      !
+alloc::fmt::format	<:^7>/ of 'abc'	  abc  !
+alloc::fmt::format	<:-<6> of 'én'''	é\n"'--
+alloc::fmt::format	<:.2> of ''	
+alloc::fmt::format	<:#?> of 'abc'	"abc"
+alloc::fmt::format	<:06>/ of 'én'''	é\n"'  !
+alloc::fmt::format	<:?> of true	true
+alloc::fmt::format	<:>6?>/ of true	  true!
+alloc::fmt::format	a<<b>><> of 1	a{b}1
+alloc::fmt::format	<:>1$.2$>/ of 1.5f64, 8, 3	   1.500!
+core::fmt::Debug::fmt	<:?> of vec![1i32, -2]	[1, -2]
+core::fmt::Debug::fmt	<:?> of &[1i32, 2][..]	[1, 2]
+core::fmt::Debug::fmt	<:?> of Err::<(), _>(1.5f64)	Err(1.5)
+core::fmt::Debug::fmt	<:?> of Line(Point(1, 2.0), Some(Point(3, -0.5)), 'l')	Line { from: Point { x: 1, y: 2.0 }, to: Some(Point { x: 3, y: -0.5 }), name: "l", .. }
+core::fmt::Debug::fmt	<:?> of VecDeque::from([1i32, 2])	[1, 2]
+core::fmt::Debug::fmt	<:?> of RwLock::new(Some(1))	RwLock { data: Some(1), poisoned: false, .. }
+core::fmt::Debug::fmt	<:?> of 1i32..4	1..4
+core::fmt::Debug::fmt	<:?> of Duration::new(3, 0)	3s
+core::fmt::Debug::fmt	<:?> of '[::1]:80'.parse::<std::net::SocketAddr>().unwrap()	[::1]:80
+core::fmt::Debug::fmt	<:?> of ''.parse::<bool>().unwrap_err()	ParseBoolError
+core::fmt::Debug::fmt	<:?> of 'x'.parse::<std::net::SocketAddrV6>().unwrap_err()	AddrParseError(SocketV6)
+core::fmt::Debug::fmt	<:?> of std::ffi::CStr::from_bytes_until_nul(&[1]).unwrap_err()	FromBytesUntilNulError(())
+core::fmt::Debug::fmt	<:?> of std::sync::mpsc::RecvError	RecvError
+core::fmt::Debug::fmt	<:?> of Duration::try_from_secs_f64(-1.0).unwrap_err()	TryFromFloatSecsError { kind: Negative }
+core::fmt::Debug::fmt	<:?> of [[1.5f32], [2.0]]	[[1.5], [2.0]]
+core::fmt::Debug::fmt	<:#?> of vec![0.1f32, 1e20]	[\n    0.1,\n    1e20,\n]
+core::fmt::Debug::fmt	<:#?> of Some(5)	Some(\n    5,\n)
+core::fmt::Debug::fmt	<:#?> of (1i32, 'x')	(\n    1,\n    "x",\n)
+core::fmt::Debug::fmt	<:#?> of BTreeMap::from([(1i32, -5i32), (2, 6)])	{\n    1: -5,\n    2: 6,\n}
+core::fmt::Debug::fmt	<:#?> of Rc::new(Cell::new(4))	Cell {\n    value: 4,\n}
+core::fmt::Debug::fmt	<:#?> of OnceCell::<i32>::new()	OnceCell(\n    <uninit>,\n)
+core::fmt::Debug::fmt	<:#?> of Bound::Included(2)	Included(\n    2,\n)
+core::fmt::Debug::fmt	<:#?> of String::from('atb')	"a\tb"
+core::fmt::Debug::fmt	<:#?> of std::ffi::CString::new('a, b').unwrap()	"a, b"
+core::fmt::Debug::fmt	<:#?> of 'ab'.parse::<char>().unwrap_err()	ParseCharError {\n    kind: TooManyChars,\n}
+core::fmt::Debug::fmt	<:#?> of std::str::from_utf8(&[97, 255]).unwrap_err()	Utf8Error {\n    valid_up_to: 1,\n    error_len: Some(\n        1,\n    ),\n}
+core::fmt::Debug::fmt	<:#?> of std::io::Error::from(std::io::ErrorKind::NotFound)	Kind(\n    NotFound,\n)
+core::fmt::Debug::fmt	<:#?> of std::sync::mpsc::TryRecvError::Empty	Empty
+core::fmt::Debug::fmt	<:#?> of std::path::Path::new('a').strip_prefix('b').unwrap_err()	StripPrefixError(\n    (),\n)
+core::fmt::Debug::fmt	<:#?> of BTreeSet::from([7])	{\n    7,\n}
+core::fmt::Debug::fmt	<:4?> of vec![255u8, 0]	[ 255,    0]
+core::fmt::Debug::fmt	<:4?> of None::<i32>	None
+core::fmt::Debug::fmt	<:4?> of ((), true)	(()  , true)
+core::fmt::Debug::fmt	<:4?> of BTreeMap::from([(1i32, Some('a, b'))])	{   1: Some("a, b")}
+core::fmt::Debug::fmt	<:4?> of RefCell::new('t')	RefCell { value: "t" }
+core::fmt::Debug::fmt	<:4?> of OnceLock::from(3)	OnceLock(   3)
+core::fmt::Debug::fmt	<:4?> of std::cmp::Ordering::Less	Less
+core::fmt::Debug::fmt	<:4?> of std::path::Path::new('a/b')	"a/b"
+core::fmt::Debug::fmt	<:4?> of 'x'.parse::<i32>().unwrap_err()	ParseIntError { kind: InvalidDigit }
+core::fmt::Debug::fmt	<:4?> of u8::try_from(300i32).unwrap_err()	TryFromIntError(()  )
+core::fmt::Debug::fmt	<:4?> of std::ffi::CString::new('a0').unwrap_err()	NulError(   1, [  97,    0])
+core::fmt::Debug::fmt	<:4?> of std::io::Error::new(std::io::ErrorKind::Other, 'why')	Custom { kind: Other, error: "why" }
+core::fmt::Debug::fmt	<:4?> of std::sync::mpsc::SendError(1)	SendError { .. }
+core::fmt::Debug::fmt	<:4?> of [1i32, 2]	[   1,    2]
+core::fmt::Debug::fmt	<:4?> of BTreeMap::from([('k', [1])])	{"k": [   1]}
+core::fmt::Debug::fmt	<:#04X?> of vec![1i32, -2]	[\n    0x01,\n    0xFFFFFFFE,\n]
+core::fmt::Debug::fmt	<:.1?> of Duration::from_nanos(1_250)	1.2µs
+core::fmt::Debug::fmt	<:?> <:?> of 'a', '''	'a' '\''
+core::fmt::Display::fmt	''.parse::<bool>().unwrap_err()	provided string was not `true` or `false`
+core::fmt::Display::fmt	'x'.parse::<std::net::SocketAddrV6>().unwrap_err()	invalid IPv6 socket address syntax
+core::fmt::Display::fmt	std::ffi::CStr::from_bytes_until_nul(&[1]).unwrap_err()	data provided does not contain a nul
+core::fmt::Display::fmt	std::sync::mpsc::RecvError	receiving on a closed channel
+core::fmt::Display::fmt	Duration::try_from_secs_f64(-1.0).unwrap_err()	cannot convert float seconds to Duration: value is negative
+core::fmt::Display::fmt	std::num::Wrapping(-3i32)	-3
+core::fmt::DebugStruct::finish	no field	P|P
+core::fmt::DebugTuple::field	two fields into a full writer	falsefalse;TfalseTfalse;T(falseTfalse;T(1falseT(\nfalse;T(1falseT(\nfalse;T(1, falseT(\nfalse;T(1, falseT(\nfalse;T(1, falseT(\n    false;T(1, falseT(\n    1false;T(1, SomefalseT(\n    1false;T(1, Some(falseT(\n    1,\nfalse;T(1, Some(-falseT(\n    1,\nfalse;T(1, Some(-2falseT(\n    1,\nfalse;T(1, Some(-2)falseT(\n    1,\nfalse;T(1, Some(-2))trueT(\n    1,\n    false;T(1, Some(-2))trueT(\n    1,\n    false;T(1, Some(-2))trueT(\n    1,\n    false;T(1, Some(-2))trueT(\n    1,\n    false;T(1, Some(-2))trueT(\n    1,\n    Somefalse;T(1, Some(-2))trueT(\n    1,\n    Somefalse;T(1, Some(-2))trueT(\n    1,\n    Some(\nfalse;T(1, Some(-2))trueT(\n    1,\n    Some(\nfalse;T(1, Some(-2))trueT(\n    1,\n    Some(\nfalse;T(1, Some(-2))trueT(\n    1,\n    Some(\nfalse;T(1, Some(-2))trueT(\n    1,\n    Some(\n    false;T(1, Some(-2))trueT(\n    1,\n    Some(\n    false;T(1, Some(-2))trueT(\n    1,\n    Some(\n    false;T(1, Some(-2))trueT(\n    1,\n    Some(\n    false;T(1, Some(-2))trueT(\n    1,\n    Some(\n        false;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -false;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2false;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2false;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2,\nfalse;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2,\nfalse;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2,\nfalse;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2,\nfalse;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2,\n    false;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2,\n    )false;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2,\n    )false;T(1, Some(-2))trueT(\n    1,\n    Some(\n        -2,\n    ),\nfalse;
+core::fmt::DebugTuple::finish_non_exhaustive	no field	T(..)|T(..)
+core::fmt::DebugMap::entries	of a map	{1: -5, 2: 6}|{\n    1: -5,\n    2: 6,\n}
+core::fmt::DebugMap::key	two	panic
+core::fmt::DebugList::entry	two into a full writer	falsefalse;[false[false;[1false[\nfalse;[1false[\nfalse;[1, false[\nfalse;[1, "false[\nfalse;[1, "afalse[\n    false;[1, "a"false[\n    1false;[1, "a"]true[\n    1false;[1, "a"]true[\n    1,\nfalse;[1, "a"]true[\n    1,\nfalse;[1, "a"]true[\n    1,\nfalse;[1, "a"]true[\n    1,\nfalse;[1, "a"]true[\n    1,\n    false;[1, "a"]true[\n    1,\n    "false;[1, "a"]true[\n    1,\n    "afalse;[1, "a"]true[\n    1,\n    "a"false;[1, "a"]true[\n    1,\n    "a"false;[1, "a"]true[\n    1,\n    "a",\nfalse;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;[1, "a"]true[\n    1,\n    "a",\n]true;
+core::fmt::DebugList::finish_non_exhaustive	no entry	[..]|[..]
+core::fmt::DebugSet::finish	no entry	{}|{}
+core::fmt::Formatter::precision	all of <:*<+#08.3?>	Some(8) Some(3) '*' Some(Left) true true false true
+core::fmt::Formatter::sign_plus	all of <:#>	None None ' ' None true false false false
+core::fmt::Formatter::pad	<:6>/	aé😀   !
+core::fmt::Formatter::pad_integral	<> true	12
+core::fmt::Formatter::pad_integral	<:+#8> true	   +0q12
+core::fmt::Formatter::pad_integral	<:<#7>/ true	0q12   !
+core::fmt::Formatter::write_str	and write_char, write_fmt	aé  1
+core::fmt::Debug::fmt	borrowed and locked	RefCell { value: <borrowed> } Mutex {\n    data: 2,\n    poisoned: false,\n    ..\n}
+alloc::fmt::format	<:?> of -42i32	-42
+alloc::fmt::format	<:<5>/ of -42i32	-42  !
+alloc::fmt::format	<:*^+7> of -42i32	**-42**
+alloc::fmt::format	<:+> of -42i32	-42
+alloc::fmt::format	<:+06> of -42i32	-00042
+alloc::fmt::format	<:#X> of 255i32	0xFF
+alloc::fmt::format	<:o> of -2i8	376
+alloc::fmt::format	<:#b> of 10i64	0b1010
+alloc::fmt::format	<:x?> of 255i32	ff
+alloc::fmt::format	<:#X?> of -2i8	0xFE
+alloc::fmt::format	<:>#8x> of 10i64	     0xa
+alloc::fmt::format	<> of 1e21f64	1000000000000000000000
+alloc::fmt::format	<> of -0.0f64	-0
+alloc::fmt::format	<:?> of 1e21f64	1e21
+alloc::fmt::format	<:?> of -0.0f64	-0.0
+alloc::fmt::format	<:.0> of 1e21f64	1000000000000000000000
+alloc::fmt::format	<:.0> of -0.0f64	-0
+alloc::fmt::format	<:.2> of 1e21f64	1000000000000000000000.00
+alloc::fmt::format	<:.2> of -0.0f64	-0.00
+alloc::fmt::format	<:.3?> of 1e21f64	1000000000000000000000.000
+alloc::fmt::format	<:.3?> of -0.0f64	-0.000
+alloc::fmt::format	<:8.1>/ of 1e21f64	1000000000000000000000.0!
+alloc::fmt::format	<:8.1>/ of -0.0f64	    -0.0!
+alloc::fmt::format	<:<8.1>/ of 1e21f64	1000000000000000000000.0!
+alloc::fmt::format	<:<8.1>/ of -0.0f64	-0.0    !
+alloc::fmt::format	<:+08.2> of 1e21f64	+1000000000000000000000.00
+alloc::fmt::format	<:+08.2> of -0.0f64	-0000.00
+alloc::fmt::format	<:e> of 1e21f64	1e21
+alloc::fmt::format	<:e> of -0.0f64	-0e0
+alloc::fmt::format	<:.1E> of 1e21f64	1.0E21
+alloc::fmt::format	<:.1E> of -0.0f64	-0.0E0
+alloc::fmt::format	<:08> of 1e21f64	1000000000000000000000
+alloc::fmt::format	<:08> of -0.0f64	-0000000
+alloc::fmt::format	<:?> of f64::NAN	NaN
+alloc::fmt::format	<:06> of f64::INFINITY	000inf
+alloc::fmt::format	<:+> of f64::NEG_INFINITY	-inf
+alloc::fmt::format	<:e> of f64::NAN	NaN
+alloc::fmt::format	<:+6.1?>/ of f64::INFINITY	  +inf!
+alloc::fmt::format	<> of 1e-10f32	0.0000000001
+alloc::fmt::format	<:.9> of 0.1f32	0.100000001
+alloc::fmt::format	<:e> of 16777216f32	1.6777216e7
+alloc::fmt::format	<:e> of 0i32	0e0
+alloc::fmt::format	<:+E> of 1500i32	+1.5E3
+alloc::fmt::format	<> of 'én'''	é\n"'
+alloc::fmt::format	<:?> of ''	""
+alloc::fmt::format	<:>6>/ of 'abc'	   abc!
+alloc::fmt::format	<:^7>/ of 'én'''	 é\n"'  !
+alloc::fmt::format	<:-<6> of ''	------
+alloc::fmt::format	<:é>5.1>/ of 'abc'	ééééa!
+alloc::fmt::format	<:#?> of 'én'''	"é\n\"'"
+alloc::fmt::format	<:06>/ of ''	      !
+alloc::fmt::format	<:?> of false	false
+alloc::fmt::format	<:>6?>/ of false	 false!
+alloc::fmt::format	<1> <0> <1> of 1, 2	2 1 2
+alloc::fmt::format	<0:?> <0:>1$> of 'x', 3	"x"   x
+core::fmt::Debug::fmt	<:?> of vec![0.1f32, 1e20]	[0.1, 1e20]
+core::fmt::Debug::fmt	<:?> of Some(5)	Some(5)
+core::fmt::Debug::fmt	<:?> of (1i32, 'x')	(1, "x")
+core::fmt::Debug::fmt	<:?> of BTreeMap::from([(1i32, -5i32), (2, 6)])	{1: -5, 2: 6}
+core::fmt::Debug::fmt	<:?> of Rc::new(Cell::new(4))	Cell { value: 4 }
+core::fmt::Debug::fmt	<:?> of OnceCell::<i32>::new()	OnceCell(<uninit>)
+core::fmt::Debug::fmt	<:?> of Bound::Included(2)	Included(2)
+core::fmt::Debug::fmt	<:?> of String::from('atb')	"a\tb"
+core::fmt::Debug::fmt	<:?> of std::ffi::CString::new('a, b').unwrap()	"a, b"
+core::fmt::Debug::fmt	<:?> of 'ab'.parse::<char>().unwrap_err()	ParseCharError { kind: TooManyChars }
+core::fmt::Debug::fmt	<:?> of std::str::from_utf8(&[97, 255]).unwrap_err()	Utf8Error { valid_up_to: 1, error_len: Some(1) }
+core::fmt::Debug::fmt	<:?> of std::io::Error::from(std::io::ErrorKind::NotFound)	Kind(NotFound)
+core::fmt::Debug::fmt	<:?> of std::sync::mpsc::TryRecvError::Empty	Empty
+core::fmt::Debug::fmt	<:?> of std::path::Path::new('a').strip_prefix('b').unwrap_err()	StripPrefixError(())
+core::fmt::Debug::fmt	<:?> of BTreeSet::from([7])	{7}
+core::fmt::Debug::fmt	<:#?> of vec![255u8, 0]	[\n    255,\n    0,\n]
+core::fmt::Debug::fmt	<:#?> of None::<i32>	None
+core::fmt::Debug::fmt	<:#?> of ((), true)	(\n    (),\n    true,\n)
+core::fmt::Debug::fmt	<:#?> of BTreeMap::from([(1i32, Some('a, b'))])	{\n    1: Some(\n        "a, b",\n    ),\n}
+core::fmt::Debug::fmt	<:#?> of RefCell::new('t')	RefCell {\n    value: "t",\n}
+core::fmt::Debug::fmt	<:#?> of OnceLock::from(3)	OnceLock(\n    3,\n)
+core::fmt::Debug::fmt	<:#?> of std::cmp::Ordering::Less	Less
+core::fmt::Debug::fmt	<:#?> of std::path::Path::new('a/b')	"a/b"
+core::fmt::Debug::fmt	<:#?> of 'x'.parse::<i32>().unwrap_err()	ParseIntError {\n    kind: InvalidDigit,\n}
+core::fmt::Debug::fmt	<:#?> of u8::try_from(300i32).unwrap_err()	TryFromIntError(\n    (),\n)
+core::fmt::Debug::fmt	<:#?> of std::ffi::CString::new('a0').unwrap_err()	NulError(\n    1,\n    [\n        97,\n        0,\n    ],\n)
+core::fmt::Debug::fmt	<:#?> of std::io::Error::new(std::io::ErrorKind::Other, 'why')	Custom {\n    kind: Other,\n    error: "why",\n}
+core::fmt::Debug::fmt	<:#?> of std::sync::mpsc::SendError(1)	SendError { .. }
+core::fmt::Debug::fmt	<:#?> of [1i32, 2]	[\n    1,\n    2,\n]
+core::fmt::Debug::fmt	<:#?> of BTreeMap::from([('k', [1])])	{\n    "k": [\n        1,\n    ],\n}
+core::fmt::Debug::fmt	<:4?> of Vec::<i32>::new()	[]
+core::fmt::Debug::fmt	<:4?> of Ok::<_, ()>(Some('a'))	Ok(Some("a"))
+core::fmt::Debug::fmt	<:4?> of Point(1, 2.5)	Point { x:    1, y:  2.5 }
+core::fmt::Debug::fmt	<:4?> of BTreeSet::from([3i32, 4])	{   3,    4}
+core::fmt::Debug::fmt	<:4?> of Mutex::new(1)	Mutex { data:    1, poisoned: false, .. }
+core::fmt::Debug::fmt	<:4?> of std::num::Wrapping(3i32)	   3
+core::fmt::Debug::fmt	<:4?> of Duration::from_nanos(1_500_000)	1.5ms
+core::fmt::Debug::fmt	<:4?> of std::net::Ipv4Addr::LOCALHOST	127.0.0.1
+core::fmt::Debug::fmt	<:4?> of ''.parse::<f64>().unwrap_err()	ParseFloatError { kind: Empty }
+core::fmt::Debug::fmt	<:4?> of 'x'.parse::<std::net::Ipv4Addr>().unwrap_err()	AddrParseError(Ipv4)
+core::fmt::Debug::fmt	<:4?> of std::ffi::CStr::from_bytes_with_nul(&[0, 1]).unwrap_err()	InteriorNul { position:    0 }
+core::fmt::Debug::fmt	<:4?> of fmt::Error	Error
+core::fmt::Debug::fmt	<:4?> of std::alloc::Layout::from_size_align(1, 3).unwrap_err()	LayoutError
+core::fmt::Debug::fmt	<:4?> of ['a', 'b']	["a", "b"]
+core::fmt::Debug::fmt	<:.1?> of vec![0.1f32, 1e20]	[0.1, 100000002004087734272.0]
+core::fmt::Debug::fmt	<:+?> of Some(5)	Some(+5)
+core::fmt::Debug::fmt	<:>9.0?>/ of Duration::from_millis(1_500)	       2s!
+core::fmt::Debug::fmt	<:3>/<> of 'é', u32::MAX	é  !4294967295
+core::fmt::Display::fmt	'ab'.parse::<char>().unwrap_err()	too many characters in string
+core::fmt::Display::fmt	std::str::from_utf8(&[97, 255]).unwrap_err()	invalid utf-8 sequence of 1 bytes from index 1
+core::fmt::Display::fmt	std::io::Error::from(std::io::ErrorKind::NotFound)	entity not found
+core::fmt::Display::fmt	std::sync::mpsc::TryRecvError::Empty	receiving on an empty channel
+core::fmt::Display::fmt	std::path::Path::new('a').strip_prefix('b').unwrap_err()	prefix not found
+core::fmt::Display::fmt	std::net::Ipv4Addr::LOCALHOST	127.0.0.1
+core::fmt::DebugStruct::finish_non_exhaustive	a field	P { a: 1, .. }|P {\n    a: 1,\n    ..\n}
+core::fmt::DebugTuple::finish	one without a name	(1,)|(\n    1,\n)
+core::fmt::DebugMap::entry	two	{"a": 1, 2: [1, 2]}|{\n    "a": 1,\n    2: [\n        1,\n        2,\n    ],\n}
+core::fmt::DebugMap::finish	no entry	{}|{}
+core::fmt::DebugMap::value	before a key	panic
+core::fmt::DebugList::entries	of a Vec	[1, -2, 0]|[\n    1,\n    -2,\n    0,\n]
+core::fmt::DebugSet::entry	two	{1, "a"}|{\n    1,\n    "a",\n}
+core::fmt::DebugSet::finish_non_exhaustive	an entry	{1, ..}|{\n    1,\n    ..\n}
+core::fmt::Formatter::align	all of <:^-5>	Some(5) None ' ' Some(Center) false false true false
+core::fmt::Formatter::sign_minus	all of <:->	None None ' ' None false false true false
+core::fmt::Formatter::pad	<:>6.2>/	    aé!
+core::fmt::Formatter::pad_integral	<> false	-12
+core::fmt::Formatter::pad_integral	<:+#8> false	   -0q12
+core::fmt::Formatter::pad_integral	<:<#7>/ false	-0q12  !
+core::fmt::write	into a String	true x1-"y"z2

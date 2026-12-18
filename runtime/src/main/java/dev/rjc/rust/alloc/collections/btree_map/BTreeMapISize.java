@@ -72,7 +72,7 @@ public final class BTreeMapISize<V> implements IntoIterator<Tuple2<Long, V>, BTr
         for (var entry : map.entrySet()) {
             if (text.length() > 1) text.append(", ");
             Long key = entry.getKey();
-            text.append(key).append(": ").append(entry.getValue());
+            text.append(key).append(": ").append(dev.rjc.runtime.support.fmt.Shown.text(entry.getValue()));
         }
         return text.append('}').toString();
     }

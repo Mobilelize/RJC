@@ -72,7 +72,7 @@ public final class BTreeMapU16<V> implements IntoIterator<Tuple2<Character, V>, 
         for (var entry : map.entrySet()) {
             if (text.length() > 1) text.append(", ");
             Character key = entry.getKey();
-            text.append((int) key).append(": ").append(entry.getValue());
+            text.append((int) key).append(": ").append(dev.rjc.runtime.support.fmt.Shown.text(entry.getValue()));
         }
         return text.append('}').toString();
     }

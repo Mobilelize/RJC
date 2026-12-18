@@ -454,7 +454,7 @@ public final class {name}<V>{walks.into_clause("BTreeMap", t)} {{
         for (var entry : map.entrySet()) {{
             if (text.length() > 1) text.append(", ");
             {w} key = entry.getKey();
-            text.append({generate_vec.shown(t, "key")}).append(": ").append(entry.getValue());
+            text.append({generate_vec.shown(t, "key")}).append(": ").append(dev.rjc.runtime.support.fmt.Shown.text(entry.getValue()));
         }}
         return text.append('}}').toString();
     }}

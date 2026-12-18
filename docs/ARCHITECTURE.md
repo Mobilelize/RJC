@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-17-07 — Printing as Rust does
+
+`core::fmt` has Java forms: `Formatter`, the builders `DebugStruct`, `DebugTuple`, `DebugList`, `DebugSet` and `DebugMap`, the traits `Debug`, `Display` and `FmtWrite`, `FmtFromFn`, `Alignment` and `FmtError`.
+`Fmt` has the functions and the macro `format!`.
+
+- **A class prints itself** by implementing `Debug` or `Display`. Rust calls both methods `fmt`; one Java class cannot have both, so they are `debug` and `display`.
+- **Any value prints** (`runtime/support/fmt/Shown`): Java's own values, its collections and arrays, and the values of the library with Rust's Debug text.
+  With a width, a precision or `{:#?}` the plain text of a library value is read back and printed again by the builders (`Replay`). A value whose Debug text is not known is a Panic, never a wrong text.
+- **`Fmt.format(text, values)`** reads the format text when it runs: Rust's grammar without names. A wrong text is an IllegalArgumentException, as Rust refuses it when it compiles.
+- **Native code** gives a `Formatter` to a lambda or a helper method as `&mut`. It has the builders, `pad`, the questions about the options, and `Fmt.debug`, `debugPretty`, `display` and `fromFn`.
+  A parameter of type Object stands for `&dyn Debug`: the argument's own type is used, and it is only read (`Shown` in a wrapper, `RustIntrinsic.shares`).
+- **JVM only:** `format` and `writeFmt` (the text is not known to the compiler of native code as one), objects of the program that implement `Debug`, `FormattingOptions`, `Sign`, `DebugAsHex` and the functions
+  ending in `With` (unstable in Rust), `Fmt.ofChar` and `Fmt.unsigned`.
+- **Limits:** a Java `char` is a u16 and an `int` is an i32, so a char or an unsigned number is named by `Fmt.ofChar` and `Fmt.unsigned`. An array given as the only value is Java's list of values: cast it to Object.
+  With a width, `Display` of an error is always padded; Rust does it for some only. A writer that is full may have received a little less of a number or an escaped text, which Rust writes in pieces.
+  In native code a `FmtFromFn` that uses a collection is printed where it is made: rustc refuses a local that holds it. A type alias `core::fmt::Result` is now known to the check of signatures.
+- **Also corrected:** `toString` of a `BTreeMap` showed a text without its quotes.
+- **Checked:** 499 cases equal to rustc. The example `Printing` gives the same on plain Java, with FFM and with JNI on Java 8. 16 small programs gave plain Java's result or were refused. No speed was measured.
+
 ### D-2026-12-17-06 — Values made when first read, and the strings of C
 
 `LazyCell`, `LazyLock`, `CStr`, `CString` and their five error types have Java forms.

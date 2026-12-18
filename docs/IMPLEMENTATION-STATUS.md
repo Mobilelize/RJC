@@ -4,6 +4,11 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Printing as Rust does (2026-12-17)
+
+New in Java: `Formatter`, `DebugStruct`, `DebugTuple`, `DebugList`, `DebugSet`, `DebugMap`, `Debug`, `Display`, `FmtWrite`, `FmtError`, `Alignment`, `FmtFromFn`, `Fmt`; on the JVM alone `FormattingOptions`, `Sign`, `DebugAsHex`.
+Test: `RustFmtTest`. Example: `Printing`. The limits are in D-2026-12-17-07.
+
 ### Lazy values and the strings of C (2026-12-17)
 
 New in Java: `LazyCell`, `LazyLock`, `CStr`, `CString`, `NulError`, `FromBytesWithNulError`, `FromBytesUntilNulError`, `FromVecWithNulError`, `IntoStringError`.
@@ -128,7 +133,7 @@ D-2026-12-16-09.
 ### Java methods without a native form (2026-12-16)
 
 Every function the generated Java classes provide of Rust now has a native form (70 more). New: `fromIter`
-and `extend` of every `VecDeque` class and of `RustString`, the iterators that hold a function (`FromFn`,
+and `extend` of every `VecDeque` class and of `RustString`, the iterators that hold a function (`FmtFromFn`,
 `OnceWith`, `RepeatWith`, `Successors`), `start` and `end` of the ranges, `Bound.map`, `StringDrain.asStr`,
 and `eq`, `ne` and `clone` of `Utf8Error` and `DecodeUtf16Error`. The generator now lists a method with
 neither a native form nor a reason in `definitions/native-exclusions.tsv`. Tests: the examples

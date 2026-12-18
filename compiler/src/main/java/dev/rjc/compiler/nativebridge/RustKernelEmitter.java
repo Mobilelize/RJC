@@ -2841,7 +2841,11 @@ public final class RustKernelEmitter {
                     parameters.add(lent.type());
                     continue;
                 }
-                var expected = valueType(anyIterable ? typeOf(call.getArguments().get(index)) : declaredParameter);
+                // The same for Object, which stands for &dyn Debug: rustc checks that the type prints.
+                boolean any = anyIterable || declaredParameter instanceof DeclaredType bound && bound.asElement() instanceof TypeElement object
+                        && object.getQualifiedName().contentEquals("java.lang.Object") && !call.getArguments().get(index).getKind().equals(Tree.Kind.NULL_LITERAL);
+                var givenType = any ? typeOf(call.getArguments().get(index)) : declaredParameter;
+                var expected = givenType.getKind().isPrimitive() ? Primitive.from(givenType.getKind()) : valueType(givenType);
                 if (expected == null) throw unsupported(call.getArguments().get(index), "this parameter type has no native form");
                 var passed = ownedLocal(call.getArguments().get(index), names);
                 boolean reads = RustIntrinsic.shares(called, arguments.size());
@@ -3012,6 +3016,8 @@ public final class RustKernelEmitter {
                 // A record of plain values is a Copy struct, which the closure receives by value.
                 Type item = valueType(parameterType) != null ? valueType(parameterType) : recordResult(parameterType);
                 if (item == null) throw unsupported(argument, "a parameter type of this function has no native form");
+                // Rust gives a formatter to a function only as &mut: the lambda has what a helper method would have.
+                if (item instanceof RustValue formatter && formatter.rust().startsWith("std::fmt::Formatter")) item = helperValue(parameterType, true);
                 locals.add(new Local("lambda" + names.size() + "_" + index, item));
             }
             int last = shape[shape.length - 1];
