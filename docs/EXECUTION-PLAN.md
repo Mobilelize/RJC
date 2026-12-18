@@ -291,6 +291,7 @@ No `unsafe` to satisfy the borrow checker.
 | 2026-12-17 | LazyCell, LazyLock, CStr, CString | Done, limits listed | Lambdas in constructors of native code. No pointers. D-2026-12-17-06. |
 | 2026-12-17 | core::fmt: Formatter, the Debug builders, format! | Done, limits listed | A format text is read on the JVM only. D-2026-12-17-07. |
 | 2026-12-17 | format! in native code; records print as derive(Debug) | Done, limits listed | No width from a value in native code. D-2026-12-17-08. |
+| 2026-12-18 | Faster NativeExecutionTest | Done | Runtime classes read and rewritten once per JVM: 222 s to 108 s. D-2026-12-18-01. |
 | 2026-12-17 | Paths, files, streams and the environment | Done, limits listed | `std::path`, `ffi`, `fs`, `io`, `env`; native calls go straight to the system. Files of Unix not run yet. D-2026-12-17-03. |
 | 2026-12-17 | Helper methods return values that own something | Done, limits listed | `Result<Integer, IoError>`, vectors, texts; private methods of native objects too. D-2026-12-17-02. |
 | 2026-12-17 | Errors of input and output: std::io::Error | Done, limits listed | `IoError` and `ErrorKind`, native too; threads give them. D-2026-12-17-01. |

@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-18-01 — The runtime classes of a native JAR are read and rewritten once in each JVM
+
+- **Measured** (one example of NativeExecutionTest on its own, rustc's libraries already in the library cache): 10 s, of which the packager took 4 s
+  and javac and java processes the rest. Per example the packager wrote the ~750 runtime classes twice to disk and rewrote them for Java 8;
+  the test copied the 830 runtime classes three times and rewrote them for Java 8 and 11. About 4,000 small files per example.
+- **Now:** the packager reads the runtime classes of a boundary once in each JVM, rewrites them once for each release, and keeps them in memory
+  for the JAR; javac reads them from one directory written once in each JVM. Per example only the program's own classes are rewritten.
+  That gives the same classes: ClassDowngrade widens a private member only for another class of its nest, and the runtime and a program share none.
+  The Java library check runs on both, as before. `rustc -Vv` and `--print target-libdir` are asked once per rustc.
+  The test does the same for its runs on Java 8, 11 and 17, and runs javac in its own JVM.
+- **Result:** NativeExecutionTest 222 s → 108 s in the gate, the whole gate 4m 35s → 3m 47s. An example after the first takes about 3 s.
+  RustIntegers (all 3,040 native functions) takes 44 s and starts first; the others run beside it.
+- `-PrjcExamples=Printing,MixedBoundary` runs only the examples whose source names contain one of the words (for work on one example; the gate runs all).
+
 ### D-2026-12-17-08 — Format texts in native code, and records that print themselves
 
 - **`Fmt.format(text, values)` and `formatter.writeFmt(text, values)` in native code.** A constant text becomes Rust's own `format!` or `write!`, in a function of its own

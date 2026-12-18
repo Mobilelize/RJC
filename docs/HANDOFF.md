@@ -5,11 +5,11 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `a19118a`: lazy values and the strings of C (D-2026-12-17-06) are in it.
-- **Uncommitted, finished:** printing as Rust does (D-2026-12-17-07 and -08 in [ARCHITECTURE.md](ARCHITECTURE.md)): `generate_fmt.py`, `generate_fmt_cases.py`, `runtime/support/fmt`, `FormatTexts.java`.
-  Examples `values/Printing.java` and `records/RecordPrinting.java`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 576 tests, 0 failed, 4m 35s. After it only
-  documentation changed.
+- Branch `guarantees`, last commit `0c67f07`: printing as Rust does (D-2026-12-17-07 and -08) is in it.
+- **Uncommitted, finished:** a faster NativeExecutionTest (D-2026-12-18-01): `NativeJarPackager` keeps the runtime classes in memory, the test shares them.
+- The last full gate (`./gradlew rjcVerifyLocal`): 3m 47s, 576 tests, 0 failed. The tasks `rustCasesOnJava8/11/17` failed in one case,
+  `TcpStream::connect_timeout` "zero and late": it connects to 192.0.2.1, which no network answers, but a VPN (NordLynx) on this machine does.
+  It passes without the VPN.
 - 11,572 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
 - Not run yet: files, sockets and programs on Unix, symbolic links (Windows wants a privilege).
@@ -31,7 +31,7 @@ their reason.
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** the gate takes about 4.5 minutes, mostly NativeExecutionTest: measure where the time goes and shorten it without dropping a check.
+**Suggested next step:** port the next library family (pick from `python tools/rjc_dev.py inventory`). `-PrjcExamples=Name` runs single native examples.
 The full gate reads and writes much on the disk: run it once, at the end of a round.
 A new module of rules is named once, in the list `later` in `generate_families.main()`.
 

@@ -118,7 +118,10 @@ class NativeExecutionTest {
                 new Example("records/SharedBodies.java", "demo.nativejar.records.SharedBodiesApp", List.of("records/Body.java", "records/Position.java", "records/Mixed.java"),
                         List.of("records/SharedBodiesApp.java"), true),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),
-                        List.of("ParticlesApp.java"), false));
+                        List.of("ParticlesApp.java"), false))
+                // -PrjcExamples=Printing,MixedBoundary runs only the examples whose source names contain one of these words.
+                .filter(example -> System.getProperty("rjc.examples", "").isBlank()
+                        || java.util.Arrays.stream(System.getProperty("rjc.examples").split(",")).anyMatch(example.source()::contains));
     }
 
     @ParameterizedTest
@@ -135,7 +138,7 @@ class NativeExecutionTest {
         var javac = new ArrayList<>(List.of(tool("javac"), "-cp", runtime, "-d", plain.toString(), source.toString()));
         helpers.forEach(path -> javac.add(path.toString()));
         application.forEach(path -> javac.add(path.toString()));
-        run(directory, 0, javac);
+        compile(javac);
         String expected = run(directory, 0, List.of(tool("java"), "-Xverify:all", "-cp", plain + java.io.File.pathSeparator + runtime, example.main()));
         assertFalse(expected.isBlank(), "the example must report its own checks");
 
@@ -211,8 +214,7 @@ class NativeExecutionTest {
                     "-d", plain17.toString(), source.toString()));
             helpers.forEach(path -> javac17.add(path.toString()));
             application.forEach(path -> javac17.add(path.toString()));
-            run(directory, 0, javac17);
-            copyClasses(Path.of(runtime), plain17);
+            compile(javac17);
             for (int version : List.of(8, 11, 17)) {
                 checks.add(() -> {
                     String java = System.getProperty("rjc.java" + version, "");
@@ -227,7 +229,8 @@ class NativeExecutionTest {
                         copyClasses(plain17, plainThere);
                         NativeJarPackager.downgrade(version, List.of(plainThere));
                     }
-                    String expectedThere = run(directory, 0, List.of(java, "-Xverify:all", "-cp", plainThere.toString(), example.main()));
+                    String classPath = plainThere + PATH_SEPARATOR + runtimeFor(version, runtime);
+                    String expectedThere = run(directory, 0, List.of(java, "-Xverify:all", "-cp", classPath, example.main()));
                     assertFalse(expectedThere.isBlank());
                     String nativeThere = run(directory, 0, List.of(java, "-Xverify:all", "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
                     assertTrue(nativeThere.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")),
@@ -735,6 +738,25 @@ class NativeExecutionTest {
      * Copies the class files of a directory or JAR that are for Java 17 or lower; the runtime's
      * classes over the foreign-function API are for Java 22 and are left out.
      */
+    /** The runtime classes for each older JVM: copied, and rewritten below Java 17, once for all examples. */
+    private static final String PATH_SEPARATOR = java.io.File.pathSeparator;
+    @TempDir
+    static Path runtimes;
+    private static final java.util.Map<Integer, Path> RUNTIMES = new java.util.HashMap<>();
+
+    private static Path runtimeFor(int version, String runtime) throws IOException {
+        synchronized (RUNTIMES) {
+            Path made = RUNTIMES.get(version);
+            if (made == null) {
+                made = Files.createDirectory(runtimes.resolve("runtime" + version));
+                copyClasses(Path.of(runtime), made);
+                if (version < 17) NativeJarPackager.downgrade(version, List.of(made));
+                RUNTIMES.put(version, made);
+            }
+            return made;
+        }
+    }
+
     private static void copyClasses(Path from, Path to) throws IOException {
         var classes = new java.util.LinkedHashMap<String, byte[]>();
         if (Files.isDirectory(from)) {
@@ -758,6 +780,14 @@ class NativeExecutionTest {
             Files.createDirectories(target.getParent());
             Files.write(target, bytes);
         }
+    }
+
+    /** javac in this JVM, with the arguments after the tool's name: one process fewer to start. */
+    private static void compile(List<String> command) {
+        var output = new java.io.ByteArrayOutputStream();
+        int status = javax.tools.ToolProvider.getSystemJavaCompiler().run(null, output, output,
+                command.subList(1, command.size()).toArray(String[]::new));
+        assertEquals(0, status, () -> command + "\n" + output.toString(StandardCharsets.UTF_8));
     }
 
     private static String tool(String name) {

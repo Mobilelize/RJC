@@ -154,7 +154,7 @@ public final class NativeJarPackager {
             if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
             rustc = rustCommand(work, "rustup-which", "rustup", "which", "--toolchain", "stable", "rustc").strip();
         }
-        String rustcVersion = rustCommand(work, "rustc-version", rustc, "-Vv");
+        String rustcVersion = asked(work, "rustc-version", rustc, "-Vv");
         var toolchain = RustToolchain.require(rustcVersion);
         System.out.println("RJC Rust toolchain: " + toolchain.release() + " (" + toolchain.commit() + ")");
         var everywhere = GuaranteeCheck.Requirement.of(config.guarantees(), Set.of(), dev.rjc.runtime.Guarantee.Mode.STRICT);
@@ -168,7 +168,7 @@ public final class NativeJarPackager {
         var digests = new LinkedHashMap<String, String>();
         for (NativeTarget target : targets) {
             Path targetDir = Files.createDirectory(work.resolve(target.triple()));
-            Path targetLibs = Path.of(rustCommand(targetDir, "target-libdir", rustc,
+            Path targetLibs = Path.of(asked(targetDir, "target-libdir", rustc,
                     "--print", "target-libdir", "--target", target.triple()).strip());
             if (installRust && !hasTargetStd(targetLibs)) {
                 rustCommand(targetDir, "rustup-target", "rustup", "target", "add", "--toolchain", "stable", target.triple());
@@ -213,8 +213,7 @@ public final class NativeJarPackager {
 
         Path generated = Files.createDirectory(work.resolve("generated-java"));
         Path classes = Files.createDirectory(work.resolve("classes"));
-        Path support = Files.createDirectory(work.resolve("packaged-runtime"));
-        stageRuntime(support, jni);
+        Path support = stagedRuntime(jni);
         Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, binding));
         Path helper = Files.writeString(generated.resolve(binding + ".java"),
                 jni ? JniBoundary.bindings(translation, binding) : bindings(translation, binding, check.criticalExports()));
@@ -242,8 +241,7 @@ public final class NativeJarPackager {
             // The same binding class again, for Java 22 and later. Every class that calls it was
             // compiled against the JNI one, so the two must declare the same call methods.
             versioned = Files.createDirectory(work.resolve("classes-" + FFM_RELEASE));
-            versionedSupport = Files.createDirectory(work.resolve("packaged-runtime-" + FFM_RELEASE));
-            stageRuntime(versionedSupport, false);
+            versionedSupport = stagedRuntime(false);
             Path ffmBinding = Files.writeString(Files.createDirectory(generated.resolve("ffm")).resolve(binding + ".java"),
                     bindings(translation, binding, check.criticalExports()));
             compileJava(List.of(ffmBinding), versioned, versionedSupport, FFM_RELEASE);
@@ -261,7 +259,9 @@ public final class NativeJarPackager {
         }
         // javac writes these sources for Java 17 at the lowest. For an older JVM the class files are
         // rewritten, and what they use of the Java library is checked against that release.
-        if (jni && release < JniBoundary.COMPILED_RELEASE) downgrade(release, List.of(classes, support));
+        // The runtime classes were rewritten once for this release (runtimeClasses): what one package does with its own
+        // private members does not depend on the other.
+        if (jni && release < JniBoundary.COMPILED_RELEASE) downgrade(release, List.of(classes));
         if (checked != null) {
             Path report = classes.resolve("META-INF").resolve("rjc").resolve("guarantees.json");
             Files.createDirectories(report.getParent());
@@ -273,8 +273,8 @@ public final class NativeJarPackager {
         for (Path applicationSource : additional) sourceDigests.append(sourceDigest(Files.readString(applicationSource)));
         String fingerprint = helpers.isEmpty() && additional.isEmpty() ? sourceDigests.toString()
                 : sha256(sourceDigests.toString().getBytes(StandardCharsets.UTF_8));
-        jar(nativeJar, classes, support, libraries, digests, main, fingerprint, boundary, jni ? release : FFM_RELEASE,
-                versioned, versionedSupport);
+        jar(nativeJar, classes, runtimeClasses(jni, jni ? release : FFM_RELEASE), libraries, digests, main, fingerprint, boundary,
+                jni ? release : FFM_RELEASE, versioned, versioned == null ? null : runtimeClasses(false, FFM_RELEASE));
         Path finalJar = root.resolve(translation.className() + ".jar");
         try {
             Files.move(nativeJar, finalJar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -716,15 +716,64 @@ public final class NativeJarPackager {
         return classes;
     }
 
-    private static void stageRuntime(Path support, boolean jni) throws IOException {
-        for (Class<?> runtime : supportClasses(jni)) {
-            String name = runtime.getName().replace('.', '/') + ".class";
-            Path output = support.resolve(name);
-            Files.createDirectories(output.getParent());
-            try (var input = runtime.getResourceAsStream("/" + name)) {
-                if (input == null) throw new IOException("missing runtime helper: " + name);
-                Files.copy(input, output);
-            }
+    /** The runtime classes of each boundary on disk, for javac: written once in each JVM, and deleted when it ends. */
+    private static final Map<Boolean, Path> STAGED = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The runtime classes of a boundary for a release, by JAR entry: read, and rewritten for an older release, once. */
+    private static final Map<String, Map<String, byte[]>> RUNTIME = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static Path stagedRuntime(boolean jni) throws IOException {
+        try {
+            return STAGED.computeIfAbsent(jni, key -> {
+                try {
+                    Path support = Files.createTempDirectory("rjc-runtime-" + (jni ? "jni" : "ffm") + "-");
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> deleteTree(support)));
+                    for (var entry : runtimeClasses(jni, FFM_RELEASE).entrySet()) {
+                        Path output = support.resolve(entry.getKey());
+                        Files.createDirectories(output.getParent());
+                        Files.write(output, entry.getValue());
+                    }
+                    return support;
+                } catch (IOException failure) {
+                    throw new java.io.UncheckedIOException(failure);
+                }
+            });
+        } catch (java.io.UncheckedIOException failure) {
+            throw failure.getCause();
+        }
+    }
+
+    private static Map<String, byte[]> runtimeClasses(boolean jni, int release) throws IOException {
+        try {
+            return RUNTIME.computeIfAbsent(jni + "/" + release, key -> {
+                try {
+                    var classes = new LinkedHashMap<String, byte[]>();
+                    for (Class<?> runtime : supportClasses(jni)) {
+                        String name = runtime.getName().replace('.', '/') + ".class";
+                        try (var input = runtime.getResourceAsStream("/" + name)) {
+                            if (input == null) throw new IOException("missing runtime helper: " + name);
+                            classes.put(name, input.readAllBytes());
+                        }
+                    }
+                    if (release >= JniBoundary.COMPILED_RELEASE) return Map.copyOf(classes);
+                    var named = new LinkedHashMap<String, byte[]>();
+                    classes.forEach((entry, bytes) -> named.put(entry.substring(0, entry.length() - ".class".length()), bytes));
+                    var lowered = new LinkedHashMap<String, byte[]>();
+                    checked(release, ClassDowngrade.apply(named, release)).forEach((name, bytes) -> lowered.put(name + ".class", bytes));
+                    return Map.copyOf(lowered);
+                } catch (IOException failure) {
+                    throw new java.io.UncheckedIOException(failure);
+                }
+            });
+        } catch (java.io.UncheckedIOException failure) {
+            throw failure.getCause();
+        }
+    }
+
+    private static void deleteTree(Path root) {
+        try (var walk = Files.walk(root)) {
+            for (Path path : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
+        } catch (IOException ignored) {
+            // A file the system still holds stays in the temporary directory.
         }
     }
 
@@ -745,7 +794,12 @@ public final class NativeJarPackager {
                 }
             }
         }
-        var lowered = ClassDowngrade.apply(classes, release);
+        var lowered = checked(release, ClassDowngrade.apply(classes, release));
+        for (var entry : lowered.entrySet()) Files.write(files.get(entry.getKey()), entry.getValue());
+    }
+
+    /** The classes, after a check that they use nothing of the Java library that the release lacks. */
+    private static Map<String, byte[]> checked(int release, Map<String, byte[]> lowered) throws IOException {
         try (var api = JavaApi.of(release)) {
             var missing = api.missing(lowered);
             if (!missing.isEmpty()) {
@@ -753,7 +807,20 @@ public final class NativeJarPackager {
                         + String.join("\n  ", missing));
             }
         }
-        for (var entry : lowered.entrySet()) Files.write(files.get(entry.getKey()), entry.getValue());
+        return lowered;
+    }
+
+    /** What rustc answers that does not depend on the program, asked once in each JVM. */
+    private static final Map<List<String>, String> ANSWERS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String asked(Path logs, String name, String rustc, String... arguments) throws IOException, InterruptedException {
+        var key = new ArrayList<>(List.of(rustc));
+        key.addAll(List.of(arguments));
+        String known = ANSWERS.get(key);
+        if (known != null) return known;
+        String answer = rustCommand(logs, name, rustc, arguments);
+        ANSWERS.put(List.copyOf(key), answer);
+        return answer;
     }
 
     /** The name and descriptor of every method of a binding class that other classes call. */
@@ -787,9 +854,9 @@ public final class NativeJarPackager {
         }
     }
 
-    private static void jar(Path output, Path classes, Path support, Map<String, Path> libraries,
+    private static void jar(Path output, Path classes, Map<String, byte[]> support, Map<String, Path> libraries,
                             Map<String, String> digests, String main, String sourceDigest, String boundary,
-                            int release, Path versioned, Path versionedSupport) throws IOException {
+                            int release, Path versioned, Map<String, byte[]> versionedSupport) throws IOException {
         boolean jni = !boundary.equals(FFM);
         var manifest = new Manifest();
         var attributes = manifest.getMainAttributes();
@@ -817,7 +884,7 @@ public final class NativeJarPackager {
             for (Class<?> runtime : supportClasses(jni)) {
                 String entry = runtime.getName().replace('.', '/') + ".class";
                 if (Files.exists(classes.resolve(entry))) throw new IllegalArgumentException("source shadows packaged runtime: " + entry);
-                add(jar, entry, support.resolve(entry));
+                add(jar, entry, support.get(entry));
             }
             for (Path file : sources.filter(Files::isRegularFile).sorted().toList()) {
                 add(jar, classes.relativize(file).toString().replace('\\', '/'), file);
@@ -830,7 +897,7 @@ public final class NativeJarPackager {
                 for (Class<?> runtime : supportClasses(false)) {
                     if (base.contains(runtime)) continue;
                     String entry = runtime.getName().replace('.', '/') + ".class";
-                    add(jar, prefix + entry, versionedSupport.resolve(entry));
+                    add(jar, prefix + entry, versionedSupport.get(entry));
                 }
                 try (var bindings = Files.walk(versioned)) {
                     for (Path file : bindings.filter(Files::isRegularFile).sorted().toList()) {
@@ -840,6 +907,12 @@ public final class NativeJarPackager {
             }
             for (var library : libraries.entrySet()) add(jar, library.getKey(), library.getValue());
         }
+    }
+
+    private static void add(JarOutputStream jar, String name, byte[] content) throws IOException {
+        jar.putNextEntry(new JarEntry(name));
+        jar.write(content);
+        jar.closeEntry();
     }
 
     private static void add(JarOutputStream jar, String name, Path file) throws IOException {
