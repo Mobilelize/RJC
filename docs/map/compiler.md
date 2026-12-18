@@ -1,0 +1,58 @@
+# Compiler: Java to native code
+
+Written by hand. What the native compiler (`compiler/.../nativebridge`) takes from Java, and what it still refuses.
+Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
+
+## Done (short)
+
+- [x] Primitives, operators, Java's overflow and division rules; loops, branches, switch, exceptions as Java faults.
+- [x] Records as structs (inline up to 4096 bytes, nested), small records in one register, records as results.
+- [x] Native objects (`NativeObject`) with fields, constructors, methods; handles closed by the JVM.
+- [x] Shared arrays (`SharedArray`), slices of Java arrays, small fixed arrays `[T; N]`.
+- [x] Rust library values in native code: 11,572 members (Vec, maps, sets, strings, iterators, cells, locks, files, sockets, processes, fmt).
+- [x] Lambdas as closures, also capturing; method references to library functions.
+- [x] Helper methods in other classes, also returning owned values (Result, Vec, Box, text).
+- [x] Guarantees: allocation, recursion, locking, blocking, I/O, loop bounds; critical calls ([GUARANTEES](../GUARANTEES.md)).
+- [x] Both boundaries (FFM on Java 22+, JNI on Java 8/11/17/21) in one JAR, x86-64-v3 second library.
+
+## Open: Java constructs
+
+- [ ] C01 m Arrays of records, two-dimensional arrays, arrays as results or object fields, arrays with non-constant length.
+- [ ] C02 s `f(x)[0]` without a local first.
+- [ ] C03 m A helper with an array and a library value, or two arrays (`arrayParameter` returns null).
+- [ ] C04 m Helper methods receive every collection as `&mut`: one collection cannot go twice to a helper that only reads it.
+- [ ] C05 m `==` on library values; record patterns; arrays of library values (X13).
+- [ ] C06 s Static fields of native classes (a local final constant works today).
+- [ ] C07 m Closures over `iterMut` items: filter, inspect, peek, max_by refused (the closure gets `&Item`).
+- [ ] C08 s `forEach(e -> a.fetchAdd(..))`: a call with a result in an expression lambda needs a block.
+- [ ] C09 s A float map key is refused by rustc E0277 without an RJC message.
+- [ ] C10 s `PeekMut.pop(heap.peekMut().unwrap()) + heap.len()` in one expression.
+- [ ] C11 m Splice allocates for removed elements even when they are not used.
+- [ ] C12 m A width or precision from a value in `Fmt.format` (`{:1$}`, `{:.*}`): Rust wants usize.
+- [ ] C13 l Interfaces and virtual calls between program classes in native code (static dispatch only today).
+- [ ] C14 l Generic program methods (monomorphized per use), beyond library generics.
+- [ ] C15 l Strings: a Java String is `&str` for a call; owned program strings are RustString only.
+- [ ] C16 l Threads started by native code (native code starts no threads today: JVM-only rows in std::thread and std::sync::mpsc).
+
+## Open: analysis (roadmap M2 and on)
+
+- [ ] C20 l General ownership IR for all native code (one graph with value operands, projections, exceptional cleanup).
+- [ ] C21 l Effective `@RjcStrict` policy per declaration, inherited markers across source roots, tests for weakening overrides.
+- [ ] C22 l Summaries of statically bound helper calls with a worklist over recursive call groups; virtual dispatch stays conservative.
+- [ ] C23 m `rjc.toml` precedence and diagnostics with executable tests.
+- [ ] C24 l Guarantees phase 3: escape and alias facts, resource limits (`maxAllocations`); `maxInstructions` is reported, not required.
+- [ ] C25 l Guarantees phase 4: LLVM metadata from proofs, parallel execution.
+- [ ] C26 l Guarantees phase 5: the `GENERATED` stage (optimized code), contracts for external code, transformed classes, a cache of findings.
+- [ ] C27 l Snapshot boundary for managed arrays whose writers follow one publication protocol.
+
+## Open: tooling around the compiler
+
+- [ ] C30 l IDE integration: diagnostics, completion and inspection from the same compiler queries (NATIVE-STRICT-REQUIREMENTS step 6).
+- [ ] C31 m Published Gradle plugin; package and module policies (NATIVE-JAR-DISTRIBUTION).
+- [ ] C32 l Cargo dependencies for native code (Rust crates beside std).
+- [ ] C33 m Rust diagnostics mapped back to Java lines (`rjc-origin` comments exist; mapping is by hand).
+
+## Ideas
+
+- + C13 and C14 could start with sealed interfaces: a closed set of implementations becomes a Rust enum.
+- + C16 could reuse the JVM: start threads on the JVM side, run native bodies on them (see [jvm and native together] in memory).

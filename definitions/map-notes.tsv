@@ -1,0 +1,17 @@
+# Hand notes for docs/map (tools/map.py). One line each: id <TAB> mark <TAB> note.
+# id: a Rust id, an owner or trait, a code (B01, P05), a module (core::num) or a decision (D-2026-12-17-08).
+# mark: ! trap, ? question, + idea, * unlocks many. Rerun python tools/rjc_dev.py map after a change.
+B01	?	unsafe fns need stated, proven safety conditions (AGENTS safety rule 4); most are processor intrinsics. Pick safe wrappers Rust itself offers first.
+B02	+	raw pointers: many rows are as_ptr/from_raw pairs; a Java form may be an opaque handle with no arithmetic, never a long address.
+B03	+	a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
+B04	+	associated types: as_deref of Option/Result needs Deref targets (String to str, Vec to slice); one rule in rust_signature.
+B05	+	methods of slice: rows the slice generator does not reach yet; check generate_slice NOT_NATIVE first.
+B18	+	closures in native code: wrapper must be fallible (K14).
+core::iter::Iterator	+	T1: most open methods need a bound (Ord, Sum, DoubleEndedIterator, Clone); one rule per bound over the iterator classes. Defaults on the Java interface already count.
+core::fmt::Debug	?	Fmt.debug prints every library value through runtime/support/fmt/Shown without a per-class method; decide whether per-class debug methods are worth writing.
+core::clone::Clone	+	T2: Clone per class; for Copy values Java needs no method (value semantics).
+core::arch	-	processor intrinsics: unsafe and target-specific; outside the port unless a benchmark asks for one.
+core::intrinsics	-	compiler intrinsics: unstable or unsafe almost all; outside.
+core::simd	?	portable SIMD is unstable in Rust 1.94; wait for stabilization, compare with the Java Vector API (speed).
+std::os	?	OS-specific extension traits (windows, unix): only some targets; needs platforms F03..F06 first.
+D-2026-12-17-08	+	C12: width from a value could convert int to usize in the generated helper with a check that refuses negatives as the JVM does.

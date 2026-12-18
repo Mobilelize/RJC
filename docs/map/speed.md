@@ -1,0 +1,31 @@
+# Speed
+
+Written by hand. What has been measured, and which claims still wait for a measurement. Rule: no speed claim without a benchmark
+([BENCHMARK-RESULTS](../BENCHMARK-RESULTS.md)). Marks: see [INDEX](INDEX.md#marks). Codes: `S..`.
+
+## Measured (see BENCHMARK-RESULTS for numbers)
+
+- [x] S01 Call cost of both boundaries (FFM, JNI on Java 21), array passing, processor levels (2026-12-08).
+- [x] S02 Native object held by native code; single panic guard (2026-12-08).
+- [x] S03 Shared arrays, also in methods of native objects; Rust slice functions on shared arrays (2026-12-14).
+- [x] S04 Records as results; small records in one register (2026-12-14, -15).
+- [x] S05 java.lang.Math in native code (2026-12-14).
+- [x] S06 Early kernels: sums, integer batches, record arrays, memory strategies (2026-12-05).
+- [x] S07 Time of the local gate (2026-12-16, -18).
+
+## Not measured (rounds that made no claim)
+
+- [ ] S10 m Collections in native code vs Java collections: Vec, VecDeque, BTreeMap, HashMap, BinaryHeap, LinkedList.
+- [ ] S11 m Iterator chains in native code vs Java streams and loops.
+- [ ] S12 m Strings and text (`str` functions, `format!`) vs Java String and String.format.
+- [ ] S13 m Cells, Rc, Arc, locks, atomics vs Java equivalents.
+- [ ] S14 m Files, streams, sockets: native code vs JVM I/O (expect the system call to dominate).
+- [ ] S15 l Whole programs: a realistic workload mixing JVM and native code (the end goal: Rust speed from Java).
+- [ ] S16 m Startup cost of a native JAR (extraction, SHA-256, loading); `-Drjc.native.profileStartup=true` gives the phases.
+- [ ] S17 m Equivalent handwritten Rust beside each RJC kernel, to see what the translation loses.
+
+## How
+
+- + S10..S13: one JMH-style harness in `benchmarks/` per family, the same algorithm in Java, RJC on the JVM, RJC native and plain Rust.
+- + Record negative results too (AGENTS rule 6).
+- + Use the same machine state each time; the VPN (X05) and other load change numbers.

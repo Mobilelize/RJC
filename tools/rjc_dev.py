@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+import map as work_map
 import rust_inventory
 import rust_ports
 
@@ -248,6 +249,8 @@ def main():
     rust_inventory.add_arguments(commands.add_parser(
         "inventory", help="one row per Rust function (status, shape, Java and native blockers, source leads) "
                           "and the port plan grouped by the rule each group waits for"))
+    work_map.add_arguments(commands.add_parser(
+        "map", help="writes docs/map/: what is done, open and blocked, grouped, with hand notes from definitions/map-notes.tsv"))
     quick = commands.add_parser(
         "quick", help="the inner loop of a port: regenerate the families (cached rustc) and run only the named test classes")
     quick.add_argument("tests", nargs="*", help="runtime test classes, for example RustOptionTest; none runs only the generator")
@@ -257,6 +260,8 @@ def main():
         return rust_ports.run(args)
     if args.command == "inventory":
         return rust_inventory.run(args)
+    if args.command == "map":
+        return work_map.run(args)
     if args.command == "quick":
         return run_quick(args)
 
@@ -312,6 +317,8 @@ def main():
             if args.command in ("coverage", "generate") and not rust_ports.generate(
                     ROOT, args.command == "coverage" or args.check):
                 raise ValueError(f"stale {rust_ports.DOCUMENT.as_posix()}; run python tools/rjc_dev.py generate")
+            if args.command == "generate" and not work_map.generate(args.check):
+                raise ValueError("stale docs/map; run python tools/rjc_dev.py generate")
             if args.command == "coverage":
                 failures = rust_ports.structure_failures(ROOT)
                 if failures:

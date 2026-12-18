@@ -49,6 +49,7 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Work map (D-2026-12-18-02): no upstream source; trait methods of a Java interface are inherited by its classes (read from the Java headers, `rust_ports.java_supertypes`).
 - Faster native examples (D-2026-12-18-01): measured, no upstream source; why the runtime classes may be rewritten apart from the program: ClassDowngrade.apply (the set of shared private members is per nest).
 - Printing (D-2026-12-17-07), rust-src 1.94.1: core/src/fmt/mod.rs, core/src/fmt/builders.rs, core/src/fmt/num.rs, core/src/fmt/float.rs, core/src/time.rs (fmt_decimal), alloc/src/fmt.rs.
 - Lazy values and strings of C (D-2026-12-17-06), rust-src 1.94.1: core/src/cell/lazy.rs, std/src/sync/lazy_lock.rs, core/src/ffi/c_str.rs, alloc/src/ffi/c_str.rs, core/src/bstr/mod.rs.

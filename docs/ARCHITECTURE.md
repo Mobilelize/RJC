@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-18-02 — A work map: docs/map
+
+- **Decision:** one place lists what is done, open and blocked: `docs/map/`. `tools/map.py` (`python tools/rjc_dev.py map`, also run by `generate`)
+  writes it from the inventory of Rust functions, the trait implementations without a Java method, the rules that unlock most, the port patterns
+  and the limits each decision recorded. Rows are grouped by module and type and marked with short codes: status, kind (G, R, C, N, J, U),
+  size, blocker `B01`.., pattern `P01`... Hand notes live in `definitions/map-notes.tsv` and are merged in. Files without the generated marker are
+  written by hand: next steps, tricks and traps, compiler gaps, platforms, speed, roadmap.
+- **Found on the way:** a trait method on the trait's own Java interface is a method of every class that implements the interface. `rust_ports.trait_reach`
+  counted it per class, so 2,488 pairs (Iterator's default methods, mostly) were counted as open. Now 4,934 are provided and 4,693 open (was 2,446 and 7,181).
+- **Checked:** `generate --check` covers the map; `tools/test_map.py`. The gate runs `coverage`, not `generate`, so the map adds no time to it.
+
 ### D-2026-12-18-01 — The runtime classes of a native JAR are read and rewritten once in each JVM
 
 - **Measured** (one example of NativeExecutionTest on its own, rustc's libraries already in the library cache): 10 s, of which the packager took 4 s

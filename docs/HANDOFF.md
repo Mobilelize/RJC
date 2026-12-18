@@ -7,6 +7,7 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 
 - Branch `guarantees`, last commit `0c67f07`: printing as Rust does (D-2026-12-17-07 and -08) is in it.
 - **Uncommitted, finished:** a faster NativeExecutionTest (D-2026-12-18-01): `NativeJarPackager` keeps the runtime classes in memory, the test shares them.
+  The work map `docs/map/` (D-2026-12-18-02): start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
 - The last full gate (`./gradlew rjcVerifyLocal`): 3m 47s, 576 tests, 0 failed. The tasks `rustCasesOnJava8/11/17` failed in one case,
   `TcpStream::connect_timeout` "zero and late": it connects to 192.0.2.1, which no network answers, but a VPN (NordLynx) on this machine does.
   It passes without the VPN.
@@ -31,7 +32,7 @@ their reason.
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** port the next library family (pick from `python tools/rjc_dev.py inventory`). `-PrjcExamples=Name` runs single native examples.
+**Suggested next step:** the first item of [docs/map/next.md](map/next.md). `-PrjcExamples=Name` runs single native examples.
 The full gate reads and writes much on the disk: run it once, at the end of a round.
 A new module of rules is named once, in the list `later` in `generate_families.main()`.
 

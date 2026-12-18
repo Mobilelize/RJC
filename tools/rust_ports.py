@@ -510,6 +510,42 @@ COPY_VALUES = INTEGER_NAMES | {"f32", "f64", "bool", "char", "core::num::Wrappin
 ASSIGNED = "assigns to a Copy value: in Java a = a.add(b); a mutating method would change every alias on the JVM"
 
 
+def java_supertypes(root=ROOT):
+    """Simple name of each Java type in the sources -> the simple names of every type it extends or implements, transitively.
+
+    Read from the declarations' headers; a name that two packages share merges their supertypes, which only ever adds."""
+    direct = defaultdict(set)
+    header = re.compile(r"\b(?:class|interface|record|enum)\s+(\w+)([^{;]*)\{")
+    for source in SOURCES:
+        for path in sorted((root / source).rglob("*.java")):
+            text = re.sub(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\])*\"", " ", path.read_text(encoding="utf-8"), flags=re.S)
+            for match in header.finditer(text):
+                rest = re.sub(r"\([^)]*\)", " ", match.group(2))       # a record's components
+                depth, words = 0, []
+                for token in re.findall(r"[<>]|\w+", rest):
+                    if token == "<":
+                        depth += 1
+                    elif token == ">":
+                        depth -= 1
+                    elif depth == 0:
+                        words.append(token)
+                direct[match.group(1)].update(word for word in words if word not in ("extends", "implements", "permits")
+                                              and word[0].isupper())
+    closed = {}
+    def close(name, seen=()):
+        if name in closed:
+            return closed[name]
+        result = set()
+        for parent in direct.get(name, ()):
+            if parent not in seen:
+                result |= {parent} | close(parent, seen + (name,))
+        closed[name] = result
+        return result
+    for name in list(direct):
+        close(name)
+    return closed
+
+
 def omitted_reason(function, implementor):
     """Why a trait function has no Java method on purpose, or "" when it is only not written yet."""
     trait, name = function.rsplit("::", 1)
@@ -549,7 +585,16 @@ def trait_reach(ports, items):
         owner = owners.get(port.java.rsplit(".", 1)[0])
         if port.member == "method" and port.item and owner and owner.item:
             provided[(port.item, owner.item)].add(tuple(rust_signature.type_arguments(port.instance)[1]) if port.instance else ())
-    result = {"implementations": 0, "skipped": 0, "pairs": 0, "status": defaultdict(int), "native": 0, "provided": 0}
+    # A method of the trait's own Java interface (a default method, or one every class must write) is a method of
+    # each class that implements the interface.
+    java_of = {port.item: port.java for port in owners.values() if port.item}
+    on_trait = defaultdict(set)         # trait -> functions its Java interface has
+    for port in ports:
+        owner = owners.get(port.java.rsplit(".", 1)[0])
+        if port.member == "method" and port.item and owner and owner.item and port.item.rsplit("::", 1)[0] == owner.item:
+            on_trait[owner.item].add(port.item)
+    supertypes = java_supertypes() if on_trait else {}
+    result = {"implementations": 0, "skipped": 0, "pairs": 0, "status": defaultdict(int), "native": 0, "provided": 0, "inherited": 0}
     waiting, traits, implementors, blocked = defaultdict(int), defaultdict(int), defaultdict(int), defaultdict(int)
     unprovided, omitted = [], defaultdict(int)
     for identifier, item in items.items():
@@ -603,6 +648,10 @@ def trait_reach(ports, items):
             if any(len(arguments) == len(asked) and all(a == b or b in parameters for a, b in zip(arguments, asked))
                    for arguments in chosen):
                 result["provided"] += 1
+            elif (function in on_trait.get(trait, ()) and implementor in java_of and trait in java_of
+                  and java_of[trait].rsplit(".", 1)[-1] in supertypes.get(java_of[implementor].rsplit(".", 1)[-1], ())):
+                result["provided"] += 1
+                result["inherited"] += 1
             elif omitted_reason(function, implementor):
                 omitted[omitted_reason(function, implementor)] += 1
             else:
@@ -921,7 +970,8 @@ def run(arguments):
         print(f"Of the {translated}, {found['native']} use only types native code has a value for; the others wait for: "
               f"{listed(found['waiting'])}.")
         left_out = sum(count for _, count in found["omitted"])
-        print(f"Of those {found['native']}, {found['provided']} are provided in Java, {left_out} have no Java method on purpose "
+        print(f"Of those {found['native']}, {found['provided']} are provided in Java ({found['inherited']} by a method of the trait's interface), "
+              f"{left_out} have no Java method on purpose "
               f"and {found['native'] - found['provided'] - left_out} are not written yet.")
         for reason, count in found["omitted"]:
             print(f"  On purpose, {count}: {reason}.")

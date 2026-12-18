@@ -1029,6 +1029,10 @@ differences. Not built yet, in order:
 4. Third-party crates: the same snapshot route through `cargo rustdoc`.
 5. Snapshot diff between Rust releases.
 
+### Work map: `rjc_dev.py map` (tools/map.py)
+
+`python tools/rjc_dev.py map` writes `docs/map/` from the inventory below, the trait reach of `ports --reach`, the port patterns and the limits recorded in docs/ARCHITECTURE.md; `generate` runs it too and `generate --check` fails when it is stale. Hand notes go in `definitions/map-notes.tsv` (id, mark, note); files in docs/map/ without the generated marker are written by hand. The marks are explained in docs/map/INDEX.md (D-2026-12-18-02).
+
 ### Port inventory: `rjc_dev.py inventory` (tools/rust_inventory.py)
 
 Owner request (2026-12-10): research every remaining item up front, in a
