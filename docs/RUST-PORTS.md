@@ -4601,6 +4601,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::by_ref` | `dev.rjc.rust.core.iter.Iterator.byRef` |  |
 | `core::iter::Iterator::chain` | `dev.rjc.rust.core.iter.Iterator.chain` |  |
 | `core::iter::Iterator::cloned` | `dev.rjc.rust.core.iter.Iterator.cloned` |  |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.iter.Iterator.cmp` | adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterI16.cmp` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterI32.cmp` | part: IntoIter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterI64.cmp` | part: IntoIter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
@@ -4686,6 +4687,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::fold` | `dev.rjc.rust.core.iter.Iterator.fold` |  |
 | `core::iter::Iterator::for_each` | `dev.rjc.rust.core.iter.Iterator.forEach` |  |
 | `core::iter::Iterator::fuse` | `dev.rjc.rust.core.iter.Iterator.fuse` |  |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.iter.Iterator.ge` | adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterF32.ge` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterF64.ge` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterI16.ge` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
@@ -4730,6 +4732,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.iter.IterU64.ge` | part: core::slice::Iter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.iter.IterU8.ge` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.iter.IterUSize.ge` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.iter.Iterator.gt` | adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterF32.gt` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterF64.gt` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterI16.gt` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
@@ -4775,6 +4778,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.iter.IterU8.gt` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.iter.IterUSize.gt` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::inspect` | `dev.rjc.rust.core.iter.Iterator.inspect` |  |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.iter.Iterator.isSorted` | adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterF32.isSorted` | part: IntoIter<f32>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterF64.isSorted` | part: IntoIter<f64>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI16.isSorted` | part: IntoIter<i16>; adapted: Rust moves the iterator; here it is left empty |
@@ -4854,6 +4858,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.iter.IterU64.last` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.iter.IterU8.last` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.iter.IterUSize.last` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.iter.Iterator.le` | adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterF32.le` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterF64.le` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterI16.le` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
@@ -4898,6 +4903,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.iter.IterU64.le` | part: core::slice::Iter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.iter.IterU8.le` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.iter.IterUSize.le` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.iter.Iterator.lt` | adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterF32.lt` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterF64.lt` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterI16.lt` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
@@ -4944,6 +4950,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.iter.IterUSize.lt` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::map` | `dev.rjc.rust.core.iter.Iterator.map` |  |
 | `core::iter::Iterator::map_while` | `dev.rjc.rust.core.iter.Iterator.mapWhile` |  |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.iter.Iterator.max` | adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.alloc.vec.IntoIterI16.max` | part: IntoIter<i16>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.alloc.vec.IntoIterI32.max` | part: IntoIter<i32>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.alloc.vec.IntoIterI64.max` | part: IntoIter<i64>; adapted: Rust moves the iterator; here it is left empty |
@@ -4986,6 +4993,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.iter.IterUSize.max` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::max_by` | `dev.rjc.rust.core.iter.Iterator.maxBy` |  |
 | `core::iter::Iterator::max_by_key` | `dev.rjc.rust.core.iter.Iterator.maxByKey` |  |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.iter.Iterator.min` | adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.alloc.vec.IntoIterI16.min` | part: IntoIter<i16>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.alloc.vec.IntoIterI32.min` | part: IntoIter<i32>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.alloc.vec.IntoIterI64.min` | part: IntoIter<i64>; adapted: Rust moves the iterator; here it is left empty |
@@ -5287,6 +5295,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.iter.IterMutU64.nth` | part: core::slice::IterMut<u64>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.iter.IterMutU8.nth` | part: core::slice::IterMut<u8>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.iter.IterMutUSize.nth` | part: core::slice::IterMut<usize>; adapted: a &mut T is a Place over the element: Java has no reference into an array |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.iter.Iterator.partialCmp` | adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterF32.partialCmp` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterF64.partialCmp` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterI16.partialCmp` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
@@ -19121,6 +19130,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterU64.cmp` | `Ordering(IntoIterator<Long, I>)` | `Ordering(IntoIterator<Long,J>)` | differs, stated |
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterU8.cmp` | `Ordering(IntoIterator<Byte, I>)` | `Ordering(IntoIterator<Byte,J>)` | differs, stated |
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterUSize.cmp` | `Ordering(IntoIterator<Long, I>)` | `Ordering(IntoIterator<Long,J>)` | differs, stated |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.iter.Iterator.cmp` | `Ordering(IntoIterator<T, I>)` | `Ordering(IntoIterator<T,J>)` | differs, stated |
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.range.RangeI16.cmp` | `Ordering(IntoIterator<Short, I>)` | `Ordering(IntoIterator<Short,J>)` | differs, stated |
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.range.RangeI32.cmp` | `Ordering(IntoIterator<Integer, I>)` | `Ordering(IntoIterator<Integer,J>)` | differs, stated |
 | `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.range.RangeI64.cmp` | `Ordering(IntoIterator<Long, I>)` | `Ordering(IntoIterator<Long,J>)` | differs, stated |
@@ -19208,6 +19218,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterU64.ge` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterU8.ge` | `boolean(I)` | `boolean(IntoIterator<Byte,J>)` | differs, stated |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterUSize.ge` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.iter.Iterator.ge` | `boolean(I)` | `boolean(IntoIterator<T,J>)` | differs, stated |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.range.RangeI16.ge` | `boolean(I)` | `boolean(IntoIterator<Short,J>)` | differs, stated |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.range.RangeI32.ge` | `boolean(I)` | `boolean(IntoIterator<Integer,J>)` | differs, stated |
 | `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.range.RangeI64.ge` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
@@ -19252,6 +19263,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterU64.gt` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterU8.gt` | `boolean(I)` | `boolean(IntoIterator<Byte,J>)` | differs, stated |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterUSize.gt` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.iter.Iterator.gt` | `boolean(I)` | `boolean(IntoIterator<T,J>)` | differs, stated |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.range.RangeI16.gt` | `boolean(I)` | `boolean(IntoIterator<Short,J>)` | differs, stated |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.range.RangeI32.gt` | `boolean(I)` | `boolean(IntoIterator<Integer,J>)` | differs, stated |
 | `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.range.RangeI64.gt` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
@@ -19297,6 +19309,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU64.isSorted` | `boolean()` | `boolean()` | same |
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU8.isSorted` | `boolean()` | `boolean()` | same |
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterUSize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.iter.Iterator.isSorted` | `boolean()` | `boolean()` | same |
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.range.RangeI16.isSorted` | `boolean()` | `boolean()` | same |
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.range.RangeI32.isSorted` | `boolean()` | `boolean()` | same |
 | `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.range.RangeI64.isSorted` | `boolean()` | `boolean()` | same |
@@ -19376,6 +19389,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterU64.le` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
 | `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterU8.le` | `boolean(I)` | `boolean(IntoIterator<Byte,J>)` | differs, stated |
 | `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterUSize.le` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.iter.Iterator.le` | `boolean(I)` | `boolean(IntoIterator<T,J>)` | differs, stated |
 | `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.range.RangeI16.le` | `boolean(I)` | `boolean(IntoIterator<Short,J>)` | differs, stated |
 | `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.range.RangeI32.le` | `boolean(I)` | `boolean(IntoIterator<Integer,J>)` | differs, stated |
 | `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.range.RangeI64.le` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
@@ -19420,6 +19434,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterU64.lt` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
 | `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterU8.lt` | `boolean(I)` | `boolean(IntoIterator<Byte,J>)` | differs, stated |
 | `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterUSize.lt` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.iter.Iterator.lt` | `boolean(I)` | `boolean(IntoIterator<T,J>)` | differs, stated |
 | `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.range.RangeI16.lt` | `boolean(I)` | `boolean(IntoIterator<Short,J>)` | differs, stated |
 | `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.range.RangeI32.lt` | `boolean(I)` | `boolean(IntoIterator<Integer,J>)` | differs, stated |
 | `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.range.RangeI64.lt` | `boolean(I)` | `boolean(IntoIterator<Long,J>)` | differs, stated |
@@ -19464,6 +19479,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::max` | `dev.rjc.rust.alloc.vec.IntoIterU64.max` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.alloc.vec.IntoIterU8.max` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.alloc.vec.IntoIterUSize.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.iter.Iterator.max` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.range.RangeI16.max` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.range.RangeI32.max` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.range.RangeI64.max` | `Option<Long>()` | `Option<Long>()` | same |
@@ -19506,6 +19522,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::min` | `dev.rjc.rust.alloc.vec.IntoIterU64.min` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.alloc.vec.IntoIterU8.min` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.alloc.vec.IntoIterUSize.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.iter.Iterator.min` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.range.RangeI16.min` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.range.RangeI32.min` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.range.RangeI64.min` | `Option<Long>()` | `Option<Long>()` | same |
@@ -19809,6 +19826,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterU64.partialCmp` | `Option<Ordering>(I)` | `Option<Ordering>(IntoIterator<Long,J>)` | differs, stated |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterU8.partialCmp` | `Option<Ordering>(I)` | `Option<Ordering>(IntoIterator<Byte,J>)` | differs, stated |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterUSize.partialCmp` | `Option<Ordering>(I)` | `Option<Ordering>(IntoIterator<Long,J>)` | differs, stated |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.iter.Iterator.partialCmp` | `Option<Ordering>(I)` | `Option<Ordering>(IntoIterator<T,J>)` | differs, stated |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.range.RangeI16.partialCmp` | `Option<Ordering>(I)` | `Option<Ordering>(IntoIterator<Short,J>)` | differs, stated |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.range.RangeI32.partialCmp` | `Option<Ordering>(I)` | `Option<Ordering>(IntoIterator<Integer,J>)` | differs, stated |
 | `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.range.RangeI64.partialCmp` | `Option<Ordering>(I)` | `Option<Ordering>(IntoIterator<Long,J>)` | differs, stated |

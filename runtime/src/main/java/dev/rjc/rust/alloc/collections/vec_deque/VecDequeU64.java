@@ -292,7 +292,7 @@ public final class VecDequeU64 implements IntoIterator<Long, VecDequeIntoIter<Lo
      */
     @Rust(value = "#iter_mut", part = "VecDeque<u64>")
     public VecDequeIterMut<Long> iterMut() {
-        return new VecDequeIterMut<>(Ends.indexed(index -> place(physical(index)), 0, length));
+        return new VecDequeIterMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.indexed(index -> place(physical(index)), 0, length)));
     }
 
     /**
@@ -303,7 +303,7 @@ public final class VecDequeU64 implements IntoIterator<Long, VecDequeIntoIter<Lo
     @Rust(value = "#range_mut", part = "VecDeque<u64>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one")
     public VecDequeIterMut<Long> rangeMut(Tuple2<Bound<Long>, Bound<Long>> range) {
         long[] span = Bound.sliceRange(range._0(), range._1(), length);
-        return new VecDequeIterMut<>(Ends.indexed(index -> place(physical(index)), (int) span[0], (int) span[1]));
+        return new VecDequeIterMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.indexed(index -> place(physical(index)), (int) span[0], (int) span[1])));
     }
 
     /**
@@ -641,7 +641,7 @@ public final class VecDequeU64 implements IntoIterator<Long, VecDequeIntoIter<Lo
      */
     @Rust(value = "#iter", part = "VecDeque<u64>")
     public VecDequeIter<Long> iter() {
-        return new VecDequeIter<>(Ends.indexed(index -> data[physical(index)], 0, length));
+        return new VecDequeIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.indexed(index -> data[physical(index)], 0, length)));
     }
 
     /**
@@ -652,7 +652,7 @@ public final class VecDequeU64 implements IntoIterator<Long, VecDequeIntoIter<Lo
     @Rust(value = "#range", part = "VecDeque<u64>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one")
     public VecDequeIter<Long> range(Tuple2<Bound<Long>, Bound<Long>> range) {
         long[] span = Bound.sliceRange(range._0(), range._1(), length);
-        return new VecDequeIter<>(Ends.indexed(index -> data[physical(index)], (int) span[0], (int) span[1]));
+        return new VecDequeIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.indexed(index -> data[physical(index)], (int) span[0], (int) span[1])));
     }
 
     /**
@@ -673,7 +673,7 @@ public final class VecDequeU64 implements IntoIterator<Long, VecDequeIntoIter<Lo
         else if (from < tail) head = physical(to - from);
         length = kept.length;
         for (int index = 0; index < length; index++) data[physical(index)] = kept[index];
-        return new VecDequeDrain<>(Ends.of(drained));
+        return new VecDequeDrain<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.of(drained)));
     }
 
     /**
@@ -750,7 +750,7 @@ public final class VecDequeU64 implements IntoIterator<Long, VecDequeIntoIter<Lo
         data = new long[0];
         head = 0;
         length = 0;
-        return new VecDequeIntoIter<>(Ends.popping(() -> inner.popFront().unwrap(), () -> inner.popBack().unwrap(), () -> inner.length), inner);
+        return new VecDequeIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.popping(() -> inner.popFront().unwrap(), () -> inner.popBack().unwrap(), () -> inner.length)), inner);
     }
 
     /** The deque made of the buffer of a vec::IntoIter: Rust's into_vecdeque (vec/into_iter.rs 171-194). Not a Rust function. */

@@ -258,10 +258,10 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     public HashSetExtractIf<Long> extractIf(Predicate<Long> pred) {
         long total = set.size();
         long[] visited = {0};
-        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, value -> {
+        return new HashSetExtractIf<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(Ends.extracting(set.iterator(), value -> false, value -> {
             visited[0]++;
             return pred.test(value);
-        }, value -> value, () -> growthLeft++)), () -> total - visited[0]);
+        }, value -> value, () -> growthLeft++))), () -> total - visited[0]);
     }
 
     /**
@@ -325,7 +325,7 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
      */
     @Rust(value = "#iter", part = "HashSet<u64>")
     public HashSetIter<Long> iter() {
-        return new HashSetIter<>(Ends.counted(set.iterator(), null, set.size()));
+        return new HashSetIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(set.iterator(), null, set.size())));
     }
 
     /**
@@ -335,7 +335,7 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     public HashSetDrain<Long> drain() {
         var drained = new java.util.ArrayList<>(set);
         clear();
-        return new HashSetDrain<>(Ends.counted(drained.iterator(), null, drained.size()));
+        return new HashSetDrain<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(drained.iterator(), null, drained.size())));
     }
 
     /**
@@ -344,7 +344,7 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     @Rust(value = "#union", part = "HashSet<u64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public HashSetUnion<Long> union(HashSetU64 other) {
         var walk = SetWalk.hashUnion(set, other.set);
-        return new HashSetUnion<>(Ends.forward(walk), walk::lower, walk::upper);
+        return new HashSetUnion<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), walk::lower, walk::upper);
     }
 
     /**
@@ -353,7 +353,7 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     @Rust(value = "#intersection", part = "HashSet<u64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public HashSetIntersection<Long> intersection(HashSetU64 other) {
         var walk = SetWalk.hashIntersection(set, other.set);
-        return new HashSetIntersection<>(Ends.forward(walk), walk::lower, walk::upper);
+        return new HashSetIntersection<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), walk::lower, walk::upper);
     }
 
     /**
@@ -362,7 +362,7 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     @Rust(value = "#difference", part = "HashSet<u64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public HashSetDifference<Long> difference(HashSetU64 other) {
         var walk = SetWalk.hashDifference(set, other.set);
-        return new HashSetDifference<>(Ends.forward(walk), walk::lower, walk::upper);
+        return new HashSetDifference<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), walk::lower, walk::upper);
     }
 
     /**
@@ -371,7 +371,7 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     @Rust(value = "#symmetric_difference", part = "HashSet<u64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public HashSetSymmetricDifference<Long> symmetricDifference(HashSetU64 other) {
         var walk = SetWalk.hashSymmetricDifference(set, other.set);
-        return new HashSetSymmetricDifference<>(Ends.forward(walk), walk::lower, walk::upper);
+        return new HashSetSymmetricDifference<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), walk::lower, walk::upper);
     }
 
     /**
@@ -381,6 +381,6 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     @Override public HashSetIntoIter<Long> intoIter() {
         var taken = set;
         set = new java.util.HashSet<>();
-        return new HashSetIntoIter<>(Ends.counted(taken.iterator(), null, taken.size()));
+        return new HashSetIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.iterator(), null, taken.size())));
     }
 }

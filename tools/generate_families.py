@@ -4612,6 +4612,33 @@ fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> 
 """
 
 
+UNSIGNED_COLLECTION = re.compile(r"(?:Vec|VecDeque|LinkedList|BinaryHeap|BTreeMap|BTreeSet|HashMap|HashSet)(?:U8|U16|U32|U64|USize)\.java")
+
+
+def order_unsigned_ends(files):
+    """A collection of unsigned integers makes the ends of its iterators with ItemOrder.UNSIGNED, so that the generic
+    iterator classes (btree_map::Keys<Integer, V> of a BTreeMap of u32, ...) order the items as Rust does: the outermost
+    Ends call in each `new X<>(Ends...)` is wrapped. One rule for every such collection, instead of one per template."""
+    for path in [path for path in files if UNSIGNED_COLLECTION.fullmatch(path.name)]:
+        text, out, at = files[path], [], 0
+        for found in re.finditer(r"new \w+<>\((?=Ends\.)", text):
+            start = found.end()
+            if start < at:
+                continue
+            depth, end = 0, start
+            while True:
+                if text[end] == "(":
+                    depth += 1
+                elif text[end] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                end += 1
+            out.append(text[at:start] + "Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, " + text[start:end + 1] + ")")
+            at = end + 1
+        files[path] = "".join(out) + text[at:]
+
+
 def check_wrappers(rustc, rows):
     """The Rust functions native code calls must compile as written."""
     text = WRAPPER_PRELUDE + "".join(row.source for row in rows)
@@ -4822,7 +4849,8 @@ def main():
         import generate_lazy
         import generate_cstring
         import generate_fmt
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt)]
+        import generate_order
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
@@ -4989,6 +5017,7 @@ def main():
             }))
             check_wrappers(args.rustc, rows)
         tag_implementations(expected, items)
+        order_unsigned_ends(expected)
         expected = layout(expected, types)
         stale = [path for path, text in expected.items()
                  if not path.is_file() or path.read_text(encoding="utf-8") != text]

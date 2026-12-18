@@ -1,0 +1,18 @@
+core::iter::Iterator::max	filter over IntoIter<u32>	Some(-1294967296)
+core::iter::Iterator::cmp	keys of BTreeMap<u32, i32>	Greater true
+core::iter::Iterator::max	iter of HashSet<u32>	Some(-1294967296)
+core::iter::Iterator::max	drain of Vec<u32>	Some(-1294967296)
+core::iter::Iterator::is_sorted	take of IntoIter<f64> with NaN	false
+core::iter::Iterator::min	take of rev of IntoIter<u32>	Some(9)
+core::iter::Iterator::max	iter of BTreeMap<u32, i32>	Some((-1294967296, 6))
+core::iter::Iterator::min	iter of BinaryHeap<u8>	Some(3)
+core::iter::Iterator::max	zip of IntoIter<u32> and IntoIter<i32>	Some((-1294967296, -2))
+core::iter::Iterator::max	map of IntoIter<u32> to its Java value	Some(1)
+core::iter::Iterator::is_sorted	skip(0) of IntoIter<u32>	true false
+core::iter::Iterator::max	values of BTreeMap<u32, i32>	Some(6)
+core::iter::Iterator::max	iter of LinkedList<u64>	Some(-1)
+core::iter::Iterator::lt	enumerate of IntoIter<u32>	false
+core::iter::Iterator::cmp	peekable of IntoIter<u32>	Greater
+core::iter::Iterator::is_sorted	iter of BTreeSet<u8>	true Some(-56)
+core::iter::Iterator::ge	iter of VecDeque<u16>	true Some(Greater)
+core::iter::Iterator::partial_cmp	filter of IntoIter<f64> with NaN	None false

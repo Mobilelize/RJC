@@ -222,4 +222,9 @@ public final class IntoIterU32 implements DoubleEndedIterator<Integer, IntoIterU
         }
         return true;
     }
+
+    /** The order of the items: unsigned, as Rust orders them. Not a Rust function. */
+    @Override public dev.rjc.runtime.support.ItemOrder itemOrder() {
+        return dev.rjc.runtime.support.ItemOrder.UNSIGNED;
+    }
 }

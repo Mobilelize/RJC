@@ -6,6 +6,7 @@ import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
@@ -62,6 +63,11 @@ public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> 
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return trusted;
+    }
+
+    /** The order of the items: b.itemOrder(). Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return b.itemOrder();
     }
 
     /**

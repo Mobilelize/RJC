@@ -19,7 +19,7 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 
 - Rust 1.94.1 functions: 19898. Done 3539, open 816, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
 - Stable on every target: 4196. With a Java signature today: 3428; of those native-ready 3103, done 2960.
-- Trait methods per type: 4934 done, 821 none on purpose, 4693 open ([traits](traits.md)).
+- Trait methods per type: 6266 done, 1481 none on purpose, 2701 open ([traits](traits.md)).
 
 ## Order: rules that unlock most
 

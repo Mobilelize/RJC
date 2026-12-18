@@ -6,6 +6,7 @@ import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.runtime.support.Ends;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -58,5 +59,10 @@ public final class LinkedListIterMut<T> implements DoubleEndedIterator<Place<T>,
     @Rust(value = "core::iter::Iterator::size_hint", part = "linked_list::IterMut")
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return SizeHint.exact(ends.remaining());
+    }
+
+    /** The order of the items: the collection's order of its elements. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return ends.order();
     }
 }

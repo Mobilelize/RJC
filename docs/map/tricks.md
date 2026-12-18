@@ -13,6 +13,8 @@ Name them by number in notes (`definitions/map-notes.tsv`) and in memory. Marks:
 
 ## Writing a port
 
+- K24 Comparing items on the JVM: use the iterator's `itemOrder()` (ItemOrder), never RustItems directly: Java boxes of u8..u64 are signed.
+
 - K10 Never write generated Java by hand: add a rule to `tools/generate_*.py` or `tools/generators/`, then `python tools/generate_families.py --rustc "$(rustup which --toolchain stable rustc)"`.
 - K11 Unstable Rust items cannot carry `@Rust`: write them with `Forms.plain` (JVM only).
 - K12 A Java signature that differs from Rust's needs an `adapted` note. Check: `cd tools && python -c "import rust_ports; [print(f) for f in rust_ports.structure_failures(rust_ports.ROOT)]"` prints nothing when good.

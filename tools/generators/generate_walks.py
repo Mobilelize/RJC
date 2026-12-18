@@ -288,6 +288,16 @@ def iterator_class(walk, items):
                               "return SizeHint.of(lower.getAsLong(), Option.some(upper.getAsLong()));"))
     if walk.path in TRUSTED_LEN:
         methods.append(generate_iter.trust_methods("true", "true" if walk.path in TRUSTED_RANDOM_ACCESS else None).lstrip("\n"))
+    # The ends know the order of the collection's elements or keys (unsigned in a collection of u32): an item that is an
+    # element or a key has it; a value has Java's; an entry pairs the two (generate_iter.ORDER_OF does the same for adapters).
+    plain = re.sub(r"&(?:mut )?", "", walk.item).replace(" ", "")
+    order = {"T": "ends.order()", "K": "ends.order()", "(K,V)": "ItemOrder.pair(ends.order(), ItemOrder.JAVA)"}.get(plain)
+    if order:
+        methods.append(f"""    /** The order of the items: the collection's order of its {'keys' if 'K' in plain else 'elements'}. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {{
+        return {order};
+    }}
+""")
     wrapped = walk.path in WRAPPED
     if wrapped:
         methods.append("""    /**
@@ -311,6 +321,7 @@ def iterator_class(walk, items):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.support.Ends;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;

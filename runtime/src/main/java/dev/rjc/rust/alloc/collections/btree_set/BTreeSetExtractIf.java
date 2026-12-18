@@ -5,6 +5,7 @@ import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.runtime.support.Ends;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -41,5 +42,10 @@ public final class BTreeSetExtractIf<T> implements Iterator<T, BTreeSetExtractIf
     @Rust(value = "core::iter::Iterator::size_hint", part = "btree_set::ExtractIf")
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return SizeHint.of(0, Option.some(upper.getAsLong()));
+    }
+
+    /** The order of the items: the collection's order of its elements. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return ends.order();
     }
 }

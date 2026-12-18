@@ -605,6 +605,7 @@ public final class SizeHint {{
 # The item of an adapter, where it is not T.
 ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B", "FlatMap": "U", "Flatten": "U", "Scan": "B"}
 IMPORTS = """import dev.rjc.runtime.Option;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.RustItems;
@@ -736,6 +737,16 @@ def iterator_interface(items):
             raise ValueError(f"{ITERATOR}::{name} has a rule but is not a stable function on every packaged target")
     methods = [method(f"{ITERATOR}::{name}", declaration, body, CONSUMER_NOTES.get(name, ""))
                for name, (declaration, body) in CONSUMERS.items()]
+    methods += [method(f"{ITERATOR}::{name}", declaration, body, adapted=adapted) for name, (declaration, body, adapted) in ORDERED.items()]
+    methods.append("""    /**
+     * The order of the items, which the comparing functions (cmp, lt, max, ...) use: Rust's order of the Java values,
+     * unless the items come from unsigned integers, whose Java boxes are signed. A source of such items and every
+     * adapter that keeps the items answer for themselves. Not a Rust function.
+     */
+    default ItemOrder itemOrder() {
+        return ItemOrder.JAVA;
+    }
+""")
     methods += [method(f"{ITERATOR}::{adapter.function}", adapter.declaration, f"return {adapter.creation};",
                        MOVED + (f"; {adapter.panics}" if adapter.panics else ""), "static " if adapter.nested else "default ", adapter.nested)
                 for adapter in ADAPTERS]
@@ -748,7 +759,7 @@ def iterator_interface(items):
  *
  * <p>{{@code T}} is Rust's {{@code Self::Item}} and {{@code S}} is {{@code Self}}, the implementing class.
  * A slice iterator yields {{@code &T}} in Rust; here it yields the value. The functions that compare
- * items ({{@code max}}, {{@code min}}) are on the classes that know the order of their items.
+ * items ({{@code cmp}}, {{@code max}}, ...) use the order that the iterator knows of its items ({{@link #itemOrder}}).
  */
 @Rust(value = {{"{ITERATOR}", "{ITERATOR}::Item"}}, adapted = "{ITEM}"{families.missing_tag(MISSING)})
 public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S> {{
@@ -894,6 +905,76 @@ def adapter_impls(rust, items, double_ended=False, trusted=(None, None)):
     return families.impl_ids(items, rust, traits, required=traits) + families.impl_ids(items, rust, optional)
 
 
+# The adapters whose items are the items of their inner iterators, or pairs of them, order them as those do (ItemOrder).
+# The others make new items in Java code: Java values, ordered as such.
+ORDER_OF = {**{name: "iter.itemOrder()" for name in ("Skip", "Take", "StepBy", "Filter", "Copied", "Cloned", "TakeWhile",
+                                                      "SkipWhile", "Fuse", "Inspect", "Peekable")},
+            "Chain": "b.itemOrder()", "Enumerate": "ItemOrder.pair(ItemOrder.JAVA, iter.itemOrder())",
+            "Zip": "ItemOrder.pair(a.itemOrder(), b.itemOrder())"}
+
+
+def order_method(expression):
+    if not expression:
+        return ""
+    return f"""
+    /** The order of the items: {expression}. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {{
+        return {expression};
+    }}
+"""
+
+
+# The functions that compare items, by the order the iterator knows (itemOrder): as Rust's iter_compare, one item of each
+# at a time, the other's next called after this one's, also once after this one ends; the first unequal pair decides,
+# else the shorter is less. cmp, max and min need Ord: a float item is refused when two meet (ItemOrder.total).
+COMPARED = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped"
+WALK = """J right = other.intoIter();
+        ItemOrder order = itemOrder();
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            Option<T> theirs = right.next();
+            if (theirs.isNone()) return RESULT(Ordering.Greater);
+            int compared = order.COMPARE(item.unwrap(), theirs.unwrap());
+            UNORDEREDif (compared != 0) return RESULT(compared < 0 ? Ordering.Less : Ordering.Greater);
+        }
+        return RESULT(right.next().isNone() ? Ordering.Equal : Ordering.Less);"""
+ORDERED = {
+    "partial_cmp": ("<J extends Iterator<T, J>> Option<Ordering> partialCmp(IntoIterator<T, J> other)",
+                    WALK.replace("RESULT", "Option.some").replace("COMPARE", "partial")
+                    .replace("UNORDERED", "if (compared == RustItems.UNORDERED) return Option.none();\n            "), COMPARED),
+    "cmp": ("<J extends Iterator<T, J>> Ordering cmp(IntoIterator<T, J> other)",
+            WALK.replace("RESULT", "").replace("COMPARE", "total").replace("UNORDERED", ""), COMPARED),
+    **{name: (f"<J extends Iterator<T, J>> boolean {name}(IntoIterator<T, J> other)",
+              f"Option<Ordering> order = partialCmp(other);\n        return order.isSome() && {test};", COMPARED)
+       for name, test in (("lt", "order.unwrap() == Ordering.Less"), ("le", "order.unwrap() != Ordering.Greater"),
+                          ("gt", "order.unwrap() == Ordering.Greater"), ("ge", "order.unwrap() != Ordering.Less"))},
+    "is_sorted": ("boolean isSorted()", """ItemOrder order = itemOrder();
+        Option<T> first = next();
+        if (first.isNone()) return true;
+        T last = first.unwrap();
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            int compared = order.partial(last, item.unwrap());
+            if (compared == RustItems.UNORDERED || compared > 0) return false;
+            last = item.unwrap();
+        }
+        return true;""", "Rust moves the iterator; here it is left empty"),
+    # Rust's max keeps the last of equal items, min the first (max_by and min_by with Ord::cmp).
+    "max": ("Option<T> max()", """ItemOrder order = itemOrder();
+        Option<T> best = next();
+        if (best.isNone()) return best;
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (order.total(best.unwrap(), item.unwrap()) <= 0) best = item;
+        }
+        return best;""", "Rust moves the iterator; here it is left empty"),
+    "min": ("Option<T> min()", """ItemOrder order = itemOrder();
+        Option<T> best = next();
+        if (best.isNone()) return best;
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (order.total(best.unwrap(), item.unwrap()) > 0) best = item;
+        }
+        return best;""", "Rust moves the iterator; here it is left empty"),
+}
+
+
 def adapter_class(adapter, items):
     item = ITEMS.get(adapter.name, "T")
     arguments = ", ".join(part.split(" ")[0] for part in re.sub(r"<[^<>]*>", "", adapter.parameters).split(", "))
@@ -918,7 +999,7 @@ public final class {adapter.name}<T{adapter.bound}, {adapter.parameters}> implem
     @Override public Option<{item}> next() {{
         {adapter.next_body}
     }}
-{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{in_place_method(IN_PLACE.get(adapter.name))}{adapter.extra}}}
+{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{in_place_method(IN_PLACE.get(adapter.name))}{order_method(ORDER_OF.get(adapter.name))}{adapter.extra}}}
 """
 
 
@@ -935,6 +1016,11 @@ public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements Double
     /** Made by {{@code rev}}. Not a Rust function. */
     public Rev(I iter) {{
         this.iter = iter;
+    }}
+
+    /** The order of the items: those of the inner iterator. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {{
+        return iter.itemOrder();
     }}
 
     /**
@@ -1041,6 +1127,12 @@ ENDS = [
     ("seen", "{ SEEN.with(|seen| seen.set(0)); let _ = PIPE.count(); format!(\"{:?}\", SEEN.with(|seen| seen.get())) }", "seen(PIPE)"),
     ("eq", "format!(\"{:?} {:?} {:?}\", PIPE.eq(PIPE), PIPE.eq(PIPE.skip(1)), PIPE.ne(PIPE.take(2)))",
      "show(PIPE.eq(PIPE)) + \" \" + show(PIPE.eq(PIPE.skip(1L))) + \" \" + show(PIPE.ne(PIPE.take(2L)))"),
+    ("cmp", "format!(\"{:?} {:?} {:?}\", PIPE.cmp(PIPE), PIPE.cmp(PIPE.skip(1)), PIPE.partial_cmp(PIPE.take(2)))",
+     "show(PIPE.cmp(PIPE)) + \" \" + show(PIPE.cmp(PIPE.skip(1L))) + \" \" + show(PIPE.partialCmp(PIPE.take(2L)))"),
+    ("lt", "format!(\"{:?} {:?} {:?} {:?}\", PIPE.lt(PIPE.skip(1)), PIPE.le(PIPE), PIPE.gt(PIPE.take(1)), PIPE.ge(PIPE.skip(2)))",
+     "show(PIPE.lt(PIPE.skip(1L))) + \" \" + show(PIPE.le(PIPE)) + \" \" + show(PIPE.gt(PIPE.take(1L))) + \" \" + show(PIPE.ge(PIPE.skip(2L)))"),
+    ("max", "format!(\"{:?} {:?} {:?}\", PIPE.max(), PIPE.min(), PIPE.is_sorted())",
+     "show(PIPE.max()) + \" \" + show(PIPE.min()) + \" \" + show(PIPE.isSorted())"),
     ("by_ref", "{ let mut it = PIPE; let first: Vec<i64> = it.by_ref().take(2).map(|v| v.val()).collect(); "
                "format!(\"{:?} {:?}\", first, it.count()) }", "byRef(PIPE)"),
     ("is_sorted_by", "format!(\"{:?}\", PIPE.is_sorted_by(|a, b| a.val() <= b.val()))", "show(PIPE.isSortedBy((a, b) -> val(a) <= val(b)))"),
@@ -1693,6 +1785,9 @@ def native_rows(slice_iterators):
         add("Iterator", java_name, rule)
     for java_name, rule in NATIVE_DOUBLE_ENDED.items():
         add("DoubleEndedIterator", java_name, rule)
+    # max and min of any iterator: the wrappers that generate_sources.SHARED writes once (items that rustc orders).
+    for java_name in ("max", "min"):
+        rows.append(families.Row("dev.rjc.rust.Iterator", java_name, 0, True, True, f"__rjc_iterator_{java_name}", "", True))
     # An adapter class declares next itself, so javac names the class as the owner of the call.
     for name in NATIVE_TYPES:
         add(name, "next", NATIVE_ITERATOR["next"])

@@ -39,6 +39,21 @@ public final class Ends<T> {
     private Object frontTaken = NOTHING;
     private Object backTaken = NOTHING;
     private boolean done;
+    private ItemOrder order = ItemOrder.JAVA;
+
+    /**
+     * The same ends, whose collection orders its elements (or keys) by this order: a collection of unsigned integers
+     * makes its ends with {@link ItemOrder#UNSIGNED}. The iterator over the ends gives it to the comparing functions.
+     */
+    public static <T> Ends<T> ordered(ItemOrder order, Ends<T> ends) {
+        ends.order = order;
+        return ends;
+    }
+
+    /** The order of the collection's elements or keys. */
+    public ItemOrder order() {
+        return order;
+    }
 
     private Ends(Iterator<? extends T> front, Iterator<? extends T> back, long remaining) {
         this.front = front;

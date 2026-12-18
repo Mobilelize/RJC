@@ -6,6 +6,7 @@ import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
@@ -61,5 +62,10 @@ public final class StepBy<T, I extends Iterator<T, I>> implements Iterator<T, St
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return iter.trustedRandomAccess();
+    }
+
+    /** The order of the items: iter.itemOrder(). Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return iter.itemOrder();
     }
 }

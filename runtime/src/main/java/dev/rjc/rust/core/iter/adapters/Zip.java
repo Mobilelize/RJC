@@ -6,6 +6,7 @@ import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
@@ -69,6 +70,11 @@ public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>>
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return a.inPlaceSource();
+    }
+
+    /** The order of the items: ItemOrder.pair(a.itemOrder(), b.itemOrder()). Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return ItemOrder.pair(a.itemOrder(), b.itemOrder());
     }
 
     /**

@@ -51,7 +51,7 @@ Marks: see [INDEX](INDEX.md#marks).
 
 - [x] 1: into_iter
 
-### `core::iter::Iterator` — 57 done, 4 open, 0 unsafe + T1: most open methods need a bound (Ord, Sum, DoubleEndedIterator, Clone); one rule per bound over the iterator classes. Defaults on the Java interface already count.
+### `core::iter::Iterator` — 57 done, 4 open, 0 unsafe + T1 done (D-2026-12-18-03). Left: rev on adapters (Java adapters are double-ended only as Rev); a few classes that do not implement the Java Iterator.
 
 - [x] 57: all any by_ref chain cloned cmp copied count enumerate eq filter filter_map find find_map flat_map flatten fold for_each fuse ge gt inspect is_sorted is_sorted_by is_sorted_by_key last le lt map map_while max max_by max_by_key min min_by min_by_key ne next nth partial_cmp peekable position product reduce rev rposition scan size_hint skip skip_while step_by sum take take_while try_fold try_for_each zip
 - [ ] G s P05 P13 `collect(self) -> B` — port, generic bound: FromIterator, Sized

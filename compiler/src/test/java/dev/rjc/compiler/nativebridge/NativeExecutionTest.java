@@ -101,6 +101,7 @@ class NativeExecutionTest {
                 new Example("values/LazyCStrings.java", "demo.nativejar.values.LazyCStringsApp", List.of(), List.of("values/LazyCStringsApp.java"), false),
                 new Example("values/Printing.java", "demo.nativejar.values.PrintingApp", List.of(), List.of("values/PrintingApp.java"), false),
                 new Example("records/RecordPrinting.java", "demo.nativejar.records.RecordPrintingApp", List.of("records/Pair.java", "records/Flags.java", "records/Tiny.java", "records/Inner.java", "records/Wide.java", "records/Real.java", "records/SmallRecords.java"), List.of("records/RecordPrintingApp.java"), false),
+                new Example("iterators/OrderForms.java", "demo.nativejar.iterators.OrderFormsApp", List.of(), List.of("iterators/OrderFormsApp.java"), false),
                 new Example("values/Atomics.java", "demo.nativejar.values.AtomicsApp", List.of(), List.of("values/AtomicsApp.java"), false),
                 new Example("collections/Disjoint.java", "demo.nativejar.collections.DisjointApp", List.of(), List.of("collections/DisjointApp.java"), false),
                 new Example("iterators/FunctionSources.java", "demo.nativejar.iterators.FunctionSourcesApp", List.of(), List.of("iterators/FunctionSourcesApp.java"), false),

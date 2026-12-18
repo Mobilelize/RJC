@@ -4,6 +4,7 @@ package dev.rjc.rust.core.iter.adapters;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
@@ -60,5 +61,10 @@ public final class Enumerate<T, I extends Iterator<T, I>> implements Iterator<Tu
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return iter.inPlaceSource();
+    }
+
+    /** The order of the items: ItemOrder.pair(ItemOrder.JAVA, iter.itemOrder()). Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return ItemOrder.pair(ItemOrder.JAVA, iter.itemOrder());
     }
 }

@@ -185,8 +185,8 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     public BTreeSetExtractIf<Character> extractIf(Tuple2<Bound<Character>, Bound<Character>> range, Predicate<Character> pred) {
         var from = Bound.endpoint(range._0());
         var view = from == null ? set : set.tailSet(from, range._0() instanceof Bound.Included);
-        return new BTreeSetExtractIf<>(Ends.forward(Ends.extracting(view.iterator(), value -> Bound.past(range._1(), value, set.comparator()),
-            pred, value -> value, () -> { })), () -> (long) set.size());
+        return new BTreeSetExtractIf<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(Ends.extracting(view.iterator(), value -> Bound.past(range._1(), value, set.comparator()),
+            pred, value -> value, () -> { }))), () -> (long) set.size());
     }
 
     /**
@@ -244,7 +244,7 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
      */
     @Rust(value = "#iter", part = "BTreeSet<u16>")
     public BTreeSetIter<Character> iter() {
-        return new BTreeSetIter<>(Ends.counted(set.iterator(), set.descendingIterator(), set.size()));
+        return new BTreeSetIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(set.iterator(), set.descendingIterator(), set.size())));
     }
 
     /**
@@ -254,7 +254,7 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     @Rust(value = "#range", part = "BTreeSet<u16>", adapted = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one")
     public <K extends Comparable<? super K>> BTreeSetRange<Character> range(Tuple2<Bound<Character>, Bound<Character>> range) {
         var view = view(range);
-        return new BTreeSetRange<>(Ends.meeting(view.iterator(), view.descendingIterator()));
+        return new BTreeSetRange<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.meeting(view.iterator(), view.descendingIterator())));
     }
 
     /**
@@ -263,7 +263,7 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     @Rust(value = "#union", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public BTreeSetUnion<Character> union(BTreeSetU16 other) {
         var walk = SetWalk.union(set, other.set);
-        return new BTreeSetUnion<>(Ends.forward(walk), walk::lower, walk::upper);
+        return new BTreeSetUnion<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), walk::lower, walk::upper);
     }
 
     /**
@@ -272,7 +272,7 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     @Rust(value = "#intersection", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public BTreeSetIntersection<Character> intersection(BTreeSetU16 other) {
         var walk = SetWalk.intersection(set, other.set);
-        return new BTreeSetIntersection<>(Ends.forward(walk), walk::lower, walk::upper);
+        return new BTreeSetIntersection<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), walk::lower, walk::upper);
     }
 
     /**
@@ -281,7 +281,7 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     @Rust(value = "#difference", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public BTreeSetDifference<Character> difference(BTreeSetU16 other) {
         var walk = SetWalk.difference(set, other.set);
-        return new BTreeSetDifference<>(Ends.forward(walk), walk::lower, walk::upper);
+        return new BTreeSetDifference<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), walk::lower, walk::upper);
     }
 
     /**
@@ -290,7 +290,7 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     @Rust(value = "#symmetric_difference", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public BTreeSetSymmetricDifference<Character> symmetricDifference(BTreeSetU16 other) {
         var walk = SetWalk.symmetricDifference(set, other.set);
-        return new BTreeSetSymmetricDifference<>(Ends.forward(walk), walk::lower, walk::upper);
+        return new BTreeSetSymmetricDifference<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), walk::lower, walk::upper);
     }
 
     /**
@@ -300,6 +300,6 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     @Override public BTreeSetIntoIter<Character> intoIter() {
         var taken = set;
         set = new TreeSet<>(taken.comparator());
-        return new BTreeSetIntoIter<>(Ends.counted(taken.iterator(), taken.descendingIterator(), taken.size()));
+        return new BTreeSetIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.iterator(), taken.descendingIterator(), taken.size())));
     }
 }

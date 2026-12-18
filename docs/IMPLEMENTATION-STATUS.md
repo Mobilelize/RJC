@@ -4,6 +4,10 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Comparing iterators (2026-12-18)
+
+Every iterator has `cmp`, `partial_cmp`, `lt`, `le`, `gt`, `ge`, `is_sorted`, `max` and `min`, ordered as Rust orders its items, also unsigned ones. Tests: `RustIterTest`, `RustOrderTest`. Example: `OrderForms`. The limits are in D-2026-12-18-03.
+
 ### Printing as Rust does (2026-12-17)
 
 New in Java: `Formatter`, `DebugStruct`, `DebugTuple`, `DebugList`, `DebugSet`, `DebugMap`, `Debug`, `Display`, `FmtWrite`, `FmtError`, `Alignment`, `FmtFromFn`, `Fmt`; on the JVM alone `FormattingOptions`, `Sign`, `DebugAsHex`.

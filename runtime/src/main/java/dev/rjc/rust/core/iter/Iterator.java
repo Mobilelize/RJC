@@ -26,6 +26,7 @@ import dev.rjc.rust.core.ops.ControlFlow;
 import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
@@ -44,7 +45,7 @@ import java.util.function.Supplier;
  *
  * <p>{@code T} is Rust's {@code Self::Item} and {@code S} is {@code Self}, the implementing class.
  * A slice iterator yields {@code &T} in Rust; here it yields the value. The functions that compare
- * items ({@code max}, {@code min}) are on the classes that know the order of their items.
+ * items ({@code cmp}, {@code max}, ...) use the order that the iterator knows of its items ({@link #itemOrder}).
  */
 @Rust(value = {"core::iter::Iterator", "core::iter::Iterator::Item"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type",
       missing = {"#collect: B: FromIterator, chosen by the type the result goes to, which Java does not infer from; each collection's fromIter takes the iterator",
@@ -380,6 +381,129 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
             result = f.apply(item.unwrap());
         }
         return result;
+    }
+
+    /**
+     * {@code core::iter::Iterator::partial_cmp}.
+     */
+    @Rust(value = "core::iter::Iterator::partial_cmp", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    default <J extends Iterator<T, J>> Option<Ordering> partialCmp(IntoIterator<T, J> other) {
+        J right = other.intoIter();
+        ItemOrder order = itemOrder();
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            Option<T> theirs = right.next();
+            if (theirs.isNone()) return Option.some(Ordering.Greater);
+            int compared = order.partial(item.unwrap(), theirs.unwrap());
+            if (compared == RustItems.UNORDERED) return Option.none();
+            if (compared != 0) return Option.some(compared < 0 ? Ordering.Less : Ordering.Greater);
+        }
+        return Option.some(right.next().isNone() ? Ordering.Equal : Ordering.Less);
+    }
+
+    /**
+     * {@code core::iter::Iterator::cmp}.
+     */
+    @Rust(value = "core::iter::Iterator::cmp", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    default <J extends Iterator<T, J>> Ordering cmp(IntoIterator<T, J> other) {
+        J right = other.intoIter();
+        ItemOrder order = itemOrder();
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            Option<T> theirs = right.next();
+            if (theirs.isNone()) return (Ordering.Greater);
+            int compared = order.total(item.unwrap(), theirs.unwrap());
+            if (compared != 0) return (compared < 0 ? Ordering.Less : Ordering.Greater);
+        }
+        return (right.next().isNone() ? Ordering.Equal : Ordering.Less);
+    }
+
+    /**
+     * {@code core::iter::Iterator::lt}.
+     */
+    @Rust(value = "core::iter::Iterator::lt", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    default <J extends Iterator<T, J>> boolean lt(IntoIterator<T, J> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Less;
+    }
+
+    /**
+     * {@code core::iter::Iterator::le}.
+     */
+    @Rust(value = "core::iter::Iterator::le", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    default <J extends Iterator<T, J>> boolean le(IntoIterator<T, J> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::iter::Iterator::gt}.
+     */
+    @Rust(value = "core::iter::Iterator::gt", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    default <J extends Iterator<T, J>> boolean gt(IntoIterator<T, J> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::iter::Iterator::ge}.
+     */
+    @Rust(value = "core::iter::Iterator::ge", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    default <J extends Iterator<T, J>> boolean ge(IntoIterator<T, J> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Less;
+    }
+
+    /**
+     * {@code core::iter::Iterator::is_sorted}.
+     */
+    @Rust(value = "core::iter::Iterator::is_sorted", adapted = "Rust moves the iterator; here it is left empty")
+    default boolean isSorted() {
+        ItemOrder order = itemOrder();
+        Option<T> first = next();
+        if (first.isNone()) return true;
+        T last = first.unwrap();
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            int compared = order.partial(last, item.unwrap());
+            if (compared == RustItems.UNORDERED || compared > 0) return false;
+            last = item.unwrap();
+        }
+        return true;
+    }
+
+    /**
+     * {@code core::iter::Iterator::max}.
+     */
+    @Rust(value = "core::iter::Iterator::max", adapted = "Rust moves the iterator; here it is left empty")
+    default Option<T> max() {
+        ItemOrder order = itemOrder();
+        Option<T> best = next();
+        if (best.isNone()) return best;
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (order.total(best.unwrap(), item.unwrap()) <= 0) best = item;
+        }
+        return best;
+    }
+
+    /**
+     * {@code core::iter::Iterator::min}.
+     */
+    @Rust(value = "core::iter::Iterator::min", adapted = "Rust moves the iterator; here it is left empty")
+    default Option<T> min() {
+        ItemOrder order = itemOrder();
+        Option<T> best = next();
+        if (best.isNone()) return best;
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (order.total(best.unwrap(), item.unwrap()) > 0) best = item;
+        }
+        return best;
+    }
+
+    /**
+     * The order of the items, which the comparing functions (cmp, lt, max, ...) use: Rust's order of the Java values,
+     * unless the items come from unsigned integers, whose Java boxes are signed. A source of such items and every
+     * adapter that keeps the items answer for themselves. Not a Rust function.
+     */
+    default ItemOrder itemOrder() {
+        return ItemOrder.JAVA;
     }
 
     /**

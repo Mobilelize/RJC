@@ -304,10 +304,10 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
     public HashMapExtractIf<Byte, V> extractIf(BiPredicate<Byte, Place<V>> pred) {
         long total = map.size();
         long[] visited = {0};
-        return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false, entry -> {
+        return new HashMapExtractIf<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false, entry -> {
             visited[0]++;
             return pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue));
-        }, HashMapU8::entry, () -> growthLeft++)), () -> total - visited[0]);
+        }, HashMapU8::entry, () -> growthLeft++))), () -> total - visited[0]);
     }
 
     /**
@@ -315,7 +315,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
      */
     @Rust(value = "#iter", part = "HashMap<u8>")
     public HashMapIter<Byte, V> iter() {
-        return new HashMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU8::entry), null, map.size()));
+        return new HashMapIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU8::entry), null, map.size())));
     }
 
     /**
@@ -323,7 +323,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
      */
     @Rust(value = "#keys", part = "HashMap<u8>")
     public HashMapKeys<Byte, V> keys() {
-        return new HashMapKeys<>(Ends.counted(map.keySet().iterator(), null, map.size()));
+        return new HashMapKeys<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(map.keySet().iterator(), null, map.size())));
     }
 
     /**
@@ -341,7 +341,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
      */
     @Rust(value = "#iter_mut", part = "HashMap<u8>")
     public HashMapIterMut<Byte, V> iterMut() {
-        return new HashMapIterMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU8::placed), null, map.size()));
+        return new HashMapIterMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU8::placed), null, map.size())));
     }
 
     /**
@@ -349,7 +349,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
      */
     @Rust(value = "#values_mut", part = "HashMap<u8>")
     public HashMapValuesMut<Byte, V> valuesMut() {
-        return new HashMapValuesMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU8::place), null, map.size()));
+        return new HashMapValuesMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU8::place), null, map.size())));
     }
 
     /**
@@ -368,7 +368,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
      */
     @Rust(value = "#values", part = "HashMap<u8>")
     public HashMapValues<Byte, V> values() {
-        return new HashMapValues<>(Ends.counted(map.values().iterator(), null, map.size()));
+        return new HashMapValues<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(map.values().iterator(), null, map.size())));
     }
 
     /**
@@ -379,7 +379,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
     public HashMapIntoKeys<Byte, V> intoKeys() {
         var taken = map;
         map = new java.util.HashMap<>();
-        return new HashMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), null, taken.size()));
+        return new HashMapIntoKeys<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.keySet().iterator(), null, taken.size())));
     }
 
     /**
@@ -390,7 +390,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
     public HashMapIntoValues<Byte, V> intoValues() {
         var taken = map;
         map = new java.util.HashMap<>();
-        return new HashMapIntoValues<>(Ends.counted(taken.values().iterator(), null, taken.size()));
+        return new HashMapIntoValues<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.values().iterator(), null, taken.size())));
     }
 
     /**
@@ -401,7 +401,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
         var drained = new java.util.ArrayList<Tuple2<Byte, V>>();
         for (var entry : map.entrySet()) drained.add(entry(entry));
         clear();
-        return new HashMapDrain<>(Ends.counted(drained.iterator(), null, drained.size()));
+        return new HashMapDrain<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(drained.iterator(), null, drained.size())));
     }
 
     /**
@@ -411,7 +411,7 @@ public final class HashMapU8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
     @Override public HashMapIntoIter<Byte, V> intoIter() {
         var taken = map;
         map = new java.util.HashMap<>();
-        return new HashMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapU8::entry), null, taken.size()));
+        return new HashMapIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapU8::entry), null, taken.size())));
     }
 
     /**

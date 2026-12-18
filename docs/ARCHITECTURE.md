@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-18-03 — Iterator's comparing functions on every iterator
+
+- **Decision:** `cmp`, `partial_cmp`, `lt`, `le`, `gt`, `ge`, `is_sorted`, `max` and `min` are default methods of the Java `Iterator` interface, so every
+  iterator has them (before, only the iterators of numbers did). They compare by the order the iterator knows of its items, `itemOrder()`
+  (`runtime/support/ItemOrder`, not a Rust item): Java carries u8..u64 and usize in signed boxes, so a source of unsigned items says so,
+  and so does every collection of unsigned integers for the generic iterators it makes (`Ends.ordered`, one rule in
+  `generate_families.order_unsigned_ends`); the adapters that keep the items (filter, take, skip, rev, peekable, fuse, ...) pass the order on,
+  `zip` and `enumerate` pair it. Items that Java code made (map's results) have the order of their Java type, as in native code, where they are that Rust type.
+- **Native code:** the existing wrappers (Rust's own order of the items; `max` and `min` from `generate_sources.SHARED`) now serve the interface.
+- **Refused or different:** `cmp`, `max` and `min` need `Ord`: rustc refuses float items in native code; the JVM throws `IllegalArgumentException`
+  when two float items meet (one float item alone gives it back). Rust moves the iterator; here it is left where the comparison stopped.
+- **Counted right:** `rust_ports.trait_reach` counts a method of any Java interface the class implements (`rev` of DoubleEndedIterator), a function
+  the trait's interface leaves out on purpose (`collect`, `unzip`), and `sum`/`product`, whose result type the caller chooses. Open trait pairs: 4,693 → 2,701;
+  of Iterator 2,227 → 244, of which `rev` on 86 adapter classes that are double-ended in Rust and not yet in Java.
+- **Checked:** 6,255 new cases in RustIterTest (every pipeline with the new ends), RustOrderTest with 18 cases of unsigned sources (each would differ
+  in a signed order), all equal to rustc. Example `iterators/OrderForms` the same on plain Java, FFM and JNI on Java 8; 9 small programs gave
+  plain Java's result or were refused (E0277 for floats, E0382 for a use after a move). No speed was measured.
+
 ### D-2026-12-18-02 — A work map: docs/map
 
 - **Decision:** one place lists what is done, open and blocked: `docs/map/`. `tools/map.py` (`python tools/rjc_dev.py map`, also run by `generate`)

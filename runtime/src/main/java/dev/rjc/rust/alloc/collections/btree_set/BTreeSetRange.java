@@ -4,6 +4,7 @@ package dev.rjc.rust.alloc.collections.btree_set;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.runtime.support.Ends;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -40,5 +41,10 @@ public final class BTreeSetRange<T> implements DoubleEndedIterator<T, BTreeSetRa
     @Override public Option<T> nextBack() {
         Object item = ends.back();
         return item == Ends.NOTHING ? Option.none() : Option.some((T) item);
+    }
+
+    /** The order of the items: the collection's order of its elements. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return ends.order();
     }
 }

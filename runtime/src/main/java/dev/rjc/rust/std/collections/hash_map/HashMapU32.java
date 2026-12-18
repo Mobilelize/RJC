@@ -304,10 +304,10 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     public HashMapExtractIf<Integer, V> extractIf(BiPredicate<Integer, Place<V>> pred) {
         long total = map.size();
         long[] visited = {0};
-        return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false, entry -> {
+        return new HashMapExtractIf<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false, entry -> {
             visited[0]++;
             return pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue));
-        }, HashMapU32::entry, () -> growthLeft++)), () -> total - visited[0]);
+        }, HashMapU32::entry, () -> growthLeft++))), () -> total - visited[0]);
     }
 
     /**
@@ -315,7 +315,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
      */
     @Rust(value = "#iter", part = "HashMap<u32>")
     public HashMapIter<Integer, V> iter() {
-        return new HashMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::entry), null, map.size()));
+        return new HashMapIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::entry), null, map.size())));
     }
 
     /**
@@ -323,7 +323,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
      */
     @Rust(value = "#keys", part = "HashMap<u32>")
     public HashMapKeys<Integer, V> keys() {
-        return new HashMapKeys<>(Ends.counted(map.keySet().iterator(), null, map.size()));
+        return new HashMapKeys<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(map.keySet().iterator(), null, map.size())));
     }
 
     /**
@@ -341,7 +341,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
      */
     @Rust(value = "#iter_mut", part = "HashMap<u32>")
     public HashMapIterMut<Integer, V> iterMut() {
-        return new HashMapIterMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::placed), null, map.size()));
+        return new HashMapIterMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::placed), null, map.size())));
     }
 
     /**
@@ -349,7 +349,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
      */
     @Rust(value = "#values_mut", part = "HashMap<u32>")
     public HashMapValuesMut<Integer, V> valuesMut() {
-        return new HashMapValuesMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::place), null, map.size()));
+        return new HashMapValuesMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::place), null, map.size())));
     }
 
     /**
@@ -368,7 +368,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
      */
     @Rust(value = "#values", part = "HashMap<u32>")
     public HashMapValues<Integer, V> values() {
-        return new HashMapValues<>(Ends.counted(map.values().iterator(), null, map.size()));
+        return new HashMapValues<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(map.values().iterator(), null, map.size())));
     }
 
     /**
@@ -379,7 +379,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     public HashMapIntoKeys<Integer, V> intoKeys() {
         var taken = map;
         map = new java.util.HashMap<>();
-        return new HashMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), null, taken.size()));
+        return new HashMapIntoKeys<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.keySet().iterator(), null, taken.size())));
     }
 
     /**
@@ -390,7 +390,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     public HashMapIntoValues<Integer, V> intoValues() {
         var taken = map;
         map = new java.util.HashMap<>();
-        return new HashMapIntoValues<>(Ends.counted(taken.values().iterator(), null, taken.size()));
+        return new HashMapIntoValues<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.values().iterator(), null, taken.size())));
     }
 
     /**
@@ -401,7 +401,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
         var drained = new java.util.ArrayList<Tuple2<Integer, V>>();
         for (var entry : map.entrySet()) drained.add(entry(entry));
         clear();
-        return new HashMapDrain<>(Ends.counted(drained.iterator(), null, drained.size()));
+        return new HashMapDrain<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(drained.iterator(), null, drained.size())));
     }
 
     /**
@@ -411,7 +411,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     @Override public HashMapIntoIter<Integer, V> intoIter() {
         var taken = map;
         map = new java.util.HashMap<>();
-        return new HashMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapU32::entry), null, taken.size()));
+        return new HashMapIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapU32::entry), null, taken.size())));
     }
 
     /**

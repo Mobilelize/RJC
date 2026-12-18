@@ -546,6 +546,12 @@ def java_supertypes(root=ROOT):
     return closed
 
 
+# Trait functions whose result type the caller chooses (S: Sum<Self::Item>), which Java does not infer: on a generic
+# iterator class they have no Java method; the classes of numbers' iterators have their own.
+CHOSEN_RESULT = {f"core::iter::Iterator::{name}": f"{name}: the result type is chosen by the type the result goes to, which Java does not infer; "
+                 "the iterators of numbers have their own" for name in ("sum", "product")}
+
+
 def omitted_reason(function, implementor):
     """Why a trait function has no Java method on purpose, or "" when it is only not written yet."""
     trait, name = function.rsplit("::", 1)
@@ -588,12 +594,18 @@ def trait_reach(ports, items):
     # A method of the trait's own Java interface (a default method, or one every class must write) is a method of
     # each class that implements the interface.
     java_of = {port.item: port.java for port in owners.values() if port.item}
-    on_trait = defaultdict(set)         # trait -> functions its Java interface has
+    on_java = defaultdict(set)          # function -> simple names of the Java types that have a method for it
     for port in ports:
         owner = owners.get(port.java.rsplit(".", 1)[0])
-        if port.member == "method" and port.item and owner and owner.item and port.item.rsplit("::", 1)[0] == owner.item:
-            on_trait[owner.item].add(port.item)
-    supertypes = java_supertypes() if on_trait else {}
+        if port.member == "method" and port.item and owner:
+            on_java[port.item].add(owner.java.rsplit(".", 1)[-1])
+    # Functions a trait's Java interface leaves out on purpose, with the reason (@Rust(missing = ...) on its type).
+    declared = {}
+    for port in owners.values():
+        for entry in port.missing:
+            identifier, _, reason = entry.partition(": ")
+            declared[identifier] = reason
+    supertypes = java_supertypes()
     result = {"implementations": 0, "skipped": 0, "pairs": 0, "status": defaultdict(int), "native": 0, "provided": 0, "inherited": 0}
     waiting, traits, implementors, blocked = defaultdict(int), defaultdict(int), defaultdict(int), defaultdict(int)
     unprovided, omitted = [], defaultdict(int)
@@ -648,10 +660,13 @@ def trait_reach(ports, items):
             if any(len(arguments) == len(asked) and all(a == b or b in parameters for a, b in zip(arguments, asked))
                    for arguments in chosen):
                 result["provided"] += 1
-            elif (function in on_trait.get(trait, ()) and implementor in java_of and trait in java_of
-                  and java_of[trait].rsplit(".", 1)[-1] in supertypes.get(java_of[implementor].rsplit(".", 1)[-1], ())):
+            elif implementor in java_of and on_java.get(function, set()) & supertypes.get(java_of[implementor].rsplit(".", 1)[-1], set()):
                 result["provided"] += 1
                 result["inherited"] += 1
+            elif function in declared and trait in java_of:
+                omitted[declared[function].split(";")[0]] += 1
+            elif function in CHOSEN_RESULT:
+                omitted[CHOSEN_RESULT[function]] += 1
             elif omitted_reason(function, implementor):
                 omitted[omitted_reason(function, implementor)] += 1
             else:

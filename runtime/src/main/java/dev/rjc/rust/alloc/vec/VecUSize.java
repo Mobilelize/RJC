@@ -584,7 +584,7 @@ public final class VecUSize implements IntoIterator<Long, IntoIterUSize> {
         for (int index = from; index < to; index++) drained[index - from] = data[index];
         System.arraycopy(data, to, data, from, length - to);
         length -= to - from;
-        return new VecDrain<>(Ends.of(drained));
+        return new VecDrain<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.of(drained)));
     }
 
     /**
@@ -625,7 +625,7 @@ public final class VecUSize implements IntoIterator<Long, IntoIterUSize> {
             }
         };
         // size_hint is (0, Some(end - idx)), the elements of the range not yet visited (vec/extract_if.rs 101-103).
-        return new VecExtractIf<>(Ends.forward(walk), () -> (long) (walk.end - walk.index));
+        return new VecExtractIf<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), () -> (long) (walk.end - walk.index));
     }
 
     /**
@@ -643,7 +643,7 @@ public final class VecUSize implements IntoIterator<Long, IntoIterUSize> {
         length = from;
         if (tailLength == 0) {
             extend(items);
-            return new VecSplice<>(Ends.of(drained));
+            return new VecSplice<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.of(drained)));
         }
         boolean filled = true;
         while (length < tailStart) {
@@ -699,6 +699,6 @@ public final class VecUSize implements IntoIterator<Long, IntoIterUSize> {
         }
         if (tailStart != length) System.arraycopy(data, tailStart, data, length, tailLength);
         length += tailLength;
-        return new VecSplice<>(Ends.of(drained));
+        return new VecSplice<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.of(drained)));
     }
 }

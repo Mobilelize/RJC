@@ -336,7 +336,7 @@ public final class BinaryHeapU64 implements IntoIterator<Long, BinaryHeapIntoIte
     @Rust(value = "#iter", part = "BinaryHeap<u64>")
     public BinaryHeapIter<Long> iter() {
         settle();
-        return new BinaryHeapIter<>(Ends.indexed(index -> data[index], 0, length));
+        return new BinaryHeapIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.indexed(index -> data[index], 0, length)));
     }
 
     /**
@@ -348,7 +348,7 @@ public final class BinaryHeapU64 implements IntoIterator<Long, BinaryHeapIntoIte
         Long[] drained = new Long[length];
         for (int index = 0; index < length; index++) drained[index] = data[index];
         length = 0;
-        return new BinaryHeapDrain<>(Ends.of(drained));
+        return new BinaryHeapDrain<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.of(drained)));
     }
 
     /**
@@ -431,6 +431,6 @@ public final class BinaryHeapU64 implements IntoIterator<Long, BinaryHeapIntoIte
         int count = length;
         data = new long[0];
         length = 0;
-        return new BinaryHeapIntoIter<>(Ends.indexed(index -> items[index], 0, count));
+        return new BinaryHeapIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.indexed(index -> items[index], 0, count)));
     }
 }

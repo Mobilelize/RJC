@@ -7,8 +7,10 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 
 - Branch `guarantees`, last commit `0c67f07`: printing as Rust does (D-2026-12-17-07 and -08) is in it.
 - **Uncommitted, finished:** a faster NativeExecutionTest (D-2026-12-18-01): `NativeJarPackager` keeps the runtime classes in memory, the test shares them.
+  Iterator's comparing functions on every iterator (D-2026-12-18-03): `runtime/support/ItemOrder`, `generate_order.py`, example `iterators/OrderForms`.
   The work map `docs/map/` (D-2026-12-18-02): start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
-- The last full gate (`./gradlew rjcVerifyLocal`): 3m 47s, 576 tests, 0 failed. The tasks `rustCasesOnJava8/11/17` failed in one case,
+- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-18, after D-2026-12-18-03): 8m 58s (every native example rebuilt by rustc after the table changed),
+  578 tests; OrderForms's allocation flag was then corrected and its example passes alone. `runtime:test` and `rustCasesOnJava8/11/17` failed in one case,
   `TcpStream::connect_timeout` "zero and late": it connects to 192.0.2.1, which no network answers, but a VPN (NordLynx) on this machine does.
   It passes without the VPN.
 - 11,572 members can be called from native code. Every function that the generated Java classes provide has a

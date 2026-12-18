@@ -309,4 +309,9 @@ public final class IterU8 implements DoubleEndedIterator<Byte, IterU8> {
         }
         return true;
     }
+
+    /** The order of the items: unsigned, as Rust orders them. Not a Rust function. */
+    @Override public dev.rjc.runtime.support.ItemOrder itemOrder() {
+        return dev.rjc.runtime.support.ItemOrder.UNSIGNED;
+    }
 }

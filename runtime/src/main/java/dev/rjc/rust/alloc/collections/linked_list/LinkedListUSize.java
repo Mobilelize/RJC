@@ -281,7 +281,7 @@ public final class LinkedListUSize implements IntoIterator<Long, LinkedListIntoI
      */
     @Rust(value = "#iter", part = "LinkedList<usize>")
     public LinkedListIter<Long> iter() {
-        return new LinkedListIter<>(Ends.counted(Ends.mapped(forward(head), node -> node.value), Ends.mapped(backward(tail), node -> node.value), length));
+        return new LinkedListIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(forward(head), node -> node.value), Ends.mapped(backward(tail), node -> node.value), length)));
     }
 
     /**
@@ -289,7 +289,7 @@ public final class LinkedListUSize implements IntoIterator<Long, LinkedListIntoI
      */
     @Rust(value = "#iter_mut", part = "LinkedList<usize>")
     public LinkedListIterMut<Long> iterMut() {
-        return new LinkedListIterMut<>(Ends.counted(Ends.mapped(forward(head), LinkedListUSize::place), Ends.mapped(backward(tail), LinkedListUSize::place), length));
+        return new LinkedListIterMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(forward(head), LinkedListUSize::place), Ends.mapped(backward(tail), LinkedListUSize::place), length)));
     }
 
     /**
@@ -325,7 +325,7 @@ public final class LinkedListUSize implements IntoIterator<Long, LinkedListIntoI
                 return node.value;
             }
         };
-        return new LinkedListExtractIf<>(Ends.forward(walk), () -> oldLength - walk.visited);
+        return new LinkedListExtractIf<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(walk)), () -> oldLength - walk.visited);
     }
 
     /**
@@ -338,6 +338,6 @@ public final class LinkedListUSize implements IntoIterator<Long, LinkedListIntoI
         head = null;
         tail = null;
         length = 0;
-        return new LinkedListIntoIter<>(Ends.counted(Ends.mapped(forward(first), node -> node.value), Ends.mapped(backward(last), node -> node.value), count));
+        return new LinkedListIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(forward(first), node -> node.value), Ends.mapped(backward(last), node -> node.value), count)));
     }
 }

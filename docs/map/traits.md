@@ -2,7 +2,7 @@
 
 # Trait methods per type
 
-4693 pairs of a type and a trait method that native code could call but Java has no method for yet. 821 have none on purpose.
+2701 pairs of a type and a trait method that native code could call but Java has no method for yet. 1481 have none on purpose.
 
 Marks: see [INDEX](INDEX.md#marks).
 

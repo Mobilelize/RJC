@@ -5,6 +5,7 @@ import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.runtime.support.Ends;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -41,5 +42,10 @@ public final class BTreeMapRangeMut<K, V> implements DoubleEndedIterator<Tuple2<
     @Override public Option<Tuple2<K, Place<V>>> nextBack() {
         Object item = ends.back();
         return item == Ends.NOTHING ? Option.none() : Option.some((Tuple2<K, Place<V>>) item);
+    }
+
+    /** The order of the items: the collection's order of its keys. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return ItemOrder.pair(ends.order(), ItemOrder.JAVA);
     }
 }

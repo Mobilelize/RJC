@@ -5,6 +5,7 @@ import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
@@ -27,6 +28,11 @@ public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements Double
     /** Made by {@code rev}. Not a Rust function. */
     public Rev(I iter) {
         this.iter = iter;
+    }
+
+    /** The order of the items: those of the inner iterator. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return iter.itemOrder();
     }
 
     /**

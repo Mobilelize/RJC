@@ -6,6 +6,7 @@ import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.runtime.support.Ends;
+import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -63,5 +64,10 @@ public final class BTreeMapKeys<K, V> implements DoubleEndedIterator<K, BTreeMap
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return true;
+    }
+
+    /** The order of the items: the collection's order of its keys. Not a Rust function. */
+    @Override public ItemOrder itemOrder() {
+        return ends.order();
     }
 }

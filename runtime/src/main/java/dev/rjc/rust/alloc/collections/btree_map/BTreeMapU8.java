@@ -228,8 +228,8 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
     public BTreeMapExtractIf<Byte, V> extractIf(Tuple2<Bound<Byte>, Bound<Byte>> range, BiPredicate<Byte, Place<V>> pred) {
         var from = Bound.endpoint(range._0());
         var view = from == null ? map : map.tailMap(from, range._0() instanceof Bound.Included);
-        return new BTreeMapExtractIf<>(Ends.forward(Ends.extracting(view.entrySet().iterator(), entry -> Bound.past(range._1(), entry.getKey(), map.comparator()),
-            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), BTreeMapU8::entry, () -> { })), () -> (long) map.size());
+        return new BTreeMapExtractIf<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.forward(Ends.extracting(view.entrySet().iterator(), entry -> Bound.past(range._1(), entry.getKey(), map.comparator()),
+            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), BTreeMapU8::entry, () -> { }))), () -> (long) map.size());
     }
 
     /**
@@ -247,7 +247,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
      */
     @Rust(value = "#iter_mut", part = "BTreeMap<u8>")
     public BTreeMapIterMut<Byte, V> iterMut() {
-        return new BTreeMapIterMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), BTreeMapU8::placed), Ends.mapped(map.descendingMap().entrySet().iterator(), BTreeMapU8::placed), map.size()));
+        return new BTreeMapIterMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), BTreeMapU8::placed), Ends.mapped(map.descendingMap().entrySet().iterator(), BTreeMapU8::placed), map.size())));
     }
 
     /**
@@ -255,7 +255,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
      */
     @Rust(value = "#values_mut", part = "BTreeMap<u8>")
     public BTreeMapValuesMut<Byte, V> valuesMut() {
-        return new BTreeMapValuesMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), BTreeMapU8::place), Ends.mapped(map.descendingMap().entrySet().iterator(), BTreeMapU8::place), map.size()));
+        return new BTreeMapValuesMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), BTreeMapU8::place), Ends.mapped(map.descendingMap().entrySet().iterator(), BTreeMapU8::place), map.size())));
     }
 
     /**
@@ -266,7 +266,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
     @Rust(value = "#range_mut", part = "BTreeMap<u8>", adapted = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one")
     public <T extends Comparable<? super T>> BTreeMapRangeMut<Byte, V> rangeMut(Tuple2<Bound<Byte>, Bound<Byte>> range) {
         var view = view(range);
-        return new BTreeMapRangeMut<>(Ends.meeting(view.entrySet().iterator(), view.descendingMap().entrySet().iterator(), BTreeMapU8::placed));
+        return new BTreeMapRangeMut<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.meeting(view.entrySet().iterator(), view.descendingMap().entrySet().iterator(), BTreeMapU8::placed)));
     }
 
     /**
@@ -324,7 +324,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
      */
     @Rust(value = "#iter", part = "BTreeMap<u8>")
     public BTreeMapIter<Byte, V> iter() {
-        return new BTreeMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), BTreeMapU8::entry), Ends.mapped(map.descendingMap().entrySet().iterator(), BTreeMapU8::entry), map.size()));
+        return new BTreeMapIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(map.entrySet().iterator(), BTreeMapU8::entry), Ends.mapped(map.descendingMap().entrySet().iterator(), BTreeMapU8::entry), map.size())));
     }
 
     /**
@@ -332,7 +332,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
      */
     @Rust(value = "#keys", part = "BTreeMap<u8>")
     public BTreeMapKeys<Byte, V> keys() {
-        return new BTreeMapKeys<>(Ends.counted(map.keySet().iterator(), map.descendingKeySet().iterator(), map.size()));
+        return new BTreeMapKeys<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(map.keySet().iterator(), map.descendingKeySet().iterator(), map.size())));
     }
 
     /**
@@ -340,7 +340,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
      */
     @Rust(value = "#values", part = "BTreeMap<u8>")
     public BTreeMapValues<Byte, V> values() {
-        return new BTreeMapValues<>(Ends.counted(map.values().iterator(), map.descendingMap().values().iterator(), map.size()));
+        return new BTreeMapValues<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(map.values().iterator(), map.descendingMap().values().iterator(), map.size())));
     }
 
     /**
@@ -350,7 +350,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
     @Rust(value = "#into_keys", part = "BTreeMap<u8>", adapted = "Rust moves the map; here it is left empty")
     public BTreeMapIntoKeys<Byte, V> intoKeys() {
         var taken = take();
-        return new BTreeMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), taken.descendingKeySet().iterator(), taken.size()));
+        return new BTreeMapIntoKeys<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.keySet().iterator(), taken.descendingKeySet().iterator(), taken.size())));
     }
 
     /**
@@ -360,7 +360,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
     @Rust(value = "#into_values", part = "BTreeMap<u8>", adapted = "Rust moves the map; here it is left empty")
     public BTreeMapIntoValues<Byte, V> intoValues() {
         var taken = take();
-        return new BTreeMapIntoValues<>(Ends.counted(taken.values().iterator(), taken.descendingMap().values().iterator(), taken.size()));
+        return new BTreeMapIntoValues<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.values().iterator(), taken.descendingMap().values().iterator(), taken.size())));
     }
 
     /**
@@ -371,7 +371,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
     @Rust(value = "#range", part = "BTreeMap<u8>", adapted = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one")
     public <T extends Comparable<? super T>> BTreeMapRange<Byte, V> range(Tuple2<Bound<Byte>, Bound<Byte>> range) {
         var view = view(range);
-        return new BTreeMapRange<>(Ends.meeting(Ends.mapped(view.entrySet().iterator(), BTreeMapU8::entry), Ends.mapped(view.descendingMap().entrySet().iterator(), BTreeMapU8::entry)));
+        return new BTreeMapRange<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.meeting(Ends.mapped(view.entrySet().iterator(), BTreeMapU8::entry), Ends.mapped(view.descendingMap().entrySet().iterator(), BTreeMapU8::entry))));
     }
 
     /**
@@ -380,7 +380,7 @@ public final class BTreeMapU8<V> implements IntoIterator<Tuple2<Byte, V>, BTreeM
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "BTreeMap<u8>", adapted = "Rust moves the collection into the iterator; here it is left empty")
     @Override public BTreeMapIntoIter<Byte, V> intoIter() {
         var taken = take();
-        return new BTreeMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), BTreeMapU8::entry),
-            Ends.mapped(taken.descendingMap().entrySet().iterator(), BTreeMapU8::entry), taken.size()));
+        return new BTreeMapIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(taken.entrySet().iterator(), BTreeMapU8::entry),
+            Ends.mapped(taken.descendingMap().entrySet().iterator(), BTreeMapU8::entry), taken.size())));
     }
 }

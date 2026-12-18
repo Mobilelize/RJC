@@ -49,6 +49,7 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Comparing iterators (D-2026-12-18-03), rust-src 1.94.1: core/src/iter/traits/iterator.rs (`cmp`, `partial_cmp`, `lt`..`ge` through `iter_compare`, `is_sorted`, `max`/`min` as `max_by`/`min_by` with `Ord::cmp`: max keeps the last of equal items, min the first).
 - Work map (D-2026-12-18-02): no upstream source; trait methods of a Java interface are inherited by its classes (read from the Java headers, `rust_ports.java_supertypes`).
 - Faster native examples (D-2026-12-18-01): measured, no upstream source; why the runtime classes may be rewritten apart from the program: ClassDowngrade.apply (the set of shared private members is per nest).
 - Printing (D-2026-12-17-07), rust-src 1.94.1: core/src/fmt/mod.rs, core/src/fmt/builders.rs, core/src/fmt/num.rs, core/src/fmt/float.rs, core/src/time.rs (fmt_decimal), alloc/src/fmt.rs.

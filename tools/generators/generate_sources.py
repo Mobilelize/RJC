@@ -188,6 +188,13 @@ def order_members(t, part):
             last = value;
         }}
         return true;""", MOVED))
+    if not floating and not t.signed:
+        # Adapters over this iterator (filter, take, rev, ...) compare its items with the interface's functions.
+        members.append("""    /** The order of the items: unsigned, as Rust orders them. Not a Rust function. */
+    @Override public dev.rjc.runtime.support.ItemOrder itemOrder() {
+        return dev.rjc.runtime.support.ItemOrder.UNSIGNED;
+    }
+""")
     return members
 
 

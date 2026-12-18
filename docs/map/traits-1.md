@@ -7,178 +7,6 @@ See traits.md for the order.
 Marks: see [INDEX](INDEX.md#marks).
 
 
-## `core::iter::Iterator` — 2227 in 167 types + T1: most open methods need a bound (Ord, Sum, DoubleEndedIterator, Clone); one rule per bound over the iterator classes. Defaults on the Java interface already count.
-
-Methods: by_ref cloned cmp collect copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable product rev size_hint skip step_by sum take unzip
-
-- [ ] `alloc::boxed::Box` 25: by_ref cloned collect copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable product rev size_hint skip step_by sum take unzip
-- [ ] `alloc::collections::binary_heap::Drain` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::binary_heap::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::binary_heap::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::ExtractIf` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::IntoKeys` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::IntoValues` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::IterMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::Keys` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::Range` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::RangeMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::Values` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_map::ValuesMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_set::Difference` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_set::ExtractIf` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_set::Intersection` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_set::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_set::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_set::Range` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_set::SymmetricDifference` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::btree_set::Union` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::linked_list::ExtractIf` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::linked_list::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::linked_list::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::linked_list::IterMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::vec_deque::Drain` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::vec_deque::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::vec_deque::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::collections::vec_deque::IterMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::string::Drain` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::vec::Drain` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::vec::ExtractIf` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `alloc::vec::IntoIter` 3: collect rev unzip
-- [ ] `alloc::vec::Splice` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::array::IntoIter` 31: ALL
-- [ ] `core::ascii::EscapeDefault` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::char::DecodeUtf16` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::char::EscapeDebug` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::char::EscapeDefault` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::char::EscapeUnicode` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::char::ToLowercase` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::char::ToUppercase` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Chain` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Cloned` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Copied` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Cycle` 25: by_ref cloned collect copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable product rev size_hint skip step_by sum take unzip
-- [ ] `core::iter::Empty` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Enumerate` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Filter` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::FilterMap` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::FlatMap` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Flatten` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::FromFn` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Fuse` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Inspect` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Map` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::MapWhile` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Once` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::OnceWith` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Peekable` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Repeat` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::RepeatN` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::RepeatWith` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Rev` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Scan` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Skip` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::SkipWhile` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::StepBy` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Successors` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::iter::Take` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::TakeWhile` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::iter::Zip` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::ops::Range` 3: collect rev unzip
-- [ ] `core::ops::RangeFrom` 31: ALL
-- [ ] `core::ops::RangeInclusive` 3: collect rev unzip
-- [ ] `core::option::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::option::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::option::IterMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::result::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::result::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::result::IterMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::slice::ArrayWindows` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::ChunkBy` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::ChunkByMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::Chunks` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::ChunksExact` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::ChunksExactMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::ChunksMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::EscapeAscii` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::slice::Iter` 3: collect rev unzip
-- [ ] `core::slice::IterMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::slice::RChunks` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::RChunksExact` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::RChunksExactMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::RChunksMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::RSplit` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::RSplitMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::RSplitN` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::RSplitNMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::Split` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::SplitInclusive` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::SplitInclusiveMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::SplitMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::SplitN` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::SplitNMut` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::slice::Windows` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::Bytes` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::str::CharIndices` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::str::Chars` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::str::EncodeUtf16` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::str::EscapeDebug` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::str::EscapeDefault` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::str::EscapeUnicode` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `core::str::Lines` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::LinesAny` 25: by_ref cloned collect copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable product rev size_hint skip step_by sum take unzip
-- [ ] `core::str::MatchIndices` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::Matches` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::RMatchIndices` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::RMatches` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::RSplit` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::RSplitN` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::RSplitTerminator` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::Split` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::SplitAsciiWhitespace` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::SplitInclusive` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::SplitN` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::SplitTerminator` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::SplitWhitespace` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `core::str::Utf8Chunks` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::Drain` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::ExtractIf` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::IntoKeys` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::IntoValues` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::IterMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::Keys` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::Values` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_map::ValuesMut` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_set::Difference` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_set::Drain` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_set::ExtractIf` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_set::Intersection` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_set::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_set::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_set::SymmetricDifference` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::collections::hash_set::Union` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::env::Args` 25: by_ref cloned collect copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable product rev size_hint skip step_by sum take unzip
-- [ ] `std::env::ArgsOs` 31: ALL
-- [ ] `std::env::SplitPaths` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::env::Vars` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `std::env::VarsOs` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::fs::ReadDir` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::io::Bytes` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::io::Lines` 11: collect ge gt is_sorted le lt partial_cmp product rev sum unzip
-- [ ] `std::io::Split` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::net::Incoming` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::path::Ancestors` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::path::Components` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::path::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::process::CommandArgs` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::process::CommandEnvs` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::sync::mpsc::IntoIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::sync::mpsc::Iter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-- [ ] `std::sync::mpsc::TryIter` 14: cmp collect ge gt is_sorted le lt max min partial_cmp product rev sum unzip
-
 ## `core::clone::Clone` — 417 in 231 types + T2: Clone per class; for Copy values Java needs no method (value semantics).
 
 Methods: clone clone_from
@@ -414,3 +242,545 @@ Methods: clone clone_from
 - [ ] `std::time::Instant` 1: clone_from
 - [ ] `std::time::SystemTime` 1: clone_from
 - [ ] `std::time::SystemTimeError` 1: clone_from
+
+## `core::fmt::Debug` — 397 in 397 types ? Fmt.debug prints every library value through runtime/support/fmt/Shown without a per-class method; decide whether per-class debug methods are worth writing.
+
+Methods: fmt
+
+- [ ] `alloc::borrow::Cow` 1: fmt
+- [ ] `alloc::boxed::Box` 1: fmt
+- [ ] `alloc::collections::BTreeMap` 1: fmt
+- [ ] `alloc::collections::BTreeSet` 1: fmt
+- [ ] `alloc::collections::BinaryHeap` 1: fmt
+- [ ] `alloc::collections::LinkedList` 1: fmt
+- [ ] `alloc::collections::TryReserveError` 1: fmt
+- [ ] `alloc::collections::VecDeque` 1: fmt
+- [ ] `alloc::collections::binary_heap::Drain` 1: fmt
+- [ ] `alloc::collections::binary_heap::IntoIter` 1: fmt
+- [ ] `alloc::collections::binary_heap::Iter` 1: fmt
+- [ ] `alloc::collections::binary_heap::PeekMut` 1: fmt
+- [ ] `alloc::collections::btree_map::Entry` 1: fmt
+- [ ] `alloc::collections::btree_map::ExtractIf` 1: fmt
+- [ ] `alloc::collections::btree_map::IntoIter` 1: fmt
+- [ ] `alloc::collections::btree_map::IntoKeys` 1: fmt
+- [ ] `alloc::collections::btree_map::IntoValues` 1: fmt
+- [ ] `alloc::collections::btree_map::Iter` 1: fmt
+- [ ] `alloc::collections::btree_map::IterMut` 1: fmt
+- [ ] `alloc::collections::btree_map::Keys` 1: fmt
+- [ ] `alloc::collections::btree_map::OccupiedEntry` 1: fmt
+- [ ] `alloc::collections::btree_map::Range` 1: fmt
+- [ ] `alloc::collections::btree_map::RangeMut` 1: fmt
+- [ ] `alloc::collections::btree_map::VacantEntry` 1: fmt
+- [ ] `alloc::collections::btree_map::Values` 1: fmt
+- [ ] `alloc::collections::btree_map::ValuesMut` 1: fmt
+- [ ] `alloc::collections::btree_set::Difference` 1: fmt
+- [ ] `alloc::collections::btree_set::ExtractIf` 1: fmt
+- [ ] `alloc::collections::btree_set::Intersection` 1: fmt
+- [ ] `alloc::collections::btree_set::IntoIter` 1: fmt
+- [ ] `alloc::collections::btree_set::Iter` 1: fmt
+- [ ] `alloc::collections::btree_set::Range` 1: fmt
+- [ ] `alloc::collections::btree_set::SymmetricDifference` 1: fmt
+- [ ] `alloc::collections::btree_set::Union` 1: fmt
+- [ ] `alloc::collections::linked_list::ExtractIf` 1: fmt
+- [ ] `alloc::collections::linked_list::IntoIter` 1: fmt
+- [ ] `alloc::collections::linked_list::Iter` 1: fmt
+- [ ] `alloc::collections::linked_list::IterMut` 1: fmt
+- [ ] `alloc::collections::vec_deque::Drain` 1: fmt
+- [ ] `alloc::collections::vec_deque::IntoIter` 1: fmt
+- [ ] `alloc::collections::vec_deque::Iter` 1: fmt
+- [ ] `alloc::collections::vec_deque::IterMut` 1: fmt
+- [ ] `alloc::ffi::CString` 1: fmt
+- [ ] `alloc::ffi::FromVecWithNulError` 1: fmt
+- [ ] `alloc::ffi::IntoStringError` 1: fmt
+- [ ] `alloc::ffi::NulError` 1: fmt
+- [ ] `alloc::rc::Rc` 1: fmt
+- [ ] `alloc::rc::Weak` 1: fmt
+- [ ] `alloc::string::Drain` 1: fmt
+- [ ] `alloc::string::FromUtf16Error` 1: fmt
+- [ ] `alloc::string::FromUtf8Error` 1: fmt
+- [ ] `alloc::string::String` 1: fmt
+- [ ] `alloc::sync::Arc` 1: fmt
+- [ ] `alloc::sync::Weak` 1: fmt
+- [ ] `alloc::vec::Drain` 1: fmt
+- [ ] `alloc::vec::ExtractIf` 1: fmt
+- [ ] `alloc::vec::IntoIter` 1: fmt
+- [ ] `alloc::vec::Splice` 1: fmt
+- [ ] `alloc::vec::Vec` 1: fmt
+- [ ] `bool` 1: fmt
+- [ ] `char` 1: fmt
+- [ ] `core::alloc::Layout` 1: fmt
+- [ ] `core::alloc::LayoutError` 1: fmt
+- [ ] `core::any::TypeId` 1: fmt
+- [ ] `core::array::IntoIter` 1: fmt
+- [ ] `core::array::TryFromSliceError` 1: fmt
+- [ ] `core::ascii::EscapeDefault` 1: fmt
+- [ ] `core::cell::BorrowError` 1: fmt
+- [ ] `core::cell::BorrowMutError` 1: fmt
+- [ ] `core::cell::Cell` 1: fmt
+- [ ] `core::cell::LazyCell` 1: fmt
+- [ ] `core::cell::OnceCell` 1: fmt
+- [ ] `core::cell::Ref` 1: fmt
+- [ ] `core::cell::RefCell` 1: fmt
+- [ ] `core::cell::RefMut` 1: fmt
+- [ ] `core::cell::UnsafeCell` 1: fmt
+- [ ] `core::char::CharTryFromError` 1: fmt
+- [ ] `core::char::DecodeUtf16` 1: fmt
+- [ ] `core::char::DecodeUtf16Error` 1: fmt
+- [ ] `core::char::EscapeDebug` 1: fmt
+- [ ] `core::char::EscapeDefault` 1: fmt
+- [ ] `core::char::EscapeUnicode` 1: fmt
+- [ ] `core::char::ParseCharError` 1: fmt
+- [ ] `core::char::ToLowercase` 1: fmt
+- [ ] `core::char::ToUppercase` 1: fmt
+- [ ] `core::char::TryFromCharError` 1: fmt
+- [ ] `core::cmp::Ordering` 1: fmt
+- [ ] `core::cmp::Reverse` 1: fmt
+- [ ] `core::convert::Infallible` 1: fmt
+- [ ] `core::ffi::CStr` 1: fmt
+- [ ] `core::ffi::FromBytesUntilNulError` 1: fmt
+- [ ] `core::ffi::FromBytesWithNulError` 1: fmt
+- [ ] `core::ffi::c_void` 1: fmt
+- [ ] `core::fmt::Alignment` 1: fmt
+- [ ] `core::fmt::Arguments` 1: fmt
+- [ ] `core::future::Pending` 1: fmt
+- [ ] `core::future::PollFn` 1: fmt
+- [ ] `core::future::Ready` 1: fmt
+- [ ] `core::hash::BuildHasherDefault` 1: fmt
+- [ ] `core::hash::SipHasher` 1: fmt
+- [ ] `core::iter::Chain` 1: fmt
+- [ ] `core::iter::Cloned` 1: fmt
+- [ ] `core::iter::Copied` 1: fmt
+- [ ] `core::iter::Cycle` 1: fmt
+- [ ] `core::iter::Empty` 1: fmt
+- [ ] `core::iter::Enumerate` 1: fmt
+- [ ] `core::iter::Filter` 1: fmt
+- [ ] `core::iter::FilterMap` 1: fmt
+- [ ] `core::iter::FlatMap` 1: fmt
+- [ ] `core::iter::Flatten` 1: fmt
+- [ ] `core::iter::FromFn` 1: fmt
+- [ ] `core::iter::Fuse` 1: fmt
+- [ ] `core::iter::Inspect` 1: fmt
+- [ ] `core::iter::Map` 1: fmt
+- [ ] `core::iter::MapWhile` 1: fmt
+- [ ] `core::iter::Once` 1: fmt
+- [ ] `core::iter::OnceWith` 1: fmt
+- [ ] `core::iter::Peekable` 1: fmt
+- [ ] `core::iter::Repeat` 1: fmt
+- [ ] `core::iter::RepeatN` 1: fmt
+- [ ] `core::iter::RepeatWith` 1: fmt
+- [ ] `core::iter::Rev` 1: fmt
+- [ ] `core::iter::Scan` 1: fmt
+- [ ] `core::iter::Skip` 1: fmt
+- [ ] `core::iter::SkipWhile` 1: fmt
+- [ ] `core::iter::StepBy` 1: fmt
+- [ ] `core::iter::Successors` 1: fmt
+- [ ] `core::iter::Take` 1: fmt
+- [ ] `core::iter::TakeWhile` 1: fmt
+- [ ] `core::iter::Zip` 1: fmt
+- [ ] `core::marker::PhantomData` 1: fmt
+- [ ] `core::marker::PhantomPinned` 1: fmt
+- [ ] `core::mem::Discriminant` 1: fmt
+- [ ] `core::mem::ManuallyDrop` 1: fmt
+- [ ] `core::mem::MaybeUninit` 1: fmt
+- [ ] `core::net::AddrParseError` 1: fmt
+- [ ] `core::net::IpAddr` 1: fmt
+- [ ] `core::net::Ipv4Addr` 1: fmt
+- [ ] `core::net::Ipv6Addr` 1: fmt
+- [ ] `core::net::SocketAddr` 1: fmt
+- [ ] `core::net::SocketAddrV4` 1: fmt
+- [ ] `core::net::SocketAddrV6` 1: fmt
+- [ ] `core::num::FpCategory` 1: fmt
+- [ ] `core::num::IntErrorKind` 1: fmt
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `core::num::ParseFloatError` 1: fmt
+- [ ] `core::num::ParseIntError` 1: fmt
+- [ ] `core::num::Saturating` 1: fmt
+- [ ] `core::num::TryFromIntError` 1: fmt
+- [ ] `core::num::Wrapping` 1: fmt
+- [ ] `core::ops::Bound` 1: fmt
+- [ ] `core::ops::ControlFlow` 1: fmt
+- [ ] `core::ops::Range` 1: fmt
+- [ ] `core::ops::RangeFrom` 1: fmt
+- [ ] `core::ops::RangeFull` 1: fmt
+- [ ] `core::ops::RangeInclusive` 1: fmt
+- [ ] `core::ops::RangeTo` 1: fmt
+- [ ] `core::ops::RangeToInclusive` 1: fmt
+- [ ] `core::option::IntoIter` 1: fmt
+- [ ] `core::option::Iter` 1: fmt
+- [ ] `core::option::IterMut` 1: fmt
+- [ ] `core::option::Option` 1: fmt
+- [ ] `core::panic::AssertUnwindSafe` 1: fmt
+- [ ] `core::panic::Location` 1: fmt
+- [ ] `core::panic::PanicInfo` 1: fmt
+- [ ] `core::panic::PanicMessage` 1: fmt
+- [ ] `core::pin::Pin` 1: fmt
+- [ ] `core::ptr::NonNull` 1: fmt
+- [ ] `core::result::IntoIter` 1: fmt
+- [ ] `core::result::Iter` 1: fmt
+- [ ] `core::result::IterMut` 1: fmt
+- [ ] `core::result::Result` 1: fmt
+- [ ] `core::slice::ArrayWindows` 1: fmt
+- [ ] `core::slice::ChunkBy` 1: fmt
+- [ ] `core::slice::ChunkByMut` 1: fmt
+- [ ] `core::slice::Chunks` 1: fmt
+- [ ] `core::slice::ChunksExact` 1: fmt
+- [ ] `core::slice::ChunksExactMut` 1: fmt
+- [ ] `core::slice::ChunksMut` 1: fmt
+- [ ] `core::slice::EscapeAscii` 1: fmt
+- [ ] `core::slice::GetDisjointMutError` 1: fmt
+- [ ] `core::slice::Iter` 1: fmt
+- [ ] `core::slice::IterMut` 1: fmt
+- [ ] `core::slice::RChunks` 1: fmt
+- [ ] `core::slice::RChunksExact` 1: fmt
+- [ ] `core::slice::RChunksExactMut` 1: fmt
+- [ ] `core::slice::RChunksMut` 1: fmt
+- [ ] `core::slice::RSplit` 1: fmt
+- [ ] `core::slice::RSplitMut` 1: fmt
+- [ ] `core::slice::RSplitN` 1: fmt
+- [ ] `core::slice::RSplitNMut` 1: fmt
+- [ ] `core::slice::Split` 1: fmt
+- [ ] `core::slice::SplitInclusive` 1: fmt
+- [ ] `core::slice::SplitInclusiveMut` 1: fmt
+- [ ] `core::slice::SplitMut` 1: fmt
+- [ ] `core::slice::SplitN` 1: fmt
+- [ ] `core::slice::SplitNMut` 1: fmt
+- [ ] `core::slice::Windows` 1: fmt
+- [ ] `core::str::Bytes` 1: fmt
+- [ ] `core::str::CharIndices` 1: fmt
+- [ ] `core::str::Chars` 1: fmt
+- [ ] `core::str::EncodeUtf16` 1: fmt
+- [ ] `core::str::EscapeDebug` 1: fmt
+- [ ] `core::str::EscapeDefault` 1: fmt
+- [ ] `core::str::EscapeUnicode` 1: fmt
+- [ ] `core::str::Lines` 1: fmt
+- [ ] `core::str::LinesAny` 1: fmt
+- [ ] `core::str::MatchIndices` 1: fmt
+- [ ] `core::str::Matches` 1: fmt
+- [ ] `core::str::ParseBoolError` 1: fmt
+- [ ] `core::str::RMatchIndices` 1: fmt
+- [ ] `core::str::RMatches` 1: fmt
+- [ ] `core::str::RSplit` 1: fmt
+- [ ] `core::str::RSplitN` 1: fmt
+- [ ] `core::str::RSplitTerminator` 1: fmt
+- [ ] `core::str::Split` 1: fmt
+- [ ] `core::str::SplitAsciiWhitespace` 1: fmt
+- [ ] `core::str::SplitInclusive` 1: fmt
+- [ ] `core::str::SplitN` 1: fmt
+- [ ] `core::str::SplitTerminator` 1: fmt
+- [ ] `core::str::SplitWhitespace` 1: fmt
+- [ ] `core::str::Utf8Chunk` 1: fmt
+- [ ] `core::str::Utf8Chunks` 1: fmt
+- [ ] `core::str::Utf8Error` 1: fmt
+- [ ] `core::sync::atomic::AtomicBool` 1: fmt
+- [ ] `core::sync::atomic::AtomicI16` 1: fmt
+- [ ] `core::sync::atomic::AtomicI32` 1: fmt
+- [ ] `core::sync::atomic::AtomicI64` 1: fmt
+- [ ] `core::sync::atomic::AtomicI8` 1: fmt
+- [ ] `core::sync::atomic::AtomicIsize` 1: fmt
+- [ ] `core::sync::atomic::AtomicPtr` 1: fmt
+- [ ] `core::sync::atomic::AtomicU16` 1: fmt
+- [ ] `core::sync::atomic::AtomicU32` 1: fmt
+- [ ] `core::sync::atomic::AtomicU64` 1: fmt
+- [ ] `core::sync::atomic::AtomicU8` 1: fmt
+- [ ] `core::sync::atomic::AtomicUsize` 1: fmt
+- [ ] `core::sync::atomic::Ordering` 1: fmt
+- [ ] `core::task::Context` 1: fmt
+- [ ] `core::task::Poll` 1: fmt
+- [ ] `core::task::RawWaker` 1: fmt
+- [ ] `core::task::RawWakerVTable` 1: fmt
+- [ ] `core::task::Waker` 1: fmt
+- [ ] `core::time::Duration` 1: fmt
+- [ ] `core::time::TryFromFloatSecsError` 1: fmt
+- [ ] `f32` 1: fmt
+- [ ] `f64` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `std::alloc::System` 1: fmt
+- [ ] `std::backtrace::Backtrace` 1: fmt
+- [ ] `std::backtrace::BacktraceStatus` 1: fmt
+- [ ] `std::collections::HashMap` 1: fmt
+- [ ] `std::collections::HashSet` 1: fmt
+- [ ] `std::collections::hash_map::Drain` 1: fmt
+- [ ] `std::collections::hash_map::Entry` 1: fmt
+- [ ] `std::collections::hash_map::ExtractIf` 1: fmt
+- [ ] `std::collections::hash_map::IntoIter` 1: fmt
+- [ ] `std::collections::hash_map::IntoKeys` 1: fmt
+- [ ] `std::collections::hash_map::IntoValues` 1: fmt
+- [ ] `std::collections::hash_map::Iter` 1: fmt
+- [ ] `std::collections::hash_map::IterMut` 1: fmt
+- [ ] `std::collections::hash_map::Keys` 1: fmt
+- [ ] `std::collections::hash_map::OccupiedEntry` 1: fmt
+- [ ] `std::collections::hash_map::VacantEntry` 1: fmt
+- [ ] `std::collections::hash_map::Values` 1: fmt
+- [ ] `std::collections::hash_map::ValuesMut` 1: fmt
+- [ ] `std::collections::hash_set::Difference` 1: fmt
+- [ ] `std::collections::hash_set::Drain` 1: fmt
+- [ ] `std::collections::hash_set::ExtractIf` 1: fmt
+- [ ] `std::collections::hash_set::Intersection` 1: fmt
+- [ ] `std::collections::hash_set::IntoIter` 1: fmt
+- [ ] `std::collections::hash_set::Iter` 1: fmt
+- [ ] `std::collections::hash_set::SymmetricDifference` 1: fmt
+- [ ] `std::collections::hash_set::Union` 1: fmt
+- [ ] `std::env::Args` 1: fmt
+- [ ] `std::env::ArgsOs` 1: fmt
+- [ ] `std::env::JoinPathsError` 1: fmt
+- [ ] `std::env::SplitPaths` 1: fmt
+- [ ] `std::env::VarError` 1: fmt
+- [ ] `std::env::Vars` 1: fmt
+- [ ] `std::env::VarsOs` 1: fmt
+- [ ] `std::ffi::OsStr` 1: fmt
+- [ ] `std::ffi::OsString` 1: fmt
+- [ ] `std::ffi::os_str::Display` 1: fmt
+- [ ] `std::fs::DirBuilder` 1: fmt
+- [ ] `std::fs::DirEntry` 1: fmt
+- [ ] `std::fs::File` 1: fmt
+- [ ] `std::fs::FileTimes` 1: fmt
+- [ ] `std::fs::FileType` 1: fmt
+- [ ] `std::fs::Metadata` 1: fmt
+- [ ] `std::fs::OpenOptions` 1: fmt
+- [ ] `std::fs::Permissions` 1: fmt
+- [ ] `std::fs::ReadDir` 1: fmt
+- [ ] `std::fs::TryLockError` 1: fmt
+- [ ] `std::hash::DefaultHasher` 1: fmt
+- [ ] `std::hash::RandomState` 1: fmt
+- [ ] `std::io::BufReader` 1: fmt
+- [ ] `std::io::BufWriter` 1: fmt
+- [ ] `std::io::Bytes` 1: fmt
+- [ ] `std::io::Chain` 1: fmt
+- [ ] `std::io::Cursor` 1: fmt
+- [ ] `std::io::Empty` 1: fmt
+- [ ] `std::io::Error` 1: fmt
+- [ ] `std::io::ErrorKind` 1: fmt
+- [ ] `std::io::IntoInnerError` 1: fmt
+- [ ] `std::io::IoSlice` 1: fmt
+- [ ] `std::io::IoSliceMut` 1: fmt
+- [ ] `std::io::LineWriter` 1: fmt
+- [ ] `std::io::Lines` 1: fmt
+- [ ] `std::io::PipeReader` 1: fmt
+- [ ] `std::io::PipeWriter` 1: fmt
+- [ ] `std::io::Repeat` 1: fmt
+- [ ] `std::io::SeekFrom` 1: fmt
+- [ ] `std::io::Sink` 1: fmt
+- [ ] `std::io::Split` 1: fmt
+- [ ] `std::io::Stderr` 1: fmt
+- [ ] `std::io::StderrLock` 1: fmt
+- [ ] `std::io::Stdin` 1: fmt
+- [ ] `std::io::StdinLock` 1: fmt
+- [ ] `std::io::Stdout` 1: fmt
+- [ ] `std::io::StdoutLock` 1: fmt
+- [ ] `std::io::Take` 1: fmt
+- [ ] `std::io::WriterPanicked` 1: fmt
+- [ ] `std::net::Incoming` 1: fmt
+- [ ] `std::net::Shutdown` 1: fmt
+- [ ] `std::net::TcpListener` 1: fmt
+- [ ] `std::net::TcpStream` 1: fmt
+- [ ] `std::net::UdpSocket` 1: fmt
+- [ ] `std::panic::PanicHookInfo` 1: fmt
+- [ ] `std::path::Ancestors` 1: fmt
+- [ ] `std::path::Component` 1: fmt
+- [ ] `std::path::Components` 1: fmt
+- [ ] `std::path::Display` 1: fmt
+- [ ] `std::path::Iter` 1: fmt
+- [ ] `std::path::Path` 1: fmt
+- [ ] `std::path::PathBuf` 1: fmt
+- [ ] `std::path::Prefix` 1: fmt
+- [ ] `std::path::PrefixComponent` 1: fmt
+- [ ] `std::path::StripPrefixError` 1: fmt
+- [ ] `std::process::Child` 1: fmt
+- [ ] `std::process::ChildStderr` 1: fmt
+- [ ] `std::process::ChildStdin` 1: fmt
+- [ ] `std::process::ChildStdout` 1: fmt
+- [ ] `std::process::Command` 1: fmt
+- [ ] `std::process::CommandArgs` 1: fmt
+- [ ] `std::process::CommandEnvs` 1: fmt
+- [ ] `std::process::ExitCode` 1: fmt
+- [ ] `std::process::ExitStatus` 1: fmt
+- [ ] `std::process::Output` 1: fmt
+- [ ] `std::process::Stdio` 1: fmt
+- [ ] `std::sync::Barrier` 1: fmt
+- [ ] `std::sync::BarrierWaitResult` 1: fmt
+- [ ] `std::sync::Condvar` 1: fmt
+- [ ] `std::sync::LazyLock` 1: fmt
+- [ ] `std::sync::Mutex` 1: fmt
+- [ ] `std::sync::MutexGuard` 1: fmt
+- [ ] `std::sync::Once` 1: fmt
+- [ ] `std::sync::OnceLock` 1: fmt
+- [ ] `std::sync::OnceState` 1: fmt
+- [ ] `std::sync::PoisonError` 1: fmt
+- [ ] `std::sync::RwLock` 1: fmt
+- [ ] `std::sync::RwLockReadGuard` 1: fmt
+- [ ] `std::sync::RwLockWriteGuard` 1: fmt
+- [ ] `std::sync::TryLockError` 1: fmt
+- [ ] `std::sync::WaitTimeoutResult` 1: fmt
+- [ ] `std::sync::mpsc::IntoIter` 1: fmt
+- [ ] `std::sync::mpsc::Iter` 1: fmt
+- [ ] `std::sync::mpsc::Receiver` 1: fmt
+- [ ] `std::sync::mpsc::RecvError` 1: fmt
+- [ ] `std::sync::mpsc::RecvTimeoutError` 1: fmt
+- [ ] `std::sync::mpsc::SendError` 1: fmt
+- [ ] `std::sync::mpsc::Sender` 1: fmt
+- [ ] `std::sync::mpsc::SyncSender` 1: fmt
+- [ ] `std::sync::mpsc::TryIter` 1: fmt
+- [ ] `std::sync::mpsc::TryRecvError` 1: fmt
+- [ ] `std::sync::mpsc::TrySendError` 1: fmt
+- [ ] `std::thread::AccessError` 1: fmt
+- [ ] `std::thread::Builder` 1: fmt
+- [ ] `std::thread::JoinHandle` 1: fmt
+- [ ] `std::thread::LocalKey` 1: fmt
+- [ ] `std::thread::Scope` 1: fmt
+- [ ] `std::thread::ScopedJoinHandle` 1: fmt
+- [ ] `std::thread::Thread` 1: fmt
+- [ ] `std::thread::ThreadId` 1: fmt
+- [ ] `std::time::Instant` 1: fmt
+- [ ] `std::time::SystemTime` 1: fmt
+- [ ] `std::time::SystemTimeError` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::iter::Iterator` — 244 in 86 types + T1 done (D-2026-12-18-03). Left: rev on adapters (Java adapters are double-ended only as Rev); a few classes that do not implement the Java Iterator.
+
+Methods: by_ref cloned cmp copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable rev size_hint skip step_by take
+
+- [ ] `alloc::boxed::Box` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `alloc::collections::btree_map::ExtractIf` 1: rev
+- [ ] `alloc::collections::btree_set::Difference` 1: rev
+- [ ] `alloc::collections::btree_set::ExtractIf` 1: rev
+- [ ] `alloc::collections::btree_set::Intersection` 1: rev
+- [ ] `alloc::collections::btree_set::SymmetricDifference` 1: rev
+- [ ] `alloc::collections::btree_set::Union` 1: rev
+- [ ] `alloc::collections::linked_list::ExtractIf` 1: rev
+- [ ] `alloc::vec::ExtractIf` 1: rev
+- [ ] `alloc::vec::IntoIter` 1: rev
+- [ ] `core::array::IntoIter` 27: ALL
+- [ ] `core::char::DecodeUtf16` 1: rev
+- [ ] `core::char::EscapeDebug` 1: rev
+- [ ] `core::char::EscapeDefault` 1: rev
+- [ ] `core::char::EscapeUnicode` 1: rev
+- [ ] `core::iter::Chain` 1: rev
+- [ ] `core::iter::Cloned` 1: rev
+- [ ] `core::iter::Copied` 1: rev
+- [ ] `core::iter::Cycle` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `core::iter::Enumerate` 1: rev
+- [ ] `core::iter::Filter` 1: rev
+- [ ] `core::iter::FilterMap` 1: rev
+- [ ] `core::iter::FlatMap` 1: rev
+- [ ] `core::iter::Flatten` 1: rev
+- [ ] `core::iter::FromFn` 1: rev
+- [ ] `core::iter::Fuse` 1: rev
+- [ ] `core::iter::Inspect` 1: rev
+- [ ] `core::iter::Map` 1: rev
+- [ ] `core::iter::MapWhile` 1: rev
+- [ ] `core::iter::Peekable` 1: rev
+- [ ] `core::iter::RepeatWith` 1: rev
+- [ ] `core::iter::Scan` 1: rev
+- [ ] `core::iter::Skip` 1: rev
+- [ ] `core::iter::SkipWhile` 1: rev
+- [ ] `core::iter::StepBy` 1: rev
+- [ ] `core::iter::Successors` 1: rev
+- [ ] `core::iter::Take` 1: rev
+- [ ] `core::iter::TakeWhile` 1: rev
+- [ ] `core::iter::Zip` 1: rev
+- [ ] `core::ops::RangeFrom` 27: ALL
+- [ ] `core::slice::RSplitN` 1: rev
+- [ ] `core::slice::RSplitNMut` 1: rev
+- [ ] `core::slice::SplitN` 1: rev
+- [ ] `core::slice::SplitNMut` 1: rev
+- [ ] `core::str::EncodeUtf16` 1: rev
+- [ ] `core::str::EscapeDebug` 1: rev
+- [ ] `core::str::EscapeDefault` 1: rev
+- [ ] `core::str::EscapeUnicode` 1: rev
+- [ ] `core::str::LinesAny` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `core::str::RSplitN` 1: rev
+- [ ] `core::str::SplitN` 1: rev
+- [ ] `core::str::Utf8Chunks` 1: rev
+- [ ] `std::collections::hash_map::Drain` 1: rev
+- [ ] `std::collections::hash_map::ExtractIf` 1: rev
+- [ ] `std::collections::hash_map::IntoIter` 1: rev
+- [ ] `std::collections::hash_map::IntoKeys` 1: rev
+- [ ] `std::collections::hash_map::IntoValues` 1: rev
+- [ ] `std::collections::hash_map::Iter` 1: rev
+- [ ] `std::collections::hash_map::IterMut` 1: rev
+- [ ] `std::collections::hash_map::Keys` 1: rev
+- [ ] `std::collections::hash_map::Values` 1: rev
+- [ ] `std::collections::hash_map::ValuesMut` 1: rev
+- [ ] `std::collections::hash_set::Difference` 1: rev
+- [ ] `std::collections::hash_set::Drain` 1: rev
+- [ ] `std::collections::hash_set::ExtractIf` 1: rev
+- [ ] `std::collections::hash_set::Intersection` 1: rev
+- [ ] `std::collections::hash_set::IntoIter` 1: rev
+- [ ] `std::collections::hash_set::Iter` 1: rev
+- [ ] `std::collections::hash_set::SymmetricDifference` 1: rev
+- [ ] `std::collections::hash_set::Union` 1: rev
+- [ ] `std::env::Args` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `std::env::ArgsOs` 27: ALL
+- [ ] `std::env::SplitPaths` 1: rev
+- [ ] `std::env::Vars` 1: rev
+- [ ] `std::env::VarsOs` 1: rev
+- [ ] `std::fs::ReadDir` 1: rev
+- [ ] `std::io::Bytes` 1: rev
+- [ ] `std::io::Lines` 1: rev
+- [ ] `std::io::Split` 1: rev
+- [ ] `std::net::Incoming` 1: rev
+- [ ] `std::path::Ancestors` 1: rev
+- [ ] `std::process::CommandArgs` 1: rev
+- [ ] `std::process::CommandEnvs` 1: rev
+- [ ] `std::sync::mpsc::IntoIter` 1: rev
+- [ ] `std::sync::mpsc::Iter` 1: rev
+- [ ] `std::sync::mpsc::TryIter` 1: rev
+
+## `core::cmp::PartialOrd` — 220 in 44 types
+
+Methods: ge gt le lt partial_cmp
+
+- [ ] `alloc::borrow::Cow` 5: ALL
+- [ ] `alloc::boxed::Box` 5: ALL
+- [ ] `alloc::collections::BTreeMap` 5: ALL
+- [ ] `alloc::collections::BTreeSet` 5: ALL
+- [ ] `alloc::collections::LinkedList` 5: ALL
+- [ ] `alloc::collections::VecDeque` 5: ALL
+- [ ] `alloc::ffi::CString` 5: ALL
+- [ ] `alloc::rc::Rc` 5: ALL
+- [ ] `alloc::string::String` 5: ALL
+- [ ] `alloc::sync::Arc` 5: ALL
+- [ ] `bool` 5: ALL
+- [ ] `char` 5: ALL
+- [ ] `core::any::TypeId` 5: ALL
+- [ ] `core::cell::Cell` 5: ALL
+- [ ] `core::cell::RefCell` 5: ALL
+- [ ] `core::cmp::Reverse` 5: ALL
+- [ ] `core::convert::Infallible` 5: ALL
+- [ ] `core::ffi::CStr` 5: ALL
+- [ ] `core::fmt::Error` 5: ALL
+- [ ] `core::marker::PhantomData` 5: ALL
+- [ ] `core::marker::PhantomPinned` 5: ALL
+- [ ] `core::mem::ManuallyDrop` 5: ALL
+- [ ] `core::net::IpAddr` 5: ALL
+- [ ] `core::net::Ipv4Addr` 5: ALL
+- [ ] `core::net::Ipv6Addr` 5: ALL
+- [ ] `core::net::SocketAddr` 5: ALL
+- [ ] `core::net::SocketAddrV4` 5: ALL
+- [ ] `core::net::SocketAddrV6` 5: ALL
+- [ ] `core::option::Option` 5: ALL
+- [ ] `core::panic::Location` 5: ALL
+- [ ] `core::ptr::NonNull` 5: ALL
+- [ ] `core::result::Result` 5: ALL
+- [ ] `core::task::Poll` 5: ALL
+- [ ] `std::ffi::OsStr` 5: ALL
+- [ ] `std::ffi::OsString` 5: ALL
+- [ ] `std::io::ErrorKind` 5: ALL
+- [ ] `std::path::Component` 5: ALL
+- [ ] `std::path::Components` 5: ALL
+- [ ] `std::path::Path` 5: ALL
+- [ ] `std::path::PathBuf` 5: ALL
+- [ ] `std::path::Prefix` 5: ALL
+- [ ] `std::path::PrefixComponent` 5: ALL
+- [ ] `std::time::Instant` 5: ALL
+- [ ] `std::time::SystemTime` 5: ALL
