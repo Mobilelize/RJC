@@ -6,9 +6,9 @@ Written 2026-12-17. Replace or delete this file when a later round makes it stal
 ## Where things stand
 
 - Branch `guarantees`, last commit `a19118a`: lazy values and the strings of C (D-2026-12-17-06) are in it.
-- **Uncommitted, finished:** printing as Rust does (D-2026-12-17-07 in [ARCHITECTURE.md](ARCHITECTURE.md)): `generate_fmt.py`, `generate_fmt_cases.py`, `runtime/support/fmt`.
-  Example `examples/native-jar/demo/nativejar/values/Printing.java`.
-- The last full gate (`./gradlew rjcVerifyLocal`) passed: 575 tests, 0 failed, 5m 27s. After it only
+- **Uncommitted, finished:** printing as Rust does (D-2026-12-17-07 and -08 in [ARCHITECTURE.md](ARCHITECTURE.md)): `generate_fmt.py`, `generate_fmt_cases.py`, `runtime/support/fmt`, `FormatTexts.java`.
+  Examples `values/Printing.java` and `records/RecordPrinting.java`.
+- The last full gate (`./gradlew rjcVerifyLocal`) passed: 576 tests, 0 failed, 4m 35s. After it only
   documentation changed.
 - 11,572 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
@@ -31,7 +31,7 @@ their reason.
 
 A function can wait for more than one rule, so the groups overlap.
 
-**Suggested next step:** `Fmt.format` in native code: a constant format text becomes Rust's `format!`, checked by rustc. Then Debug for records of the program, as `#[derive(Debug)]`.
+**Suggested next step:** the gate takes about 4.5 minutes, mostly NativeExecutionTest: measure where the time goes and shorten it without dropping a check.
 The full gate reads and writes much on the disk: run it once, at the end of a round.
 A new module of rules is named once, in the list `later` in `generate_families.main()`.
 

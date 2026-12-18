@@ -47,7 +47,7 @@ final class ClassDowngrade {
     /** The releases whose class files javac cannot write for these sources. */
     static final List<Integer> RELEASES = List.of(8, 11);
 
-    private static final String RECORD = "java/lang/Record";
+    private static final String RECORD = "java/lang/Record", COMPONENTS = "Ldev/rjc/runtime/support/fmt/Components;";
     private static final String OBJECT_METHODS = "java/lang/runtime/ObjectMethods";
     private static final String STRING_CONCAT = "java/lang/invoke/StringConcatFactory";
 
@@ -162,6 +162,13 @@ final class ClassDowngrade {
         boolean record = RECORD.equals(node.superName);
         if (record) {
             node.superName = "java/lang/Object";
+            // The names, for Debug of the record as Rust derives it (runtime/support/fmt/Shown).
+            var names = new org.objectweb.asm.tree.AnnotationNode(COMPONENTS);
+            var values = new java.util.ArrayList<Object>();
+            if (node.recordComponents != null) node.recordComponents.forEach(component -> values.add(component.name));
+            names.values = new java.util.ArrayList<>(java.util.List.of("value", values));
+            if (node.visibleAnnotations == null) node.visibleAnnotations = new java.util.ArrayList<>();
+            node.visibleAnnotations.add(names);
             node.recordComponents = null;
             node.access &= ~Opcodes.ACC_RECORD;
             if (node.signature != null) node.signature = node.signature.replace("L" + RECORD + ";", "Ljava/lang/Object;");

@@ -14,10 +14,16 @@ struct Line(Point, Option<Point>, &'static str);
 impl Debug for Line { fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result { f.debug_struct("Line").field("from", &self.0).field("to", &self.1).field("name", &self.2).finish_non_exhaustive() } }
 struct Full { left: usize, text: String }
 impl Write for Full { fn write_str(&mut self, s: &str) -> fmt::Result { if s.len() > self.left { return Err(fmt::Error); } self.left -= s.len(); self.text += s; Ok(()) } }
+#[derive(Debug)] #[allow(dead_code)] struct Pt { x: i32, y: f32, name: &'static str, inner: Option<Tiny> }
+#[derive(Debug)] #[allow(dead_code)] struct Tiny { seen: bool }
 fn show(f: impl Fn(&mut Formatter<'_>) -> fmt::Result) -> String { let v = fmt::from_fn(f); format!("{v:?}|{v:#?}") }
 
 """
 HELPERS = r"""
+    record Pt(int x, float y, String name, Option<Tiny> inner) {}
+
+    record Tiny(boolean seen) {}
+
     static final class Point implements Debug, Display {
         final int x;
         final double y;
@@ -93,7 +99,7 @@ TEXTS += [("a{{b}}{}", "1", "1"), ("{1} {0} {1}", "1, 2", "1, 2"), ("{} {0} {}",
 I32, F32, U8 = "SliceI32.of(1, -2).toVec()", "SliceF32.of(0.1f, 1e20f).toVec()", "SliceU8.of((byte) 255, (byte) 0).toVec()"
 VALUES = [("vec![1i32, -2]", I32), ("vec![0.1f32, 1e20]", F32), ("vec![255u8, 0]", U8), ("Vec::<i32>::new()", "new VecI32()"), ("&[1i32, 2][..]", "SliceI32.of(1, 2)"),
           ("Some(5)", "Option.some(5)"), ("None::<i32>", "Option.none()"), ("Ok::<_, ()>(Some(\"a\"))", "Result.ok(Option.some(\"a\"))"), ("Err::<(), _>(1.5f64)", "Result.err(1.5)"),
-          ("(1i32, \"x\")", "new Tuple2<>(1, \"x\")"), ("((), true)", "new Tuple2<>(Tuple0.UNIT, true)"), ("Point(1, 2.5)", "new Point(1, 2.5)"),
+          ("(1i32, \"x\")", "new Tuple2<>(1, \"x\")"), ("((), true)", "new Tuple2<>(Tuple0.UNIT, true)"), ("Point(1, 2.5)", "new Point(1, 2.5)"), ("Pt { x: -3, y: 0.5, name: \"p\", inner: Some(Tiny { seen: true }) }", "new Pt(-3, 0.5f, \"p\", Option.some(new Tiny(true)))"),
           ("Line(Point(1, 2.0), Some(Point(3, -0.5)), \"l\")", "new Line(new Point(1, 2.0), Option.some(new Point(3, -0.5)), \"l\")"),
           ("BTreeMap::from([(1i32, -5i32), (2, 6)])", "mapped()"), ("BTreeMap::from([(1i32, Some(\"a, b\"))])", "named()"), ("BTreeSet::from([3i32, 4])", "set(3, 4)"),
           ("VecDeque::from([1i32, 2])", "deque(1, 2)"), ("Rc::new(Cell::new(4))", "new Rc<>(new Cell<>(4))"),

@@ -81,7 +81,7 @@ class RustFmtTest {
             }
         }
         assertEquals(FUNCTIONS, seen.size());
-        assertEquals(499, cases);
+        assertEquals(502, cases);
     }
 
     private static <T> Place<T> cell(T value) {
@@ -109,6 +109,10 @@ class RustFmtTest {
             return "panic";
         }
     }
+
+    record Pt(int x, float y, String name, Option<Tiny> inner) {}
+
+    record Tiny(boolean seen) {}
 
     static final class Point implements Debug, Display {
         final int x;
@@ -430,6 +434,7 @@ class RustFmtTest {
             case "core::fmt::Debug::fmt|<:?> of (1i32, 'x')" -> guard(() -> { return f("{:?}", new Tuple2<>(1, "x")); });
             case "core::fmt::Debug::fmt|<:?> of ((), true)" -> guard(() -> { return f("{:?}", new Tuple2<>(Tuple0.UNIT, true)); });
             case "core::fmt::Debug::fmt|<:?> of Point(1, 2.5)" -> guard(() -> { return f("{:?}", new Point(1, 2.5)); });
+            case "core::fmt::Debug::fmt|<:?> of Pt < x: -3, y: 0.5, name: 'p', inner: Some(Tiny < seen: true >) >" -> guard(() -> { return f("{:?}", new Pt(-3, 0.5f, "p", Option.some(new Tiny(true)))); });
             case "core::fmt::Debug::fmt|<:?> of Line(Point(1, 2.0), Some(Point(3, -0.5)), 'l')" -> guard(() -> { return f("{:?}", new Line(new Point(1, 2.0), Option.some(new Point(3, -0.5)), "l")); });
             case "core::fmt::Debug::fmt|<:?> of BTreeMap::from([(1i32, -5i32), (2, 6)])" -> guard(() -> { return f("{:?}", mapped()); });
             case "core::fmt::Debug::fmt|<:?> of BTreeMap::from([(1i32, Some('a, b'))])" -> guard(() -> { return f("{:?}", named()); });
@@ -489,6 +494,7 @@ class RustFmtTest {
             case "core::fmt::Debug::fmt|<:#?> of (1i32, 'x')" -> guard(() -> { return f("{:#?}", new Tuple2<>(1, "x")); });
             case "core::fmt::Debug::fmt|<:#?> of ((), true)" -> guard(() -> { return f("{:#?}", new Tuple2<>(Tuple0.UNIT, true)); });
             case "core::fmt::Debug::fmt|<:#?> of Point(1, 2.5)" -> guard(() -> { return f("{:#?}", new Point(1, 2.5)); });
+            case "core::fmt::Debug::fmt|<:#?> of Pt < x: -3, y: 0.5, name: 'p', inner: Some(Tiny < seen: true >) >" -> guard(() -> { return f("{:#?}", new Pt(-3, 0.5f, "p", Option.some(new Tiny(true)))); });
             case "core::fmt::Debug::fmt|<:#?> of Line(Point(1, 2.0), Some(Point(3, -0.5)), 'l')" -> guard(() -> { return f("{:#?}", new Line(new Point(1, 2.0), Option.some(new Point(3, -0.5)), "l")); });
             case "core::fmt::Debug::fmt|<:#?> of BTreeMap::from([(1i32, -5i32), (2, 6)])" -> guard(() -> { return f("{:#?}", mapped()); });
             case "core::fmt::Debug::fmt|<:#?> of BTreeMap::from([(1i32, Some('a, b'))])" -> guard(() -> { return f("{:#?}", named()); });
@@ -548,6 +554,7 @@ class RustFmtTest {
             case "core::fmt::Debug::fmt|<:4?> of (1i32, 'x')" -> guard(() -> { return f("{:4?}", new Tuple2<>(1, "x")); });
             case "core::fmt::Debug::fmt|<:4?> of ((), true)" -> guard(() -> { return f("{:4?}", new Tuple2<>(Tuple0.UNIT, true)); });
             case "core::fmt::Debug::fmt|<:4?> of Point(1, 2.5)" -> guard(() -> { return f("{:4?}", new Point(1, 2.5)); });
+            case "core::fmt::Debug::fmt|<:4?> of Pt < x: -3, y: 0.5, name: 'p', inner: Some(Tiny < seen: true >) >" -> guard(() -> { return f("{:4?}", new Pt(-3, 0.5f, "p", Option.some(new Tiny(true)))); });
             case "core::fmt::Debug::fmt|<:4?> of Line(Point(1, 2.0), Some(Point(3, -0.5)), 'l')" -> guard(() -> { return f("{:4?}", new Line(new Point(1, 2.0), Option.some(new Point(3, -0.5)), "l")); });
             case "core::fmt::Debug::fmt|<:4?> of BTreeMap::from([(1i32, -5i32), (2, 6)])" -> guard(() -> { return f("{:4?}", mapped()); });
             case "core::fmt::Debug::fmt|<:4?> of BTreeMap::from([(1i32, Some('a, b'))])" -> guard(() -> { return f("{:4?}", named()); });

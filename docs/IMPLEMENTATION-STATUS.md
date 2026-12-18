@@ -7,7 +7,7 @@ Updated: 2026-12-17
 ### Printing as Rust does (2026-12-17)
 
 New in Java: `Formatter`, `DebugStruct`, `DebugTuple`, `DebugList`, `DebugSet`, `DebugMap`, `Debug`, `Display`, `FmtWrite`, `FmtError`, `Alignment`, `FmtFromFn`, `Fmt`; on the JVM alone `FormattingOptions`, `Sign`, `DebugAsHex`.
-Test: `RustFmtTest`. Example: `Printing`. The limits are in D-2026-12-17-07.
+Test: `RustFmtTest`. Examples: `Printing`, `RecordPrinting`. The limits are in D-2026-12-17-07; format texts in native code and records in D-2026-12-17-08.
 
 ### Lazy values and the strings of C (2026-12-17)
 

@@ -333,6 +333,18 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-17-08 — Format texts in native code, and records that print themselves
+
+- **`Fmt.format(text, values)` and `formatter.writeFmt(text, values)` in native code.** A constant text becomes Rust's own `format!` or `write!`, in a function of its own
+  (`FormatTexts`), so rustc reads it. Each value is generic, bounded by the traits that its places name (`{}` Display, `{:?}` Debug, `{:x}` LowerHex and so on), and only read.
+  The compiler refuses a text that is not constant, a name in the braces, a value that is not used, a missing value, null, and a width or precision from a value (`1$`, `.*`: Rust takes a usize there).
+- **A record prints as Rust's `#[derive(Debug)]` does:** `Point { x: 1, y: 2.5 }`. On the JVM its components are read by reflection: from Java 16 on those of the record,
+  and on Java 8 and 11, where ClassDowngrade rewrites a record as a plain class, the names it keeps in the annotation `runtime/support/fmt/Components`.
+  Native code writes `impl Debug` for the struct of each record, with the names of the record and its components.
+- **Also:** a value of the program whose class has no Debug and is no record still prints by its toString, which Rust would refuse.
+- **Checked:** 502 cases equal to rustc (records too, also on Java 8). The examples `Printing` (now with format texts) and `RecordPrinting` give the same on plain Java, with FFM and with JNI on Java 8.
+  13 small programs gave plain Java's result or were refused. No speed was measured.
+
 ### D-2026-12-17-07 — Printing as Rust does
 
 `core::fmt` has Java forms: `Formatter`, the builders `DebugStruct`, `DebugTuple`, `DebugList`, `DebugSet` and `DebugMap`, the traits `Debug`, `Display` and `FmtWrite`, `FmtFromFn`, `Alignment` and `FmtError`.

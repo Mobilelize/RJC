@@ -175,7 +175,41 @@ public final class Shown {
             for (int index = 0, length = Array.getLength(value); index < length; index++) shown.entry(Array.get(value, index));
             return shown.finish();
         }
+        var record = record(value, f);
+        if (record != null) return record;
         return f.writeStr(value instanceof Enum<?> constant ? constant.name() : value.toString());
+    }
+
+    /**
+     * A record as Rust's {@code #[derive(Debug)]} prints a struct: {@code Point { x: 1, y: 2 }}. Its components are read by
+     * reflection: from Java 16 on those of the record (by name, as Java 8 has no such method), else those a rewrite for
+     * Java 8 named ({@link Components}). Null for another object.
+     */
+    private static Result<Tuple0, FmtError> record(Object value, Formatter f) {
+        Class<?> type = value.getClass();
+        Components named = type.getAnnotation(Components.class);
+        boolean record = type.getSuperclass() != null && type.getSuperclass().getName().equals("java.lang.Record");
+        if (named == null && !record) return null;
+        try {
+            var struct = f.debugStruct(type.getSimpleName());
+            if (named != null) {
+                for (String name : named.value()) {
+                    var field = type.getDeclaredField(name);
+                    field.setAccessible(true);
+                    struct.field(name, field.get(value));
+                }
+                return struct.finish();
+            }
+            for (Object component : (Object[]) Class.class.getMethod("getRecordComponents").invoke(type)) {
+                var accessor = (java.lang.reflect.Method) component.getClass().getMethod("getAccessor").invoke(component);
+                accessor.setAccessible(true);
+                struct.field((String) component.getClass().getMethod("getName").invoke(component), accessor.invoke(value));
+            }
+            return struct.finish();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (e instanceof Panic panic) throw panic;
+            throw noForm("the record " + type.getSimpleName() + ": its components cannot be read (" + e + ")");
+        }
     }
 
     private static Result<Tuple0, FmtError> tuple(Formatter f, String name, Object... fields) {
@@ -184,7 +218,18 @@ public final class Shown {
         return tuple.finish();
     }
 
+    /** The records of the library, with their own Debug: a record of another class in its package is one of the program (a test). */
+    private static final Set<String> LIBRARY_RECORDS = Errors.set("BTreeMapEntry", "IpAddr", "SocketAddr", "Bound", "ControlFlow", "Option", "Result", "Poll",
+            "Tuple0", "Tuple2", "Tuple3", "Tuple4", "HashMapEntry", "Component", "Prefix", "TrySendError", "TryLockError");
+
     private static Result<Tuple0, FmtError> library(Object value, Formatter f) {
+        Class<?> outer = value.getClass();
+        while (outer.getEnclosingClass() != null) outer = outer.getEnclosingClass();
+        if (!LIBRARY_RECORDS.contains(outer.getSimpleName())) {
+            var record = record(value, f);
+            if (record != null) return record;
+        }
+        if (value instanceof Tuple0) return f.pad("()");
         if (value instanceof Option.Some<?> some) return tuple(f, "Some", some.value());
         if (value instanceof Option.None<?>) return f.writeStr("None");
         if (value instanceof Result.Ok<?, ?> ok) return tuple(f, "Ok", ok.value());

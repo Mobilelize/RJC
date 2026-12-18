@@ -1193,6 +1193,16 @@ final class RustRegionSource {
                                 + NativeIr.offset(record, index)).collect(Collectors.joining())).append(");\n").toString();
     }
 
+    /** {@code impl Debug} of a record's struct, with the names of the Java record and its components. */
+    static String recordDebug(ValueRecord record, String name, List<String> components) {
+        var debug = new StringBuilder("impl std::fmt::Debug for ").append(record.name())
+                .append(" {\n    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {\n        f.debug_struct(\"").append(name).append("\")");
+        for (int index = 0; index < components.size(); index++) {
+            debug.append(".field(\"").append(components.get(index)).append("\", &self.field").append(index).append(")");
+        }
+        return debug.append(".finish()\n    }\n}\n").toString();
+    }
+
     static String reduce(String name, boolean packaged, Reduction loop) {
         String binding = (loop.item().type() instanceof Primitive ? "&" : "") + loop.item().name();
         return (packaged ? "fn " : "#[inline(never)]\npub fn ") + name + "(" + loop.input().name() + ": "

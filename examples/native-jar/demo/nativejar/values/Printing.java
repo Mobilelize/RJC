@@ -81,4 +81,12 @@ public final class Printing {
     public static long padded(String text, int x) {
         return sum(Fmt.display(Fmt.fromFn(f -> f.pad(text)))) + sum(Fmt.display(Fmt.fromFn(f -> f.padIntegral(x >= 0, "0x", "12")))) + sum(Fmt.display(Fmt.fromFn(f -> f.writeStr(text).andThen(u -> f.writeChar('!')))));
     }
+
+    /** A constant format text: Rust's format! in native code. */
+    public static long formatted(int x, double y, String text) {
+        VecI32 vec = SliceI32.of(x, -x).toVec();
+        RustString all = Fmt.format("{:>5}|{:<+8.2}|{:?}|{:#x}|{:e}|{{{}}}|{1:08.3}|{2:^9}|{:#?}", x, y, text, x, y, vec.len(), vec);
+        RustString inner = Fmt.debug(Fmt.fromFn(f -> f.writeFmt("<{:?} {}>", Option.some(x), text)));
+        return sum(all) * 7 + sum(inner) + vec.len();
+    }
 }

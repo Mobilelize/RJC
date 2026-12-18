@@ -496,7 +496,13 @@ public final class RustKernelEmitter {
                     throw helper.unsupported(type, "a native object needs a constructor: it creates the Rust value");
                 }
             }
-            for (var record : emitter.records().values()) generated.append(RustRegionSource.record(record.layout()));
+            for (var entry : emitter.records().entrySet()) {
+                var record = entry.getValue();
+                generated.append(RustRegionSource.record(record.layout()));
+                // Debug as Rust derives it, which Fmt.debug of the record on the JVM prints too.
+                generated.append(RustRegionSource.recordDebug(record.layout(), entry.getKey().getSimpleName().toString(),
+                        record.components().stream().map(component -> component.getSimpleName().toString()).toList()));
+            }
             if (object && !names.contains("new")) {
                 throw emitter.unsupported(types.getFirst(), "a native object needs a constructor: it creates the Rust value");
             }
@@ -569,6 +575,7 @@ public final class RustKernelEmitter {
                 }
             }
             JavaLibrary.write(generated, called);
+            FormatTexts.write(generated, called);
             SharedSlices.write(generated, called);
             // JVM code may enter native code only through a generated binding. A call to any other
             // native method would run its authored body on the JVM, so it is an error.
@@ -2767,6 +2774,10 @@ public final class RustKernelEmitter {
             if (component != null) return new Read(component);
             var view = sliceOf(call, target, names, callees);
             if (view != null) return view;
+            boolean writer = target.getSimpleName().contentEquals("writeFmt") && library.getQualifiedName().contentEquals("dev.rjc.rust.core.fmt.Formatter");
+            if (writer || target.getSimpleName().contentEquals("format") && library.getQualifiedName().contentEquals("dev.rjc.rust.core.fmt.Fmt")) {
+                return formatCall(call, writer, names, callees);
+            }
             // Overloads that differ only in the element type of their varargs are named with it.
             var variable = target.isVarArgs() ? ((ArrayType) target.getParameters().getLast().asType()).getComponentType() : null;
             var intrinsic = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName() + (variable == null ? ""
@@ -2845,7 +2856,7 @@ public final class RustKernelEmitter {
                 boolean any = anyIterable || declaredParameter instanceof DeclaredType bound && bound.asElement() instanceof TypeElement object
                         && object.getQualifiedName().contentEquals("java.lang.Object") && !call.getArguments().get(index).getKind().equals(Tree.Kind.NULL_LITERAL);
                 var givenType = any ? typeOf(call.getArguments().get(index)) : declaredParameter;
-                var expected = givenType.getKind().isPrimitive() ? Primitive.from(givenType.getKind()) : valueType(givenType);
+                var expected = givenType.getKind().isPrimitive() ? Primitive.from(givenType.getKind()) : any && record(givenType) != null ? record(givenType).layout() : valueType(givenType);
                 if (expected == null) throw unsupported(call.getArguments().get(index), "this parameter type has no native form");
                 var passed = ownedLocal(call.getArguments().get(index), names);
                 boolean reads = RustIntrinsic.shares(called, arguments.size());
@@ -2878,6 +2889,48 @@ public final class RustKernelEmitter {
             // The component of a tuple that another call made: the tuple is given by value.
             return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible,
                     tupleAccessor(target) ? StaticCall.Moves.ALL : intrinsic.moves);
+        }
+
+        /**
+         * {@code Fmt.format(text, values)} or {@code formatter.writeFmt(text, values)}: Rust's format! or write! with the
+         * constant text, in a function of its own (FormatTexts). Each value is lent, and rustc checks that it prints.
+         */
+        private Expr formatCall(MethodInvocationTree call, boolean writer, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            var given = call.getArguments();
+            if (!(scalar(given.getFirst(), names, callees) instanceof Text text)) {
+                throw unsupported(given.getFirst(), "native code takes a constant format text: Rust reads it when it compiles");
+            }
+            var values = given.subList(1, given.size());
+            if (values.size() == 1 && typeOf(values.getFirst()) instanceof ArrayType) throw unsupported(values.getFirst(), "give the values one by one, not as an array");
+            String name;
+            try {
+                name = FormatTexts.function(text.value(), values.size(), writer);
+            } catch (IllegalArgumentException wrong) {
+                throw unsupported(given.getFirst(), "the format text: " + wrong.getMessage());
+            }
+            var arguments = new ArrayList<Expr>();
+            var parameters = new ArrayList<Type>();
+            if (writer) {
+                if (!(call.getMethodSelect() instanceof MemberSelectTree select)) throw unsupported(call, "a Rust library method needs an explicit receiver");
+                var receiver = scalar(select.getExpression(), names, callees);
+                arguments.add(receiver);
+                parameters.add(receiver.type());
+            }
+            for (var value : values) {
+                if (value.getKind() == Tree.Kind.NULL_LITERAL) throw unsupported(value, "Rust has no null to print");
+                var javaType = typeOf(value);
+                Type expected = javaType.getKind().isPrimitive() ? Primitive.from(javaType.getKind()) : record(javaType) != null ? record(javaType).layout() : valueType(javaType);
+                if (expected == null) throw unsupported(value, "this value has no native form");
+                var passed = ownedLocal(value, names);
+                var made = passed != null ? new Read(passed) : scalar(value, names, callees);
+                boolean passedOn = lent(expected, made.type());
+                if (!passedOn && !expected.equals(made.type())) throw unsupported(value, "this value has no native form");
+                arguments.add(made);
+                parameters.add(passedOn ? made.type() : expected);
+            }
+            var result = valueType(typeOf(call));
+            if (result == null) throw unsupported(call, "the result type of this call has no native form");
+            return new StaticCall(name, new Signature(result, parameters), arguments, true, StaticCall.Moves.NONE);
         }
 
         /**
