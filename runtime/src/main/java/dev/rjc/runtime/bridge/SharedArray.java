@@ -62,6 +62,16 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** Ends the name of the class the packager generates beside a record of the native scope. */
     public static final String LAYOUT_SUFFIX = "__RjcShared";
 
+    /** The same for the class that keeps each field in a column of its own: see {@link SharedColumns}. */
+    static final String COLUMNS_SUFFIX = "__RjcColumns";
+    /** A column has room for a multiple of this many elements. */
+    private static final int COLUMN_STEP = 128;
+    /**
+     * Bytes left free before each further column. Columns that start at the same offset of a memory page evict each
+     * other from the processor's cache; with both constants, columns of one type start at different ones.
+     */
+    private static final int COLUMN_SHIFT = 320;
+
     private final Class<T> type;
     private final int length;
     private final int elementBytes;
@@ -81,6 +91,8 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** Whether these are the elements of a SharedView, which every thread may read. */
     private boolean readable;
     private final long address;
+    /** For how many elements each column has room; 0 if the fields of an element are side by side. */
+    private final int room;
     private final SharedMemory shared;
     private final NativeCleaner.Registration registration;
     /** For the generated layout class: the elements, in the byte order of the machine. */
@@ -90,10 +102,29 @@ public abstract class SharedArray<T> implements AutoCloseable {
 
     /** For the generated layout class of a record. */
     protected SharedArray(Class<T> type, int length, int elementBytes) {
-        this(type, length, elementBytes, SharedMemory.allocate(length, elementBytes));
+        this(type, length, elementBytes, SharedMemory.allocate(length, elementBytes), 0);
     }
 
-    private SharedArray(Class<T> type, int length, int elementBytes, SharedMemory shared) {
+    /** For the generated column class: elementBytes is the sum of the sizes of the fields. */
+    protected SharedArray(Class<T> type, int length, int elementBytes, int columns) {
+        this(type, length, elementBytes, SharedMemory.allocate(columnBytes(length, elementBytes, columns), 1), room(length));
+    }
+
+    private static int room(int length) {
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(1, ((long) length + COLUMN_STEP - 1) / COLUMN_STEP) * COLUMN_STEP);
+    }
+
+    private static int columnBytes(int length, int elementBytes, int columns) {
+        if (length < 0) throw JvmFaults.negativeSize(length);
+        long bytes = (long) room(length) * elementBytes + (long) COLUMN_SHIFT * columns;
+        if (bytes > Integer.MAX_VALUE) {
+            throw new OutOfMemoryError("RJC shared columns of " + bytes + " bytes: the limit is " + Integer.MAX_VALUE);
+        }
+        return (int) bytes;
+    }
+
+    private SharedArray(Class<T> type, int length, int elementBytes, SharedMemory shared, int room) {
+        this.room = room;
         this.type = type;
         this.length = length;
         this.elementBytes = elementBytes;
@@ -112,11 +143,12 @@ public abstract class SharedArray<T> implements AutoCloseable {
         elementBytes = whole.elementBytes;
         this.whole = whole;
         this.start = whole.start + start;
-        address = whole.address + (long) start * elementBytes;
+        room = whole.room;
+        address = room > 0 ? whole.address : whole.address + (long) start * elementBytes;
         shared = null;
         registration = null;
-        if (whole.memory == null) {
-            memory = null;
+        if (whole.memory == null || room > 0) {
+            memory = whole.memory;
         } else {
             Buffer range = whole.memory.duplicate();
             range.limit((start + length) * elementBytes);
@@ -135,9 +167,13 @@ public abstract class SharedArray<T> implements AutoCloseable {
         @SuppressWarnings("unchecked")
         var primitives = (SharedArray<T>) SharedPrimitives.of(type, length);
         if (primitives != null) return primitives;
+        return layout(type, length, LAYOUT_SUFFIX);
+    }
+
+    static <T> SharedArray<T> layout(Class<T> type, int length, String suffix) {
         Class<?> layout;
         try {
-            layout = Class.forName(type.getName() + LAYOUT_SUFFIX, true, type.getClassLoader());
+            layout = Class.forName(type.getName() + suffix, true, type.getClassLoader());
         } catch (ClassNotFoundException plain) {
             return new Heap<>(type, length);
         }
@@ -645,6 +681,22 @@ public abstract class SharedArray<T> implements AutoCloseable {
         return index * elementBytes;
     }
 
+    /** For the generated column class: which row of the columns holds an element, after the checks every access makes. */
+    protected final int row(int index) {
+        offset(index);
+        return start + index;
+    }
+
+    /** Where a column begins, in bytes: the one at this index, after columns whose fields take this many bytes together. */
+    protected final int column(int index, int bytesBefore) {
+        return room * bytesBefore + COLUMN_SHIFT * index;
+    }
+
+    /** The address of this array's first element in a column whose field has this size. */
+    final long columnAddress(int index, int bytesBefore, int fieldBytes) {
+        return address + column(index, bytesBefore) + (long) start * fieldBytes;
+    }
+
     /** Called after the last access to the memory, which is not freed before. */
     protected final void keep() {
         Java8.keep(this);
@@ -703,7 +755,7 @@ public abstract class SharedArray<T> implements AutoCloseable {
         private final int first;
 
         Heap(Class<T> type, int length) {
-            super(type, length, 1, null);
+            super(type, length, 1, null, 0);
             elements = new Object[length];
             java.util.Arrays.fill(elements, zero(type));
             first = 0;

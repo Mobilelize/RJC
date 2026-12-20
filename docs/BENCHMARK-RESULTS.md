@@ -29,10 +29,23 @@ x86-64, Ryzen 9 7940HS, Temurin 25.0.3, foreign-function boundary, hand-written 
 - **16 columns in 16 allocations collapse at 1,000,000 elements** when all are used; one block does not. The likely
   reason is that large allocations start at the same cache offset and evict each other. Hardware counters were not read.
 - The column loops take the smallest length first (`Math.min`), so that one comparison can cover every index.
-- Every layout ended with the same values (204 checks). Not measured: Java 8, JNI, other processors, deletion, lookup
+- **`SharedColumns<Entity>`** (D-2026-12-20-02) with the source of the row loops, against the block, both measured
+  together in a later run (so compare these two only with each other), ns per element:
+
+| Loop | 10,000: `SharedColumns` | Block | 1,000,000: `SharedColumns` | Block |
+|---|---:|---:|---:|---:|
+| `x += vx * t` | 0.06 | 0.06 | 0.06-0.07 | 0.06 |
+| Move in x, y, z | 0.16-0.17 | 0.17 | 0.54-0.62 | 0.61-0.89 |
+| Count those in a box | 0.17-0.18 | 0.17 | 0.24-0.30 | 0.29-0.33 |
+| Change all 16 fields | 0.59-0.65 | 0.52-0.53 | 3.17-3.37 | 2.82-2.99 |
+| Whole elements in random order | 6.3-7.3 | 6.6-6.7 | 79-87 | 86-92 |
+
+- **Negative result:** changing all 16 fields through `SharedColumns` is 12 to 25 percent slower than the hand-written
+  loop at 10,000 elements, about 12 percent at 1,000,000. Both are slower than rows.
+- Every layout ended with the same values (284 checks). Not measured: Java 8, JNI, other processors, deletion, lookup
   by ID with its checks, single fields in random order.
 
-Raw output: `layouts-java25.txt`, `layouts-block-java25.txt` in [results](../benchmarks/results/2026-12-20/). Reproduce:
+Raw output: `layouts-java25.txt`, `layouts-block-java25.txt`, `shared-columns-java25.txt` in [results](../benchmarks/results/2026-12-20/). Reproduce:
 
 ```
 B=benchmarks/current/demo/bench

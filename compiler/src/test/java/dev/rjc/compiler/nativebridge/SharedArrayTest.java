@@ -371,7 +371,7 @@ class SharedArrayTest {
     }
 
     /** This JVM, over the foreign-function API, and the oldest one the build has, over JNI. */
-    private static List<String> launchers() {
+    static List<String> launchers() {
         var launchers = new ArrayList<>(List.of(ProcessHandle.current().info().command().orElseThrow()));
         String java8 = System.getProperty("rjc.java8", "");
         launchers.add(java8.isEmpty() || java8.equals("skip") ? System.getProperty("rjc.java21", "") : java8);

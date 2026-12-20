@@ -1,6 +1,7 @@
 package demo.bench;
 
 import dev.rjc.runtime.bridge.SharedArray;
+import dev.rjc.runtime.bridge.SharedColumns;
 
 /**
  * The same loops over whole records in one array (rows) and over one array per field (columns).
@@ -119,6 +120,48 @@ public final class LayoutKernels {
         for (int i = 0; i < order.length(); i++) {
             int at = order.get(i);
             sum += c.x().get(at) + c.y().get(at) + c.z().get(at) + c.vx().get(at) + c.vy().get(at) + c.vz().get(at) + c.r().get(at) + c.f7().get(at) + c.f8().get(at) + c.f9().get(at) + c.f10().get(at) + c.f11().get(at) + c.f12().get(at) + c.f13().get(at) + c.f14().get(at) + c.f15().get(at);
+        }
+        return sum;
+    }
+
+    // The source of the loops over rows, over SharedColumns.
+
+    public static void oneStore(SharedColumns<Entity> all, float time) {
+        for (int i = 0; i < all.length(); i++) {
+            Entity e = all.get(i);
+            all.set(i, new Entity(e.x() + e.vx() * time, e.y(), e.z(), e.vx(), e.vy(), e.vz(), e.r(), e.f7(), e.f8(), e.f9(), e.f10(), e.f11(), e.f12(), e.f13(), e.f14(), e.f15()));
+        }
+    }
+
+    public static void moveStore(SharedColumns<Entity> all, float time) {
+        for (int i = 0; i < all.length(); i++) {
+            Entity e = all.get(i);
+            all.set(i, new Entity(e.x() + e.vx() * time, e.y() + e.vy() * time, e.z() + e.vz() * time, e.vx(), e.vy(), e.vz(), e.r(), e.f7(), e.f8(), e.f9(), e.f10(), e.f11(), e.f12(), e.f13(), e.f14(), e.f15()));
+        }
+    }
+
+    public static int insideStore(SharedColumns<Entity> all, float low, float high) {
+        int found = 0;
+        for (int i = 0; i < all.length(); i++) {
+            Entity e = all.get(i);
+            if (e.x() + e.r() > low & e.x() - e.r() < high & e.y() + e.r() > low & e.y() - e.r() < high
+                    & e.z() + e.r() > low & e.z() - e.r() < high) found++;
+        }
+        return found;
+    }
+
+    public static void fullStore(SharedColumns<Entity> all, float time) {
+        for (int i = 0; i < all.length(); i++) {
+            Entity e = all.get(i);
+            all.set(i, new Entity(e.x() * 0.999f + time, e.y() * 0.999f + time, e.z() * 0.999f + time, e.vx() * 0.999f + time, e.vy() * 0.999f + time, e.vz() * 0.999f + time, e.r() * 0.999f + time, e.f7() * 0.999f + time, e.f8() * 0.999f + time, e.f9() * 0.999f + time, e.f10() * 0.999f + time, e.f11() * 0.999f + time, e.f12() * 0.999f + time, e.f13() * 0.999f + time, e.f14() * 0.999f + time, e.f15() * 0.999f + time));
+        }
+    }
+
+    public static float lookupStore(SharedColumns<Entity> all, SharedArray<Integer> order) {
+        float sum = 0;
+        for (int i = 0; i < order.length(); i++) {
+            Entity e = all.get(order.get(i));
+            sum += e.x() + e.y() + e.z() + e.vx() + e.vy() + e.vz() + e.r() + e.f7() + e.f8() + e.f9() + e.f10() + e.f11() + e.f12() + e.f13() + e.f14() + e.f15();
         }
         return sum;
     }

@@ -167,6 +167,12 @@ try (var bodies = SharedArray.of(Body.class, 100_000)) {
 The second argument of `of` is the number of elements, not bytes: 100,000 bodies of 12 bytes
 each. Plain numbers need no record: `SharedArray.of(float.class, 100_000)` is a `SharedArray<Float>`.
 
+**Columns.** `SharedColumns<Body>` keeps all x together, then all y, and so on. Make it with
+`SharedColumns.of(Body.class, n)` and write the parameter's type as `SharedColumns<Body>`; the loop above stays as it is.
+Choose it when loops over many elements use few of their fields, and a `SharedArray` when the program looks up whole
+elements or uses most fields ([numbers](BENCHMARK-RESULTS.md#rows-and-columns-2026-12-20)). It has `get`, `set`,
+`length`, `split`, `parallel`, `release` and `claim`, and takes records of up to 32 fields.
+
 **Where code runs.** A class in the native scope (`-PrjcNativeSource`, here `Physics`) runs as Rust,
 except methods marked `@Jvm`. Everything else runs on the JVM, including the second block above.
 A native method that RJC cannot compile fails the build; it never becomes Java silently. The

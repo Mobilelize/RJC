@@ -333,6 +333,22 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-20-02 — `SharedColumns`: the same record and source, each field in a column
+
+- **The parameter's type chooses the layout:** `SharedColumns<Body>` beside `SharedArray<Body>`. A type, not an option of
+  `SharedArray.of`, because native code is compiled for one layout and javac then refuses the other.
+- **Each column is a Rust parameter** (`&mut [f32]`), by the rule for a record of shared arrays (D-2026-12-14-09). rustc
+  borrows each field by itself, and the Rust side has no new unsafe code. `get(i).x()` reads one column; a whole `get` or
+  `set` finds the element in every column before it uses one, so a bad index changes nothing.
+- **One length:** a function that may fail first cuts all columns to the length of the first one, in safe Rust, so that
+  LLVM can drop the further checks of an index. Measured: level with hand-written columns ([numbers](BENCHMARK-RESULTS.md#rows-and-columns-2026-12-20)).
+- **One block:** each column has room for a multiple of 128 elements and starts 320 bytes after the end of that room, so
+  columns of one type (16 bits or wider) start at different cache offsets, up to 64 of them. Only Java computes where a
+  column starts; the binding passes each address and length.
+- **Built on `SharedArray`:** owner, parts, budget and faults are its own.
+- **Limits:** at most 32 fields, counted through nested records; no `view`, sorting or other slice functions yet; a small
+  store wastes up to 127 elements and 320 bytes for each field. Refused as for shared arrays: a local made in native code, a result.
+
 ### D-2026-12-20-01 — Shared storage: the layout is a choice per store
 
 The owner's [shared storage plan](SHARED-STORAGE-PLAN.md) is part of the project, with a working plan in front of it.
@@ -342,7 +358,7 @@ The owner's [shared storage plan](SHARED-STORAGE-PLAN.md) is part of the project
 - **One block for all columns**, whose starts differ in their cache offset. Sixteen allocations took 8.6 to 10.2 ns per
   element where one block took 2.6 to 2.7.
 - **Built on `SharedArray`**: its memory, owner, parts and views serve the store too. No second lease mechanism.
-- **Proposed, not built:** `SharedStore<T>` and `Id<T>`, the column layout, `@Columnar` classes.
+- **Proposed, not built:** `SharedStore<T>` and `Id<T>`, `@Columnar` classes. The column layout followed in D-2026-12-20-02.
 
 ### D-2026-12-19-05 — Copies of iterators, cycle, and Rust's hashes
 

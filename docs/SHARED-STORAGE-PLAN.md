@@ -1,7 +1,7 @@
 # Shared storage: stores with columns and durable IDs
 
 Added 2026-12-20. Part 1 is the working plan. Part 2 is the owner's text, unchanged. Where they differ, part 1
-holds (D-2026-12-20-01). Nothing here is implemented except what "Already there" names.
+holds (D-2026-12-20-01). Implemented so far: "Already there" and the ticked steps.
 
 # Part 1: working plan
 
@@ -34,12 +34,13 @@ holds (D-2026-12-20-01). Nothing here is implemented except what "Already there"
 ## Steps
 
 1. [x] Measure rows against columns without a compiler change (2026-12-20).
-2. [ ] Column layout for `SharedArray` records: one block, staggered columns, the same Java source as for rows.
+2. [x] Column layout (`SharedColumns<T>`, D-2026-12-20-02): one block, staggered columns, the same Java source as for rows.
    Done when the loops of `LayoutKernels` reach the hand-written columns within the noise, and unused fields are
    neither read nor written.
 3. [ ] `SharedStore` with IDs over either layout: spawn, read, destroy, close; randomized model test against a map;
    stale, foreign, reused and exhausted IDs; also on Java 8.
 4. [ ] `@Columnar` classes with instance methods, with negative tests for aliases, escapes and structural changes.
+   Also left from step 2: a read-only view of columns for many threads.
 5. [ ] Particle demo, then parallel scans over `split` parts.
 
 Later, each only with a measurement: dirty tracking, hot and cold fields, loop fusion, blocked layouts. A spatial

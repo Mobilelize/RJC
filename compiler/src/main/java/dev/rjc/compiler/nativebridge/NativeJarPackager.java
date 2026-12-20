@@ -344,6 +344,9 @@ public final class NativeJarPackager {
     /** Starts the argument that lends a shared array to a native call; its name follows. */
     static final String LEND = "dev.rjc.runtime.bridge.SharedArray.lend(";
 
+    /** The same for shared columns. */
+    static final String LEND_COLUMNS = "dev.rjc.runtime.bridge.SharedColumns.lend(";
+
     /** The same for a view of a shared array. */
     static final String READ = "dev.rjc.runtime.bridge.SharedView.lend(";
 
@@ -360,8 +363,8 @@ public final class NativeJarPackager {
         }
         String statement = method.record() != null && method.slots() == RustKernelEmitter.Binding.PACKED
                 ? "__rjc_bits = " + call + "; " : (returns ? "return " : "") + call + "; ";
-        String after = method.arguments().stream().filter(argument -> argument.startsWith(LEND))
-                .map(argument -> "dev.rjc.runtime.bridge.SharedArray.returned(" + argument.substring(LEND.length(), argument.indexOf(',')) + "); ")
+        String after = method.arguments().stream().filter(argument -> argument.startsWith(LEND) || argument.startsWith(LEND_COLUMNS))
+                .map(argument -> argument.substring(0, argument.indexOf(',')).replaceFirst("lend\\(", "returned(") + "); ")
                 .collect(Collectors.joining());
         String body = after.isEmpty() ? "{ " + statement + "}" : "{ try { " + statement + "} finally { " + after + "} }";
         for (int index = views.size() - 1; index >= 0; index--) {
@@ -717,7 +720,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> listedClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.bridge.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.bridge.SharedColumns.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,

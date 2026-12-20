@@ -1,8 +1,12 @@
 # RJC implementation status
 
-Updated: 2026-12-17
+Updated: 2026-12-20
 
 ## Current checkpoint
+
+### Shared columns (2026-12-20)
+
+`SharedColumns<T>`: shared records with each field in a column, the source of `SharedArray` loops unchanged. Tests: `SharedColumnsTest`, example `ColumnBodies`. Windows x64 only. The limits are in D-2026-12-20-02.
 
 ### Copies of iterators, cycle, hashes (2026-12-19)
 

@@ -1,6 +1,7 @@
 package demo.bench;
 
 import dev.rjc.runtime.bridge.SharedArray;
+import dev.rjc.runtime.bridge.SharedColumns;
 import java.util.Random;
 
 /** Times one loop in one layout per process, over several sizes: {@code <loop> <layout> <sizes...>}. */
@@ -194,6 +195,22 @@ public final class LayoutKernelsApp {
                         case "inside" -> () -> LayoutKernels.insideRows(all, -300, 300);
                         case "full" -> () -> { LayoutKernels.fullRows(all, TIME); return 0; };
                         default -> () -> LayoutKernels.lookupRows(all, list);
+                    });
+                    float sum = 0;
+                    for (int i = 0; i < count; i++) { Entity e = all.get(i); sum += e.x() + e.y() + e.z() + e.f15(); }
+                    check(loop, layout, count, sum);
+                }
+            }
+            case "shared-columns" -> {
+                try (var all = SharedColumns.of(Entity.class, count); var list = SharedArray.of(int.class, order.length)) {
+                    for (int i = 0; i < order.length; i++) list.set(i, order[i]);
+                    for (int i = 0; i < count; i++) all.set(i, new Entity(value(i, 0), value(i, 1), value(i, 2), value(i, 3), value(i, 4), value(i, 5), value(i, 6), value(i, 7), value(i, 8), value(i, 9), value(i, 10), value(i, 11), value(i, 12), value(i, 13), value(i, 14), value(i, 15)));
+                    time(loop, layout, count, switch (loop) {
+                        case "one" -> () -> { LayoutKernels.oneStore(all, TIME); return 0; };
+                        case "move" -> () -> { LayoutKernels.moveStore(all, TIME); return 0; };
+                        case "inside" -> () -> LayoutKernels.insideStore(all, -300, 300);
+                        case "full" -> () -> { LayoutKernels.fullStore(all, TIME); return 0; };
+                        default -> () -> LayoutKernels.lookupStore(all, list);
                     });
                     float sum = 0;
                     for (int i = 0; i < count; i++) { Entity e = all.get(i); sum += e.x() + e.y() + e.z() + e.f15(); }
