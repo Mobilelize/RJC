@@ -293,6 +293,7 @@ No `unsafe` to satisfy the borrow checker.
 | 2026-12-17 | format! in native code; records print as derive(Debug) | Done, limits listed | No width from a value in native code. D-2026-12-17-08. |
 | 2026-12-18 | Faster NativeExecutionTest | Done | Runtime classes read and rewritten once per JVM: 222 s to 108 s. D-2026-12-18-01. |
 | 2026-12-18 | Work map docs/map | Done | Generated lists plus hand areas; trait count corrected. D-2026-12-18-02. |
+| 2026-12-19 | Iterators that lend owned values (map C18) | Done, limits listed | values, iter and range of such maps. D-2026-12-19-04. |
 | 2026-12-19 | Native maps of vectors, Strings and other owned values (map C17) | Done, limits listed | get lends; values and iter still need Copy. D-2026-12-19-03. |
 | 2026-12-19 | Whole values copied, compared, ordered (map T2) | Done, limits listed | One rule over all classes; no Hasher. D-2026-12-19-02. |
 | 2026-12-19 | Adapters walked from the back (map T1b) | Done, limits listed | Zip has no back. D-2026-12-19-01. |

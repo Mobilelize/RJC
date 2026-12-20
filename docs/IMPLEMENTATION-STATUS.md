@@ -6,7 +6,7 @@ Updated: 2026-12-17
 
 ### Native maps of owned values (2026-12-19)
 
-HashMap and BTreeMap hold vectors, Strings, sets and maps in native code. Example: `MapsOfValues`. The limits are in D-2026-12-19-03.
+HashMap and BTreeMap hold vectors, Strings, sets and maps in native code. Example: `MapsOfValues`. Their iterators lend the values. The limits are in D-2026-12-19-03 and -04.
 
 ### Whole values copied, compared and ordered (2026-12-19)
 

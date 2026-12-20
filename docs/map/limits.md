@@ -3,11 +3,12 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-49 leads from 47 decisions.
+50 leads from 48 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-19-03 (Native maps hold values that Rust does not copy) Limits: `values` and `iter` of such a map are refused (E0277): their items are `&V`, and the item trait copies what is behind a reference. Use `valuesMut`. On what `get` lends, `map` and the other functions of Option are refused.
+- [ ] L D-2026-12-19-04 (Iterators that lend values Rust does not copy) Limits: a lambda that gives the lent value itself back (`map(v -> v)`, `reduce`) is refused: give a `clone`. Changing a lent value is refused with a message (on the JVM it changes the value in the map). A zip of which only one side lends is refused by rustc.
+- [ ] L D-2026-12-19-03 (Native maps hold values that Rust does not copy) Limits: `values` and `iter` of such a map were refused until D-2026-12-19-04. On what `get` lends, `map` and the other functions of Option are refused.
 - [ ] L D-2026-12-19-02 (Whole values are copied, compared and ordered) Limits: `max`, `min` and `clamp` are not on Rc, Arc, Box (one of the two values ends, which the JVM does not see), maps, Path, OsStr and CStr. RefCell has `ne` and no order functions. A native map of vectors was refused until D-2026-12-19-03. `hash` has no Java form: there is no Hasher.
 - [ ] L D-2026-12-19-01 (Adapters walked from the back) No form: Zip from the back (Rust first trims the longer side). Scan, TakeWhile, SkipWhile and MapWhile have none in Rust either.
 - [ ] L D-2026-12-17-08 (Format texts in native code, and records that print themselves) Also: a value of the program whose class has no Debug and is no record still prints by its toString, which Rust would refuse. + C12: width from a value could convert int to usize in the generated helper with a check that refuses negatives as the JVM does.

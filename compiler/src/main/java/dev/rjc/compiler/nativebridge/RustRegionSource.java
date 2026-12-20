@@ -963,7 +963,7 @@ final class RustRegionSource {
         // A mutable reference in a tuple is reborrowed, as one in a local is. Any other component is
         // read by value: a Copy one is copied, and rustc refuses a second read of one that moved.
         if (component(place)) {
-            return (place.type() instanceof RustValue held && held.access() == RustValue.Access.REBORROW ? "&mut *" : "") + componentName(place);
+            return (place.type() instanceof RustValue held && held.access() == RustValue.Access.REBORROW ? held.rust().startsWith("&mut ") ? "&mut *" : "&*" : "") + componentName(place);
         }
         if (place.base().type() instanceof RustValue value && value.access() != RustValue.Access.COPY) {
             return (value.owned() ? "&mut " : value.rust().startsWith("&") && !value.rust().startsWith("&mut ") && !value.rust().startsWith(RustValue.BY_REF)

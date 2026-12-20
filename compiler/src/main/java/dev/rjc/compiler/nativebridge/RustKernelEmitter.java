@@ -2581,7 +2581,14 @@ public final class RustKernelEmitter {
             if (tuple == null || !(tuple.type() instanceof RustValue value) || !value.owned()) return null;
             var type = valueType(typeOf(call));
             if (type == null) throw unsupported(call, "this tuple component has no native form");
-            return tuple.project(new Component(method.getSimpleName().charAt(1) - '0', type));
+            return tuple.project(new Component(method.getSimpleName().charAt(1) - '0', component(value, method, type)));
+        }
+
+        /** The type of a tuple's component: Java's, or the reference that a lent tuple holds. */
+        private static Type component(RustValue tuple, ExecutableElement accessor, Type type) {
+            if (!(type instanceof RustValue value)) return type;
+            var lent = RustValue.lent(RustValue.parts(tuple.rust()).get(accessor.getSimpleName().charAt(1) - '0'));
+            return lent.lentFrom(value) ? lent : type;
         }
 
         /** The local that holds an owned Rust value, when the expression names one; else null. */
@@ -2799,6 +2806,7 @@ public final class RustKernelEmitter {
             // Rust's const N (first_chunk::<N>): the first Java argument, a compile-time constant.
             String called = intrinsic.rustName;
             int constant = intrinsic.constArgument() ? 0 : -1;
+            List<String> item = null;               // of an iterator that lends: as Java names it, as Rust gives it
             if (constant == 0) {
                 var given = call.getArguments().get(0);
                 Long value = scalar(given, names, callees) instanceof Constant fixed && fixed.value() instanceof Number number
@@ -2830,16 +2838,22 @@ public final class RustKernelEmitter {
                 var byReference = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName() + "<ref>", target.getParameters().size());
                 if (byReference != null && owns(typeOf(call))) {
                     called = byReference.rustName;
-                    result = RustValue.lentOption((RustValue) result);
+                    result = RustValue.lent(RustValue.read(((RustValue) result).rust()));
                 }
                 var named = valueType(typeOf(select.getExpression()));
                 if (!held.equals(named) && held.lentFrom(named)) {
                     if (held.access() == RustValue.Access.REBORROW && !RustIntrinsic.shares(called, 0) && !intrinsic.moves.moves(0)) throw unsupported(call, LENT_VALUE);
                     if (held.access() == RustValue.Access.COPY && !LENT_OPTION.contains(target.getSimpleName().toString())) throw unsupported(call, LENT_VALUE);
-                    // unwrap and expect give the reference on; the others answer about the Option.
-                    if (held.access() == RustValue.Access.COPY && result instanceof RustValue value) {
-                        result = new RustValue("&" + value.rust(), RustValue.ASSIGNED, RustValue.Access.REBORROW);
+                    // unwrap and expect give the reference on; the others answer about the Option. A tuple gives its component.
+                    if (held.access() == RustValue.Access.COPY && result instanceof RustValue) {
+                        result = RustValue.lent(RustValue.parts(held.rust()).getFirst());
+                    } else if (tupleAccessor(target) && result instanceof RustValue) {
+                        result = component(held, target, result);
                     }
+                }
+                item = RustValue.lentItem(held.rust());
+                if (item != null && result instanceof RustValue given && given.rust().equals("Option<" + item.get(0) + ">")) {
+                    result = RustValue.lent("Option<" + item.get(1) + ">");
                 }
             }
             if (variable != null) {
@@ -2849,7 +2863,8 @@ public final class RustKernelEmitter {
             }
             for (int index = 0; index < call.getArguments().size() && variable == null; index++) {
                 if (index == constant) continue;           // given as ::<N>, not as an argument
-                var function = closure(call.getArguments().get(index), method.getParameterTypes().get(index), names, callees);
+                var function = closure(call.getArguments().get(index), method.getParameterTypes().get(index), item,
+                        ACCUMULATING.contains(target.getSimpleName().toString()), names, callees);
                 if (function != null) {
                     arguments.add(function);
                     parameters.add(function.type());
@@ -2974,7 +2989,7 @@ public final class RustKernelEmitter {
         /** The functions by_ref of Iterator, Read and Write: the result borrows its receiver. */
         private static final Set<String> BY_REFS = Set.of("__rjc_iterator_byref", "__rjc_read_byref", "__rjc_write_byref");
         private static final Set<String> LENT_OPTION = Set.of("isSome", "isNone", "unwrap", "expect");
-        private static final String LENT_VALUE = "this value is lent only to be read: on what a map's get gives use isSome, isNone, unwrap or expect; getMut and entry give a Place to change the value";
+        private static final String LENT_VALUE = "this value is lent only to be read: on an Option of it use isSome, isNone, unwrap or expect; getMut and entry give a Place to change the value";
 
         /** Whether the type is an Option of a value that Rust does not copy. */
         private boolean owns(TypeMirror type) {
@@ -3082,6 +3097,15 @@ public final class RustKernelEmitter {
          */
         private Closure closure(ExpressionTree argument, TypeMirror parameter, Map<Element, Local> names,
                                 Collection<ExecutableElement> callees) {
+            return closure(argument, parameter, null, false, names, callees);
+        }
+
+        /** The functions of Iterator whose lambda takes the accumulated value first and the item last. */
+        private static final Set<String> ACCUMULATING = Set.of("fold", "rfold", "tryFold", "tryRfold", "scan");
+
+        /** With the item of the iterator that calls the function, when it lends its items: such a parameter is a reference. */
+        private Closure closure(ExpressionTree argument, TypeMirror parameter, List<String> lent, boolean lastOnly, Map<Element, Local> names,
+                                Collection<ExecutableElement> callees) {
             if (!(parameter instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)
                     || !FUNCTIONS.containsKey(type.getQualifiedName().toString())) return null;
             while (argument instanceof ParenthesizedTree grouped) argument = grouped.getExpression();
@@ -3097,6 +3121,9 @@ public final class RustKernelEmitter {
                 if (item == null) throw unsupported(argument, "a parameter type of this function has no native form");
                 // Rust gives a formatter to a function only as &mut: the lambda has what a helper method would have.
                 if (item instanceof RustValue formatter && formatter.rust().startsWith("std::fmt::Formatter")) item = helperValue(parameterType, true);
+                if (lent != null && item instanceof RustValue value && value.rust().equals(lent.get(0)) && (!lastOnly || index == shape.length - 2)) {
+                    item = RustValue.lent(lent.get(1));
+                }
                 locals.add(new Local("lambda" + names.size() + "_" + index, item));
             }
             int last = shape[shape.length - 1];

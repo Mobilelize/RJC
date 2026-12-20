@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-19-04 — Iterators that lend values Rust does not copy
+
+- **Decision:** `values`, `iter` and `range` of a native map work for vectors, Strings, sets and maps too: their items are Rust's `&V` and `(K, &V)`.
+- **Rust side:** `RjcRead` says what native code gets of an item behind a reference: a copy of a value that Rust copies, the reference itself of a collection, and the parts of a
+  tuple or an Option each by its own rule. It replaces the `T: Copy` of `RjcItem for &T`. An Option is an item now (`values` of a map of Options).
+- **Compiler side:** Java's type names V. Whether an item is lent follows from the iterator's Rust type (`NativeIr.RustValue.lentItem`): `Values`, `Iter` and `Range` lend; filter, take,
+  skip, rev, peekable, fuse, inspect, step_by, chain, take_while and skip_while keep the items; enumerate and zip pair them; what map and the other
+  functions make is the program's own value. The lambda's parameter, the result of `next`, `max`, `find`, ... , a local and a tuple's component get the type of the reference.
+  In fold, try_fold and scan only the last parameter is the item.
+- **Limits:** a lambda that gives the lent value itself back (`map(v -> v)`, `reduce`) is refused: give a `clone`. Changing a lent value is refused with a message (on the JVM it
+  changes the value in the map). A zip of which only one side lends is refused by rustc.
+- **Checked:** example `collections/MapsOfValues` (new method `read`) the same on plain Java, FFM and JNI on Java 8; of 14 small programs 9 gave plain Java's result and 5 were
+  refused. No speed was measured.
+
 ### D-2026-12-19-03 — Native maps hold values that Rust does not copy
 
 - **Decision (replaces the bound of D-2026-12-10-17):** the wrappers of HashMap and BTreeMap take any value V. Only those that copy a value out keep `V: Copy`:
@@ -342,7 +356,7 @@ equivalent enough to support performance claims.
   `expect` work on it, and `unwrap` gives the `&V` that a helper's read-only parameter already had, also in a local. The value can be read, copied with `clone` and compared.
   A function that would change it is refused with a message that names `getMut` and `entry`; on the JVM it changes the value in the map.
 - **Iterators:** `valuesMut`, `iterMut`, `intoValues`, `intoIter` and `retain` give such values (`RjcItem` and `RjcSame` of the collections and String).
-- **Limits:** `values` and `iter` of such a map are refused (E0277): their items are `&V`, and the item trait copies what is behind a reference. Use `valuesMut`.
+- **Limits:** `values` and `iter` of such a map were refused until D-2026-12-19-04.
   On what `get` lends, `map` and the other functions of Option are refused.
 - **Checked:** example `collections/MapsOfValues` (groups of vectors, maps of Strings and sets, a clone, moved values) the same on plain Java, FFM and JNI on Java 8;
   of 19 small programs 13 gave plain Java's result and 6 were refused, among them a use after the value went into the map (E0382), a change of the map while

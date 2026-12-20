@@ -66,14 +66,74 @@ final class NativeIr {
             return access == Access.REBORROW && type instanceof RustValue value && value.owned() && rust.equals("&" + value.rust());
         }
 
-        /** What a map lends of a value that is not Copy: {@code Option<&V>}, where the other type is the {@code Option<V>} of Java. */
-        static RustValue lentOption(RustValue option) {
-            return new RustValue("Option<&" + option.rust().substring("Option<".length()), "None");
+        /**
+         * The type of what a collection lends ({@code &V}, {@code (K, &V)}, {@code Option<&V>}), where Java's type names the
+         * value itself. A reference is read as a helper's read-only parameter is; a tuple is taken apart by its components.
+         */
+        static RustValue lent(String rust) {
+            return rust.startsWith("&") ? new RustValue(rust, ASSIGNED, Access.REBORROW)
+                    : rust.startsWith("(") ? new RustValue(rust, ASSIGNED, Access.OWNED) : new RustValue(rust, "None");
         }
 
-        /** Whether this is a reference, or an Option of one, to the value or Option of the other type: a local takes its type from the value. */
+        /** The text of a type as a reference to a value of it is read: a collection lent, the parts of a tuple and an Option each, a Copy type itself. */
+        static String read(String rust) {
+            if (rust.startsWith("Option<")) return "Option<" + read(rust.substring("Option<".length(), rust.length() - 1)) + ">";
+            if (rust.startsWith("(")) {
+                return parts(rust).stream().map(RustValue::read).collect(java.util.stream.Collectors.joining(", ", "(", ")"));
+            }
+            return LENT.matcher(rust).lookingAt() ? "&" + rust : rust;
+        }
+
+        private static final java.util.regex.Pattern LENT = java.util.regex.Pattern.compile(
+                "Vec<|String$|std::collections::(?:VecDeque|LinkedList|BTreeSet|HashSet|BTreeMap|HashMap)<|std::path::PathBuf$|std::ffi::OsString$");
+
+        /** The components of a tuple type, or the arguments of a generic one. */
+        static List<String> parts(String rust) {
+            var parts = new java.util.ArrayList<String>();
+            int depth = 0, start = 0;
+            for (int at = 0; at < rust.length(); at++) {
+                char letter = rust.charAt(at);
+                if ("(<[".indexOf(letter) >= 0 && depth++ == 0) start = at + 1;
+                boolean closes = ")]".indexOf(letter) >= 0 || letter == '>' && rust.charAt(at - 1) != '-';
+                if (closes && --depth == 0 || letter == ',' && depth == 1) {
+                    if (at > start) parts.add(rust.substring(start, at).strip());
+                    start = at + 1;
+                }
+            }
+            return parts;
+        }
+
+        /** The iterators over borrowed collections whose items hold a value of the collection, and the adapters that keep the items. */
+        private static final java.util.regex.Pattern LENDING = java.util.regex.Pattern.compile("std::collections::(?:btree_map|hash_map)::(Iter|Range|Values)<"),
+                KEEPING = java.util.regex.Pattern.compile("core::iter::(?:Filter|Take|Skip|StepBy|Rev|Peekable|Fuse|Inspect|TakeWhile|SkipWhile|Chain)<"),
+                PAIRING = java.util.regex.Pattern.compile("core::iter::(Enumerate|Zip)<");
+
+        /** The item of an iterator of this type as Java names it and as Rust lends it; null when the iterator is none that lends. */
+        static List<String> lentItem(String iterator) {
+            if (iterator.startsWith(BY_REF)) return lentItem(iterator.substring(BY_REF.length()));
+            if (iterator.startsWith("&mut ")) return lentItem(iterator.substring("&mut ".length()));
+            var source = LENDING.matcher(iterator);
+            if (source.lookingAt()) {
+                var types = parts(iterator);
+                String value = types.getLast(), key = types.get(types.size() - 2);
+                if (read(value).equals(value)) return null;
+                return source.group(1).equals("Values") ? List.of(value, read(value)) : List.of("(" + key + ", " + value + ")", "(" + key + ", " + read(value) + ")");
+            }
+            if (KEEPING.matcher(iterator).lookingAt()) return lentItem(parts(iterator).getFirst());
+            var pairs = PAIRING.matcher(iterator);
+            if (!pairs.lookingAt()) return null;
+            var inner = parts(iterator);
+            var last = lentItem(inner.getLast());
+            if (pairs.group(1).equals("Enumerate")) return last == null ? null : List.of("(i64, " + last.get(0) + ")", "(i64, " + last.get(1) + ")");
+            var first = lentItem(inner.getFirst());
+            return first == null || last == null ? null : List.of("(" + first.get(0) + ", " + last.get(0) + ")", "(" + first.get(1) + ", " + last.get(1) + ")");
+        }
+
+        /** Whether this is what a collection lends of a value of the other type: a local takes its type from the value. */
         boolean lentFrom(Type type) {
-            return sharedOf(type) || type instanceof RustValue value && value.rust().startsWith("Option<") && equals(lentOption(value));
+            return type instanceof RustValue value && !rust.contains("&mut ") && !rust.contains(BY_REF)
+                    && (rust.startsWith("&") || rust.startsWith("(") || rust.startsWith("Option<"))
+                    && rust.length() > value.rust().length() && rust.replace("&", "").equals(value.rust().replace("&", ""));
         }
 
         /** Whether this is an array of Rust values, as {@code [&mut i32; _]}: rustc infers the length. */

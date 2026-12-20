@@ -1606,7 +1606,22 @@ trait RjcItem { type Java; fn java(self) -> Self::Java; }
 """ + "".join(f"impl RjcItem for {rust} {{ type Java = {java}; #[inline] fn java(self) -> {java} {{ self{'' if rust == java else f' as {java}'} }} }}\n"
               for rust, java in (("i8", "i8"), ("u8", "i8"), ("i16", "i16"), ("u16", "u16"), ("i32", "i32"), ("u32", "i32"),
                                  ("i64", "i64"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"), ("f32", "f32"),
-                                 ("f64", "f64"), ("bool", "bool"), ("char", "i32"))) + """impl<T: RjcItem + Copy> RjcItem for &T { type Java = T::Java; #[inline] fn java(self) -> T::Java { RjcItem::java(*self) } }
+                                 ("f64", "f64"), ("bool", "bool"), ("char", "i32"))) + """/// What native code gets of an item behind a reference: a copy of a value that Rust copies, a collection as the reference itself.
+#[allow(dead_code)]
+trait RjcRead { type Read<'a> where Self: 'a; fn read<'a>(&'a self) -> Self::Read<'a>; }
+impl<'a, T: RjcRead> RjcItem for &'a T { type Java = T::Read<'a>; #[inline] fn java(self) -> T::Read<'a> { self.read() } }
+impl<'b, T: RjcRead> RjcRead for &'b T { type Read<'a> = T::Read<'b> where Self: 'a; #[inline] fn read<'a>(&'a self) -> T::Read<'b> { T::read(*self) } }
+impl<A: RjcRead, B: RjcRead> RjcRead for (A, B) { type Read<'a> = (A::Read<'a>, B::Read<'a>) where Self: 'a; #[inline] fn read<'a>(&'a self) -> Self::Read<'a> { (self.0.read(), self.1.read()) } }
+impl<T: RjcRead> RjcRead for Option<T> { type Read<'a> = Option<T::Read<'a>> where Self: 'a; #[inline] fn read<'a>(&'a self) -> Self::Read<'a> { self.as_ref().map(T::read) } }
+impl<T: RjcSame> RjcItem for Option<T> { type Java = Self; #[inline] fn java(self) -> Self { self } }
+""" + "".join(f"impl RjcRead for {rust} {{ type Read<'a> = {java}; #[inline] fn read<'a>(&'a self) -> {java} {{ RjcItem::java(*self) }} }}\n"
+              for rust, java in (*((name, name) for name in ("i8", "i16", "u16", "i32", "i64", "f32", "f64", "bool")), *SIGNED, ("char", "i32"))) + "".join(
+    f"impl{generics} RjcRead for {rust} {{ type Read<'a> = Self where Self: 'a; #[inline] fn read<'a>(&'a self) -> Self {{ *self }} }}\n"
+    for generics, rust in (("<'b>", "&'b str"), ("<'b, T>", "&'b [T]"), ("<'b>", "&'b std::ffi::OsStr"), ("<'b>", "&'b std::path::Path"), ("<'b>", "std::path::Component<'b>"), ("", "core::net::SocketAddr"))) + "".join(
+    f"impl{generics} RjcRead for {rust} {{ type Read<'a> = &'a Self where Self: 'a; #[inline] fn read<'a>(&'a self) -> &'a Self {{ self }} }}\n"
+    for generics, rust in (("", "String"), ("", "std::path::PathBuf"), ("", "std::ffi::OsString"), ("<T>", "Vec<T>"), ("<T>", "std::collections::VecDeque<T>"),
+                           ("<T>", "std::collections::LinkedList<T>"), ("<T>", "std::collections::BTreeSet<T>"), ("<T>", "std::collections::HashSet<T>"),
+                           ("<K, V>", "std::collections::BTreeMap<K, V>"), ("<K, V>", "std::collections::HashMap<K, V>"))) + """\
 impl<'a> RjcItem for &'a str { type Java = &'a str; #[inline] fn java(self) -> &'a str { self } }
 impl RjcItem for String { type Java = String; #[inline] fn java(self) -> String { self } }
 impl<'a, T> RjcItem for &'a [T] { type Java = &'a [T]; #[inline] fn java(self) -> &'a [T] { self } }
