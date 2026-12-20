@@ -18,10 +18,10 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code alloc::vec::IntoIter<i16>}: the iterator that owns the elements of a vector,
  * which {@code Vec::into_iter} returns.
  */
-@Rust(value = {"alloc::vec::IntoIter", "impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>", "impl core::iter::Iterator for alloc::vec::IntoIter<T, A>", "impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>"}, instance = "IntoIter<i16>", adapted = "Java has no associated type: the item is the boxed element type")
-public final class IntoIterI16 implements DoubleEndedIterator<Short, IntoIterI16> {
+@Rust(value = {"alloc::vec::IntoIter", "impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>", "impl core::iter::Iterator for alloc::vec::IntoIter<T, A>", "impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>", "impl core::clone::Clone for alloc::vec::IntoIter<T, A>"}, instance = "IntoIter<i16>", adapted = "Java has no associated type: the item is the boxed element type")
+public final class IntoIterI16 implements DoubleEndedIterator<Short, IntoIterI16>, dev.rjc.runtime.support.RustClone<IntoIterI16> {
     // Read by Vec's from_iter, which takes the buffer back as Rust's does (package access).
-    final short[] data;
+    short[] data;
     int start;
     int end;
 
@@ -221,5 +221,19 @@ public final class IntoIterI16 implements DoubleEndedIterator<Short, IntoIterI16
             last = value;
         }
         return true;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::vec::IntoIter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "IntoIterI16", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public IntoIterI16 clone() {
+        try {
+            IntoIterI16 copy = (IntoIterI16) super.clone();
+            copy.data = data.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

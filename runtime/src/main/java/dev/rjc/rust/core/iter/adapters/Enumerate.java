@@ -23,8 +23,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Enumerate}, which {@code Iterator::enumerate} returns.
  */
 @Rust(value = {"core::iter::Enumerate", "impl core::iter::Iterator for core::iter::Enumerate<I>", "impl core::iter::FusedIterator for core::iter::Enumerate<I>", "impl core::iter::TrustedLen for core::iter::Enumerate<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Enumerate<T, I extends Iterator<T, I>> implements DoubleEndedIterator<Tuple2<Long, T>, Enumerate<T, I>> {
-    private final I iter;
+public final class Enumerate<T, I extends Iterator<T, I>> implements DoubleEndedIterator<Tuple2<Long, T>, Enumerate<T, I>>, dev.rjc.runtime.support.RustClone<Enumerate<T, I>> {
+    private I iter;
     private long count;
 
     /** Made by {@code enumerate}. Not a Rust function. */
@@ -78,5 +78,20 @@ public final class Enumerate<T, I extends Iterator<T, I>> implements DoubleEnded
     /** The order of the items: ItemOrder.pair(ItemOrder.JAVA, iter.itemOrder()). Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ItemOrder.pair(ItemOrder.JAVA, iter.itemOrder());
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Enumerate}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Enumerate", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Enumerate<T, I> clone() {
+        try {
+            Enumerate<T, I> copy = (Enumerate<T, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

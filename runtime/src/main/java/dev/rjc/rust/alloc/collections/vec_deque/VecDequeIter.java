@@ -17,8 +17,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::vec_deque::Iter", "impl core::iter::Iterator for alloc::collections::vec_deque::Iter<'a, T>", "impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::Iter<'a, T>", "impl core::iter::ExactSizeIterator for alloc::collections::vec_deque::Iter<'_, T>", "impl core::iter::FusedIterator for alloc::collections::vec_deque::Iter<'_, T>", "impl core::iter::TrustedLen for alloc::collections::vec_deque::Iter<'_, T>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class VecDequeIter<T> implements DoubleEndedIterator<T, VecDequeIter<T>> {
-    private final Ends<T> ends;
+public final class VecDequeIter<T> implements DoubleEndedIterator<T, VecDequeIter<T>>, dev.rjc.runtime.support.RustClone<VecDequeIter<T>> {
+    private Ends<T> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public VecDequeIter(Ends<T> ends) {
@@ -74,5 +74,20 @@ public final class VecDequeIter<T> implements DoubleEndedIterator<T, VecDequeIte
     /** The order of the items: the collection's order of its elements. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ends.order();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::vec_deque::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "VecDequeIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public VecDequeIter<T> clone() {
+        try {
+            VecDequeIter<T> copy = (VecDequeIter<T>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

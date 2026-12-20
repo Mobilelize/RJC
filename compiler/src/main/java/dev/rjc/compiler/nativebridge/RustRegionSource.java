@@ -1193,14 +1193,26 @@ final class RustRegionSource {
                                 + NativeIr.offset(record, index)).collect(Collectors.joining())).append(");\n").toString();
     }
 
-    /** {@code impl Debug} of a record's struct, with the names of the Java record and its components. */
+    private static boolean hashes(ValueRecord record) {
+        return record.fields().stream().allMatch(field -> field instanceof ValueRecord nested ? hashes(nested) : field != Primitive.F32 && field != Primitive.F64);
+    }
+
+    /** {@code impl Debug} (and Hash) of a record's struct, with the names of the Java record and its components. */
     static String recordDebug(ValueRecord record, String name, List<String> components) {
         var debug = new StringBuilder("impl std::fmt::Debug for ").append(record.name())
                 .append(" {\n    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {\n        f.debug_struct(\"").append(name).append("\")");
         for (int index = 0; index < components.size(); index++) {
             debug.append(".field(\"").append(components.get(index)).append("\", &self.field").append(index).append(")");
         }
-        return debug.append(".finish()\n    }\n}\n").toString();
+        debug.append(".finish()\n    }\n}\n");
+        // Hash too, the fields in order; Rust hashes no float, so a record with one has none.
+        if (record.fields().stream().noneMatch(field -> field == Primitive.F32 || field == Primitive.F64
+                || field instanceof ValueRecord nested && !hashes(nested))) {
+            debug.append("impl core::hash::Hash for ").append(record.name()).append(" {\n    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {\n");
+            for (int index = 0; index < components.size(); index++) debug.append("        self.field").append(index).append(".hash(state);\n");
+            debug.append("    }\n}\n");
+        }
+        return debug.toString();
     }
 
     static String reduce(String name, boolean packaged, Reduction loop) {

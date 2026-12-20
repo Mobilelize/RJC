@@ -23,8 +23,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::MapWhile}, which {@code Iterator::map_while} returns.
  */
 @Rust(value = {"core::iter::MapWhile", "impl core::iter::Iterator for core::iter::MapWhile<I, P>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class MapWhile<T, B, I extends Iterator<T, I>> implements Iterator<B, MapWhile<T, B, I>> {
-    private final I iter;
+public final class MapWhile<T, B, I extends Iterator<T, I>> implements Iterator<B, MapWhile<T, B, I>>, dev.rjc.runtime.support.RustClone<MapWhile<T, B, I>> {
+    private I iter;
     private final Function<T, Option<B>> predicate;
 
     /** Made by {@code map_while}. Not a Rust function. */
@@ -53,5 +53,20 @@ public final class MapWhile<T, B, I extends Iterator<T, I>> implements Iterator<
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return iter.inPlaceSource();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::MapWhile}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "MapWhile", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public MapWhile<T, B, I> clone() {
+        try {
+            MapWhile<T, B, I> copy = (MapWhile<T, B, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

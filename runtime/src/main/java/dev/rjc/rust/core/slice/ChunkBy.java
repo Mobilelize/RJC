@@ -19,8 +19,8 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = {"core::slice::ChunkBy", "impl core::iter::DoubleEndedIterator for core::slice::ChunkBy<'a, T, P>", "impl core::iter::Iterator for core::slice::ChunkBy<'a, T, P>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
-public final class ChunkBy<S> implements DoubleEndedIterator<S, ChunkBy<S>> {
+@Rust(value = {"core::slice::ChunkBy", "impl core::iter::DoubleEndedIterator for core::slice::ChunkBy<'a, T, P>", "impl core::iter::Iterator for core::slice::ChunkBy<'a, T, P>", "impl core::clone::Clone for core::slice::ChunkBy<'a, T, P>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+public final class ChunkBy<S> implements DoubleEndedIterator<S, ChunkBy<S>>, dev.rjc.runtime.support.RustClone<ChunkBy<S>> {
     private final SubSlice<S> slices;
     private IntPredicate pair;
     private int start;
@@ -59,5 +59,19 @@ public final class ChunkBy<S> implements DoubleEndedIterator<S, ChunkBy<S>> {
         S part = slices.range(end - n, end);
         end -= n;
         return Option.some(part);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::ChunkBy}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "ChunkBy", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public ChunkBy<S> clone() {
+        try {
+            ChunkBy<S> copy = (ChunkBy<S>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

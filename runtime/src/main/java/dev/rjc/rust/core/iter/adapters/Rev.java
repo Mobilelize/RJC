@@ -23,8 +23,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Rev}, which {@code Iterator::rev} returns: the same items from the other end.
  */
 @Rust(value = {"core::iter::Rev", "impl core::iter::Iterator for core::iter::Rev<I>", "impl core::iter::DoubleEndedIterator for core::iter::Rev<I>", "impl core::iter::FusedIterator for core::iter::Rev<I>", "impl core::iter::TrustedLen for core::iter::Rev<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements DoubleEndedIterator<T, Rev<T, I>> {
-    private final I iter;
+public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements DoubleEndedIterator<T, Rev<T, I>>, dev.rjc.runtime.support.RustClone<Rev<T, I>> {
+    private I iter;
 
     /** Made by {@code rev}. Not a Rust function. */
     public Rev(I iter) {
@@ -63,5 +63,20 @@ public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements Double
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return iter.trustedLen();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Rev}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Rev", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Rev<T, I> clone() {
+        try {
+            Rev<T, I> copy = (Rev<T, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

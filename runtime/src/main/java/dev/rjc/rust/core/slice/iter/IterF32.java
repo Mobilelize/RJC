@@ -26,8 +26,8 @@ import java.util.function.Predicate;
  * {@code Iterator}, and the adapters ({@code skip}, {@code map}, {@code rev}, ...), come from
  * {@code Iterator} and {@code DoubleEndedIterator}.
  */
-@Rust(value = {"core::slice::Iter", "impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>", "impl core::iter::Iterator for core::slice::Iter<'a, T>", "impl core::iter::ExactSizeIterator for core::slice::Iter<'_, T>", "impl core::iter::TrustedLen for core::slice::Iter<'_, T>"}, instance = "Iter<f32>")
-public final class IterF32 implements DoubleEndedIterator<Float, IterF32> {
+@Rust(value = {"core::slice::Iter", "impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>", "impl core::iter::Iterator for core::slice::Iter<'a, T>", "impl core::iter::ExactSizeIterator for core::slice::Iter<'_, T>", "impl core::iter::TrustedLen for core::slice::Iter<'_, T>", "impl core::clone::Clone for core::slice::Iter<'_, T>"}, instance = "Iter<f32>")
+public final class IterF32 implements DoubleEndedIterator<Float, IterF32>, dev.rjc.runtime.support.RustClone<IterF32> {
     private final float[] data;
     private int start;
     private int end;
@@ -265,5 +265,18 @@ public final class IterF32 implements DoubleEndedIterator<Float, IterF32> {
             last = value;
         }
         return true;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "IterF32", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public IterF32 clone() {
+        try {
+            IterF32 copy = (IterF32) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

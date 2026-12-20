@@ -16,8 +16,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"std::collections::hash_map::Values", "impl core::iter::Iterator for std::collections::hash_map::Values<'a, K, V>", "impl core::iter::ExactSizeIterator for std::collections::hash_map::Values<'_, K, V>", "impl core::iter::FusedIterator for std::collections::hash_map::Values<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class HashMapValues<K, V> implements Iterator<V, HashMapValues<K, V>> {
-    private final Ends<V> ends;
+public final class HashMapValues<K, V> implements Iterator<V, HashMapValues<K, V>>, dev.rjc.runtime.support.RustClone<HashMapValues<K, V>> {
+    private Ends<V> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public HashMapValues(Ends<V> ends) {
@@ -48,5 +48,20 @@ public final class HashMapValues<K, V> implements Iterator<V, HashMapValues<K, V
     @Rust(value = "core::iter::Iterator::size_hint", part = "hash_map::Values")
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return SizeHint.exact(ends.remaining());
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code std::collections::hash_map::Values}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "HashMapValues", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public HashMapValues<K, V> clone() {
+        try {
+            HashMapValues<K, V> copy = (HashMapValues<K, V>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

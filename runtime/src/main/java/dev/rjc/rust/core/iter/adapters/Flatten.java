@@ -25,8 +25,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Flatten}, which {@code Iterator::flatten} returns.
  */
 @Rust(value = {"core::iter::Flatten", "impl core::iter::Iterator for core::iter::Flatten<I>", "impl core::iter::FusedIterator for core::iter::Flatten<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Flatten<T extends IntoIterator<U, J>, U, J extends Iterator<U, J>, I extends Iterator<T, I>> implements DoubleEndedIterator<U, Flatten<T, U, J, I>> {
-    private final I iter;
+public final class Flatten<T extends IntoIterator<U, J>, U, J extends Iterator<U, J>, I extends Iterator<T, I>> implements DoubleEndedIterator<U, Flatten<T, U, J, I>>, dev.rjc.runtime.support.RustClone<Flatten<T, U, J, I>> {
+    private I iter;
     private J current;
     private boolean outerDone;
     private J back;                     // the inner iterator that next_back reads (Rust's backiter)
@@ -99,5 +99,22 @@ public final class Flatten<T extends IntoIterator<U, J>, U, J extends Iterator<U
         boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
         Option<Long> upper = empty && front._1().isSome() && rear._1().isSome() ? SizeHint.checkedAdd(front._1().unwrap(), rear._1().unwrap()) : Option.none();
         return SizeHint.of(SizeHint.saturatingAdd(front._0(), rear._0()), upper);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Flatten}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Flatten", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Flatten<T, U, J, I> clone() {
+        try {
+            Flatten<T, U, J, I> copy = (Flatten<T, U, J, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            copy.current = dev.rjc.runtime.support.RustClone.of(current);
+            copy.back = dev.rjc.runtime.support.RustClone.of(back);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

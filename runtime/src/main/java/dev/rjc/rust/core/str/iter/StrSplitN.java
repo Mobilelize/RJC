@@ -12,9 +12,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::SplitN}, which {@code splitn} returns: at most n parts of a text, the last with what is left.
  */
-@Rust(value = {"core::str::SplitN", "impl core::iter::Iterator for core::str::SplitN<'a, P>"})
-public final class StrSplitN implements Iterator<String, StrSplitN> {
-    private final RustText.Split parts;
+@Rust(value = {"core::str::SplitN", "impl core::iter::Iterator for core::str::SplitN<'a, P>", "impl core::clone::Clone for core::str::SplitN<'a, P>"})
+public final class StrSplitN implements Iterator<String, StrSplitN>, dev.rjc.runtime.support.RustClone<StrSplitN> {
+    private RustText.Split parts;
     private long count;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
@@ -30,5 +30,19 @@ public final class StrSplitN implements Iterator<String, StrSplitN> {
     @Override public Option<String> next() {
         if (count == 0) return Option.none();
         return Option.fromNullable(--count == 0 ? parts.rest() : parts.next());
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::SplitN}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrSplitN", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrSplitN clone() {
+        try {
+            StrSplitN copy = (StrSplitN) super.clone();
+            copy.parts = parts.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

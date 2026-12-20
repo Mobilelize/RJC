@@ -16,8 +16,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"std::collections::hash_map::Iter", "impl core::iter::Iterator for std::collections::hash_map::Iter<'a, K, V>", "impl core::iter::ExactSizeIterator for std::collections::hash_map::Iter<'_, K, V>", "impl core::iter::FusedIterator for std::collections::hash_map::Iter<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class HashMapIter<K, V> implements Iterator<Tuple2<K, V>, HashMapIter<K, V>> {
-    private final Ends<Tuple2<K, V>> ends;
+public final class HashMapIter<K, V> implements Iterator<Tuple2<K, V>, HashMapIter<K, V>>, dev.rjc.runtime.support.RustClone<HashMapIter<K, V>> {
+    private Ends<Tuple2<K, V>> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public HashMapIter(Ends<Tuple2<K, V>> ends) {
@@ -53,5 +53,20 @@ public final class HashMapIter<K, V> implements Iterator<Tuple2<K, V>, HashMapIt
     /** The order of the items: the collection's order of its keys. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ItemOrder.pair(ends.order(), ItemOrder.JAVA);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code std::collections::hash_map::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "HashMapIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public HashMapIter<K, V> clone() {
+        try {
+            HashMapIter<K, V> copy = (HashMapIter<K, V>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

@@ -2,7 +2,7 @@
 
 # core::iter
 
-84 done, 9 open, 2 unsafe (need proof), 23 unstable, 0 deprecated.
+85 done, 8 open, 2 unsafe (need proof), 23 unstable, 0 deprecated.
 
 Marks: see [INDEX](INDEX.md#marks).
 
@@ -10,7 +10,6 @@ Marks: see [INDEX](INDEX.md#marks).
 
 - G generator rule only: 7 open here
 - B01 unsafe functions: verified safety conditions: 2 open here
-- B03 a Java class for a Rust type: 1 open here
 - B04 associated types (the implementor fixes them): 1 open here
 
 ## By type
@@ -51,12 +50,11 @@ Marks: see [INDEX](INDEX.md#marks).
 
 - [x] 1: into_iter
 
-### `core::iter::Iterator` — 57 done, 4 open, 0 unsafe + T1 done (D-2026-12-18-03). T1b done: 15 adapters walk from the back (D-2026-12-19-01). Left: Zip from the back; a few classes that do not implement the Java Iterator.
+### `core::iter::Iterator` — 58 done, 3 open, 0 unsafe + T1 done (D-2026-12-18-03). T1b done: 15 adapters walk from the back (D-2026-12-19-01). Left: Zip from the back; a few classes that do not implement the Java Iterator.
 
-- [x] 57: all any by_ref chain cloned cmp copied count enumerate eq filter filter_map find find_map flat_map flatten fold for_each fuse ge gt inspect is_sorted is_sorted_by is_sorted_by_key last le lt map map_while max max_by max_by_key min min_by min_by_key ne next nth partial_cmp peekable position product reduce rev rposition scan size_hint skip skip_while step_by sum take take_while try_fold try_for_each zip
+- [x] 58: all any by_ref chain cloned cmp copied count cycle enumerate eq filter filter_map find find_map flat_map flatten fold for_each fuse ge gt inspect is_sorted is_sorted_by is_sorted_by_key last le lt map map_while max max_by max_by_key min min_by min_by_key ne next nth partial_cmp peekable position product reduce rev rposition scan size_hint skip skip_while step_by sum take take_while try_fold try_for_each zip
 - [ ] G s P05 P13 `collect(self) -> B` — port, generic bound: FromIterator, Sized
 - [ ] G s P03 P05 `unzip(self) -> (FromA, FromB)` — port, generic bound: Default, Extend, Iterator, Sized
-- [ ] C m* B03 P02 P05 `cycle(self) -> Cycle<Self>` — Cycle: no Java class is tagged for this Rust type
 - [ ] R m B04 P03 P05 P15 `partition(self, f: F) -> (B, B)` — Self::Item: associated type
 - [-] unst 15: advance_by array_chunks cmp_by collect_into eq_by intersperse intersperse_with is_partitioned map_windows next_chunk partial_cmp_by partition_in_place try_collect try_find try_reduce
 

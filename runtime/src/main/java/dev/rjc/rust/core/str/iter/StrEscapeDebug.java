@@ -12,8 +12,8 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::EscapeDebug}, which {@code escape_debug} returns: the chars of a text, escaped as in Rust's Debug.
  */
-@Rust(value = {"core::str::EscapeDebug", "impl core::iter::Iterator for core::str::EscapeDebug<'a>"})
-public final class StrEscapeDebug implements Iterator<Integer, StrEscapeDebug> {
+@Rust(value = {"core::str::EscapeDebug", "impl core::iter::Iterator for core::str::EscapeDebug<'a>", "impl core::clone::Clone for core::str::EscapeDebug<'a>"})
+public final class StrEscapeDebug implements Iterator<Integer, StrEscapeDebug>, dev.rjc.runtime.support.RustClone<StrEscapeDebug> {
     private final String text;
     private int at;
     private int[] held;      // the escape being read
@@ -141,5 +141,18 @@ public final class StrEscapeDebug implements Iterator<Integer, StrEscapeDebug> {
             0x1e4ec, 0x1e4ef, 0x1e5ee, 0x1e5ef, 0x1e6e3, 0x1e6e3, 0x1e6e6, 0x1e6e6, 0x1e6ee, 0x1e6ef, 0x1e6f5, 0x1e6f5,
             0x1e8d0, 0x1e8d6, 0x1e944, 0x1e94a, 0xe0100, 0xe01ef
         };
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::EscapeDebug}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrEscapeDebug", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrEscapeDebug clone() {
+        try {
+            StrEscapeDebug copy = (StrEscapeDebug) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

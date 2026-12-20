@@ -13,8 +13,8 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::SplitAsciiWhitespace}, which {@code split_ascii_whitespace} returns: the parts of a text between ASCII white space.
  */
-@Rust(value = {"core::str::SplitAsciiWhitespace", "impl core::iter::DoubleEndedIterator for core::str::SplitAsciiWhitespace<'a>", "impl core::iter::Iterator for core::str::SplitAsciiWhitespace<'a>"})
-public final class StrSplitAsciiWhitespace implements DoubleEndedIterator<String, StrSplitAsciiWhitespace> {
+@Rust(value = {"core::str::SplitAsciiWhitespace", "impl core::iter::DoubleEndedIterator for core::str::SplitAsciiWhitespace<'a>", "impl core::iter::Iterator for core::str::SplitAsciiWhitespace<'a>", "impl core::clone::Clone for core::str::SplitAsciiWhitespace<'a>"})
+public final class StrSplitAsciiWhitespace implements DoubleEndedIterator<String, StrSplitAsciiWhitespace>, dev.rjc.runtime.support.RustClone<StrSplitAsciiWhitespace> {
     private final String text;
     private int front;
     private int back;
@@ -69,5 +69,18 @@ public final class StrSplitAsciiWhitespace implements DoubleEndedIterator<String
     private boolean space(int at) {
         char unit = text.charAt(at);
         return unit == ' ' || unit == '\t' || unit == '\n' || unit == '\f' || unit == '\r';
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::SplitAsciiWhitespace}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrSplitAsciiWhitespace", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrSplitAsciiWhitespace clone() {
+        try {
+            StrSplitAsciiWhitespace copy = (StrSplitAsciiWhitespace) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

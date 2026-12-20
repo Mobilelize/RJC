@@ -3,8 +3,10 @@ package dev.rjc.rust.std.collections.hash_set;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.collections.TryReserveError;
+import dev.rjc.rust.core.hash.Hash;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.primitive.Tuple0;
+import dev.rjc.rust.std.hash.RandomState;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;

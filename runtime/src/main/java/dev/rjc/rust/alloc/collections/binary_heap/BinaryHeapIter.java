@@ -17,8 +17,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::binary_heap::Iter", "impl core::iter::Iterator for alloc::collections::binary_heap::Iter<'a, T>", "impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>", "impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::Iter<'_, T>", "impl core::iter::FusedIterator for alloc::collections::binary_heap::Iter<'_, T>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class BinaryHeapIter<T> implements DoubleEndedIterator<T, BinaryHeapIter<T>> {
-    private final Ends<T> ends;
+public final class BinaryHeapIter<T> implements DoubleEndedIterator<T, BinaryHeapIter<T>>, dev.rjc.runtime.support.RustClone<BinaryHeapIter<T>> {
+    private Ends<T> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public BinaryHeapIter(Ends<T> ends) {
@@ -64,5 +64,20 @@ public final class BinaryHeapIter<T> implements DoubleEndedIterator<T, BinaryHea
     /** The order of the items: the collection's order of its elements. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ends.order();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::binary_heap::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BinaryHeapIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public BinaryHeapIter<T> clone() {
+        try {
+            BinaryHeapIter<T> copy = (BinaryHeapIter<T>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

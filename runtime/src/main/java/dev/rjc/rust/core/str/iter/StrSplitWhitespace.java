@@ -12,9 +12,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::SplitWhitespace}, which {@code split_whitespace} returns: the parts of a text between white space.
  */
-@Rust(value = {"core::str::SplitWhitespace", "impl core::iter::DoubleEndedIterator for core::str::SplitWhitespace<'a>", "impl core::iter::Iterator for core::str::SplitWhitespace<'a>"})
-public final class StrSplitWhitespace implements DoubleEndedIterator<String, StrSplitWhitespace> {
-    private final RustText.Split parts;
+@Rust(value = {"core::str::SplitWhitespace", "impl core::iter::DoubleEndedIterator for core::str::SplitWhitespace<'a>", "impl core::iter::Iterator for core::str::SplitWhitespace<'a>", "impl core::clone::Clone for core::str::SplitWhitespace<'a>"})
+public final class StrSplitWhitespace implements DoubleEndedIterator<String, StrSplitWhitespace>, dev.rjc.runtime.support.RustClone<StrSplitWhitespace> {
+    private RustText.Split parts;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
     public StrSplitWhitespace(RustText.Split parts) {
@@ -39,5 +39,19 @@ public final class StrSplitWhitespace implements DoubleEndedIterator<String, Str
         Option<String> part = Option.fromNullable(parts.nextBack());
         while (part.isSome() && part.unwrap().isEmpty()) part = Option.fromNullable(parts.nextBack());
         return part;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::SplitWhitespace}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrSplitWhitespace", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrSplitWhitespace clone() {
+        try {
+            StrSplitWhitespace copy = (StrSplitWhitespace) super.clone();
+            copy.parts = parts.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

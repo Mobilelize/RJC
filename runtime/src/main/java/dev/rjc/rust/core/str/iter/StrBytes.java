@@ -12,8 +12,8 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::Bytes}, which {@code bytes} returns: the bytes of a text's UTF-8.
  */
-@Rust(value = {"core::str::Bytes", "impl core::iter::DoubleEndedIterator for core::str::Bytes<'_>", "impl core::iter::Iterator for core::str::Bytes<'_>", "impl core::iter::ExactSizeIterator for core::str::Bytes<'_>", "impl core::iter::TrustedLen for core::str::Bytes<'_>"})
-public final class StrBytes implements DoubleEndedIterator<Byte, StrBytes> {
+@Rust(value = {"core::str::Bytes", "impl core::iter::DoubleEndedIterator for core::str::Bytes<'_>", "impl core::iter::Iterator for core::str::Bytes<'_>", "impl core::iter::ExactSizeIterator for core::str::Bytes<'_>", "impl core::iter::TrustedLen for core::str::Bytes<'_>", "impl core::clone::Clone for core::str::Bytes<'a>"})
+public final class StrBytes implements DoubleEndedIterator<Byte, StrBytes>, dev.rjc.runtime.support.RustClone<StrBytes> {
     private final byte[] text;
     private int front;
     private int back;
@@ -59,5 +59,18 @@ public final class StrBytes implements DoubleEndedIterator<Byte, StrBytes> {
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return true;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::Bytes}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrBytes", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrBytes clone() {
+        try {
+            StrBytes copy = (StrBytes) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

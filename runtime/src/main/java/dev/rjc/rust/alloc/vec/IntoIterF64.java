@@ -18,10 +18,10 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code alloc::vec::IntoIter<f64>}: the iterator that owns the elements of a vector,
  * which {@code Vec::into_iter} returns.
  */
-@Rust(value = {"alloc::vec::IntoIter", "impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>", "impl core::iter::Iterator for alloc::vec::IntoIter<T, A>", "impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>"}, instance = "IntoIter<f64>", adapted = "Java has no associated type: the item is the boxed element type")
-public final class IntoIterF64 implements DoubleEndedIterator<Double, IntoIterF64> {
+@Rust(value = {"alloc::vec::IntoIter", "impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>", "impl core::iter::Iterator for alloc::vec::IntoIter<T, A>", "impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>", "impl core::clone::Clone for alloc::vec::IntoIter<T, A>"}, instance = "IntoIter<f64>", adapted = "Java has no associated type: the item is the boxed element type")
+public final class IntoIterF64 implements DoubleEndedIterator<Double, IntoIterF64>, dev.rjc.runtime.support.RustClone<IntoIterF64> {
     // Read by Vec's from_iter, which takes the buffer back as Rust's does (package access).
-    final double[] data;
+    double[] data;
     int start;
     int end;
 
@@ -178,5 +178,19 @@ public final class IntoIterF64 implements DoubleEndedIterator<Double, IntoIterF6
             last = value;
         }
         return true;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::vec::IntoIter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "IntoIterF64", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public IntoIterF64 clone() {
+        try {
+            IntoIterF64 copy = (IntoIterF64) super.clone();
+            copy.data = data.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

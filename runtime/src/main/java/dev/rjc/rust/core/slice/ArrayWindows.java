@@ -19,8 +19,8 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = {"core::slice::ArrayWindows", "impl core::iter::DoubleEndedIterator for core::slice::ArrayWindows<'a, T, N>", "impl core::iter::Iterator for core::slice::ArrayWindows<'a, T, N>", "impl core::iter::TrustedLen for core::slice::ArrayWindows<'_, T, N>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
-public final class ArrayWindows<S> implements DoubleEndedIterator<S, ArrayWindows<S>> {
+@Rust(value = {"core::slice::ArrayWindows", "impl core::iter::DoubleEndedIterator for core::slice::ArrayWindows<'a, T, N>", "impl core::iter::Iterator for core::slice::ArrayWindows<'a, T, N>", "impl core::iter::TrustedLen for core::slice::ArrayWindows<'_, T, N>", "impl core::clone::Clone for core::slice::ArrayWindows<'_, T, N>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+public final class ArrayWindows<S> implements DoubleEndedIterator<S, ArrayWindows<S>>, dev.rjc.runtime.support.RustClone<ArrayWindows<S>> {
     private final SubSlice<S> slices;
     private int size;
     private int start;
@@ -68,5 +68,19 @@ public final class ArrayWindows<S> implements DoubleEndedIterator<S, ArrayWindow
         S part = slices.range(end - size, end);
         end--;
         return Option.some(part);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::ArrayWindows}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "ArrayWindows", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public ArrayWindows<S> clone() {
+        try {
+            ArrayWindows<S> copy = (ArrayWindows<S>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

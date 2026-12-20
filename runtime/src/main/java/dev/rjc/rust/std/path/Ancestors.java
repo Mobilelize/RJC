@@ -7,7 +7,7 @@ import dev.rjc.upstream.Rust;
 
 /** Rust's {@code std::path::Ancestors}: a {@link Path}, its parent, the parent of that, and so on. */
 @Rust(value = {"std::path::Ancestors", "impl core::iter::Iterator for std::path::Ancestors<'a>"}, adapted = "Java has no associated type: the item type is the first type argument of Iterator")
-public final class Ancestors implements Iterator<Path, Ancestors> {
+public final class Ancestors implements Iterator<Path, Ancestors>, dev.rjc.runtime.support.RustClone<Ancestors> {
     private Option<Path> next;
 
     Ancestors(Path path) {
@@ -23,5 +23,18 @@ public final class Ancestors implements Iterator<Path, Ancestors> {
         Option<Path> found = next;
         next = found.isSome() ? found.unwrap().parent() : found;
         return found;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code std::path::Ancestors}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Ancestors", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public Ancestors clone() {
+        try {
+            Ancestors copy = (Ancestors) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

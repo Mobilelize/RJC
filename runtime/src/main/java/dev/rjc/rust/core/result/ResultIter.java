@@ -17,8 +17,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"core::result::Iter", "impl core::iter::Iterator for core::result::Iter<'a, T>", "impl core::iter::DoubleEndedIterator for core::result::Iter<'a, T>", "impl core::iter::ExactSizeIterator for core::result::Iter<'_, T>", "impl core::iter::FusedIterator for core::result::Iter<'_, T>", "impl core::iter::TrustedLen for core::result::Iter<'_, A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class ResultIter<T> implements DoubleEndedIterator<T, ResultIter<T>> {
-    private final Ends<T> ends;
+public final class ResultIter<T> implements DoubleEndedIterator<T, ResultIter<T>>, dev.rjc.runtime.support.RustClone<ResultIter<T>> {
+    private Ends<T> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public ResultIter(Ends<T> ends) {
@@ -69,5 +69,20 @@ public final class ResultIter<T> implements DoubleEndedIterator<T, ResultIter<T>
     /** The order of the items: the collection's order of its elements. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ends.order();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::result::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "ResultIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public ResultIter<T> clone() {
+        try {
+            ResultIter<T> copy = (ResultIter<T>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

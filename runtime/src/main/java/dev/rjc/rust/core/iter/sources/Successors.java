@@ -23,7 +23,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Successors}, which {@code core::iter::successors} returns.
  */
 @Rust(value = {"core::iter::Successors", "impl core::iter::Iterator for core::iter::Successors<T, F>", "impl core::iter::FusedIterator for core::iter::Successors<T, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Successors<T> implements Iterator<T, Successors<T>> {
+public final class Successors<T> implements Iterator<T, Successors<T>>, dev.rjc.runtime.support.RustClone<Successors<T>> {
     private Option<T> following;
     private final Function<T, Option<T>> succ;
 
@@ -57,5 +57,20 @@ public final class Successors<T> implements Iterator<T, Successors<T>> {
     @Rust(value = "core::iter::Iterator::size_hint", part = "Successors")
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return following.isSome() ? SizeHint.of(1, Option.none()) : SizeHint.exact(0);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Successors}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Successors", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Successors<T> clone() {
+        try {
+            Successors<T> copy = (Successors<T>) super.clone();
+            copy.following = dev.rjc.runtime.support.RustClone.value(following);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

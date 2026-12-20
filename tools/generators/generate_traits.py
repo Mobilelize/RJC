@@ -283,6 +283,77 @@ def imported(text):
     return text.replace("package dev.rjc.rust;\n", "package dev.rjc.rust;\n\nimport dev.rjc.runtime.Option;\n", 1)
 
 
+# Iterators that Rust can clone and Java cannot: the set operations walk both sets with a state that the bounds read too.
+NOT_CLONED = re.compile(r"(?:BTree|Hash)Set(?:Union|Intersection|Difference|SymmetricDifference)$")
+
+
+def cloned_iterators(files, rows, items):
+    """Clone::clone of every iterator class whose Rust type has it: Java's shallow copy, then a copy of each field that moves."""
+    has = {row.java_class.rsplit(".", 1)[-1] for row in rows if row.java_name == "next" and row.receiver}
+    made = []
+    for path in sorted(files, key=lambda path: path.name):
+        text, java = files[path], path.stem
+        if path.suffix != ".java" or NOT_CLONED.search(java):
+            continue
+        head = re.search(r"^public final class (" + java + r")(<.*>)? implements ((?:DoubleEnded)?Iterator<.*>) \{$", text, re.M)
+        tag = re.search(r'^@Rust\((?:value = )?\{?"([\w:]+)"', text, re.M)
+        if not head or not tag or not any(name.startswith("impl core::clone::Clone for " + tag.group(1)) and not name[len("impl core::clone::Clone for " + tag.group(1)):][:1].isalnum()
+                                          and name[len("impl core::clone::Clone for " + tag.group(1)):][:1] != ":" for name in items):
+            continue
+        own = re.search(r"(" + java + r"(?:<.*>)?)>$", head.group(3)).group(1)
+        if re.search(r"\bclone\(\) \{", text):              # a range has its own
+            files[path] = text.replace(head.group(0), head.group(0)[:-2] + f", dev.rjc.runtime.support.RustClone<{own}> {{", 1)
+            continue
+        owning = tag.group(1).endswith("IntoIter")
+        fixes = []
+
+        def moved(name, expression):
+            nonlocal text
+            text = re.sub(rf"^(    (?:private )?)final ([^=;()]+ {name}(?:;| = ))", r"\1\2", text, count=1, flags=re.M)
+            fixes.append(f"copy.{name} = {expression};")
+
+        support = "dev.rjc.runtime.support.RustClone"
+        for kind, name in re.findall(r"^    (?:private )?(?:final )?([\w.<>?, ]+(?:\[\])?) (\w+)(?:;| = )", text, re.M):
+            kind = kind.split("final ")[-1].replace("private ", "")
+            if kind in ("I", "A", "B", "J") and name in ("iter", "orig", "a", "b", "current", "back") or kind == "AsciiEscapeDefault":
+                moved(name, f"{support}.of({name})")
+            elif kind.startswith("Ends<"):
+                moved(name, f"{name}.copy({support + '::value' if owning else 'item -> item'})")
+            elif kind in ("T", "St", "Option<T>"):
+                moved(name, f"{support}.value({name})")
+            elif kind.startswith("RustText."):
+                moved(name, f"{name}.clone()")
+            elif name == "origin":          # the copy of the ends emptied the collection that from_iter would take back
+                moved(name, "null")
+                fixes.append("origin = null;")
+            elif kind.startswith("Place<"):
+                moved(name, "Place.of(() -> copy.state, value -> copy.state = value)")
+            elif kind.endswith("[]") and owning:
+                moved(name, f"{name}.clone()")
+        body = "".join(f"\n            {fix}" for fix in fixes)
+        unchecked = '@SuppressWarnings("unchecked")\n    ' if head.group(2) else ""
+        text = text[:text.rstrip().rindex("}")].rstrip() + f"""
+
+    /**
+     * {{@code {CLONE}::clone}} for {{@code {tag.group(1)}}}: both go on from the same place.
+     */
+    @Rust(value = "{CLONE}::clone", part = "{java}", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    {unchecked}@Override public {own} clone() {{
+        try {{
+            {own} copy = ({own}) super.clone();{body}
+            return copy;
+        }} catch (CloneNotSupportedException impossible) {{
+            throw new AssertionError(impossible);
+        }}
+    }}
+}}
+"""
+        files[path] = text.replace(head.group(0), head.group(0)[:-2] + f", {support}<{own}> {{", 1)
+        if java in has:
+            made.append(families.Row(f"dev.rjc.rust.{java}", "clone", 0, True, True, "__rjc_value_clone", ""))
+    return made
+
+
 def lent_gets(rows):
     """map.get(key) of a value that is not Copy: Rust's own Option<&V> (RustKernelEmitter.borrowedGet), where the other form copies it."""
     made = []
@@ -297,7 +368,7 @@ def lent_gets(rows):
     return made
 
 
-def complete(files, rows, native_types):
+def complete(files, rows, native_types, items):
     """Adds the functions to the files in place; returns their table rows."""
     seen, made = set(), []
     for path in sorted(files, key=lambda path: path.name):
@@ -322,6 +393,7 @@ def complete(files, rows, native_types):
             made.append(families.Row(f"dev.rjc.rust.{java}", "default_", 0, False, False, name,
                                      families.wrapper(name, ["V"] if kind.endswith("Map") else [], [], rust, "Default::default()", False)))
     made += lent_gets(rows)
+    made += cloned_iterators(files, rows, items)
     done = {row.java_class.rsplit(".", 1)[-1] for row in made}
     own = {(row.java_class.rsplit(".", 1)[-1], row.java_name): row for row in rows if row.receiver}
     for path in sorted(files, key=lambda path: path.name):

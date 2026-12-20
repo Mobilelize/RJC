@@ -105,7 +105,7 @@ final class NativeIr {
 
         /** The iterators over borrowed collections whose items hold a value of the collection, and the adapters that keep the items. */
         private static final java.util.regex.Pattern LENDING = java.util.regex.Pattern.compile("std::collections::(?:btree_map|hash_map)::(Iter|Range|Values)<"),
-                KEEPING = java.util.regex.Pattern.compile("core::iter::(?:Filter|Take|Skip|StepBy|Rev|Peekable|Fuse|Inspect|TakeWhile|SkipWhile|Chain)<"),
+                KEEPING = java.util.regex.Pattern.compile("core::iter::(?:Filter|Take|Skip|StepBy|Rev|Peekable|Fuse|Inspect|TakeWhile|SkipWhile|Chain|Cycle)<"),
                 PAIRING = java.util.regex.Pattern.compile("core::iter::(Enumerate|Zip)<");
 
         /** The item of an iterator of this type as Java names it and as Rust lends it; null when the iterator is none that lends. */

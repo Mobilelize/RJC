@@ -17,8 +17,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::binary_heap::IntoIter", "impl core::iter::Iterator for alloc::collections::binary_heap::IntoIter<T, A>", "impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>", "impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::IntoIter<T, A>", "impl core::iter::FusedIterator for alloc::collections::binary_heap::IntoIter<T, A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class BinaryHeapIntoIter<T> implements DoubleEndedIterator<T, BinaryHeapIntoIter<T>> {
-    private final Ends<T> ends;
+public final class BinaryHeapIntoIter<T> implements DoubleEndedIterator<T, BinaryHeapIntoIter<T>>, dev.rjc.runtime.support.RustClone<BinaryHeapIntoIter<T>> {
+    private Ends<T> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public BinaryHeapIntoIter(Ends<T> ends) {
@@ -64,5 +64,20 @@ public final class BinaryHeapIntoIter<T> implements DoubleEndedIterator<T, Binar
     /** The order of the items: the collection's order of its elements. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ends.order();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::binary_heap::IntoIter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BinaryHeapIntoIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public BinaryHeapIntoIter<T> clone() {
+        try {
+            BinaryHeapIntoIter<T> copy = (BinaryHeapIntoIter<T>) super.clone();
+            copy.ends = ends.copy(dev.rjc.runtime.support.RustClone::value);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

@@ -23,7 +23,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::RepeatWith}, which {@code core::iter::repeat_with} returns.
  */
 @Rust(value = {"core::iter::RepeatWith", "impl core::iter::Iterator for core::iter::RepeatWith<F>", "impl core::iter::FusedIterator for core::iter::RepeatWith<F>", "impl core::iter::TrustedLen for core::iter::RepeatWith<F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class RepeatWith<T> implements Iterator<T, RepeatWith<T>> {
+public final class RepeatWith<T> implements Iterator<T, RepeatWith<T>>, dev.rjc.runtime.support.RustClone<RepeatWith<T>> {
     private final Supplier<T> repeater;
 
     private RepeatWith(Supplier<T> repeater) {
@@ -57,5 +57,19 @@ public final class RepeatWith<T> implements Iterator<T, RepeatWith<T>> {
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return true;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::RepeatWith}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "RepeatWith", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public RepeatWith<T> clone() {
+        try {
+            RepeatWith<T> copy = (RepeatWith<T>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

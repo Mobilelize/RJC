@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 6189 | provided | has a Java counterpart (@Rust) |
+| 6264 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7270 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7220 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 1543 | open | stable, safe, on every target, no Java counterpart yet |
+| 1518 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -123,9 +123,12 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::fmt::Formatter` | 17 of 18 | 17 of 22 |
 | `core::fmt::FromFn` | 0 of 0 | 0 of 0 |
 | `core::fmt::Write` | 3 of 3 | 3 of 3 |
+| `core::hash::Hash` | 1 of 2 | 1 of 2 |
+| `core::hash::Hasher` | 14 of 14 | 14 of 16 |
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
 | `core::iter::Cloned` | 0 of 0 | 0 of 0 |
 | `core::iter::Copied` | 0 of 0 | 0 of 0 |
+| `core::iter::Cycle` | 0 of 0 | 0 of 0 |
 | `core::iter::DoubleEndedIterator` | 5 of 5 | 5 of 6 |
 | `core::iter::Empty` | 0 of 0 | 0 of 0 |
 | `core::iter::Enumerate` | 0 of 0 | 0 of 1 |
@@ -137,7 +140,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::Fuse` | 0 of 0 | 0 of 0 |
 | `core::iter::Inspect` | 0 of 0 | 0 of 0 |
 | `core::iter::IntoIterator` | 3 of 3 | 3 of 3 |
-| `core::iter::Iterator` | 58 of 62 | 58 of 77 |
+| `core::iter::Iterator` | 59 of 62 | 59 of 77 |
 | `core::iter::Map` | 0 of 0 | 0 of 0 |
 | `core::iter::MapWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Once` | 0 of 0 | 0 of 0 |
@@ -298,6 +301,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::fs::Permissions` | 2 of 2 | 2 of 2 |
 | `std::fs::ReadDir` | 0 of 0 | 0 of 0 |
 | `std::fs::TryLockError` | 0 of 0 | 1 of 2 |
+| `std::hash::DefaultHasher` | 1 of 1 | 1 of 1 |
+| `std::hash::RandomState` | 1 of 1 | 1 of 1 |
 | `std::io::BufRead` | 7 of 7 | 7 of 8 |
 | `std::io::BufReader` | 8 of 8 | 8 of 9 |
 | `std::io::BufWriter` | 8 of 8 | 8 of 8 |
@@ -2843,6 +2848,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::char::ToLowercase` | `dev.rjc.rust.core.char_.ToLowercase` |  |
 | `core::char::ToUppercase` | `dev.rjc.rust.core.char_.ToUppercase` |  |
 | `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | adapted: Java has no associated type: I is the iterator's class |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.Ancestors.clone` | part: Ancestors; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.ArrayWindows.clone` | part: ArrayWindows; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.clone` | part: AsciiEscapeDefault; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.clone` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.clone` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.clone` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V |
@@ -2853,6 +2861,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.clone` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.clone` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.clone` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter.clone` | part: BTreeMapIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys.clone` | part: BTreeMapKeys; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapRange.clone` | part: BTreeMapRange; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.clone` | part: BTreeMapValues; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clone` | part: BTreeSet<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clone` | part: BTreeSet<i32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clone` | part: BTreeSet<i64> |
@@ -2863,6 +2875,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.clone` | part: BTreeSet<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.clone` | part: BTreeSet<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.clone` | part: BTreeSet<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.clone` | part: BTreeSetIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange.clone` | part: BTreeSetRange; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.clone` | part: BinaryHeap<i16>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.clone` | part: BinaryHeap<i32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.clone` | part: BinaryHeap<i64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
@@ -2873,6 +2887,28 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.clone` | part: BinaryHeap<u64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.clone` | part: BinaryHeap<u8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.clone` | part: BinaryHeap<usize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.clone` | part: BinaryHeapIntoIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.clone` | part: BinaryHeapIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Chain.clone` | part: Chain; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.ChunkBy.clone` | part: ChunkBy; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.Chunks.clone` | part: Chunks; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.ChunksExact.clone` | part: ChunksExact; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Cloned.clone` | part: Cloned; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Copied.clone` | part: Copied; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.Cycle.clone` | part: Cycle; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16.clone` | part: DecodeUtf16; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Empty.clone` | part: Empty; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Enumerate.clone` | part: Enumerate; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.EscapeAscii.clone` | part: EscapeAscii; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.EscapeDebug.clone` | part: EscapeDebug; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.EscapeDefault.clone` | part: EscapeDefault; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.EscapeUnicode.clone` | part: EscapeUnicode; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Filter.clone` | part: Filter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.FilterMap.clone` | part: FilterMap; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.FlatMap.clone` | part: FlatMap; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Flatten.clone` | part: Flatten; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.FromFn.clone` | part: FromFn; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Fuse.clone` | part: Fuse; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.clone` | part: HashMap<i16>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.clone` | part: HashMap<i32>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.clone` | part: HashMap<i64>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
@@ -2883,6 +2919,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.clone` | part: HashMap<u64>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.clone` | part: HashMap<u8>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.clone` | part: HashMap<usize>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapIter.clone` | part: HashMapIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys.clone` | part: HashMapKeys; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapValues.clone` | part: HashMapValues; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.clone` | part: HashSet<i16>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.clone` | part: HashSet<i32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.clone` | part: HashSet<i64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
@@ -2893,6 +2932,32 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.clone` | part: HashSet<u64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.clone` | part: HashSet<u8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.clone` | part: HashSet<usize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.clone` | part: HashSetIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Inspect.clone` | part: Inspect; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterF32.clone` | part: IntoIterF32; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterF64.clone` | part: IntoIterF64; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterI16.clone` | part: IntoIterI16; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterI32.clone` | part: IntoIterI32; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterI64.clone` | part: IntoIterI64; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterI8.clone` | part: IntoIterI8; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterISize.clone` | part: IntoIterISize; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterU16.clone` | part: IntoIterU16; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterU32.clone` | part: IntoIterU32; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterU64.clone` | part: IntoIterU64; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterU8.clone` | part: IntoIterU8; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterUSize.clone` | part: IntoIterUSize; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterF32.clone` | part: IterF32; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterF64.clone` | part: IterF64; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterI16.clone` | part: IterI16; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterI32.clone` | part: IterI32; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterI64.clone` | part: IterI64; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterI8.clone` | part: IterI8; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterISize.clone` | part: IterISize; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterU16.clone` | part: IterU16; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterU32.clone` | part: IterU32; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterU64.clone` | part: IterU64; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterU8.clone` | part: IterU8; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterUSize.clone` | part: IterUSize; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.clone` | part: LinkedList<f32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.clone` | part: LinkedList<f64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.clone` | part: LinkedList<i16> |
@@ -2905,6 +2970,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.clone` | part: LinkedList<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.clone` | part: LinkedList<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.clone` | part: LinkedList<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.clone` | part: LinkedListIntoIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.clone` | part: LinkedListIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Map.clone` | part: Map; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.MapWhile.clone` | part: MapWhile; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.clone` | part: NonZero<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.clone` | part: NonZero<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.clone` | part: NonZero<i32> |
@@ -2917,7 +2986,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.clone` | part: NonZero<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.clone` | part: NonZero<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.clone` | part: NonZero<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Once.clone` | part: Once; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.OnceWith.clone` | part: OnceWith; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.option.Option.clone` | part: Option<T> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.option.OptionIntoIter.clone` | part: OptionIntoIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.option.OptionIter.clone` | part: OptionIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Peekable.clone` | part: Peekable; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.RChunks.clone` | part: RChunks; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.RChunksExact.clone` | part: RChunksExact; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.RSplit.clone` | part: RSplit; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeI16.clone` | part: Range<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeI32.clone` | part: Range<i32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeI64.clone` | part: Range<i64> |
@@ -2938,7 +3015,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeInclusiveU64.clone` | part: RangeInclusive<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeInclusiveU8.clone` | part: RangeInclusive<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeInclusiveUSize.clone` | part: RangeInclusive<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Repeat.clone` | part: Repeat; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.RepeatN.clone` | part: RepeatN; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.RepeatWith.clone` | part: RepeatWith; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.result.Result.clone` | part: Result<T, E> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.result.ResultIntoIter.clone` | part: ResultIntoIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.result.ResultIter.clone` | part: ResultIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Rev.clone` | part: Rev; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingI128.clone` | part: Saturating<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingI16.clone` | part: Saturating<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingI32.clone` | part: Saturating<i32> |
@@ -2951,7 +3034,41 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingU64.clone` | part: Saturating<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingU8.clone` | part: Saturating<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.clone` | part: Saturating<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Scan.clone` | part: Scan; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Skip.clone` | part: Skip; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.SkipWhile.clone` | part: SkipWhile; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.net.SocketAddrs.clone` | part: SocketAddrs; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.Split.clone` | part: Split; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.SplitInclusive.clone` | part: SplitInclusive; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.StepBy.clone` | part: StepBy; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrBytes.clone` | part: StrBytes; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrCharIndices.clone` | part: StrCharIndices; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrChars.clone` | part: StrChars; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrEncodeUtf16.clone` | part: StrEncodeUtf16; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrEscapeDebug.clone` | part: StrEscapeDebug; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrEscapeDefault.clone` | part: StrEscapeDefault; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrEscapeUnicode.clone` | part: StrEscapeUnicode; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrLines.clone` | part: StrLines; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrMatchIndices.clone` | part: StrMatchIndices; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrMatches.clone` | part: StrMatches; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRMatchIndices.clone` | part: StrRMatchIndices; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRMatches.clone` | part: StrRMatches; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRSplit.clone` | part: StrRSplit; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRSplitN.clone` | part: StrRSplitN; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRSplitTerminator.clone` | part: StrRSplitTerminator; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplit.clone` | part: StrSplit; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitAsciiWhitespace.clone` | part: StrSplitAsciiWhitespace; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitInclusive.clone` | part: StrSplitInclusive; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitN.clone` | part: StrSplitN; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitTerminator.clone` | part: StrSplitTerminator; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitWhitespace.clone` | part: StrSplitWhitespace; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.string.RustString.clone` | part: String; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Successors.clone` | part: Successors; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Take.clone` | part: Take; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.TakeWhile.clone` | part: TakeWhile; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ToLowercase.clone` | part: ToLowercase; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ToUppercase.clone` | part: ToUppercase; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Chunks.clone` | part: Utf8Chunks; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF32.clone` | part: Vec<f32>; adapted: Rust does not say what capacity the copy has; here it is the length |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF64.clone` | part: Vec<f64>; adapted: Rust does not say what capacity the copy has; here it is the length |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecI16.clone` | part: Vec<i16>; adapted: Rust does not say what capacity the copy has; here it is the length |
@@ -2976,6 +3093,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.clone` | part: VecDeque<u64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.clone` | part: VecDeque<u8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.clone` | part: VecDeque<usize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.clone` | part: VecDequeIntoIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.clone` | part: VecDequeIter; adapted: a lambda is shared by the two, where Rust copies the closure |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.Windows.clone` | part: Windows; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingI128.clone` | part: Wrapping<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingI16.clone` | part: Wrapping<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingI32.clone` | part: Wrapping<i32> |
@@ -2988,6 +3108,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingU64.clone` | part: Wrapping<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingU8.clone` | part: Wrapping<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.clone` | part: Wrapping<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Zip.clone` | part: Zip; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.boxed.Box.clone` | part: alloc::boxed::Box; adapted: T: Clone is the clone of a library value; a class of the program has none |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.ffi.CString.clone` | part: alloc::ffi::CString |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.Rc.clone` | part: alloc::rc::Rc |
@@ -3020,6 +3141,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Metadata.clone` | part: std::fs::Metadata |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.OpenOptions.clone` | part: std::fs::OpenOptions |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Permissions.clone` | part: std::fs::Permissions |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.hash.DefaultHasher.clone` | part: std::hash::DefaultHasher |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.hash.RandomState.clone` | part: std::hash::RandomState |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.io.Cursor.clone` | part: std::io::Cursor |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.Components.clone` | part: std::path::Components |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathIter.clone` | part: std::path::Iter |
@@ -4999,6 +5122,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.I64.default_` | part: i64 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.I8.default_` | part: i8 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.ISize.default_` | part: isize |
+| `core::default::Default::default` | `dev.rjc.rust.std.hash.DefaultHasher.default_` | part: std::hash::DefaultHasher |
+| `core::default::Default::default` | `dev.rjc.rust.std.hash.RandomState.default_` | part: std::hash::RandomState |
 | `core::default::Default::default` | `dev.rjc.rust.std.process.ExitCode.default_` | part: std::process::ExitCode |
 | `core::default::Default::default` | `dev.rjc.rust.std.process.ExitStatus.default_` | part: std::process::ExitStatus |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U128.default_` | part: u128 |
@@ -5080,12 +5205,45 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::fmt::Write::write_str` | `dev.rjc.rust.core.fmt.FmtWrite.writeStr` | part: core::fmt::Write |
 | `core::fmt::from_fn` | `dev.rjc.rust.core.fmt.Fmt.fromFn` | part: core::fmt::Fmt; adapted: a Java class has no type parameter for its lambda |
 | `core::fmt::write` | `dev.rjc.rust.core.fmt.Fmt.write` | part: core::fmt::Fmt; adapted: Rust's format_args! is the format text and its values, which Java reads when it runs |
+| `core::hash::BuildHasher::build_hasher` | `dev.rjc.rust.std.hash.RandomState.buildHasher` | part: std::hash::RandomState |
+| `core::hash::BuildHasher::hash_one` | `dev.rjc.rust.std.hash.RandomState.hashOne` | part: std::hash::RandomState; adapted: a Java value of any type: the library writes what Rust's type writes; a class of the program implements Hash |
+| `core::hash::Hash` | `dev.rjc.rust.core.hash.Hash` |  |
+| `core::hash::Hash::hash` | `dev.rjc.rust.core.hash.Hash.hash` | adapted: a Java value of any type: the library writes what Rust's type writes; a class of the program implements Hash |
+| `core::hash::Hash::hash` | `dev.rjc.rust.core.hash.Hash.hash` | part: Self; adapted: any hasher, by its interface, where Rust's function is generic |
+| `core::hash::Hasher` | `dev.rjc.rust.core.hash.Hasher` |  |
+| `core::hash::Hasher::finish` | `dev.rjc.rust.core.hash.Hasher.finish` |  |
+| `core::hash::Hasher::finish` | `dev.rjc.rust.std.hash.DefaultHasher.finish` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write` | `dev.rjc.rust.core.hash.Hasher.write` |  |
+| `core::hash::Hasher::write` | `dev.rjc.rust.std.hash.DefaultHasher.write` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_i128` | `dev.rjc.rust.core.hash.Hasher.writeI128` |  |
+| `core::hash::Hasher::write_i16` | `dev.rjc.rust.core.hash.Hasher.writeI16` |  |
+| `core::hash::Hasher::write_i16` | `dev.rjc.rust.std.hash.DefaultHasher.writeI16` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_i32` | `dev.rjc.rust.core.hash.Hasher.writeI32` |  |
+| `core::hash::Hasher::write_i32` | `dev.rjc.rust.std.hash.DefaultHasher.writeI32` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_i64` | `dev.rjc.rust.core.hash.Hasher.writeI64` |  |
+| `core::hash::Hasher::write_i64` | `dev.rjc.rust.std.hash.DefaultHasher.writeI64` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_i8` | `dev.rjc.rust.core.hash.Hasher.writeI8` |  |
+| `core::hash::Hasher::write_i8` | `dev.rjc.rust.std.hash.DefaultHasher.writeI8` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_isize` | `dev.rjc.rust.core.hash.Hasher.writeIsize` |  |
+| `core::hash::Hasher::write_isize` | `dev.rjc.rust.std.hash.DefaultHasher.writeIsize` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_u128` | `dev.rjc.rust.core.hash.Hasher.writeU128` |  |
+| `core::hash::Hasher::write_u16` | `dev.rjc.rust.core.hash.Hasher.writeU16` |  |
+| `core::hash::Hasher::write_u16` | `dev.rjc.rust.std.hash.DefaultHasher.writeU16` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_u32` | `dev.rjc.rust.core.hash.Hasher.writeU32` |  |
+| `core::hash::Hasher::write_u32` | `dev.rjc.rust.std.hash.DefaultHasher.writeU32` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_u64` | `dev.rjc.rust.core.hash.Hasher.writeU64` |  |
+| `core::hash::Hasher::write_u64` | `dev.rjc.rust.std.hash.DefaultHasher.writeU64` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_u8` | `dev.rjc.rust.core.hash.Hasher.writeU8` |  |
+| `core::hash::Hasher::write_u8` | `dev.rjc.rust.std.hash.DefaultHasher.writeU8` | part: std::hash::DefaultHasher |
+| `core::hash::Hasher::write_usize` | `dev.rjc.rust.core.hash.Hasher.writeUsize` |  |
+| `core::hash::Hasher::write_usize` | `dev.rjc.rust.std.hash.DefaultHasher.writeUsize` | part: std::hash::DefaultHasher |
 | `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | adapted: the JVM has no such barrier: there the value is returned and the JIT may see through it |
 | `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` |  |
 | `core::hint::spin_loop` | `dev.rjc.rust.core.hint.Hint.spinLoop` | adapted: Java 8 has no such hint: on the JVM this does nothing |
 | `core::iter::Chain` | `dev.rjc.rust.core.iter.adapters.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Cloned` | `dev.rjc.rust.core.iter.adapters.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Copied` | `dev.rjc.rust.core.iter.adapters.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Cycle` | `dev.rjc.rust.core.iter.Cycle` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::DoubleEndedIterator` | `dev.rjc.rust.core.iter.DoubleEndedIterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` |  |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ArrayWindows.nextBack` | part: ArrayWindows |
@@ -5660,6 +5818,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterU64.count` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterU8.count` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterUSize.count` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::cycle` | `dev.rjc.rust.core.iter.Iterator.cycle` |  |
 | `core::iter::Iterator::enumerate` | `dev.rjc.rust.core.iter.Iterator.enumerate` |  |
 | `core::iter::Iterator::eq` | `dev.rjc.rust.core.iter.Iterator.eq` |  |
 | `core::iter::Iterator::filter` | `dev.rjc.rust.core.iter.Iterator.filter` |  |
@@ -6032,6 +6191,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunksMut.next` | part: ChunksMut |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.adapters.Cloned.next` | part: Cloned |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.adapters.Copied.next` | part: Copied |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cycle.next` | part: Cycle |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.DecodeUtf16.next` | part: DecodeUtf16 |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.sources.Empty.next` | part: Empty |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.adapters.Enumerate.next` | part: Enumerate |
@@ -6397,6 +6557,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.ChunksMut.sizeHint` | part: ChunksMut |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.adapters.Cloned.sizeHint` | part: Cloned |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.adapters.Copied.sizeHint` | part: Copied |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Cycle.sizeHint` | part: Cycle |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.DecodeUtf16.sizeHint` | part: DecodeUtf16 |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.sources.Empty.sizeHint` | part: Empty |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.adapters.Enumerate.sizeHint` | part: Enumerate |
@@ -9520,6 +9681,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `impl core::clone::Clone for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::clone::Clone for alloc::sync::Weak<T, A>` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterF32` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterF64` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterI16` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterI32` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterI64` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterI8` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterISize` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU16` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU32` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU64` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterU8` | adapted: Java has no associated type: the item is the boxed element type |
+| `impl core::clone::Clone for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterUSize` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecF32` | part: Vec<f32> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecF64` | part: Vec<f64> |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecI16` | part: Vec<i16> |
@@ -9535,9 +9708,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::clone::Clone for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
 | `impl core::clone::Clone for core::any::TypeId` | `dev.rjc.rust.core.any.TypeId` |  |
+| `impl core::clone::Clone for core::ascii::EscapeDefault` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault` |  |
 | `impl core::clone::Clone for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
+| `impl core::clone::Clone for core::char::DecodeUtf16<I>` | `dev.rjc.rust.core.char_.DecodeUtf16` | adapted: Java has no associated type: the item type is the first type argument of Iterator |
 | `impl core::clone::Clone for core::char::DecodeUtf16Error` | `dev.rjc.rust.core.char_.DecodeUtf16Error` |  |
+| `impl core::clone::Clone for core::char::EscapeDebug` | `dev.rjc.rust.core.char_.EscapeDebug` |  |
+| `impl core::clone::Clone for core::char::EscapeDefault` | `dev.rjc.rust.core.char_.EscapeDefault` |  |
+| `impl core::clone::Clone for core::char::EscapeUnicode` | `dev.rjc.rust.core.char_.EscapeUnicode` |  |
 | `impl core::clone::Clone for core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
+| `impl core::clone::Clone for core::char::ToLowercase` | `dev.rjc.rust.core.char_.ToLowercase` |  |
+| `impl core::clone::Clone for core::char::ToUppercase` | `dev.rjc.rust.core.char_.ToUppercase` |  |
 | `impl core::clone::Clone for core::ffi::FromBytesUntilNulError` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError` |  |
 | `impl core::clone::Clone for core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
 | `impl core::clone::Clone for core::fmt::Alignment` | `dev.rjc.rust.core.fmt.Alignment` |  |
@@ -9607,7 +9787,52 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.range.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.range.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for core::panic::Location<'a>` | `dev.rjc.rust.core.panic.Location` |  |
+| `impl core::clone::Clone for core::slice::ArrayWindows<'_, T, N>` | `dev.rjc.rust.core.slice.ArrayWindows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::ChunkBy<'a, T, P>` | `dev.rjc.rust.core.slice.ChunkBy` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::Chunks<'_, T>` | `dev.rjc.rust.core.slice.Chunks` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::ChunksExact<'_, T>` | `dev.rjc.rust.core.slice.ChunksExact` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::EscapeAscii<'a>` | `dev.rjc.rust.core.slice.EscapeAscii` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterF32` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterF64` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterI16` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterI32` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterI64` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterI8` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterISize` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterU16` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterU32` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterU64` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterU8` |  |
+| `impl core::clone::Clone for core::slice::Iter<'_, T>` | `dev.rjc.rust.core.slice.iter.IterUSize` |  |
+| `impl core::clone::Clone for core::slice::RChunks<'_, T>` | `dev.rjc.rust.core.slice.RChunks` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::RChunksExact<'a, T>` | `dev.rjc.rust.core.slice.RChunksExact` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::RSplit<'_, T, P>` | `dev.rjc.rust.core.slice.RSplit` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::Split<'_, T, P>` | `dev.rjc.rust.core.slice.Split` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::SplitInclusive<'_, T, P>` | `dev.rjc.rust.core.slice.SplitInclusive` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::slice::Windows<'_, T>` | `dev.rjc.rust.core.slice.Windows` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `impl core::clone::Clone for core::str::Bytes<'a>` | `dev.rjc.rust.core.str.iter.StrBytes` |  |
+| `impl core::clone::Clone for core::str::CharIndices<'a>` | `dev.rjc.rust.core.str.iter.StrCharIndices` |  |
+| `impl core::clone::Clone for core::str::Chars<'a>` | `dev.rjc.rust.core.str.iter.StrChars` |  |
+| `impl core::clone::Clone for core::str::EncodeUtf16<'a>` | `dev.rjc.rust.core.str.iter.StrEncodeUtf16` |  |
+| `impl core::clone::Clone for core::str::EscapeDebug<'a>` | `dev.rjc.rust.core.str.iter.StrEscapeDebug` |  |
+| `impl core::clone::Clone for core::str::EscapeDefault<'a>` | `dev.rjc.rust.core.str.iter.StrEscapeDefault` |  |
+| `impl core::clone::Clone for core::str::EscapeUnicode<'a>` | `dev.rjc.rust.core.str.iter.StrEscapeUnicode` |  |
+| `impl core::clone::Clone for core::str::Lines<'a>` | `dev.rjc.rust.core.str.iter.StrLines` |  |
+| `impl core::clone::Clone for core::str::MatchIndices<'a, P>` | `dev.rjc.rust.core.str.iter.StrMatchIndices` |  |
+| `impl core::clone::Clone for core::str::Matches<'a, P>` | `dev.rjc.rust.core.str.iter.StrMatches` |  |
 | `impl core::clone::Clone for core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
+| `impl core::clone::Clone for core::str::RMatchIndices<'a, P>` | `dev.rjc.rust.core.str.iter.StrRMatchIndices` |  |
+| `impl core::clone::Clone for core::str::RMatches<'a, P>` | `dev.rjc.rust.core.str.iter.StrRMatches` |  |
+| `impl core::clone::Clone for core::str::RSplit<'a, P>` | `dev.rjc.rust.core.str.iter.StrRSplit` |  |
+| `impl core::clone::Clone for core::str::RSplitN<'a, P>` | `dev.rjc.rust.core.str.iter.StrRSplitN` |  |
+| `impl core::clone::Clone for core::str::RSplitTerminator<'a, P>` | `dev.rjc.rust.core.str.iter.StrRSplitTerminator` |  |
+| `impl core::clone::Clone for core::str::Split<'a, P>` | `dev.rjc.rust.core.str.iter.StrSplit` |  |
+| `impl core::clone::Clone for core::str::SplitAsciiWhitespace<'a>` | `dev.rjc.rust.core.str.iter.StrSplitAsciiWhitespace` |  |
+| `impl core::clone::Clone for core::str::SplitInclusive<'a, P>` | `dev.rjc.rust.core.str.iter.StrSplitInclusive` |  |
+| `impl core::clone::Clone for core::str::SplitN<'a, P>` | `dev.rjc.rust.core.str.iter.StrSplitN` |  |
+| `impl core::clone::Clone for core::str::SplitTerminator<'a, P>` | `dev.rjc.rust.core.str.iter.StrSplitTerminator` |  |
+| `impl core::clone::Clone for core::str::SplitWhitespace<'a>` | `dev.rjc.rust.core.str.iter.StrSplitWhitespace` |  |
+| `impl core::clone::Clone for core::str::Utf8Chunks<'a>` | `dev.rjc.rust.core.str.Utf8Chunks` |  |
 | `impl core::clone::Clone for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::clone::Clone for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
 | `impl core::clone::Clone for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
@@ -9626,6 +9851,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for std::fs::Metadata` | `dev.rjc.rust.std.fs.Metadata` |  |
 | `impl core::clone::Clone for std::fs::OpenOptions` | `dev.rjc.rust.std.fs.OpenOptions` |  |
 | `impl core::clone::Clone for std::fs::Permissions` | `dev.rjc.rust.std.fs.Permissions` |  |
+| `impl core::clone::Clone for std::hash::DefaultHasher` | `dev.rjc.rust.std.hash.DefaultHasher` |  |
+| `impl core::clone::Clone for std::hash::RandomState` | `dev.rjc.rust.std.hash.RandomState` |  |
 | `impl core::clone::Clone for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::clone::Clone for std::io::SeekFrom` | `dev.rjc.rust.std.io.SeekFrom` |  |
 | `impl core::clone::Clone for std::net::Shutdown` | `dev.rjc.rust.std.net.Shutdown` |  |
@@ -10514,6 +10741,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::default::Default for isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `impl core::default::Default for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::default::Default for std::hash::DefaultHasher` | `dev.rjc.rust.std.hash.DefaultHasher` |  |
+| `impl core::default::Default for std::hash::RandomState` | `dev.rjc.rust.std.hash.RandomState` |  |
 | `impl core::default::Default for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
 | `impl core::default::Default for std::process::ExitCode` | `dev.rjc.rust.std.process.ExitCode` |  |
 | `impl core::default::Default for std::process::ExitStatus` | `dev.rjc.rust.std.process.ExitStatus` |  |
@@ -10596,6 +10825,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for std::thread::AccessError` | `dev.rjc.rust.std.thread.AccessError` |  |
 | `impl core::fmt::Display for std::time::SystemTimeError` | `dev.rjc.rust.std.time.SystemTimeError` |  |
 | `impl core::fmt::Write for core::fmt::Formatter<'_>` | `dev.rjc.rust.core.fmt.Formatter` |  |
+| `impl core::hash::BuildHasher for std::hash::RandomState` | `dev.rjc.rust.std.hash.RandomState` |  |
 | `impl core::hash::Hash for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::hash::Hash for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::hash::Hash for core::any::TypeId` | `dev.rjc.rust.core.any.TypeId` |  |
@@ -10611,6 +10841,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::hash::Hash for std::path::Prefix<'a>` | `dev.rjc.rust.std.path.Prefix` |  |
 | `impl core::hash::Hash for std::path::PrefixComponent<'_>` | `dev.rjc.rust.std.path.PrefixComponent` |  |
 | `impl core::hash::Hash for std::thread::ThreadId` | `dev.rjc.rust.std.thread.ThreadId` |  |
+| `impl core::hash::Hasher for std::hash::DefaultHasher` | `dev.rjc.rust.std.hash.DefaultHasher` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -10919,6 +11150,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::FusedIterator for core::iter::Chain<A, B>` | `dev.rjc.rust.core.iter.adapters.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Cloned<I>` | `dev.rjc.rust.core.iter.adapters.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Copied<I>` | `dev.rjc.rust.core.iter.adapters.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Cycle<I>` | `dev.rjc.rust.core.iter.Cycle` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Empty<T>` | `dev.rjc.rust.core.iter.sources.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Enumerate<I>` | `dev.rjc.rust.core.iter.adapters.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Filter<I, P>` | `dev.rjc.rust.core.iter.adapters.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -11091,6 +11323,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for core::iter::Chain<A, B>` | `dev.rjc.rust.core.iter.adapters.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Cloned<I>` | `dev.rjc.rust.core.iter.adapters.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Copied<I>` | `dev.rjc.rust.core.iter.adapters.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Cycle<I>` | `dev.rjc.rust.core.iter.Cycle` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Empty<T>` | `dev.rjc.rust.core.iter.sources.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Enumerate<I>` | `dev.rjc.rust.core.iter.adapters.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::Iterator for core::iter::Filter<I, P>` | `dev.rjc.rust.core.iter.adapters.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -14926,6 +15159,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::fs::soft_link` | `dev.rjc.rust.std.fs.Fs.softLink` | adapted: Rust takes every type that is AsRef<Path>: two Strings or two Paths here, and a PathBuf by its asPath |
 | `std::fs::symlink_metadata` | `dev.rjc.rust.std.fs.Fs.symlinkMetadata` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
 | `std::fs::write` | `dev.rjc.rust.std.fs.Fs.write` | adapted: Rust takes every type that is AsRef<Path>: a String or a Path here, and a PathBuf by its asPath |
+| `std::hash::DefaultHasher` | `dev.rjc.rust.std.hash.DefaultHasher` |  |
+| `std::hash::DefaultHasher::new` | `dev.rjc.rust.std.hash.DefaultHasher.DefaultHasher` |  |
+| `std::hash::RandomState` | `dev.rjc.rust.std.hash.RandomState` |  |
+| `std::hash::RandomState::new` | `dev.rjc.rust.std.hash.RandomState.RandomState` |  |
 | `std::io::BufRead` | `dev.rjc.rust.std.io.BufRead` |  |
 | `std::io::BufRead::consume` | `dev.rjc.rust.std.io.BufRead.consume` |  |
 | `std::io::BufRead::consume` | `dev.rjc.rust.std.io.BufReader.consume` | part: std::io::BufReader |
@@ -18647,6 +18884,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.clone` | `BinaryHeapI64()` | `BinaryHeapI64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.clone` | `BinaryHeapI8()` | `BinaryHeapI8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.clone` | `BinaryHeapISize()` | `BinaryHeapISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.clone` | `BinaryHeapIntoIter<T, A>()` | `BinaryHeapIntoIter<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.clone` | `BinaryHeapIter()` | `BinaryHeapIter<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.clone` | `BinaryHeapU16()` | `BinaryHeapU16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.clone` | `BinaryHeapU32()` | `BinaryHeapU32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.clone` | `BinaryHeapU64()` | `BinaryHeapU64()` | same |
@@ -18657,16 +18896,22 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.clone` | `BTreeMapI64()` | `BTreeMapI64<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.clone` | `BTreeMapI8()` | `BTreeMapI8<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.clone` | `BTreeMapISize()` | `BTreeMapISize<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter.clone` | `BTreeMapIter()` | `BTreeMapIter<K,V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys.clone` | `BTreeMapKeys()` | `BTreeMapKeys<K,V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapRange.clone` | `BTreeMapRange()` | `BTreeMapRange<K,V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.clone` | `BTreeMapU16()` | `BTreeMapU16<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.clone` | `BTreeMapU32()` | `BTreeMapU32<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.clone` | `BTreeMapU64()` | `BTreeMapU64<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.clone` | `BTreeMapU8()` | `BTreeMapU8<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.clone` | `BTreeMapUSize()` | `BTreeMapUSize<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.clone` | `BTreeMapValues()` | `BTreeMapValues<K,V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clone` | `BTreeSetI16()` | `BTreeSetI16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clone` | `BTreeSetI32()` | `BTreeSetI32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clone` | `BTreeSetI64()` | `BTreeSetI64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.clone` | `BTreeSetI8()` | `BTreeSetI8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.clone` | `BTreeSetISize()` | `BTreeSetISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.clone` | `BTreeSetIter()` | `BTreeSetIter<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange.clone` | `BTreeSetRange()` | `BTreeSetRange<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.clone` | `BTreeSetU16()` | `BTreeSetU16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.clone` | `BTreeSetU32()` | `BTreeSetU32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.clone` | `BTreeSetU64()` | `BTreeSetU64()` | same |
@@ -18679,6 +18924,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.clone` | `LinkedListI64()` | `LinkedListI64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.clone` | `LinkedListI8()` | `LinkedListI8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.clone` | `LinkedListISize()` | `LinkedListISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.clone` | `LinkedListIntoIter<T, A>()` | `LinkedListIntoIter<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.clone` | `LinkedListIter()` | `LinkedListIter<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.clone` | `LinkedListU16()` | `LinkedListU16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.clone` | `LinkedListU32()` | `LinkedListU32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.clone` | `LinkedListU64()` | `LinkedListU64()` | same |
@@ -18691,6 +18938,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.clone` | `VecDequeI64()` | `VecDequeI64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.clone` | `VecDequeI8()` | `VecDequeI8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.clone` | `VecDequeISize()` | `VecDequeISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.clone` | `VecDequeIntoIter<T, A>()` | `VecDequeIntoIter<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.clone` | `VecDequeIter()` | `VecDequeIter<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.clone` | `VecDequeU16()` | `VecDequeU16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.clone` | `VecDequeU32()` | `VecDequeU32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.clone` | `VecDequeU64()` | `VecDequeU64()` | same |
@@ -18702,6 +18951,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.string.RustString.clone` | `RustString()` | `RustString()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.Arc.clone` | `Arc<T>()` | `Arc<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.ArcWeak.clone` | `ArcWeak<T>()` | `ArcWeak<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterF32.clone` | `IntoIterF32()` | `IntoIterF32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterF64.clone` | `IntoIterF64()` | `IntoIterF64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterI16.clone` | `IntoIterI16()` | `IntoIterI16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterI32.clone` | `IntoIterI32()` | `IntoIterI32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterI64.clone` | `IntoIterI64()` | `IntoIterI64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterI8.clone` | `IntoIterI8()` | `IntoIterI8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterISize.clone` | `IntoIterISize()` | `IntoIterISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterU16.clone` | `IntoIterU16()` | `IntoIterU16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterU32.clone` | `IntoIterU32()` | `IntoIterU32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterU64.clone` | `IntoIterU64()` | `IntoIterU64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterU8.clone` | `IntoIterU8()` | `IntoIterU8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.IntoIterUSize.clone` | `IntoIterUSize()` | `IntoIterUSize()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF32.clone` | `VecF32()` | `VecF32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF64.clone` | `VecF64()` | `VecF64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecI16.clone` | `VecI16()` | `VecI16()` | same |
@@ -18717,11 +18978,48 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.alloc.Layout.clone` | `Layout()` | `Layout()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.alloc.LayoutError.clone` | `LayoutError()` | `LayoutError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.any.TypeId.clone` | `TypeId()` | `TypeId()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.ascii.AsciiEscapeDefault.clone` | `AsciiEscapeDefault()` | `AsciiEscapeDefault()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.cell.RefCell.clone` | `RefCell<T>()` | `RefCell<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16.clone` | `DecodeUtf16<I>()` | `DecodeUtf16<I>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.DecodeUtf16Error.clone` | `DecodeUtf16Error()` | `DecodeUtf16Error()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.EscapeDebug.clone` | `EscapeDebug()` | `EscapeDebug()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.EscapeDefault.clone` | `EscapeDefault()` | `EscapeDefault()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.EscapeUnicode.clone` | `EscapeUnicode()` | `EscapeUnicode()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | `ParseCharError()` | `ParseCharError()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ToLowercase.clone` | `ToLowercase()` | `ToLowercase()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ToUppercase.clone` | `ToUppercase()` | `ToUppercase()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError.clone` | `FromBytesUntilNulError()` | `FromBytesUntilNulError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ffi.FromBytesWithNulError.clone` | `FromBytesWithNulError()` | `FromBytesWithNulError()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.Cycle.clone` | `Cycle<I>()` | `Cycle<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Chain.clone` | `Chain<A, B>()` | `Chain<T,A,B>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Cloned.clone` | `Cloned<I>()` | `Cloned<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Copied.clone` | `Copied<I>()` | `Copied<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Enumerate.clone` | `Enumerate<I>()` | `Enumerate<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Filter.clone` | `Filter<I, P>()` | `Filter<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.FilterMap.clone` | `FilterMap<I, F>()` | `FilterMap<T,B,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.FlatMap.clone` | `FlatMap<I, U, F>()` | `FlatMap<T,U,J,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Flatten.clone` | `Flatten<I>()` | `Flatten<T,U,J,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Fuse.clone` | `Fuse<I>()` | `Fuse<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Inspect.clone` | `Inspect<I, F>()` | `Inspect<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Map.clone` | `Map<I, F>()` | `Map<T,B,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.MapWhile.clone` | `MapWhile<I, P>()` | `MapWhile<T,B,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Peekable.clone` | `Peekable<I>()` | `Peekable<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Rev.clone` | `Rev<T>()` | `Rev<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Scan.clone` | `Scan<I, St, F>()` | `Scan<T,St,B,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Skip.clone` | `Skip<I>()` | `Skip<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.SkipWhile.clone` | `SkipWhile<I, P>()` | `SkipWhile<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.StepBy.clone` | `StepBy<I>()` | `StepBy<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Take.clone` | `Take<I>()` | `Take<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.TakeWhile.clone` | `TakeWhile<I, P>()` | `TakeWhile<T,I>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Zip.clone` | `Zip<A, B>()` | `Zip<T,U,A,B>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Empty.clone` | `Empty<T>()` | `Empty<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.FromFn.clone` | `FromFn<F>()` | `FromFn<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Once.clone` | `Once<T>()` | `Once<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.OnceWith.clone` | `OnceWith<F>()` | `OnceWith<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Repeat.clone` | `Repeat<A>()` | `Repeat<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.RepeatN.clone` | `RepeatN<A>()` | `RepeatN<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.RepeatWith.clone` | `RepeatWith<F>()` | `RepeatWith<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Successors.clone` | `Successors<T, F>()` | `Successors<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.ParseFloatError.clone` | `ParseFloatError()` | `ParseFloatError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.clone` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.clone` | `NonZeroI16()` | `NonZeroI16()` | same |
@@ -18780,10 +19078,59 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeU8.clone` | `RangeU8()` | `RangeU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeUSize.clone` | `RangeUSize()` | `RangeUSize()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.option.Option.clone` | `Option<T>()` | `Option<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.option.OptionIntoIter.clone` | `OptionIntoIter<A>()` | `OptionIntoIter<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.option.OptionIter.clone` | `OptionIter()` | `OptionIter<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.panic.Location.clone` | `Location()` | `Location()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.result.Result.clone` | `Result<T, E>()` | `Result<T,E>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.result.ResultIntoIter.clone` | `ResultIntoIter<T>()` | `ResultIntoIter<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.result.ResultIter.clone` | `ResultIter()` | `ResultIter<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.ArrayWindows.clone` | `ArrayWindows()` | `ArrayWindows<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.ChunkBy.clone` | `ChunkBy()` | `ChunkBy<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.Chunks.clone` | `Chunks()` | `Chunks<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.ChunksExact.clone` | `ChunksExact()` | `ChunksExact<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.EscapeAscii.clone` | `EscapeAscii()` | `EscapeAscii()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.RChunks.clone` | `RChunks()` | `RChunks<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.RChunksExact.clone` | `RChunksExact()` | `RChunksExact<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.RSplit.clone` | `RSplit()` | `RSplit<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.Split.clone` | `Split()` | `Split<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.SplitInclusive.clone` | `SplitInclusive()` | `SplitInclusive<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.Windows.clone` | `Windows()` | `Windows<S>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterF32.clone` | `IterF32()` | `IterF32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterF64.clone` | `IterF64()` | `IterF64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterI16.clone` | `IterI16()` | `IterI16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterI32.clone` | `IterI32()` | `IterI32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterI64.clone` | `IterI64()` | `IterI64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterI8.clone` | `IterI8()` | `IterI8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterISize.clone` | `IterISize()` | `IterISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterU16.clone` | `IterU16()` | `IterU16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterU32.clone` | `IterU32()` | `IterU32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterU64.clone` | `IterU64()` | `IterU64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterU8.clone` | `IterU8()` | `IterU8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.slice.iter.IterUSize.clone` | `IterUSize()` | `IterUSize()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | `ParseBoolError()` | `ParseBoolError()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Chunks.clone` | `Utf8Chunks()` | `Utf8Chunks()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | `Utf8Error()` | `Utf8Error()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrBytes.clone` | `StrBytes()` | `StrBytes()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrCharIndices.clone` | `StrCharIndices()` | `StrCharIndices()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrChars.clone` | `StrChars()` | `StrChars()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrEncodeUtf16.clone` | `StrEncodeUtf16()` | `StrEncodeUtf16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrEscapeDebug.clone` | `StrEscapeDebug()` | `StrEscapeDebug()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrEscapeDefault.clone` | `StrEscapeDefault()` | `StrEscapeDefault()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrEscapeUnicode.clone` | `StrEscapeUnicode()` | `StrEscapeUnicode()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrLines.clone` | `StrLines()` | `StrLines()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrMatchIndices.clone` | `StrMatchIndices()` | `StrMatchIndices()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrMatches.clone` | `StrMatches()` | `StrMatches()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRMatchIndices.clone` | `StrRMatchIndices()` | `StrRMatchIndices()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRMatches.clone` | `StrRMatches()` | `StrRMatches()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRSplit.clone` | `StrRSplit()` | `StrRSplit()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRSplitN.clone` | `StrRSplitN()` | `StrRSplitN()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrRSplitTerminator.clone` | `StrRSplitTerminator()` | `StrRSplitTerminator()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplit.clone` | `StrSplit()` | `StrSplit()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitAsciiWhitespace.clone` | `StrSplitAsciiWhitespace()` | `StrSplitAsciiWhitespace()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitInclusive.clone` | `StrSplitInclusive()` | `StrSplitInclusive()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitN.clone` | `StrSplitN()` | `StrSplitN()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitTerminator.clone` | `StrSplitTerminator()` | `StrSplitTerminator()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitWhitespace.clone` | `StrSplitWhitespace()` | `StrSplitWhitespace()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | `Duration()` | `Duration()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.TryFromFloatSecsError.clone` | `TryFromFloatSecsError()` | `TryFromFloatSecsError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | `float(float)` | `float(float)` | same |
@@ -18805,16 +19152,20 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.clone` | `HashMapI64()` | `HashMapI64<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.clone` | `HashMapI8()` | `HashMapI8<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.clone` | `HashMapISize()` | `HashMapISize<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapIter.clone` | `HashMapIter()` | `HashMapIter<K,V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys.clone` | `HashMapKeys()` | `HashMapKeys<K,V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.clone` | `HashMapU16()` | `HashMapU16<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.clone` | `HashMapU32()` | `HashMapU32<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.clone` | `HashMapU64()` | `HashMapU64<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.clone` | `HashMapU8()` | `HashMapU8<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.clone` | `HashMapUSize()` | `HashMapUSize<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapValues.clone` | `HashMapValues()` | `HashMapValues<K,V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.clone` | `HashSetI16()` | `HashSetI16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.clone` | `HashSetI32()` | `HashSetI32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.clone` | `HashSetI64()` | `HashSetI64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.clone` | `HashSetI8()` | `HashSetI8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.clone` | `HashSetISize()` | `HashSetISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.clone` | `HashSetIter()` | `HashSetIter<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.clone` | `HashSetU16()` | `HashSetU16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.clone` | `HashSetU32()` | `HashSetU32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.clone` | `HashSetU64()` | `HashSetU64()` | same |
@@ -18824,7 +19175,11 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Metadata.clone` | `Metadata()` | `Metadata()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.OpenOptions.clone` | `OpenOptions()` | `OpenOptions()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Permissions.clone` | `Permissions()` | `Permissions()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.hash.DefaultHasher.clone` | `DefaultHasher()` | `DefaultHasher()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.hash.RandomState.clone` | `RandomState()` | `RandomState()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.io.Cursor.clone` | `Cursor<T>()` | `Cursor<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.net.SocketAddrs.clone` | `SocketAddrs<T>()` | `SocketAddrs()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.path.Ancestors.clone` | `Ancestors()` | `Ancestors()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.Components.clone` | `Components()` | `Components()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathBuf.clone` | `PathBuf()` | `PathBuf()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.path.PathIter.clone` | `PathIter()` | `PathIter()` | same |
@@ -20799,6 +21154,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.default_` | `HashSetU64()` | `HashSetU64()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.default_` | `HashSetU8()` | `HashSetU8()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.default_` | `HashSetUSize()` | `HashSetUSize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.hash.DefaultHasher.default_` | `DefaultHasher()` | `DefaultHasher()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.hash.RandomState.default_` | `RandomState()` | `RandomState()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.std.process.ExitCode.default_` | `ExitCode()` | `ExitCode()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.std.process.ExitStatus.default_` | `ExitStatus()` | `ExitStatus()` | same |
 | `core::error::Error::source` | `dev.rjc.rust.std.io.IoError.source` | `no rule: dyn Error + 'static: trait object` | `Option<Object>()` | differs, stated |
@@ -20854,6 +21211,36 @@ the method or its class; an unstated difference fails the gate.
 | `core::fmt::Write::write_str` | `dev.rjc.rust.core.fmt.FmtWrite.writeStr` | `Result<Tuple0, FmtError>(String)` | `Result<Tuple0,FmtError>(String)` | same |
 | `core::fmt::from_fn` | `dev.rjc.rust.core.fmt.Fmt.fromFn` | `FmtFromFn<Function<Formatter, Result<Tuple0, FmtError>>>(Function<Formatter, Result<Tuple0, FmtError>>)` | `FmtFromFn(Function<Formatter,Result<Tuple0,FmtError>>)` | differs, stated |
 | `core::fmt::write` | `dev.rjc.rust.core.fmt.Fmt.write` | `no rule: dyn Write: trait object; Arguments: no Java class is tagged for this Rust type` | `Result<Tuple0,FmtError>(FmtWrite, String, Object...)` | differs, stated |
+| `core::hash::BuildHasher::build_hasher` | `dev.rjc.rust.std.hash.RandomState.buildHasher` | `DefaultHasher()` | `DefaultHasher()` | same |
+| `core::hash::BuildHasher::hash_one` | `dev.rjc.rust.std.hash.RandomState.hashOne` | `long(T)` | `long(Object)` | differs, stated |
+| `core::hash::Hash::hash` | `dev.rjc.rust.core.hash.Hash.hash` | `void(H)` | `void(Hasher)` | differs, stated |
+| `core::hash::Hash::hash` | `dev.rjc.rust.core.hash.Hash.hash` | `void(H)` | `void(Object, H)` | differs, stated |
+| `core::hash::Hasher::finish` | `dev.rjc.rust.core.hash.Hasher.finish` | `long()` | `long()` | same |
+| `core::hash::Hasher::finish` | `dev.rjc.rust.std.hash.DefaultHasher.finish` | `long()` | `long()` | same |
+| `core::hash::Hasher::write` | `dev.rjc.rust.core.hash.Hasher.write` | `void(SliceU8)` | `void(SliceU8)` | same |
+| `core::hash::Hasher::write` | `dev.rjc.rust.std.hash.DefaultHasher.write` | `void(SliceU8)` | `void(SliceU8)` | same |
+| `core::hash::Hasher::write_i128` | `dev.rjc.rust.core.hash.Hasher.writeI128` | `void(I128)` | `void(I128)` | same |
+| `core::hash::Hasher::write_i16` | `dev.rjc.rust.core.hash.Hasher.writeI16` | `void(short)` | `void(short)` | same |
+| `core::hash::Hasher::write_i16` | `dev.rjc.rust.std.hash.DefaultHasher.writeI16` | `void(short)` | `void(short)` | same |
+| `core::hash::Hasher::write_i32` | `dev.rjc.rust.core.hash.Hasher.writeI32` | `void(int)` | `void(int)` | same |
+| `core::hash::Hasher::write_i32` | `dev.rjc.rust.std.hash.DefaultHasher.writeI32` | `void(int)` | `void(int)` | same |
+| `core::hash::Hasher::write_i64` | `dev.rjc.rust.core.hash.Hasher.writeI64` | `void(long)` | `void(long)` | same |
+| `core::hash::Hasher::write_i64` | `dev.rjc.rust.std.hash.DefaultHasher.writeI64` | `void(long)` | `void(long)` | same |
+| `core::hash::Hasher::write_i8` | `dev.rjc.rust.core.hash.Hasher.writeI8` | `void(byte)` | `void(byte)` | same |
+| `core::hash::Hasher::write_i8` | `dev.rjc.rust.std.hash.DefaultHasher.writeI8` | `void(byte)` | `void(byte)` | same |
+| `core::hash::Hasher::write_isize` | `dev.rjc.rust.core.hash.Hasher.writeIsize` | `void(long)` | `void(long)` | same |
+| `core::hash::Hasher::write_isize` | `dev.rjc.rust.std.hash.DefaultHasher.writeIsize` | `void(long)` | `void(long)` | same |
+| `core::hash::Hasher::write_u128` | `dev.rjc.rust.core.hash.Hasher.writeU128` | `void(U128)` | `void(U128)` | same |
+| `core::hash::Hasher::write_u16` | `dev.rjc.rust.core.hash.Hasher.writeU16` | `void(char)` | `void(char)` | same |
+| `core::hash::Hasher::write_u16` | `dev.rjc.rust.std.hash.DefaultHasher.writeU16` | `void(char)` | `void(char)` | same |
+| `core::hash::Hasher::write_u32` | `dev.rjc.rust.core.hash.Hasher.writeU32` | `void(int)` | `void(int)` | same |
+| `core::hash::Hasher::write_u32` | `dev.rjc.rust.std.hash.DefaultHasher.writeU32` | `void(int)` | `void(int)` | same |
+| `core::hash::Hasher::write_u64` | `dev.rjc.rust.core.hash.Hasher.writeU64` | `void(long)` | `void(long)` | same |
+| `core::hash::Hasher::write_u64` | `dev.rjc.rust.std.hash.DefaultHasher.writeU64` | `void(long)` | `void(long)` | same |
+| `core::hash::Hasher::write_u8` | `dev.rjc.rust.core.hash.Hasher.writeU8` | `void(byte)` | `void(byte)` | same |
+| `core::hash::Hasher::write_u8` | `dev.rjc.rust.std.hash.DefaultHasher.writeU8` | `void(byte)` | `void(byte)` | same |
+| `core::hash::Hasher::write_usize` | `dev.rjc.rust.core.hash.Hasher.writeUsize` | `void(long)` | `void(long)` | same |
+| `core::hash::Hasher::write_usize` | `dev.rjc.rust.std.hash.DefaultHasher.writeUsize` | `void(long)` | `void(long)` | same |
 | `core::hint::black_box` | `dev.rjc.rust.core.hint.Hint.blackBox` | `T(T)` | `T(T)` | same |
 | `core::hint::select_unpredictable` | `dev.rjc.rust.core.hint.Hint.selectUnpredictable` | `T(boolean, T, T)` | `T(boolean, T, T)` | same |
 | `core::hint::spin_loop` | `dev.rjc.rust.core.hint.Hint.spinLoop` | `void()` | `void()` | same |
@@ -21416,6 +21803,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterU64.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterU8.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterUSize.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::cycle` | `dev.rjc.rust.core.iter.Iterator.cycle` | `Cycle<S>()` | `Cycle<T,S>()` | differs, stated |
 | `core::iter::Iterator::enumerate` | `dev.rjc.rust.core.iter.Iterator.enumerate` | `Enumerate<S>()` | `Enumerate<T,S>()` | differs, stated |
 | `core::iter::Iterator::eq` | `dev.rjc.rust.core.iter.Iterator.eq` | `boolean(I)` | `boolean(IntoIterator<U,J>)` | differs, stated |
 | `core::iter::Iterator::filter` | `dev.rjc.rust.core.iter.Iterator.filter` | `Filter<S, Predicate<T>>(Predicate<T>)` | `Filter<T,S>(Predicate<T>)` | differs, stated |
@@ -21830,6 +22218,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.EscapeUnicode.next` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.ToLowercase.next` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.char_.ToUppercase.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cycle.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Iterator.next` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.adapters.Chain.next` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.adapters.Cloned.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -22192,6 +22581,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.EscapeUnicode.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.ToLowercase.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.char_.ToUppercase.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Cycle.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.Iterator.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.adapters.Chain.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.iter.adapters.Cloned.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -27461,6 +27851,8 @@ the method or its class; an unstated difference fails the gate.
 | `std::fs::soft_link` | `dev.rjc.rust.std.fs.Fs.softLink` | `Result<Tuple0, IoError>(P, Q)` | `Result<Tuple0,IoError>(String, String)` | differs, stated |
 | `std::fs::symlink_metadata` | `dev.rjc.rust.std.fs.Fs.symlinkMetadata` | `Result<Metadata, IoError>(P)` | `Result<Metadata,IoError>(String)` | differs, stated |
 | `std::fs::write` | `dev.rjc.rust.std.fs.Fs.write` | `Result<Tuple0, IoError>(P, C)` | `Result<Tuple0,IoError>(String, SliceU8)` | differs, stated |
+| `std::hash::DefaultHasher::new` | `dev.rjc.rust.std.hash.DefaultHasher.DefaultHasher` | `new()` | `new()` | same |
+| `std::hash::RandomState::new` | `dev.rjc.rust.std.hash.RandomState.RandomState` | `new()` | `new()` | same |
 | `std::io::BufRead::consume` | `dev.rjc.rust.std.io.BufRead.consume` | `void(long)` | `void(long)` | same |
 | `std::io::BufRead::consume` | `dev.rjc.rust.std.io.BufReader.consume` | `void(long)` | `void(long)` | same |
 | `std::io::BufRead::consume` | `dev.rjc.rust.std.io.Cursor.consume` | `void(long)` | `void(long)` | same |
@@ -28692,7 +29084,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1758 exactly and 3675 with notes; 14465 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1758 exactly and 3676 with notes; 14464 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

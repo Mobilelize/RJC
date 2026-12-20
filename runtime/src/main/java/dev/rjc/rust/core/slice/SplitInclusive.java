@@ -19,8 +19,8 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = {"core::slice::SplitInclusive", "impl core::iter::DoubleEndedIterator for core::slice::SplitInclusive<'a, T, P>", "impl core::iter::Iterator for core::slice::SplitInclusive<'a, T, P>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
-public final class SplitInclusive<S> implements DoubleEndedIterator<S, SplitInclusive<S>> {
+@Rust(value = {"core::slice::SplitInclusive", "impl core::iter::DoubleEndedIterator for core::slice::SplitInclusive<'a, T, P>", "impl core::iter::Iterator for core::slice::SplitInclusive<'a, T, P>", "impl core::clone::Clone for core::slice::SplitInclusive<'_, T, P>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+public final class SplitInclusive<S> implements DoubleEndedIterator<S, SplitInclusive<S>>, dev.rjc.runtime.support.RustClone<SplitInclusive<S>> {
     private final SubSlice<S> slices;
     private IntPredicate pred;
     private boolean finished;
@@ -72,5 +72,19 @@ public final class SplitInclusive<S> implements DoubleEndedIterator<S, SplitIncl
         S part = slices.range(index, end);
         end = index;
         return Option.some(part);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::SplitInclusive}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "SplitInclusive", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public SplitInclusive<S> clone() {
+        try {
+            SplitInclusive<S> copy = (SplitInclusive<S>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

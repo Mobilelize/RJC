@@ -186,30 +186,11 @@ public final class Shown {
      * Java 8 named ({@link Components}). Null for another object.
      */
     private static Result<Tuple0, FmtError> record(Object value, Formatter f) {
-        Class<?> type = value.getClass();
-        Components named = type.getAnnotation(Components.class);
-        boolean record = type.getSuperclass() != null && type.getSuperclass().getName().equals("java.lang.Record");
-        if (named == null && !record) return null;
-        try {
-            var struct = f.debugStruct(type.getSimpleName());
-            if (named != null) {
-                for (String name : named.value()) {
-                    var field = type.getDeclaredField(name);
-                    field.setAccessible(true);
-                    struct.field(name, field.get(value));
-                }
-                return struct.finish();
-            }
-            for (Object component : (Object[]) Class.class.getMethod("getRecordComponents").invoke(type)) {
-                var accessor = (java.lang.reflect.Method) component.getClass().getMethod("getAccessor").invoke(component);
-                accessor.setAccessible(true);
-                struct.field((String) component.getClass().getMethod("getName").invoke(component), accessor.invoke(value));
-            }
-            return struct.finish();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            if (e instanceof Panic panic) throw panic;
-            throw noForm("the record " + type.getSimpleName() + ": its components cannot be read (" + e + ")");
-        }
+        var components = dev.rjc.runtime.support.Records.components(value);
+        if (components == null) return null;
+        var struct = f.debugStruct(value.getClass().getSimpleName());
+        components.forEach(struct::field);
+        return struct.finish();
     }
 
     private static Result<Tuple0, FmtError> tuple(Formatter f, String name, Object... fields) {

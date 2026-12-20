@@ -20,7 +20,7 @@ import dev.rjc.upstream.Rust;
  * value was taken instead of moving a bound past it.
  */
 @Rust(value = {"core::ops::RangeInclusive", "impl core::iter::DoubleEndedIterator for core::ops::RangeInclusive<A>", "impl core::iter::Iterator for core::ops::RangeInclusive<A>", "impl core::iter::TrustedLen for core::ops::RangeInclusive<A>", "impl core::clone::Clone for core::ops::RangeInclusive<Idx>", "impl core::cmp::PartialEq for core::ops::RangeInclusive<Idx>"}, instance = "RangeInclusive<usize>", adapted = "Java has no associated type: the item is the boxed element type")
-public final class RangeInclusiveUSize implements DoubleEndedIterator<Long, RangeInclusiveUSize> {
+public final class RangeInclusiveUSize implements DoubleEndedIterator<Long, RangeInclusiveUSize>, dev.rjc.runtime.support.RustClone<RangeInclusiveUSize> {
     private long start;
     private long end;
     private boolean exhausted;

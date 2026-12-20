@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Empty}, which {@code core::iter::empty} returns.
  */
 @Rust(value = {"core::iter::Empty", "impl core::iter::Iterator for core::iter::Empty<T>", "impl core::iter::DoubleEndedIterator for core::iter::Empty<T>", "impl core::iter::FusedIterator for core::iter::Empty<T>", "impl core::iter::TrustedLen for core::iter::Empty<T>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Empty<T> implements DoubleEndedIterator<T, Empty<T>> {
+public final class Empty<T> implements DoubleEndedIterator<T, Empty<T>>, dev.rjc.runtime.support.RustClone<Empty<T>> {
     
 
     private Empty() {
@@ -65,5 +65,19 @@ public final class Empty<T> implements DoubleEndedIterator<T, Empty<T>> {
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Empty")
     @Override public Option<T> nextBack() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Empty}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Empty", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Empty<T> clone() {
+        try {
+            Empty<T> copy = (Empty<T>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

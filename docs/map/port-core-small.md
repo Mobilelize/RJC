@@ -184,7 +184,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - G generator rule only: 1 open here
 - B01 unsafe functions: verified safety conditions: 1 open here
 
-### `core::clone::Clone` — 1 done, 1 open, 0 unsafe + T2 done for collections and values (D-2026-12-19-02). Left: iterators, which cycle needs.
+### `core::clone::Clone` — 1 done, 1 open, 0 unsafe + T2 done for collections and values (D-2026-12-19-02) and iterators (D-2026-12-19-05). Left: set operations, small types.
 
 - [x] 1: clone
 - [ ] G s P04 `clone_from(&mut self, source: &Self) -> ()` — port: Clone
@@ -364,42 +364,29 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## core::hash
 
-0 done, 19 open, 0 unsafe (need proof), 2 unstable, 2 deprecated.
+17 done, 2 open, 0 unsafe (need proof), 2 unstable, 2 deprecated.
 
-- G generator rule only: 17 open here
-- B04 associated types (the implementor fixes them): 1 open here
+- G generator rule only: 1 open here
 - B07 slices and arrays of non-primitives: 1 open here
 
-### `core::hash::BuildHasher` — 0 done, 2 open, 0 unsafe
+### `core::hash::BuildHasher` — 2 done, 0 open, 0 unsafe
 
-- [ ] G m `hash_one(&self, x: T) -> u64` — port, generic bound: :Hasher: Hasher, Hash, Sized
-- [ ] R m B04 `build_hasher(&self) -> Self::Hasher` — Self::Hasher: associated type
+- [x] 2: build_hasher hash_one
 
 ### `core::hash::BuildHasherDefault` — 0 done, 1 open, 0 unsafe
 
 - [ ] G s P02 `new() -> Self` — port: BuildHasherDefault
 
-### `core::hash::Hash` — 0 done, 2 open, 0 unsafe
+### `core::hash::Hash` — 1 done, 1 open, 0 unsafe
 
-- [ ] G m `hash(&self, state: &mut H) -> ()` — port, generic bound: Hasher
+- [x] 1: hash
 - [ ] R m B07 `hash_slice(data: &[Self]; state: &mut H) -> ()` — slice of Self: only slices of primitives have a rule
 
-### `core::hash::Hasher` — 0 done, 14 open, 0 unsafe
+### `core::hash::Hasher` — 14 done, 0 open, 0 unsafe
 
-- [ ] G m `finish(&self) -> u64` — port: Hasher
-- [ ] G m `write(&mut self, bytes: &[u8]) -> ()` — port: Hasher
-- [ ] G s P02 `write_i128(&mut self, i: i128) -> ()` — port: Hasher
-- [ ] G s P02 `write_i16(&mut self, i: i16) -> ()` — port: Hasher
-- [ ] G s P02 `write_i32(&mut self, i: i32) -> ()` — port: Hasher
-- [ ] G s P02 `write_i64(&mut self, i: i64) -> ()` — port: Hasher
-- [ ] G s P02 `write_i8(&mut self, i: i8) -> ()` — port: Hasher
-- [ ] G s P02 `write_isize(&mut self, i: isize) -> ()` — port: Hasher
-- [ ] G s P02 `write_u128(&mut self, i: u128) -> ()` — port: Hasher
-- [ ] G s P02 `write_u16(&mut self, i: u16) -> ()` — port: Hasher
-- [ ] G s P02 `write_u32(&mut self, i: u32) -> ()` — port: Hasher
-- [ ] G s P02 `write_u64(&mut self, i: u64) -> ()` — port: Hasher
-- [ ] G s P02 `write_u8(&mut self, i: u8) -> ()` — port: Hasher
-- [ ] G s P02 `write_usize(&mut self, i: usize) -> ()` — port: Hasher
+- [x] 14: finish write write_i128 write_i16 write_i32 write_i64 write_i8 write_isize write_u128 write_u16 write_u32 write_u64 write_u8 write_usize
+- [~] J `write_i128` JVM only: no native form yet
+- [~] J `write_u128` JVM only: no native form yet
 - [-] unst 2: write_length_prefix write_str
 
 ### `core::hash::SipHasher` — 0 done, 0 open, 0 unsafe

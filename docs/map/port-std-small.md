@@ -187,17 +187,16 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## std::hash
 
-0 done, 2 open, 0 unsafe (need proof), 0 unstable, 0 deprecated.
+2 done, 0 open, 0 unsafe (need proof), 0 unstable, 0 deprecated.
 
-- G generator rule only: 2 open here
 
-### `std::hash::DefaultHasher` — 0 done, 1 open, 0 unsafe
+### `std::hash::DefaultHasher` — 1 done, 0 open, 0 unsafe
 
-- [ ] G s P02 `new() -> DefaultHasher` — port: DefaultHasher
+- [x] 1: new
 
-### `std::hash::RandomState` — 0 done, 1 open, 0 unsafe
+### `std::hash::RandomState` — 1 done, 0 open, 0 unsafe
 
-- [ ] G m `new() -> RandomState` — port: RandomState
+- [x] 1: new
 
 ## std::net
 

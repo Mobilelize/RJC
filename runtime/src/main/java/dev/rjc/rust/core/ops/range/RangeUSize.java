@@ -19,7 +19,7 @@ import dev.rjc.upstream.Rust;
  * {@code Iterator} and the adapters come from {@code Iterator} and {@code DoubleEndedIterator}.
  */
 @Rust(value = {"core::ops::Range", "impl core::iter::DoubleEndedIterator for core::ops::Range<A>", "impl core::iter::Iterator for core::ops::Range<A>", "impl core::iter::ExactSizeIterator for core::ops::Range<usize>", "impl core::iter::TrustedLen for core::ops::Range<A>", "impl core::clone::Clone for core::ops::Range<Idx>", "impl core::cmp::PartialEq for core::ops::Range<Idx>", "impl core::default::Default for core::ops::Range<Idx>"}, instance = "Range<usize>", adapted = "Java has no associated type: the item is the boxed element type")
-public final class RangeUSize implements DoubleEndedIterator<Long, RangeUSize> {
+public final class RangeUSize implements DoubleEndedIterator<Long, RangeUSize>, dev.rjc.runtime.support.RustClone<RangeUSize> {
     private long start;
     private long end;
 

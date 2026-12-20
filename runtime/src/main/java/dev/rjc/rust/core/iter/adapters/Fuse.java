@@ -24,8 +24,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Fuse}, which {@code Iterator::fuse} returns.
  */
 @Rust(value = {"core::iter::Fuse", "impl core::iter::Iterator for core::iter::Fuse<I>", "impl core::iter::FusedIterator for core::iter::Fuse<I>", "impl core::iter::TrustedLen for core::iter::Fuse<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Fuse<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Fuse<T, I>> {
-    private final I iter;
+public final class Fuse<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Fuse<T, I>>, dev.rjc.runtime.support.RustClone<Fuse<T, I>> {
+    private I iter;
     private boolean done;
 
     /** Made by {@code fuse}. Not a Rust function. */
@@ -76,5 +76,20 @@ public final class Fuse<T, I extends Iterator<T, I>> implements DoubleEndedItera
     /** The order of the items: iter.itemOrder(). Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return iter.itemOrder();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Fuse}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Fuse", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Fuse<T, I> clone() {
+        try {
+            Fuse<T, I> copy = (Fuse<T, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

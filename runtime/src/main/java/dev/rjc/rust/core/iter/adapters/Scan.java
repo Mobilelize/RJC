@@ -23,11 +23,11 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Scan}, which {@code Iterator::scan} returns.
  */
 @Rust(value = {"core::iter::Scan", "impl core::iter::Iterator for core::iter::Scan<I, St, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Scan<T, St, B, I extends Iterator<T, I>> implements Iterator<B, Scan<T, St, B, I>> {
-    private final I iter;
+public final class Scan<T, St, B, I extends Iterator<T, I>> implements Iterator<B, Scan<T, St, B, I>>, dev.rjc.runtime.support.RustClone<Scan<T, St, B, I>> {
+    private I iter;
     private final BiFunction<Place<St>, T, Option<B>> f;
     private St state;
-    private final Place<St> place = Place.of(() -> state, value -> state = value);
+    private Place<St> place = Place.of(() -> state, value -> state = value);
 
     /** Made by {@code scan}. Not a Rust function. */
     public Scan(I iter, St state, BiFunction<Place<St>, T, Option<B>> f) {
@@ -57,5 +57,22 @@ public final class Scan<T, St, B, I extends Iterator<T, I>> implements Iterator<
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return iter.inPlaceSource();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Scan}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Scan", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Scan<T, St, B, I> clone() {
+        try {
+            Scan<T, St, B, I> copy = (Scan<T, St, B, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            copy.state = dev.rjc.runtime.support.RustClone.value(state);
+            copy.place = Place.of(() -> copy.state, value -> copy.state = value);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

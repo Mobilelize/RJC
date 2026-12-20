@@ -19,8 +19,8 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = {"core::slice::RChunksExact", "impl core::iter::DoubleEndedIterator for core::slice::RChunksExact<'a, T>", "impl core::iter::Iterator for core::slice::RChunksExact<'a, T>", "impl core::iter::TrustedLen for core::slice::RChunksExact<'_, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
-public final class RChunksExact<S> implements DoubleEndedIterator<S, RChunksExact<S>> {
+@Rust(value = {"core::slice::RChunksExact", "impl core::iter::DoubleEndedIterator for core::slice::RChunksExact<'a, T>", "impl core::iter::Iterator for core::slice::RChunksExact<'a, T>", "impl core::iter::TrustedLen for core::slice::RChunksExact<'_, T>", "impl core::clone::Clone for core::slice::RChunksExact<'a, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+public final class RChunksExact<S> implements DoubleEndedIterator<S, RChunksExact<S>>, dev.rjc.runtime.support.RustClone<RChunksExact<S>> {
     private final SubSlice<S> slices;
     private int size;
     private int remainderStart;
@@ -73,5 +73,19 @@ public final class RChunksExact<S> implements DoubleEndedIterator<S, RChunksExac
     @Rust("#remainder")
     public S remainder() {
         return slices.range(remainderStart, remainderEnd);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::RChunksExact}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "RChunksExact", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public RChunksExact<S> clone() {
+        try {
+            RChunksExact<S> copy = (RChunksExact<S>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

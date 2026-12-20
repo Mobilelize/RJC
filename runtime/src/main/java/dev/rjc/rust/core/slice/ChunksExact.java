@@ -19,8 +19,8 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = {"core::slice::ChunksExact", "impl core::iter::DoubleEndedIterator for core::slice::ChunksExact<'a, T>", "impl core::iter::Iterator for core::slice::ChunksExact<'a, T>", "impl core::iter::TrustedLen for core::slice::ChunksExact<'_, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
-public final class ChunksExact<S> implements DoubleEndedIterator<S, ChunksExact<S>> {
+@Rust(value = {"core::slice::ChunksExact", "impl core::iter::DoubleEndedIterator for core::slice::ChunksExact<'a, T>", "impl core::iter::Iterator for core::slice::ChunksExact<'a, T>", "impl core::iter::TrustedLen for core::slice::ChunksExact<'_, T>", "impl core::clone::Clone for core::slice::ChunksExact<'_, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+public final class ChunksExact<S> implements DoubleEndedIterator<S, ChunksExact<S>>, dev.rjc.runtime.support.RustClone<ChunksExact<S>> {
     private final SubSlice<S> slices;
     private int size;
     private int remainderStart;
@@ -73,5 +73,19 @@ public final class ChunksExact<S> implements DoubleEndedIterator<S, ChunksExact<
     @Rust("#remainder")
     public S remainder() {
         return slices.range(remainderStart, remainderEnd);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::ChunksExact}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "ChunksExact", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public ChunksExact<S> clone() {
+        try {
+            ChunksExact<S> copy = (ChunksExact<S>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

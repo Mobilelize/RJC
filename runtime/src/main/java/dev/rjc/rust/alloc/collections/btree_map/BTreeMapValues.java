@@ -17,8 +17,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::btree_map::Values", "impl core::iter::Iterator for alloc::collections::btree_map::Values<'a, K, V>", "impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::Values<'a, K, V>", "impl core::iter::ExactSizeIterator for alloc::collections::btree_map::Values<'_, K, V>", "impl core::iter::FusedIterator for alloc::collections::btree_map::Values<'_, K, V>", "impl core::iter::TrustedLen for alloc::collections::btree_map::Values<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class BTreeMapValues<K, V> implements DoubleEndedIterator<V, BTreeMapValues<K, V>> {
-    private final Ends<V> ends;
+public final class BTreeMapValues<K, V> implements DoubleEndedIterator<V, BTreeMapValues<K, V>>, dev.rjc.runtime.support.RustClone<BTreeMapValues<K, V>> {
+    private Ends<V> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public BTreeMapValues(Ends<V> ends) {
@@ -64,5 +64,20 @@ public final class BTreeMapValues<K, V> implements DoubleEndedIterator<V, BTreeM
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return true;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::btree_map::Values}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BTreeMapValues", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public BTreeMapValues<K, V> clone() {
+        try {
+            BTreeMapValues<K, V> copy = (BTreeMapValues<K, V>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

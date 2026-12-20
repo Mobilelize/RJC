@@ -4,6 +4,10 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Copies of iterators, cycle, hashes (2026-12-19)
+
+`clone` of every iterator that Rust can clone except the set operations, `cycle`, and `Hash`, `Hasher`, `DefaultHasher`, `RandomState`. Tests: `RustCloneTest`, `RustHashTest`. Example: `Hashed`. The limits are in D-2026-12-19-05.
+
 ### Native maps of owned values (2026-12-19)
 
 HashMap and BTreeMap hold vectors, Strings, sets and maps in native code. Example: `MapsOfValues`. Their iterators lend the values. The limits are in D-2026-12-19-03 and -04.

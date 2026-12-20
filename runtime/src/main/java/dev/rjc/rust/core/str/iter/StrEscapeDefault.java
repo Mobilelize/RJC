@@ -12,8 +12,8 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::EscapeDefault}, which {@code escape_default} returns: the chars of a text, escaped to ASCII.
  */
-@Rust(value = {"core::str::EscapeDefault", "impl core::iter::Iterator for core::str::EscapeDefault<'a>"})
-public final class StrEscapeDefault implements Iterator<Integer, StrEscapeDefault> {
+@Rust(value = {"core::str::EscapeDefault", "impl core::iter::Iterator for core::str::EscapeDefault<'a>", "impl core::clone::Clone for core::str::EscapeDefault<'a>"})
+public final class StrEscapeDefault implements Iterator<Integer, StrEscapeDefault>, dev.rjc.runtime.support.RustClone<StrEscapeDefault> {
     private final String text;
     private int at;
     private int[] held;      // the escape being read
@@ -57,5 +57,18 @@ public final class StrEscapeDefault implements Iterator<Integer, StrEscapeDefaul
         rest.taken = taken;
         for (Option<Integer> ch = rest.next(); ch.isSome(); ch = rest.next()) shown.appendCodePoint(ch.unwrap());
         return shown.toString();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::EscapeDefault}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrEscapeDefault", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrEscapeDefault clone() {
+        try {
+            StrEscapeDefault copy = (StrEscapeDefault) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Once}, which {@code core::iter::once} returns.
  */
 @Rust(value = {"core::iter::Once", "impl core::iter::Iterator for core::iter::Once<T>", "impl core::iter::DoubleEndedIterator for core::iter::Once<T>", "impl core::iter::FusedIterator for core::iter::Once<T>", "impl core::iter::TrustedLen for core::iter::Once<T>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Once<T> implements DoubleEndedIterator<T, Once<T>> {
+public final class Once<T> implements DoubleEndedIterator<T, Once<T>>, dev.rjc.runtime.support.RustClone<Once<T>> {
     private Option<T> value;
 
     private Once(Option<T> value) {
@@ -68,5 +68,20 @@ public final class Once<T> implements DoubleEndedIterator<T, Once<T>> {
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Once")
     @Override public Option<T> nextBack() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Once}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Once", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Once<T> clone() {
+        try {
+            Once<T> copy = (Once<T>) super.clone();
+            copy.value = dev.rjc.runtime.support.RustClone.value(value);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

@@ -13,8 +13,8 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::Chars}, which {@code chars} returns: the chars of a text.
  */
-@Rust(value = {"core::str::Chars", "impl core::iter::DoubleEndedIterator for core::str::Chars<'a>", "impl core::iter::Iterator for core::str::Chars<'a>"})
-public final class StrChars implements DoubleEndedIterator<Integer, StrChars> {
+@Rust(value = {"core::str::Chars", "impl core::iter::DoubleEndedIterator for core::str::Chars<'a>", "impl core::iter::Iterator for core::str::Chars<'a>", "impl core::clone::Clone for core::str::Chars<'a>"})
+public final class StrChars implements DoubleEndedIterator<Integer, StrChars>, dev.rjc.runtime.support.RustClone<StrChars> {
     private final String text;
     private int front;
     private int back;
@@ -62,5 +62,18 @@ public final class StrChars implements DoubleEndedIterator<Integer, StrChars> {
     @Rust("#as_str")
     public String asStr() {
         return text.substring(front, back);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::Chars}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrChars", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrChars clone() {
+        try {
+            StrChars copy = (StrChars) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

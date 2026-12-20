@@ -100,7 +100,17 @@ public final class RustText {
      * pattern that is a text is searched from one end only, as in Rust, whose searcher for it is not
      * double-ended.
      */
-    public static final class Searcher {
+    public static final class Searcher implements Cloneable {
+        /** The same position again, for a clone of the iterator. */
+        @Override public Searcher clone() {
+            try {
+                Searcher copy = (Searcher) super.clone();
+                return copy;
+            } catch (CloneNotSupportedException impossible) {
+                throw new AssertionError(impossible);
+            }
+        }
+
         public final String text;
         private final String needle;                  // null for a pattern of one char
         private final Predicate<Integer> matches;     // null for a text
@@ -255,8 +265,19 @@ public final class RustText {
     }
 
     /** Rust's private {@code SplitInternal}: the parts of a text between the matches, from either end. */
-    public static final class Split {
-        private final Searcher searcher;
+    public static final class Split implements Cloneable {
+        /** The same position again, for a clone of the iterator. */
+        @Override public Split clone() {
+            try {
+                Split copy = (Split) super.clone();
+                copy.searcher = searcher.clone();
+                return copy;
+            } catch (CloneNotSupportedException impossible) {
+                throw new AssertionError(impossible);
+            }
+        }
+
+        private Searcher searcher;
         private final String text;
         private final boolean inclusive;
         private boolean trailing;          // whether an empty part at the end counts

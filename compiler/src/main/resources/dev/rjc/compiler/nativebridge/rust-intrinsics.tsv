@@ -9909,6 +9909,7 @@ dev.rjc.rust.core.iter.Iterator	mapWhile	1	true	true	ALL	__rjc_iterator_mapwhile
 dev.rjc.rust.core.iter.Iterator	filterMap	1	true	true	ALL	__rjc_iterator_filtermap	#[inline]\nfn __rjc_iterator_filtermap<I: Iterator<Item: RjcItem>, B, F: FnMut(<I::Item as RjcItem>::Java) -> Option<B>>(a0: I, mut a1: F) -> Result<core::iter::FilterMap<I, impl FnMut(I::Item) -> Option<B>>, JavaFault> {\n    __rjc_catch(move || a0.filter_map(move |item| a1(RjcItem::java(item))))\n}\n
 dev.rjc.rust.core.iter.Iterator	scan	2	true	true	ALL	__rjc_iterator_scan	#[inline]\nfn __rjc_iterator_scan<I: Iterator<Item: RjcItem>, St, B, F: FnMut(&mut St, <I::Item as RjcItem>::Java) -> Option<B>>(a0: I, a1: St, mut a2: F) -> Result<core::iter::Scan<I, St, impl FnMut(&mut St, I::Item) -> Option<B>>, JavaFault> {\n    __rjc_catch(move || a0.scan(a1, move |state, item| a2(state, RjcItem::java(item))))\n}\n
 dev.rjc.rust.core.iter.Iterator	fuse	0	true	true	ALL	__rjc_iterator_fuse	#[inline]\nfn __rjc_iterator_fuse<I: Iterator>(a0: I) -> Result<core::iter::Fuse<I>, JavaFault> {\n    __rjc_catch(move || a0.fuse())\n}\n
+dev.rjc.rust.core.iter.Iterator	cycle	0	true	true	ALL	__rjc_iterator_cycle	#[inline]\nfn __rjc_iterator_cycle<I: Iterator + Clone>(a0: I) -> Result<core::iter::Cycle<I>, JavaFault> {\n    __rjc_catch(move || a0.cycle())\n}\n
 dev.rjc.rust.core.iter.Iterator	peekable	0	true	true	ALL	__rjc_iterator_peekable	#[inline]\nfn __rjc_iterator_peekable<I: Iterator>(a0: I) -> Result<core::iter::Peekable<I>, JavaFault> {\n    __rjc_catch(move || a0.peekable())\n}\n
 dev.rjc.rust.core.iter.Iterator	eq	1	true	true	ALL	__rjc_iterator_eq	#[inline]\nfn __rjc_iterator_eq<I: Iterator<Item: RjcItem<Java: PartialEq>>, U: IntoIterator<Item: RjcItem<Java = <I::Item as RjcItem>::Java>>>(a0: I, a1: U) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.map(|item| RjcItem::java(item)).eq(a1.into_iter().map(|item| RjcItem::java(item))))\n}\n
 dev.rjc.rust.core.iter.Iterator	ne	1	true	true	ALL	__rjc_iterator_ne	#[inline]\nfn __rjc_iterator_ne<I: Iterator<Item: RjcItem<Java: PartialEq>>, U: IntoIterator<Item: RjcItem<Java = <I::Item as RjcItem>::Java>>>(a0: I, a1: U) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.map(|item| RjcItem::java(item)).ne(a1.into_iter().map(|item| RjcItem::java(item))))\n}\n
@@ -9936,6 +9937,7 @@ dev.rjc.rust.core.iter.DoubleEndedIterator	rposition	1	true	true	NONE	__rjc_doub
 dev.rjc.rust.core.iter.Iterator	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.iter.Iterator	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.iter.adapters.Skip	next	0	true	true	NONE	__rjc_skip_next	#[inline]\nfn __rjc_skip_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Cycle	next	0	true	true	NONE	__rjc_cycle_next	#[inline]\nfn __rjc_cycle_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.adapters.Take	next	0	true	true	NONE	__rjc_take_next	#[inline]\nfn __rjc_take_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.adapters.StepBy	next	0	true	true	NONE	__rjc_stepby_next	#[inline]\nfn __rjc_stepby_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.adapters.Chain	next	0	true	true	NONE	__rjc_chain_next	#[inline]\nfn __rjc_chain_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
@@ -11405,6 +11407,27 @@ dev.rjc.rust.core.fmt.Fmt	fromFn	1	false	true	NONE	__rjc_fmt_fromfn	#[inline]\nf
 dev.rjc.rust.core.fmt.Fmt	debug	1	false	true	NONE	__rjc_fmt_debug	#[inline]\nfn __rjc_fmt_debug<Shown: std::fmt::Debug>(a0: Shown) -> Result<String, JavaFault> {\n    __rjc_catch(move || format!("{:?}", a0))\n}\n
 dev.rjc.rust.core.fmt.Fmt	debugPretty	1	false	true	NONE	__rjc_fmt_debugpretty	#[inline]\nfn __rjc_fmt_debugpretty<Shown: std::fmt::Debug>(a0: Shown) -> Result<String, JavaFault> {\n    __rjc_catch(move || format!("{:#?}", a0))\n}\n
 dev.rjc.rust.core.fmt.Fmt	display	1	false	true	NONE	__rjc_fmt_display	#[inline]\nfn __rjc_fmt_display<Shown: std::fmt::Display>(a0: Shown) -> Result<String, JavaFault> {\n    __rjc_catch(move || format!("{}", a0))\n}\n
+dev.rjc.rust.core.hash.Hash	hash	2	false	true	NONE	__rjc_hash_hash	#[inline]\nfn __rjc_hash_hash<Shown: core::hash::Hash>(a0: Shown, a1: &mut std::hash::DefaultHasher) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hash::hash(&a0, a1))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	<init>	0	false	true	NONE	__rjc_defaulthasher_init	#[inline]\nfn __rjc_defaulthasher_init() -> Result<std::hash::DefaultHasher, JavaFault> {\n    __rjc_catch(move || std::hash::DefaultHasher::new())\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	default_	0	false	true	NONE	__rjc_defaulthasher_default_	#[inline]\nfn __rjc_defaulthasher_default_() -> Result<std::hash::DefaultHasher, JavaFault> {\n    __rjc_catch(move || std::hash::DefaultHasher::default())\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	clone	0	true	true	NONE	__rjc_defaulthasher_clone	#[inline]\nfn __rjc_defaulthasher_clone(a0: &std::hash::DefaultHasher) -> Result<std::hash::DefaultHasher, JavaFault> {\n    __rjc_catch(move || a0.clone())\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	finish	0	true	true	NONE	__rjc_defaulthasher_finish	#[inline]\nfn __rjc_defaulthasher_finish(a0: &std::hash::DefaultHasher) -> Result<i64, JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::finish(a0) as i64)\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	write	1	true	true	NONE	__rjc_defaulthasher_write	#[inline]\nfn __rjc_defaulthasher_write(a0: &mut std::hash::DefaultHasher, a1: &[u8]) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write(a0, a1))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeU8	1	true	true	NONE	__rjc_defaulthasher_writeu8	#[inline]\nfn __rjc_defaulthasher_writeu8(a0: &mut std::hash::DefaultHasher, a1: i8) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_u8(a0, a1 as u8))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeU16	1	true	true	NONE	__rjc_defaulthasher_writeu16	#[inline]\nfn __rjc_defaulthasher_writeu16(a0: &mut std::hash::DefaultHasher, a1: u16) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_u16(a0, a1 as u16))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeU32	1	true	true	NONE	__rjc_defaulthasher_writeu32	#[inline]\nfn __rjc_defaulthasher_writeu32(a0: &mut std::hash::DefaultHasher, a1: i32) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_u32(a0, a1 as u32))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeU64	1	true	true	NONE	__rjc_defaulthasher_writeu64	#[inline]\nfn __rjc_defaulthasher_writeu64(a0: &mut std::hash::DefaultHasher, a1: i64) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_u64(a0, a1 as u64))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeUsize	1	true	true	NONE	__rjc_defaulthasher_writeusize	#[inline]\nfn __rjc_defaulthasher_writeusize(a0: &mut std::hash::DefaultHasher, a1: i64) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_usize(a0, a1 as usize))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeI8	1	true	true	NONE	__rjc_defaulthasher_writei8	#[inline]\nfn __rjc_defaulthasher_writei8(a0: &mut std::hash::DefaultHasher, a1: i8) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_i8(a0, a1 as i8))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeI16	1	true	true	NONE	__rjc_defaulthasher_writei16	#[inline]\nfn __rjc_defaulthasher_writei16(a0: &mut std::hash::DefaultHasher, a1: i16) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_i16(a0, a1 as i16))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeI32	1	true	true	NONE	__rjc_defaulthasher_writei32	#[inline]\nfn __rjc_defaulthasher_writei32(a0: &mut std::hash::DefaultHasher, a1: i32) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_i32(a0, a1 as i32))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeI64	1	true	true	NONE	__rjc_defaulthasher_writei64	#[inline]\nfn __rjc_defaulthasher_writei64(a0: &mut std::hash::DefaultHasher, a1: i64) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_i64(a0, a1 as i64))\n}\n
+dev.rjc.rust.std.hash.DefaultHasher	writeIsize	1	true	true	NONE	__rjc_defaulthasher_writeisize	#[inline]\nfn __rjc_defaulthasher_writeisize(a0: &mut std::hash::DefaultHasher, a1: i64) -> Result<(), JavaFault> {\n    __rjc_catch(move || core::hash::Hasher::write_isize(a0, a1 as isize))\n}\n
+dev.rjc.rust.std.hash.RandomState	<init>	0	false	true	NONE	__rjc_randomstate_init	#[inline]\nfn __rjc_randomstate_init() -> Result<std::hash::RandomState, JavaFault> {\n    __rjc_catch(move || std::hash::RandomState::new())\n}\n
+dev.rjc.rust.std.hash.RandomState	default_	0	false	true	NONE	__rjc_randomstate_default_	#[inline]\nfn __rjc_randomstate_default_() -> Result<std::hash::RandomState, JavaFault> {\n    __rjc_catch(move || std::hash::RandomState::default())\n}\n
+dev.rjc.rust.std.hash.RandomState	clone	0	true	true	NONE	__rjc_randomstate_clone	#[inline]\nfn __rjc_randomstate_clone(a0: &std::hash::RandomState) -> Result<std::hash::RandomState, JavaFault> {\n    __rjc_catch(move || a0.clone())\n}\n
+dev.rjc.rust.std.hash.RandomState	buildHasher	0	true	true	NONE	__rjc_randomstate_buildhasher	#[inline]\nfn __rjc_randomstate_buildhasher(a0: &std::hash::RandomState) -> Result<std::hash::DefaultHasher, JavaFault> {\n    __rjc_catch(move || core::hash::BuildHasher::build_hasher(a0))\n}\n
+dev.rjc.rust.std.hash.RandomState	hashOne	1	true	true	NONE	__rjc_randomstate_hashone	#[inline]\nfn __rjc_randomstate_hashone<Shown: core::hash::Hash>(a0: &std::hash::RandomState, a1: Shown) -> Result<i64, JavaFault> {\n    __rjc_catch(move || core::hash::BuildHasher::hash_one(a0, &a1) as i64)\n}\n
 dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	<shrink>	-2	false	true	NONE	__rjc_shrink_deque	/// VecDeque::shrink_to on the deque's buffer as a Vec (neither conversion reallocates), with the\n/// elements where std puts them (vec_deque/mod.rs shrink_to): as_slices shows the place they wrap.\n#[allow(dead_code)]\nfn __rjc_shrink_deque<T: Copy>(deque: &mut std::collections::VecDeque<T>, least: usize) -> Result<(), JavaFault> {\n    let (capacity, length) = (deque.capacity(), deque.len());\n    let target = least.max(length);\n    if std::mem::size_of::<T>() == 0 || capacity <= target {\n        return Ok(());\n    }\n    let (front, wrapped) = (deque.as_slices().0.as_ptr() as usize, !deque.as_slices().1.is_empty());\n    let mut buffer = Vec::from(std::mem::take(deque));\n    let old = (front - buffer.as_ptr() as usize) / std::mem::size_of::<T>();\n    let head = if length == 0 {\n        0\n    } else if wrapped {\n        target - (capacity - old)\n    } else if old >= target {\n        0\n    } else {\n        old\n    };\n    let shrunk = __rjc_shrink_vec(&mut buffer, target);\n    if shrunk.is_err() || head == 0 {\n        *deque = buffer.into();\n        return shrunk;\n    }\n    // A full deque turns without moving an element, so the buffer is laid out first, turned to its\n    // head and then cut to the length. The filling stays inside the capacity.\n    let filling = buffer[0];\n    buffer.resize(target, filling);\n    buffer.rotate_right(head);\n    let mut turned = std::collections::VecDeque::from(buffer);\n    turned.rotate_left(head);\n    turned.truncate(length);\n    *deque = turned;\n    Ok(())\n}\n
 dev.rjc.rust.alloc.vec.VecI32	<shrink>	-2	false	true	NONE	__rjc_shrink_vec	/// Vec::shrink_to whose failed reallocation is a fault: std aborts the process there.\n/// It reallocates in place as std does (raw_vec shrink_unchecked), so it needs no second buffer.\n#[allow(dead_code)]\nfn __rjc_shrink_vec<T: Copy>(vector: &mut Vec<T>, least: usize) -> Result<(), JavaFault> {\n    let (capacity, target) = (vector.capacity(), least.max(vector.len()));\n    if std::mem::size_of::<T>() == 0 || capacity <= target {\n        return Ok(());\n    }\n    if target == 0 {\n        *vector = Vec::new();\n        return Ok(());\n    }\n    let layout = std::alloc::Layout::array::<T>(capacity).map_err(|_| JavaFault::Panic)?;\n    let bytes = target * std::mem::size_of::<T>();\n    let mut held = std::mem::ManuallyDrop::new(std::mem::take(vector));\n    let (old, length) = (held.as_mut_ptr(), held.len());\n    // Safety: a Vec's buffer comes from the global allocator with the layout of its capacity, which is\n    // not zero here, and `held` never frees it. `bytes` is not zero and below the old size. When\n    // realloc fails the old buffer is still valid and goes back; otherwise the new one holds the first\n    // `target` elements, of which `length` (at most `target`) are initialized.\n    unsafe {\n        let new = std::alloc::realloc(old.cast(), layout, bytes).cast::<T>();\n        if new.is_null() {\n            *vector = Vec::from_raw_parts(old, length, capacity);\n            return Err(JavaFault::OutOfMemory(bytes as i64));\n        }\n        *vector = Vec::from_raw_parts(new, length, target);\n    }\n    Ok(())\n}\n
 dev.rjc.rust.core.iter.Iterator	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	#[inline]\nfn __rjc_iterator_sizehint<I: Iterator>(a0: &I) -> Result<(i64, Option<i64>), JavaFault> {\n    __rjc_catch(move || { let (lower, upper) = a0.size_hint(); (lower as i64, upper.map(|size| size as i64)) })\n}\n
@@ -11438,6 +11461,7 @@ dev.rjc.rust.core.slice.ChunksExactMut	sizeHint	0	true	true	NONE	__rjc_iterator_
 dev.rjc.rust.core.slice.ChunksMut	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
 dev.rjc.rust.core.iter.adapters.Cloned	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
 dev.rjc.rust.core.iter.adapters.Copied	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
+dev.rjc.rust.core.iter.Cycle	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
 dev.rjc.rust.core.char_.DecodeUtf16	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
 dev.rjc.rust.core.iter.sources.Empty	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
 dev.rjc.rust.core.iter.adapters.Enumerate	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
@@ -12371,6 +12395,122 @@ dev.rjc.rust.std.collections.hash_map.HashMapU16	get<ref>	1	true	true	NONE	__rjc
 dev.rjc.rust.std.collections.hash_map.HashMapU32	get<ref>	1	true	true	NONE	__rjc_hashmapu32_get_ref	#[inline]\nfn __rjc_hashmapu32_get_ref<V>(a0: &std::collections::HashMap<u32, V>, a1: i32) -> Result<Option<&V>, JavaFault> {\n    __rjc_catch(move || std::collections::HashMap::<u32, V>::get(a0, &(a1 as u32)))\n}\n
 dev.rjc.rust.std.collections.hash_map.HashMapU64	get<ref>	1	true	true	NONE	__rjc_hashmapu64_get_ref	#[inline]\nfn __rjc_hashmapu64_get_ref<V>(a0: &std::collections::HashMap<u64, V>, a1: i64) -> Result<Option<&V>, JavaFault> {\n    __rjc_catch(move || std::collections::HashMap::<u64, V>::get(a0, &(a1 as u64)))\n}\n
 dev.rjc.rust.std.collections.hash_map.HashMapUSize	get<ref>	1	true	true	NONE	__rjc_hashmapusize_get_ref	#[inline]\nfn __rjc_hashmapusize_get_ref<V>(a0: &std::collections::HashMap<usize, V>, a1: i64) -> Result<Option<&V>, JavaFault> {\n    __rjc_catch(move || std::collections::HashMap::<usize, V>::get(a0, &(a1 as usize)))\n}\n
+dev.rjc.rust.std.path.Ancestors	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.ArrayWindows	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.ascii.AsciiEscapeDefault	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapRange	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Chain	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.ChunkBy	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.Chunks	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.ChunksExact	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Cloned	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Copied	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.Cycle	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.char_.DecodeUtf16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.sources.Empty	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Enumerate	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.EscapeAscii	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.char_.EscapeDebug	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.char_.EscapeDefault	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.char_.EscapeUnicode	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Filter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.FilterMap	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.FlatMap	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Flatten	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.sources.FromFn	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Fuse	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapKeys	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapValues	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Inspect	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterF32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterF64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterI16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.vec.IntoIterUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterF32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterF64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterI16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.iter.IterUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Map	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.MapWhile	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.sources.Once	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.sources.OnceWith	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.option.OptionIntoIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.option.OptionIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Peekable	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.RChunks	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.RChunksExact	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.RSplit	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.sources.Repeat	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.sources.RepeatN	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.sources.RepeatWith	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.result.ResultIntoIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.result.ResultIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Rev	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Scan	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Skip	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.SkipWhile	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.net.SocketAddrs	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.Split	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.SplitInclusive	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.StepBy	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrBytes	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrCharIndices	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrChars	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrEncodeUtf16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrEscapeDebug	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrEscapeDefault	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrEscapeUnicode	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrLines	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrMatchIndices	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrMatches	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrRMatchIndices	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrRMatches	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrRSplit	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrRSplitN	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrRSplitTerminator	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrSplit	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrSplitAsciiWhitespace	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrSplitInclusive	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrSplitN	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrSplitTerminator	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.iter.StrSplitWhitespace	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.sources.Successors	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Take	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.TakeWhile	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.char_.ToLowercase	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.char_.ToUppercase	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.str.Utf8Chunks	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.slice.Windows	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.core.iter.adapters.Zip	clone	0	true	true	NONE	__rjc_value_clone	
 dev.rjc.rust.core.net.AddrParseError	ne	1	true	true	NONE	__rjc_addrparseerror_ne	#[inline]\nfn __rjc_addrparseerror_ne(a0: &core::net::AddrParseError, a1: &core::net::AddrParseError) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
 dev.rjc.rust.alloc.sync.Arc	ne	1	true	true	NONE	__rjc_arc_ne	#[inline]\nfn __rjc_arc_ne<T: PartialEq>(a0: &std::sync::Arc<T>, a1: &std::sync::Arc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
 dev.rjc.rust.alloc.sync.Arc	partialCmp	1	true	true	NONE	__rjc_arc_partial_cmp	#[inline]\nfn __rjc_arc_partial_cmp<T: PartialOrd>(a0: &std::sync::Arc<T>, a1: &std::sync::Arc<T>) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n

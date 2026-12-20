@@ -12,9 +12,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::Split}, which {@code split} returns: the parts of a text between the matches of a pattern.
  */
-@Rust(value = {"core::str::Split", "impl core::iter::DoubleEndedIterator for core::str::Split<'a, P>", "impl core::iter::Iterator for core::str::Split<'a, P>"})
-public final class StrSplit implements DoubleEndedIterator<String, StrSplit> {
-    private final RustText.Split parts;
+@Rust(value = {"core::str::Split", "impl core::iter::DoubleEndedIterator for core::str::Split<'a, P>", "impl core::iter::Iterator for core::str::Split<'a, P>", "impl core::clone::Clone for core::str::Split<'a, P>"})
+public final class StrSplit implements DoubleEndedIterator<String, StrSplit>, dev.rjc.runtime.support.RustClone<StrSplit> {
+    private RustText.Split parts;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
     public StrSplit(RustText.Split parts) {
@@ -35,5 +35,19 @@ public final class StrSplit implements DoubleEndedIterator<String, StrSplit> {
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "str::Split", adapted = "for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next")
     @Override public Option<String> nextBack() {
         return Option.fromNullable(parts.nextBack());
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::Split}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrSplit", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrSplit clone() {
+        try {
+            StrSplit copy = (StrSplit) super.clone();
+            copy.parts = parts.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

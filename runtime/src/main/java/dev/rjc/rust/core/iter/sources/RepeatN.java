@@ -24,8 +24,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::RepeatN}, which {@code core::iter::repeat_n} returns.
  */
 @Rust(value = {"core::iter::RepeatN", "impl core::iter::Iterator for core::iter::RepeatN<A>", "impl core::iter::DoubleEndedIterator for core::iter::RepeatN<A>", "impl core::iter::FusedIterator for core::iter::RepeatN<A>", "impl core::iter::TrustedLen for core::iter::RepeatN<A>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class RepeatN<T> implements DoubleEndedIterator<T, RepeatN<T>> {
-    private final T element;
+public final class RepeatN<T> implements DoubleEndedIterator<T, RepeatN<T>>, dev.rjc.runtime.support.RustClone<RepeatN<T>> {
+    private T element;
     private long count;
 
     private RepeatN(T element, long count) {
@@ -70,5 +70,20 @@ public final class RepeatN<T> implements DoubleEndedIterator<T, RepeatN<T>> {
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "RepeatN")
     @Override public Option<T> nextBack() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::RepeatN}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "RepeatN", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public RepeatN<T> clone() {
+        try {
+            RepeatN<T> copy = (RepeatN<T>) super.clone();
+            copy.element = dev.rjc.runtime.support.RustClone.value(element);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

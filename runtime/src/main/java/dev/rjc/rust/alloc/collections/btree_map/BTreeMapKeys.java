@@ -17,8 +17,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::btree_map::Keys", "impl core::iter::Iterator for alloc::collections::btree_map::Keys<'a, K, V>", "impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::Keys<'a, K, V>", "impl core::iter::ExactSizeIterator for alloc::collections::btree_map::Keys<'_, K, V>", "impl core::iter::FusedIterator for alloc::collections::btree_map::Keys<'_, K, V>", "impl core::iter::TrustedLen for alloc::collections::btree_map::Keys<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class BTreeMapKeys<K, V> implements DoubleEndedIterator<K, BTreeMapKeys<K, V>> {
-    private final Ends<K> ends;
+public final class BTreeMapKeys<K, V> implements DoubleEndedIterator<K, BTreeMapKeys<K, V>>, dev.rjc.runtime.support.RustClone<BTreeMapKeys<K, V>> {
+    private Ends<K> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public BTreeMapKeys(Ends<K> ends) {
@@ -69,5 +69,20 @@ public final class BTreeMapKeys<K, V> implements DoubleEndedIterator<K, BTreeMap
     /** The order of the items: the collection's order of its keys. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ends.order();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::btree_map::Keys}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BTreeMapKeys", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public BTreeMapKeys<K, V> clone() {
+        try {
+            BTreeMapKeys<K, V> copy = (BTreeMapKeys<K, V>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

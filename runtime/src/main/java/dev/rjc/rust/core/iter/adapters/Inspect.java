@@ -23,8 +23,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Inspect}, which {@code Iterator::inspect} returns.
  */
 @Rust(value = {"core::iter::Inspect", "impl core::iter::Iterator for core::iter::Inspect<I, F>", "impl core::iter::FusedIterator for core::iter::Inspect<I, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Inspect<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Inspect<T, I>> {
-    private final I iter;
+public final class Inspect<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Inspect<T, I>>, dev.rjc.runtime.support.RustClone<Inspect<T, I>> {
+    private I iter;
     private final Consumer<T> f;
 
     /** Made by {@code inspect}. Not a Rust function. */
@@ -69,5 +69,20 @@ public final class Inspect<T, I extends Iterator<T, I>> implements DoubleEndedIt
     /** The order of the items: iter.itemOrder(). Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return iter.itemOrder();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Inspect}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Inspect", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Inspect<T, I> clone() {
+        try {
+            Inspect<T, I> copy = (Inspect<T, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

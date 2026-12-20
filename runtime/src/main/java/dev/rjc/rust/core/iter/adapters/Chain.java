@@ -25,7 +25,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Chain}, which {@code Iterator::chain} returns.
  */
 @Rust(value = {"core::iter::Chain", "impl core::iter::Iterator for core::iter::Chain<A, B>", "impl core::iter::FusedIterator for core::iter::Chain<A, B>", "impl core::iter::TrustedLen for core::iter::Chain<A, B>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> implements DoubleEndedIterator<T, Chain<T, A, B>> {
+public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> implements DoubleEndedIterator<T, Chain<T, A, B>>, dev.rjc.runtime.support.RustClone<Chain<T, A, B>> {
     private A a;
     private B b;                        // null once next_back found it empty, as in Rust
     private final boolean trusted;      // Rust's bound on both, kept when a ends
@@ -92,5 +92,21 @@ public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> 
     @Rust("core::iter::chain")
     public static <T, A extends Iterator<T, A>, B extends Iterator<T, B>> Chain<T, A, B> chain(IntoIterator<T, A> a, IntoIterator<T, B> b) {
         return new Chain<>(a.intoIter(), b.intoIter());
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Chain}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Chain", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Chain<T, A, B> clone() {
+        try {
+            Chain<T, A, B> copy = (Chain<T, A, B>) super.clone();
+            copy.a = dev.rjc.runtime.support.RustClone.of(a);
+            copy.b = dev.rjc.runtime.support.RustClone.of(b);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

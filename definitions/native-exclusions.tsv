@@ -51,6 +51,20 @@ core::fmt::Write::write_char	FmtWrite	writeChar	no native form yet
 core::fmt::Write::write_fmt	FmtWrite	writeFmt	no native form yet
 core::fmt::Write::write_str	FmtWrite	writeStr	no native form yet
 core::fmt::write	Fmt	write	no native form yet
+core::hash::Hasher::finish	Hasher	finish	no native form yet
+core::hash::Hasher::write	Hasher	write	no native form yet
+core::hash::Hasher::write_i128	Hasher	writeI128	no native form yet
+core::hash::Hasher::write_i16	Hasher	writeI16	no native form yet
+core::hash::Hasher::write_i32	Hasher	writeI32	no native form yet
+core::hash::Hasher::write_i64	Hasher	writeI64	no native form yet
+core::hash::Hasher::write_i8	Hasher	writeI8	no native form yet
+core::hash::Hasher::write_isize	Hasher	writeIsize	no native form yet
+core::hash::Hasher::write_u128	Hasher	writeU128	no native form yet
+core::hash::Hasher::write_u16	Hasher	writeU16	no native form yet
+core::hash::Hasher::write_u32	Hasher	writeU32	no native form yet
+core::hash::Hasher::write_u64	Hasher	writeU64	no native form yet
+core::hash::Hasher::write_u8	Hasher	writeU8	no native form yet
+core::hash::Hasher::write_usize	Hasher	writeUsize	no native form yet
 core::iter::IntoIterator::into_iter	IntoIterator	intoIter	the method of an interface; native code calls intoIter of the class it holds
 core::iter::IntoIterator::into_iter	Receiver	intoIter	native code starts no threads, so nobody is at the other end of a channel
 core::iter::Iterator::next	ReceiverIntoIter	next	native code starts no threads, so nobody is at the other end of a channel

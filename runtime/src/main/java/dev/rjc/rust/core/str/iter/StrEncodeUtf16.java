@@ -12,8 +12,8 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::EncodeUtf16}, which {@code encode_utf16} returns: the UTF-16 units of a text, which are those of the Java String.
  */
-@Rust(value = {"core::str::EncodeUtf16", "impl core::iter::Iterator for core::str::EncodeUtf16<'a>"})
-public final class StrEncodeUtf16 implements Iterator<Character, StrEncodeUtf16> {
+@Rust(value = {"core::str::EncodeUtf16", "impl core::iter::Iterator for core::str::EncodeUtf16<'a>", "impl core::clone::Clone for core::str::EncodeUtf16<'a>"})
+public final class StrEncodeUtf16 implements Iterator<Character, StrEncodeUtf16>, dev.rjc.runtime.support.RustClone<StrEncodeUtf16> {
     private final String text;
     private int at;
 
@@ -38,5 +38,18 @@ public final class StrEncodeUtf16 implements Iterator<Character, StrEncodeUtf16>
         int extra = at < text.length() && Character.isLowSurrogate(text.charAt(at)) ? 1 : 0;
         long bytes = RustText.bytes(text, at + extra, text.length());
         return SizeHint.of((bytes + 2) / 3 + extra, Option.some(bytes + extra));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::EncodeUtf16}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrEncodeUtf16", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrEncodeUtf16 clone() {
+        try {
+            StrEncodeUtf16 copy = (StrEncodeUtf16) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

@@ -9,7 +9,7 @@ import dev.rjc.upstream.Rust;
 
 /** Rust's {@code std::path::Iter}: the parts of a {@link Path} as names, from both ends. */
 @Rust(value = {"std::path::Iter", "impl core::iter::Iterator for std::path::Iter<'a>", "impl core::iter::DoubleEndedIterator for std::path::Iter<'a>", "impl core::clone::Clone for std::path::Iter<'a>"}, adapted = "Java has no associated type: the item type is the first type argument of Iterator")
-public final class PathIter implements DoubleEndedIterator<OsStr, PathIter> {
+public final class PathIter implements DoubleEndedIterator<OsStr, PathIter>, dev.rjc.runtime.support.RustClone<PathIter> {
     private final Components parts;
 
     PathIter(Components parts) {

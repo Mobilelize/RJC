@@ -17,9 +17,9 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::vec_deque::IntoIter", "impl core::iter::Iterator for alloc::collections::vec_deque::IntoIter<T, A>", "impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::IntoIter<T, A>", "impl core::iter::ExactSizeIterator for alloc::collections::vec_deque::IntoIter<T, A>", "impl core::iter::FusedIterator for alloc::collections::vec_deque::IntoIter<T, A>", "impl core::iter::TrustedLen for alloc::collections::vec_deque::IntoIter<T, A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class VecDequeIntoIter<T> implements DoubleEndedIterator<T, VecDequeIntoIter<T>> {
-    private final Ends<T> ends;
-    private final Object origin;
+public final class VecDequeIntoIter<T> implements DoubleEndedIterator<T, VecDequeIntoIter<T>>, dev.rjc.runtime.support.RustClone<VecDequeIntoIter<T>> {
+    private Ends<T> ends;
+    private Object origin;
 
     /** The iterator over the given ends. Not a Rust function. */
     public VecDequeIntoIter(Ends<T> ends) {
@@ -85,5 +85,24 @@ public final class VecDequeIntoIter<T> implements DoubleEndedIterator<T, VecDequ
      */
     public Object origin() {
         return origin;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::vec_deque::IntoIter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "VecDequeIntoIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public VecDequeIntoIter<T> clone() {
+        try {
+            VecDequeIntoIter<T> copy = (VecDequeIntoIter<T>) super.clone();
+            copy.ends = ends.copy(dev.rjc.runtime.support.RustClone::value);
+            copy.origin = null;
+            origin = null;
+            copy.origin = null;
+            origin = null;
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

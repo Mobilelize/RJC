@@ -13,9 +13,9 @@ import dev.rjc.rust.core.result.Result;
  * Rust's {@code core::char::DecodeUtf16}, which {@code char::decode_utf16} returns: the chars of UTF-16
  * units, with an Err for each surrogate that has no pair.
  */
-@Rust(value = {"core::char::DecodeUtf16", "impl core::iter::Iterator for core::char::DecodeUtf16<I>"}, adapted = "Java has no associated type: the item type is the first type argument of Iterator")
-public final class DecodeUtf16<I extends Iterator<Character, I>> implements Iterator<Result<Integer, DecodeUtf16Error>, DecodeUtf16<I>> {
-    private final I iter;
+@Rust(value = {"core::char::DecodeUtf16", "impl core::iter::Iterator for core::char::DecodeUtf16<I>", "impl core::clone::Clone for core::char::DecodeUtf16<I>"}, adapted = "Java has no associated type: the item type is the first type argument of Iterator")
+public final class DecodeUtf16<I extends Iterator<Character, I>> implements Iterator<Result<Integer, DecodeUtf16Error>, DecodeUtf16<I>>, dev.rjc.runtime.support.RustClone<DecodeUtf16<I>> {
+    private I iter;
     private int buffered = -1;      // a unit read ahead; -1 for none
 
     /** The chars of the units of an iterator. Not a Rust function: Char.decodeUtf16 is Rust's. */
@@ -60,5 +60,20 @@ public final class DecodeUtf16<I extends Iterator<Character, I>> implements Iter
         long more = buffered < 0 ? 0 : 1;
         long sure = buffered >= 0 && (buffered < 0xD800 || buffered > 0xDFFF || last) ? 1 : 0;
         return SizeHint.of((low >>> 1) + (low & 1) + sure, high.isSome() ? SizeHint.checkedAdd(high.unwrap(), more) : high);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::char::DecodeUtf16}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "DecodeUtf16", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public DecodeUtf16<I> clone() {
+        try {
+            DecodeUtf16<I> copy = (DecodeUtf16<I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

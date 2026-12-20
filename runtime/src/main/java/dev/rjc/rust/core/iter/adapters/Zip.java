@@ -24,9 +24,9 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Zip}, which {@code Iterator::zip} returns.
  */
 @Rust(value = {"core::iter::Zip", "impl core::iter::Iterator for core::iter::Zip<A, B>", "impl core::iter::FusedIterator for core::iter::Zip<A, B>", "impl core::iter::TrustedLen for core::iter::Zip<A, B>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>> implements Iterator<Tuple2<T, U>, Zip<T, U, A, B>> {
-    private final A a;
-    private final B b;
+public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>> implements Iterator<Tuple2<T, U>, Zip<T, U, A, B>>, dev.rjc.runtime.support.RustClone<Zip<T, U, A, B>> {
+    private A a;
+    private B b;
 
     /** Made by {@code zip}. Not a Rust function. */
     public Zip(A a, B b) {
@@ -84,5 +84,21 @@ public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>>
     @Rust("core::iter::zip")
     public static <T, U, A extends Iterator<T, A>, B extends Iterator<U, B>> Zip<T, U, A, B> zip(IntoIterator<T, A> a, IntoIterator<U, B> b) {
         return new Zip<>(a.intoIter(), b.intoIter());
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Zip}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Zip", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Zip<T, U, A, B> clone() {
+        try {
+            Zip<T, U, A, B> copy = (Zip<T, U, A, B>) super.clone();
+            copy.a = dev.rjc.runtime.support.RustClone.of(a);
+            copy.b = dev.rjc.runtime.support.RustClone.of(b);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

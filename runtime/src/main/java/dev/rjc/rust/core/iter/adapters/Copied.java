@@ -23,8 +23,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Copied}, which {@code Iterator::copied} returns.
  */
 @Rust(value = {"core::iter::Copied", "impl core::iter::Iterator for core::iter::Copied<I>", "impl core::iter::FusedIterator for core::iter::Copied<I>", "impl core::iter::TrustedLen for core::iter::Copied<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Copied<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Copied<T, I>> {
-    private final I iter;
+public final class Copied<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Copied<T, I>>, dev.rjc.runtime.support.RustClone<Copied<T, I>> {
+    private I iter;
 
     /** Made by {@code copied}. Not a Rust function. */
     public Copied(I iter) {
@@ -73,5 +73,20 @@ public final class Copied<T, I extends Iterator<T, I>> implements DoubleEndedIte
     /** The order of the items: iter.itemOrder(). Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return iter.itemOrder();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Copied}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Copied", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Copied<T, I> clone() {
+        try {
+            Copied<T, I> copy = (Copied<T, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

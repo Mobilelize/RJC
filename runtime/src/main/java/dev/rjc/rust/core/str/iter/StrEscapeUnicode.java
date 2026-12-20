@@ -12,8 +12,8 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::EscapeUnicode}, which {@code escape_unicode} returns: the escapes of a text's chars by their numbers.
  */
-@Rust(value = {"core::str::EscapeUnicode", "impl core::iter::Iterator for core::str::EscapeUnicode<'a>"})
-public final class StrEscapeUnicode implements Iterator<Integer, StrEscapeUnicode> {
+@Rust(value = {"core::str::EscapeUnicode", "impl core::iter::Iterator for core::str::EscapeUnicode<'a>", "impl core::clone::Clone for core::str::EscapeUnicode<'a>"})
+public final class StrEscapeUnicode implements Iterator<Integer, StrEscapeUnicode>, dev.rjc.runtime.support.RustClone<StrEscapeUnicode> {
     private final String text;
     private int at;
     private int[] held;      // the escape being read
@@ -57,5 +57,18 @@ public final class StrEscapeUnicode implements Iterator<Integer, StrEscapeUnicod
         rest.taken = taken;
         for (Option<Integer> ch = rest.next(); ch.isSome(); ch = rest.next()) shown.appendCodePoint(ch.unwrap());
         return shown.toString();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::EscapeUnicode}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrEscapeUnicode", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrEscapeUnicode clone() {
+        try {
+            StrEscapeUnicode copy = (StrEscapeUnicode) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

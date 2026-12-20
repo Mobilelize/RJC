@@ -10,7 +10,7 @@ import dev.rjc.upstream.Rust;
 
 /** Rust's {@code std::path::Components}: the parts of a {@link Path}, from both ends. */
 @Rust(value = {"std::path::Components", "impl core::iter::Iterator for std::path::Components<'a>", "impl core::iter::DoubleEndedIterator for std::path::Components<'a>", "impl core::clone::Clone for std::path::Components<'a>", "impl core::cmp::PartialEq for std::path::Components<'a>", "impl core::cmp::Eq for std::path::Components<'_>", "impl core::cmp::PartialOrd for std::path::Components<'a>", "impl core::cmp::Ord for std::path::Components<'_>"}, adapted = "Java has no associated type: the item type is the first type argument of Iterator")
-public final class Components implements DoubleEndedIterator<Component, Components> {
+public final class Components implements DoubleEndedIterator<Component, Components>, dev.rjc.runtime.support.RustClone<Components> {
     private final PathParts parts;
 
     Components(PathParts parts) {

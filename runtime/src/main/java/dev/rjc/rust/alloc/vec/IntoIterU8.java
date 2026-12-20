@@ -18,10 +18,10 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code alloc::vec::IntoIter<u8>}: the iterator that owns the elements of a vector,
  * which {@code Vec::into_iter} returns.
  */
-@Rust(value = {"alloc::vec::IntoIter", "impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>", "impl core::iter::Iterator for alloc::vec::IntoIter<T, A>", "impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>"}, instance = "IntoIter<u8>", adapted = "Java has no associated type: the item is the boxed element type")
-public final class IntoIterU8 implements DoubleEndedIterator<Byte, IntoIterU8> {
+@Rust(value = {"alloc::vec::IntoIter", "impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>", "impl core::iter::Iterator for alloc::vec::IntoIter<T, A>", "impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>", "impl core::clone::Clone for alloc::vec::IntoIter<T, A>"}, instance = "IntoIter<u8>", adapted = "Java has no associated type: the item is the boxed element type")
+public final class IntoIterU8 implements DoubleEndedIterator<Byte, IntoIterU8>, dev.rjc.runtime.support.RustClone<IntoIterU8> {
     // Read by Vec's from_iter, which takes the buffer back as Rust's does (package access).
-    final byte[] data;
+    byte[] data;
     int start;
     int end;
 
@@ -226,5 +226,19 @@ public final class IntoIterU8 implements DoubleEndedIterator<Byte, IntoIterU8> {
     /** The order of the items: unsigned, as Rust orders them. Not a Rust function. */
     @Override public dev.rjc.runtime.support.ItemOrder itemOrder() {
         return dev.rjc.runtime.support.ItemOrder.UNSIGNED;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::vec::IntoIter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "IntoIterU8", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public IntoIterU8 clone() {
+        try {
+            IntoIterU8 copy = (IntoIterU8) super.clone();
+            copy.data = data.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

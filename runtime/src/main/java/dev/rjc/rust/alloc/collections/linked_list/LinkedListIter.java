@@ -17,8 +17,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::linked_list::Iter", "impl core::iter::Iterator for alloc::collections::linked_list::Iter<'a, T>", "impl core::iter::DoubleEndedIterator for alloc::collections::linked_list::Iter<'a, T>", "impl core::iter::ExactSizeIterator for alloc::collections::linked_list::Iter<'_, T>", "impl core::iter::FusedIterator for alloc::collections::linked_list::Iter<'_, T>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class LinkedListIter<T> implements DoubleEndedIterator<T, LinkedListIter<T>> {
-    private final Ends<T> ends;
+public final class LinkedListIter<T> implements DoubleEndedIterator<T, LinkedListIter<T>>, dev.rjc.runtime.support.RustClone<LinkedListIter<T>> {
+    private Ends<T> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public LinkedListIter(Ends<T> ends) {
@@ -64,5 +64,20 @@ public final class LinkedListIter<T> implements DoubleEndedIterator<T, LinkedLis
     /** The order of the items: the collection's order of its elements. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ends.order();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::linked_list::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "LinkedListIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public LinkedListIter<T> clone() {
+        try {
+            LinkedListIter<T> copy = (LinkedListIter<T>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

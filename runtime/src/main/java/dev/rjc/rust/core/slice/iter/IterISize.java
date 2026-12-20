@@ -26,8 +26,8 @@ import java.util.function.Predicate;
  * {@code Iterator}, and the adapters ({@code skip}, {@code map}, {@code rev}, ...), come from
  * {@code Iterator} and {@code DoubleEndedIterator}.
  */
-@Rust(value = {"core::slice::Iter", "impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>", "impl core::iter::Iterator for core::slice::Iter<'a, T>", "impl core::iter::ExactSizeIterator for core::slice::Iter<'_, T>", "impl core::iter::TrustedLen for core::slice::Iter<'_, T>"}, instance = "Iter<isize>")
-public final class IterISize implements DoubleEndedIterator<Long, IterISize> {
+@Rust(value = {"core::slice::Iter", "impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>", "impl core::iter::Iterator for core::slice::Iter<'a, T>", "impl core::iter::ExactSizeIterator for core::slice::Iter<'_, T>", "impl core::iter::TrustedLen for core::slice::Iter<'_, T>", "impl core::clone::Clone for core::slice::Iter<'_, T>"}, instance = "Iter<isize>")
+public final class IterISize implements DoubleEndedIterator<Long, IterISize>, dev.rjc.runtime.support.RustClone<IterISize> {
     private final long[] data;
     private int start;
     private int end;
@@ -308,5 +308,18 @@ public final class IterISize implements DoubleEndedIterator<Long, IterISize> {
             last = value;
         }
         return true;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "IterISize", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public IterISize clone() {
+        try {
+            IterISize copy = (IterISize) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

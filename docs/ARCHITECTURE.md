@@ -333,6 +333,21 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-19-05 — Copies of iterators, cycle, and Rust's hashes
+
+- **`clone` of iterators:** every iterator class whose Rust type is Clone has it, by one rule (`generate_traits.cloned_iterators`): Java's shallow copy, then a copy of each field that moves
+  (an inner iterator, the ends of a collection, a peeked item). The ends of a collection are read into an array that both then walk (`Ends.copy`): the first clone
+  costs a step for each item left. `RustClone` is what an adapter asks of its inner iterator.
+- **`cycle`** keeps a copy and makes another whenever the items end, as Rust's.
+- **Hashes:** `Hash`, `Hasher`, `DefaultHasher` and `RandomState`. `Hash.hash(value, hasher)` writes what Rust's type writes (`support/hash/Hashes`), and `DefaultHasher` is SipHash-1-3 with
+  Rust's fixed keys (`Sip13`), so the JVM, native code and a Rust program get one number. Rust does not promise that number for other releases. A record hashes as `#[derive(Hash)]` does,
+  in native code by an `impl Hash` of its struct. A class of the program implements `Hash`, or `Hasher`, on the JVM.
+- **Limits:** two copies share a lambda, where Rust copies the closure and what it holds. In native code a chain with a lambda in it has no clone (E0277: the wrapper's closure
+  type does not say Clone): write `cycle()` before `map`. The set operations (union, ...) have no clone. Not hashed in Java: paths, OsString, CString and other small types. Native
+  code has DefaultHasher and RandomState alone, no hasher of the program. `hash_slice`, `BuildHasherDefault` and a HashMap with another hasher have no form.
+- **Checked:** `RustCloneTest`, 245 cases, and `RustHashTest`, 46 cases, equal to rustc. Examples `values/Hashed` and `records/RecordPrinting` the same on plain Java, FFM and JNI on
+  Java 8; of 8 small programs 3 gave plain Java's result, 4 were refused by rustc and one did not compile as Java. No speed was measured.
+
 ### D-2026-12-19-04 — Iterators that lend values Rust does not copy
 
 - **Decision:** `values`, `iter` and `range` of a native map work for vectors, Strings, sets and maps too: their items are Rust's `&V` and `(K, &V)`.

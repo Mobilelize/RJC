@@ -32,8 +32,8 @@ public final class Ends<T> {
     /** An end that has not read its next item yet: items are read only when Rust's next would read them. */
     private static final Object UNREAD = new Object();
 
-    private final Iterator<? extends T> front;
-    private final Iterator<? extends T> back;
+    private Iterator<? extends T> front;
+    private Iterator<? extends T> back;
     private long remaining;             // -1: not counted
     private LongSupplier size;          // the collection's own count, for a popped sequence
     private Object frontTaken = NOTHING;
@@ -48,6 +48,26 @@ public final class Ends<T> {
     public static <T> Ends<T> ordered(ItemOrder order, Ends<T> ends) {
         ends.order = order;
         return ends;
+    }
+
+    /**
+     * The same items again, for a clone of the iterator. What is left is read into an array that both then walk: the
+     * collection does not change while its iterator is in use, so reading ahead is not seen. {@code value} makes the copy's
+     * item: the item itself for an iterator that borrows its collection, a clone for one that owns the items.
+     */
+    @SuppressWarnings("unchecked")
+    public Ends<T> copy(Function<T, T> value) {
+        var items = new java.util.ArrayList<T>();
+        for (Object item = front(); item != NOTHING; item = front()) items.add((T) item);
+        var copied = new java.util.ArrayList<T>();
+        for (T item : items) copied.add(value.apply(item));
+        Ends<T> same = indexed(items::get, 0, items.size());
+        front = same.front;
+        back = same.back;
+        remaining = items.size();
+        size = null;
+        done = false;
+        return ordered(order, indexed(copied::get, 0, copied.size()));
     }
 
     /** The order of the collection's elements or keys. */

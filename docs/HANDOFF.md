@@ -11,10 +11,11 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
   with two fixes: support classes missing from native JARs (`NativeJarPackager.withReferences`) and `java.lang.Record` on Java 8 and 11 (`ClassDowngrade.withoutRecord`).
   Native maps of vectors, Strings and other owned values (D-2026-12-19-03): row `get<ref>`, `NativeIr.RustValue.lentOption`, example `collections/MapsOfValues`.
   Iterators that lend such values (D-2026-12-19-04): `RjcRead` in generate_iter.py, `NativeIr.RustValue.lentItem`.
+  Clone of iterators, cycle, hashes (D-2026-12-19-05): `generate_traits.cloned_iterators`, `generate_hashing.py`, `runtime/support/hash`, example `values/Hashed`.
 - The work map is `docs/map/`: start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
-- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-04) passed: 585 tests, 0 failed, 3m 23s. After it only documentation changed.
+- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s. After it only documentation changed.
   The socket case "zero and late" connects to 192.0.2.1; it failed on 2026-12-18 while a VPN (NordLynx) answered that address.
-- 12,560 members can be called from native code. Every function that the generated Java classes provide has a
+- 12,700 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
 - Not run yet: files, sockets and programs on Unix, symbolic links (Windows wants a privilege).
 - No speed was measured in the rounds of 2026-12-16.

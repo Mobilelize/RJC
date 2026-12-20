@@ -19,8 +19,8 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = {"core::slice::RSplit", "impl core::iter::DoubleEndedIterator for core::slice::RSplit<'a, T, P>", "impl core::iter::Iterator for core::slice::RSplit<'a, T, P>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
-public final class RSplit<S> implements DoubleEndedIterator<S, RSplit<S>> {
+@Rust(value = {"core::slice::RSplit", "impl core::iter::DoubleEndedIterator for core::slice::RSplit<'a, T, P>", "impl core::iter::Iterator for core::slice::RSplit<'a, T, P>", "impl core::clone::Clone for core::slice::RSplit<'_, T, P>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+public final class RSplit<S> implements DoubleEndedIterator<S, RSplit<S>>, dev.rjc.runtime.support.RustClone<RSplit<S>> {
     private final SubSlice<S> slices;
     private IntPredicate pred;
     private boolean finished;
@@ -73,5 +73,19 @@ public final class RSplit<S> implements DoubleEndedIterator<S, RSplit<S>> {
         if (finished) return Option.none();
         finished = true;
         return Option.some(slices.range(start, end));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::RSplit}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "RSplit", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public RSplit<S> clone() {
+        try {
+            RSplit<S> copy = (RSplit<S>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

@@ -19,8 +19,8 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = {"core::slice::Chunks", "impl core::iter::DoubleEndedIterator for core::slice::Chunks<'a, T>", "impl core::iter::Iterator for core::slice::Chunks<'a, T>", "impl core::iter::TrustedLen for core::slice::Chunks<'_, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
-public final class Chunks<S> implements DoubleEndedIterator<S, Chunks<S>> {
+@Rust(value = {"core::slice::Chunks", "impl core::iter::DoubleEndedIterator for core::slice::Chunks<'a, T>", "impl core::iter::Iterator for core::slice::Chunks<'a, T>", "impl core::iter::TrustedLen for core::slice::Chunks<'_, T>", "impl core::clone::Clone for core::slice::Chunks<'_, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+public final class Chunks<S> implements DoubleEndedIterator<S, Chunks<S>>, dev.rjc.runtime.support.RustClone<Chunks<S>> {
     private final SubSlice<S> slices;
     private int size;
     private int start;
@@ -68,5 +68,19 @@ public final class Chunks<S> implements DoubleEndedIterator<S, Chunks<S>> {
         S part = slices.range(end - n, end);
         end -= n;
         return Option.some(part);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::Chunks}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Chunks", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Chunks<S> clone() {
+        try {
+            Chunks<S> copy = (Chunks<S>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

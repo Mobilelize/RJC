@@ -16,8 +16,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"std::collections::hash_set::Iter", "impl core::iter::Iterator for std::collections::hash_set::Iter<'a, K>", "impl core::iter::ExactSizeIterator for std::collections::hash_set::Iter<'_, K>", "impl core::iter::FusedIterator for std::collections::hash_set::Iter<'_, K>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class HashSetIter<T> implements Iterator<T, HashSetIter<T>> {
-    private final Ends<T> ends;
+public final class HashSetIter<T> implements Iterator<T, HashSetIter<T>>, dev.rjc.runtime.support.RustClone<HashSetIter<T>> {
+    private Ends<T> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public HashSetIter(Ends<T> ends) {
@@ -53,5 +53,20 @@ public final class HashSetIter<T> implements Iterator<T, HashSetIter<T>> {
     /** The order of the items: the collection's order of its elements. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ends.order();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code std::collections::hash_set::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "HashSetIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public HashSetIter<T> clone() {
+        try {
+            HashSetIter<T> copy = (HashSetIter<T>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

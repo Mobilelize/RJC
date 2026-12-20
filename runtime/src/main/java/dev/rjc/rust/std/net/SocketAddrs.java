@@ -11,7 +11,7 @@ import java.util.List;
  * The addresses that {@link ToSocketAddrs} finds: Rust's {@code std::vec::IntoIter<SocketAddr>}.
  */
 @Rust(value = {"alloc::vec::IntoIter", "impl core::iter::Iterator for alloc::vec::IntoIter<T, A>"}, adapted = "Java has no associated type: the item type is the first type argument of Iterator")
-public final class SocketAddrs implements Iterator<SocketAddr, SocketAddrs> {
+public final class SocketAddrs implements Iterator<SocketAddr, SocketAddrs>, dev.rjc.runtime.support.RustClone<SocketAddrs> {
     private final List<SocketAddr> addresses;
     private int at;
 
@@ -25,5 +25,18 @@ public final class SocketAddrs implements Iterator<SocketAddr, SocketAddrs> {
     @Rust(value = "core::iter::Iterator::next", part = "alloc::vec::IntoIter")
     @Override public Option<SocketAddr> next() {
         return at == addresses.size() ? Option.none() : Option.some(addresses.get(at++));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::vec::IntoIter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "SocketAddrs", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public SocketAddrs clone() {
+        try {
+            SocketAddrs copy = (SocketAddrs) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

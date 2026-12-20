@@ -50,7 +50,6 @@ import java.util.function.Supplier;
  */
 @Rust(value = {"core::iter::Iterator", "core::iter::Iterator::Item"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type",
       missing = {"#collect: B: FromIterator, chosen by the type the result goes to, which Java does not infer from; each collection's fromIter takes the iterator",
-                 "#cycle: Self: Clone: Cycle starts again from a copy of the iterator, and the Java iterators have no clone yet",
                  "#partition: B: Default + Extend, chosen by the type the result goes to, as for collect; filter keeps one of the two halves",
                  "#unzip: FromA and FromB: Default + Extend, chosen by the type the result goes to, as for collect"})
 public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S> {
@@ -514,6 +513,15 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
     @Rust("core::iter::Iterator::skip")
     default Skip<T, S> skip(long n) {
         return new Skip<>(self(), n);
+    }
+
+    /**
+     * {@code core::iter::Iterator::cycle}.
+     * <p>Rust moves the iterator into the result; here the result reads from it.
+     */
+    @Rust("core::iter::Iterator::cycle")
+    default Cycle<T, S> cycle() {
+        return new Cycle<>(self());
     }
 
     /**

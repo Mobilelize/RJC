@@ -10,8 +10,8 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code core::str::Utf8Chunks}, which {@code utf8_chunks} of a {@code &[u8]} returns: the runs of
  * valid UTF-8 in the bytes, each with the invalid bytes after it.
  */
-@Rust(value = {"core::str::Utf8Chunks", "impl core::iter::Iterator for core::str::Utf8Chunks<'a>"})
-public final class Utf8Chunks implements Iterator<Utf8Chunk, Utf8Chunks> {
+@Rust(value = {"core::str::Utf8Chunks", "impl core::iter::Iterator for core::str::Utf8Chunks<'a>", "impl core::clone::Clone for core::str::Utf8Chunks<'a>"})
+public final class Utf8Chunks implements Iterator<Utf8Chunk, Utf8Chunks>, dev.rjc.runtime.support.RustClone<Utf8Chunks> {
     private final byte[] data;
     private int start;
     private final int end;
@@ -37,5 +37,18 @@ public final class Utf8Chunks implements Iterator<Utf8Chunk, Utf8Chunks> {
                 new SliceU8(data, invalid, next - invalid));
         start = next;
         return Option.some(chunk);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::Utf8Chunks}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Utf8Chunks", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public Utf8Chunks clone() {
+        try {
+            Utf8Chunks copy = (Utf8Chunks) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

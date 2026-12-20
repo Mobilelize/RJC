@@ -17,8 +17,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::btree_map::Iter", "impl core::iter::Iterator for alloc::collections::btree_map::Iter<'a, K, V>", "impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::Iter<'a, K, V>", "impl core::iter::ExactSizeIterator for alloc::collections::btree_map::Iter<'_, K, V>", "impl core::iter::FusedIterator for alloc::collections::btree_map::Iter<'_, K, V>", "impl core::iter::TrustedLen for alloc::collections::btree_map::Iter<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class BTreeMapIter<K, V> implements DoubleEndedIterator<Tuple2<K, V>, BTreeMapIter<K, V>> {
-    private final Ends<Tuple2<K, V>> ends;
+public final class BTreeMapIter<K, V> implements DoubleEndedIterator<Tuple2<K, V>, BTreeMapIter<K, V>>, dev.rjc.runtime.support.RustClone<BTreeMapIter<K, V>> {
+    private Ends<Tuple2<K, V>> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public BTreeMapIter(Ends<Tuple2<K, V>> ends) {
@@ -69,5 +69,20 @@ public final class BTreeMapIter<K, V> implements DoubleEndedIterator<Tuple2<K, V
     /** The order of the items: the collection's order of its keys. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ItemOrder.pair(ends.order(), ItemOrder.JAVA);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::btree_map::Iter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BTreeMapIter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public BTreeMapIter<K, V> clone() {
+        try {
+            BTreeMapIter<K, V> copy = (BTreeMapIter<K, V>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

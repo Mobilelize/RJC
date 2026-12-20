@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::OnceWith}, which {@code core::iter::once_with} returns.
  */
 @Rust(value = {"core::iter::OnceWith", "impl core::iter::Iterator for core::iter::OnceWith<F>", "impl core::iter::DoubleEndedIterator for core::iter::OnceWith<F>", "impl core::iter::FusedIterator for core::iter::OnceWith<F>", "impl core::iter::TrustedLen for core::iter::OnceWith<F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class OnceWith<T> implements DoubleEndedIterator<T, OnceWith<T>> {
+public final class OnceWith<T> implements DoubleEndedIterator<T, OnceWith<T>>, dev.rjc.runtime.support.RustClone<OnceWith<T>> {
     private Supplier<T> make;      // null once called
 
     private OnceWith(Supplier<T> make) {
@@ -69,5 +69,19 @@ public final class OnceWith<T> implements DoubleEndedIterator<T, OnceWith<T>> {
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "OnceWith")
     @Override public Option<T> nextBack() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::OnceWith}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "OnceWith", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public OnceWith<T> clone() {
+        try {
+            OnceWith<T> copy = (OnceWith<T>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

@@ -24,8 +24,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Filter}, which {@code Iterator::filter} returns.
  */
 @Rust(value = {"core::iter::Filter", "impl core::iter::Iterator for core::iter::Filter<I, P>", "impl core::iter::FusedIterator for core::iter::Filter<I, P>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Filter<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Filter<T, I>> {
-    private final I iter;
+public final class Filter<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Filter<T, I>>, dev.rjc.runtime.support.RustClone<Filter<T, I>> {
+    private I iter;
     private final Predicate<T> predicate;
 
     /** Made by {@code filter}. Not a Rust function. */
@@ -67,5 +67,20 @@ public final class Filter<T, I extends Iterator<T, I>> implements DoubleEndedIte
     /** The order of the items: iter.itemOrder(). Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return iter.itemOrder();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Filter}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Filter", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Filter<T, I> clone() {
+        try {
+            Filter<T, I> copy = (Filter<T, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

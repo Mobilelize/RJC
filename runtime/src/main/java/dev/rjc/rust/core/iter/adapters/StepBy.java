@@ -25,8 +25,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::StepBy}, which {@code Iterator::step_by} returns.
  */
 @Rust(value = {"core::iter::StepBy", "impl core::iter::Iterator for core::iter::StepBy<I>", "impl core::iter::TrustedLen for core::iter::StepBy<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class StepBy<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, StepBy<T, I>> {
-    private final I iter;
+public final class StepBy<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, StepBy<T, I>>, dev.rjc.runtime.support.RustClone<StepBy<T, I>> {
+    private I iter;
     private final long step;
     private boolean first = true;
 
@@ -78,5 +78,20 @@ public final class StepBy<T, I extends Iterator<T, I>> implements DoubleEndedIte
     /** The order of the items: iter.itemOrder(). Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return iter.itemOrder();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::StepBy}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StepBy", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public StepBy<T, I> clone() {
+        try {
+            StepBy<T, I> copy = (StepBy<T, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

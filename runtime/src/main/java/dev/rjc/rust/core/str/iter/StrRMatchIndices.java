@@ -12,9 +12,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::RMatchIndices}, which {@code rmatch_indices} returns: the matches of {@link StrMatchIndices} from the last.
  */
-@Rust(value = {"core::str::RMatchIndices", "impl core::iter::DoubleEndedIterator for core::str::RMatchIndices<'a, P>", "impl core::iter::Iterator for core::str::RMatchIndices<'a, P>"})
-public final class StrRMatchIndices implements DoubleEndedIterator<Tuple2<Long, String>, StrRMatchIndices> {
-    private final RustText.Searcher pattern;
+@Rust(value = {"core::str::RMatchIndices", "impl core::iter::DoubleEndedIterator for core::str::RMatchIndices<'a, P>", "impl core::iter::Iterator for core::str::RMatchIndices<'a, P>", "impl core::clone::Clone for core::str::RMatchIndices<'a, P>"})
+public final class StrRMatchIndices implements DoubleEndedIterator<Tuple2<Long, String>, StrRMatchIndices>, dev.rjc.runtime.support.RustClone<StrRMatchIndices> {
+    private RustText.Searcher pattern;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
     public StrRMatchIndices(RustText.Searcher pattern) {
@@ -35,5 +35,19 @@ public final class StrRMatchIndices implements DoubleEndedIterator<Tuple2<Long, 
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "str::RMatchIndices", adapted = "for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next")
     @Override public Option<Tuple2<Long, String>> nextBack() {
         return pattern.next() ? Option.some(new Tuple2<>(pattern.position(), pattern.part())) : Option.none();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::RMatchIndices}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrRMatchIndices", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrRMatchIndices clone() {
+        try {
+            StrRMatchIndices copy = (StrRMatchIndices) super.clone();
+            copy.pattern = pattern.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

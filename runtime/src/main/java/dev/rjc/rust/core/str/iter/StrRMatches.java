@@ -11,9 +11,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::RMatches}, which {@code rmatches} returns: the matches of a pattern from the last.
  */
-@Rust(value = {"core::str::RMatches", "impl core::iter::DoubleEndedIterator for core::str::RMatches<'a, P>", "impl core::iter::Iterator for core::str::RMatches<'a, P>"})
-public final class StrRMatches implements DoubleEndedIterator<String, StrRMatches> {
-    private final RustText.Searcher pattern;
+@Rust(value = {"core::str::RMatches", "impl core::iter::DoubleEndedIterator for core::str::RMatches<'a, P>", "impl core::iter::Iterator for core::str::RMatches<'a, P>", "impl core::clone::Clone for core::str::RMatches<'a, P>"})
+public final class StrRMatches implements DoubleEndedIterator<String, StrRMatches>, dev.rjc.runtime.support.RustClone<StrRMatches> {
+    private RustText.Searcher pattern;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
     public StrRMatches(RustText.Searcher pattern) {
@@ -34,5 +34,19 @@ public final class StrRMatches implements DoubleEndedIterator<String, StrRMatche
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "str::RMatches", adapted = "for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next")
     @Override public Option<String> nextBack() {
         return pattern.next() ? Option.some(pattern.part()) : Option.none();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::RMatches}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrRMatches", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrRMatches clone() {
+        try {
+            StrRMatches copy = (StrRMatches) super.clone();
+            copy.pattern = pattern.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

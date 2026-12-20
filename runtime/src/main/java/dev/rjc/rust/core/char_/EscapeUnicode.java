@@ -12,8 +12,8 @@ import dev.rjc.upstream.Rust;
  * A Rust {@code char} is carried as an {@code int} code point. {@link #toString} is Rust's Display:
  * the chars that are left.
  */
-@Rust(value = {"core::char::EscapeUnicode", "impl core::iter::Iterator for core::char::EscapeUnicode", "impl core::iter::ExactSizeIterator for core::char::EscapeUnicode"})
-public final class EscapeUnicode implements Iterator<Integer, EscapeUnicode> {
+@Rust(value = {"core::char::EscapeUnicode", "impl core::iter::Iterator for core::char::EscapeUnicode", "impl core::iter::ExactSizeIterator for core::char::EscapeUnicode", "impl core::clone::Clone for core::char::EscapeUnicode"})
+public final class EscapeUnicode implements Iterator<Integer, EscapeUnicode>, dev.rjc.runtime.support.RustClone<EscapeUnicode> {
     private final int[] chars;
     private int start;
     private int end;
@@ -60,5 +60,18 @@ public final class EscapeUnicode implements Iterator<Integer, EscapeUnicode> {
     /** The chars that are left, as Rust's {@code Display} prints them. */
     @Override public String toString() {
         return new String(chars, start, end - start);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::char::EscapeUnicode}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "EscapeUnicode", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public EscapeUnicode clone() {
+        try {
+            EscapeUnicode copy = (EscapeUnicode) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

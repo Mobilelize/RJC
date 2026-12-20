@@ -49,6 +49,7 @@ Every safe stable member of Vec with a Java form is provided.
 `ports --missing all` (2026-12-15) runs the same classification over every Rust type with a Java
 class. 46 types have stable members without one, 346 members in all:
 
+- Copies, cycle and hashes (D-2026-12-19-05), rust-src 1.94.1: core/src/iter/adapters/cycle.rs, core/src/hash/{mod,sip}.rs, std/src/hash/random.rs, core/src/net/ip_addr.rs (Hash).
 - Iterators that lend (D-2026-12-19-04): no upstream source beyond the item types of std::collections iterators; rustc 1.94.1 checks the loans.
 - Maps of owned values (D-2026-12-19-03): no upstream source beyond the signatures of std; rustc 1.94.1 checks the loans and moves (E0382, E0502, E0277).
 - Copying and comparing (D-2026-12-19-02), rust-src 1.94.1: core/src/cmp.rs (what Ord and PartialOrd provide), core/src/clone.rs, alloc/src/collections/*, std/src/collections/hash/*; hashbrown 0.16.1 for the capacity of a cloned table.

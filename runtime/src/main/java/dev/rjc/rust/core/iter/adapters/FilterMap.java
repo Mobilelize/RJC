@@ -24,8 +24,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::FilterMap}, which {@code Iterator::filter_map} returns.
  */
 @Rust(value = {"core::iter::FilterMap", "impl core::iter::Iterator for core::iter::FilterMap<I, F>", "impl core::iter::FusedIterator for core::iter::FilterMap<I, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class FilterMap<T, B, I extends Iterator<T, I>> implements DoubleEndedIterator<B, FilterMap<T, B, I>> {
-    private final I iter;
+public final class FilterMap<T, B, I extends Iterator<T, I>> implements DoubleEndedIterator<B, FilterMap<T, B, I>>, dev.rjc.runtime.support.RustClone<FilterMap<T, B, I>> {
+    private I iter;
     private final Function<T, Option<B>> f;
 
     /** Made by {@code filter_map}. Not a Rust function. */
@@ -67,5 +67,20 @@ public final class FilterMap<T, B, I extends Iterator<T, I>> implements DoubleEn
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return iter.inPlaceSource();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::FilterMap}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "FilterMap", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public FilterMap<T, B, I> clone() {
+        try {
+            FilterMap<T, B, I> copy = (FilterMap<T, B, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

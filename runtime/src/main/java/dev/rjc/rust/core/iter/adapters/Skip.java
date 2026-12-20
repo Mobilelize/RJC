@@ -24,8 +24,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Skip}, which {@code Iterator::skip} returns.
  */
 @Rust(value = {"core::iter::Skip", "impl core::iter::Iterator for core::iter::Skip<I>", "impl core::iter::FusedIterator for core::iter::Skip<I>", "impl core::iter::TrustedLen for core::iter::Skip<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Skip<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Skip<T, I>> {
-    private final I iter;
+public final class Skip<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Skip<T, I>>, dev.rjc.runtime.support.RustClone<Skip<T, I>> {
+    private I iter;
     private long n;
 
     /** Made by {@code skip}. Not a Rust function. */
@@ -82,5 +82,20 @@ public final class Skip<T, I extends Iterator<T, I>> implements DoubleEndedItera
     /** The order of the items: iter.itemOrder(). Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return iter.itemOrder();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Skip}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Skip", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Skip<T, I> clone() {
+        try {
+            Skip<T, I> copy = (Skip<T, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

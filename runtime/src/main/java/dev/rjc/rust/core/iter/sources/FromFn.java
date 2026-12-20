@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::FromFn}, which {@code core::iter::from_fn} returns.
  */
 @Rust(value = {"core::iter::FromFn", "impl core::iter::Iterator for core::iter::FromFn<F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class FromFn<T> implements Iterator<T, FromFn<T>> {
+public final class FromFn<T> implements Iterator<T, FromFn<T>>, dev.rjc.runtime.support.RustClone<FromFn<T>> {
     private final Supplier<Option<T>> f;
 
     private FromFn(Supplier<Option<T>> f) {
@@ -42,5 +42,19 @@ public final class FromFn<T> implements Iterator<T, FromFn<T>> {
     @Rust(value = "core::iter::Iterator::next", part = "FromFn")
     @Override public Option<T> next() {
         return f.get();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::FromFn}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "FromFn", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public FromFn<T> clone() {
+        try {
+            FromFn<T> copy = (FromFn<T>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

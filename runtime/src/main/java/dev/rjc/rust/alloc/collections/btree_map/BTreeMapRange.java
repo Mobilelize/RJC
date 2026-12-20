@@ -16,8 +16,8 @@ import dev.rjc.upstream.Rust;
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
 @Rust(value = {"alloc::collections::btree_map::Range", "impl core::iter::Iterator for alloc::collections::btree_map::Range<'a, K, V>", "impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::Range<'a, K, V>", "impl core::iter::FusedIterator for alloc::collections::btree_map::Range<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
-public final class BTreeMapRange<K, V> implements DoubleEndedIterator<Tuple2<K, V>, BTreeMapRange<K, V>> {
-    private final Ends<Tuple2<K, V>> ends;
+public final class BTreeMapRange<K, V> implements DoubleEndedIterator<Tuple2<K, V>, BTreeMapRange<K, V>>, dev.rjc.runtime.support.RustClone<BTreeMapRange<K, V>> {
+    private Ends<Tuple2<K, V>> ends;
 
     /** The iterator over the given ends. Not a Rust function. */
     public BTreeMapRange(Ends<Tuple2<K, V>> ends) {
@@ -47,5 +47,20 @@ public final class BTreeMapRange<K, V> implements DoubleEndedIterator<Tuple2<K, 
     /** The order of the items: the collection's order of its keys. Not a Rust function. */
     @Override public ItemOrder itemOrder() {
         return ItemOrder.pair(ends.order(), ItemOrder.JAVA);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code alloc::collections::btree_map::Range}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BTreeMapRange", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public BTreeMapRange<K, V> clone() {
+        try {
+            BTreeMapRange<K, V> copy = (BTreeMapRange<K, V>) super.clone();
+            copy.ends = ends.copy(item -> item);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

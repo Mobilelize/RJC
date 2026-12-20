@@ -14,8 +14,8 @@ import dev.rjc.upstream.Rust;
  * A Rust {@code char} is carried as an {@code int} code point. {@link #toString} is Rust's Display:
  * the chars that are left.
  */
-@Rust(value = {"core::char::ToLowercase", "impl core::iter::DoubleEndedIterator for core::char::ToLowercase", "impl core::iter::Iterator for core::char::ToLowercase", "impl core::iter::ExactSizeIterator for core::char::ToLowercase", "impl core::iter::TrustedLen for core::char::ToLowercase"})
-public final class ToLowercase implements DoubleEndedIterator<Integer, ToLowercase> {
+@Rust(value = {"core::char::ToLowercase", "impl core::iter::DoubleEndedIterator for core::char::ToLowercase", "impl core::iter::Iterator for core::char::ToLowercase", "impl core::iter::ExactSizeIterator for core::char::ToLowercase", "impl core::iter::TrustedLen for core::char::ToLowercase", "impl core::clone::Clone for core::char::ToLowercase"})
+public final class ToLowercase implements DoubleEndedIterator<Integer, ToLowercase>, dev.rjc.runtime.support.RustClone<ToLowercase> {
     private final int[] chars;
     private int start;
     private int end;
@@ -168,5 +168,18 @@ public final class ToLowercase implements DoubleEndedIterator<Integer, ToLowerca
     /** The chars that are left, as Rust's {@code Display} prints them. */
     @Override public String toString() {
         return new String(chars, start, end - start);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::char::ToLowercase}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "ToLowercase", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public ToLowercase clone() {
+        try {
+            ToLowercase copy = (ToLowercase) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

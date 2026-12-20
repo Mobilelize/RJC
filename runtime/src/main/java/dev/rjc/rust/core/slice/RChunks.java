@@ -19,8 +19,8 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = {"core::slice::RChunks", "impl core::iter::DoubleEndedIterator for core::slice::RChunks<'a, T>", "impl core::iter::Iterator for core::slice::RChunks<'a, T>", "impl core::iter::TrustedLen for core::slice::RChunks<'_, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
-public final class RChunks<S> implements DoubleEndedIterator<S, RChunks<S>> {
+@Rust(value = {"core::slice::RChunks", "impl core::iter::DoubleEndedIterator for core::slice::RChunks<'a, T>", "impl core::iter::Iterator for core::slice::RChunks<'a, T>", "impl core::iter::TrustedLen for core::slice::RChunks<'_, T>", "impl core::clone::Clone for core::slice::RChunks<'_, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+public final class RChunks<S> implements DoubleEndedIterator<S, RChunks<S>>, dev.rjc.runtime.support.RustClone<RChunks<S>> {
     private final SubSlice<S> slices;
     private int size;
     private int start;
@@ -68,5 +68,19 @@ public final class RChunks<S> implements DoubleEndedIterator<S, RChunks<S>> {
         S part = slices.range(start, start + n);
         start += n;
         return Option.some(part);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::RChunks}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "RChunks", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public RChunks<S> clone() {
+        try {
+            RChunks<S> copy = (RChunks<S>) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

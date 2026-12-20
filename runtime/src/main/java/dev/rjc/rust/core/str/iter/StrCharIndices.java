@@ -13,8 +13,8 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::CharIndices}, which {@code char_indices} returns: the chars of a text, each with its byte position.
  */
-@Rust(value = {"core::str::CharIndices", "impl core::iter::DoubleEndedIterator for core::str::CharIndices<'a>", "impl core::iter::Iterator for core::str::CharIndices<'a>"})
-public final class StrCharIndices implements DoubleEndedIterator<Tuple2<Long, Integer>, StrCharIndices> {
+@Rust(value = {"core::str::CharIndices", "impl core::iter::DoubleEndedIterator for core::str::CharIndices<'a>", "impl core::iter::Iterator for core::str::CharIndices<'a>", "impl core::clone::Clone for core::str::CharIndices<'a>"})
+public final class StrCharIndices implements DoubleEndedIterator<Tuple2<Long, Integer>, StrCharIndices>, dev.rjc.runtime.support.RustClone<StrCharIndices> {
     private final String text;
     private int front;
     private int back;
@@ -78,5 +78,18 @@ public final class StrCharIndices implements DoubleEndedIterator<Tuple2<Long, In
     @Rust("#offset")
     public long offset() {
         return offset;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::CharIndices}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrCharIndices", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrCharIndices clone() {
+        try {
+            StrCharIndices copy = (StrCharIndices) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

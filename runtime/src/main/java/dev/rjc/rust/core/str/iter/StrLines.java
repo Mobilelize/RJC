@@ -12,9 +12,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::Lines}, which {@code lines} returns: the lines of a text without their ends, {@code \n} or {@code \r\n}.
  */
-@Rust(value = {"core::str::Lines", "impl core::iter::DoubleEndedIterator for core::str::Lines<'a>", "impl core::iter::Iterator for core::str::Lines<'a>"})
-public final class StrLines implements DoubleEndedIterator<String, StrLines> {
-    private final RustText.Split parts;
+@Rust(value = {"core::str::Lines", "impl core::iter::DoubleEndedIterator for core::str::Lines<'a>", "impl core::iter::Iterator for core::str::Lines<'a>", "impl core::clone::Clone for core::str::Lines<'a>"})
+public final class StrLines implements DoubleEndedIterator<String, StrLines>, dev.rjc.runtime.support.RustClone<StrLines> {
+    private RustText.Split parts;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
     public StrLines(RustText.Split parts) {
@@ -41,5 +41,19 @@ public final class StrLines implements DoubleEndedIterator<String, StrLines> {
         if (line == null) return Option.none();
         if (!line.endsWith("\n")) return Option.some(line);
         return Option.some(line.substring(0, line.length() - (line.endsWith("\r\n") ? 2 : 1)));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::Lines}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrLines", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrLines clone() {
+        try {
+            StrLines copy = (StrLines) super.clone();
+            copy.parts = parts.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

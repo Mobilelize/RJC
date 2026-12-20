@@ -2,7 +2,7 @@
 
 # Trait methods per type
 
-2005 pairs of a type and a trait method that native code could call but Java has no method for yet. 1833 have none on purpose.
+1881 pairs of a type and a trait method that native code could call but Java has no method for yet. 1831 have none on purpose.
 
 Marks: see [INDEX](INDEX.md#marks).
 
@@ -416,146 +416,18 @@ Methods: fmt
 - [ ] `u8` 1: fmt
 - [ ] `usize` 1: fmt
 
-## `core::iter::Iterator` — 165 in 9 types + T1 done (D-2026-12-18-03). T1b done: 15 adapters walk from the back (D-2026-12-19-01). Left: Zip from the back; a few classes that do not implement the Java Iterator.
+## `core::iter::Iterator` — 151 in 8 types + T1 done (D-2026-12-18-03). T1b done: 15 adapters walk from the back (D-2026-12-19-01). Left: Zip from the back; a few classes that do not implement the Java Iterator.
 
-Methods: by_ref cloned cmp copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable rev size_hint skip step_by take
+Methods: by_ref cloned cmp copied count cycle enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable rev size_hint skip step_by take
 
-- [ ] `alloc::boxed::Box` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `alloc::boxed::Box` 22: by_ref cloned copied count cycle enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
 - [ ] `alloc::vec::IntoIter` 1: rev
-- [ ] `core::array::IntoIter` 27: ALL
-- [ ] `core::iter::Cycle` 20: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable size_hint skip step_by take
+- [ ] `core::array::IntoIter` 28: ALL
 - [ ] `core::iter::Zip` 1: rev
-- [ ] `core::ops::RangeFrom` 26: by_ref cloned cmp copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable size_hint skip step_by take
-- [ ] `core::str::LinesAny` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
-- [ ] `std::env::Args` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
-- [ ] `std::env::ArgsOs` 27: ALL
-
-## `core::clone::Clone` — 122 in 122 types + T2 done for collections and values (D-2026-12-19-02). Left: iterators, which cycle needs.
-
-Methods: clone
-
-- [ ] `alloc::borrow::Cow` 1: clone
-- [ ] `alloc::collections::TryReserveError` 1: clone
-- [ ] `alloc::collections::binary_heap::IntoIter` 1: clone
-- [ ] `alloc::collections::binary_heap::Iter` 1: clone
-- [ ] `alloc::collections::btree_map::Iter` 1: clone
-- [ ] `alloc::collections::btree_map::Keys` 1: clone
-- [ ] `alloc::collections::btree_map::Range` 1: clone
-- [ ] `alloc::collections::btree_map::Values` 1: clone
-- [ ] `alloc::collections::btree_set::Difference` 1: clone
-- [ ] `alloc::collections::btree_set::Intersection` 1: clone
-- [ ] `alloc::collections::btree_set::Iter` 1: clone
-- [ ] `alloc::collections::btree_set::Range` 1: clone
-- [ ] `alloc::collections::btree_set::SymmetricDifference` 1: clone
-- [ ] `alloc::collections::btree_set::Union` 1: clone
-- [ ] `alloc::collections::linked_list::IntoIter` 1: clone
-- [ ] `alloc::collections::linked_list::Iter` 1: clone
-- [ ] `alloc::collections::vec_deque::IntoIter` 1: clone
-- [ ] `alloc::collections::vec_deque::Iter` 1: clone
-- [ ] `alloc::ffi::FromVecWithNulError` 1: clone
-- [ ] `alloc::ffi::IntoStringError` 1: clone
-- [ ] `alloc::ffi::NulError` 1: clone
-- [ ] `alloc::string::FromUtf8Error` 1: clone
-- [ ] `alloc::vec::IntoIter` 1: clone
-- [ ] `core::array::IntoIter` 1: clone
-- [ ] `core::ascii::EscapeDefault` 1: clone
-- [ ] `core::cell::Cell` 1: clone
-- [ ] `core::cell::OnceCell` 1: clone
-- [ ] `core::char::DecodeUtf16` 1: clone
-- [ ] `core::char::EscapeDebug` 1: clone
-- [ ] `core::char::EscapeDefault` 1: clone
-- [ ] `core::char::EscapeUnicode` 1: clone
-- [ ] `core::char::ToLowercase` 1: clone
-- [ ] `core::char::ToUppercase` 1: clone
-- [ ] `core::future::Pending` 1: clone
-- [ ] `core::future::Ready` 1: clone
-- [ ] `core::hash::BuildHasherDefault` 1: clone
-- [ ] `core::hash::SipHasher` 1: clone
-- [ ] `core::iter::Chain` 1: clone
-- [ ] `core::iter::Cloned` 1: clone
-- [ ] `core::iter::Copied` 1: clone
-- [ ] `core::iter::Cycle` 1: clone
-- [ ] `core::iter::Empty` 1: clone
-- [ ] `core::iter::Enumerate` 1: clone
-- [ ] `core::iter::Filter` 1: clone
-- [ ] `core::iter::FilterMap` 1: clone
-- [ ] `core::iter::FlatMap` 1: clone
-- [ ] `core::iter::Flatten` 1: clone
-- [ ] `core::iter::FromFn` 1: clone
-- [ ] `core::iter::Fuse` 1: clone
-- [ ] `core::iter::Inspect` 1: clone
-- [ ] `core::iter::Map` 1: clone
-- [ ] `core::iter::MapWhile` 1: clone
-- [ ] `core::iter::Once` 1: clone
-- [ ] `core::iter::OnceWith` 1: clone
-- [ ] `core::iter::Peekable` 1: clone
-- [ ] `core::iter::Repeat` 1: clone
-- [ ] `core::iter::RepeatN` 1: clone
-- [ ] `core::iter::Rev` 1: clone
-- [ ] `core::iter::Scan` 1: clone
-- [ ] `core::iter::Skip` 1: clone
-- [ ] `core::iter::SkipWhile` 1: clone
-- [ ] `core::iter::StepBy` 1: clone
-- [ ] `core::iter::Successors` 1: clone
-- [ ] `core::iter::Take` 1: clone
-- [ ] `core::iter::TakeWhile` 1: clone
-- [ ] `core::iter::Zip` 1: clone
-- [ ] `core::net::AddrParseError` 1: clone
-- [ ] `core::num::ParseIntError` 1: clone
-- [ ] `core::ops::RangeFrom` 1: clone
-- [ ] `core::option::IntoIter` 1: clone
-- [ ] `core::option::Iter` 1: clone
-- [ ] `core::result::IntoIter` 1: clone
-- [ ] `core::result::Iter` 1: clone
-- [ ] `core::slice::ArrayWindows` 1: clone
-- [ ] `core::slice::ChunkBy` 1: clone
-- [ ] `core::slice::Chunks` 1: clone
-- [ ] `core::slice::ChunksExact` 1: clone
-- [ ] `core::slice::EscapeAscii` 1: clone
-- [ ] `core::slice::GetDisjointMutError` 1: clone
-- [ ] `core::slice::Iter` 1: clone
-- [ ] `core::slice::RChunks` 1: clone
-- [ ] `core::slice::RChunksExact` 1: clone
-- [ ] `core::slice::RSplit` 1: clone
-- [ ] `core::slice::Split` 1: clone
-- [ ] `core::slice::SplitInclusive` 1: clone
-- [ ] `core::slice::Windows` 1: clone
-- [ ] `core::str::Bytes` 1: clone
-- [ ] `core::str::CharIndices` 1: clone
-- [ ] `core::str::Chars` 1: clone
-- [ ] `core::str::EncodeUtf16` 1: clone
-- [ ] `core::str::EscapeDebug` 1: clone
-- [ ] `core::str::EscapeDefault` 1: clone
-- [ ] `core::str::EscapeUnicode` 1: clone
-- [ ] `core::str::Lines` 1: clone
-- [ ] `core::str::LinesAny` 1: clone
-- [ ] `core::str::MatchIndices` 1: clone
-- [ ] `core::str::Matches` 1: clone
-- [ ] `core::str::RMatchIndices` 1: clone
-- [ ] `core::str::RMatches` 1: clone
-- [ ] `core::str::RSplit` 1: clone
-- [ ] `core::str::RSplitN` 1: clone
-- [ ] `core::str::RSplitTerminator` 1: clone
-- [ ] `core::str::Split` 1: clone
-- [ ] `core::str::SplitAsciiWhitespace` 1: clone
-- [ ] `core::str::SplitInclusive` 1: clone
-- [ ] `core::str::SplitN` 1: clone
-- [ ] `core::str::SplitTerminator` 1: clone
-- [ ] `core::str::SplitWhitespace` 1: clone
-- [ ] `core::str::Utf8Chunk` 1: clone
-- [ ] `core::str::Utf8Chunks` 1: clone
-- [ ] `core::task::Waker` 1: clone
-- [ ] `std::collections::hash_map::Iter` 1: clone
-- [ ] `std::collections::hash_map::Keys` 1: clone
-- [ ] `std::collections::hash_map::Values` 1: clone
-- [ ] `std::collections::hash_set::Difference` 1: clone
-- [ ] `std::collections::hash_set::Intersection` 1: clone
-- [ ] `std::collections::hash_set::Iter` 1: clone
-- [ ] `std::collections::hash_set::SymmetricDifference` 1: clone
-- [ ] `std::collections::hash_set::Union` 1: clone
-- [ ] `std::env::VarError` 1: clone
-- [ ] `std::hash::DefaultHasher` 1: clone
-- [ ] `std::hash::RandomState` 1: clone
+- [ ] `core::ops::RangeFrom` 27: by_ref cloned cmp copied count cycle enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable size_hint skip step_by take
+- [ ] `core::str::LinesAny` 22: by_ref cloned copied count cycle enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `std::env::Args` 22: by_ref cloned copied count cycle enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `std::env::ArgsOs` 28: ALL
 
 ## `core::cmp::PartialOrd` — 105 in 21 types
 
@@ -738,7 +610,7 @@ Methods: eq ne
 - [ ] `std::path::Path` 2: eq ne
 - [ ] `std::path::PathBuf` 2: eq ne
 
-## `core::default::Default` — 91 in 91 types
+## `core::default::Default` — 89 in 89 types
 
 Methods: default
 
@@ -822,8 +694,6 @@ Methods: default
 - [ ] `std::collections::hash_set::Iter` 1: default
 - [ ] `std::ffi::OsString` 1: default
 - [ ] `std::fs::FileTimes` 1: default
-- [ ] `std::hash::DefaultHasher` 1: default
-- [ ] `std::hash::RandomState` 1: default
 - [ ] `std::io::Cursor` 1: default
 - [ ] `std::io::Empty` 1: default
 - [ ] `std::io::Sink` 1: default
@@ -941,14 +811,6 @@ Methods: hash
 - [ ] `u8` 1: hash
 - [ ] `usize` 1: hash
 
-## `core::hash::Hasher` — 42 in 3 types
-
-Methods: finish write write_i128 write_i16 write_i32 write_i64 write_i8 write_isize write_u128 write_u16 write_u32 write_u64 write_u8 write_usize
-
-- [ ] `alloc::boxed::Box` 14: ALL
-- [ ] `core::hash::SipHasher` 14: ALL
-- [ ] `std::hash::DefaultHasher` 14: ALL
-
 ## `core::convert::From` — 32 in 32 types
 
 Methods: from
@@ -1021,6 +883,47 @@ Methods: len
 - [ ] `core::slice::Windows` 1: len
 - [ ] `std::env::Args` 1: len
 - [ ] `std::env::ArgsOs` 1: len
+
+## `core::clone::Clone` — 29 in 29 types + T2 done for collections and values (D-2026-12-19-02) and iterators (D-2026-12-19-05). Left: set operations, small types.
+
+Methods: clone
+
+- [ ] `alloc::borrow::Cow` 1: clone
+- [ ] `alloc::collections::TryReserveError` 1: clone
+- [ ] `alloc::collections::btree_set::Difference` 1: clone
+- [ ] `alloc::collections::btree_set::Intersection` 1: clone
+- [ ] `alloc::collections::btree_set::SymmetricDifference` 1: clone
+- [ ] `alloc::collections::btree_set::Union` 1: clone
+- [ ] `alloc::ffi::FromVecWithNulError` 1: clone
+- [ ] `alloc::ffi::IntoStringError` 1: clone
+- [ ] `alloc::ffi::NulError` 1: clone
+- [ ] `alloc::string::FromUtf8Error` 1: clone
+- [ ] `core::array::IntoIter` 1: clone
+- [ ] `core::cell::Cell` 1: clone
+- [ ] `core::cell::OnceCell` 1: clone
+- [ ] `core::future::Pending` 1: clone
+- [ ] `core::future::Ready` 1: clone
+- [ ] `core::hash::BuildHasherDefault` 1: clone
+- [ ] `core::hash::SipHasher` 1: clone
+- [ ] `core::net::AddrParseError` 1: clone
+- [ ] `core::num::ParseIntError` 1: clone
+- [ ] `core::ops::RangeFrom` 1: clone
+- [ ] `core::slice::GetDisjointMutError` 1: clone
+- [ ] `core::str::LinesAny` 1: clone
+- [ ] `core::str::Utf8Chunk` 1: clone
+- [ ] `core::task::Waker` 1: clone
+- [ ] `std::collections::hash_set::Difference` 1: clone
+- [ ] `std::collections::hash_set::Intersection` 1: clone
+- [ ] `std::collections::hash_set::SymmetricDifference` 1: clone
+- [ ] `std::collections::hash_set::Union` 1: clone
+- [ ] `std::env::VarError` 1: clone
+
+## `core::hash::Hasher` — 28 in 2 types
+
+Methods: finish write write_i128 write_i16 write_i32 write_i64 write_i8 write_isize write_u128 write_u16 write_u32 write_u64 write_u8 write_usize
+
+- [ ] `alloc::boxed::Box` 14: ALL
+- [ ] `core::hash::SipHasher` 14: ALL
 
 ## `core::ops::Drop` — 26 in 26 types
 
@@ -1365,13 +1268,6 @@ Methods: add_assign
 - [ ] `std::time::Instant` 1: add_assign
 - [ ] `std::time::SystemTime` 1: add_assign
 
-## `core::hash::BuildHasher` — 3 in 2 types
-
-Methods: build_hasher hash_one
-
-- [ ] `core::hash::BuildHasherDefault` 2: build_hasher hash_one
-- [ ] `std::hash::RandomState` 1: hash_one
-
 ## `core::ops::Index` — 3 in 3 types
 
 Methods: index
@@ -1401,6 +1297,12 @@ Methods: write_char
 
 - [ ] `alloc::string::String` 1: write_char
 - [ ] `std::ffi::OsString` 1: write_char
+
+## `core::hash::BuildHasher` — 2 in 1 types
+
+Methods: build_hasher hash_one
+
+- [ ] `core::hash::BuildHasherDefault` 2: build_hasher hash_one
 
 ## `core::ops::BitAndAssign` — 2 in 2 types
 

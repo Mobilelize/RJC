@@ -15,8 +15,8 @@ import dev.rjc.upstream.Rust;
  * byte's escape. Its name here tells it from {@code core::char::EscapeDefault}. {@link #toString} is
  * Rust's Display: the bytes that are left, which are ASCII.
  */
-@Rust(value = {"core::ascii::EscapeDefault", "impl core::iter::DoubleEndedIterator for core::ascii::EscapeDefault", "impl core::iter::Iterator for core::ascii::EscapeDefault", "impl core::iter::ExactSizeIterator for core::ascii::EscapeDefault"})
-public final class AsciiEscapeDefault implements DoubleEndedIterator<Byte, AsciiEscapeDefault> {
+@Rust(value = {"core::ascii::EscapeDefault", "impl core::iter::DoubleEndedIterator for core::ascii::EscapeDefault", "impl core::iter::Iterator for core::ascii::EscapeDefault", "impl core::iter::ExactSizeIterator for core::ascii::EscapeDefault", "impl core::clone::Clone for core::ascii::EscapeDefault"})
+public final class AsciiEscapeDefault implements DoubleEndedIterator<Byte, AsciiEscapeDefault>, dev.rjc.runtime.support.RustClone<AsciiEscapeDefault> {
     private static final String HEX = "0123456789abcdef";
     private final byte[] bytes;
     private int start;
@@ -75,5 +75,18 @@ public final class AsciiEscapeDefault implements DoubleEndedIterator<Byte, Ascii
         var text = new StringBuilder();
         for (int index = start; index < end; index++) text.append((char) bytes[index]);
         return text.toString();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::ascii::EscapeDefault}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "AsciiEscapeDefault", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public AsciiEscapeDefault clone() {
+        try {
+            AsciiEscapeDefault copy = (AsciiEscapeDefault) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

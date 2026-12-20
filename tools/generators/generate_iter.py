@@ -27,7 +27,6 @@ ITEM = "Java has no associated type: the item type is the type parameter T, and 
 # Not provided yet: name -> what it waits for (written into Iterator's @Rust(missing)).
 MISSING = {"#collect": "B: FromIterator, chosen by the type the result goes to, which Java does not infer from; "
                        "each collection's fromIter takes the iterator",
-           "#cycle": "Self: Clone: Cycle starts again from a copy of the iterator, and the Java iterators have no clone yet",
            "#partition": "B: Default + Extend, chosen by the type the result goes to, as for collect; filter keeps one of the two halves",
            "#unzip": "FromA and FromB: Default + Extend, chosen by the type the result goes to, as for collect"}
 MOVED = "Rust moves the iterator into the result; here the result reads from it"
@@ -189,6 +188,13 @@ ADAPTERS = [
             n = 0;
             return iter.nth(first);
         }
+        return iter.next();"""),
+    # cycle.rs: a copy of the iterator is kept, and another made of it whenever the items end.
+    Adapter("cycle", "Cycle", "I extends Iterator<T, I>", "Cycle<T, S> cycle()", "new Cycle<>(self())",
+            "private final I orig;\n    private I iter;", "Cycle(I iter) {\n        this.orig = dev.rjc.runtime.support.RustClone.of(iter);\n        this.iter = iter;\n    }",
+            """Option<T> item = iter.next();
+        if (item.isSome()) return item;
+        iter = dev.rjc.runtime.support.RustClone.of(orig);
         return iter.next();"""),
     Adapter("take", "Take", "I extends Iterator<T, I>", "Take<T, S> take(long n)", "new Take<>(self(), n)",
             "private final I iter;\n    private long n;", "Take(I iter, long n) {\n        this.iter = iter;\n        this.n = n;\n    }",
@@ -444,6 +450,9 @@ FLAT_HINT = """var front = current == null ? SizeHint.exact(0) : current.sizeHin
         Option<Long> upper = empty && front._1().isSome() && rear._1().isSome() ? SizeHint.checkedAdd(front._1().unwrap(), rear._1().unwrap()) : Option.none();
         return SizeHint.of(SizeHint.saturatingAdd(front._0(), rear._0()), upper);"""
 HINTS = {
+    "Cycle": """var hint = orig.sizeHint();
+        boolean ended = hint._0() == 0 && hint._1().isSome() && hint._1().unwrap() == 0;
+        return ended ? SizeHint.exact(0) : SizeHint.of(hint._0() == 0 ? 0 : -1L, Option.none());""",
     "Skip": """var hint = iter.sizeHint();
         return SizeHint.of(SizeHint.saturatingSub(hint._0(), n), hint._1().map(upper -> SizeHint.saturatingSub(upper, n)));""",
     "Take": """if (n == 0) return SizeHint.exact(0);
@@ -1007,7 +1016,7 @@ def back_method(adapter):
 # The adapters whose items are the items of their inner iterators, or pairs of them, order them as those do (ItemOrder).
 # The others make new items in Java code: Java values, ordered as such.
 ORDER_OF = {**{name: "iter.itemOrder()" for name in ("Skip", "Take", "StepBy", "Filter", "Copied", "Cloned", "TakeWhile",
-                                                      "SkipWhile", "Fuse", "Inspect", "Peekable")},
+                                                      "SkipWhile", "Fuse", "Inspect", "Peekable", "Cycle")},
             "Chain": "(a != null ? a : (Iterator<T, ?>) b).itemOrder()", "Enumerate": "ItemOrder.pair(ItemOrder.JAVA, iter.itemOrder())",
             "Zip": "ItemOrder.pair(a.itemOrder(), b.itemOrder())"}
 
@@ -1681,6 +1690,7 @@ CARRY = ".map(|item| RjcItem::java(item))"
 # Java class -> (Rust type, the value a local starts with); {n} is the n-th Java type argument.
 NATIVE_TYPES = {
     "Skip": ("core::iter::Skip<{1}>", "Iterator::skip({1}, 0)"),
+    "Cycle": ("core::iter::Cycle<{1}>", "Iterator::cycle({1})"),
     "Take": ("core::iter::Take<{1}>", "Iterator::take({1}, 0)"),
     "StepBy": ("core::iter::StepBy<{1}>", "Iterator::step_by({1}, 1)"),
     "Chain": ("core::iter::Chain<{1}, {2}>", "Iterator::chain({1}, {2})"),
@@ -1785,6 +1795,7 @@ NATIVE_ITERATOR.update({
              "core::iter::Scan<I, St, impl FnMut(&mut St, I::Item) -> Option<B>>",
              "a0.scan(a1, move |state, item| a2(state, RjcItem::java(item)))"),
     "fuse": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Fuse<I>", "a0.fuse()"),
+    "cycle": (0, True, ["I: Iterator + Clone"], ["a0: I"], "core::iter::Cycle<I>", "a0.cycle()"),
     "peekable": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Peekable<I>", "a0.peekable()"),
 })
 # Items compare by their Java values, as RustItems compares them on the JVM: a view of a slice by

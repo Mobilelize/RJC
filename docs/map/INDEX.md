@@ -17,15 +17,15 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 
 ## Totals
 
-- Rust 1.94.1 functions: 19898. Done 3539, open 816, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
-- Stable on every target: 4196. With a Java signature today: 3428; of those native-ready 3103, done 2960.
-- Trait methods per type: 6610 done, 1833 none on purpose, 2005 open ([traits](traits.md)).
+- Rust 1.94.1 functions: 19898. Done 3559, open 796, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
+- Stable on every target: 4196. With a Java signature today: 3429; of those native-ready 3104, done 2979.
+- Trait methods per type: 6904 done, 1831 none on purpose, 1881 open ([traits](traits.md)).
 
 ## Order: rules that unlock most
 
 - [ ] B01* unsafe functions: verified safety conditions: blocks 260, unlocks 122 ? unsafe fns need stated, proven safety conditions (AGENTS safety rule 4); most are processor intrinsics. Pick safe wrappers Rust itself offers first.
 - [ ] B02* raw pointers: blocks 151, unlocks 118 + raw pointers: many rows are as_ptr/from_raw pairs; a Java form may be an opaque handle with no arithmetic, never a long address.
-- [ ] B03* a Java class for a Rust type: blocks 126, unlocks 105 + a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
+- [ ] B03* a Java class for a Rust type: blocks 125, unlocks 104 + a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
 - [ ] B04 associated types (the implementor fixes them): blocks 98, unlocks 88 + associated types: as_deref of Option/Result needs Deref targets (String to str, Vec to slice); one rule in rust_signature.
 - [ ] B05 methods of the primitive type slice: blocks 131, unlocks 77 + methods of slice: rows the slice generator does not reach yet; check generate_slice NOT_NATIVE first.
 - [ ] B06 methods of the primitive type pointer: blocks 78, unlocks 76
@@ -130,11 +130,11 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 - [~] `core::ffi`: 7 done, 1 open, 3 unsafe — [port-core-small.md](port-core-small.md)
 - [~] `core::fmt`: 44 done, 8 open, 0 unsafe — [port-core-fmt.md](port-core-fmt.md)
 - [ ] `core::future`: 0 done, 7 open, 0 unsafe — [port-core-small.md](port-core-small.md)
-- [ ] `core::hash`: 0 done, 19 open, 0 unsafe — [port-core-small.md](port-core-small.md)
+- [~] `core::hash`: 17 done, 2 open, 0 unsafe — [port-core-small.md](port-core-small.md)
 - [~] `core::hint`: 3 done, 0 open, 2 unsafe — [port-core-small.md](port-core-small.md)
 - [ ] `core::intrinsics`: 0 done, 165 open, 136 unsafe — [port-core-intrinsics.md](port-core-intrinsics.md)
 - [ ] `core::io`: 0 done, 17 open, 4 unsafe — [port-core-small.md](port-core-small.md)
-- [~] `core::iter`: 84 done, 9 open, 2 unsafe — [port-core-iter.md](port-core-iter.md)
+- [~] `core::iter`: 85 done, 8 open, 2 unsafe — [port-core-iter.md](port-core-iter.md)
 - [ ] `core::marker`: 0 done, 8 open, 0 unsafe — [port-core-small.md](port-core-small.md)
 - [~] `core::mem`: 8 done, 15 open, 10 unsafe — [port-core-small.md](port-core-small.md)
 - [x] `core::net`: 56 done, 0 open, 0 unsafe — [port-core-small.md](port-core-small.md)
@@ -165,7 +165,7 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 - [-] `std::error`: 0 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [~] `std::ffi`: 28 done, 3 open, 2 unsafe — [port-std-small.md](port-std-small.md)
 - [x] `std::fs`: 68 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
-- [ ] `std::hash`: 0 done, 2 open, 0 unsafe — [port-std-small.md](port-std-small.md)
+- [x] `std::hash`: 2 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [~] `std::io`: 88 done, 11 open, 0 unsafe — [port-std-io.md](port-std-io.md)
 - [x] `std::net`: 58 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [ ] `std::os`: 0 done, 0 open, 10 unsafe — [port-std-os.md](port-std-os.md)

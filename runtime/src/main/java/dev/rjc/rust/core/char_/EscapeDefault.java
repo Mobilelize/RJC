@@ -12,8 +12,8 @@ import dev.rjc.upstream.Rust;
  * A Rust {@code char} is carried as an {@code int} code point. {@link #toString} is Rust's Display:
  * the chars that are left.
  */
-@Rust(value = {"core::char::EscapeDefault", "impl core::iter::Iterator for core::char::EscapeDefault", "impl core::iter::ExactSizeIterator for core::char::EscapeDefault"})
-public final class EscapeDefault implements Iterator<Integer, EscapeDefault> {
+@Rust(value = {"core::char::EscapeDefault", "impl core::iter::Iterator for core::char::EscapeDefault", "impl core::iter::ExactSizeIterator for core::char::EscapeDefault", "impl core::clone::Clone for core::char::EscapeDefault"})
+public final class EscapeDefault implements Iterator<Integer, EscapeDefault>, dev.rjc.runtime.support.RustClone<EscapeDefault> {
     private final int[] chars;
     private int start;
     private int end;
@@ -65,5 +65,18 @@ public final class EscapeDefault implements Iterator<Integer, EscapeDefault> {
     /** The chars that are left, as Rust's {@code Display} prints them. */
     @Override public String toString() {
         return new String(chars, start, end - start);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::char::EscapeDefault}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "EscapeDefault", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public EscapeDefault clone() {
+        try {
+            EscapeDefault copy = (EscapeDefault) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

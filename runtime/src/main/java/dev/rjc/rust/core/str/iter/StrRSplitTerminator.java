@@ -12,9 +12,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::RSplitTerminator}, which {@code rsplit_terminator} returns: the parts of {@link StrSplitTerminator} from the last.
  */
-@Rust(value = {"core::str::RSplitTerminator", "impl core::iter::DoubleEndedIterator for core::str::RSplitTerminator<'a, P>", "impl core::iter::Iterator for core::str::RSplitTerminator<'a, P>"})
-public final class StrRSplitTerminator implements DoubleEndedIterator<String, StrRSplitTerminator> {
-    private final RustText.Split parts;
+@Rust(value = {"core::str::RSplitTerminator", "impl core::iter::DoubleEndedIterator for core::str::RSplitTerminator<'a, P>", "impl core::iter::Iterator for core::str::RSplitTerminator<'a, P>", "impl core::clone::Clone for core::str::RSplitTerminator<'a, P>"})
+public final class StrRSplitTerminator implements DoubleEndedIterator<String, StrRSplitTerminator>, dev.rjc.runtime.support.RustClone<StrRSplitTerminator> {
+    private RustText.Split parts;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
     public StrRSplitTerminator(RustText.Split parts) {
@@ -35,5 +35,19 @@ public final class StrRSplitTerminator implements DoubleEndedIterator<String, St
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "str::RSplitTerminator", adapted = "for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next")
     @Override public Option<String> nextBack() {
         return Option.fromNullable(parts.next());
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::RSplitTerminator}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrRSplitTerminator", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrRSplitTerminator clone() {
+        try {
+            StrRSplitTerminator copy = (StrRSplitTerminator) super.clone();
+            copy.parts = parts.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

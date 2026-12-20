@@ -23,8 +23,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Map}, which {@code Iterator::map} returns.
  */
 @Rust(value = {"core::iter::Map", "impl core::iter::Iterator for core::iter::Map<I, F>", "impl core::iter::FusedIterator for core::iter::Map<I, F>", "impl core::iter::TrustedLen for core::iter::Map<I, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Map<T, B, I extends Iterator<T, I>> implements DoubleEndedIterator<B, Map<T, B, I>> {
-    private final I iter;
+public final class Map<T, B, I extends Iterator<T, I>> implements DoubleEndedIterator<B, Map<T, B, I>>, dev.rjc.runtime.support.RustClone<Map<T, B, I>> {
+    private I iter;
     private final Function<T, B> f;
 
     /** Made by {@code map}. Not a Rust function. */
@@ -70,5 +70,20 @@ public final class Map<T, B, I extends Iterator<T, I>> implements DoubleEndedIte
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return iter.inPlaceSource();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::Map}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Map", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public Map<T, B, I> clone() {
+        try {
+            Map<T, B, I> copy = (Map<T, B, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

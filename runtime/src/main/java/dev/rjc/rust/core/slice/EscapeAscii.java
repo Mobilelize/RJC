@@ -14,8 +14,8 @@ import dev.rjc.upstream.Rust;
  * escapes of the slice's bytes one after the other, read from either end as they are asked for.
  * {@link #toString} is Rust's Display: the bytes that are left, which are ASCII.
  */
-@Rust(value = {"core::slice::EscapeAscii", "impl core::iter::DoubleEndedIterator for core::slice::EscapeAscii<'a>", "impl core::iter::Iterator for core::slice::EscapeAscii<'a>"})
-public final class EscapeAscii implements DoubleEndedIterator<Byte, EscapeAscii> {
+@Rust(value = {"core::slice::EscapeAscii", "impl core::iter::DoubleEndedIterator for core::slice::EscapeAscii<'a>", "impl core::iter::Iterator for core::slice::EscapeAscii<'a>", "impl core::clone::Clone for core::slice::EscapeAscii<'a>"})
+public final class EscapeAscii implements DoubleEndedIterator<Byte, EscapeAscii>, dev.rjc.runtime.support.RustClone<EscapeAscii> {
     private final byte[] data;
     private int start;
     private int end;
@@ -85,5 +85,20 @@ public final class EscapeAscii implements DoubleEndedIterator<Byte, EscapeAscii>
         for (int index = start; index < end; index++) text.append(new AsciiEscapeDefault(data[index]));
         if (back != null) text.append(back);
         return text.toString();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::slice::EscapeAscii}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "EscapeAscii", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public EscapeAscii clone() {
+        try {
+            EscapeAscii copy = (EscapeAscii) super.clone();
+            copy.front = dev.rjc.runtime.support.RustClone.of(front);
+            copy.back = dev.rjc.runtime.support.RustClone.of(back);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

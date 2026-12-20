@@ -25,8 +25,8 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::FlatMap}, which {@code Iterator::flat_map} returns.
  */
 @Rust(value = {"core::iter::FlatMap", "impl core::iter::Iterator for core::iter::FlatMap<I, U, F>", "impl core::iter::FusedIterator for core::iter::FlatMap<I, U, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class FlatMap<T, U, J extends Iterator<U, J>, I extends Iterator<T, I>> implements DoubleEndedIterator<U, FlatMap<T, U, J, I>> {
-    private final I iter;
+public final class FlatMap<T, U, J extends Iterator<U, J>, I extends Iterator<T, I>> implements DoubleEndedIterator<U, FlatMap<T, U, J, I>>, dev.rjc.runtime.support.RustClone<FlatMap<T, U, J, I>> {
+    private I iter;
     private final Function<T, ? extends IntoIterator<U, J>> f;
     private J current;
     private boolean outerDone;
@@ -101,5 +101,22 @@ public final class FlatMap<T, U, J extends Iterator<U, J>, I extends Iterator<T,
         boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
         Option<Long> upper = empty && front._1().isSome() && rear._1().isSome() ? SizeHint.checkedAdd(front._1().unwrap(), rear._1().unwrap()) : Option.none();
         return SizeHint.of(SizeHint.saturatingAdd(front._0(), rear._0()), upper);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::iter::FlatMap}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "FlatMap", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @SuppressWarnings("unchecked")
+    @Override public FlatMap<T, U, J, I> clone() {
+        try {
+            FlatMap<T, U, J, I> copy = (FlatMap<T, U, J, I>) super.clone();
+            copy.iter = dev.rjc.runtime.support.RustClone.of(iter);
+            copy.current = dev.rjc.runtime.support.RustClone.of(current);
+            copy.back = dev.rjc.runtime.support.RustClone.of(back);
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

@@ -11,9 +11,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::Matches}, which {@code matches} returns: the matches of a pattern.
  */
-@Rust(value = {"core::str::Matches", "impl core::iter::DoubleEndedIterator for core::str::Matches<'a, P>", "impl core::iter::Iterator for core::str::Matches<'a, P>"})
-public final class StrMatches implements DoubleEndedIterator<String, StrMatches> {
-    private final RustText.Searcher pattern;
+@Rust(value = {"core::str::Matches", "impl core::iter::DoubleEndedIterator for core::str::Matches<'a, P>", "impl core::iter::Iterator for core::str::Matches<'a, P>", "impl core::clone::Clone for core::str::Matches<'a, P>"})
+public final class StrMatches implements DoubleEndedIterator<String, StrMatches>, dev.rjc.runtime.support.RustClone<StrMatches> {
+    private RustText.Searcher pattern;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
     public StrMatches(RustText.Searcher pattern) {
@@ -34,5 +34,19 @@ public final class StrMatches implements DoubleEndedIterator<String, StrMatches>
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "str::Matches", adapted = "for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next")
     @Override public Option<String> nextBack() {
         return pattern.nextBack() ? Option.some(pattern.part()) : Option.none();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::Matches}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrMatches", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrMatches clone() {
+        try {
+            StrMatches copy = (StrMatches) super.clone();
+            copy.pattern = pattern.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

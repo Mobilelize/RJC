@@ -6,7 +6,7 @@ Written by hand. The rounds I would do next, in order, with the map codes they c
 1. [x] T1 `Iterator` comparing functions on every iterator, item order for unsigned sources (D-2026-12-18-03). Open pairs 4,693 → 2,701.
 1b. [x] T1b Double-ended adapters: `rev`, `next_back` on 15 adapters (D-2026-12-19-01). Left: Zip.
 2. [x] T2 Copying, comparing, ordering of whole values (D-2026-12-19-02).
-2b. [ ] T2b m `Hash` and a `Hasher` class; `Clone` of iterators, which `cycle` needs; `Default` of iterators and locks.
+2b. [x] T2b `Hash`, `DefaultHasher`, `Clone` of iterators, `cycle` (D-2026-12-19-05). Left: clone of native chains with a lambda; `Default` of iterators, locks and atomics; `Hash` of paths.
 2c. [x] C17 Native maps of vectors and other owned values (D-2026-12-19-03). C18, `values` and `iter` over them: done (D-2026-12-19-04).
 3. [ ] B04 s `as_deref`/`as_deref_mut` of Option and Result, through Deref targets ([port-core-small](port-core-small.md)).
 4. [ ] B03 m Java classes for the generic forms the reach list names: Pin, MaybeUninit, Cow, Waker, Backtrace, Args ([INDEX](INDEX.md#order-rules-that-unlock-most)).

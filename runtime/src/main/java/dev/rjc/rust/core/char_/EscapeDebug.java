@@ -12,8 +12,8 @@ import dev.rjc.upstream.Rust;
  * A Rust {@code char} is carried as an {@code int} code point. {@link #toString} is Rust's Display:
  * the chars that are left.
  */
-@Rust(value = {"core::char::EscapeDebug", "impl core::iter::Iterator for core::char::EscapeDebug", "impl core::iter::ExactSizeIterator for core::char::EscapeDebug"})
-public final class EscapeDebug implements Iterator<Integer, EscapeDebug> {
+@Rust(value = {"core::char::EscapeDebug", "impl core::iter::Iterator for core::char::EscapeDebug", "impl core::iter::ExactSizeIterator for core::char::EscapeDebug", "impl core::clone::Clone for core::char::EscapeDebug"})
+public final class EscapeDebug implements Iterator<Integer, EscapeDebug>, dev.rjc.runtime.support.RustClone<EscapeDebug> {
     private final int[] chars;
     private int start;
     private int end;
@@ -238,5 +238,18 @@ public final class EscapeDebug implements Iterator<Integer, EscapeDebug> {
      * is printed also after it was taken, as in Rust. */
     @Override public String toString() {
         return chars.length == 1 ? new String(chars, 0, 1) : new String(chars, start, end - start);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::char::EscapeDebug}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "EscapeDebug", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public EscapeDebug clone() {
+        try {
+            EscapeDebug copy = (EscapeDebug) super.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }

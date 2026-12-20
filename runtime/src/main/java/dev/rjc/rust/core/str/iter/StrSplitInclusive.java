@@ -13,9 +13,9 @@ import dev.rjc.upstream.Rust;
 /**
  * Rust's {@code core::str::SplitInclusive}, which {@code split_inclusive} returns: the parts of a text, each with the match that ends it.
  */
-@Rust(value = {"core::str::SplitInclusive", "impl core::iter::DoubleEndedIterator for core::str::SplitInclusive<'a, P>", "impl core::iter::Iterator for core::str::SplitInclusive<'a, P>"})
-public final class StrSplitInclusive implements DoubleEndedIterator<String, StrSplitInclusive> {
-    private final RustText.Split parts;
+@Rust(value = {"core::str::SplitInclusive", "impl core::iter::DoubleEndedIterator for core::str::SplitInclusive<'a, P>", "impl core::iter::Iterator for core::str::SplitInclusive<'a, P>", "impl core::clone::Clone for core::str::SplitInclusive<'a, P>"})
+public final class StrSplitInclusive implements DoubleEndedIterator<String, StrSplitInclusive>, dev.rjc.runtime.support.RustClone<StrSplitInclusive> {
+    private RustText.Split parts;
 
     /** Made by the functions of {@link Str}. Not a Rust function. */
     public StrSplitInclusive(RustText.Split parts) {
@@ -36,5 +36,19 @@ public final class StrSplitInclusive implements DoubleEndedIterator<String, StrS
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "str::SplitInclusive", adapted = "for a Pattern that is a text Rust has no next_back, and native code refuses it; on the JVM it is a Panic after a next")
     @Override public Option<String> nextBack() {
         return Option.fromNullable(parts.nextBack());
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code core::str::SplitInclusive}: both go on from the same place.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "StrSplitInclusive", adapted = "a lambda is shared by the two, where Rust copies the closure")
+    @Override public StrSplitInclusive clone() {
+        try {
+            StrSplitInclusive copy = (StrSplitInclusive) super.clone();
+            copy.parts = parts.clone();
+            return copy;
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 }
