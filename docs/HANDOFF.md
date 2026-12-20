@@ -5,8 +5,9 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `9edcc4e`: the faster native tests, the work map and Iterator's comparing functions (D-2026-12-18-01 to -03) are in it.
-- **Uncommitted, finished:** adapters walked from the back (D-2026-12-19-01): `generate_iter.NEXT_BACK`, `runtime/support/Backward`, `generate_back.py`, example `iterators/BackForms`.
+- Branch `guarantees`, last commit `ab68270`: everything up to D-2026-12-19-05 is in it.
+- **Uncommitted:** the [shared storage plan](SHARED-STORAGE-PLAN.md) and its first benchmark (D-2026-12-20-01). Next there: step 2.
+- **Committed last:** adapters walked from the back (D-2026-12-19-01): `generate_iter.NEXT_BACK`, `runtime/support/Backward`, `generate_back.py`, example `iterators/BackForms`.
   Whole values copied, compared and ordered (D-2026-12-19-02): `generate_traits.py`, `generate_traits_cases.py`, `runtime/support/RustOrder`, example `values/Compared`;
   with two fixes: support classes missing from native JARs (`NativeJarPackager.withReferences`) and `java.lang.Record` on Java 8 and 11 (`ClassDowngrade.withoutRecord`).
   Native maps of vectors, Strings and other owned values (D-2026-12-19-03): row `get<ref>`, `NativeIr.RustValue.lentOption`, example `collections/MapsOfValues`.

@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-20-01 — Shared storage: the layout is a choice per store
+
+The owner's [shared storage plan](SHARED-STORAGE-PLAN.md) is part of the project, with a working plan in front of it.
+
+- **Rows and columns both stay.** Measured over elements of 16 floats: loops over few fields are 3 to 8 times faster in
+  columns at 10,000 elements; whole elements in random order are about 3 times slower ([numbers](BENCHMARK-RESULTS.md#rows-and-columns-2026-12-20)).
+- **One block for all columns**, whose starts differ in their cache offset. Sixteen allocations took 8.6 to 10.2 ns per
+  element where one block took 2.6 to 2.7.
+- **Built on `SharedArray`**: its memory, owner, parts and views serve the store too. No second lease mechanism.
+- **Proposed, not built:** `SharedStore<T>` and `Id<T>`, the column layout, `@Columnar` classes.
+
 ### D-2026-12-19-05 — Copies of iterators, cycle, and Rust's hashes
 
 - **`clone` of iterators:** every iterator class whose Rust type is Clone has it, by one rule (`generate_traits.cloned_iterators`): Java's shallow copy, then a copy of each field that moves

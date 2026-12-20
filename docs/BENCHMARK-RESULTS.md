@@ -1,5 +1,48 @@
 # Exploratory benchmark results
 
+## Rows and columns (2026-12-20)
+
+[`LayoutKernels`](../benchmarks/current/demo/bench/LayoutKernels.java): elements of 16 floats (64 bytes), as records
+in one `SharedArray` (rows), as one array per field (columns), and all columns in one allocation (block). "Java
+arrays" is one `float[]` per field, "objects" a mutable class whose objects were allocated in order, the best case for
+objects. ns per element, the range of two processes, each the best of 15 rounds after 10 warm-up rounds. Windows
+x86-64, Ryzen 9 7940HS, Temurin 25.0.3, foreign-function boundary, hand-written timing (not JMH).
+
+| Loop | Elements | Native rows | Native columns | Native block | Java arrays | Java objects |
+|---|---:|---:|---:|---:|---:|---:|
+| `x += vx * t` (2 of 16 fields) | 10,000 | 0.39-0.41 | 0.06 | 0.05-0.06 | 0.06 | 0.54-0.60 |
+| | 1,000,000 | 2.11-2.41 | 0.06-0.07 | 0.06 | 0.06-0.07 | 3.17-3.42 |
+| Move in x, y, z (6 fields) | 10,000 | 0.57-0.60 | 0.16-0.17 | 0.16-0.17 | 0.16-0.17 | 1.16-1.26 |
+| | 1,000,000 | 2.04-2.07 | 0.49-0.50 | 0.53-0.54 | 0.86-0.87 | 3.12-3.52 |
+| Count those in a box (4 fields) | 10,000 | 0.50-0.53 | 0.16 | 0.16-0.17 | 1.85-1.90 | 1.73 |
+| | 1,000,000 | 1.44-1.49 | 0.22-0.23 | 0.19-0.22 | 1.88-1.95 | 2.27-2.39 |
+| Change all 16 fields | 10,000 | 0.42 | 0.46-0.52 | 0.45 | 3.44-3.54 | 3.46-3.47 |
+| | 1,000,000 | 2.06-2.22 | 8.6-10.2 | 2.61-2.68 | 354-405 | 3.76-3.83 |
+| Whole elements in random order | 10,000 | 2.06-2.17 | 6.23-6.67 | 6.37-6.46 | 6.10-6.72 | 3.10-3.11 |
+| | 1,000,000 | 30.2-31.4 | 107-113 | 78-79 | 219-313 | 40.1-40.4 |
+
+- Loops that use few fields run 3 to 8 times faster over columns than over rows at 10,000 elements, and 4 to 40
+  times at 1,000,000.
+- **Negative results:** whole elements in random order take about 3 times as long in columns. Changing every field
+  gains nothing from columns. For the two simple loops, native columns are no faster than plain `float[]` columns
+  in Java at 10,000 elements.
+- **16 columns in 16 allocations collapse at 1,000,000 elements** when all are used; one block does not. The likely
+  reason is that large allocations start at the same cache offset and evict each other. Hardware counters were not read.
+- The column loops take the smallest length first (`Math.min`), so that one comparison can cover every index.
+- Every layout ended with the same values (204 checks). Not measured: Java 8, JNI, other processors, deletion, lookup
+  by ID with its checks, single fields in random order.
+
+Raw output: `layouts-java25.txt`, `layouts-block-java25.txt` in [results](../benchmarks/results/2026-12-20/). Reproduce:
+
+```
+B=benchmarks/current/demo/bench
+./gradlew --offline :compiler:packageNativeJar -PrjcRustc="$(rustup which --toolchain stable rustc)" \
+  -PrjcNativeSource=$B/LayoutKernels.java -PrjcNativeMain=demo.bench.LayoutKernelsApp \
+  -PrjcJvmSources=$B/LayoutKernelsApp.java -PrjcNativeHelpers=$B/Entity.java,$B/Columns.java
+java -Drjc.native.memoryBudgetBytes=1000000000 --enable-native-access=ALL-UNNAMED \
+  -jar build/rjc/LayoutKernels.jar move native-block 10000 1000000
+```
+
 ## Time of the local gate (2026-12-16)
 
 16 logical processors, one run each unless a range is given (D-2026-12-16-03).
