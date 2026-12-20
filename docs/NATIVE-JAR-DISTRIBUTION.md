@@ -173,6 +173,21 @@ Choose it when loops over many elements use few of their fields, and a `SharedAr
 elements or uses most fields ([numbers](BENCHMARK-RESULTS.md#rows-and-columns-2026-12-20)). It has `get`, `set`,
 `length`, `split`, `parallel`, `release` and `claim`, and takes records of up to 32 fields.
 
+**Things that come and go.** A `SharedStore` gives each element an `Id` that stays good wherever the element moves:
+
+```java
+try (var bodies = SharedStore.columns(Body.class, 10_000)) {        // or SharedStore.rows
+    Id<Body> a = bodies.spawn(new Body(1, 2, 3));
+    bodies.scan(all -> Physics.step(all, 0.1f));                    // native: step(SharedColumns<Body>, float)
+    float x = bodies.get(a).x();
+    bodies.destroy(a);                                              // a now finds nothing, for ever
+}
+```
+
+Native code gets all living elements side by side. During a scan the store refuses `get`, `spawn` and `destroy`; do these
+before or after it. `parallel(8, ...)` scans on several threads, and `idAt(row)` tells whose row a native method found. The
+order of the rows changes when an element is destroyed.
+
 **Where code runs.** A class in the native scope (`-PrjcNativeSource`, here `Physics`) runs as Rust,
 except methods marked `@Jvm`. Everything else runs on the JVM, including the second block above.
 A native method that RJC cannot compile fails the build; it never becomes Java silently. The

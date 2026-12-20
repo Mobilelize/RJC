@@ -37,8 +37,9 @@ holds (D-2026-12-20-01). Implemented so far: "Already there" and the ticked step
 2. [x] Column layout (`SharedColumns<T>`, D-2026-12-20-02): one block, staggered columns, the same Java source as for rows.
    Done when the loops of `LayoutKernels` reach the hand-written columns within the noise, and unused fields are
    neither read nor written.
-3. [ ] `SharedStore` with IDs over either layout: spawn, read, destroy, close; randomized model test against a map;
+3. [x] `SharedStore` with IDs over either layout (D-2026-12-20-03): spawn, read, destroy, close; randomized model test against a map;
    stale, foreign, reused and exhausted IDs; also on Java 8.
+   Left: ids that native code resolves, for elements that refer to others; growing.
 4. [ ] `@Columnar` classes with instance methods, with negative tests for aliases, escapes and structural changes.
    Also left from step 2: a read-only view of columns for many threads.
 5. [ ] Particle demo, then parallel scans over `split` parts.

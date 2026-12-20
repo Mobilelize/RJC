@@ -1,5 +1,32 @@
 # Exploratory benchmark results
 
+## Shared stores (2026-12-20)
+
+[`StoreApp`](../benchmarks/current/demo/bench/StoreApp.java): a `SharedStore` of 16-float records against a
+`HashMap<Integer, Entity>` of the same records. ns per element, the range of two processes, machine and method as below.
+Read, write and replace go through the ids in random order, in Java code. Write reads a record and stores a new one with
+another x. Replace destroys an element and adds one. Scan is `x += vx * t` over all: native for the stores.
+
+| Work | Elements | Store, rows | Store, columns | `HashMap` |
+|---|---:|---:|---:|---:|
+| Read x | 1,000 | 2.1 | 8.5-8.6 | 2.2-2.4 |
+| | 100,000 | 9.4-9.8 | 15.4-15.9 | 6.4-8.4 |
+| Write | 1,000 | 22-23 | 23 | 8.5-8.9 |
+| | 100,000 | 121-134 | 46-48 | 57-59 |
+| Replace | 1,000 | 28-29 | 38-39 | 6.8 |
+| | 100,000 | 38-39 | 71-72 | 14 |
+| Scan | 1,000 | 0.60-0.61 | 0.11 | 7.1-7.9 |
+| | 100,000 | 0.50-0.51 | 0.05 | 12.4-13.7 |
+
+- **Negative results:** adding and destroying costs 3 to 6 times what the map takes, and writing one element from Java up to
+  2.7 times at 1,000 elements. A store pays when scans visit many more elements than come, go or are written singly.
+- A scan costs about 42 ns in itself, with one element.
+- Not explained: writes at 100,000 elements take 121 to 134 ns in rows and 46 to 48 in columns.
+- Not measured: garbage collection pauses, which the map's objects cause and the store's memory does not.
+
+Raw output: `store-java25.txt` in [results](../benchmarks/results/2026-12-20/). Built as below, with
+`-PrjcNativeMain=demo.bench.StoreApp -PrjcJvmSources=$B/StoreApp.java`; arguments such as `read rows 1000 100000`.
+
 ## Rows and columns (2026-12-20)
 
 [`LayoutKernels`](../benchmarks/current/demo/bench/LayoutKernels.java): elements of 16 floats (64 bytes), as records

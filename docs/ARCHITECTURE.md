@@ -333,6 +333,23 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-20-03 — `SharedStore`: elements that come and go, found by a lasting id
+
+- **`SharedStore.rows(type, n)` and `SharedStore.columns(type, n)`** over the memory of a `SharedArray` or `SharedColumns`.
+  The second type argument is what a scan hands out, so javac refuses a native method of the other layout.
+- **An `Id<T>`** holds the store's token, a slot and an unsigned 32-bit generation. Only a store makes one. Destroyed: a
+  `NoSuchElementException`; of another store: an `IllegalArgumentException`, also from `contains`.
+- **The living elements are always rows 0 to size:** `destroy` moves the last one into the gap. The order changes.
+- **12 bytes for each slot:** the free slots are kept in the part of the row table that the living elements do not use. A
+  slot whose generation is exhausted goes behind them for good, so no old id becomes valid again.
+- **A scan is the only way to the memory.** The living elements are lent as a part of the array; until the work returns the
+  store refuses every use, and afterwards what it handed out is refused. So no row number can meet a moved element. Native
+  code never sees the store: it cannot add or remove. If the work leaves a part open, the store stays refused.
+- **Model test:** 40,000 random steps against a map on Java objects, also while generations run out, and 8,000 in shared
+  memory through native steps on both layouts (FFM, and JNI on Java 8).
+- **Limits:** ids are resolved in Java only, not in native code; fixed capacity; an `Id` is a Java object; one field cannot be
+  written alone; adding and destroying is slower than in a `HashMap` ([numbers](BENCHMARK-RESULTS.md#shared-stores-2026-12-20)).
+
 ### D-2026-12-20-02 — `SharedColumns`: the same record and source, each field in a column
 
 - **The parameter's type chooses the layout:** `SharedColumns<Body>` beside `SharedArray<Body>`. A type, not an option of
@@ -358,7 +375,7 @@ The owner's [shared storage plan](SHARED-STORAGE-PLAN.md) is part of the project
 - **One block for all columns**, whose starts differ in their cache offset. Sixteen allocations took 8.6 to 10.2 ns per
   element where one block took 2.6 to 2.7.
 - **Built on `SharedArray`**: its memory, owner, parts and views serve the store too. No second lease mechanism.
-- **Proposed, not built:** `SharedStore<T>` and `Id<T>`, `@Columnar` classes. The column layout followed in D-2026-12-20-02.
+- **Proposed, not built:** `@Columnar` classes. The column layout followed in D-2026-12-20-02, stores and ids in -03.
 
 ### D-2026-12-19-05 — Copies of iterators, cycle, and Rust's hashes
 

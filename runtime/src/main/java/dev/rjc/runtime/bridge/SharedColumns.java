@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 public final class SharedColumns<T> implements AutoCloseable {
     private final SharedArray<T> rows;
 
-    private SharedColumns(SharedArray<T> rows) {
+    SharedColumns(SharedArray<T> rows) {
         this.rows = rows;
     }
 

@@ -122,6 +122,8 @@ class NativeExecutionTest {
                         List.of("records/SliceFunctionsApp.java"), true),
                 new Example("records/SharedBodies.java", "demo.nativejar.records.SharedBodiesApp", List.of("records/Body.java", "records/Position.java", "records/Mixed.java"),
                         List.of("records/SharedBodiesApp.java"), true),
+                new Example("records/StoreBodies.java", "demo.nativejar.records.StoreBodiesApp",
+                        List.of("records/Body.java", "records/Position.java"), List.of("records/StoreBodiesApp.java"), true),
                 new Example("records/ColumnBodies.java", "demo.nativejar.records.ColumnBodiesApp",
                         List.of("records/Body.java", "records/Position.java", "records/Mixed.java", "records/ColumnWorld.java"), List.of("records/ColumnBodiesApp.java"), true),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),

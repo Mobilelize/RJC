@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-52 leads from 50 decisions.
+53 leads from 51 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-20-03 (`SharedStore`: elements that come and go, found by a lasting id) Limits: ids are resolved in Java only, not in native code; fixed capacity; an `Id` is a Java object; one field cannot be written alone; adding and destroying is slower than in a `HashMap` ([numbers](BENCHMARK-RESULTS.md#shared-stores-2026-12-20)).
 - [ ] L D-2026-12-20-02 (`SharedColumns`: the same record and source, each field in a column) Limits: at most 32 fields, counted through nested records; no `view`, sorting or other slice functions yet; a small store wastes up to 127 elements and 320 bytes for each field. Refused as for shared arrays: a local made in native code, a result.
 - [ ] L D-2026-12-19-05 (Copies of iterators, cycle, and Rust's hashes) Limits: two copies share a lambda, where Rust copies the closure and what it holds. In native code a chain with a lambda in it has no clone (E0277: the wrapper's closure type does not say Clone): write `cycle()` before `map`. The set operations (union, ...) have no clone. Not hashed in Java: paths, OsString, CString and other small types. Native code has DefaultHasher and RandomState alone, no hasher of the program. `hash_slice`, `BuildHasherDefault` and a HashMap with another hasher have no form.
 - [ ] L D-2026-12-19-04 (Iterators that lend values Rust does not copy) Limits: a lambda that gives the lent value itself back (`map(v -> v)`, `reduce`) is refused: give a `clone`. Changing a lent value is refused with a message (on the JVM it changes the value in the map). A zip of which only one side lends is refused by rustc.

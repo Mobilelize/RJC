@@ -4,7 +4,9 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
-### Shared columns (2026-12-20)
+### Shared columns and stores (2026-12-20)
+
+`SharedStore<T, A>` with `Id<T>`: elements found by a lasting id over either layout. Tests: `SharedStoreTest`, example `StoreBodies`. The limits are in D-2026-12-20-03.
 
 `SharedColumns<T>`: shared records with each field in a column, the source of `SharedArray` loops unchanged. Tests: `SharedColumnsTest`, example `ColumnBodies`. Windows x64 only. The limits are in D-2026-12-20-02.
 

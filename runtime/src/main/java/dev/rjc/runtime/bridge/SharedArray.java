@@ -552,6 +552,21 @@ public abstract class SharedArray<T> implements AutoCloseable {
         return views;
     }
 
+    /** Fails unless this thread may use the array now: it holds it, and no part, view or scan is open. */
+    final void requireHeld() {
+        if (closed || Thread.currentThread() != owner) throw unusable();
+    }
+
+    /** The first elements alone, held by this thread. The rest cannot be used either until this part is closed and the array claimed. */
+    final SharedArray<T> front(int count) {
+        requireHeld();
+        var part = part(0, count);
+        open = 1;
+        owner = null;
+        part.claim();
+        return part;
+    }
+
     /**
      * Lets any number of threads read the array at the same time. Nothing is copied, and nobody can
      * write the array until the view is closed.
