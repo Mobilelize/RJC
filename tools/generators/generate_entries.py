@@ -363,15 +363,16 @@ def native_rows():
                 # A borrowed entry lends for 'b; a moved one gives what it holds for the map's 'a.
                 receiver = f"a0: {entry}" if moves else f"a0: &'b mut {entry}"
                 inputs = [receiver] + (["a1: V"] if parameters else [])
-                source = (f"#[inline]\nfn {rust}<'a, {'' if moves else "'b, "}{bound}, V: Copy>({', '.join(inputs)}) -> {result.replace('{P}', path)} {{\n"
+                value = "V: Copy" if body == "*a0.get()" else "V"         # the one that reads the value out
+                source = (f"#[inline]\nfn {rust}<'a, {'' if moves else "'b, "}{bound}, {value}>({', '.join(inputs)}) -> {result.replace('{P}', path)} {{\n"
                           f"    {body}\n}}\n")
                 rows.append(families.Row(f"dev.rjc.rust.{prefix}{name}", java_name, parameters, True, False, rust, source,
-                                         True if moves else False))
+                                         True if moves else "rest" if parameters else False))
         for java_name, (closure, result, body) in NATIVE_ENTRY_CLOSURES.items():
             rust = f"__rjc_{prefix.lower()}entry_{java_name.lower()}"
             bound = key_bound + (" + RjcItem" if "RjcItem::java(" in body else "")
             rows.append(families.Row(f"dev.rjc.rust.{prefix}Entry", java_name, 1, True, True, rust,
-                                     families.wrapper(rust, ["'a", bound, "V: Copy", closure],
+                                     families.wrapper(rust, ["'a", bound, "V", closure],
                                                       [f"a0: {path}::Entry<'a, K, V>", "a1: F"],
                                                       result.replace("{P}", path), body, True), True))
     # The variable is a hidden local of the calling method (RustRegionSource.stores).
@@ -380,7 +381,7 @@ def native_rows():
     rows.append(families.Row("dev.rjc.runtime.Place", "get", 0, True, False, "__rjc_place_get",
                              "#[inline]\nfn __rjc_place_get<T: Copy>(a0: &T) -> T {\n    *a0\n}\n"))
     rows.append(families.Row("dev.rjc.runtime.Place", "set", 1, True, False, "__rjc_place_set",
-                             "#[inline]\nfn __rjc_place_set<T>(a0: &mut T, a1: T) {\n    *a0 = a1;\n}\n"))
+                             "#[inline]\nfn __rjc_place_set<T>(a0: &mut T, a1: T) {\n    *a0 = a1;\n}\n", "rest"))
     return rows
 
 

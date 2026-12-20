@@ -9,11 +9,12 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
 - **Uncommitted, finished:** adapters walked from the back (D-2026-12-19-01): `generate_iter.NEXT_BACK`, `runtime/support/Backward`, `generate_back.py`, example `iterators/BackForms`.
   Whole values copied, compared and ordered (D-2026-12-19-02): `generate_traits.py`, `generate_traits_cases.py`, `runtime/support/RustOrder`, example `values/Compared`;
   with two fixes: support classes missing from native JARs (`NativeJarPackager.withReferences`) and `java.lang.Record` on Java 8 and 11 (`ClassDowngrade.withoutRecord`).
+  Native maps of vectors, Strings and other owned values (D-2026-12-19-03): row `get<ref>`, `NativeIr.RustValue.lentOption`, example `collections/MapsOfValues`.
 - The work map is `docs/map/`: start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
-- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19): 583 tests, 0 failed, 3m 43s, but `rustCasesOnJava8` and `11` failed on the Record name above.
-  After that fix these two and all of `:compiler:test` passed; the full gate was not run again.
+- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19): 585 tests, 1 failed, 2m 26s: the example `collections/Disjoint`, broken by D-2026-12-19-03 and then fixed.
+  After the fix all of `:compiler:test` passed; the full gate was not run again.
   The socket case "zero and late" connects to 192.0.2.1; it failed on 2026-12-18 while a VPN (NordLynx) answered that address.
-- 12,540 members can be called from native code. Every function that the generated Java classes provide has a
+- 12,560 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
 - Not run yet: files, sockets and programs on Unix, symbolic links (Windows wants a privilege).
 - No speed was measured in the rounds of 2026-12-16.

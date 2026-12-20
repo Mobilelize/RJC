@@ -4,6 +4,10 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Native maps of owned values (2026-12-19)
+
+HashMap and BTreeMap hold vectors, Strings, sets and maps in native code. Example: `MapsOfValues`. The limits are in D-2026-12-19-03.
+
 ### Whole values copied, compared and ordered (2026-12-19)
 
 `clone`, `eq`, `cmp`, `max` and their relatives on collections, String, Option, Result and every class with an order. Test: `RustTraitsTest`. Example: `Compared`. The limits are in D-2026-12-19-02.

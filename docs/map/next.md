@@ -7,7 +7,7 @@ Written by hand. The rounds I would do next, in order, with the map codes they c
 1b. [x] T1b Double-ended adapters: `rev`, `next_back` on 15 adapters (D-2026-12-19-01). Left: Zip.
 2. [x] T2 Copying, comparing, ordering of whole values (D-2026-12-19-02).
 2b. [ ] T2b m `Hash` and a `Hasher` class; `Clone` of iterators, which `cycle` needs; `Default` of iterators and locks.
-2c. [ ] C17 m Native maps with values that are not Copy (a map of vectors).
+2c. [x] C17 Native maps of vectors and other owned values (D-2026-12-19-03). Left (C18): `values` and `iter` over them.
 3. [ ] B04 s `as_deref`/`as_deref_mut` of Option and Result, through Deref targets ([port-core-small](port-core-small.md)).
 4. [ ] B03 m Java classes for the generic forms the reach list names: Pin, MaybeUninit, Cow, Waker, Backtrace, Args ([INDEX](INDEX.md#order-rules-that-unlock-most)).
 5. [ ] F03..F06 m Run the CI workflow for Linux and macOS (needs the user's OK to push) ([platforms](platforms.md)).

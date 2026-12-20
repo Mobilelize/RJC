@@ -66,6 +66,16 @@ final class NativeIr {
             return access == Access.REBORROW && type instanceof RustValue value && value.owned() && rust.equals("&" + value.rust());
         }
 
+        /** What a map lends of a value that is not Copy: {@code Option<&V>}, where the other type is the {@code Option<V>} of Java. */
+        static RustValue lentOption(RustValue option) {
+            return new RustValue("Option<&" + option.rust().substring("Option<".length()), "None");
+        }
+
+        /** Whether this is a reference, or an Option of one, to the value or Option of the other type: a local takes its type from the value. */
+        boolean lentFrom(Type type) {
+            return sharedOf(type) || type instanceof RustValue value && value.rust().startsWith("Option<") && equals(lentOption(value));
+        }
+
         /** Whether this is an array of Rust values, as {@code [&mut i32; _]}: rustc infers the length. */
         boolean array() { return rust.endsWith("; _]"); }
 

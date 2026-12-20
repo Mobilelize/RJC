@@ -782,11 +782,11 @@ NATIVE_INTO.update({walk.java: f"{path}<_, {{1}}>"
 
 
 def map_projection_row(member, map_type, projection):
-    """Move the map into std's own IntoKeys or IntoValues. The Java value type remains Copy."""
+    """Move the map into std's own IntoKeys or IntoValues."""
     _, iterator = projection
     element = member.t.rust
     rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
-    source = families.wrapper(rust_name, ["V: Copy"], [f"a0: {map_type}<{element}, V>"],
+    source = families.wrapper(rust_name, ["V"], [f"a0: {map_type}<{element}, V>"],
                               f"{iterator}<{element}, V>", f"a0.{member.name}()", False)
     return families.Row(f"dev.rjc.rust.{member.java_class}", member.translation.name, 0, True, False,
                         rust_name, source, True)

@@ -283,6 +283,20 @@ def imported(text):
     return text.replace("package dev.rjc.rust;\n", "package dev.rjc.rust;\n\nimport dev.rjc.runtime.Option;\n", 1)
 
 
+def lent_gets(rows):
+    """map.get(key) of a value that is not Copy: Rust's own Option<&V> (RustKernelEmitter.borrowedGet), where the other form copies it."""
+    made = []
+    for row in rows:
+        if row.java_name == "get" and re.search(r"\.(?:BTreeMap|HashMap)[IU]\w+$", row.java_class):
+            source = row.source.replace("V: Copy", "V").replace("Option<V>", "Option<&V>").replace(".copied()", "").replace(row.rust_name, row.rust_name + "_ref")
+            if source.count("_ref") != 1 or "Option<&V>" not in source:
+                raise ValueError(f"{row.java_class}: get has another form than expected")
+            made.append(families.Row(row.java_class, "get<ref>", 1, True, True, row.rust_name + "_ref", source))
+    if not made:
+        raise ValueError("no map has a get")
+    return made
+
+
 def complete(files, rows, native_types):
     """Adds the functions to the files in place; returns their table rows."""
     seen, made = set(), []
@@ -307,6 +321,7 @@ def complete(files, rows, native_types):
             name = f"__rjc_{java.lower()}_default"
             made.append(families.Row(f"dev.rjc.rust.{java}", "default_", 0, False, False, name,
                                      families.wrapper(name, ["V"] if kind.endswith("Map") else [], [], rust, "Default::default()", False)))
+    made += lent_gets(rows)
     done = {row.java_class.rsplit(".", 1)[-1] for row in made}
     own = {(row.java_class.rsplit(".", 1)[-1], row.java_name): row for row in rows if row.receiver}
     for path in sorted(files, key=lambda path: path.name):

@@ -137,6 +137,8 @@ TRY_RESERVE_RESULT = "core::result::Result<(), alloc::collections::TryReserveErr
 
 # extract_if's result, an iterator that holds the closure: Rust module -> the generic parameters
 # between the element and the closure ({V} a map's value, {R} the range's type).
+# Results that hold a map value itself, which the native form copies out of the map.
+VALUE_READ = ("Option<&V>", "Option<(&K, &V)>")
 EXTRACT_RESULT = re.compile(r"(?:alloc|std)::(vec|collections::(?:linked_list|hash_set|hash_map|btree_set|btree_map))::ExtractIf<'_, .*>")
 EXTRACT_MIDDLE = {"vec": "", "collections::linked_list": "", "collections::hash_set": "",
                   "collections::hash_map": ", V", "collections::btree_set": ", {R}", "collections::btree_map": ", V, {R}"}
@@ -256,15 +258,15 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
 
     A map (`valued`) has the primitive t as its key and the Java type parameter V as its value: the
     wrapper is generic in V, which rustc infers at the call from the native type of the Java type
-    argument. V is bound by Copy: a Java value is shared, not moved, so only a value whose copy is
-    the same value is a native map value; rustc refuses any other at the call.
+    argument. Only a function that reads a value out of the map (VALUE_READ) needs V: Copy; get has a second
+    form that lends a value that is not Copy (generate_traits.lent_gets).
     """
     element, short = t.rust, rust_type.rsplit("::", 1)[-1]
     collection = f"{rust_type}<{element}, V>" if valued else f"{rust_type}<{element}>"
     own = lambda text: re.sub(r"^&('\w+ )?", "", text).rsplit("::", 1)[-1].startswith(f"{short}<") or text in ("Self", "&Self")
     carrier = families.CARRIER[t.carrier][0]
     rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
-    parameters, arguments, generics = [], [], ["V: Copy"] if valued else []
+    parameters, arguments, generics = [], [], ["V: Copy" if member.signature.result is not None and member.signature.result.text in VALUE_READ else "V"] if valued else []
     if member.signature.receiver:
         lent = {"&self": "&", "&mut self": "&mut ", "self": ""}[member.signature.receiver]
         parameters.append(f"a0: {lent}{collection}")
@@ -401,7 +403,9 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
               f"    {body}\n}}\n")
     java_name = "<init>" if member.translation.constructor else member.translation.name
     return families.Row(f"dev.rjc.rust.{member.java_class}", java_name, len(member.translation.parameters),
-                        bool(member.signature.receiver), True, rust_name, source, member.signature.receiver == "self")
+                        bool(member.signature.receiver), True, rust_name, source,
+                        # A map value that is given goes into the map.
+                        member.signature.receiver == "self" or ("rest" if valued and any(kind.text == "V" for _, kind in member.signature.parameters) else False))
 
 
 def class_name(integer):

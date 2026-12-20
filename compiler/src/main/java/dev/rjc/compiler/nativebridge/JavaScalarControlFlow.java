@@ -204,7 +204,7 @@ final class JavaScalarControlFlow {
                         throw diagnostic.apply(statement, RustKernelEmitter.LENT_RECEIVER);
                     }
                     // Java's type does not tell an iterator from a reborrow of one (byRef): the value does.
-                    if (value.type() instanceof RustValue given && !given.equals(local.type()) && given.reborrows(local.type())) {
+                    if (value.type() instanceof RustValue given && !given.equals(local.type()) && (given.reborrows(local.type()) || given.lentFrom(local.type()))) {
                         var reborrow = new Local(local.name(), given);
                         locals.set(locals.indexOf(local), reborrow);
                         names.put(element.apply(declaration), reborrow);

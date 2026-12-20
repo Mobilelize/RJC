@@ -333,6 +333,21 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-19-03 — Native maps hold values that Rust does not copy
+
+- **Decision (replaces the bound of D-2026-12-10-17):** the wrappers of HashMap and BTreeMap take any value V. Only those that copy a value out keep `V: Copy`:
+  `getKeyValue`, `firstKeyValue`, `lastKeyValue` and `get` of an occupied entry. `insert` moves its value into the map, and so does `Place.set` into its place;
+  a value that Rust copies is still evaluated before the receiver is borrowed (`place[i].set(place[j].get())`).
+- **`get` of a value that is not Copy** is Rust's own `Option<&V>` in native code (row `get<ref>`, `NativeIr.RustValue.lentOption`). `isSome`, `isNone`, `unwrap` and
+  `expect` work on it, and `unwrap` gives the `&V` that a helper's read-only parameter already had, also in a local. The value can be read, copied with `clone` and compared.
+  A function that would change it is refused with a message that names `getMut` and `entry`; on the JVM it changes the value in the map.
+- **Iterators:** `valuesMut`, `iterMut`, `intoValues`, `intoIter` and `retain` give such values (`RjcItem` and `RjcSame` of the collections and String).
+- **Limits:** `values` and `iter` of such a map are refused (E0277): their items are `&V`, and the item trait copies what is behind a reference. Use `valuesMut`.
+  On what `get` lends, `map` and the other functions of Option are refused.
+- **Checked:** example `collections/MapsOfValues` (groups of vectors, maps of Strings and sets, a clone, moved values) the same on plain Java, FFM and JNI on Java 8;
+  of 19 small programs 13 gave plain Java's result and 6 were refused, among them a use after the value went into the map (E0382), a change of the map while
+  a value is lent (E0502) and a change through `get`. No speed was measured.
+
 ### D-2026-12-19-02 — Whole values are copied, compared and ordered
 
 - **Decision:** `clone`, `eq`, `ne`, `partialCmp`, `lt`, `le`, `gt`, `ge`, `cmp`, `max`, `min`, `clamp` and `default_` come from rules over all generated classes
@@ -347,7 +362,7 @@ equivalent enough to support performance claims.
 - **Fixed: two records that meet, on Java 8 and 11.** For `c ? circle : square` javac names `java.lang.Record` in the verifier's frames, casts and calls; the rewritten
   classes kept the name, which Java before 16 does not have. `ClassDowngrade` writes Object there (`ClassDowngradeTest.twoRecordsThatMeetAreObjects`).
 - **Limits:** `max`, `min` and `clamp` are not on Rc, Arc, Box (one of the two values ends, which the JVM does not see), maps, Path, OsStr and CStr. RefCell has `ne` and no order functions.
-  The map wrappers of native code take values that Rust can copy (`V: Copy`), so a map of vectors is refused there. `hash` has no Java form: there is no Hasher.
+  A native map of vectors was refused until D-2026-12-19-03. `hash` has no Java form: there is no Hasher.
 - **Left out on purpose** (`rust_ports`): `clone_from` (Java: `a = b.clone()`) and `clone` of a Copy type without a Java clone (the value is its own copy).
 - **Checked:** `RustTraitsTest`, 72 cases equal to rustc: three values of 24 types, every pair through every function. Example `values/Compared` the same on plain Java, FFM and JNI
   on Java 8; of 10 small programs 5 gave plain Java's result and 5 were refused. No speed was measured.

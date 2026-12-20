@@ -1868,7 +1868,7 @@ public final class RustKernelEmitter {
                 }
                 // Java's type does not tell an iterator from a reborrow of one (byRef): the value does.
                 if (value instanceof StaticCall call && RustIntrinsic.chained(call.target())) throw unsupported(local, LENT_RECEIVER);
-                if (value.type() instanceof RustValue given && !given.equals(type) && given.reborrows(type)) binding = new Local(binding.name(), given);
+                if (value.type() instanceof RustValue given && !given.equals(type) && (given.reborrows(type) || given.lentFrom(type))) binding = new Local(binding.name(), given);
                 locals.add(new Let(binding, value));
                 names.put(symbol, binding);
             }
@@ -2827,6 +2827,20 @@ public final class RustKernelEmitter {
                 } else {
                     result = reborrowed(result, typeOf(select.getExpression()), held, true);
                 }
+                var byReference = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName() + "<ref>", target.getParameters().size());
+                if (byReference != null && owns(typeOf(call))) {
+                    called = byReference.rustName;
+                    result = RustValue.lentOption((RustValue) result);
+                }
+                var named = valueType(typeOf(select.getExpression()));
+                if (!held.equals(named) && held.lentFrom(named)) {
+                    if (held.access() == RustValue.Access.REBORROW && !RustIntrinsic.shares(called, 0) && !intrinsic.moves.moves(0)) throw unsupported(call, LENT_VALUE);
+                    if (held.access() == RustValue.Access.COPY && !LENT_OPTION.contains(target.getSimpleName().toString())) throw unsupported(call, LENT_VALUE);
+                    // unwrap and expect give the reference on; the others answer about the Option.
+                    if (held.access() == RustValue.Access.COPY && result instanceof RustValue value) {
+                        result = new RustValue("&" + value.rust(), RustValue.ASSIGNED, RustValue.Access.REBORROW);
+                    }
+                }
             }
             if (variable != null) {
                 var values = variable(call, variable, names, callees);
@@ -2886,9 +2900,12 @@ public final class RustKernelEmitter {
                 var own = RustIntrinsic.find(library.getQualifiedName().toString(), "fromIter<own>", 1);
                 if (own != null) called = own.rustName;
             }
+            // Only an owned value is moved in (Place.set, HashMap.insert): for the others the arguments are evaluated before the receiver is borrowed.
+            var moves = intrinsic.moves == StaticCall.Moves.REST && arguments.stream().skip(1).noneMatch(argument -> argument.type() instanceof RustValue value && value.owned())
+                    ? StaticCall.Moves.NONE : intrinsic.moves;
             // The component of a tuple that another call made: the tuple is given by value.
             return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible,
-                    tupleAccessor(target) ? StaticCall.Moves.ALL : intrinsic.moves);
+                    tupleAccessor(target) ? StaticCall.Moves.ALL : moves);
         }
 
         /**
@@ -2956,6 +2973,15 @@ public final class RustKernelEmitter {
 
         /** The functions by_ref of Iterator, Read and Write: the result borrows its receiver. */
         private static final Set<String> BY_REFS = Set.of("__rjc_iterator_byref", "__rjc_read_byref", "__rjc_write_byref");
+        private static final Set<String> LENT_OPTION = Set.of("isSome", "isNone", "unwrap", "expect");
+        private static final String LENT_VALUE = "this value is lent only to be read: on what a map's get gives use isSome, isNone, unwrap or expect; getMut and entry give a Place to change the value";
+
+        /** Whether the type is an Option of a value that Rust does not copy. */
+        private boolean owns(TypeMirror type) {
+            return type instanceof DeclaredType option && option.getTypeArguments().size() == 1
+                    && valueType(option.getTypeArguments().getFirst()) instanceof RustValue value && value.owned();
+        }
+
         private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator", ITERATOR = "dev.rjc.rust.core.iter.Iterator";
 
         /**

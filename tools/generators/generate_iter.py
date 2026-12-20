@@ -1620,6 +1620,17 @@ impl RjcSame for f32 {} impl RjcSame for f64 {} impl RjcSame for bool {} impl Rj
 impl<T: RjcSame> RjcSame for Option<T> {}
 impl<T: RjcSame, E: RjcSame> RjcSame for Result<T, E> {}
 impl<A: RjcSame, B: RjcSame> RjcSame for (A, B) {}
+impl RjcSame for String {} impl<T> RjcSame for Vec<T> {} impl<T> RjcSame for std::collections::VecDeque<T> {}
+impl<T> RjcSame for std::collections::LinkedList<T> {} impl<T> RjcSame for std::collections::BinaryHeap<T> {}
+impl<T> RjcSame for std::collections::BTreeSet<T> {} impl<T> RjcSame for std::collections::HashSet<T> {}
+impl<K, V> RjcSame for std::collections::BTreeMap<K, V> {} impl<K, V> RjcSame for std::collections::HashMap<K, V> {}
+impl<T> RjcItem for Vec<T> { type Java = Vec<T>; #[inline] fn java(self) -> Vec<T> { self } }
+impl<T> RjcItem for std::collections::VecDeque<T> { type Java = Self; #[inline] fn java(self) -> Self { self } }
+impl<T> RjcItem for std::collections::LinkedList<T> { type Java = Self; #[inline] fn java(self) -> Self { self } }
+impl<T> RjcItem for std::collections::BTreeSet<T> { type Java = Self; #[inline] fn java(self) -> Self { self } }
+impl<T> RjcItem for std::collections::HashSet<T> { type Java = Self; #[inline] fn java(self) -> Self { self } }
+impl<K, V> RjcItem for std::collections::BTreeMap<K, V> { type Java = Self; #[inline] fn java(self) -> Self { self } }
+impl<K, V> RjcItem for std::collections::HashMap<K, V> { type Java = Self; #[inline] fn java(self) -> Self { self } }
 impl<'a, T: RjcSame> RjcItem for &'a mut T { type Java = &'a mut T; #[inline] fn java(self) -> &'a mut T { self } }
 """ + "".join(f"""// SAFETY: {rust} and {java} have one size and alignment (asserted) and every bit pattern is a value of both;
 // the reference is given up for the new one, which has its lifetime.
@@ -1634,7 +1645,7 @@ trait RjcBack: RjcItem { fn rust(value: Self::Java) -> Self; }
 impl<T: RjcSame + RjcItem<Java = T>> RjcBack for T { #[inline] fn rust(value: T) -> T { value } }
 """ + "".join(f"impl RjcBack for {rust} {{ #[inline] fn rust(value: {java}) -> {rust} {{ value as {rust} }} }}\n" for rust, java in SIGNED) + """\
 impl RjcBack for char { #[inline] fn rust(value: i32) -> char { char::from_u32(value as u32).expect("the int is not a Unicode scalar value") } }
-impl RjcBack for String { #[inline] fn rust(value: String) -> String { value } }
+
 impl<'a> RjcBack for &'a str { #[inline] fn rust(value: &'a str) -> &'a str { value } }
 """
 SLOT_TRAIT = """/// A type whose memory is that of its Java value, so that a &mut of it is a Place.
