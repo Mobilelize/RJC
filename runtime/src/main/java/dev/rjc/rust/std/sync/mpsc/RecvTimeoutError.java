@@ -39,4 +39,12 @@ public enum RecvTimeoutError {
     @Override public String toString() {
         return text;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::sync::mpsc::RecvTimeoutError")
+    public boolean ne(RecvTimeoutError other) {
+        return !eq(other);
+    }
 }

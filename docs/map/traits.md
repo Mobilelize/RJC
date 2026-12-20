@@ -2,7 +2,7 @@
 
 # Trait methods per type
 
-2612 pairs of a type and a trait method that native code could call but Java has no method for yet. 1545 have none on purpose.
+2005 pairs of a type and a trait method that native code could call but Java has no method for yet. 1833 have none on purpose.
 
 Marks: see [INDEX](INDEX.md#marks).
 
@@ -14,8 +14,1488 @@ Marks: see [INDEX](INDEX.md#marks).
 
 Per trait, `ALL` means the type lacks every method listed on the trait line.
 
-## Files
+## `core::fmt::Debug` — 397 in 397 types ? Fmt.debug prints every library value through runtime/support/fmt/Shown without a per-class method; decide whether per-class debug methods are worth writing.
 
-- [traits-1.md](traits-1.md)
-- [traits-2.md](traits-2.md)
-- [traits-3.md](traits-3.md)
+Methods: fmt
+
+- [ ] `alloc::borrow::Cow` 1: fmt
+- [ ] `alloc::boxed::Box` 1: fmt
+- [ ] `alloc::collections::BTreeMap` 1: fmt
+- [ ] `alloc::collections::BTreeSet` 1: fmt
+- [ ] `alloc::collections::BinaryHeap` 1: fmt
+- [ ] `alloc::collections::LinkedList` 1: fmt
+- [ ] `alloc::collections::TryReserveError` 1: fmt
+- [ ] `alloc::collections::VecDeque` 1: fmt
+- [ ] `alloc::collections::binary_heap::Drain` 1: fmt
+- [ ] `alloc::collections::binary_heap::IntoIter` 1: fmt
+- [ ] `alloc::collections::binary_heap::Iter` 1: fmt
+- [ ] `alloc::collections::binary_heap::PeekMut` 1: fmt
+- [ ] `alloc::collections::btree_map::Entry` 1: fmt
+- [ ] `alloc::collections::btree_map::ExtractIf` 1: fmt
+- [ ] `alloc::collections::btree_map::IntoIter` 1: fmt
+- [ ] `alloc::collections::btree_map::IntoKeys` 1: fmt
+- [ ] `alloc::collections::btree_map::IntoValues` 1: fmt
+- [ ] `alloc::collections::btree_map::Iter` 1: fmt
+- [ ] `alloc::collections::btree_map::IterMut` 1: fmt
+- [ ] `alloc::collections::btree_map::Keys` 1: fmt
+- [ ] `alloc::collections::btree_map::OccupiedEntry` 1: fmt
+- [ ] `alloc::collections::btree_map::Range` 1: fmt
+- [ ] `alloc::collections::btree_map::RangeMut` 1: fmt
+- [ ] `alloc::collections::btree_map::VacantEntry` 1: fmt
+- [ ] `alloc::collections::btree_map::Values` 1: fmt
+- [ ] `alloc::collections::btree_map::ValuesMut` 1: fmt
+- [ ] `alloc::collections::btree_set::Difference` 1: fmt
+- [ ] `alloc::collections::btree_set::ExtractIf` 1: fmt
+- [ ] `alloc::collections::btree_set::Intersection` 1: fmt
+- [ ] `alloc::collections::btree_set::IntoIter` 1: fmt
+- [ ] `alloc::collections::btree_set::Iter` 1: fmt
+- [ ] `alloc::collections::btree_set::Range` 1: fmt
+- [ ] `alloc::collections::btree_set::SymmetricDifference` 1: fmt
+- [ ] `alloc::collections::btree_set::Union` 1: fmt
+- [ ] `alloc::collections::linked_list::ExtractIf` 1: fmt
+- [ ] `alloc::collections::linked_list::IntoIter` 1: fmt
+- [ ] `alloc::collections::linked_list::Iter` 1: fmt
+- [ ] `alloc::collections::linked_list::IterMut` 1: fmt
+- [ ] `alloc::collections::vec_deque::Drain` 1: fmt
+- [ ] `alloc::collections::vec_deque::IntoIter` 1: fmt
+- [ ] `alloc::collections::vec_deque::Iter` 1: fmt
+- [ ] `alloc::collections::vec_deque::IterMut` 1: fmt
+- [ ] `alloc::ffi::CString` 1: fmt
+- [ ] `alloc::ffi::FromVecWithNulError` 1: fmt
+- [ ] `alloc::ffi::IntoStringError` 1: fmt
+- [ ] `alloc::ffi::NulError` 1: fmt
+- [ ] `alloc::rc::Rc` 1: fmt
+- [ ] `alloc::rc::Weak` 1: fmt
+- [ ] `alloc::string::Drain` 1: fmt
+- [ ] `alloc::string::FromUtf16Error` 1: fmt
+- [ ] `alloc::string::FromUtf8Error` 1: fmt
+- [ ] `alloc::string::String` 1: fmt
+- [ ] `alloc::sync::Arc` 1: fmt
+- [ ] `alloc::sync::Weak` 1: fmt
+- [ ] `alloc::vec::Drain` 1: fmt
+- [ ] `alloc::vec::ExtractIf` 1: fmt
+- [ ] `alloc::vec::IntoIter` 1: fmt
+- [ ] `alloc::vec::Splice` 1: fmt
+- [ ] `alloc::vec::Vec` 1: fmt
+- [ ] `bool` 1: fmt
+- [ ] `char` 1: fmt
+- [ ] `core::alloc::Layout` 1: fmt
+- [ ] `core::alloc::LayoutError` 1: fmt
+- [ ] `core::any::TypeId` 1: fmt
+- [ ] `core::array::IntoIter` 1: fmt
+- [ ] `core::array::TryFromSliceError` 1: fmt
+- [ ] `core::ascii::EscapeDefault` 1: fmt
+- [ ] `core::cell::BorrowError` 1: fmt
+- [ ] `core::cell::BorrowMutError` 1: fmt
+- [ ] `core::cell::Cell` 1: fmt
+- [ ] `core::cell::LazyCell` 1: fmt
+- [ ] `core::cell::OnceCell` 1: fmt
+- [ ] `core::cell::Ref` 1: fmt
+- [ ] `core::cell::RefCell` 1: fmt
+- [ ] `core::cell::RefMut` 1: fmt
+- [ ] `core::cell::UnsafeCell` 1: fmt
+- [ ] `core::char::CharTryFromError` 1: fmt
+- [ ] `core::char::DecodeUtf16` 1: fmt
+- [ ] `core::char::DecodeUtf16Error` 1: fmt
+- [ ] `core::char::EscapeDebug` 1: fmt
+- [ ] `core::char::EscapeDefault` 1: fmt
+- [ ] `core::char::EscapeUnicode` 1: fmt
+- [ ] `core::char::ParseCharError` 1: fmt
+- [ ] `core::char::ToLowercase` 1: fmt
+- [ ] `core::char::ToUppercase` 1: fmt
+- [ ] `core::char::TryFromCharError` 1: fmt
+- [ ] `core::cmp::Ordering` 1: fmt
+- [ ] `core::cmp::Reverse` 1: fmt
+- [ ] `core::convert::Infallible` 1: fmt
+- [ ] `core::ffi::CStr` 1: fmt
+- [ ] `core::ffi::FromBytesUntilNulError` 1: fmt
+- [ ] `core::ffi::FromBytesWithNulError` 1: fmt
+- [ ] `core::ffi::c_void` 1: fmt
+- [ ] `core::fmt::Alignment` 1: fmt
+- [ ] `core::fmt::Arguments` 1: fmt
+- [ ] `core::future::Pending` 1: fmt
+- [ ] `core::future::PollFn` 1: fmt
+- [ ] `core::future::Ready` 1: fmt
+- [ ] `core::hash::BuildHasherDefault` 1: fmt
+- [ ] `core::hash::SipHasher` 1: fmt
+- [ ] `core::iter::Chain` 1: fmt
+- [ ] `core::iter::Cloned` 1: fmt
+- [ ] `core::iter::Copied` 1: fmt
+- [ ] `core::iter::Cycle` 1: fmt
+- [ ] `core::iter::Empty` 1: fmt
+- [ ] `core::iter::Enumerate` 1: fmt
+- [ ] `core::iter::Filter` 1: fmt
+- [ ] `core::iter::FilterMap` 1: fmt
+- [ ] `core::iter::FlatMap` 1: fmt
+- [ ] `core::iter::Flatten` 1: fmt
+- [ ] `core::iter::FromFn` 1: fmt
+- [ ] `core::iter::Fuse` 1: fmt
+- [ ] `core::iter::Inspect` 1: fmt
+- [ ] `core::iter::Map` 1: fmt
+- [ ] `core::iter::MapWhile` 1: fmt
+- [ ] `core::iter::Once` 1: fmt
+- [ ] `core::iter::OnceWith` 1: fmt
+- [ ] `core::iter::Peekable` 1: fmt
+- [ ] `core::iter::Repeat` 1: fmt
+- [ ] `core::iter::RepeatN` 1: fmt
+- [ ] `core::iter::RepeatWith` 1: fmt
+- [ ] `core::iter::Rev` 1: fmt
+- [ ] `core::iter::Scan` 1: fmt
+- [ ] `core::iter::Skip` 1: fmt
+- [ ] `core::iter::SkipWhile` 1: fmt
+- [ ] `core::iter::StepBy` 1: fmt
+- [ ] `core::iter::Successors` 1: fmt
+- [ ] `core::iter::Take` 1: fmt
+- [ ] `core::iter::TakeWhile` 1: fmt
+- [ ] `core::iter::Zip` 1: fmt
+- [ ] `core::marker::PhantomData` 1: fmt
+- [ ] `core::marker::PhantomPinned` 1: fmt
+- [ ] `core::mem::Discriminant` 1: fmt
+- [ ] `core::mem::ManuallyDrop` 1: fmt
+- [ ] `core::mem::MaybeUninit` 1: fmt
+- [ ] `core::net::AddrParseError` 1: fmt
+- [ ] `core::net::IpAddr` 1: fmt
+- [ ] `core::net::Ipv4Addr` 1: fmt
+- [ ] `core::net::Ipv6Addr` 1: fmt
+- [ ] `core::net::SocketAddr` 1: fmt
+- [ ] `core::net::SocketAddrV4` 1: fmt
+- [ ] `core::net::SocketAddrV6` 1: fmt
+- [ ] `core::num::FpCategory` 1: fmt
+- [ ] `core::num::IntErrorKind` 1: fmt
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `core::num::ParseFloatError` 1: fmt
+- [ ] `core::num::ParseIntError` 1: fmt
+- [ ] `core::num::Saturating` 1: fmt
+- [ ] `core::num::TryFromIntError` 1: fmt
+- [ ] `core::num::Wrapping` 1: fmt
+- [ ] `core::ops::Bound` 1: fmt
+- [ ] `core::ops::ControlFlow` 1: fmt
+- [ ] `core::ops::Range` 1: fmt
+- [ ] `core::ops::RangeFrom` 1: fmt
+- [ ] `core::ops::RangeFull` 1: fmt
+- [ ] `core::ops::RangeInclusive` 1: fmt
+- [ ] `core::ops::RangeTo` 1: fmt
+- [ ] `core::ops::RangeToInclusive` 1: fmt
+- [ ] `core::option::IntoIter` 1: fmt
+- [ ] `core::option::Iter` 1: fmt
+- [ ] `core::option::IterMut` 1: fmt
+- [ ] `core::option::Option` 1: fmt
+- [ ] `core::panic::AssertUnwindSafe` 1: fmt
+- [ ] `core::panic::Location` 1: fmt
+- [ ] `core::panic::PanicInfo` 1: fmt
+- [ ] `core::panic::PanicMessage` 1: fmt
+- [ ] `core::pin::Pin` 1: fmt
+- [ ] `core::ptr::NonNull` 1: fmt
+- [ ] `core::result::IntoIter` 1: fmt
+- [ ] `core::result::Iter` 1: fmt
+- [ ] `core::result::IterMut` 1: fmt
+- [ ] `core::result::Result` 1: fmt
+- [ ] `core::slice::ArrayWindows` 1: fmt
+- [ ] `core::slice::ChunkBy` 1: fmt
+- [ ] `core::slice::ChunkByMut` 1: fmt
+- [ ] `core::slice::Chunks` 1: fmt
+- [ ] `core::slice::ChunksExact` 1: fmt
+- [ ] `core::slice::ChunksExactMut` 1: fmt
+- [ ] `core::slice::ChunksMut` 1: fmt
+- [ ] `core::slice::EscapeAscii` 1: fmt
+- [ ] `core::slice::GetDisjointMutError` 1: fmt
+- [ ] `core::slice::Iter` 1: fmt
+- [ ] `core::slice::IterMut` 1: fmt
+- [ ] `core::slice::RChunks` 1: fmt
+- [ ] `core::slice::RChunksExact` 1: fmt
+- [ ] `core::slice::RChunksExactMut` 1: fmt
+- [ ] `core::slice::RChunksMut` 1: fmt
+- [ ] `core::slice::RSplit` 1: fmt
+- [ ] `core::slice::RSplitMut` 1: fmt
+- [ ] `core::slice::RSplitN` 1: fmt
+- [ ] `core::slice::RSplitNMut` 1: fmt
+- [ ] `core::slice::Split` 1: fmt
+- [ ] `core::slice::SplitInclusive` 1: fmt
+- [ ] `core::slice::SplitInclusiveMut` 1: fmt
+- [ ] `core::slice::SplitMut` 1: fmt
+- [ ] `core::slice::SplitN` 1: fmt
+- [ ] `core::slice::SplitNMut` 1: fmt
+- [ ] `core::slice::Windows` 1: fmt
+- [ ] `core::str::Bytes` 1: fmt
+- [ ] `core::str::CharIndices` 1: fmt
+- [ ] `core::str::Chars` 1: fmt
+- [ ] `core::str::EncodeUtf16` 1: fmt
+- [ ] `core::str::EscapeDebug` 1: fmt
+- [ ] `core::str::EscapeDefault` 1: fmt
+- [ ] `core::str::EscapeUnicode` 1: fmt
+- [ ] `core::str::Lines` 1: fmt
+- [ ] `core::str::LinesAny` 1: fmt
+- [ ] `core::str::MatchIndices` 1: fmt
+- [ ] `core::str::Matches` 1: fmt
+- [ ] `core::str::ParseBoolError` 1: fmt
+- [ ] `core::str::RMatchIndices` 1: fmt
+- [ ] `core::str::RMatches` 1: fmt
+- [ ] `core::str::RSplit` 1: fmt
+- [ ] `core::str::RSplitN` 1: fmt
+- [ ] `core::str::RSplitTerminator` 1: fmt
+- [ ] `core::str::Split` 1: fmt
+- [ ] `core::str::SplitAsciiWhitespace` 1: fmt
+- [ ] `core::str::SplitInclusive` 1: fmt
+- [ ] `core::str::SplitN` 1: fmt
+- [ ] `core::str::SplitTerminator` 1: fmt
+- [ ] `core::str::SplitWhitespace` 1: fmt
+- [ ] `core::str::Utf8Chunk` 1: fmt
+- [ ] `core::str::Utf8Chunks` 1: fmt
+- [ ] `core::str::Utf8Error` 1: fmt
+- [ ] `core::sync::atomic::AtomicBool` 1: fmt
+- [ ] `core::sync::atomic::AtomicI16` 1: fmt
+- [ ] `core::sync::atomic::AtomicI32` 1: fmt
+- [ ] `core::sync::atomic::AtomicI64` 1: fmt
+- [ ] `core::sync::atomic::AtomicI8` 1: fmt
+- [ ] `core::sync::atomic::AtomicIsize` 1: fmt
+- [ ] `core::sync::atomic::AtomicPtr` 1: fmt
+- [ ] `core::sync::atomic::AtomicU16` 1: fmt
+- [ ] `core::sync::atomic::AtomicU32` 1: fmt
+- [ ] `core::sync::atomic::AtomicU64` 1: fmt
+- [ ] `core::sync::atomic::AtomicU8` 1: fmt
+- [ ] `core::sync::atomic::AtomicUsize` 1: fmt
+- [ ] `core::sync::atomic::Ordering` 1: fmt
+- [ ] `core::task::Context` 1: fmt
+- [ ] `core::task::Poll` 1: fmt
+- [ ] `core::task::RawWaker` 1: fmt
+- [ ] `core::task::RawWakerVTable` 1: fmt
+- [ ] `core::task::Waker` 1: fmt
+- [ ] `core::time::Duration` 1: fmt
+- [ ] `core::time::TryFromFloatSecsError` 1: fmt
+- [ ] `f32` 1: fmt
+- [ ] `f64` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `std::alloc::System` 1: fmt
+- [ ] `std::backtrace::Backtrace` 1: fmt
+- [ ] `std::backtrace::BacktraceStatus` 1: fmt
+- [ ] `std::collections::HashMap` 1: fmt
+- [ ] `std::collections::HashSet` 1: fmt
+- [ ] `std::collections::hash_map::Drain` 1: fmt
+- [ ] `std::collections::hash_map::Entry` 1: fmt
+- [ ] `std::collections::hash_map::ExtractIf` 1: fmt
+- [ ] `std::collections::hash_map::IntoIter` 1: fmt
+- [ ] `std::collections::hash_map::IntoKeys` 1: fmt
+- [ ] `std::collections::hash_map::IntoValues` 1: fmt
+- [ ] `std::collections::hash_map::Iter` 1: fmt
+- [ ] `std::collections::hash_map::IterMut` 1: fmt
+- [ ] `std::collections::hash_map::Keys` 1: fmt
+- [ ] `std::collections::hash_map::OccupiedEntry` 1: fmt
+- [ ] `std::collections::hash_map::VacantEntry` 1: fmt
+- [ ] `std::collections::hash_map::Values` 1: fmt
+- [ ] `std::collections::hash_map::ValuesMut` 1: fmt
+- [ ] `std::collections::hash_set::Difference` 1: fmt
+- [ ] `std::collections::hash_set::Drain` 1: fmt
+- [ ] `std::collections::hash_set::ExtractIf` 1: fmt
+- [ ] `std::collections::hash_set::Intersection` 1: fmt
+- [ ] `std::collections::hash_set::IntoIter` 1: fmt
+- [ ] `std::collections::hash_set::Iter` 1: fmt
+- [ ] `std::collections::hash_set::SymmetricDifference` 1: fmt
+- [ ] `std::collections::hash_set::Union` 1: fmt
+- [ ] `std::env::Args` 1: fmt
+- [ ] `std::env::ArgsOs` 1: fmt
+- [ ] `std::env::JoinPathsError` 1: fmt
+- [ ] `std::env::SplitPaths` 1: fmt
+- [ ] `std::env::VarError` 1: fmt
+- [ ] `std::env::Vars` 1: fmt
+- [ ] `std::env::VarsOs` 1: fmt
+- [ ] `std::ffi::OsStr` 1: fmt
+- [ ] `std::ffi::OsString` 1: fmt
+- [ ] `std::ffi::os_str::Display` 1: fmt
+- [ ] `std::fs::DirBuilder` 1: fmt
+- [ ] `std::fs::DirEntry` 1: fmt
+- [ ] `std::fs::File` 1: fmt
+- [ ] `std::fs::FileTimes` 1: fmt
+- [ ] `std::fs::FileType` 1: fmt
+- [ ] `std::fs::Metadata` 1: fmt
+- [ ] `std::fs::OpenOptions` 1: fmt
+- [ ] `std::fs::Permissions` 1: fmt
+- [ ] `std::fs::ReadDir` 1: fmt
+- [ ] `std::fs::TryLockError` 1: fmt
+- [ ] `std::hash::DefaultHasher` 1: fmt
+- [ ] `std::hash::RandomState` 1: fmt
+- [ ] `std::io::BufReader` 1: fmt
+- [ ] `std::io::BufWriter` 1: fmt
+- [ ] `std::io::Bytes` 1: fmt
+- [ ] `std::io::Chain` 1: fmt
+- [ ] `std::io::Cursor` 1: fmt
+- [ ] `std::io::Empty` 1: fmt
+- [ ] `std::io::Error` 1: fmt
+- [ ] `std::io::ErrorKind` 1: fmt
+- [ ] `std::io::IntoInnerError` 1: fmt
+- [ ] `std::io::IoSlice` 1: fmt
+- [ ] `std::io::IoSliceMut` 1: fmt
+- [ ] `std::io::LineWriter` 1: fmt
+- [ ] `std::io::Lines` 1: fmt
+- [ ] `std::io::PipeReader` 1: fmt
+- [ ] `std::io::PipeWriter` 1: fmt
+- [ ] `std::io::Repeat` 1: fmt
+- [ ] `std::io::SeekFrom` 1: fmt
+- [ ] `std::io::Sink` 1: fmt
+- [ ] `std::io::Split` 1: fmt
+- [ ] `std::io::Stderr` 1: fmt
+- [ ] `std::io::StderrLock` 1: fmt
+- [ ] `std::io::Stdin` 1: fmt
+- [ ] `std::io::StdinLock` 1: fmt
+- [ ] `std::io::Stdout` 1: fmt
+- [ ] `std::io::StdoutLock` 1: fmt
+- [ ] `std::io::Take` 1: fmt
+- [ ] `std::io::WriterPanicked` 1: fmt
+- [ ] `std::net::Incoming` 1: fmt
+- [ ] `std::net::Shutdown` 1: fmt
+- [ ] `std::net::TcpListener` 1: fmt
+- [ ] `std::net::TcpStream` 1: fmt
+- [ ] `std::net::UdpSocket` 1: fmt
+- [ ] `std::panic::PanicHookInfo` 1: fmt
+- [ ] `std::path::Ancestors` 1: fmt
+- [ ] `std::path::Component` 1: fmt
+- [ ] `std::path::Components` 1: fmt
+- [ ] `std::path::Display` 1: fmt
+- [ ] `std::path::Iter` 1: fmt
+- [ ] `std::path::Path` 1: fmt
+- [ ] `std::path::PathBuf` 1: fmt
+- [ ] `std::path::Prefix` 1: fmt
+- [ ] `std::path::PrefixComponent` 1: fmt
+- [ ] `std::path::StripPrefixError` 1: fmt
+- [ ] `std::process::Child` 1: fmt
+- [ ] `std::process::ChildStderr` 1: fmt
+- [ ] `std::process::ChildStdin` 1: fmt
+- [ ] `std::process::ChildStdout` 1: fmt
+- [ ] `std::process::Command` 1: fmt
+- [ ] `std::process::CommandArgs` 1: fmt
+- [ ] `std::process::CommandEnvs` 1: fmt
+- [ ] `std::process::ExitCode` 1: fmt
+- [ ] `std::process::ExitStatus` 1: fmt
+- [ ] `std::process::Output` 1: fmt
+- [ ] `std::process::Stdio` 1: fmt
+- [ ] `std::sync::Barrier` 1: fmt
+- [ ] `std::sync::BarrierWaitResult` 1: fmt
+- [ ] `std::sync::Condvar` 1: fmt
+- [ ] `std::sync::LazyLock` 1: fmt
+- [ ] `std::sync::Mutex` 1: fmt
+- [ ] `std::sync::MutexGuard` 1: fmt
+- [ ] `std::sync::Once` 1: fmt
+- [ ] `std::sync::OnceLock` 1: fmt
+- [ ] `std::sync::OnceState` 1: fmt
+- [ ] `std::sync::PoisonError` 1: fmt
+- [ ] `std::sync::RwLock` 1: fmt
+- [ ] `std::sync::RwLockReadGuard` 1: fmt
+- [ ] `std::sync::RwLockWriteGuard` 1: fmt
+- [ ] `std::sync::TryLockError` 1: fmt
+- [ ] `std::sync::WaitTimeoutResult` 1: fmt
+- [ ] `std::sync::mpsc::IntoIter` 1: fmt
+- [ ] `std::sync::mpsc::Iter` 1: fmt
+- [ ] `std::sync::mpsc::Receiver` 1: fmt
+- [ ] `std::sync::mpsc::RecvError` 1: fmt
+- [ ] `std::sync::mpsc::RecvTimeoutError` 1: fmt
+- [ ] `std::sync::mpsc::SendError` 1: fmt
+- [ ] `std::sync::mpsc::Sender` 1: fmt
+- [ ] `std::sync::mpsc::SyncSender` 1: fmt
+- [ ] `std::sync::mpsc::TryIter` 1: fmt
+- [ ] `std::sync::mpsc::TryRecvError` 1: fmt
+- [ ] `std::sync::mpsc::TrySendError` 1: fmt
+- [ ] `std::thread::AccessError` 1: fmt
+- [ ] `std::thread::Builder` 1: fmt
+- [ ] `std::thread::JoinHandle` 1: fmt
+- [ ] `std::thread::LocalKey` 1: fmt
+- [ ] `std::thread::Scope` 1: fmt
+- [ ] `std::thread::ScopedJoinHandle` 1: fmt
+- [ ] `std::thread::Thread` 1: fmt
+- [ ] `std::thread::ThreadId` 1: fmt
+- [ ] `std::time::Instant` 1: fmt
+- [ ] `std::time::SystemTime` 1: fmt
+- [ ] `std::time::SystemTimeError` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::iter::Iterator` — 165 in 9 types + T1 done (D-2026-12-18-03). T1b done: 15 adapters walk from the back (D-2026-12-19-01). Left: Zip from the back; a few classes that do not implement the Java Iterator.
+
+Methods: by_ref cloned cmp copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable rev size_hint skip step_by take
+
+- [ ] `alloc::boxed::Box` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `alloc::vec::IntoIter` 1: rev
+- [ ] `core::array::IntoIter` 27: ALL
+- [ ] `core::iter::Cycle` 20: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable size_hint skip step_by take
+- [ ] `core::iter::Zip` 1: rev
+- [ ] `core::ops::RangeFrom` 26: by_ref cloned cmp copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable size_hint skip step_by take
+- [ ] `core::str::LinesAny` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `std::env::Args` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `std::env::ArgsOs` 27: ALL
+
+## `core::clone::Clone` — 122 in 122 types + T2 done for collections and values (D-2026-12-19-02). Left: iterators, which cycle needs.
+
+Methods: clone
+
+- [ ] `alloc::borrow::Cow` 1: clone
+- [ ] `alloc::collections::TryReserveError` 1: clone
+- [ ] `alloc::collections::binary_heap::IntoIter` 1: clone
+- [ ] `alloc::collections::binary_heap::Iter` 1: clone
+- [ ] `alloc::collections::btree_map::Iter` 1: clone
+- [ ] `alloc::collections::btree_map::Keys` 1: clone
+- [ ] `alloc::collections::btree_map::Range` 1: clone
+- [ ] `alloc::collections::btree_map::Values` 1: clone
+- [ ] `alloc::collections::btree_set::Difference` 1: clone
+- [ ] `alloc::collections::btree_set::Intersection` 1: clone
+- [ ] `alloc::collections::btree_set::Iter` 1: clone
+- [ ] `alloc::collections::btree_set::Range` 1: clone
+- [ ] `alloc::collections::btree_set::SymmetricDifference` 1: clone
+- [ ] `alloc::collections::btree_set::Union` 1: clone
+- [ ] `alloc::collections::linked_list::IntoIter` 1: clone
+- [ ] `alloc::collections::linked_list::Iter` 1: clone
+- [ ] `alloc::collections::vec_deque::IntoIter` 1: clone
+- [ ] `alloc::collections::vec_deque::Iter` 1: clone
+- [ ] `alloc::ffi::FromVecWithNulError` 1: clone
+- [ ] `alloc::ffi::IntoStringError` 1: clone
+- [ ] `alloc::ffi::NulError` 1: clone
+- [ ] `alloc::string::FromUtf8Error` 1: clone
+- [ ] `alloc::vec::IntoIter` 1: clone
+- [ ] `core::array::IntoIter` 1: clone
+- [ ] `core::ascii::EscapeDefault` 1: clone
+- [ ] `core::cell::Cell` 1: clone
+- [ ] `core::cell::OnceCell` 1: clone
+- [ ] `core::char::DecodeUtf16` 1: clone
+- [ ] `core::char::EscapeDebug` 1: clone
+- [ ] `core::char::EscapeDefault` 1: clone
+- [ ] `core::char::EscapeUnicode` 1: clone
+- [ ] `core::char::ToLowercase` 1: clone
+- [ ] `core::char::ToUppercase` 1: clone
+- [ ] `core::future::Pending` 1: clone
+- [ ] `core::future::Ready` 1: clone
+- [ ] `core::hash::BuildHasherDefault` 1: clone
+- [ ] `core::hash::SipHasher` 1: clone
+- [ ] `core::iter::Chain` 1: clone
+- [ ] `core::iter::Cloned` 1: clone
+- [ ] `core::iter::Copied` 1: clone
+- [ ] `core::iter::Cycle` 1: clone
+- [ ] `core::iter::Empty` 1: clone
+- [ ] `core::iter::Enumerate` 1: clone
+- [ ] `core::iter::Filter` 1: clone
+- [ ] `core::iter::FilterMap` 1: clone
+- [ ] `core::iter::FlatMap` 1: clone
+- [ ] `core::iter::Flatten` 1: clone
+- [ ] `core::iter::FromFn` 1: clone
+- [ ] `core::iter::Fuse` 1: clone
+- [ ] `core::iter::Inspect` 1: clone
+- [ ] `core::iter::Map` 1: clone
+- [ ] `core::iter::MapWhile` 1: clone
+- [ ] `core::iter::Once` 1: clone
+- [ ] `core::iter::OnceWith` 1: clone
+- [ ] `core::iter::Peekable` 1: clone
+- [ ] `core::iter::Repeat` 1: clone
+- [ ] `core::iter::RepeatN` 1: clone
+- [ ] `core::iter::Rev` 1: clone
+- [ ] `core::iter::Scan` 1: clone
+- [ ] `core::iter::Skip` 1: clone
+- [ ] `core::iter::SkipWhile` 1: clone
+- [ ] `core::iter::StepBy` 1: clone
+- [ ] `core::iter::Successors` 1: clone
+- [ ] `core::iter::Take` 1: clone
+- [ ] `core::iter::TakeWhile` 1: clone
+- [ ] `core::iter::Zip` 1: clone
+- [ ] `core::net::AddrParseError` 1: clone
+- [ ] `core::num::ParseIntError` 1: clone
+- [ ] `core::ops::RangeFrom` 1: clone
+- [ ] `core::option::IntoIter` 1: clone
+- [ ] `core::option::Iter` 1: clone
+- [ ] `core::result::IntoIter` 1: clone
+- [ ] `core::result::Iter` 1: clone
+- [ ] `core::slice::ArrayWindows` 1: clone
+- [ ] `core::slice::ChunkBy` 1: clone
+- [ ] `core::slice::Chunks` 1: clone
+- [ ] `core::slice::ChunksExact` 1: clone
+- [ ] `core::slice::EscapeAscii` 1: clone
+- [ ] `core::slice::GetDisjointMutError` 1: clone
+- [ ] `core::slice::Iter` 1: clone
+- [ ] `core::slice::RChunks` 1: clone
+- [ ] `core::slice::RChunksExact` 1: clone
+- [ ] `core::slice::RSplit` 1: clone
+- [ ] `core::slice::Split` 1: clone
+- [ ] `core::slice::SplitInclusive` 1: clone
+- [ ] `core::slice::Windows` 1: clone
+- [ ] `core::str::Bytes` 1: clone
+- [ ] `core::str::CharIndices` 1: clone
+- [ ] `core::str::Chars` 1: clone
+- [ ] `core::str::EncodeUtf16` 1: clone
+- [ ] `core::str::EscapeDebug` 1: clone
+- [ ] `core::str::EscapeDefault` 1: clone
+- [ ] `core::str::EscapeUnicode` 1: clone
+- [ ] `core::str::Lines` 1: clone
+- [ ] `core::str::LinesAny` 1: clone
+- [ ] `core::str::MatchIndices` 1: clone
+- [ ] `core::str::Matches` 1: clone
+- [ ] `core::str::RMatchIndices` 1: clone
+- [ ] `core::str::RMatches` 1: clone
+- [ ] `core::str::RSplit` 1: clone
+- [ ] `core::str::RSplitN` 1: clone
+- [ ] `core::str::RSplitTerminator` 1: clone
+- [ ] `core::str::Split` 1: clone
+- [ ] `core::str::SplitAsciiWhitespace` 1: clone
+- [ ] `core::str::SplitInclusive` 1: clone
+- [ ] `core::str::SplitN` 1: clone
+- [ ] `core::str::SplitTerminator` 1: clone
+- [ ] `core::str::SplitWhitespace` 1: clone
+- [ ] `core::str::Utf8Chunk` 1: clone
+- [ ] `core::str::Utf8Chunks` 1: clone
+- [ ] `core::task::Waker` 1: clone
+- [ ] `std::collections::hash_map::Iter` 1: clone
+- [ ] `std::collections::hash_map::Keys` 1: clone
+- [ ] `std::collections::hash_map::Values` 1: clone
+- [ ] `std::collections::hash_set::Difference` 1: clone
+- [ ] `std::collections::hash_set::Intersection` 1: clone
+- [ ] `std::collections::hash_set::Iter` 1: clone
+- [ ] `std::collections::hash_set::SymmetricDifference` 1: clone
+- [ ] `std::collections::hash_set::Union` 1: clone
+- [ ] `std::env::VarError` 1: clone
+- [ ] `std::hash::DefaultHasher` 1: clone
+- [ ] `std::hash::RandomState` 1: clone
+
+## `core::cmp::PartialOrd` — 105 in 21 types
+
+Methods: ge gt le lt partial_cmp
+
+- [ ] `alloc::borrow::Cow` 5: ALL
+- [ ] `bool` 5: ALL
+- [ ] `char` 5: ALL
+- [ ] `core::any::TypeId` 5: ALL
+- [ ] `core::cell::Cell` 5: ALL
+- [ ] `core::cell::RefCell` 5: ALL
+- [ ] `core::cmp::Reverse` 5: ALL
+- [ ] `core::convert::Infallible` 5: ALL
+- [ ] `core::fmt::Error` 5: ALL
+- [ ] `core::marker::PhantomData` 5: ALL
+- [ ] `core::marker::PhantomPinned` 5: ALL
+- [ ] `core::mem::ManuallyDrop` 5: ALL
+- [ ] `core::net::Ipv4Addr` 5: ALL
+- [ ] `core::net::Ipv6Addr` 5: ALL
+- [ ] `core::ptr::NonNull` 5: ALL
+- [ ] `core::task::Poll` 5: ALL
+- [ ] `std::ffi::OsStr` 5: ALL
+- [ ] `std::ffi::OsString` 5: ALL
+- [ ] `std::path::Components` 5: ALL
+- [ ] `std::path::Path` 5: ALL
+- [ ] `std::path::PathBuf` 5: ALL
+
+## `core::fmt::Display` — 97 in 97 types
+
+Methods: fmt
+
+- [ ] `alloc::borrow::Cow` 1: fmt
+- [ ] `alloc::boxed::Box` 1: fmt
+- [ ] `alloc::collections::TryReserveError` 1: fmt
+- [ ] `alloc::ffi::FromVecWithNulError` 1: fmt
+- [ ] `alloc::ffi::IntoStringError` 1: fmt
+- [ ] `alloc::ffi::NulError` 1: fmt
+- [ ] `alloc::rc::Rc` 1: fmt
+- [ ] `alloc::string::FromUtf16Error` 1: fmt
+- [ ] `alloc::string::FromUtf8Error` 1: fmt
+- [ ] `alloc::string::String` 1: fmt
+- [ ] `alloc::sync::Arc` 1: fmt
+- [ ] `bool` 1: fmt
+- [ ] `char` 1: fmt
+- [ ] `core::alloc::LayoutError` 1: fmt
+- [ ] `core::array::TryFromSliceError` 1: fmt
+- [ ] `core::ascii::EscapeDefault` 1: fmt
+- [ ] `core::cell::BorrowError` 1: fmt
+- [ ] `core::cell::BorrowMutError` 1: fmt
+- [ ] `core::cell::Ref` 1: fmt
+- [ ] `core::cell::RefMut` 1: fmt
+- [ ] `core::char::CharTryFromError` 1: fmt
+- [ ] `core::char::DecodeUtf16Error` 1: fmt
+- [ ] `core::char::EscapeDebug` 1: fmt
+- [ ] `core::char::EscapeDefault` 1: fmt
+- [ ] `core::char::EscapeUnicode` 1: fmt
+- [ ] `core::char::ParseCharError` 1: fmt
+- [ ] `core::char::ToLowercase` 1: fmt
+- [ ] `core::char::ToUppercase` 1: fmt
+- [ ] `core::char::TryFromCharError` 1: fmt
+- [ ] `core::convert::Infallible` 1: fmt
+- [ ] `core::ffi::FromBytesUntilNulError` 1: fmt
+- [ ] `core::ffi::FromBytesWithNulError` 1: fmt
+- [ ] `core::fmt::Arguments` 1: fmt
+- [ ] `core::net::AddrParseError` 1: fmt
+- [ ] `core::net::IpAddr` 1: fmt
+- [ ] `core::net::Ipv4Addr` 1: fmt
+- [ ] `core::net::Ipv6Addr` 1: fmt
+- [ ] `core::net::SocketAddr` 1: fmt
+- [ ] `core::net::SocketAddrV4` 1: fmt
+- [ ] `core::net::SocketAddrV6` 1: fmt
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `core::num::ParseFloatError` 1: fmt
+- [ ] `core::num::ParseIntError` 1: fmt
+- [ ] `core::num::Saturating` 1: fmt
+- [ ] `core::num::TryFromIntError` 1: fmt
+- [ ] `core::num::Wrapping` 1: fmt
+- [ ] `core::panic::Location` 1: fmt
+- [ ] `core::panic::PanicInfo` 1: fmt
+- [ ] `core::panic::PanicMessage` 1: fmt
+- [ ] `core::pin::Pin` 1: fmt
+- [ ] `core::slice::EscapeAscii` 1: fmt
+- [ ] `core::slice::GetDisjointMutError` 1: fmt
+- [ ] `core::str::EscapeDebug` 1: fmt
+- [ ] `core::str::EscapeDefault` 1: fmt
+- [ ] `core::str::EscapeUnicode` 1: fmt
+- [ ] `core::str::ParseBoolError` 1: fmt
+- [ ] `core::str::Utf8Error` 1: fmt
+- [ ] `core::time::TryFromFloatSecsError` 1: fmt
+- [ ] `f32` 1: fmt
+- [ ] `f64` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `std::backtrace::Backtrace` 1: fmt
+- [ ] `std::env::JoinPathsError` 1: fmt
+- [ ] `std::env::VarError` 1: fmt
+- [ ] `std::ffi::os_str::Display` 1: fmt
+- [ ] `std::fs::TryLockError` 1: fmt
+- [ ] `std::io::Error` 1: fmt
+- [ ] `std::io::ErrorKind` 1: fmt
+- [ ] `std::io::IntoInnerError` 1: fmt
+- [ ] `std::io::WriterPanicked` 1: fmt
+- [ ] `std::panic::PanicHookInfo` 1: fmt
+- [ ] `std::path::Display` 1: fmt
+- [ ] `std::path::StripPrefixError` 1: fmt
+- [ ] `std::process::ExitStatus` 1: fmt
+- [ ] `std::sync::MutexGuard` 1: fmt
+- [ ] `std::sync::PoisonError` 1: fmt
+- [ ] `std::sync::RwLockReadGuard` 1: fmt
+- [ ] `std::sync::RwLockWriteGuard` 1: fmt
+- [ ] `std::sync::TryLockError` 1: fmt
+- [ ] `std::sync::mpsc::RecvError` 1: fmt
+- [ ] `std::sync::mpsc::RecvTimeoutError` 1: fmt
+- [ ] `std::sync::mpsc::SendError` 1: fmt
+- [ ] `std::sync::mpsc::TryRecvError` 1: fmt
+- [ ] `std::sync::mpsc::TrySendError` 1: fmt
+- [ ] `std::thread::AccessError` 1: fmt
+- [ ] `std::time::SystemTimeError` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::cmp::PartialEq` — 96 in 48 types
+
+Methods: eq ne
+
+- [ ] `alloc::borrow::Cow` 2: eq ne
+- [ ] `alloc::collections::TryReserveError` 2: eq ne
+- [ ] `alloc::ffi::CString` 2: eq ne
+- [ ] `alloc::ffi::FromVecWithNulError` 2: eq ne
+- [ ] `alloc::ffi::IntoStringError` 2: eq ne
+- [ ] `alloc::ffi::NulError` 2: eq ne
+- [ ] `alloc::string::FromUtf8Error` 2: eq ne
+- [ ] `bool` 2: eq ne
+- [ ] `char` 2: eq ne
+- [ ] `core::cell::Cell` 2: eq ne
+- [ ] `core::cell::OnceCell` 2: eq ne
+- [ ] `core::char::CharTryFromError` 2: eq ne
+- [ ] `core::char::TryFromCharError` 2: eq ne
+- [ ] `core::cmp::Reverse` 2: eq ne
+- [ ] `core::convert::Infallible` 2: eq ne
+- [ ] `core::fmt::Alignment` 2: eq ne
+- [ ] `core::hash::BuildHasherDefault` 2: eq ne
+- [ ] `core::marker::PhantomData` 2: eq ne
+- [ ] `core::marker::PhantomPinned` 2: eq ne
+- [ ] `core::mem::Discriminant` 2: eq ne
+- [ ] `core::mem::ManuallyDrop` 2: eq ne
+- [ ] `core::net::Ipv4Addr` 2: eq ne
+- [ ] `core::net::Ipv6Addr` 2: eq ne
+- [ ] `core::num::FpCategory` 2: eq ne
+- [ ] `core::num::IntErrorKind` 2: eq ne
+- [ ] `core::num::ParseIntError` 2: eq ne
+- [ ] `core::num::TryFromIntError` 2: eq ne
+- [ ] `core::ops::Bound` 2: eq ne
+- [ ] `core::ops::ControlFlow` 2: eq ne
+- [ ] `core::ops::RangeFrom` 2: eq ne
+- [ ] `core::ops::RangeFull` 2: eq ne
+- [ ] `core::ops::RangeTo` 2: eq ne
+- [ ] `core::ops::RangeToInclusive` 2: eq ne
+- [ ] `core::ptr::NonNull` 2: eq ne
+- [ ] `core::slice::GetDisjointMutError` 2: eq ne
+- [ ] `core::str::Utf8Chunk` 2: eq ne
+- [ ] `core::sync::atomic::Ordering` 2: eq ne
+- [ ] `core::task::Poll` 2: eq ne
+- [ ] `core::task::RawWaker` 2: eq ne
+- [ ] `core::task::RawWakerVTable` 2: eq ne
+- [ ] `std::backtrace::BacktraceStatus` 2: eq ne
+- [ ] `std::ffi::OsStr` 2: eq ne
+- [ ] `std::ffi::OsString` 2: eq ne
+- [ ] `std::io::Cursor` 2: eq ne
+- [ ] `std::net::Shutdown` 2: eq ne
+- [ ] `std::path::Components` 2: eq ne
+- [ ] `std::path::Path` 2: eq ne
+- [ ] `std::path::PathBuf` 2: eq ne
+
+## `core::default::Default` — 91 in 91 types
+
+Methods: default
+
+- [ ] `alloc::borrow::Cow` 1: default
+- [ ] `alloc::boxed::Box` 1: default
+- [ ] `alloc::collections::binary_heap::IntoIter` 1: default
+- [ ] `alloc::collections::binary_heap::Iter` 1: default
+- [ ] `alloc::collections::btree_map::IntoIter` 1: default
+- [ ] `alloc::collections::btree_map::IntoKeys` 1: default
+- [ ] `alloc::collections::btree_map::IntoValues` 1: default
+- [ ] `alloc::collections::btree_map::Iter` 1: default
+- [ ] `alloc::collections::btree_map::IterMut` 1: default
+- [ ] `alloc::collections::btree_map::Keys` 1: default
+- [ ] `alloc::collections::btree_map::Range` 1: default
+- [ ] `alloc::collections::btree_map::RangeMut` 1: default
+- [ ] `alloc::collections::btree_map::Values` 1: default
+- [ ] `alloc::collections::btree_map::ValuesMut` 1: default
+- [ ] `alloc::collections::btree_set::IntoIter` 1: default
+- [ ] `alloc::collections::btree_set::Iter` 1: default
+- [ ] `alloc::collections::btree_set::Range` 1: default
+- [ ] `alloc::collections::linked_list::IntoIter` 1: default
+- [ ] `alloc::collections::linked_list::Iter` 1: default
+- [ ] `alloc::collections::linked_list::IterMut` 1: default
+- [ ] `alloc::collections::vec_deque::Iter` 1: default
+- [ ] `alloc::collections::vec_deque::IterMut` 1: default
+- [ ] `alloc::rc::Rc` 1: default
+- [ ] `alloc::rc::Weak` 1: default
+- [ ] `alloc::sync::Arc` 1: default
+- [ ] `alloc::sync::Weak` 1: default
+- [ ] `alloc::vec::IntoIter` 1: default
+- [ ] `bool` 1: default
+- [ ] `char` 1: default
+- [ ] `core::array::IntoIter` 1: default
+- [ ] `core::ascii::Char` 1: default
+- [ ] `core::cell::Cell` 1: default
+- [ ] `core::cell::LazyCell` 1: default
+- [ ] `core::cell::OnceCell` 1: default
+- [ ] `core::cell::RefCell` 1: default
+- [ ] `core::cell::UnsafeCell` 1: default
+- [ ] `core::cmp::Reverse` 1: default
+- [ ] `core::fmt::Error` 1: default
+- [ ] `core::hash::BuildHasherDefault` 1: default
+- [ ] `core::hash::SipHasher` 1: default
+- [ ] `core::iter::Chain` 1: default
+- [ ] `core::iter::Cloned` 1: default
+- [ ] `core::iter::Copied` 1: default
+- [ ] `core::iter::Empty` 1: default
+- [ ] `core::iter::Enumerate` 1: default
+- [ ] `core::iter::Flatten` 1: default
+- [ ] `core::iter::Fuse` 1: default
+- [ ] `core::iter::Rev` 1: default
+- [ ] `core::marker::PhantomData` 1: default
+- [ ] `core::marker::PhantomPinned` 1: default
+- [ ] `core::mem::ManuallyDrop` 1: default
+- [ ] `core::ops::RangeFull` 1: default
+- [ ] `core::panic::AssertUnwindSafe` 1: default
+- [ ] `core::slice::Iter` 1: default
+- [ ] `core::slice::IterMut` 1: default
+- [ ] `core::sync::atomic::AtomicBool` 1: default
+- [ ] `core::sync::atomic::AtomicI16` 1: default
+- [ ] `core::sync::atomic::AtomicI32` 1: default
+- [ ] `core::sync::atomic::AtomicI64` 1: default
+- [ ] `core::sync::atomic::AtomicI8` 1: default
+- [ ] `core::sync::atomic::AtomicIsize` 1: default
+- [ ] `core::sync::atomic::AtomicPtr` 1: default
+- [ ] `core::sync::atomic::AtomicU16` 1: default
+- [ ] `core::sync::atomic::AtomicU32` 1: default
+- [ ] `core::sync::atomic::AtomicU64` 1: default
+- [ ] `core::sync::atomic::AtomicU8` 1: default
+- [ ] `core::sync::atomic::AtomicUsize` 1: default
+- [ ] `std::alloc::System` 1: default
+- [ ] `std::collections::hash_map::IntoIter` 1: default
+- [ ] `std::collections::hash_map::IntoKeys` 1: default
+- [ ] `std::collections::hash_map::IntoValues` 1: default
+- [ ] `std::collections::hash_map::Iter` 1: default
+- [ ] `std::collections::hash_map::IterMut` 1: default
+- [ ] `std::collections::hash_map::Keys` 1: default
+- [ ] `std::collections::hash_map::Values` 1: default
+- [ ] `std::collections::hash_map::ValuesMut` 1: default
+- [ ] `std::collections::hash_set::IntoIter` 1: default
+- [ ] `std::collections::hash_set::Iter` 1: default
+- [ ] `std::ffi::OsString` 1: default
+- [ ] `std::fs::FileTimes` 1: default
+- [ ] `std::hash::DefaultHasher` 1: default
+- [ ] `std::hash::RandomState` 1: default
+- [ ] `std::io::Cursor` 1: default
+- [ ] `std::io::Empty` 1: default
+- [ ] `std::io::Sink` 1: default
+- [ ] `std::path::PathBuf` 1: default
+- [ ] `std::sync::Condvar` 1: default
+- [ ] `std::sync::LazyLock` 1: default
+- [ ] `std::sync::Mutex` 1: default
+- [ ] `std::sync::OnceLock` 1: default
+- [ ] `std::sync::RwLock` 1: default
+
+## `core::cmp::Ord` — 84 in 23 types
+
+Methods: clamp cmp max min
+
+- [ ] `alloc::borrow::Cow` 4: ALL
+- [ ] `alloc::boxed::Box` 3: clamp max min
+- [ ] `alloc::collections::BTreeMap` 3: clamp max min
+- [ ] `alloc::rc::Rc` 3: clamp max min
+- [ ] `alloc::sync::Arc` 3: clamp max min
+- [ ] `bool` 4: ALL
+- [ ] `char` 4: ALL
+- [ ] `core::any::TypeId` 4: ALL
+- [ ] `core::cell::Cell` 4: ALL
+- [ ] `core::cell::RefCell` 3: clamp max min
+- [ ] `core::cmp::Reverse` 4: ALL
+- [ ] `core::convert::Infallible` 4: ALL
+- [ ] `core::ffi::CStr` 3: clamp max min
+- [ ] `core::fmt::Error` 4: ALL
+- [ ] `core::marker::PhantomData` 4: ALL
+- [ ] `core::marker::PhantomPinned` 4: ALL
+- [ ] `core::mem::ManuallyDrop` 4: ALL
+- [ ] `core::pin::Pin` 4: ALL
+- [ ] `core::ptr::NonNull` 4: ALL
+- [ ] `core::task::Poll` 4: ALL
+- [ ] `std::ffi::OsStr` 3: clamp max min
+- [ ] `std::path::Components` 4: ALL
+- [ ] `std::path::Path` 3: clamp max min
+
+## `core::hash::Hash` — 74 in 74 types
+
+Methods: hash
+
+- [ ] `alloc::borrow::Cow` 1: hash
+- [ ] `alloc::boxed::Box` 1: hash
+- [ ] `alloc::collections::BTreeMap` 1: hash
+- [ ] `alloc::collections::BTreeSet` 1: hash
+- [ ] `alloc::collections::LinkedList` 1: hash
+- [ ] `alloc::collections::VecDeque` 1: hash
+- [ ] `alloc::ffi::CString` 1: hash
+- [ ] `alloc::rc::Rc` 1: hash
+- [ ] `alloc::string::String` 1: hash
+- [ ] `alloc::sync::Arc` 1: hash
+- [ ] `alloc::vec::Vec` 1: hash
+- [ ] `bool` 1: hash
+- [ ] `char` 1: hash
+- [ ] `core::alloc::Layout` 1: hash
+- [ ] `core::any::TypeId` 1: hash
+- [ ] `core::cmp::Ordering` 1: hash
+- [ ] `core::cmp::Reverse` 1: hash
+- [ ] `core::convert::Infallible` 1: hash
+- [ ] `core::ffi::CStr` 1: hash
+- [ ] `core::fmt::Error` 1: hash
+- [ ] `core::marker::PhantomData` 1: hash
+- [ ] `core::marker::PhantomPinned` 1: hash
+- [ ] `core::mem::Discriminant` 1: hash
+- [ ] `core::mem::ManuallyDrop` 1: hash
+- [ ] `core::net::IpAddr` 1: hash
+- [ ] `core::net::Ipv4Addr` 1: hash
+- [ ] `core::net::Ipv6Addr` 1: hash
+- [ ] `core::net::SocketAddr` 1: hash
+- [ ] `core::net::SocketAddrV4` 1: hash
+- [ ] `core::net::SocketAddrV6` 1: hash
+- [ ] `core::num::IntErrorKind` 1: hash
+- [ ] `core::num::NonZero` 1: hash
+- [ ] `core::num::Saturating` 1: hash
+- [ ] `core::num::Wrapping` 1: hash
+- [ ] `core::ops::Bound` 1: hash
+- [ ] `core::ops::ControlFlow` 1: hash
+- [ ] `core::ops::Range` 1: hash
+- [ ] `core::ops::RangeFrom` 1: hash
+- [ ] `core::ops::RangeFull` 1: hash
+- [ ] `core::ops::RangeInclusive` 1: hash
+- [ ] `core::ops::RangeTo` 1: hash
+- [ ] `core::ops::RangeToInclusive` 1: hash
+- [ ] `core::option::Option` 1: hash
+- [ ] `core::panic::Location` 1: hash
+- [ ] `core::pin::Pin` 1: hash
+- [ ] `core::ptr::NonNull` 1: hash
+- [ ] `core::result::Result` 1: hash
+- [ ] `core::sync::atomic::Ordering` 1: hash
+- [ ] `core::task::Poll` 1: hash
+- [ ] `core::time::Duration` 1: hash
+- [ ] `i128` 1: hash
+- [ ] `i16` 1: hash
+- [ ] `i32` 1: hash
+- [ ] `i64` 1: hash
+- [ ] `i8` 1: hash
+- [ ] `isize` 1: hash
+- [ ] `std::ffi::OsStr` 1: hash
+- [ ] `std::ffi::OsString` 1: hash
+- [ ] `std::fs::FileType` 1: hash
+- [ ] `std::io::ErrorKind` 1: hash
+- [ ] `std::path::Component` 1: hash
+- [ ] `std::path::Path` 1: hash
+- [ ] `std::path::PathBuf` 1: hash
+- [ ] `std::path::Prefix` 1: hash
+- [ ] `std::path::PrefixComponent` 1: hash
+- [ ] `std::thread::ThreadId` 1: hash
+- [ ] `std::time::Instant` 1: hash
+- [ ] `std::time::SystemTime` 1: hash
+- [ ] `u128` 1: hash
+- [ ] `u16` 1: hash
+- [ ] `u32` 1: hash
+- [ ] `u64` 1: hash
+- [ ] `u8` 1: hash
+- [ ] `usize` 1: hash
+
+## `core::hash::Hasher` — 42 in 3 types
+
+Methods: finish write write_i128 write_i16 write_i32 write_i64 write_i8 write_isize write_u128 write_u16 write_u32 write_u64 write_u8 write_usize
+
+- [ ] `alloc::boxed::Box` 14: ALL
+- [ ] `core::hash::SipHasher` 14: ALL
+- [ ] `std::hash::DefaultHasher` 14: ALL
+
+## `core::convert::From` — 32 in 32 types
+
+Methods: from
+
+- [ ] `alloc::borrow::Cow` 1: from
+- [ ] `alloc::boxed::Box` 1: from
+- [ ] `alloc::ffi::CString` 1: from
+- [ ] `alloc::rc::Rc` 1: from
+- [ ] `alloc::string::String` 1: from
+- [ ] `alloc::sync::Arc` 1: from
+- [ ] `alloc::vec::Vec` 1: from
+- [ ] `char` 1: from
+- [ ] `core::cell::Cell` 1: from
+- [ ] `core::cell::OnceCell` 1: from
+- [ ] `core::cell::RefCell` 1: from
+- [ ] `core::cell::UnsafeCell` 1: from
+- [ ] `core::option::Option` 1: from
+- [ ] `core::ptr::NonNull` 1: from
+- [ ] `core::sync::atomic::AtomicBool` 1: from
+- [ ] `core::sync::atomic::AtomicI16` 1: from
+- [ ] `core::sync::atomic::AtomicI32` 1: from
+- [ ] `core::sync::atomic::AtomicI64` 1: from
+- [ ] `core::sync::atomic::AtomicI8` 1: from
+- [ ] `core::sync::atomic::AtomicIsize` 1: from
+- [ ] `core::sync::atomic::AtomicU16` 1: from
+- [ ] `core::sync::atomic::AtomicU32` 1: from
+- [ ] `core::sync::atomic::AtomicU64` 1: from
+- [ ] `core::sync::atomic::AtomicU8` 1: from
+- [ ] `core::sync::atomic::AtomicUsize` 1: from
+- [ ] `core::task::Poll` 1: from
+- [ ] `std::ffi::OsString` 1: from
+- [ ] `std::io::Error` 1: from
+- [ ] `std::path::PathBuf` 1: from
+- [ ] `u128` 1: from
+- [ ] `u32` 1: from
+- [ ] `u64` 1: from
+
+## `core::iter::ExactSizeIterator` — 31 in 31 types
+
+Methods: len
+
+- [ ] `alloc::boxed::Box` 1: len
+- [ ] `alloc::vec::IntoIter` 1: len
+- [ ] `core::array::IntoIter` 1: len
+- [ ] `core::iter::Cloned` 1: len
+- [ ] `core::iter::Copied` 1: len
+- [ ] `core::iter::Empty` 1: len
+- [ ] `core::iter::Enumerate` 1: len
+- [ ] `core::iter::Fuse` 1: len
+- [ ] `core::iter::Inspect` 1: len
+- [ ] `core::iter::Map` 1: len
+- [ ] `core::iter::Once` 1: len
+- [ ] `core::iter::OnceWith` 1: len
+- [ ] `core::iter::Peekable` 1: len
+- [ ] `core::iter::RepeatN` 1: len
+- [ ] `core::iter::Rev` 1: len
+- [ ] `core::iter::Skip` 1: len
+- [ ] `core::iter::StepBy` 1: len
+- [ ] `core::iter::Take` 1: len
+- [ ] `core::iter::Zip` 1: len
+- [ ] `core::slice::ArrayWindows` 1: len
+- [ ] `core::slice::Chunks` 1: len
+- [ ] `core::slice::ChunksExact` 1: len
+- [ ] `core::slice::ChunksExactMut` 1: len
+- [ ] `core::slice::ChunksMut` 1: len
+- [ ] `core::slice::RChunks` 1: len
+- [ ] `core::slice::RChunksExact` 1: len
+- [ ] `core::slice::RChunksExactMut` 1: len
+- [ ] `core::slice::RChunksMut` 1: len
+- [ ] `core::slice::Windows` 1: len
+- [ ] `std::env::Args` 1: len
+- [ ] `std::env::ArgsOs` 1: len
+
+## `core::ops::Drop` — 26 in 26 types
+
+Methods: drop
+
+- [ ] `alloc::boxed::Box` 1: drop
+- [ ] `alloc::collections::BTreeMap` 1: drop
+- [ ] `alloc::collections::LinkedList` 1: drop
+- [ ] `alloc::collections::VecDeque` 1: drop
+- [ ] `alloc::collections::binary_heap::PeekMut` 1: drop
+- [ ] `alloc::collections::btree_map::IntoIter` 1: drop
+- [ ] `alloc::collections::vec_deque::Drain` 1: drop
+- [ ] `alloc::ffi::CString` 1: drop
+- [ ] `alloc::rc::Rc` 1: drop
+- [ ] `alloc::rc::Weak` 1: drop
+- [ ] `alloc::string::Drain` 1: drop
+- [ ] `alloc::sync::Arc` 1: drop
+- [ ] `alloc::sync::Weak` 1: drop
+- [ ] `alloc::vec::Drain` 1: drop
+- [ ] `alloc::vec::ExtractIf` 1: drop
+- [ ] `alloc::vec::IntoIter` 1: drop
+- [ ] `alloc::vec::Splice` 1: drop
+- [ ] `alloc::vec::Vec` 1: drop
+- [ ] `core::array::IntoIter` 1: drop
+- [ ] `core::task::Waker` 1: drop
+- [ ] `std::io::BufWriter` 1: drop
+- [ ] `std::sync::LazyLock` 1: drop
+- [ ] `std::sync::MutexGuard` 1: drop
+- [ ] `std::sync::OnceLock` 1: drop
+- [ ] `std::sync::RwLockReadGuard` 1: drop
+- [ ] `std::sync::RwLockWriteGuard` 1: drop
+
+## `core::ops::RangeBounds` — 18 in 6 types
+
+Methods: contains end_bound start_bound
+
+- [ ] `core::ops::Range` 3: contains end_bound start_bound
+- [ ] `core::ops::RangeFrom` 3: contains end_bound start_bound
+- [ ] `core::ops::RangeFull` 3: contains end_bound start_bound
+- [ ] `core::ops::RangeInclusive` 3: contains end_bound start_bound
+- [ ] `core::ops::RangeTo` 3: contains end_bound start_bound
+- [ ] `core::ops::RangeToInclusive` 3: contains end_bound start_bound
+
+## `core::iter::Sum` — 17 in 17 types
+
+Methods: sum
+
+- [ ] `core::num::Saturating` 1: sum
+- [ ] `core::num::Wrapping` 1: sum
+- [ ] `core::time::Duration` 1: sum
+- [ ] `f32` 1: sum
+- [ ] `f64` 1: sum
+- [ ] `i128` 1: sum
+- [ ] `i16` 1: sum
+- [ ] `i32` 1: sum
+- [ ] `i64` 1: sum
+- [ ] `i8` 1: sum
+- [ ] `isize` 1: sum
+- [ ] `u128` 1: sum
+- [ ] `u16` 1: sum
+- [ ] `u32` 1: sum
+- [ ] `u64` 1: sum
+- [ ] `u8` 1: sum
+- [ ] `usize` 1: sum
+
+## `core::iter::Product` — 16 in 16 types
+
+Methods: product
+
+- [ ] `core::num::Saturating` 1: product
+- [ ] `core::num::Wrapping` 1: product
+- [ ] `f32` 1: product
+- [ ] `f64` 1: product
+- [ ] `i128` 1: product
+- [ ] `i16` 1: product
+- [ ] `i32` 1: product
+- [ ] `i64` 1: product
+- [ ] `i8` 1: product
+- [ ] `isize` 1: product
+- [ ] `u128` 1: product
+- [ ] `u16` 1: product
+- [ ] `u32` 1: product
+- [ ] `u64` 1: product
+- [ ] `u8` 1: product
+- [ ] `usize` 1: product
+
+## `core::fmt::Binary` — 15 in 15 types
+
+Methods: fmt
+
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `core::num::Saturating` 1: fmt
+- [ ] `core::num::Wrapping` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::fmt::LowerExp` — 15 in 15 types
+
+Methods: fmt
+
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `f32` 1: fmt
+- [ ] `f64` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::fmt::LowerHex` — 15 in 15 types
+
+Methods: fmt
+
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `core::num::Saturating` 1: fmt
+- [ ] `core::num::Wrapping` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::fmt::Octal` — 15 in 15 types
+
+Methods: fmt
+
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `core::num::Saturating` 1: fmt
+- [ ] `core::num::Wrapping` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::fmt::UpperExp` — 15 in 15 types
+
+Methods: fmt
+
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `f32` 1: fmt
+- [ ] `f64` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::fmt::UpperHex` — 15 in 15 types
+
+Methods: fmt
+
+- [ ] `core::num::NonZero` 1: fmt
+- [ ] `core::num::Saturating` 1: fmt
+- [ ] `core::num::Wrapping` 1: fmt
+- [ ] `i128` 1: fmt
+- [ ] `i16` 1: fmt
+- [ ] `i32` 1: fmt
+- [ ] `i64` 1: fmt
+- [ ] `i8` 1: fmt
+- [ ] `isize` 1: fmt
+- [ ] `u128` 1: fmt
+- [ ] `u16` 1: fmt
+- [ ] `u32` 1: fmt
+- [ ] `u64` 1: fmt
+- [ ] `u8` 1: fmt
+- [ ] `usize` 1: fmt
+
+## `core::convert::AsRef` — 13 in 13 types
+
+Methods: as_ref
+
+- [ ] `alloc::borrow::Cow` 1: as_ref
+- [ ] `alloc::boxed::Box` 1: as_ref
+- [ ] `alloc::ffi::CString` 1: as_ref
+- [ ] `alloc::rc::Rc` 1: as_ref
+- [ ] `alloc::sync::Arc` 1: as_ref
+- [ ] `core::ffi::CStr` 1: as_ref
+- [ ] `std::ffi::OsStr` 1: as_ref
+- [ ] `std::ffi::OsString` 1: as_ref
+- [ ] `std::path::Component` 1: as_ref
+- [ ] `std::path::Components` 1: as_ref
+- [ ] `std::path::Iter` 1: as_ref
+- [ ] `std::path::Path` 1: as_ref
+- [ ] `std::path::PathBuf` 1: as_ref
+
+## `core::iter::FromIterator` — 13 in 13 types
+
+Methods: from_iter
+
+- [ ] `alloc::borrow::Cow` 1: from_iter
+- [ ] `alloc::boxed::Box` 1: from_iter
+- [ ] `alloc::collections::BTreeMap` 1: from_iter
+- [ ] `alloc::collections::BTreeSet` 1: from_iter
+- [ ] `alloc::collections::BinaryHeap` 1: from_iter
+- [ ] `alloc::collections::LinkedList` 1: from_iter
+- [ ] `alloc::collections::VecDeque` 1: from_iter
+- [ ] `alloc::rc::Rc` 1: from_iter
+- [ ] `alloc::sync::Arc` 1: from_iter
+- [ ] `alloc::vec::Vec` 1: from_iter
+- [ ] `std::collections::HashMap` 1: from_iter
+- [ ] `std::collections::HashSet` 1: from_iter
+- [ ] `std::ffi::OsString` 1: from_iter
+
+## `core::iter::Extend` — 9 in 9 types
+
+Methods: extend
+
+- [ ] `alloc::collections::BTreeMap` 1: extend
+- [ ] `alloc::collections::BTreeSet` 1: extend
+- [ ] `alloc::collections::BinaryHeap` 1: extend
+- [ ] `alloc::collections::LinkedList` 1: extend
+- [ ] `alloc::collections::VecDeque` 1: extend
+- [ ] `alloc::vec::Vec` 1: extend
+- [ ] `std::collections::HashMap` 1: extend
+- [ ] `std::collections::HashSet` 1: extend
+- [ ] `std::ffi::OsString` 1: extend
+
+## `std::ascii::AsciiExt` — 8 in 2 types
+
+Methods: eq_ignore_ascii_case is_ascii to_ascii_lowercase to_ascii_uppercase
+
+- [ ] `char` 4: ALL
+- [ ] `u8` 4: ALL
+
+## `core::borrow::Borrow` — 7 in 7 types
+
+Methods: borrow
+
+- [ ] `alloc::borrow::Cow` 1: borrow
+- [ ] `alloc::boxed::Box` 1: borrow
+- [ ] `alloc::ffi::CString` 1: borrow
+- [ ] `alloc::rc::Rc` 1: borrow
+- [ ] `alloc::sync::Arc` 1: borrow
+- [ ] `std::ffi::OsString` 1: borrow
+- [ ] `std::path::PathBuf` 1: borrow
+
+## `core::ops::Deref` — 7 in 7 types
+
+Methods: deref
+
+- [ ] `alloc::borrow::Cow` 1: deref
+- [ ] `alloc::collections::binary_heap::PeekMut` 1: deref
+- [ ] `alloc::ffi::CString` 1: deref
+- [ ] `core::mem::ManuallyDrop` 1: deref
+- [ ] `core::panic::AssertUnwindSafe` 1: deref
+- [ ] `std::ffi::OsString` 1: deref
+- [ ] `std::path::PathBuf` 1: deref
+
+## `std::io::IsTerminal` — 7 in 7 types
+
+Methods: is_terminal
+
+- [ ] `std::fs::File` 1: is_terminal
+- [ ] `std::io::Stderr` 1: is_terminal
+- [ ] `std::io::StderrLock` 1: is_terminal
+- [ ] `std::io::Stdin` 1: is_terminal
+- [ ] `std::io::StdinLock` 1: is_terminal
+- [ ] `std::io::Stdout` 1: is_terminal
+- [ ] `std::io::StdoutLock` 1: is_terminal
+
+## `core::fmt::Pointer` — 6 in 6 types
+
+Methods: fmt
+
+- [ ] `alloc::boxed::Box` 1: fmt
+- [ ] `alloc::rc::Rc` 1: fmt
+- [ ] `alloc::sync::Arc` 1: fmt
+- [ ] `core::pin::Pin` 1: fmt
+- [ ] `core::ptr::NonNull` 1: fmt
+- [ ] `core::sync::atomic::AtomicPtr` 1: fmt
+
+## `core::iter::DoubleEndedIterator` — 5 in 3 types
+
+Methods: next_back nth_back
+
+- [ ] `alloc::vec::IntoIter` 1: nth_back
+- [ ] `core::array::IntoIter` 2: next_back nth_back
+- [ ] `std::env::ArgsOs` 2: next_back nth_back
+
+## `core::ops::DerefMut` — 5 in 5 types
+
+Methods: deref_mut
+
+- [ ] `alloc::collections::binary_heap::PeekMut` 1: deref_mut
+- [ ] `core::mem::ManuallyDrop` 1: deref_mut
+- [ ] `core::panic::AssertUnwindSafe` 1: deref_mut
+- [ ] `std::ffi::OsString` 1: deref_mut
+- [ ] `std::path::PathBuf` 1: deref_mut
+
+## `alloc::borrow::ToOwned` — 4 in 2 types
+
+Methods: clone_into to_owned
+
+- [ ] `std::ffi::OsStr` 2: clone_into to_owned
+- [ ] `std::path::Path` 2: clone_into to_owned
+
+## `core::ops::AddAssign` — 4 in 4 types
+
+Methods: add_assign
+
+- [ ] `alloc::borrow::Cow` 1: add_assign
+- [ ] `core::time::Duration` 1: add_assign
+- [ ] `std::time::Instant` 1: add_assign
+- [ ] `std::time::SystemTime` 1: add_assign
+
+## `core::hash::BuildHasher` — 3 in 2 types
+
+Methods: build_hasher hash_one
+
+- [ ] `core::hash::BuildHasherDefault` 2: build_hasher hash_one
+- [ ] `std::hash::RandomState` 1: hash_one
+
+## `core::ops::Index` — 3 in 3 types
+
+Methods: index
+
+- [ ] `alloc::collections::BTreeMap` 1: index
+- [ ] `alloc::collections::VecDeque` 1: index
+- [ ] `std::collections::HashMap` 1: index
+
+## `core::ops::SubAssign` — 3 in 3 types
+
+Methods: sub_assign
+
+- [ ] `core::time::Duration` 1: sub_assign
+- [ ] `std::time::Instant` 1: sub_assign
+- [ ] `std::time::SystemTime` 1: sub_assign
+
+## `core::convert::TryFrom` — 2 in 2 types
+
+Methods: try_from
+
+- [ ] `alloc::string::String` 1: try_from
+- [ ] `core::num::NonZero` 1: try_from
+
+## `core::fmt::Write` — 2 in 2 types
+
+Methods: write_char
+
+- [ ] `alloc::string::String` 1: write_char
+- [ ] `std::ffi::OsString` 1: write_char
+
+## `core::ops::BitAndAssign` — 2 in 2 types
+
+Methods: bitand_assign
+
+- [ ] `core::net::Ipv4Addr` 1: bitand_assign
+- [ ] `core::net::Ipv6Addr` 1: bitand_assign
+
+## `core::ops::BitOrAssign` — 2 in 2 types
+
+Methods: bitor_assign
+
+- [ ] `core::net::Ipv4Addr` 1: bitor_assign
+- [ ] `core::net::Ipv6Addr` 1: bitor_assign
+
+## `core::borrow::BorrowMut` — 1 in 1 types
+
+Methods: borrow_mut
+
+- [ ] `alloc::boxed::Box` 1: borrow_mut
+
+## `core::convert::AsMut` — 1 in 1 types
+
+Methods: as_mut
+
+- [ ] `alloc::boxed::Box` 1: as_mut
+
+## `core::iter::IntoIterator` — 1 in 1 types
+
+Methods: into_iter
+
+- [ ] `alloc::boxed::Box` 1: into_iter
+
+## `core::ops::BitAnd` — 1 in 1 types
+
+Methods: bitand
+
+- [ ] `bool` 1: bitand
+
+## `core::ops::BitOr` — 1 in 1 types
+
+Methods: bitor
+
+- [ ] `bool` 1: bitor
+
+## `core::ops::BitXor` — 1 in 1 types
+
+Methods: bitxor
+
+- [ ] `bool` 1: bitxor
+
+## `core::ops::Div` — 1 in 1 types
+
+Methods: div
+
+- [ ] `u128` 1: div
+
+## `core::ops::DivAssign` — 1 in 1 types
+
+Methods: div_assign
+
+- [ ] `core::time::Duration` 1: div_assign
+
+## `core::ops::IndexMut` — 1 in 1 types
+
+Methods: index_mut
+
+- [ ] `alloc::collections::VecDeque` 1: index_mut
+
+## `core::ops::Mul` — 1 in 1 types
+
+Methods: mul
+
+- [ ] `u32` 1: mul
+
+## `core::ops::MulAssign` — 1 in 1 types
+
+Methods: mul_assign
+
+- [ ] `core::time::Duration` 1: mul_assign
+
+## `core::ops::Not` — 1 in 1 types
+
+Methods: not
+
+- [ ] `bool` 1: not
+
+## `core::ops::Rem` — 1 in 1 types
+
+Methods: rem
+
+- [ ] `u128` 1: rem
+
+## `std::process::Termination` — 1 in 1 types
+
+Methods: report
+
+- [ ] `std::process::ExitCode` 1: report

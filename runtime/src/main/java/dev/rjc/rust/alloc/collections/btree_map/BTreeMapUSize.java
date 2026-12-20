@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.collections.btree_map;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.adapters.Map;
 import dev.rjc.rust.core.ops.Bound;
@@ -22,8 +23,8 @@ import java.util.function.BiPredicate;
  * <p>The entries are kept in the key type's order (unsigned for an unsigned type), which is the
  * order Rust shows them in; Rust's B-tree nodes are not visible to a caller and are not copied.
  */
-@Rust(value = {"alloc::collections::BTreeMap", "impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>"}, instance = "BTreeMap<usize>", part = "BTreeMap<usize>")
-public final class BTreeMapUSize<V> implements IntoIterator<Tuple2<Long, V>, BTreeMapIntoIter<Long, V>> {
+@Rust(value = {"alloc::collections::BTreeMap", "impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>", "impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>", "impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>", "impl core::default::Default for alloc::collections::BTreeMap<K, V>", "impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>", "impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>"}, instance = "BTreeMap<usize>", part = "BTreeMap<usize>")
+public final class BTreeMapUSize<V> implements IntoIterator<Tuple2<Long, V>, BTreeMapIntoIter<Long, V>>, dev.rjc.runtime.support.RustEq<BTreeMapUSize<V>>, dev.rjc.runtime.support.RustOrder<BTreeMapUSize<V>> {
     private TreeMap<Long, V> map = new TreeMap<>((a, b) -> Long.compareUnsigned(a, b));
 
     private java.util.NavigableMap<Long, V> view(Tuple2<Bound<Long>, Bound<Long>> range) {
@@ -382,5 +383,88 @@ public final class BTreeMapUSize<V> implements IntoIterator<Tuple2<Long, V>, BTr
         var taken = take();
         return new BTreeMapIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(taken.entrySet().iterator(), BTreeMapUSize::entry),
             Ends.mapped(taken.descendingMap().entrySet().iterator(), BTreeMapUSize::entry), taken.size())));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V")
+    @SuppressWarnings("unchecked")
+    @Override public BTreeMapUSize<V> clone() {
+        var copy = new BTreeMapUSize<V>();
+        for (var entry : map.entrySet()) copy.map.put(entry.getKey(), (V) dev.rjc.runtime.support.Counted.copy(entry.getValue()));
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(BTreeMapUSize<V> other) {
+        return map.size() == other.map.size() && iter().eq(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(BTreeMapUSize<V> other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V")
+    public static <V> BTreeMapUSize<V> default_() {
+        return new BTreeMapUSize<>();
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V")
+    public Ordering cmp(BTreeMapUSize<V> other) {
+        return iter().cmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(BTreeMapUSize<V> other) {
+        return iter().partialCmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(BTreeMapUSize<V> other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(BTreeMapUSize<V> other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(BTreeMapUSize<V> other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code BTreeMap<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "BTreeMap<usize>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(BTreeMapUSize<V> other) {
+        return cmp(other) != Ordering.Less;
     }
 }

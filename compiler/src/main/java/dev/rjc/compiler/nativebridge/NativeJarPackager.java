@@ -673,7 +673,48 @@ public final class NativeJarPackager {
      * The runtime classes a native JAR carries. With the JNI boundary none of them uses the
      * foreign-function API, so the JAR loads on Java 21.
      */
-    private static List<Class<?>> supportClasses(boolean jni) {
+    static List<Class<?>> supportClasses(boolean jni) {
+        return SUPPORT.computeIfAbsent(jni, key -> List.copyOf(withReferences(listedClasses(key))));
+    }
+
+    private static final Map<Boolean, List<Class<?>>> SUPPORT = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The classes, and every class of dev.rjc.runtime.support that one of them refers to: the JVM bodies of the library
+     * classes run in the JAR too (a method marked @Jvm), and a missing helper would only show when such a body runs.
+     */
+    private static List<Class<?>> withReferences(List<Class<?>> listed) {
+        var classes = new java.util.LinkedHashSet<>(listed);
+        var pending = new java.util.ArrayDeque<>(listed);
+        while (!pending.isEmpty()) {
+            for (String name : references(pending.remove())) {
+                try {
+                    var found = Class.forName(name.replace('/', '.'), false, NativeJarPackager.class.getClassLoader());
+                    if (classes.add(found)) pending.add(found);
+                } catch (ClassNotFoundException missing) {
+                    throw new IllegalStateException("the runtime lacks a support class", missing);
+                }
+            }
+        }
+        return new ArrayList<>(classes);
+    }
+
+    private static final java.util.regex.Pattern SUPPORT_NAME = java.util.regex.Pattern.compile("dev/rjc/runtime/support/[A-Za-z0-9_$/]+");
+
+    /** The support classes that this class's file names: in its constant pool every reference, also one in a signature, is plain text. */
+    static Set<String> references(Class<?> type) {
+        var names = new java.util.TreeSet<String>();
+        try (var input = type.getResourceAsStream("/" + type.getName().replace('.', '/') + ".class")) {
+            if (input == null) throw new IllegalStateException("missing runtime class: " + type.getName());
+            var found = SUPPORT_NAME.matcher(new String(input.readAllBytes(), StandardCharsets.ISO_8859_1));
+            while (found.find()) names.add(found.group());
+        } catch (IOException failure) {
+            throw new java.io.UncheckedIOException(failure);
+        }
+        return names;
+    }
+
+    private static List<Class<?>> listedClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.bridge.NativeHandle.class,
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,

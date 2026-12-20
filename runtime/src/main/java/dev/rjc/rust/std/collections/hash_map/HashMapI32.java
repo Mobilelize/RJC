@@ -27,7 +27,7 @@ import java.util.function.BiPredicate;
  */
 @Rust(value = "std::collections::HashMap", instance = "HashMap<i32>", part = "HashMap<i32>",
       missing = {"#hasher: returns the BuildHasher; RandomState has no Java class"})
-public final class HashMapI32<V> implements IntoIterator<Tuple2<Integer, V>, HashMapIntoIter<Integer, V>> {
+public final class HashMapI32<V> implements IntoIterator<Tuple2<Integer, V>, HashMapIntoIter<Integer, V>>, dev.rjc.runtime.support.RustEq<HashMapI32<V>> {
     private java.util.HashMap<Integer, V> map = new java.util.HashMap<>();
 
     private static <V> Tuple2<Integer, V> entry(java.util.Map.Entry<Integer, V> entry) {
@@ -422,5 +422,46 @@ public final class HashMapI32<V> implements IntoIterator<Tuple2<Integer, V>, Has
             places[n] = found[n] ? Option.some(Place.of(() -> map.get(k), value -> map.put(k, value))) : Option.none();
         }
         return places;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code HashMap<i32>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "HashMap<i32>", adapted = "the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94")
+    @SuppressWarnings("unchecked")
+    @Override public HashMapI32<V> clone() {
+        var copy = new HashMapI32<V>();
+        for (var entry : map.entrySet()) copy.map.put(entry.getKey(), (V) dev.rjc.runtime.support.Counted.copy(entry.getValue()));
+        copy.buckets = buckets;
+        copy.growthLeft = growthLeft;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code HashMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "HashMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(HashMapI32<V> other) {
+        if (map.size() != other.map.size()) return false;
+        for (var entry : map.entrySet()) {
+            if (!other.map.containsKey(entry.getKey()) || !dev.rjc.runtime.support.RustItems.equal(entry.getValue(), other.map.get(entry.getKey()))) return false;
+        }
+        return true;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code HashMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "HashMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(HashMapI32<V> other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code HashMap<i32>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "HashMap<i32>", adapted = "the map's values are the class's type parameter V")
+    public static <V> HashMapI32<V> default_() {
+        return new HashMapI32<>();
     }
 }

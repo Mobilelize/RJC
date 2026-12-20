@@ -88,4 +88,12 @@ public final class Output {
     public boolean eq(Output other) {
         return equals(other);
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::process::Output")
+    public boolean ne(Output other) {
+        return !eq(other);
+    }
 }

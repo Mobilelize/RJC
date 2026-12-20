@@ -24,7 +24,7 @@ import java.util.function.Predicate;
  */
 @Rust(value = "std::collections::HashSet", instance = "HashSet<u64>", part = "HashSet<u64>",
       missing = {"#hasher: returns the BuildHasher; RandomState has no Java class"})
-public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long>> {
+public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long>>, dev.rjc.runtime.support.RustEq<HashSetU64> {
     private java.util.HashSet<Long> set = new java.util.HashSet<>();
     /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */
     private static final int MIN_CAPACITY = HashTables.minCapacity(8);
@@ -382,5 +382,41 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
         var taken = set;
         set = new java.util.HashSet<>();
         return new HashSetIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.iterator(), null, taken.size())));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code HashSet<u64>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "HashSet<u64>", adapted = "Rust does not say what capacity the copy has; here it is that of Rust 1.94")
+    @Override public HashSetU64 clone() {
+        var copy = new HashSetU64();
+        copy.set.addAll(set);
+        copy.buckets = buckets;
+        copy.growthLeft = growthLeft;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code HashSet<u64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "HashSet<u64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(HashSetU64 other) {
+        return set.equals(other.set);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code HashSet<u64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "HashSet<u64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(HashSetU64 other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code HashSet<u64>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "HashSet<u64>")
+    public static HashSetU64 default_() {
+        return new HashSetU64();
     }
 }

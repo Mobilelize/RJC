@@ -9,7 +9,7 @@ B05	+	methods of slice: rows the slice generator does not reach yet; check gener
 B18	+	closures in native code: wrapper must be fallible (K14).
 core::iter::Iterator	+	T1 done (D-2026-12-18-03). T1b done: 15 adapters walk from the back (D-2026-12-19-01). Left: Zip from the back; a few classes that do not implement the Java Iterator.
 core::fmt::Debug	?	Fmt.debug prints every library value through runtime/support/fmt/Shown without a per-class method; decide whether per-class debug methods are worth writing.
-core::clone::Clone	+	T2: Clone per class; for Copy values Java needs no method (value semantics).
+core::clone::Clone	+	T2 done for collections and values (D-2026-12-19-02). Left: iterators, which cycle needs.
 core::arch	-	processor intrinsics: unsafe and target-specific; outside the port unless a benchmark asks for one.
 core::intrinsics	-	compiler intrinsics: unstable or unsafe almost all; outside.
 core::simd	?	portable SIMD is unstable in Rust 1.94; wait for stabilization, compare with the Java Vector API (speed).

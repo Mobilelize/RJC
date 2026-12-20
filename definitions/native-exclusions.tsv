@@ -9,7 +9,10 @@ core::clone::Clone::clone	SendError	clone	native code starts no threads, so nobo
 core::clone::Clone::clone	Sender	clone	native code starts no threads, so nobody is at the other end of a channel
 core::clone::Clone::clone	SyncSender	clone	native code starts no threads, so nobody is at the other end of a channel
 core::clone::Clone::clone	ThreadId	clone	native code starts no threads
+core::cmp::Ord::clamp	Location	clamp	it is read from the stack of the JVM
 core::cmp::Ord::cmp	Location	cmp	it is read from the stack of the JVM
+core::cmp::Ord::max	Location	max	it is read from the stack of the JVM
+core::cmp::Ord::min	Location	min	it is read from the stack of the JVM
 core::cmp::PartialEq::eq	AccessError	eq	a thread-local value belongs to the JVM's thread
 core::cmp::PartialEq::eq	ExitCode	eq	the program that ends with the code is the JVM
 core::cmp::PartialEq::eq	Location	eq	it is read from the stack of the JVM
@@ -20,6 +23,21 @@ core::cmp::PartialEq::eq	ThreadId	eq	native code starts no threads
 core::cmp::PartialEq::eq	TryRecvError	eq	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::eq	TrySendError	eq	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::eq	WaitTimeoutResult	eq	native code starts no threads and shares no lock, so nothing could end a wait
+core::cmp::PartialEq::ne	AccessError	ne	a thread-local value belongs to the JVM's thread
+core::cmp::PartialEq::ne	ExitCode	ne	the program that ends with the code is the JVM
+core::cmp::PartialEq::ne	Location	ne	it is read from the stack of the JVM
+core::cmp::PartialEq::ne	RecvError	ne	native code starts no threads, so nobody is at the other end of a channel
+core::cmp::PartialEq::ne	RecvTimeoutError	ne	native code starts no threads, so nobody is at the other end of a channel
+core::cmp::PartialEq::ne	SendError	ne	native code starts no threads, so nobody is at the other end of a channel
+core::cmp::PartialEq::ne	ThreadId	ne	native code starts no threads
+core::cmp::PartialEq::ne	TryRecvError	ne	native code starts no threads, so nobody is at the other end of a channel
+core::cmp::PartialEq::ne	TrySendError	ne	native code starts no threads, so nobody is at the other end of a channel
+core::cmp::PartialEq::ne	WaitTimeoutResult	ne	native code starts no threads and shares no lock, so nothing could end a wait
+core::cmp::PartialOrd::ge	Location	ge	it is read from the stack of the JVM
+core::cmp::PartialOrd::gt	Location	gt	it is read from the stack of the JVM
+core::cmp::PartialOrd::le	Location	le	it is read from the stack of the JVM
+core::cmp::PartialOrd::lt	Location	lt	it is read from the stack of the JVM
+core::cmp::PartialOrd::partial_cmp	Location	partialCmp	it is read from the stack of the JVM
 core::convert::From::from	ExitCode	from	the program that ends with the code is the JVM
 core::convert::From::from	RecvTimeoutError	from	native code starts no threads, so nobody is at the other end of a channel
 core::convert::From::from	TryRecvError	from	native code starts no threads, so nobody is at the other end of a channel

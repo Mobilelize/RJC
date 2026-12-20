@@ -13,6 +13,8 @@ Name them by number in notes (`definitions/map-notes.tsv`) and in memory. Marks:
 
 ## Writing a port
 
+- K25 One rule over every generated class beats a rule per generator: see generate_traits.complete and generate_families.order_unsigned_ends.
+
 - K24 Comparing items on the JVM: use the iterator's `itemOrder()` (ItemOrder), never RustItems directly: Java boxes of u8..u64 are signed.
 
 - K10 Never write generated Java by hand: add a rule to `tools/generate_*.py` or `tools/generators/`, then `python tools/generate_families.py --rustc "$(rustup which --toolchain stable rustc)"`.
@@ -58,5 +60,7 @@ Name them by number in notes (`definitions/map-notes.tsv`) and in memory. Marks:
 - X18 A test size above Long.MAX_VALUE finds JVM bugs; use RESERVE_SIZES for usize parameters.
 - X19 Case tables: a Rust side of `panic!()` for a use after move is a stand-in, not compared with rustc.
 - X20 `gradlew clean` may delete the helper scripts in build/ (git-ignored).
+- X21 A class in a native JAR that only JVM bodies need: the packager follows references from the packed classes (NativeJarPackager.withReferences). `bash build/jvmuse.sh` tries a @Jvm method.
+- X22 `c ? recordA : recordB` makes javac name java.lang.Record: ClassDowngrade replaces it (D-2026-12-19-02).
 
 More failures with their fixes: [PORT-PATTERNS](../PORT-PATTERNS.md) (section Failures).

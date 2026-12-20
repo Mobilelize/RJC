@@ -40,4 +40,12 @@ public enum TryRecvError {
     @Override public String toString() {
         return text;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::sync::mpsc::TryRecvError")
+    public boolean ne(TryRecvError other) {
+        return !eq(other);
+    }
 }

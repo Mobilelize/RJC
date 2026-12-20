@@ -30,4 +30,12 @@ public final class LayoutError {
     @Override public String toString() {
         return "invalid parameters to Layout::from_size_align";
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::alloc::LayoutError")
+    public boolean ne(LayoutError other) {
+        return !eq(other);
+    }
 }

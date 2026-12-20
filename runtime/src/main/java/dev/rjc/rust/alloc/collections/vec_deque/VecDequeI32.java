@@ -31,8 +31,8 @@ import java.util.function.Supplier;
  * length, which is the capacity. Head and capacity change by Rust's rules, so {@code as_slices} and
  * {@code capacity} give what Rust gives. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"alloc::collections::VecDeque", "impl core::iter::IntoIterator for alloc::collections::VecDeque<T, A>", "impl core::iter::FromIterator<T> for alloc::collections::VecDeque<T>", "impl core::iter::Extend<T> for alloc::collections::VecDeque<T, A>"}, instance = "VecDeque<i32>", part = "VecDeque<i32>")
-public final class VecDequeI32 implements IntoIterator<Integer, VecDequeIntoIter<Integer>> {
+@Rust(value = {"alloc::collections::VecDeque", "impl core::iter::IntoIterator for alloc::collections::VecDeque<T, A>", "impl core::iter::FromIterator<T> for alloc::collections::VecDeque<T>", "impl core::iter::Extend<T> for alloc::collections::VecDeque<T, A>", "impl core::clone::Clone for alloc::collections::VecDeque<T, A>", "impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>", "impl core::default::Default for alloc::collections::VecDeque<T>", "impl core::cmp::Ord for alloc::collections::VecDeque<T, A>", "impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>"}, instance = "VecDeque<i32>", part = "VecDeque<i32>")
+public final class VecDequeI32 implements IntoIterator<Integer, VecDequeIntoIter<Integer>>, dev.rjc.runtime.support.RustEq<VecDequeI32>, dev.rjc.runtime.support.RustOrder<VecDequeI32> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;
 
@@ -787,5 +787,113 @@ public final class VecDequeI32 implements IntoIterator<Integer, VecDequeIntoIter
                 length++;
             }
         }
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "VecDeque<i32>", adapted = "Rust does not say what capacity the copy has; here it is that of Rust 1.94")
+    @Override public VecDequeI32 clone() {
+        var copy = new VecDequeI32(length);
+        for (int i = 0; i < length; i++) copy.data[i] = data[(int) (((long) head + i) % data.length)];
+        copy.length = length;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "VecDeque<i32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(VecDequeI32 other) {
+        return length == other.length && iter().eq(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "VecDeque<i32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(VecDequeI32 other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "VecDeque<i32>")
+    public static VecDequeI32 default_() {
+        return new VecDequeI32();
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "VecDeque<i32>")
+    public Ordering cmp(VecDequeI32 other) {
+        return iter().cmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "VecDeque<i32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(VecDequeI32 other) {
+        return iter().partialCmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "VecDeque<i32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(VecDequeI32 other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "VecDeque<i32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(VecDequeI32 other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "VecDeque<i32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(VecDequeI32 other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "VecDeque<i32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(VecDequeI32 other) {
+        return cmp(other) != Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "VecDeque<i32>")
+    public VecDequeI32 max(VecDequeI32 other) {
+        return other.cmp(this) == Ordering.Less ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "VecDeque<i32>")
+    public VecDequeI32 min(VecDequeI32 other) {
+        return other.cmp(this) == Ordering.Less ? other : this;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp} for {@code VecDeque<i32>}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "VecDeque<i32>")
+    public VecDequeI32 clamp(VecDequeI32 min, VecDequeI32 max) {
+        if (min.cmp(max) == Ordering.Greater) throw new dev.rjc.rust.Panic("assertion failed: min <= max");
+        return cmp(min) == Ordering.Less ? min : cmp(max) == Ordering.Greater ? max : this;
     }
 }

@@ -24,7 +24,7 @@ import java.util.function.Predicate;
  */
 @Rust(value = "std::collections::HashSet", instance = "HashSet<i64>", part = "HashSet<i64>",
       missing = {"#hasher: returns the BuildHasher; RandomState has no Java class"})
-public final class HashSetI64 implements IntoIterator<Long, HashSetIntoIter<Long>> {
+public final class HashSetI64 implements IntoIterator<Long, HashSetIntoIter<Long>>, dev.rjc.runtime.support.RustEq<HashSetI64> {
     private java.util.HashSet<Long> set = new java.util.HashSet<>();
     /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */
     private static final int MIN_CAPACITY = HashTables.minCapacity(8);
@@ -374,5 +374,41 @@ public final class HashSetI64 implements IntoIterator<Long, HashSetIntoIter<Long
         var taken = set;
         set = new java.util.HashSet<>();
         return new HashSetIntoIter<>(Ends.counted(taken.iterator(), null, taken.size()));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code HashSet<i64>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "HashSet<i64>", adapted = "Rust does not say what capacity the copy has; here it is that of Rust 1.94")
+    @Override public HashSetI64 clone() {
+        var copy = new HashSetI64();
+        copy.set.addAll(set);
+        copy.buckets = buckets;
+        copy.growthLeft = growthLeft;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code HashSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "HashSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(HashSetI64 other) {
+        return set.equals(other.set);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code HashSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "HashSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(HashSetI64 other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code HashSet<i64>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "HashSet<i64>")
+    public static HashSetI64 default_() {
+        return new HashSetI64();
     }
 }

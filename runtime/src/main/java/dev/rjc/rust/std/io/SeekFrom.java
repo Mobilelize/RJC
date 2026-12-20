@@ -80,4 +80,12 @@ public final class SeekFrom {
     @Override public String toString() {
         return kind == 0 ? "Start(" + Long.toUnsignedString(offset) + ")" : (kind == 1 ? "End(" : "Current(") + offset + ")";
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::io::SeekFrom")
+    public boolean ne(SeekFrom other) {
+        return !eq(other);
+    }
 }

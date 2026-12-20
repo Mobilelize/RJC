@@ -129,4 +129,12 @@ public final class OnceLock<T> {
     public boolean eq(OnceLock<T> other) {
         return RustItems.equal(get(), other.get());
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::sync::OnceLock")
+    public boolean ne(OnceLock<T> other) {
+        return !eq(other);
+    }
 }

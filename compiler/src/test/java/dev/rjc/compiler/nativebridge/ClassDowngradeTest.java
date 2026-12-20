@@ -85,6 +85,36 @@ class ClassDowngradeTest {
 
     /** Before the rewrite the classes need what Java 8 lacks; the check names it. */
     @Test
+    void twoRecordsThatMeetAreObjects(@TempDir Path directory) throws Exception {
+        var compiled = compile(directory, "sample/Program.java", """
+                package sample;
+                public final class Program {
+                    interface Shape {}
+                    record Circle(int radius) implements Shape {}
+                    record Square(int side) implements Shape {}
+                    static Shape shape(int x) { return x > 0 ? new Circle(x) : new Square(-x); }
+                    public static Object run() {
+                        var text = new StringBuilder();
+                        for (int x : new int[] {-2, 3}) {
+                            var either = x > 0 ? new Circle(x) : new Square(-x);
+                            java.util.function.IntFunction<Shape> made = i -> i == 0 ? new Circle(i) : new Square(i);
+                            text.append(either.toString()).append(either.hashCode() == 0).append(made.apply(x)).append(shape(x)).append(";");
+                        }
+                        return text.toString();
+                    }
+                }
+                """, true);
+        String expected = run(compiled);
+        for (int release : ClassDowngrade.RELEASES) {
+            var lowered = ClassDowngrade.apply(compiled, release);
+            assertEquals(expected, run(lowered), "Java " + release);
+            for (var entry : lowered.entrySet()) {
+                assertFalse(new String(entry.getValue(), java.nio.charset.StandardCharsets.ISO_8859_1).contains("java/lang/Record"), entry.getKey());
+            }
+        }
+    }
+
+    @Test
     void theApiCheckNamesWhatTheReleaseLacks(@TempDir Path directory) throws Exception {
         var compiled = compile(directory, "sample/Program.java", PROGRAM, true);
         try (var api = JavaApi.of(8)) {

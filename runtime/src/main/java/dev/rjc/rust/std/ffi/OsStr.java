@@ -169,4 +169,52 @@ public final class OsStr implements Comparable<OsStr> {
     @Override public String toString() {
         return display();
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::ffi::OsStr")
+    public boolean ne(OsStr other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "std::ffi::OsStr")
+    public Option<Ordering> partialCmp(OsStr other) {
+        return Option.some(cmp(other));
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "std::ffi::OsStr")
+    public boolean lt(OsStr other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "std::ffi::OsStr")
+    public boolean gt(OsStr other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "std::ffi::OsStr")
+    public boolean le(OsStr other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "std::ffi::OsStr")
+    public boolean ge(OsStr other) {
+        return cmp(other) != Ordering.Less;
+    }
 }

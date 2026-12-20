@@ -57,4 +57,12 @@ public final class Permissions {
     @Override public int hashCode() {
         return mode;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::fs::Permissions")
+    public boolean ne(Permissions other) {
+        return !eq(other);
+    }
 }

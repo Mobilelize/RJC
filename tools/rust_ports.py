@@ -555,7 +555,9 @@ CHOSEN_RESULT = {f"core::iter::Iterator::{name}": f"{name}: the result type is c
 def omitted_reason(function, implementor):
     """Why a trait function has no Java method on purpose, or "" when it is only not written yet."""
     trait, name = function.rsplit("::", 1)
-    if implementor in COPY_VALUES and (trait.endswith("Assign") or name == "clone_from"):
+    if name == "clone_from":
+        return "clone_from: *self = source.clone(), in Java a = b.clone(); Rust's own only saves an allocation"
+    if implementor in COPY_VALUES and trait.endswith("Assign"):
         return ASSIGNED
     return ""
 
@@ -608,6 +610,8 @@ def trait_reach(ports, items):
     # The types Rust walks from the back: rev has the bound Self: DoubleEndedIterator.
     backward = {rust_signature.type_arguments(identifier.split(" for ", 1)[1])[0] for identifier in items
                 if identifier.startswith("impl core::iter::DoubleEndedIterator for ")}
+    copied = {rust_signature.type_arguments(identifier.split(" for ", 1)[1])[0] for identifier in items
+              if identifier.startswith("impl core::marker::Copy for ")}
     supertypes = java_supertypes()
     result = {"implementations": 0, "skipped": 0, "pairs": 0, "status": defaultdict(int), "native": 0, "provided": 0, "inherited": 0}
     waiting, traits, implementors, blocked = defaultdict(int), defaultdict(int), defaultdict(int), defaultdict(int)
@@ -668,6 +672,8 @@ def trait_reach(ports, items):
                 result["inherited"] += 1
             elif function == "core::iter::Iterator::rev" and implementor not in backward:
                 omitted["rev: Rust has it only on a DoubleEndedIterator, which this type is not"] += 1
+            elif function == "core::clone::Clone::clone" and implementor in copied:
+                omitted["clone of a Copy type: the Java value is its own copy"] += 1
             elif function in declared and trait in java_of:
                 omitted[declared[function].split(";")[0]] += 1
             elif function in CHOSEN_RESULT:

@@ -54,4 +54,12 @@ public final class FileType {
     @Override public int hashCode() {
         return kind;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::fs::FileType")
+    public boolean ne(FileType other) {
+        return !eq(other);
+    }
 }

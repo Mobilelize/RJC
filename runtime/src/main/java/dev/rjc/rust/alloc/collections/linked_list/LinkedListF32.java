@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.collections.linked_list;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.F32;
@@ -19,8 +20,8 @@ import java.util.function.Predicate;
  * at the ends and for append, a walk from the nearer end for split_off. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = {"alloc::collections::LinkedList", "impl core::iter::IntoIterator for alloc::collections::LinkedList<T, A>"}, instance = "LinkedList<f32>", part = "LinkedList<f32>")
-public final class LinkedListF32 implements IntoIterator<Float, LinkedListIntoIter<Float>> {
+@Rust(value = {"alloc::collections::LinkedList", "impl core::iter::IntoIterator for alloc::collections::LinkedList<T, A>", "impl core::clone::Clone for alloc::collections::LinkedList<T, A>", "impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>", "impl core::default::Default for alloc::collections::LinkedList<T>", "impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>"}, instance = "LinkedList<f32>", part = "LinkedList<f32>")
+public final class LinkedListF32 implements IntoIterator<Float, LinkedListIntoIter<Float>>, dev.rjc.runtime.support.RustEq<LinkedListF32>, dev.rjc.runtime.support.RustOrder<LinkedListF32> {
     private static final class Node {
         float value;
         Node prev;
@@ -330,5 +331,83 @@ public final class LinkedListF32 implements IntoIterator<Float, LinkedListIntoIt
         tail = null;
         length = 0;
         return new LinkedListIntoIter<>(Ends.counted(Ends.mapped(forward(first), node -> node.value), Ends.mapped(backward(last), node -> node.value), count));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "LinkedList<f32>")
+    @Override public LinkedListF32 clone() {
+        var copy = new LinkedListF32();
+        iter().forEach(value -> copy.pushBack(value));
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "LinkedList<f32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(LinkedListF32 other) {
+        return length == other.length && iter().eq(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "LinkedList<f32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(LinkedListF32 other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "LinkedList<f32>")
+    public static LinkedListF32 default_() {
+        return new LinkedListF32();
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "LinkedList<f32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(LinkedListF32 other) {
+        return iter().partialCmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "LinkedList<f32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(LinkedListF32 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "LinkedList<f32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(LinkedListF32 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "LinkedList<f32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(LinkedListF32 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code LinkedList<f32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "LinkedList<f32>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(LinkedListF32 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Less;
     }
 }

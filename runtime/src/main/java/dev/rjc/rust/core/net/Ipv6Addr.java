@@ -268,4 +268,77 @@ public final class Ipv6Addr implements Comparable<Ipv6Addr> {
         }
         return text.toString();
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::net::Ipv6Addr")
+    public boolean ne(Ipv6Addr other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "core::net::Ipv6Addr")
+    public Option<Ordering> partialCmp(Ipv6Addr other) {
+        return Option.some(cmp(other));
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "core::net::Ipv6Addr")
+    public boolean lt(Ipv6Addr other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "core::net::Ipv6Addr")
+    public boolean gt(Ipv6Addr other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "core::net::Ipv6Addr")
+    public boolean le(Ipv6Addr other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "core::net::Ipv6Addr")
+    public boolean ge(Ipv6Addr other) {
+        return cmp(other) != Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "core::net::Ipv6Addr")
+    public Ipv6Addr max(Ipv6Addr other) {
+        return other.cmp(this) == Ordering.Less ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "core::net::Ipv6Addr")
+    public Ipv6Addr min(Ipv6Addr other) {
+        return other.cmp(this) == Ordering.Less ? other : this;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "core::net::Ipv6Addr")
+    public Ipv6Addr clamp(Ipv6Addr min, Ipv6Addr max) {
+        if (min.cmp(max) == Ordering.Greater) throw new dev.rjc.rust.Panic("assertion failed: min <= max");
+        return cmp(min) == Ordering.Less ? min : cmp(max) == Ordering.Greater ? max : this;
+    }
 }

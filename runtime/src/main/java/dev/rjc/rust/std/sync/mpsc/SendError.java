@@ -42,4 +42,12 @@ public final class SendError<T> implements RustEq<SendError<T>> {
     @Override public String toString() {
         return "sending on a closed channel";
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::sync::mpsc::SendError")
+    public boolean ne(SendError<T> other) {
+        return !eq(other);
+    }
 }

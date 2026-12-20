@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-47 leads from 45 decisions.
+48 leads from 46 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-19-02 (Whole values are copied, compared and ordered) Limits: `max`, `min` and `clamp` are not on Rc, Arc, Box (one of the two values ends, which the JVM does not see), maps, Path, OsStr and CStr. RefCell has `ne` and no order functions. The map wrappers of native code take values that Rust can copy (`V: Copy`), so a map of vectors is refused there. `hash` has no Java form: there is no Hasher.
 - [ ] L D-2026-12-19-01 (Adapters walked from the back) No form: Zip from the back (Rust first trims the longer side). Scan, TakeWhile, SkipWhile and MapWhile have none in Rust either.
 - [ ] L D-2026-12-17-08 (Format texts in native code, and records that print themselves) Also: a value of the program whose class has no Debug and is no record still prints by its toString, which Rust would refuse. + C12: width from a value could convert int to usize in the generated helper with a check that refuses negatives as the JVM does.
 - [ ] L D-2026-12-17-07 (Printing as Rust does) Limits: a Java `char` is a u16 and an `int` is an i32, so a char or an unsigned number is named by `Fmt.ofChar` and `Fmt.unsigned`. An array given as the only value is Java's list of values: cast it to Object. With a width, `Display` of an error is always padded; Rust does it for some only. A writer that is full may have received a little less of a number or an escaped text, which Rust writes in pieces. In native code a `FmtFromFn` that uses a collection is printed where it is made: rustc refuses a local that holds it. A type alias `core::fmt::Result` is now known to the check of signatures.

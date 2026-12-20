@@ -4,6 +4,7 @@ package dev.rjc.rust.alloc.vec;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.alloc.collections.TryReserveError;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
@@ -32,7 +33,7 @@ import java.util.function.Supplier;
  * Rust panics, these methods throw {@link Panic}. The capacity grows by Rust's rule.
  */
 @Rust(value = {"alloc::vec::Vec", "impl core::iter::IntoIterator for alloc::vec::Vec<T, A>", "impl core::clone::Clone for alloc::vec::Vec<T, A>", "impl core::default::Default for alloc::vec::Vec<T>", "impl core::iter::FromIterator<T> for alloc::vec::Vec<T>", "impl core::iter::Extend<T> for alloc::vec::Vec<T, A>"}, instance = "Vec<f64>", part = "Vec<f64>")
-public final class VecF64 implements IntoIterator<Double, IntoIterF64> {
+public final class VecF64 implements IntoIterator<Double, IntoIterF64>, dev.rjc.runtime.support.RustEq<VecF64>, dev.rjc.runtime.support.RustOrder<VecF64> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;
 
@@ -698,5 +699,49 @@ public final class VecF64 implements IntoIterator<Double, IntoIterF64> {
         if (tailStart != length) System.arraycopy(data, tailStart, data, length, tailLength);
         length += tailLength;
         return new VecSplice<>(Ends.of(drained));
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code Vec<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "Vec<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(VecF64 other) {
+        return asSlice().iter().partialCmp(other.asSlice().iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code Vec<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "Vec<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(VecF64 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code Vec<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "Vec<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(VecF64 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code Vec<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "Vec<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(VecF64 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code Vec<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "Vec<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(VecF64 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Less;
     }
 }

@@ -177,4 +177,12 @@ public final class RefCell<T> {
         int order = RustItems.partialCompare(value, other.value);
         return order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::cell::RefCell")
+    public boolean ne(RefCell<T> other) {
+        return !eq(other);
+    }
 }

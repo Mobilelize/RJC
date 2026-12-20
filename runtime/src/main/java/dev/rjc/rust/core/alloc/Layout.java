@@ -142,4 +142,12 @@ public final class Layout {
     @Override public String toString() {
         return "Layout { size: " + size + ", align: " + Long.toUnsignedString(align) + " (1 << " + Long.numberOfTrailingZeros(align) + ") }";
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::alloc::Layout")
+    public boolean ne(Layout other) {
+        return !eq(other);
+    }
 }

@@ -35,4 +35,12 @@ public final class WaitTimeoutResult {
     @Override public int hashCode() {
         return Boolean.hashCode(timedOut);
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::sync::WaitTimeoutResult")
+    public boolean ne(WaitTimeoutResult other) {
+        return !eq(other);
+    }
 }

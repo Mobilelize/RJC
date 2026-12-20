@@ -24,7 +24,7 @@ import java.util.function.Predicate;
  */
 @Rust(value = "std::collections::HashSet", instance = "HashSet<isize>", part = "HashSet<isize>",
       missing = {"#hasher: returns the BuildHasher; RandomState has no Java class"})
-public final class HashSetISize implements IntoIterator<Long, HashSetIntoIter<Long>> {
+public final class HashSetISize implements IntoIterator<Long, HashSetIntoIter<Long>>, dev.rjc.runtime.support.RustEq<HashSetISize> {
     private java.util.HashSet<Long> set = new java.util.HashSet<>();
     /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */
     private static final int MIN_CAPACITY = HashTables.minCapacity(8);
@@ -382,5 +382,41 @@ public final class HashSetISize implements IntoIterator<Long, HashSetIntoIter<Lo
         var taken = set;
         set = new java.util.HashSet<>();
         return new HashSetIntoIter<>(Ends.counted(taken.iterator(), null, taken.size()));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code HashSet<isize>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "HashSet<isize>", adapted = "Rust does not say what capacity the copy has; here it is that of Rust 1.94")
+    @Override public HashSetISize clone() {
+        var copy = new HashSetISize();
+        copy.set.addAll(set);
+        copy.buckets = buckets;
+        copy.growthLeft = growthLeft;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code HashSet<isize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "HashSet<isize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(HashSetISize other) {
+        return set.equals(other.set);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code HashSet<isize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "HashSet<isize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(HashSetISize other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code HashSet<isize>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "HashSet<isize>")
+    public static HashSetISize default_() {
+        return new HashSetISize();
     }
 }

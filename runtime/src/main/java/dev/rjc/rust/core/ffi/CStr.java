@@ -8,6 +8,8 @@ import dev.rjc.rust.core.str.Utf8Error;
 import dev.rjc.rust.primitive.Char;
 import dev.rjc.rust.primitive.Str;
 import dev.rjc.rust.primitive.slice.SliceU8;
+import dev.rjc.rust.core.option.Option;
+
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.Panic;
 import dev.rjc.upstream.Rust;
@@ -199,5 +201,53 @@ public final class CStr implements Comparable<CStr> {
     public Ordering cmp(CStr other) {
         int order = compareTo(other);
         return order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::ffi::CStr")
+    public boolean ne(CStr other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "core::ffi::CStr")
+    public Option<Ordering> partialCmp(CStr other) {
+        return Option.some(cmp(other));
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "core::ffi::CStr")
+    public boolean lt(CStr other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "core::ffi::CStr")
+    public boolean gt(CStr other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "core::ffi::CStr")
+    public boolean le(CStr other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "core::ffi::CStr")
+    public boolean ge(CStr other) {
+        return cmp(other) != Ordering.Less;
     }
 }

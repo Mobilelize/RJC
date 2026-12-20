@@ -41,4 +41,12 @@ public final class ThreadId {
     @Override public String toString() {
         return "ThreadId(" + number + ")";
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::thread::ThreadId")
+    public boolean ne(ThreadId other) {
+        return !eq(other);
+    }
 }

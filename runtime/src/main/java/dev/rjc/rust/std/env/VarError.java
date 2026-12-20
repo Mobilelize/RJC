@@ -47,4 +47,12 @@ public final class VarError {
     @Override public String toString() {
         return value == null ? "environment variable not found" : "environment variable was not valid unicode: \"" + value + '"';
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::env::VarError")
+    public boolean ne(VarError other) {
+        return !eq(other);
+    }
 }

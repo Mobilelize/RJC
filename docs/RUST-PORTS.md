@@ -11,11 +11,11 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 6159 | provided | has a Java counterpart (@Rust) |
+| 6189 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7300 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7270 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
 | 1543 | open | stable, safe, on every target, no Java counterpart yet |
@@ -2843,6 +2843,68 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::char::ToLowercase` | `dev.rjc.rust.core.char_.ToLowercase` |  |
 | `core::char::ToUppercase` | `dev.rjc.rust.core.char_.ToUppercase` |  |
 | `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | adapted: Java has no associated type: I is the iterator's class |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.clone` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.clone` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.clone` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.clone` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.clone` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.clone` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.clone` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.clone` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.clone` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.clone` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clone` | part: BTreeSet<i16> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clone` | part: BTreeSet<i32> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clone` | part: BTreeSet<i64> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.clone` | part: BTreeSet<i8> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.clone` | part: BTreeSet<isize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.clone` | part: BTreeSet<u16> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.clone` | part: BTreeSet<u32> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.clone` | part: BTreeSet<u64> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.clone` | part: BTreeSet<u8> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.clone` | part: BTreeSet<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.clone` | part: BinaryHeap<i16>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.clone` | part: BinaryHeap<i32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.clone` | part: BinaryHeap<i64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.clone` | part: BinaryHeap<i8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.clone` | part: BinaryHeap<isize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.clone` | part: BinaryHeap<u16>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.clone` | part: BinaryHeap<u32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.clone` | part: BinaryHeap<u64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.clone` | part: BinaryHeap<u8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.clone` | part: BinaryHeap<usize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.clone` | part: HashMap<i16>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.clone` | part: HashMap<i32>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.clone` | part: HashMap<i64>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.clone` | part: HashMap<i8>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.clone` | part: HashMap<isize>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.clone` | part: HashMap<u16>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.clone` | part: HashMap<u32>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.clone` | part: HashMap<u64>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.clone` | part: HashMap<u8>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.clone` | part: HashMap<usize>; adapted: the map's values are the class's type parameter V. Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.clone` | part: HashSet<i16>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.clone` | part: HashSet<i32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.clone` | part: HashSet<i64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.clone` | part: HashSet<i8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.clone` | part: HashSet<isize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.clone` | part: HashSet<u16>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.clone` | part: HashSet<u32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.clone` | part: HashSet<u64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.clone` | part: HashSet<u8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.clone` | part: HashSet<usize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.clone` | part: LinkedList<f32> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.clone` | part: LinkedList<f64> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.clone` | part: LinkedList<i16> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.clone` | part: LinkedList<i32> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.clone` | part: LinkedList<i64> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.clone` | part: LinkedList<i8> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.clone` | part: LinkedList<isize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.clone` | part: LinkedList<u16> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.clone` | part: LinkedList<u32> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.clone` | part: LinkedList<u64> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.clone` | part: LinkedList<u8> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.clone` | part: LinkedList<usize> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.clone` | part: NonZero<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.clone` | part: NonZero<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.clone` | part: NonZero<i32> |
@@ -2855,6 +2917,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.clone` | part: NonZero<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.clone` | part: NonZero<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.clone` | part: NonZero<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.option.Option.clone` | part: Option<T> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeI16.clone` | part: Range<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeI32.clone` | part: Range<i32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeI64.clone` | part: Range<i64> |
@@ -2875,6 +2938,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeInclusiveU64.clone` | part: RangeInclusive<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeInclusiveU8.clone` | part: RangeInclusive<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeInclusiveUSize.clone` | part: RangeInclusive<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.result.Result.clone` | part: Result<T, E> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingI128.clone` | part: Saturating<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingI16.clone` | part: Saturating<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingI32.clone` | part: Saturating<i32> |
@@ -2887,6 +2951,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingU64.clone` | part: Saturating<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingU8.clone` | part: Saturating<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.clone` | part: Saturating<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.string.RustString.clone` | part: String; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF32.clone` | part: Vec<f32>; adapted: Rust does not say what capacity the copy has; here it is the length |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF64.clone` | part: Vec<f64>; adapted: Rust does not say what capacity the copy has; here it is the length |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecI16.clone` | part: Vec<i16>; adapted: Rust does not say what capacity the copy has; here it is the length |
@@ -2899,6 +2964,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU64.clone` | part: Vec<u64>; adapted: Rust does not say what capacity the copy has; here it is the length |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU8.clone` | part: Vec<u8>; adapted: Rust does not say what capacity the copy has; here it is the length |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecUSize.clone` | part: Vec<usize>; adapted: Rust does not say what capacity the copy has; here it is the length |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.clone` | part: VecDeque<f32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.clone` | part: VecDeque<f64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.clone` | part: VecDeque<i16>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.clone` | part: VecDeque<i32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.clone` | part: VecDeque<i64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.clone` | part: VecDeque<i8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.clone` | part: VecDeque<isize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.clone` | part: VecDeque<u16>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.clone` | part: VecDeque<u32>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.clone` | part: VecDeque<u64>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.clone` | part: VecDeque<u8>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.clone` | part: VecDeque<usize>; adapted: Rust does not say what capacity the copy has; here it is that of Rust 1.94 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingI128.clone` | part: Wrapping<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingI16.clone` | part: Wrapping<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingI32.clone` | part: Wrapping<i32> |
@@ -2965,6 +3042,26 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U64.clone` | part: u64 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | part: u8 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | part: usize |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clamp` | part: BTreeSet<i16> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clamp` | part: BTreeSet<i32> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clamp` | part: BTreeSet<i64> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.clamp` | part: BTreeSet<i8> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.clamp` | part: BTreeSet<isize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.clamp` | part: BTreeSet<u16> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.clamp` | part: BTreeSet<u32> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.clamp` | part: BTreeSet<u64> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.clamp` | part: BTreeSet<u8> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.clamp` | part: BTreeSet<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.clamp` | part: LinkedList<i16> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.clamp` | part: LinkedList<i32> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.clamp` | part: LinkedList<i64> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.clamp` | part: LinkedList<i8> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.clamp` | part: LinkedList<isize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.clamp` | part: LinkedList<u16> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.clamp` | part: LinkedList<u32> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.clamp` | part: LinkedList<u64> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.clamp` | part: LinkedList<u8> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.clamp` | part: LinkedList<usize> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.clamp` | part: NonZero<i128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.clamp` | part: NonZero<i16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.clamp` | part: NonZero<i32> |
@@ -2977,6 +3074,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.clamp` | part: NonZero<u64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.clamp` | part: NonZero<u8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.clamp` | part: NonZero<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.option.Option.clamp` | part: Option<T> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.result.Result.clamp` | part: Result<T, E> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.saturating.SaturatingI128.clamp` | part: Saturating<i128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.saturating.SaturatingI16.clamp` | part: Saturating<i16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.saturating.SaturatingI32.clamp` | part: Saturating<i32> |
@@ -2989,6 +3088,27 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.saturating.SaturatingU64.clamp` | part: Saturating<u64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.saturating.SaturatingU8.clamp` | part: Saturating<u8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.clamp` | part: Saturating<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.string.RustString.clamp` | part: String |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecI16.clamp` | part: Vec<i16> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecI32.clamp` | part: Vec<i32> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecI64.clamp` | part: Vec<i64> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecI8.clamp` | part: Vec<i8> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecISize.clamp` | part: Vec<isize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecU16.clamp` | part: Vec<u16> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecU32.clamp` | part: Vec<u32> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecU64.clamp` | part: Vec<u64> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecU8.clamp` | part: Vec<u8> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecUSize.clamp` | part: Vec<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.clamp` | part: VecDeque<i16> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.clamp` | part: VecDeque<i32> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.clamp` | part: VecDeque<i64> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.clamp` | part: VecDeque<i8> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.clamp` | part: VecDeque<isize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.clamp` | part: VecDeque<u16> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.clamp` | part: VecDeque<u32> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.clamp` | part: VecDeque<u64> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.clamp` | part: VecDeque<u8> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.clamp` | part: VecDeque<usize> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingI128.clamp` | part: Wrapping<i128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingI16.clamp` | part: Wrapping<i16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingI32.clamp` | part: Wrapping<i32> |
@@ -3001,7 +3121,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingU64.clamp` | part: Wrapping<u64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.clamp` | part: Wrapping<u8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.clamp` | part: Wrapping<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.ffi.CString.clamp` | part: alloc::ffi::CString |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.cmp.Ordering.clamp` | part: core::cmp::Ordering |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.IpAddr.clamp` | part: core::net::IpAddr |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.Ipv4Addr.clamp` | part: core::net::Ipv4Addr |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.Ipv6Addr.clamp` | part: core::net::Ipv6Addr |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.SocketAddr.clamp` | part: core::net::SocketAddr |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.SocketAddrV4.clamp` | part: core::net::SocketAddrV4 |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.SocketAddrV6.clamp` | part: core::net::SocketAddrV6 |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.panic.Location.clamp` | part: core::panic::Location |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.time.Duration.clamp` | part: core::time::Duration |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I128.clamp` | part: i128 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I16.clamp` | part: i16 |
@@ -3009,12 +3137,50 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I64.clamp` | part: i64 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I8.clamp` | part: i8 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.ISize.clamp` | part: isize |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.ffi.OsString.clamp` | part: std::ffi::OsString |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.io.ErrorKind.clamp` | part: std::io::ErrorKind |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.path.Component.clamp` | part: std::path::Component |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.path.PathBuf.clamp` | part: std::path::PathBuf |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.path.Prefix.clamp` | part: std::path::Prefix |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.path.PrefixComponent.clamp` | part: std::path::PrefixComponent |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.time.Instant.clamp` | part: std::time::Instant |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.time.SystemTime.clamp` | part: std::time::SystemTime |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U128.clamp` | part: u128 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U16.clamp` | part: u16 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U32.clamp` | part: u32 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U64.clamp` | part: u64 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U8.clamp` | part: u8 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.USize.clamp` | part: usize |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.cmp` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.cmp` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.cmp` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.cmp` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.cmp` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.cmp` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.cmp` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.cmp` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.cmp` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.cmp` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.cmp` | part: BTreeSet<i16> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.cmp` | part: BTreeSet<i32> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.cmp` | part: BTreeSet<i64> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.cmp` | part: BTreeSet<i8> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.cmp` | part: BTreeSet<isize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.cmp` | part: BTreeSet<u16> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.cmp` | part: BTreeSet<u32> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.cmp` | part: BTreeSet<u64> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.cmp` | part: BTreeSet<u8> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.cmp` | part: BTreeSet<usize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.cmp` | part: LinkedList<i16> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.cmp` | part: LinkedList<i32> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.cmp` | part: LinkedList<i64> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.cmp` | part: LinkedList<i8> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.cmp` | part: LinkedList<isize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.cmp` | part: LinkedList<u16> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.cmp` | part: LinkedList<u32> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.cmp` | part: LinkedList<u64> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.cmp` | part: LinkedList<u8> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.cmp` | part: LinkedList<usize> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.cmp` | part: NonZero<i128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.cmp` | part: NonZero<i16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.cmp` | part: NonZero<i32> |
@@ -3027,6 +3193,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.cmp` | part: NonZero<u64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.cmp` | part: NonZero<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.cmp` | part: NonZero<usize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.option.Option.cmp` | part: Option<T> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.result.Result.cmp` | part: Result<T, E> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.saturating.SaturatingI128.cmp` | part: Saturating<i128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.saturating.SaturatingI16.cmp` | part: Saturating<i16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.saturating.SaturatingI32.cmp` | part: Saturating<i32> |
@@ -3039,6 +3207,27 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.saturating.SaturatingU64.cmp` | part: Saturating<u64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.saturating.SaturatingU8.cmp` | part: Saturating<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.cmp` | part: Saturating<usize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.string.RustString.cmp` | part: String |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecI16.cmp` | part: Vec<i16> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecI32.cmp` | part: Vec<i32> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecI64.cmp` | part: Vec<i64> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecI8.cmp` | part: Vec<i8> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecISize.cmp` | part: Vec<isize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecU16.cmp` | part: Vec<u16> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecU32.cmp` | part: Vec<u32> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecU64.cmp` | part: Vec<u64> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecU8.cmp` | part: Vec<u8> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecUSize.cmp` | part: Vec<usize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.cmp` | part: VecDeque<i16> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.cmp` | part: VecDeque<i32> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.cmp` | part: VecDeque<i64> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.cmp` | part: VecDeque<i8> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.cmp` | part: VecDeque<isize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.cmp` | part: VecDeque<u16> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.cmp` | part: VecDeque<u32> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.cmp` | part: VecDeque<u64> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.cmp` | part: VecDeque<u8> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.cmp` | part: VecDeque<usize> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingI128.cmp` | part: Wrapping<i128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingI16.cmp` | part: Wrapping<i16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingI32.cmp` | part: Wrapping<i32> |
@@ -3089,6 +3278,26 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U64.cmp` | part: u64 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U8.cmp` | part: u8 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.USize.cmp` | part: usize |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.max` | part: BTreeSet<i16> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.max` | part: BTreeSet<i32> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.max` | part: BTreeSet<i64> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.max` | part: BTreeSet<i8> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.max` | part: BTreeSet<isize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.max` | part: BTreeSet<u16> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.max` | part: BTreeSet<u32> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.max` | part: BTreeSet<u64> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.max` | part: BTreeSet<u8> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.max` | part: BTreeSet<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.max` | part: LinkedList<i16> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.max` | part: LinkedList<i32> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.max` | part: LinkedList<i64> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.max` | part: LinkedList<i8> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.max` | part: LinkedList<isize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.max` | part: LinkedList<u16> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.max` | part: LinkedList<u32> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.max` | part: LinkedList<u64> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.max` | part: LinkedList<u8> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.max` | part: LinkedList<usize> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.max` | part: NonZero<i128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.max` | part: NonZero<i16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.max` | part: NonZero<i32> |
@@ -3101,6 +3310,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.max` | part: NonZero<u64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.max` | part: NonZero<u8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.max` | part: NonZero<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.option.Option.max` | part: Option<T> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.result.Result.max` | part: Result<T, E> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.saturating.SaturatingI128.max` | part: Saturating<i128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.saturating.SaturatingI16.max` | part: Saturating<i16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.saturating.SaturatingI32.max` | part: Saturating<i32> |
@@ -3113,6 +3324,27 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.saturating.SaturatingU64.max` | part: Saturating<u64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.saturating.SaturatingU8.max` | part: Saturating<u8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.max` | part: Saturating<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.string.RustString.max` | part: String |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecI16.max` | part: Vec<i16> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecI32.max` | part: Vec<i32> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecI64.max` | part: Vec<i64> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecI8.max` | part: Vec<i8> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecISize.max` | part: Vec<isize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecU16.max` | part: Vec<u16> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecU32.max` | part: Vec<u32> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecU64.max` | part: Vec<u64> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecU8.max` | part: Vec<u8> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecUSize.max` | part: Vec<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.max` | part: VecDeque<i16> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.max` | part: VecDeque<i32> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.max` | part: VecDeque<i64> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.max` | part: VecDeque<i8> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.max` | part: VecDeque<isize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.max` | part: VecDeque<u16> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.max` | part: VecDeque<u32> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.max` | part: VecDeque<u64> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.max` | part: VecDeque<u8> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.max` | part: VecDeque<usize> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingI128.max` | part: Wrapping<i128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingI16.max` | part: Wrapping<i16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingI32.max` | part: Wrapping<i32> |
@@ -3125,7 +3357,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingU64.max` | part: Wrapping<u64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingU8.max` | part: Wrapping<u8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.max` | part: Wrapping<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.ffi.CString.max` | part: alloc::ffi::CString |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | part: core::cmp::Ordering |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.IpAddr.max` | part: core::net::IpAddr |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.Ipv4Addr.max` | part: core::net::Ipv4Addr |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.Ipv6Addr.max` | part: core::net::Ipv6Addr |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.SocketAddr.max` | part: core::net::SocketAddr |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.SocketAddrV4.max` | part: core::net::SocketAddrV4 |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.SocketAddrV6.max` | part: core::net::SocketAddrV6 |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.panic.Location.max` | part: core::panic::Location |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.time.Duration.max` | part: core::time::Duration |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I128.max` | part: i128 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I16.max` | part: i16 |
@@ -3133,12 +3373,40 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I64.max` | part: i64 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I8.max` | part: i8 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.ISize.max` | part: isize |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.ffi.OsString.max` | part: std::ffi::OsString |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.io.ErrorKind.max` | part: std::io::ErrorKind |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.path.Component.max` | part: std::path::Component |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.path.PathBuf.max` | part: std::path::PathBuf |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.path.Prefix.max` | part: std::path::Prefix |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.path.PrefixComponent.max` | part: std::path::PrefixComponent |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.time.Instant.max` | part: std::time::Instant |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.time.SystemTime.max` | part: std::time::SystemTime |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U128.max` | part: u128 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U16.max` | part: u16 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U32.max` | part: u32 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U64.max` | part: u64 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U8.max` | part: u8 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.USize.max` | part: usize |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.min` | part: BTreeSet<i16> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.min` | part: BTreeSet<i32> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.min` | part: BTreeSet<i64> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.min` | part: BTreeSet<i8> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.min` | part: BTreeSet<isize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.min` | part: BTreeSet<u16> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.min` | part: BTreeSet<u32> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.min` | part: BTreeSet<u64> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.min` | part: BTreeSet<u8> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.min` | part: BTreeSet<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.min` | part: LinkedList<i16> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.min` | part: LinkedList<i32> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.min` | part: LinkedList<i64> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.min` | part: LinkedList<i8> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.min` | part: LinkedList<isize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.min` | part: LinkedList<u16> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.min` | part: LinkedList<u32> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.min` | part: LinkedList<u64> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.min` | part: LinkedList<u8> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.min` | part: LinkedList<usize> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.min` | part: NonZero<i128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.min` | part: NonZero<i16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.min` | part: NonZero<i32> |
@@ -3151,6 +3419,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.min` | part: NonZero<u64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.min` | part: NonZero<u8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.min` | part: NonZero<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.option.Option.min` | part: Option<T> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.result.Result.min` | part: Result<T, E> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.saturating.SaturatingI128.min` | part: Saturating<i128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.saturating.SaturatingI16.min` | part: Saturating<i16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.saturating.SaturatingI32.min` | part: Saturating<i32> |
@@ -3163,6 +3433,27 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.saturating.SaturatingU64.min` | part: Saturating<u64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.saturating.SaturatingU8.min` | part: Saturating<u8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.min` | part: Saturating<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.string.RustString.min` | part: String |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecI16.min` | part: Vec<i16> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecI32.min` | part: Vec<i32> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecI64.min` | part: Vec<i64> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecI8.min` | part: Vec<i8> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecISize.min` | part: Vec<isize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecU16.min` | part: Vec<u16> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecU32.min` | part: Vec<u32> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecU64.min` | part: Vec<u64> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecU8.min` | part: Vec<u8> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecUSize.min` | part: Vec<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.min` | part: VecDeque<i16> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.min` | part: VecDeque<i32> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.min` | part: VecDeque<i64> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.min` | part: VecDeque<i8> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.min` | part: VecDeque<isize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.min` | part: VecDeque<u16> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.min` | part: VecDeque<u32> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.min` | part: VecDeque<u64> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.min` | part: VecDeque<u8> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.min` | part: VecDeque<usize> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingI128.min` | part: Wrapping<i128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingI16.min` | part: Wrapping<i16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingI32.min` | part: Wrapping<i32> |
@@ -3175,7 +3466,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingU64.min` | part: Wrapping<u64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingU8.min` | part: Wrapping<u8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.min` | part: Wrapping<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.ffi.CString.min` | part: alloc::ffi::CString |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.cmp.Ordering.min` | part: core::cmp::Ordering |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.IpAddr.min` | part: core::net::IpAddr |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.Ipv4Addr.min` | part: core::net::Ipv4Addr |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.Ipv6Addr.min` | part: core::net::Ipv6Addr |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.SocketAddr.min` | part: core::net::SocketAddr |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.SocketAddrV4.min` | part: core::net::SocketAddrV4 |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.SocketAddrV6.min` | part: core::net::SocketAddrV6 |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.panic.Location.min` | part: core::panic::Location |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.time.Duration.min` | part: core::time::Duration |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I128.min` | part: i128 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I16.min` | part: i16 |
@@ -3183,6 +3482,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I64.min` | part: i64 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I8.min` | part: i8 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.ISize.min` | part: isize |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.ffi.OsString.min` | part: std::ffi::OsString |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.io.ErrorKind.min` | part: std::io::ErrorKind |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.path.Component.min` | part: std::path::Component |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.path.PathBuf.min` | part: std::path::PathBuf |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.path.Prefix.min` | part: std::path::Prefix |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.path.PrefixComponent.min` | part: std::path::PrefixComponent |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.time.Instant.min` | part: std::time::Instant |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.time.SystemTime.min` | part: std::time::SystemTime |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.U128.min` | part: u128 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.U16.min` | part: u16 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.U32.min` | part: u32 |
@@ -3226,6 +3533,58 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceMutU64.eq` | part: &mut [u64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceMutU8.eq` | part: &mut [u8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceMutUSize.eq` | part: &mut [usize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.eq` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.eq` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.eq` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.eq` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.eq` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.eq` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.eq` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.eq` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.eq` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.eq` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.eq` | part: BTreeSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.eq` | part: BTreeSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.eq` | part: BTreeSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.eq` | part: BTreeSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.eq` | part: BTreeSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.eq` | part: BTreeSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.eq` | part: BTreeSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.eq` | part: BTreeSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.eq` | part: BTreeSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.eq` | part: BTreeSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.eq` | part: HashMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.eq` | part: HashMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.eq` | part: HashMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.eq` | part: HashMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.eq` | part: HashMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.eq` | part: HashMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.eq` | part: HashMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.eq` | part: HashMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.eq` | part: HashMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.eq` | part: HashMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.eq` | part: HashSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.eq` | part: HashSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.eq` | part: HashSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.eq` | part: HashSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.eq` | part: HashSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.eq` | part: HashSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.eq` | part: HashSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.eq` | part: HashSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.eq` | part: HashSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.eq` | part: HashSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.eq` | part: LinkedList<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.eq` | part: LinkedList<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.eq` | part: LinkedList<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.eq` | part: LinkedList<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.eq` | part: LinkedList<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.eq` | part: LinkedList<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.eq` | part: LinkedList<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.eq` | part: LinkedList<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.eq` | part: LinkedList<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.eq` | part: LinkedList<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.eq` | part: LinkedList<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.eq` | part: LinkedList<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.eq` | part: NonZero<i128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.eq` | part: NonZero<i16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.eq` | part: NonZero<i32> |
@@ -3238,6 +3597,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.eq` | part: NonZero<u64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.eq` | part: NonZero<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.eq` | part: NonZero<usize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.option.Option.eq` | part: Option<T> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeI16.eq` | part: Range<i16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeI32.eq` | part: Range<i32> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeI64.eq` | part: Range<i64> |
@@ -3258,6 +3618,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeInclusiveU64.eq` | part: RangeInclusive<u64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeInclusiveU8.eq` | part: RangeInclusive<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeInclusiveUSize.eq` | part: RangeInclusive<usize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.result.Result.eq` | part: Result<T, E> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.saturating.SaturatingI128.eq` | part: Saturating<i128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.saturating.SaturatingI16.eq` | part: Saturating<i16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.saturating.SaturatingI32.eq` | part: Saturating<i32> |
@@ -3270,6 +3631,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.saturating.SaturatingU64.eq` | part: Saturating<u64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.saturating.SaturatingU8.eq` | part: Saturating<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.eq` | part: Saturating<usize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.string.RustString.eq` | part: String; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecF32.eq` | part: Vec<f32>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecF64.eq` | part: Vec<f64>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecI16.eq` | part: Vec<i16>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
@@ -3282,6 +3644,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU64.eq` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU8.eq` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecUSize.eq` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.eq` | part: VecDeque<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.eq` | part: VecDeque<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.eq` | part: VecDeque<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.eq` | part: VecDeque<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.eq` | part: VecDeque<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.eq` | part: VecDeque<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.eq` | part: VecDeque<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.eq` | part: VecDeque<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.eq` | part: VecDeque<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.eq` | part: VecDeque<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.eq` | part: VecDeque<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.eq` | part: VecDeque<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.wrapping.WrappingI128.eq` | part: Wrapping<i128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.wrapping.WrappingI16.eq` | part: Wrapping<i16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.wrapping.WrappingI32.eq` | part: Wrapping<i32> |
@@ -3388,6 +3762,58 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceMutU64.ne` | part: &mut [u64]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceMutU8.ne` | part: &mut [u8]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceMutUSize.ne` | part: &mut [usize]; adapted: Rust compares with any slice whose elements compare; here with a slice of the same elements |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.ne` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.ne` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.ne` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.ne` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.ne` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.ne` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.ne` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.ne` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.ne` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.ne` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.ne` | part: BTreeSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.ne` | part: BTreeSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.ne` | part: BTreeSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.ne` | part: BTreeSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.ne` | part: BTreeSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.ne` | part: BTreeSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.ne` | part: BTreeSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.ne` | part: BTreeSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.ne` | part: BTreeSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.ne` | part: BTreeSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.ne` | part: HashMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.ne` | part: HashMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.ne` | part: HashMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.ne` | part: HashMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.ne` | part: HashMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.ne` | part: HashMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.ne` | part: HashMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.ne` | part: HashMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.ne` | part: HashMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.ne` | part: HashMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.ne` | part: HashSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.ne` | part: HashSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.ne` | part: HashSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.ne` | part: HashSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.ne` | part: HashSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.ne` | part: HashSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.ne` | part: HashSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.ne` | part: HashSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.ne` | part: HashSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.ne` | part: HashSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.ne` | part: LinkedList<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.ne` | part: LinkedList<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.ne` | part: LinkedList<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.ne` | part: LinkedList<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.ne` | part: LinkedList<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.ne` | part: LinkedList<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.ne` | part: LinkedList<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.ne` | part: LinkedList<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.ne` | part: LinkedList<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.ne` | part: LinkedList<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.ne` | part: LinkedList<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.ne` | part: LinkedList<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.ne` | part: NonZero<i128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.ne` | part: NonZero<i16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.ne` | part: NonZero<i32> |
@@ -3400,6 +3826,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.ne` | part: NonZero<u64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.ne` | part: NonZero<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.ne` | part: NonZero<usize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.option.Option.ne` | part: Option<T> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeI16.ne` | part: Range<i16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeI32.ne` | part: Range<i32> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeI64.ne` | part: Range<i64> |
@@ -3420,6 +3847,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeInclusiveU64.ne` | part: RangeInclusive<u64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeInclusiveU8.ne` | part: RangeInclusive<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeInclusiveUSize.ne` | part: RangeInclusive<usize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.result.Result.ne` | part: Result<T, E> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.saturating.SaturatingI128.ne` | part: Saturating<i128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.saturating.SaturatingI16.ne` | part: Saturating<i16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.saturating.SaturatingI32.ne` | part: Saturating<i32> |
@@ -3432,6 +3860,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.saturating.SaturatingU64.ne` | part: Saturating<u64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.saturating.SaturatingU8.ne` | part: Saturating<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.ne` | part: Saturating<usize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.string.RustString.ne` | part: String; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecF32.ne` | part: Vec<f32>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecF64.ne` | part: Vec<f64>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecI16.ne` | part: Vec<i16>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
@@ -3444,6 +3873,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU64.ne` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU8.ne` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecUSize.ne` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.ne` | part: VecDeque<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.ne` | part: VecDeque<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.ne` | part: VecDeque<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.ne` | part: VecDeque<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.ne` | part: VecDeque<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.ne` | part: VecDeque<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.ne` | part: VecDeque<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.ne` | part: VecDeque<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.ne` | part: VecDeque<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.ne` | part: VecDeque<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.ne` | part: VecDeque<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.ne` | part: VecDeque<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.wrapping.WrappingI128.ne` | part: Wrapping<i128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.wrapping.WrappingI16.ne` | part: Wrapping<i16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.wrapping.WrappingI32.ne` | part: Wrapping<i32> |
@@ -3456,10 +3897,30 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.wrapping.WrappingU64.ne` | part: Wrapping<u64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.wrapping.WrappingU8.ne` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.ne` | part: Wrapping<usize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.boxed.Box.ne` | part: alloc::boxed::Box |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.ffi.CString.ne` | part: alloc::ffi::CString |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.rc.Rc.ne` | part: alloc::rc::Rc |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.sync.Arc.ne` | part: alloc::sync::Arc |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.alloc.Layout.ne` | part: core::alloc::Layout |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.alloc.LayoutError.ne` | part: core::alloc::LayoutError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.any.TypeId.ne` | part: core::any::TypeId |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cell.RefCell.ne` | part: core::cell::RefCell |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.char_.DecodeUtf16Error.ne` | part: core::char::DecodeUtf16Error |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.char_.ParseCharError.ne` | part: core::char::ParseCharError |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | part: core::cmp::Ordering |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ffi.CStr.ne` | part: core::ffi::CStr |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError.ne` | part: core::ffi::FromBytesUntilNulError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ffi.FromBytesWithNulError.ne` | part: core::ffi::FromBytesWithNulError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.fmt.FmtError.ne` | part: core::fmt::Error |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.AddrParseError.ne` | part: core::net::AddrParseError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.IpAddr.ne` | part: core::net::IpAddr |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.Ipv4Addr.ne` | part: core::net::Ipv4Addr |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.Ipv6Addr.ne` | part: core::net::Ipv6Addr |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.SocketAddr.ne` | part: core::net::SocketAddr |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.SocketAddrV4.ne` | part: core::net::SocketAddrV4 |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.SocketAddrV6.ne` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.ParseFloatError.ne` | part: core::num::ParseFloatError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.panic.Location.ne` | part: core::panic::Location |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.ParseBoolError.ne` | part: core::str::ParseBoolError |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.Utf8Error.ne` | part: core::str::Utf8Error |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.Duration.ne` | part: core::time::Duration |
@@ -3472,12 +3933,71 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I64.ne` | part: i64 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I8.ne` | part: i8 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.ISize.ne` | part: isize |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.env.VarError.ne` | part: std::env::VarError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.ffi.OsStr.ne` | part: std::ffi::OsStr |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.ffi.OsString.ne` | part: std::ffi::OsString |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.fs.FileType.ne` | part: std::fs::FileType |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.fs.Permissions.ne` | part: std::fs::Permissions |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.io.ErrorKind.ne` | part: std::io::ErrorKind |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.io.SeekFrom.ne` | part: std::io::SeekFrom |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.Component.ne` | part: std::path::Component |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.Path.ne` | part: std::path::Path |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.PathBuf.ne` | part: std::path::PathBuf |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.Prefix.ne` | part: std::path::Prefix |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.PrefixComponent.ne` | part: std::path::PrefixComponent |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.StripPrefixError.ne` | part: std::path::StripPrefixError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.process.ExitCode.ne` | part: std::process::ExitCode |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.process.ExitStatus.ne` | part: std::process::ExitStatus |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.process.Output.ne` | part: std::process::Output |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.OnceLock.ne` | part: std::sync::OnceLock |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.WaitTimeoutResult.ne` | part: std::sync::WaitTimeoutResult |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.RecvError.ne` | part: std::sync::mpsc::RecvError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError.ne` | part: std::sync::mpsc::RecvTimeoutError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.SendError.ne` | part: std::sync::mpsc::SendError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.ne` | part: std::sync::mpsc::TryRecvError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.TrySendError.ne` | part: std::sync::mpsc::TrySendError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.thread.AccessError.ne` | part: std::thread::AccessError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.thread.ThreadId.ne` | part: std::thread::ThreadId |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.time.Instant.ne` | part: std::time::Instant |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.time.SystemTime.ne` | part: std::time::SystemTime |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U128.ne` | part: u128 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U16.ne` | part: u16 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U32.ne` | part: u32 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U64.ne` | part: u64 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U8.ne` | part: u8 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.USize.ne` | part: usize |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.ge` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.ge` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.ge` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.ge` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.ge` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.ge` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.ge` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.ge` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.ge` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.ge` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.ge` | part: BTreeSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.ge` | part: BTreeSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.ge` | part: BTreeSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.ge` | part: BTreeSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.ge` | part: BTreeSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.ge` | part: BTreeSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.ge` | part: BTreeSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.ge` | part: BTreeSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.ge` | part: BTreeSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.ge` | part: BTreeSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.ge` | part: LinkedList<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.ge` | part: LinkedList<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.ge` | part: LinkedList<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.ge` | part: LinkedList<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.ge` | part: LinkedList<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.ge` | part: LinkedList<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.ge` | part: LinkedList<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.ge` | part: LinkedList<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.ge` | part: LinkedList<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.ge` | part: LinkedList<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.ge` | part: LinkedList<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.ge` | part: LinkedList<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.ge` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.ge` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.ge` | part: NonZero<i32> |
@@ -3490,6 +4010,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.ge` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.ge` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.ge` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.option.Option.ge` | part: Option<T> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.result.Result.ge` | part: Result<T, E> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.saturating.SaturatingI128.ge` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.saturating.SaturatingI16.ge` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.saturating.SaturatingI32.ge` | part: Saturating<i32> |
@@ -3502,6 +4024,31 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.saturating.SaturatingU64.ge` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.saturating.SaturatingU8.ge` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.ge` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.string.RustString.ge` | part: String; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecF32.ge` | part: Vec<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecF64.ge` | part: Vec<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecI16.ge` | part: Vec<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecI32.ge` | part: Vec<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecI64.ge` | part: Vec<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecI8.ge` | part: Vec<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecISize.ge` | part: Vec<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecU16.ge` | part: Vec<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecU32.ge` | part: Vec<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecU64.ge` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecU8.ge` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecUSize.ge` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.ge` | part: VecDeque<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.ge` | part: VecDeque<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.ge` | part: VecDeque<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.ge` | part: VecDeque<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.ge` | part: VecDeque<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.ge` | part: VecDeque<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.ge` | part: VecDeque<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.ge` | part: VecDeque<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.ge` | part: VecDeque<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.ge` | part: VecDeque<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.ge` | part: VecDeque<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.ge` | part: VecDeque<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingI128.ge` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingI16.ge` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingI32.ge` | part: Wrapping<i32> |
@@ -3514,7 +4061,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingU64.ge` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingU8.ge` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.ge` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.boxed.Box.ge` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.ffi.CString.ge` | part: alloc::ffi::CString |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.rc.Rc.ge` | part: alloc::rc::Rc |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.sync.Arc.ge` | part: alloc::sync::Arc |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.cmp.Ordering.ge` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.ffi.CStr.ge` | part: core::ffi::CStr |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.IpAddr.ge` | part: core::net::IpAddr |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.Ipv4Addr.ge` | part: core::net::Ipv4Addr |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.Ipv6Addr.ge` | part: core::net::Ipv6Addr |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.SocketAddr.ge` | part: core::net::SocketAddr |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.SocketAddrV4.ge` | part: core::net::SocketAddrV4 |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.SocketAddrV6.ge` | part: core::net::SocketAddrV6 |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.panic.Location.ge` | part: core::panic::Location |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.time.Duration.ge` | part: core::time::Duration |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F32.ge` | part: f32 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F64.ge` | part: f64 |
@@ -3524,12 +4083,54 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.I64.ge` | part: i64 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.I8.ge` | part: i8 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.ISize.ge` | part: isize |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.ffi.OsStr.ge` | part: std::ffi::OsStr |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.ffi.OsString.ge` | part: std::ffi::OsString |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.io.ErrorKind.ge` | part: std::io::ErrorKind |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.Component.ge` | part: std::path::Component |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.Path.ge` | part: std::path::Path |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.PathBuf.ge` | part: std::path::PathBuf |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.Prefix.ge` | part: std::path::Prefix |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.PrefixComponent.ge` | part: std::path::PrefixComponent |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.time.Instant.ge` | part: std::time::Instant |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.time.SystemTime.ge` | part: std::time::SystemTime |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U128.ge` | part: u128 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U16.ge` | part: u16 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U32.ge` | part: u32 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U64.ge` | part: u64 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U8.ge` | part: u8 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.USize.ge` | part: usize |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.gt` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.gt` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.gt` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.gt` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.gt` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.gt` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.gt` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.gt` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.gt` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.gt` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.gt` | part: BTreeSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.gt` | part: BTreeSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.gt` | part: BTreeSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.gt` | part: BTreeSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.gt` | part: BTreeSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.gt` | part: BTreeSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.gt` | part: BTreeSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.gt` | part: BTreeSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.gt` | part: BTreeSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.gt` | part: BTreeSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.gt` | part: LinkedList<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.gt` | part: LinkedList<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.gt` | part: LinkedList<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.gt` | part: LinkedList<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.gt` | part: LinkedList<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.gt` | part: LinkedList<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.gt` | part: LinkedList<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.gt` | part: LinkedList<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.gt` | part: LinkedList<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.gt` | part: LinkedList<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.gt` | part: LinkedList<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.gt` | part: LinkedList<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.gt` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.gt` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.gt` | part: NonZero<i32> |
@@ -3542,6 +4143,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.gt` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.gt` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.gt` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.option.Option.gt` | part: Option<T> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.result.Result.gt` | part: Result<T, E> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.saturating.SaturatingI128.gt` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.saturating.SaturatingI16.gt` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.saturating.SaturatingI32.gt` | part: Saturating<i32> |
@@ -3554,6 +4157,31 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.saturating.SaturatingU64.gt` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.saturating.SaturatingU8.gt` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.gt` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.string.RustString.gt` | part: String; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecF32.gt` | part: Vec<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecF64.gt` | part: Vec<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecI16.gt` | part: Vec<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecI32.gt` | part: Vec<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecI64.gt` | part: Vec<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecI8.gt` | part: Vec<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecISize.gt` | part: Vec<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecU16.gt` | part: Vec<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecU32.gt` | part: Vec<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecU64.gt` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecU8.gt` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecUSize.gt` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.gt` | part: VecDeque<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.gt` | part: VecDeque<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.gt` | part: VecDeque<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.gt` | part: VecDeque<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.gt` | part: VecDeque<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.gt` | part: VecDeque<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.gt` | part: VecDeque<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.gt` | part: VecDeque<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.gt` | part: VecDeque<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.gt` | part: VecDeque<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.gt` | part: VecDeque<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.gt` | part: VecDeque<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingI128.gt` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingI16.gt` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingI32.gt` | part: Wrapping<i32> |
@@ -3566,7 +4194,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingU64.gt` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingU8.gt` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.gt` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.boxed.Box.gt` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.ffi.CString.gt` | part: alloc::ffi::CString |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.rc.Rc.gt` | part: alloc::rc::Rc |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.sync.Arc.gt` | part: alloc::sync::Arc |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.cmp.Ordering.gt` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.ffi.CStr.gt` | part: core::ffi::CStr |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.IpAddr.gt` | part: core::net::IpAddr |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.Ipv4Addr.gt` | part: core::net::Ipv4Addr |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.Ipv6Addr.gt` | part: core::net::Ipv6Addr |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.SocketAddr.gt` | part: core::net::SocketAddr |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.SocketAddrV4.gt` | part: core::net::SocketAddrV4 |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.SocketAddrV6.gt` | part: core::net::SocketAddrV6 |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.panic.Location.gt` | part: core::panic::Location |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.time.Duration.gt` | part: core::time::Duration |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F32.gt` | part: f32 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F64.gt` | part: f64 |
@@ -3576,12 +4216,54 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.I64.gt` | part: i64 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.I8.gt` | part: i8 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.ISize.gt` | part: isize |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.ffi.OsStr.gt` | part: std::ffi::OsStr |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.ffi.OsString.gt` | part: std::ffi::OsString |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.io.ErrorKind.gt` | part: std::io::ErrorKind |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.Component.gt` | part: std::path::Component |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.Path.gt` | part: std::path::Path |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.PathBuf.gt` | part: std::path::PathBuf |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.Prefix.gt` | part: std::path::Prefix |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.PrefixComponent.gt` | part: std::path::PrefixComponent |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.time.Instant.gt` | part: std::time::Instant |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.time.SystemTime.gt` | part: std::time::SystemTime |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U128.gt` | part: u128 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U16.gt` | part: u16 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U32.gt` | part: u32 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U64.gt` | part: u64 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U8.gt` | part: u8 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.USize.gt` | part: usize |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.le` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.le` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.le` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.le` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.le` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.le` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.le` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.le` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.le` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.le` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.le` | part: BTreeSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.le` | part: BTreeSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.le` | part: BTreeSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.le` | part: BTreeSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.le` | part: BTreeSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.le` | part: BTreeSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.le` | part: BTreeSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.le` | part: BTreeSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.le` | part: BTreeSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.le` | part: BTreeSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.le` | part: LinkedList<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.le` | part: LinkedList<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.le` | part: LinkedList<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.le` | part: LinkedList<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.le` | part: LinkedList<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.le` | part: LinkedList<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.le` | part: LinkedList<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.le` | part: LinkedList<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.le` | part: LinkedList<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.le` | part: LinkedList<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.le` | part: LinkedList<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.le` | part: LinkedList<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.le` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.le` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.le` | part: NonZero<i32> |
@@ -3594,6 +4276,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.le` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.le` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.le` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.option.Option.le` | part: Option<T> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.result.Result.le` | part: Result<T, E> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.saturating.SaturatingI128.le` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.saturating.SaturatingI16.le` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.saturating.SaturatingI32.le` | part: Saturating<i32> |
@@ -3606,6 +4290,31 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.saturating.SaturatingU64.le` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.saturating.SaturatingU8.le` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.le` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.string.RustString.le` | part: String; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecF32.le` | part: Vec<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecF64.le` | part: Vec<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecI16.le` | part: Vec<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecI32.le` | part: Vec<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecI64.le` | part: Vec<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecI8.le` | part: Vec<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecISize.le` | part: Vec<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecU16.le` | part: Vec<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecU32.le` | part: Vec<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecU64.le` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecU8.le` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecUSize.le` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.le` | part: VecDeque<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.le` | part: VecDeque<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.le` | part: VecDeque<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.le` | part: VecDeque<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.le` | part: VecDeque<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.le` | part: VecDeque<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.le` | part: VecDeque<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.le` | part: VecDeque<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.le` | part: VecDeque<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.le` | part: VecDeque<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.le` | part: VecDeque<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.le` | part: VecDeque<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingI128.le` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingI16.le` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingI32.le` | part: Wrapping<i32> |
@@ -3618,7 +4327,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingU64.le` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingU8.le` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.le` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.boxed.Box.le` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.ffi.CString.le` | part: alloc::ffi::CString |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.rc.Rc.le` | part: alloc::rc::Rc |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.sync.Arc.le` | part: alloc::sync::Arc |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.cmp.Ordering.le` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.ffi.CStr.le` | part: core::ffi::CStr |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.IpAddr.le` | part: core::net::IpAddr |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.Ipv4Addr.le` | part: core::net::Ipv4Addr |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.Ipv6Addr.le` | part: core::net::Ipv6Addr |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.SocketAddr.le` | part: core::net::SocketAddr |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.SocketAddrV4.le` | part: core::net::SocketAddrV4 |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.SocketAddrV6.le` | part: core::net::SocketAddrV6 |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.panic.Location.le` | part: core::panic::Location |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.time.Duration.le` | part: core::time::Duration |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F32.le` | part: f32 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F64.le` | part: f64 |
@@ -3628,12 +4349,54 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.I64.le` | part: i64 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.I8.le` | part: i8 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.ISize.le` | part: isize |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.ffi.OsStr.le` | part: std::ffi::OsStr |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.ffi.OsString.le` | part: std::ffi::OsString |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.io.ErrorKind.le` | part: std::io::ErrorKind |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.Component.le` | part: std::path::Component |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.Path.le` | part: std::path::Path |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.PathBuf.le` | part: std::path::PathBuf |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.Prefix.le` | part: std::path::Prefix |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.PrefixComponent.le` | part: std::path::PrefixComponent |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.time.Instant.le` | part: std::time::Instant |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.time.SystemTime.le` | part: std::time::SystemTime |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U128.le` | part: u128 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U16.le` | part: u16 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U32.le` | part: u32 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U64.le` | part: u64 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U8.le` | part: u8 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.USize.le` | part: usize |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.lt` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.lt` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.lt` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.lt` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.lt` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.lt` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.lt` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.lt` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.lt` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.lt` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.lt` | part: BTreeSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.lt` | part: BTreeSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.lt` | part: BTreeSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.lt` | part: BTreeSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.lt` | part: BTreeSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.lt` | part: BTreeSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.lt` | part: BTreeSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.lt` | part: BTreeSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.lt` | part: BTreeSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.lt` | part: BTreeSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.lt` | part: LinkedList<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.lt` | part: LinkedList<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.lt` | part: LinkedList<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.lt` | part: LinkedList<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.lt` | part: LinkedList<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.lt` | part: LinkedList<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.lt` | part: LinkedList<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.lt` | part: LinkedList<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.lt` | part: LinkedList<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.lt` | part: LinkedList<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.lt` | part: LinkedList<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.lt` | part: LinkedList<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.lt` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.lt` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.lt` | part: NonZero<i32> |
@@ -3646,6 +4409,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.lt` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.lt` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.lt` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.option.Option.lt` | part: Option<T> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.result.Result.lt` | part: Result<T, E> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.saturating.SaturatingI128.lt` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.saturating.SaturatingI16.lt` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.saturating.SaturatingI32.lt` | part: Saturating<i32> |
@@ -3658,6 +4423,31 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.saturating.SaturatingU64.lt` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.saturating.SaturatingU8.lt` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.lt` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.string.RustString.lt` | part: String; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecF32.lt` | part: Vec<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecF64.lt` | part: Vec<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecI16.lt` | part: Vec<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecI32.lt` | part: Vec<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecI64.lt` | part: Vec<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecI8.lt` | part: Vec<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecISize.lt` | part: Vec<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecU16.lt` | part: Vec<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecU32.lt` | part: Vec<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecU64.lt` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecU8.lt` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecUSize.lt` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.lt` | part: VecDeque<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.lt` | part: VecDeque<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.lt` | part: VecDeque<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.lt` | part: VecDeque<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.lt` | part: VecDeque<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.lt` | part: VecDeque<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.lt` | part: VecDeque<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.lt` | part: VecDeque<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.lt` | part: VecDeque<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.lt` | part: VecDeque<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.lt` | part: VecDeque<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.lt` | part: VecDeque<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingI128.lt` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingI16.lt` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingI32.lt` | part: Wrapping<i32> |
@@ -3670,7 +4460,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingU64.lt` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingU8.lt` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.lt` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.boxed.Box.lt` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.ffi.CString.lt` | part: alloc::ffi::CString |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.rc.Rc.lt` | part: alloc::rc::Rc |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.sync.Arc.lt` | part: alloc::sync::Arc |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.cmp.Ordering.lt` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.ffi.CStr.lt` | part: core::ffi::CStr |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.IpAddr.lt` | part: core::net::IpAddr |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.Ipv4Addr.lt` | part: core::net::Ipv4Addr |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.Ipv6Addr.lt` | part: core::net::Ipv6Addr |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.SocketAddr.lt` | part: core::net::SocketAddr |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.SocketAddrV4.lt` | part: core::net::SocketAddrV4 |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.SocketAddrV6.lt` | part: core::net::SocketAddrV6 |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.panic.Location.lt` | part: core::panic::Location |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.time.Duration.lt` | part: core::time::Duration |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F32.lt` | part: f32 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F64.lt` | part: f64 |
@@ -3680,12 +4482,54 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.I64.lt` | part: i64 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.I8.lt` | part: i8 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.ISize.lt` | part: isize |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.ffi.OsStr.lt` | part: std::ffi::OsStr |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.ffi.OsString.lt` | part: std::ffi::OsString |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.io.ErrorKind.lt` | part: std::io::ErrorKind |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.Component.lt` | part: std::path::Component |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.Path.lt` | part: std::path::Path |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.PathBuf.lt` | part: std::path::PathBuf |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.Prefix.lt` | part: std::path::Prefix |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.PrefixComponent.lt` | part: std::path::PrefixComponent |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.time.Instant.lt` | part: std::time::Instant |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.time.SystemTime.lt` | part: std::time::SystemTime |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U128.lt` | part: u128 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U16.lt` | part: u16 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U32.lt` | part: u32 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U64.lt` | part: u64 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U8.lt` | part: u8 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.USize.lt` | part: usize |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.partialCmp` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.partialCmp` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.partialCmp` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.partialCmp` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.partialCmp` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.partialCmp` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.partialCmp` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.partialCmp` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.partialCmp` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.partialCmp` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.partialCmp` | part: BTreeSet<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.partialCmp` | part: BTreeSet<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.partialCmp` | part: BTreeSet<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.partialCmp` | part: BTreeSet<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.partialCmp` | part: BTreeSet<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.partialCmp` | part: BTreeSet<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.partialCmp` | part: BTreeSet<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.partialCmp` | part: BTreeSet<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.partialCmp` | part: BTreeSet<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.partialCmp` | part: BTreeSet<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.partialCmp` | part: LinkedList<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.partialCmp` | part: LinkedList<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.partialCmp` | part: LinkedList<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.partialCmp` | part: LinkedList<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.partialCmp` | part: LinkedList<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.partialCmp` | part: LinkedList<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.partialCmp` | part: LinkedList<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.partialCmp` | part: LinkedList<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.partialCmp` | part: LinkedList<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.partialCmp` | part: LinkedList<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.partialCmp` | part: LinkedList<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.partialCmp` | part: LinkedList<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.partialCmp` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.partialCmp` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.partialCmp` | part: NonZero<i32> |
@@ -3698,6 +4542,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.partialCmp` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroU8.partialCmp` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.partialCmp` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.option.Option.partialCmp` | part: Option<T> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.result.Result.partialCmp` | part: Result<T, E> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.saturating.SaturatingI128.partialCmp` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.saturating.SaturatingI16.partialCmp` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.saturating.SaturatingI32.partialCmp` | part: Saturating<i32> |
@@ -3710,6 +4556,31 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.saturating.SaturatingU64.partialCmp` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.saturating.SaturatingU8.partialCmp` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.partialCmp` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.string.RustString.partialCmp` | part: String; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecF32.partialCmp` | part: Vec<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecF64.partialCmp` | part: Vec<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecI16.partialCmp` | part: Vec<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecI32.partialCmp` | part: Vec<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecI64.partialCmp` | part: Vec<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecI8.partialCmp` | part: Vec<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecISize.partialCmp` | part: Vec<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecU16.partialCmp` | part: Vec<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecU32.partialCmp` | part: Vec<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecU64.partialCmp` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecU8.partialCmp` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecUSize.partialCmp` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.partialCmp` | part: VecDeque<f32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.partialCmp` | part: VecDeque<f64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.partialCmp` | part: VecDeque<i16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.partialCmp` | part: VecDeque<i32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.partialCmp` | part: VecDeque<i64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.partialCmp` | part: VecDeque<i8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.partialCmp` | part: VecDeque<isize>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.partialCmp` | part: VecDeque<u16>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.partialCmp` | part: VecDeque<u32>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.partialCmp` | part: VecDeque<u64>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.partialCmp` | part: VecDeque<u8>; adapted: Rust compares with any type whose elements compare; here with the same type |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.partialCmp` | part: VecDeque<usize>; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingI128.partialCmp` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingI16.partialCmp` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingI32.partialCmp` | part: Wrapping<i32> |
@@ -3722,7 +4593,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU64.partialCmp` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.partialCmp` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.partialCmp` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.boxed.Box.partialCmp` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.ffi.CString.partialCmp` | part: alloc::ffi::CString |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.rc.Rc.partialCmp` | part: alloc::rc::Rc |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.sync.Arc.partialCmp` | part: alloc::sync::Arc |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.cmp.Ordering.partialCmp` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.ffi.CStr.partialCmp` | part: core::ffi::CStr |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.IpAddr.partialCmp` | part: core::net::IpAddr |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.Ipv4Addr.partialCmp` | part: core::net::Ipv4Addr |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.Ipv6Addr.partialCmp` | part: core::net::Ipv6Addr |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.SocketAddr.partialCmp` | part: core::net::SocketAddr |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.SocketAddrV4.partialCmp` | part: core::net::SocketAddrV4 |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.SocketAddrV6.partialCmp` | part: core::net::SocketAddrV6 |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.panic.Location.partialCmp` | part: core::panic::Location |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.time.Duration.partialCmp` | part: core::time::Duration |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F32.partialCmp` | part: f32 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F64.partialCmp` | part: f64 |
@@ -3732,6 +4615,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.I64.partialCmp` | part: i64 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.I8.partialCmp` | part: i8 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.ISize.partialCmp` | part: isize |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.ffi.OsStr.partialCmp` | part: std::ffi::OsStr |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.ffi.OsString.partialCmp` | part: std::ffi::OsString |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.io.ErrorKind.partialCmp` | part: std::io::ErrorKind |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.Component.partialCmp` | part: std::path::Component |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.Path.partialCmp` | part: std::path::Path |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.PathBuf.partialCmp` | part: std::path::PathBuf |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.Prefix.partialCmp` | part: std::path::Prefix |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.PrefixComponent.partialCmp` | part: std::path::PrefixComponent |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.time.Instant.partialCmp` | part: std::time::Instant |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.time.SystemTime.partialCmp` | part: std::time::SystemTime |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U128.partialCmp` | part: u128 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U16.partialCmp` | part: u16 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U32.partialCmp` | part: u32 |
@@ -3974,6 +4867,69 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.tryFromU32` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.tryFromU64` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::default::Default::default` | `dev.rjc.rust.core.ffi.CStr.default_` | part: &core::ffi::CStr |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.default_` | part: BTreeMap<i16>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.default_` | part: BTreeMap<i32>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.default_` | part: BTreeMap<i64>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.default_` | part: BTreeMap<i8>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.default_` | part: BTreeMap<isize>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.default_` | part: BTreeMap<u16>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.default_` | part: BTreeMap<u32>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.default_` | part: BTreeMap<u64>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.default_` | part: BTreeMap<u8>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.default_` | part: BTreeMap<usize>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.default_` | part: BTreeSet<i16> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.default_` | part: BTreeSet<i32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.default_` | part: BTreeSet<i64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.default_` | part: BTreeSet<i8> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.default_` | part: BTreeSet<isize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.default_` | part: BTreeSet<u16> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.default_` | part: BTreeSet<u32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.default_` | part: BTreeSet<u64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.default_` | part: BTreeSet<u8> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.default_` | part: BTreeSet<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.default_` | part: BinaryHeap<i16> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.default_` | part: BinaryHeap<i32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.default_` | part: BinaryHeap<i64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.default_` | part: BinaryHeap<i8> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.default_` | part: BinaryHeap<isize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.default_` | part: BinaryHeap<u16> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.default_` | part: BinaryHeap<u32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.default_` | part: BinaryHeap<u64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.default_` | part: BinaryHeap<u8> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.default_` | part: BinaryHeap<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.default_` | part: HashMap<i16>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.default_` | part: HashMap<i32>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.default_` | part: HashMap<i64>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.default_` | part: HashMap<i8>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.default_` | part: HashMap<isize>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.default_` | part: HashMap<u16>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.default_` | part: HashMap<u32>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.default_` | part: HashMap<u64>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.default_` | part: HashMap<u8>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.default_` | part: HashMap<usize>; adapted: the map's values are the class's type parameter V |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.default_` | part: HashSet<i16> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.default_` | part: HashSet<i32> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.default_` | part: HashSet<i64> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.default_` | part: HashSet<i8> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.default_` | part: HashSet<isize> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.default_` | part: HashSet<u16> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.default_` | part: HashSet<u32> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.default_` | part: HashSet<u64> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.default_` | part: HashSet<u8> |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.default_` | part: HashSet<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.default_` | part: LinkedList<f32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.default_` | part: LinkedList<f64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.default_` | part: LinkedList<i16> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.default_` | part: LinkedList<i32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.default_` | part: LinkedList<i64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.default_` | part: LinkedList<i8> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.default_` | part: LinkedList<isize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.default_` | part: LinkedList<u16> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.default_` | part: LinkedList<u32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.default_` | part: LinkedList<u64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.default_` | part: LinkedList<u8> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.default_` | part: LinkedList<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.core.option.Option.default_` | part: Option<T> |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.range.RangeI16.default_` | part: Range<i16> |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.range.RangeI32.default_` | part: Range<i32> |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.range.RangeI64.default_` | part: Range<i64> |
@@ -3996,6 +4952,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.core.num.saturating.SaturatingU64.default_` | part: Saturating<u64> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.saturating.SaturatingU8.default_` | part: Saturating<u8> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.saturating.SaturatingUSize.default_` | part: Saturating<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.string.RustString.default_` | part: String |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecF32.default_` | part: Vec<f32> |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecF64.default_` | part: Vec<f64> |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecI16.default_` | part: Vec<i16> |
@@ -4008,6 +4965,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecU64.default_` | part: Vec<u64> |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecU8.default_` | part: Vec<u8> |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecUSize.default_` | part: Vec<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.default_` | part: VecDeque<f32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.default_` | part: VecDeque<f64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.default_` | part: VecDeque<i16> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.default_` | part: VecDeque<i32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.default_` | part: VecDeque<i64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.default_` | part: VecDeque<i8> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.default_` | part: VecDeque<isize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.default_` | part: VecDeque<u16> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.default_` | part: VecDeque<u32> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.default_` | part: VecDeque<u64> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.default_` | part: VecDeque<u8> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.default_` | part: VecDeque<usize> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.wrapping.WrappingI128.default_` | part: Wrapping<i128> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.wrapping.WrappingI16.default_` | part: Wrapping<i16> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.wrapping.WrappingI32.default_` | part: Wrapping<i32> |
@@ -8491,9 +9460,64 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::wrapping_sub` | `dev.rjc.rust.primitive.I8.wrappingSub` |  |
 | `i8::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I8.wrappingSubUnsigned` |  |
 | `impl core::clone::Clone for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8` | part: BTreeMap<i8> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize` | part: BTreeMap<isize> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16` | part: BTreeMap<u16> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32` | part: BTreeMap<u32> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8` | part: BTreeSet<i8> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize` | part: BTreeSet<isize> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16` | part: BTreeSet<u16> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32` | part: BTreeSet<u32> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64` | part: BTreeSet<u64> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8` | part: BTreeSet<u8> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize` | part: BTreeSet<usize> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16` | part: BinaryHeap<i16> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32` | part: BinaryHeap<i32> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64` | part: BinaryHeap<i64> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8` | part: BinaryHeap<i8> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize` | part: BinaryHeap<isize> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16` | part: BinaryHeap<u16> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32` | part: BinaryHeap<u32> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64` | part: BinaryHeap<u64> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8` | part: BinaryHeap<u8> |
+| `impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize` | part: BinaryHeap<usize> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32` | part: LinkedList<f32> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64` | part: LinkedList<f64> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16` | part: LinkedList<i16> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32` | part: LinkedList<i32> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64` | part: LinkedList<i64> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8` | part: LinkedList<i8> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize` | part: LinkedList<isize> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16` | part: LinkedList<u16> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32` | part: LinkedList<u32> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64` | part: LinkedList<u64> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8` | part: LinkedList<u8> |
+| `impl core::clone::Clone for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize` | part: LinkedList<usize> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32` | part: VecDeque<f32> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64` | part: VecDeque<f64> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16` | part: VecDeque<i16> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32` | part: VecDeque<i32> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64` | part: VecDeque<i64> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8` | part: VecDeque<i8> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize` | part: VecDeque<isize> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16` | part: VecDeque<u16> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32` | part: VecDeque<u32> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64` | part: VecDeque<u64> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8` | part: VecDeque<u8> |
+| `impl core::clone::Clone for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize` | part: VecDeque<usize> |
 | `impl core::clone::Clone for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::clone::Clone for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::clone::Clone for alloc::rc::Weak<T, A>` | `dev.rjc.rust.alloc.rc.RcWeak` |  |
+| `impl core::clone::Clone for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `impl core::clone::Clone for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::clone::Clone for alloc::sync::Weak<T, A>` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
 | `impl core::clone::Clone for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecF32` | part: Vec<f32> |
@@ -8687,9 +9711,60 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::Eq for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::Ord for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8` | part: BTreeMap<i8> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize` | part: BTreeMap<isize> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16` | part: BTreeMap<u16> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32` | part: BTreeMap<u32> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8` | part: BTreeSet<i8> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize` | part: BTreeSet<isize> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16` | part: BTreeSet<u16> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32` | part: BTreeSet<u32> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64` | part: BTreeSet<u64> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8` | part: BTreeSet<u8> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize` | part: BTreeSet<usize> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16` | part: LinkedList<i16> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32` | part: LinkedList<i32> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64` | part: LinkedList<i64> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8` | part: LinkedList<i8> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize` | part: LinkedList<isize> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16` | part: LinkedList<u16> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32` | part: LinkedList<u32> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64` | part: LinkedList<u64> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8` | part: LinkedList<u8> |
+| `impl core::cmp::Ord for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize` | part: LinkedList<usize> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16` | part: VecDeque<i16> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32` | part: VecDeque<i32> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64` | part: VecDeque<i64> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8` | part: VecDeque<i8> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize` | part: VecDeque<isize> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16` | part: VecDeque<u16> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32` | part: VecDeque<u32> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64` | part: VecDeque<u64> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8` | part: VecDeque<u8> |
+| `impl core::cmp::Ord for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize` | part: VecDeque<usize> |
 | `impl core::cmp::Ord for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::cmp::Ord for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::cmp::Ord for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `impl core::cmp::Ord for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecI16` | part: Vec<i16> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecI32` | part: Vec<i32> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecI64` | part: Vec<i64> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecI8` | part: Vec<i8> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecISize` | part: Vec<isize> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU16` | part: Vec<u16> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU32` | part: Vec<u32> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU64` | part: Vec<u64> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8> |
+| `impl core::cmp::Ord for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecUSize` | part: Vec<usize> |
 | `impl core::cmp::Ord for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::cmp::Ord for core::ffi::CStr` | `dev.rjc.rust.core.ffi.CStr` |  |
 | `impl core::cmp::Ord for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
@@ -8760,8 +9835,53 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::Ord for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::cmp::PartialEq for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8` | part: BTreeMap<i8> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize` | part: BTreeMap<isize> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16` | part: BTreeMap<u16> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32` | part: BTreeMap<u32> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8` | part: BTreeSet<i8> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize` | part: BTreeSet<isize> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16` | part: BTreeSet<u16> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32` | part: BTreeSet<u32> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64` | part: BTreeSet<u64> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8` | part: BTreeSet<u8> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize` | part: BTreeSet<usize> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32` | part: LinkedList<f32> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64` | part: LinkedList<f64> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16` | part: LinkedList<i16> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32` | part: LinkedList<i32> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64` | part: LinkedList<i64> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8` | part: LinkedList<i8> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize` | part: LinkedList<isize> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16` | part: LinkedList<u16> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32` | part: LinkedList<u32> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64` | part: LinkedList<u64> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8` | part: LinkedList<u8> |
+| `impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize` | part: LinkedList<usize> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32` | part: VecDeque<f32> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64` | part: VecDeque<f64> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16` | part: VecDeque<i16> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32` | part: VecDeque<i32> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64` | part: VecDeque<i64> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8` | part: VecDeque<i8> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize` | part: VecDeque<isize> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16` | part: VecDeque<u16> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32` | part: VecDeque<u32> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64` | part: VecDeque<u64> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8` | part: VecDeque<u8> |
+| `impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize` | part: VecDeque<usize> |
 | `impl core::cmp::PartialEq for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::cmp::PartialEq for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::cmp::PartialEq for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `impl core::cmp::PartialEq for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::cmp::PartialEq for core::alloc::Layout` | `dev.rjc.rust.core.alloc.Layout` |  |
 | `impl core::cmp::PartialEq for core::alloc::LayoutError` | `dev.rjc.rust.core.alloc.LayoutError` |  |
@@ -8897,7 +10017,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq<&CStr> for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::cmp::PartialEq<&CStr> for core::ffi::CStr` | `dev.rjc.rust.core.ffi.CStr` |  |
 | `impl core::cmp::PartialEq<&str> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
+| `impl core::cmp::PartialEq<ByteStr> for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` | - |
 | `impl core::cmp::PartialEq<ByteStr> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
+| `impl core::cmp::PartialEq<ByteString> for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` | - |
 | `impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>` | `dev.rjc.rust.alloc.vec.VecU8` | part: Vec<u8>; - |
 | `impl core::cmp::PartialEq<CStr> for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::cmp::PartialEq<Cow<'_, CStr>> for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
@@ -8928,8 +10050,53 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq<str> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
 | `impl core::cmp::PartialEq<str> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
 | `impl core::cmp::PartialOrd for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8` | part: BTreeMap<i8> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize` | part: BTreeMap<isize> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16` | part: BTreeMap<u16> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32` | part: BTreeMap<u32> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8` | part: BTreeSet<i8> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize` | part: BTreeSet<isize> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16` | part: BTreeSet<u16> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32` | part: BTreeSet<u32> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64` | part: BTreeSet<u64> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8` | part: BTreeSet<u8> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize` | part: BTreeSet<usize> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32` | part: LinkedList<f32> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64` | part: LinkedList<f64> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16` | part: LinkedList<i16> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32` | part: LinkedList<i32> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64` | part: LinkedList<i64> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8` | part: LinkedList<i8> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize` | part: LinkedList<isize> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16` | part: LinkedList<u16> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32` | part: LinkedList<u32> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64` | part: LinkedList<u64> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8` | part: LinkedList<u8> |
+| `impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize` | part: LinkedList<usize> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32` | part: VecDeque<f32> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64` | part: VecDeque<f64> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16` | part: VecDeque<i16> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32` | part: VecDeque<i32> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64` | part: VecDeque<i64> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8` | part: VecDeque<i8> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize` | part: VecDeque<isize> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16` | part: VecDeque<u16> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32` | part: VecDeque<u32> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64` | part: VecDeque<u64> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8` | part: VecDeque<u8> |
+| `impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize` | part: VecDeque<usize> |
 | `impl core::cmp::PartialOrd for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::cmp::PartialOrd for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
+| `impl core::cmp::PartialOrd for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `impl core::cmp::PartialOrd for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::cmp::PartialOrd for core::cell::RefCell<T>` | `dev.rjc.rust.core.cell.RefCell` |  |
 | `impl core::cmp::PartialOrd for core::ffi::CStr` | `dev.rjc.rust.core.ffi.CStr` |  |
@@ -9235,7 +10402,62 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::convert::TryFrom<usize> for u32` | `dev.rjc.rust.primitive.U32` |  |
 | `impl core::convert::TryFrom<usize> for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::convert::TryFrom<usize> for u8` | `dev.rjc.rust.primitive.U8` |  |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8` | part: BTreeMap<i8> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize` | part: BTreeMap<isize> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16` | part: BTreeMap<u16> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32` | part: BTreeMap<u32> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8` | part: BTreeSet<i8> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize` | part: BTreeSet<isize> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16` | part: BTreeSet<u16> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32` | part: BTreeSet<u32> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64` | part: BTreeSet<u64> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8` | part: BTreeSet<u8> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize` | part: BTreeSet<usize> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16` | part: BinaryHeap<i16> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32` | part: BinaryHeap<i32> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64` | part: BinaryHeap<i64> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8` | part: BinaryHeap<i8> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize` | part: BinaryHeap<isize> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16` | part: BinaryHeap<u16> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32` | part: BinaryHeap<u32> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64` | part: BinaryHeap<u64> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8` | part: BinaryHeap<u8> |
+| `impl core::default::Default for alloc::collections::BinaryHeap<T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize` | part: BinaryHeap<usize> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32` | part: LinkedList<f32> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64` | part: LinkedList<f64> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16` | part: LinkedList<i16> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32` | part: LinkedList<i32> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64` | part: LinkedList<i64> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8` | part: LinkedList<i8> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize` | part: LinkedList<isize> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16` | part: LinkedList<u16> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32` | part: LinkedList<u32> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64` | part: LinkedList<u64> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8` | part: LinkedList<u8> |
+| `impl core::default::Default for alloc::collections::LinkedList<T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize` | part: LinkedList<usize> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32` | part: VecDeque<f32> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64` | part: VecDeque<f64> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16` | part: VecDeque<i16> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32` | part: VecDeque<i32> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64` | part: VecDeque<i64> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8` | part: VecDeque<i8> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize` | part: VecDeque<isize> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16` | part: VecDeque<u16> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32` | part: VecDeque<u32> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64` | part: VecDeque<u64> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8` | part: VecDeque<u8> |
+| `impl core::default::Default for alloc::collections::VecDeque<T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize` | part: VecDeque<usize> |
 | `impl core::default::Default for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
+| `impl core::default::Default for alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `impl core::default::Default for alloc::vec::Vec<T>` | `dev.rjc.rust.alloc.vec.VecF32` | part: Vec<f32> |
 | `impl core::default::Default for alloc::vec::Vec<T>` | `dev.rjc.rust.alloc.vec.VecF64` | part: Vec<f64> |
 | `impl core::default::Default for alloc::vec::Vec<T>` | `dev.rjc.rust.alloc.vec.VecI16` | part: Vec<i16> |
@@ -17420,9 +18642,64 @@ the method or its class; an unstated difference fails the gate.
 | `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` | `char()` | `char()` | same |
 | `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | `no rule: I::IntoIter: associated type` | `DecodeUtf16<I>(IntoIterator<Character,I>)` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.boxed.Box.clone` | `Box<ByteStr>()` | `Box<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.clone` | `BinaryHeapI16()` | `BinaryHeapI16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.clone` | `BinaryHeapI32()` | `BinaryHeapI32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.clone` | `BinaryHeapI64()` | `BinaryHeapI64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.clone` | `BinaryHeapI8()` | `BinaryHeapI8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.clone` | `BinaryHeapISize()` | `BinaryHeapISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.clone` | `BinaryHeapU16()` | `BinaryHeapU16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.clone` | `BinaryHeapU32()` | `BinaryHeapU32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.clone` | `BinaryHeapU64()` | `BinaryHeapU64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.clone` | `BinaryHeapU8()` | `BinaryHeapU8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.clone` | `BinaryHeapUSize()` | `BinaryHeapUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.clone` | `BTreeMapI16()` | `BTreeMapI16<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.clone` | `BTreeMapI32()` | `BTreeMapI32<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.clone` | `BTreeMapI64()` | `BTreeMapI64<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.clone` | `BTreeMapI8()` | `BTreeMapI8<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.clone` | `BTreeMapISize()` | `BTreeMapISize<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.clone` | `BTreeMapU16()` | `BTreeMapU16<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.clone` | `BTreeMapU32()` | `BTreeMapU32<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.clone` | `BTreeMapU64()` | `BTreeMapU64<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.clone` | `BTreeMapU8()` | `BTreeMapU8<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.clone` | `BTreeMapUSize()` | `BTreeMapUSize<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clone` | `BTreeSetI16()` | `BTreeSetI16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clone` | `BTreeSetI32()` | `BTreeSetI32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clone` | `BTreeSetI64()` | `BTreeSetI64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.clone` | `BTreeSetI8()` | `BTreeSetI8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.clone` | `BTreeSetISize()` | `BTreeSetISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.clone` | `BTreeSetU16()` | `BTreeSetU16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.clone` | `BTreeSetU32()` | `BTreeSetU32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.clone` | `BTreeSetU64()` | `BTreeSetU64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.clone` | `BTreeSetU8()` | `BTreeSetU8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.clone` | `BTreeSetUSize()` | `BTreeSetUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.clone` | `LinkedListF32()` | `LinkedListF32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.clone` | `LinkedListF64()` | `LinkedListF64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.clone` | `LinkedListI16()` | `LinkedListI16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.clone` | `LinkedListI32()` | `LinkedListI32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.clone` | `LinkedListI64()` | `LinkedListI64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.clone` | `LinkedListI8()` | `LinkedListI8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.clone` | `LinkedListISize()` | `LinkedListISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.clone` | `LinkedListU16()` | `LinkedListU16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.clone` | `LinkedListU32()` | `LinkedListU32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.clone` | `LinkedListU64()` | `LinkedListU64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.clone` | `LinkedListU8()` | `LinkedListU8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.clone` | `LinkedListUSize()` | `LinkedListUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.clone` | `VecDequeF32()` | `VecDequeF32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.clone` | `VecDequeF64()` | `VecDequeF64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.clone` | `VecDequeI16()` | `VecDequeI16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.clone` | `VecDequeI32()` | `VecDequeI32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.clone` | `VecDequeI64()` | `VecDequeI64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.clone` | `VecDequeI8()` | `VecDequeI8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.clone` | `VecDequeISize()` | `VecDequeISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.clone` | `VecDequeU16()` | `VecDequeU16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.clone` | `VecDequeU32()` | `VecDequeU32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.clone` | `VecDequeU64()` | `VecDequeU64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.clone` | `VecDequeU8()` | `VecDequeU8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.clone` | `VecDequeUSize()` | `VecDequeUSize()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.ffi.CString.clone` | `CString()` | `CString()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.Rc.clone` | `Rc<T>()` | `Rc<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.RcWeak.clone` | `RcWeak<T>()` | `RcWeak<T>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.string.RustString.clone` | `RustString()` | `RustString()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.Arc.clone` | `Arc<T>()` | `Arc<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.sync.ArcWeak.clone` | `ArcWeak<T>()` | `ArcWeak<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF32.clone` | `VecF32()` | `VecF32()` | same |
@@ -17502,7 +18779,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeU64.clone` | `RangeU64()` | `RangeU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeU8.clone` | `RangeU8()` | `RangeU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.range.RangeUSize.clone` | `RangeUSize()` | `RangeUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.option.Option.clone` | `Option<T>()` | `Option<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.panic.Location.clone` | `Location()` | `Location()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.result.Result.clone` | `Result<T, E>()` | `Result<T,E>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | `ParseBoolError()` | `ParseBoolError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | `Utf8Error()` | `Utf8Error()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | `Duration()` | `Duration()` | same |
@@ -17521,6 +18800,26 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U64.clone` | `long(long)` | `long(long)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | `byte(byte)` | `byte(byte)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | `long(long)` | `long(long)` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.clone` | `HashMapI16()` | `HashMapI16<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.clone` | `HashMapI32()` | `HashMapI32<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.clone` | `HashMapI64()` | `HashMapI64<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.clone` | `HashMapI8()` | `HashMapI8<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.clone` | `HashMapISize()` | `HashMapISize<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.clone` | `HashMapU16()` | `HashMapU16<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.clone` | `HashMapU32()` | `HashMapU32<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.clone` | `HashMapU64()` | `HashMapU64<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.clone` | `HashMapU8()` | `HashMapU8<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.clone` | `HashMapUSize()` | `HashMapUSize<V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.clone` | `HashSetI16()` | `HashSetI16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.clone` | `HashSetI32()` | `HashSetI32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.clone` | `HashSetI64()` | `HashSetI64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.clone` | `HashSetI8()` | `HashSetI8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.clone` | `HashSetISize()` | `HashSetISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.clone` | `HashSetU16()` | `HashSetU16()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.clone` | `HashSetU32()` | `HashSetU32()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.clone` | `HashSetU64()` | `HashSetU64()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.clone` | `HashSetU8()` | `HashSetU8()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.clone` | `HashSetUSize()` | `HashSetUSize()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.ffi.OsString.clone` | `OsString()` | `OsString()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Metadata.clone` | `Metadata()` | `Metadata()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.OpenOptions.clone` | `OpenOptions()` | `OpenOptions()` | same |
@@ -17541,7 +18840,55 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.Instant.clone` | `Instant()` | `Instant()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTime.clone` | `SystemTime()` | `SystemTime()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTimeError.clone` | `SystemTimeError()` | `SystemTimeError()` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clamp` | `BTreeSetI16(BTreeSetI16, BTreeSetI16)` | `BTreeSetI16(BTreeSetI16, BTreeSetI16)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clamp` | `BTreeSetI32(BTreeSetI32, BTreeSetI32)` | `BTreeSetI32(BTreeSetI32, BTreeSetI32)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clamp` | `BTreeSetI64(BTreeSetI64, BTreeSetI64)` | `BTreeSetI64(BTreeSetI64, BTreeSetI64)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.clamp` | `BTreeSetI8(BTreeSetI8, BTreeSetI8)` | `BTreeSetI8(BTreeSetI8, BTreeSetI8)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.clamp` | `BTreeSetISize(BTreeSetISize, BTreeSetISize)` | `BTreeSetISize(BTreeSetISize, BTreeSetISize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.clamp` | `BTreeSetU16(BTreeSetU16, BTreeSetU16)` | `BTreeSetU16(BTreeSetU16, BTreeSetU16)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.clamp` | `BTreeSetU32(BTreeSetU32, BTreeSetU32)` | `BTreeSetU32(BTreeSetU32, BTreeSetU32)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.clamp` | `BTreeSetU64(BTreeSetU64, BTreeSetU64)` | `BTreeSetU64(BTreeSetU64, BTreeSetU64)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.clamp` | `BTreeSetU8(BTreeSetU8, BTreeSetU8)` | `BTreeSetU8(BTreeSetU8, BTreeSetU8)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.clamp` | `BTreeSetUSize(BTreeSetUSize, BTreeSetUSize)` | `BTreeSetUSize(BTreeSetUSize, BTreeSetUSize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.clamp` | `LinkedListI16(LinkedListI16, LinkedListI16)` | `LinkedListI16(LinkedListI16, LinkedListI16)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.clamp` | `LinkedListI32(LinkedListI32, LinkedListI32)` | `LinkedListI32(LinkedListI32, LinkedListI32)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.clamp` | `LinkedListI64(LinkedListI64, LinkedListI64)` | `LinkedListI64(LinkedListI64, LinkedListI64)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.clamp` | `LinkedListI8(LinkedListI8, LinkedListI8)` | `LinkedListI8(LinkedListI8, LinkedListI8)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.clamp` | `LinkedListISize(LinkedListISize, LinkedListISize)` | `LinkedListISize(LinkedListISize, LinkedListISize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.clamp` | `LinkedListU16(LinkedListU16, LinkedListU16)` | `LinkedListU16(LinkedListU16, LinkedListU16)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.clamp` | `LinkedListU32(LinkedListU32, LinkedListU32)` | `LinkedListU32(LinkedListU32, LinkedListU32)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.clamp` | `LinkedListU64(LinkedListU64, LinkedListU64)` | `LinkedListU64(LinkedListU64, LinkedListU64)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.clamp` | `LinkedListU8(LinkedListU8, LinkedListU8)` | `LinkedListU8(LinkedListU8, LinkedListU8)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.clamp` | `LinkedListUSize(LinkedListUSize, LinkedListUSize)` | `LinkedListUSize(LinkedListUSize, LinkedListUSize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.clamp` | `VecDequeI16(VecDequeI16, VecDequeI16)` | `VecDequeI16(VecDequeI16, VecDequeI16)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.clamp` | `VecDequeI32(VecDequeI32, VecDequeI32)` | `VecDequeI32(VecDequeI32, VecDequeI32)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.clamp` | `VecDequeI64(VecDequeI64, VecDequeI64)` | `VecDequeI64(VecDequeI64, VecDequeI64)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.clamp` | `VecDequeI8(VecDequeI8, VecDequeI8)` | `VecDequeI8(VecDequeI8, VecDequeI8)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.clamp` | `VecDequeISize(VecDequeISize, VecDequeISize)` | `VecDequeISize(VecDequeISize, VecDequeISize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.clamp` | `VecDequeU16(VecDequeU16, VecDequeU16)` | `VecDequeU16(VecDequeU16, VecDequeU16)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.clamp` | `VecDequeU32(VecDequeU32, VecDequeU32)` | `VecDequeU32(VecDequeU32, VecDequeU32)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.clamp` | `VecDequeU64(VecDequeU64, VecDequeU64)` | `VecDequeU64(VecDequeU64, VecDequeU64)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.clamp` | `VecDequeU8(VecDequeU8, VecDequeU8)` | `VecDequeU8(VecDequeU8, VecDequeU8)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.clamp` | `VecDequeUSize(VecDequeUSize, VecDequeUSize)` | `VecDequeUSize(VecDequeUSize, VecDequeUSize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.ffi.CString.clamp` | `CString(CString, CString)` | `CString(CString, CString)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.string.RustString.clamp` | `RustString(RustString, RustString)` | `RustString(RustString, RustString)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecI16.clamp` | `VecI16(VecI16, VecI16)` | `VecI16(VecI16, VecI16)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecI32.clamp` | `VecI32(VecI32, VecI32)` | `VecI32(VecI32, VecI32)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecI64.clamp` | `VecI64(VecI64, VecI64)` | `VecI64(VecI64, VecI64)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecI8.clamp` | `VecI8(VecI8, VecI8)` | `VecI8(VecI8, VecI8)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecISize.clamp` | `VecISize(VecISize, VecISize)` | `VecISize(VecISize, VecISize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecU16.clamp` | `VecU16(VecU16, VecU16)` | `VecU16(VecU16, VecU16)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecU32.clamp` | `VecU32(VecU32, VecU32)` | `VecU32(VecU32, VecU32)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecU64.clamp` | `VecU64(VecU64, VecU64)` | `VecU64(VecU64, VecU64)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecU8.clamp` | `VecU8(VecU8, VecU8)` | `VecU8(VecU8, VecU8)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.vec.VecUSize.clamp` | `VecUSize(VecUSize, VecUSize)` | `VecUSize(VecUSize, VecUSize)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.cmp.Ordering.clamp` | `Ordering(Ordering, Ordering)` | `Ordering(Ordering, Ordering)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.IpAddr.clamp` | `IpAddr(IpAddr, IpAddr)` | `IpAddr(IpAddr, IpAddr)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.Ipv4Addr.clamp` | `Ipv4Addr(Ipv4Addr, Ipv4Addr)` | `Ipv4Addr(Ipv4Addr, Ipv4Addr)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.Ipv6Addr.clamp` | `Ipv6Addr(Ipv6Addr, Ipv6Addr)` | `Ipv6Addr(Ipv6Addr, Ipv6Addr)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.SocketAddr.clamp` | `SocketAddr(SocketAddr, SocketAddr)` | `SocketAddr(SocketAddr, SocketAddr)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.SocketAddrV4.clamp` | `SocketAddrV4(SocketAddrV4, SocketAddrV4)` | `SocketAddrV4(SocketAddrV4, SocketAddrV4)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.SocketAddrV6.clamp` | `SocketAddrV6(SocketAddrV6, SocketAddrV6)` | `SocketAddrV6(SocketAddrV6, SocketAddrV6)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.clamp` | `NonZeroI128(NonZeroI128, NonZeroI128)` | `NonZeroI128(NonZeroI128, NonZeroI128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.clamp` | `NonZeroI16(NonZeroI16, NonZeroI16)` | `NonZeroI16(NonZeroI16, NonZeroI16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.clamp` | `NonZeroI32(NonZeroI32, NonZeroI32)` | `NonZeroI32(NonZeroI32, NonZeroI32)` | same |
@@ -17578,6 +18925,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingU64.clamp` | `WrappingU64(WrappingU64, WrappingU64)` | `WrappingU64(WrappingU64, WrappingU64)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.clamp` | `WrappingU8(WrappingU8, WrappingU8)` | `WrappingU8(WrappingU8, WrappingU8)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.clamp` | `WrappingUSize(WrappingUSize, WrappingUSize)` | `WrappingUSize(WrappingUSize, WrappingUSize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.option.Option.clamp` | `Option<T>(Option<T>, Option<T>)` | `Option<T>(Option<T>, Option<T>)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.panic.Location.clamp` | `Location(Location, Location)` | `Location(Location, Location)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.result.Result.clamp` | `Result<T, E>(Result<T, E>, Result<T, E>)` | `Result<T,E>(Result<T,E>, Result<T,E>)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.time.Duration.clamp` | `Duration(Duration, Duration)` | `Duration(Duration, Duration)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I128.clamp` | `I128(I128, I128, I128)` | `I128(I128, I128, I128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I16.clamp` | `short(short, short, short)` | `short(short, short, short)` | same |
@@ -17591,10 +18941,69 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U64.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U8.clamp` | `byte(byte, byte, byte)` | `byte(byte, byte, byte)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.USize.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.ffi.OsString.clamp` | `OsString(OsString, OsString)` | `OsString(OsString, OsString)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.io.ErrorKind.clamp` | `ErrorKind(ErrorKind, ErrorKind)` | `ErrorKind(ErrorKind, ErrorKind)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.path.Component.clamp` | `Component(Component, Component)` | `Component(Component, Component)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.path.PathBuf.clamp` | `PathBuf(PathBuf, PathBuf)` | `PathBuf(PathBuf, PathBuf)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.path.Prefix.clamp` | `Prefix(Prefix, Prefix)` | `Prefix(Prefix, Prefix)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.path.PrefixComponent.clamp` | `PrefixComponent(PrefixComponent, PrefixComponent)` | `PrefixComponent(PrefixComponent, PrefixComponent)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.time.Instant.clamp` | `Instant(Instant, Instant)` | `Instant(Instant, Instant)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.std.time.SystemTime.clamp` | `SystemTime(SystemTime, SystemTime)` | `SystemTime(SystemTime, SystemTime)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.boxed.Box.cmp` | `Ordering(Box<T>)` | `Ordering(Box<T>)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.cmp` | `Ordering(BTreeMapI16)` | `Ordering(BTreeMapI16<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.cmp` | `Ordering(BTreeMapI32)` | `Ordering(BTreeMapI32<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.cmp` | `Ordering(BTreeMapI64)` | `Ordering(BTreeMapI64<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.cmp` | `Ordering(BTreeMapI8)` | `Ordering(BTreeMapI8<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.cmp` | `Ordering(BTreeMapISize)` | `Ordering(BTreeMapISize<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.cmp` | `Ordering(BTreeMapU16)` | `Ordering(BTreeMapU16<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.cmp` | `Ordering(BTreeMapU32)` | `Ordering(BTreeMapU32<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.cmp` | `Ordering(BTreeMapU64)` | `Ordering(BTreeMapU64<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.cmp` | `Ordering(BTreeMapU8)` | `Ordering(BTreeMapU8<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.cmp` | `Ordering(BTreeMapUSize)` | `Ordering(BTreeMapUSize<V>)` | differs, stated |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.cmp` | `Ordering(BTreeSetI16)` | `Ordering(BTreeSetI16)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.cmp` | `Ordering(BTreeSetI32)` | `Ordering(BTreeSetI32)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.cmp` | `Ordering(BTreeSetI64)` | `Ordering(BTreeSetI64)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.cmp` | `Ordering(BTreeSetI8)` | `Ordering(BTreeSetI8)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.cmp` | `Ordering(BTreeSetISize)` | `Ordering(BTreeSetISize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.cmp` | `Ordering(BTreeSetU16)` | `Ordering(BTreeSetU16)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.cmp` | `Ordering(BTreeSetU32)` | `Ordering(BTreeSetU32)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.cmp` | `Ordering(BTreeSetU64)` | `Ordering(BTreeSetU64)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.cmp` | `Ordering(BTreeSetU8)` | `Ordering(BTreeSetU8)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.cmp` | `Ordering(BTreeSetUSize)` | `Ordering(BTreeSetUSize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.cmp` | `Ordering(LinkedListI16)` | `Ordering(LinkedListI16)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.cmp` | `Ordering(LinkedListI32)` | `Ordering(LinkedListI32)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.cmp` | `Ordering(LinkedListI64)` | `Ordering(LinkedListI64)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.cmp` | `Ordering(LinkedListI8)` | `Ordering(LinkedListI8)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.cmp` | `Ordering(LinkedListISize)` | `Ordering(LinkedListISize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.cmp` | `Ordering(LinkedListU16)` | `Ordering(LinkedListU16)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.cmp` | `Ordering(LinkedListU32)` | `Ordering(LinkedListU32)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.cmp` | `Ordering(LinkedListU64)` | `Ordering(LinkedListU64)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.cmp` | `Ordering(LinkedListU8)` | `Ordering(LinkedListU8)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.cmp` | `Ordering(LinkedListUSize)` | `Ordering(LinkedListUSize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.cmp` | `Ordering(VecDequeI16)` | `Ordering(VecDequeI16)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.cmp` | `Ordering(VecDequeI32)` | `Ordering(VecDequeI32)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.cmp` | `Ordering(VecDequeI64)` | `Ordering(VecDequeI64)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.cmp` | `Ordering(VecDequeI8)` | `Ordering(VecDequeI8)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.cmp` | `Ordering(VecDequeISize)` | `Ordering(VecDequeISize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.cmp` | `Ordering(VecDequeU16)` | `Ordering(VecDequeU16)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.cmp` | `Ordering(VecDequeU32)` | `Ordering(VecDequeU32)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.cmp` | `Ordering(VecDequeU64)` | `Ordering(VecDequeU64)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.cmp` | `Ordering(VecDequeU8)` | `Ordering(VecDequeU8)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.cmp` | `Ordering(VecDequeUSize)` | `Ordering(VecDequeUSize)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.ffi.CString.cmp` | `Ordering(CString)` | `Ordering(CString)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.rc.Rc.cmp` | `Ordering(Rc<T>)` | `Ordering(Rc<T>)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.string.RustString.cmp` | `Ordering(RustString)` | `Ordering(RustString)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.sync.Arc.cmp` | `Ordering(Arc<T>)` | `Ordering(Arc<T>)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecI16.cmp` | `Ordering(VecI16)` | `Ordering(VecI16)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecI32.cmp` | `Ordering(VecI32)` | `Ordering(VecI32)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecI64.cmp` | `Ordering(VecI64)` | `Ordering(VecI64)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecI8.cmp` | `Ordering(VecI8)` | `Ordering(VecI8)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecISize.cmp` | `Ordering(VecISize)` | `Ordering(VecISize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecU16.cmp` | `Ordering(VecU16)` | `Ordering(VecU16)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecU32.cmp` | `Ordering(VecU32)` | `Ordering(VecU32)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecU64.cmp` | `Ordering(VecU64)` | `Ordering(VecU64)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecU8.cmp` | `Ordering(VecU8)` | `Ordering(VecU8)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.vec.VecUSize.cmp` | `Ordering(VecUSize)` | `Ordering(VecUSize)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cell.RefCell.cmp` | `Ordering(RefCell<T>)` | `Ordering(RefCell<T>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.ffi.CStr.cmp` | `Ordering(CStr)` | `Ordering(CStr)` | same |
@@ -17640,7 +19049,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU64.cmp` | `Ordering(WrappingU64)` | `Ordering(WrappingU64)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.cmp` | `Ordering(WrappingU8)` | `Ordering(WrappingU8)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.cmp` | `Ordering(WrappingUSize)` | `Ordering(WrappingUSize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.option.Option.cmp` | `Ordering(Option<T>)` | `Ordering(Option<T>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.panic.Location.cmp` | `Ordering(Location)` | `Ordering(Location)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.result.Result.cmp` | `Ordering(Result<T, E>)` | `Ordering(Result<T,E>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.time.Duration.cmp` | `Ordering(Duration)` | `Ordering(Duration)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I128.cmp` | `Ordering(I128, I128)` | `Ordering(I128, I128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I16.cmp` | `Ordering(short, short)` | `Ordering(short, short)` | same |
@@ -17665,7 +19076,55 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.PrefixComponent.cmp` | `Ordering(PrefixComponent)` | `Ordering(PrefixComponent)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.Instant.cmp` | `Ordering(Instant)` | `Ordering(Instant)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.SystemTime.cmp` | `Ordering(SystemTime)` | `Ordering(SystemTime)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.max` | `BTreeSetI16(BTreeSetI16)` | `BTreeSetI16(BTreeSetI16)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.max` | `BTreeSetI32(BTreeSetI32)` | `BTreeSetI32(BTreeSetI32)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.max` | `BTreeSetI64(BTreeSetI64)` | `BTreeSetI64(BTreeSetI64)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.max` | `BTreeSetI8(BTreeSetI8)` | `BTreeSetI8(BTreeSetI8)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.max` | `BTreeSetISize(BTreeSetISize)` | `BTreeSetISize(BTreeSetISize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.max` | `BTreeSetU16(BTreeSetU16)` | `BTreeSetU16(BTreeSetU16)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.max` | `BTreeSetU32(BTreeSetU32)` | `BTreeSetU32(BTreeSetU32)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.max` | `BTreeSetU64(BTreeSetU64)` | `BTreeSetU64(BTreeSetU64)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.max` | `BTreeSetU8(BTreeSetU8)` | `BTreeSetU8(BTreeSetU8)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.max` | `BTreeSetUSize(BTreeSetUSize)` | `BTreeSetUSize(BTreeSetUSize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.max` | `LinkedListI16(LinkedListI16)` | `LinkedListI16(LinkedListI16)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.max` | `LinkedListI32(LinkedListI32)` | `LinkedListI32(LinkedListI32)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.max` | `LinkedListI64(LinkedListI64)` | `LinkedListI64(LinkedListI64)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.max` | `LinkedListI8(LinkedListI8)` | `LinkedListI8(LinkedListI8)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.max` | `LinkedListISize(LinkedListISize)` | `LinkedListISize(LinkedListISize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.max` | `LinkedListU16(LinkedListU16)` | `LinkedListU16(LinkedListU16)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.max` | `LinkedListU32(LinkedListU32)` | `LinkedListU32(LinkedListU32)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.max` | `LinkedListU64(LinkedListU64)` | `LinkedListU64(LinkedListU64)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.max` | `LinkedListU8(LinkedListU8)` | `LinkedListU8(LinkedListU8)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.max` | `LinkedListUSize(LinkedListUSize)` | `LinkedListUSize(LinkedListUSize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.max` | `VecDequeI16(VecDequeI16)` | `VecDequeI16(VecDequeI16)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.max` | `VecDequeI32(VecDequeI32)` | `VecDequeI32(VecDequeI32)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.max` | `VecDequeI64(VecDequeI64)` | `VecDequeI64(VecDequeI64)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.max` | `VecDequeI8(VecDequeI8)` | `VecDequeI8(VecDequeI8)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.max` | `VecDequeISize(VecDequeISize)` | `VecDequeISize(VecDequeISize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.max` | `VecDequeU16(VecDequeU16)` | `VecDequeU16(VecDequeU16)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.max` | `VecDequeU32(VecDequeU32)` | `VecDequeU32(VecDequeU32)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.max` | `VecDequeU64(VecDequeU64)` | `VecDequeU64(VecDequeU64)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.max` | `VecDequeU8(VecDequeU8)` | `VecDequeU8(VecDequeU8)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.max` | `VecDequeUSize(VecDequeUSize)` | `VecDequeUSize(VecDequeUSize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.ffi.CString.max` | `CString(CString)` | `CString(CString)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.string.RustString.max` | `RustString(RustString)` | `RustString(RustString)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecI16.max` | `VecI16(VecI16)` | `VecI16(VecI16)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecI32.max` | `VecI32(VecI32)` | `VecI32(VecI32)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecI64.max` | `VecI64(VecI64)` | `VecI64(VecI64)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecI8.max` | `VecI8(VecI8)` | `VecI8(VecI8)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecISize.max` | `VecISize(VecISize)` | `VecISize(VecISize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecU16.max` | `VecU16(VecU16)` | `VecU16(VecU16)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecU32.max` | `VecU32(VecU32)` | `VecU32(VecU32)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecU64.max` | `VecU64(VecU64)` | `VecU64(VecU64)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecU8.max` | `VecU8(VecU8)` | `VecU8(VecU8)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.vec.VecUSize.max` | `VecUSize(VecUSize)` | `VecUSize(VecUSize)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.IpAddr.max` | `IpAddr(IpAddr)` | `IpAddr(IpAddr)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.Ipv4Addr.max` | `Ipv4Addr(Ipv4Addr)` | `Ipv4Addr(Ipv4Addr)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.Ipv6Addr.max` | `Ipv6Addr(Ipv6Addr)` | `Ipv6Addr(Ipv6Addr)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.SocketAddr.max` | `SocketAddr(SocketAddr)` | `SocketAddr(SocketAddr)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.SocketAddrV4.max` | `SocketAddrV4(SocketAddrV4)` | `SocketAddrV4(SocketAddrV4)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.net.SocketAddrV6.max` | `SocketAddrV6(SocketAddrV6)` | `SocketAddrV6(SocketAddrV6)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.max` | `NonZeroI128(NonZeroI128)` | `NonZeroI128(NonZeroI128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.max` | `NonZeroI16(NonZeroI16)` | `NonZeroI16(NonZeroI16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.max` | `NonZeroI32(NonZeroI32)` | `NonZeroI32(NonZeroI32)` | same |
@@ -17702,6 +19161,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingU64.max` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingU8.max` | `WrappingU8(WrappingU8)` | `WrappingU8(WrappingU8)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.max` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.option.Option.max` | `Option<T>(Option<T>)` | `Option<T>(Option<T>)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.panic.Location.max` | `Location(Location)` | `Location(Location)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.result.Result.max` | `Result<T, E>(Result<T, E>)` | `Result<T,E>(Result<T,E>)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.time.Duration.max` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I128.max` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I16.max` | `short(short, short)` | `short(short, short)` | same |
@@ -17715,7 +19177,63 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U64.max` | `long(long, long)` | `long(long, long)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U8.max` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.USize.max` | `long(long, long)` | `long(long, long)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.ffi.OsString.max` | `OsString(OsString)` | `OsString(OsString)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.io.ErrorKind.max` | `ErrorKind(ErrorKind)` | `ErrorKind(ErrorKind)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.path.Component.max` | `Component(Component)` | `Component(Component)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.path.PathBuf.max` | `PathBuf(PathBuf)` | `PathBuf(PathBuf)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.path.Prefix.max` | `Prefix(Prefix)` | `Prefix(Prefix)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.path.PrefixComponent.max` | `PrefixComponent(PrefixComponent)` | `PrefixComponent(PrefixComponent)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.time.Instant.max` | `Instant(Instant)` | `Instant(Instant)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.std.time.SystemTime.max` | `SystemTime(SystemTime)` | `SystemTime(SystemTime)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.min` | `BTreeSetI16(BTreeSetI16)` | `BTreeSetI16(BTreeSetI16)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.min` | `BTreeSetI32(BTreeSetI32)` | `BTreeSetI32(BTreeSetI32)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.min` | `BTreeSetI64(BTreeSetI64)` | `BTreeSetI64(BTreeSetI64)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.min` | `BTreeSetI8(BTreeSetI8)` | `BTreeSetI8(BTreeSetI8)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.min` | `BTreeSetISize(BTreeSetISize)` | `BTreeSetISize(BTreeSetISize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.min` | `BTreeSetU16(BTreeSetU16)` | `BTreeSetU16(BTreeSetU16)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.min` | `BTreeSetU32(BTreeSetU32)` | `BTreeSetU32(BTreeSetU32)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.min` | `BTreeSetU64(BTreeSetU64)` | `BTreeSetU64(BTreeSetU64)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.min` | `BTreeSetU8(BTreeSetU8)` | `BTreeSetU8(BTreeSetU8)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.min` | `BTreeSetUSize(BTreeSetUSize)` | `BTreeSetUSize(BTreeSetUSize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.min` | `LinkedListI16(LinkedListI16)` | `LinkedListI16(LinkedListI16)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.min` | `LinkedListI32(LinkedListI32)` | `LinkedListI32(LinkedListI32)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.min` | `LinkedListI64(LinkedListI64)` | `LinkedListI64(LinkedListI64)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.min` | `LinkedListI8(LinkedListI8)` | `LinkedListI8(LinkedListI8)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.min` | `LinkedListISize(LinkedListISize)` | `LinkedListISize(LinkedListISize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.min` | `LinkedListU16(LinkedListU16)` | `LinkedListU16(LinkedListU16)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.min` | `LinkedListU32(LinkedListU32)` | `LinkedListU32(LinkedListU32)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.min` | `LinkedListU64(LinkedListU64)` | `LinkedListU64(LinkedListU64)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.min` | `LinkedListU8(LinkedListU8)` | `LinkedListU8(LinkedListU8)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.min` | `LinkedListUSize(LinkedListUSize)` | `LinkedListUSize(LinkedListUSize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.min` | `VecDequeI16(VecDequeI16)` | `VecDequeI16(VecDequeI16)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.min` | `VecDequeI32(VecDequeI32)` | `VecDequeI32(VecDequeI32)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.min` | `VecDequeI64(VecDequeI64)` | `VecDequeI64(VecDequeI64)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.min` | `VecDequeI8(VecDequeI8)` | `VecDequeI8(VecDequeI8)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.min` | `VecDequeISize(VecDequeISize)` | `VecDequeISize(VecDequeISize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.min` | `VecDequeU16(VecDequeU16)` | `VecDequeU16(VecDequeU16)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.min` | `VecDequeU32(VecDequeU32)` | `VecDequeU32(VecDequeU32)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.min` | `VecDequeU64(VecDequeU64)` | `VecDequeU64(VecDequeU64)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.min` | `VecDequeU8(VecDequeU8)` | `VecDequeU8(VecDequeU8)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.min` | `VecDequeUSize(VecDequeUSize)` | `VecDequeUSize(VecDequeUSize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.ffi.CString.min` | `CString(CString)` | `CString(CString)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.string.RustString.min` | `RustString(RustString)` | `RustString(RustString)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecI16.min` | `VecI16(VecI16)` | `VecI16(VecI16)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecI32.min` | `VecI32(VecI32)` | `VecI32(VecI32)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecI64.min` | `VecI64(VecI64)` | `VecI64(VecI64)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecI8.min` | `VecI8(VecI8)` | `VecI8(VecI8)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecISize.min` | `VecISize(VecISize)` | `VecISize(VecISize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecU16.min` | `VecU16(VecU16)` | `VecU16(VecU16)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecU32.min` | `VecU32(VecU32)` | `VecU32(VecU32)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecU64.min` | `VecU64(VecU64)` | `VecU64(VecU64)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecU8.min` | `VecU8(VecU8)` | `VecU8(VecU8)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.vec.VecUSize.min` | `VecUSize(VecUSize)` | `VecUSize(VecUSize)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.cmp.Ordering.min` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.IpAddr.min` | `IpAddr(IpAddr)` | `IpAddr(IpAddr)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.Ipv4Addr.min` | `Ipv4Addr(Ipv4Addr)` | `Ipv4Addr(Ipv4Addr)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.Ipv6Addr.min` | `Ipv6Addr(Ipv6Addr)` | `Ipv6Addr(Ipv6Addr)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.SocketAddr.min` | `SocketAddr(SocketAddr)` | `SocketAddr(SocketAddr)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.SocketAddrV4.min` | `SocketAddrV4(SocketAddrV4)` | `SocketAddrV4(SocketAddrV4)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.net.SocketAddrV6.min` | `SocketAddrV6(SocketAddrV6)` | `SocketAddrV6(SocketAddrV6)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.min` | `NonZeroI128(NonZeroI128)` | `NonZeroI128(NonZeroI128)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.min` | `NonZeroI16(NonZeroI16)` | `NonZeroI16(NonZeroI16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.min` | `NonZeroI32(NonZeroI32)` | `NonZeroI32(NonZeroI32)` | same |
@@ -17752,6 +19270,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingU64.min` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingU8.min` | `WrappingU8(WrappingU8)` | `WrappingU8(WrappingU8)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.min` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.option.Option.min` | `Option<T>(Option<T>)` | `Option<T>(Option<T>)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.panic.Location.min` | `Location(Location)` | `Location(Location)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.result.Result.min` | `Result<T, E>(Result<T, E>)` | `Result<T,E>(Result<T,E>)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.time.Duration.min` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I128.min` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I16.min` | `short(short, short)` | `short(short, short)` | same |
@@ -17765,6 +19286,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.U64.min` | `long(long, long)` | `long(long, long)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.U8.min` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.USize.min` | `long(long, long)` | `long(long, long)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.ffi.OsString.min` | `OsString(OsString)` | `OsString(OsString)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.io.ErrorKind.min` | `ErrorKind(ErrorKind)` | `ErrorKind(ErrorKind)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.path.Component.min` | `Component(Component)` | `Component(Component)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.path.PathBuf.min` | `PathBuf(PathBuf)` | `PathBuf(PathBuf)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.path.Prefix.min` | `Prefix(Prefix)` | `Prefix(Prefix)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.path.PrefixComponent.min` | `PrefixComponent(PrefixComponent)` | `PrefixComponent(PrefixComponent)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.time.Instant.min` | `Instant(Instant)` | `Instant(Instant)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.std.time.SystemTime.min` | `SystemTime(SystemTime)` | `SystemTime(SystemTime)` | same |
 | `core::cmp::Ordering::is_eq` | `dev.rjc.rust.core.cmp.Ordering.isEq` | `boolean()` | `boolean()` | same |
 | `core::cmp::Ordering::is_ge` | `dev.rjc.rust.core.cmp.Ordering.isGe` | `boolean()` | `boolean()` | same |
 | `core::cmp::Ordering::is_gt` | `dev.rjc.rust.core.cmp.Ordering.isGt` | `boolean()` | `boolean()` | same |
@@ -17775,8 +19304,53 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ordering::then` | `dev.rjc.rust.core.cmp.Ordering.then` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ordering::then_with` | `dev.rjc.rust.core.cmp.Ordering.thenWith` | `Ordering(Supplier<Ordering>)` | `Ordering(Supplier<Ordering>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.boxed.Box.eq` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.eq` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.eq` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.eq` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.eq` | `boolean(BTreeMapI8)` | `boolean(BTreeMapI8<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.eq` | `boolean(BTreeMapISize)` | `boolean(BTreeMapISize<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.eq` | `boolean(BTreeMapU16)` | `boolean(BTreeMapU16<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.eq` | `boolean(BTreeMapU32)` | `boolean(BTreeMapU32<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.eq` | `boolean(BTreeMapU64)` | `boolean(BTreeMapU64<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.eq` | `boolean(BTreeMapU8)` | `boolean(BTreeMapU8<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.eq` | `boolean(BTreeMapUSize)` | `boolean(BTreeMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.eq` | `boolean(BTreeSetI16)` | `boolean(BTreeSetI16)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.eq` | `boolean(BTreeSetI32)` | `boolean(BTreeSetI32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.eq` | `boolean(BTreeSetI64)` | `boolean(BTreeSetI64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.eq` | `boolean(BTreeSetI8)` | `boolean(BTreeSetI8)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.eq` | `boolean(BTreeSetISize)` | `boolean(BTreeSetISize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.eq` | `boolean(BTreeSetU16)` | `boolean(BTreeSetU16)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.eq` | `boolean(BTreeSetU32)` | `boolean(BTreeSetU32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.eq` | `boolean(BTreeSetU64)` | `boolean(BTreeSetU64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.eq` | `boolean(BTreeSetU8)` | `boolean(BTreeSetU8)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.eq` | `boolean(BTreeSetUSize)` | `boolean(BTreeSetUSize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.eq` | `boolean(LinkedListF32)` | `boolean(LinkedListF32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.eq` | `boolean(LinkedListF64)` | `boolean(LinkedListF64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.eq` | `boolean(LinkedListI16)` | `boolean(LinkedListI16)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.eq` | `boolean(LinkedListI32)` | `boolean(LinkedListI32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.eq` | `boolean(LinkedListI64)` | `boolean(LinkedListI64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.eq` | `boolean(LinkedListI8)` | `boolean(LinkedListI8)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.eq` | `boolean(LinkedListISize)` | `boolean(LinkedListISize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.eq` | `boolean(LinkedListU16)` | `boolean(LinkedListU16)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.eq` | `boolean(LinkedListU32)` | `boolean(LinkedListU32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.eq` | `boolean(LinkedListU64)` | `boolean(LinkedListU64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.eq` | `boolean(LinkedListU8)` | `boolean(LinkedListU8)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.eq` | `boolean(LinkedListUSize)` | `boolean(LinkedListUSize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.eq` | `boolean(VecDequeF32)` | `boolean(VecDequeF32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.eq` | `boolean(VecDequeF64)` | `boolean(VecDequeF64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.eq` | `boolean(VecDequeI16)` | `boolean(VecDequeI16)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.eq` | `boolean(VecDequeI32)` | `boolean(VecDequeI32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.eq` | `boolean(VecDequeI64)` | `boolean(VecDequeI64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.eq` | `boolean(VecDequeI8)` | `boolean(VecDequeI8)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.eq` | `boolean(VecDequeISize)` | `boolean(VecDequeISize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.eq` | `boolean(VecDequeU16)` | `boolean(VecDequeU16)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.eq` | `boolean(VecDequeU32)` | `boolean(VecDequeU32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.eq` | `boolean(VecDequeU64)` | `boolean(VecDequeU64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.eq` | `boolean(VecDequeU8)` | `boolean(VecDequeU8)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.eq` | `boolean(VecDequeUSize)` | `boolean(VecDequeUSize)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.ffi.CString.eq` | `boolean(CString)` | `boolean(CString)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.rc.Rc.eq` | `boolean(Rc<T>)` | `boolean(Rc<T>)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.string.RustString.eq` | `boolean(RustString)` | `boolean(RustString)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.sync.Arc.eq` | `boolean(Arc<T>)` | `boolean(Arc<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecF32.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecF64.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF64)` | differs, stated |
@@ -17865,7 +19439,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeU64.eq` | `boolean(RangeU64)` | `boolean(RangeU64)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeU8.eq` | `boolean(RangeU8)` | `boolean(RangeU8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeUSize.eq` | `boolean(RangeUSize)` | `boolean(RangeUSize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.option.Option.eq` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.panic.Location.eq` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.result.Result.eq` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | `boolean(ParseBoolError)` | `boolean(ParseBoolError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | `boolean(Utf8Error)` | `boolean(Utf8Error)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | `boolean(Duration)` | `boolean(Duration)` | same |
@@ -17909,6 +19485,26 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.eq` | `boolean(HashMapI16)` | `boolean(HashMapI16<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.eq` | `boolean(HashMapI32)` | `boolean(HashMapI32<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.eq` | `boolean(HashMapI64)` | `boolean(HashMapI64<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.eq` | `boolean(HashMapI8)` | `boolean(HashMapI8<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.eq` | `boolean(HashMapISize)` | `boolean(HashMapISize<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.eq` | `boolean(HashMapU16)` | `boolean(HashMapU16<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.eq` | `boolean(HashMapU32)` | `boolean(HashMapU32<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.eq` | `boolean(HashMapU64)` | `boolean(HashMapU64<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.eq` | `boolean(HashMapU8)` | `boolean(HashMapU8<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.eq` | `boolean(HashMapUSize)` | `boolean(HashMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.eq` | `boolean(HashSetI16)` | `boolean(HashSetI16)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.eq` | `boolean(HashSetI32)` | `boolean(HashSetI32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.eq` | `boolean(HashSetI64)` | `boolean(HashSetI64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.eq` | `boolean(HashSetI8)` | `boolean(HashSetI8)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.eq` | `boolean(HashSetISize)` | `boolean(HashSetISize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.eq` | `boolean(HashSetU16)` | `boolean(HashSetU16)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.eq` | `boolean(HashSetU32)` | `boolean(HashSetU32)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.eq` | `boolean(HashSetU64)` | `boolean(HashSetU64)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.eq` | `boolean(HashSetU8)` | `boolean(HashSetU8)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.eq` | `boolean(HashSetUSize)` | `boolean(HashSetUSize)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.env.VarError.eq` | `boolean(VarError)` | `boolean(VarError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.ffi.OsStr.eq` | `boolean(OsStr)` | `boolean(OsStr)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.ffi.OsString.eq` | `boolean(OsString)` | `boolean(OsString)` | same |
@@ -17936,6 +19532,55 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.thread.ThreadId.eq` | `boolean(ThreadId)` | `boolean(ThreadId)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.Instant.eq` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.SystemTime.eq` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.boxed.Box.ne` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.ne` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.ne` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.ne` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.ne` | `boolean(BTreeMapI8)` | `boolean(BTreeMapI8<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.ne` | `boolean(BTreeMapISize)` | `boolean(BTreeMapISize<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.ne` | `boolean(BTreeMapU16)` | `boolean(BTreeMapU16<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.ne` | `boolean(BTreeMapU32)` | `boolean(BTreeMapU32<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.ne` | `boolean(BTreeMapU64)` | `boolean(BTreeMapU64<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.ne` | `boolean(BTreeMapU8)` | `boolean(BTreeMapU8<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.ne` | `boolean(BTreeMapUSize)` | `boolean(BTreeMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.ne` | `boolean(BTreeSetI16)` | `boolean(BTreeSetI16)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.ne` | `boolean(BTreeSetI32)` | `boolean(BTreeSetI32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.ne` | `boolean(BTreeSetI64)` | `boolean(BTreeSetI64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.ne` | `boolean(BTreeSetI8)` | `boolean(BTreeSetI8)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.ne` | `boolean(BTreeSetISize)` | `boolean(BTreeSetISize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.ne` | `boolean(BTreeSetU16)` | `boolean(BTreeSetU16)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.ne` | `boolean(BTreeSetU32)` | `boolean(BTreeSetU32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.ne` | `boolean(BTreeSetU64)` | `boolean(BTreeSetU64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.ne` | `boolean(BTreeSetU8)` | `boolean(BTreeSetU8)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.ne` | `boolean(BTreeSetUSize)` | `boolean(BTreeSetUSize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.ne` | `boolean(LinkedListF32)` | `boolean(LinkedListF32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.ne` | `boolean(LinkedListF64)` | `boolean(LinkedListF64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.ne` | `boolean(LinkedListI16)` | `boolean(LinkedListI16)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.ne` | `boolean(LinkedListI32)` | `boolean(LinkedListI32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.ne` | `boolean(LinkedListI64)` | `boolean(LinkedListI64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.ne` | `boolean(LinkedListI8)` | `boolean(LinkedListI8)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.ne` | `boolean(LinkedListISize)` | `boolean(LinkedListISize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.ne` | `boolean(LinkedListU16)` | `boolean(LinkedListU16)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.ne` | `boolean(LinkedListU32)` | `boolean(LinkedListU32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.ne` | `boolean(LinkedListU64)` | `boolean(LinkedListU64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.ne` | `boolean(LinkedListU8)` | `boolean(LinkedListU8)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.ne` | `boolean(LinkedListUSize)` | `boolean(LinkedListUSize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.ne` | `boolean(VecDequeF32)` | `boolean(VecDequeF32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.ne` | `boolean(VecDequeF64)` | `boolean(VecDequeF64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.ne` | `boolean(VecDequeI16)` | `boolean(VecDequeI16)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.ne` | `boolean(VecDequeI32)` | `boolean(VecDequeI32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.ne` | `boolean(VecDequeI64)` | `boolean(VecDequeI64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.ne` | `boolean(VecDequeI8)` | `boolean(VecDequeI8)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.ne` | `boolean(VecDequeISize)` | `boolean(VecDequeISize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.ne` | `boolean(VecDequeU16)` | `boolean(VecDequeU16)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.ne` | `boolean(VecDequeU32)` | `boolean(VecDequeU32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.ne` | `boolean(VecDequeU64)` | `boolean(VecDequeU64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.ne` | `boolean(VecDequeU8)` | `boolean(VecDequeU8)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.ne` | `boolean(VecDequeUSize)` | `boolean(VecDequeUSize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.ffi.CString.ne` | `boolean(CString)` | `boolean(CString)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.rc.Rc.ne` | `boolean(Rc<T>)` | `boolean(Rc<T>)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.string.RustString.ne` | `boolean(RustString)` | `boolean(RustString)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.sync.Arc.ne` | `boolean(Arc<T>)` | `boolean(Arc<T>)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecF32.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecF64.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF64)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecI16.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI16)` | differs, stated |
@@ -17948,9 +19593,24 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU64.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU8.ne` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecUSize.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.alloc.Layout.ne` | `boolean(Layout)` | `boolean(Layout)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.alloc.LayoutError.ne` | `boolean(LayoutError)` | `boolean(LayoutError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.any.TypeId.ne` | `boolean(TypeId)` | `boolean(TypeId)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cell.RefCell.ne` | `boolean(RefCell<T>)` | `boolean(RefCell<T>)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.char_.DecodeUtf16Error.ne` | `boolean(DecodeUtf16Error)` | `boolean(DecodeUtf16Error)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.char_.ParseCharError.ne` | `boolean(ParseCharError)` | `boolean(ParseCharError)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ffi.CStr.ne` | `boolean(CStr)` | `boolean(CStr)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError.ne` | `boolean(FromBytesUntilNulError)` | `boolean(FromBytesUntilNulError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ffi.FromBytesWithNulError.ne` | `boolean(FromBytesWithNulError)` | `boolean(FromBytesWithNulError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.fmt.FmtError.ne` | `boolean(FmtError)` | `boolean(FmtError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.AddrParseError.ne` | `boolean(AddrParseError)` | `boolean(AddrParseError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.IpAddr.ne` | `boolean(IpAddr)` | `boolean(IpAddr)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.Ipv4Addr.ne` | `boolean(Ipv4Addr)` | `boolean(Ipv4Addr)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.Ipv6Addr.ne` | `boolean(Ipv6Addr)` | `boolean(Ipv6Addr)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.SocketAddr.ne` | `boolean(SocketAddr)` | `boolean(SocketAddr)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.SocketAddrV4.ne` | `boolean(SocketAddrV4)` | `boolean(SocketAddrV4)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.net.SocketAddrV6.ne` | `boolean(SocketAddrV6)` | `boolean(SocketAddrV6)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.ParseFloatError.ne` | `boolean(ParseFloatError)` | `boolean(ParseFloatError)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.ne` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.ne` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
@@ -18008,6 +19668,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeU64.ne` | `boolean(RangeU64)` | `boolean(RangeU64)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeU8.ne` | `boolean(RangeU8)` | `boolean(RangeU8)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.range.RangeUSize.ne` | `boolean(RangeUSize)` | `boolean(RangeUSize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.option.Option.ne` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.panic.Location.ne` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.result.Result.ne` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.ParseBoolError.ne` | `boolean(ParseBoolError)` | `boolean(ParseBoolError)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.Utf8Error.ne` | `boolean(Utf8Error)` | `boolean(Utf8Error)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.Duration.ne` | `boolean(Duration)` | `boolean(Duration)` | same |
@@ -18050,7 +19713,122 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceU64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceU8.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceUSize.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.ne` | `boolean(HashMapI16)` | `boolean(HashMapI16<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.ne` | `boolean(HashMapI32)` | `boolean(HashMapI32<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.ne` | `boolean(HashMapI64)` | `boolean(HashMapI64<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.ne` | `boolean(HashMapI8)` | `boolean(HashMapI8<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.ne` | `boolean(HashMapISize)` | `boolean(HashMapISize<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.ne` | `boolean(HashMapU16)` | `boolean(HashMapU16<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.ne` | `boolean(HashMapU32)` | `boolean(HashMapU32<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.ne` | `boolean(HashMapU64)` | `boolean(HashMapU64<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.ne` | `boolean(HashMapU8)` | `boolean(HashMapU8<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.ne` | `boolean(HashMapUSize)` | `boolean(HashMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.ne` | `boolean(HashSetI16)` | `boolean(HashSetI16)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.ne` | `boolean(HashSetI32)` | `boolean(HashSetI32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.ne` | `boolean(HashSetI64)` | `boolean(HashSetI64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.ne` | `boolean(HashSetI8)` | `boolean(HashSetI8)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.ne` | `boolean(HashSetISize)` | `boolean(HashSetISize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.ne` | `boolean(HashSetU16)` | `boolean(HashSetU16)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.ne` | `boolean(HashSetU32)` | `boolean(HashSetU32)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.ne` | `boolean(HashSetU64)` | `boolean(HashSetU64)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.ne` | `boolean(HashSetU8)` | `boolean(HashSetU8)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.ne` | `boolean(HashSetUSize)` | `boolean(HashSetUSize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.env.VarError.ne` | `boolean(VarError)` | `boolean(VarError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.ffi.OsStr.ne` | `boolean(OsStr)` | `boolean(OsStr)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.ffi.OsString.ne` | `boolean(OsString)` | `boolean(OsString)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.fs.FileType.ne` | `boolean(FileType)` | `boolean(FileType)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.fs.Permissions.ne` | `boolean(Permissions)` | `boolean(Permissions)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.io.ErrorKind.ne` | `boolean(ErrorKind)` | `boolean(ErrorKind)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.io.SeekFrom.ne` | `boolean(SeekFrom)` | `boolean(SeekFrom)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.Component.ne` | `boolean(Component)` | `boolean(Component)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.Path.ne` | `boolean(Path)` | `boolean(Path)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.PathBuf.ne` | `boolean(PathBuf)` | `boolean(PathBuf)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.Prefix.ne` | `boolean(Prefix)` | `boolean(Prefix)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.PrefixComponent.ne` | `boolean(PrefixComponent)` | `boolean(PrefixComponent)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.path.StripPrefixError.ne` | `boolean(StripPrefixError)` | `boolean(StripPrefixError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.process.ExitCode.ne` | `boolean(ExitCode)` | `boolean(ExitCode)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.process.ExitStatus.ne` | `boolean(ExitStatus)` | `boolean(ExitStatus)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.process.Output.ne` | `boolean(Output)` | `boolean(Output)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.OnceLock.ne` | `boolean(OnceLock<T>)` | `boolean(OnceLock<T>)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.WaitTimeoutResult.ne` | `boolean(WaitTimeoutResult)` | `boolean(WaitTimeoutResult)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.RecvError.ne` | `boolean(RecvError)` | `boolean(RecvError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.RecvTimeoutError.ne` | `boolean(RecvTimeoutError)` | `boolean(RecvTimeoutError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.SendError.ne` | `boolean(SendError<T>)` | `boolean(SendError<T>)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.TryRecvError.ne` | `boolean(TryRecvError)` | `boolean(TryRecvError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.sync.mpsc.TrySendError.ne` | `boolean(TrySendError<T>)` | `boolean(TrySendError<T>)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.thread.AccessError.ne` | `boolean(AccessError)` | `boolean(AccessError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.thread.ThreadId.ne` | `boolean(ThreadId)` | `boolean(ThreadId)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.time.Instant.ne` | `boolean(Instant)` | `boolean(Instant)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.time.SystemTime.ne` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.boxed.Box.ge` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.ge` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.ge` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.ge` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.ge` | `boolean(BTreeMapI8)` | `boolean(BTreeMapI8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.ge` | `boolean(BTreeMapISize)` | `boolean(BTreeMapISize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.ge` | `boolean(BTreeMapU16)` | `boolean(BTreeMapU16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.ge` | `boolean(BTreeMapU32)` | `boolean(BTreeMapU32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.ge` | `boolean(BTreeMapU64)` | `boolean(BTreeMapU64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.ge` | `boolean(BTreeMapU8)` | `boolean(BTreeMapU8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.ge` | `boolean(BTreeMapUSize)` | `boolean(BTreeMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.ge` | `boolean(BTreeSetI16)` | `boolean(BTreeSetI16)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.ge` | `boolean(BTreeSetI32)` | `boolean(BTreeSetI32)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.ge` | `boolean(BTreeSetI64)` | `boolean(BTreeSetI64)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.ge` | `boolean(BTreeSetI8)` | `boolean(BTreeSetI8)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.ge` | `boolean(BTreeSetISize)` | `boolean(BTreeSetISize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.ge` | `boolean(BTreeSetU16)` | `boolean(BTreeSetU16)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.ge` | `boolean(BTreeSetU32)` | `boolean(BTreeSetU32)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.ge` | `boolean(BTreeSetU64)` | `boolean(BTreeSetU64)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.ge` | `boolean(BTreeSetU8)` | `boolean(BTreeSetU8)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.ge` | `boolean(BTreeSetUSize)` | `boolean(BTreeSetUSize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.ge` | `boolean(LinkedListF32)` | `boolean(LinkedListF32)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.ge` | `boolean(LinkedListF64)` | `boolean(LinkedListF64)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.ge` | `boolean(LinkedListI16)` | `boolean(LinkedListI16)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.ge` | `boolean(LinkedListI32)` | `boolean(LinkedListI32)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.ge` | `boolean(LinkedListI64)` | `boolean(LinkedListI64)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.ge` | `boolean(LinkedListI8)` | `boolean(LinkedListI8)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.ge` | `boolean(LinkedListISize)` | `boolean(LinkedListISize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.ge` | `boolean(LinkedListU16)` | `boolean(LinkedListU16)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.ge` | `boolean(LinkedListU32)` | `boolean(LinkedListU32)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.ge` | `boolean(LinkedListU64)` | `boolean(LinkedListU64)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.ge` | `boolean(LinkedListU8)` | `boolean(LinkedListU8)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.ge` | `boolean(LinkedListUSize)` | `boolean(LinkedListUSize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.ge` | `boolean(VecDequeF32)` | `boolean(VecDequeF32)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.ge` | `boolean(VecDequeF64)` | `boolean(VecDequeF64)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.ge` | `boolean(VecDequeI16)` | `boolean(VecDequeI16)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.ge` | `boolean(VecDequeI32)` | `boolean(VecDequeI32)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.ge` | `boolean(VecDequeI64)` | `boolean(VecDequeI64)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.ge` | `boolean(VecDequeI8)` | `boolean(VecDequeI8)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.ge` | `boolean(VecDequeISize)` | `boolean(VecDequeISize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.ge` | `boolean(VecDequeU16)` | `boolean(VecDequeU16)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.ge` | `boolean(VecDequeU32)` | `boolean(VecDequeU32)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.ge` | `boolean(VecDequeU64)` | `boolean(VecDequeU64)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.ge` | `boolean(VecDequeU8)` | `boolean(VecDequeU8)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.ge` | `boolean(VecDequeUSize)` | `boolean(VecDequeUSize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.ffi.CString.ge` | `boolean(CString)` | `boolean(CString)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.rc.Rc.ge` | `boolean(Rc<T>)` | `boolean(Rc<T>)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.string.RustString.ge` | `boolean(RustString)` | `boolean(RustString)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.sync.Arc.ge` | `boolean(Arc<T>)` | `boolean(Arc<T>)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecF32.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecF64.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF64)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecI16.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI16)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecI32.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI32)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecI64.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI64)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecI8.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI8)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecISize.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecISize)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecU16.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU16)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecU32.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU32)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecU64.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecU8.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.vec.VecUSize.ge` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.cmp.Ordering.ge` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.ffi.CStr.ge` | `boolean(CStr)` | `boolean(CStr)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.IpAddr.ge` | `boolean(IpAddr)` | `boolean(IpAddr)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.Ipv4Addr.ge` | `boolean(Ipv4Addr)` | `boolean(Ipv4Addr)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.Ipv6Addr.ge` | `boolean(Ipv6Addr)` | `boolean(Ipv6Addr)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.SocketAddr.ge` | `boolean(SocketAddr)` | `boolean(SocketAddr)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.SocketAddrV4.ge` | `boolean(SocketAddrV4)` | `boolean(SocketAddrV4)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.SocketAddrV6.ge` | `boolean(SocketAddrV6)` | `boolean(SocketAddrV6)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.ge` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.ge` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.ge` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
@@ -18087,6 +19865,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingU64.ge` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingU8.ge` | `boolean(WrappingU8)` | `boolean(WrappingU8)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.ge` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.option.Option.ge` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.panic.Location.ge` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.result.Result.ge` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.time.Duration.ge` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F32.ge` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F64.ge` | `boolean(double, double)` | `boolean(double, double)` | same |
@@ -18102,7 +19883,85 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U64.ge` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U8.ge` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.USize.ge` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.ffi.OsStr.ge` | `boolean(OsStr)` | `boolean(OsStr)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.ffi.OsString.ge` | `boolean(OsString)` | `boolean(OsString)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.io.ErrorKind.ge` | `boolean(ErrorKind)` | `boolean(ErrorKind)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.Component.ge` | `boolean(Component)` | `boolean(Component)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.Path.ge` | `boolean(Path)` | `boolean(Path)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.PathBuf.ge` | `boolean(PathBuf)` | `boolean(PathBuf)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.Prefix.ge` | `boolean(Prefix)` | `boolean(Prefix)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.path.PrefixComponent.ge` | `boolean(PrefixComponent)` | `boolean(PrefixComponent)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.time.Instant.ge` | `boolean(Instant)` | `boolean(Instant)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.time.SystemTime.ge` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.boxed.Box.gt` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.gt` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.gt` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.gt` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.gt` | `boolean(BTreeMapI8)` | `boolean(BTreeMapI8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.gt` | `boolean(BTreeMapISize)` | `boolean(BTreeMapISize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.gt` | `boolean(BTreeMapU16)` | `boolean(BTreeMapU16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.gt` | `boolean(BTreeMapU32)` | `boolean(BTreeMapU32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.gt` | `boolean(BTreeMapU64)` | `boolean(BTreeMapU64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.gt` | `boolean(BTreeMapU8)` | `boolean(BTreeMapU8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.gt` | `boolean(BTreeMapUSize)` | `boolean(BTreeMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.gt` | `boolean(BTreeSetI16)` | `boolean(BTreeSetI16)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.gt` | `boolean(BTreeSetI32)` | `boolean(BTreeSetI32)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.gt` | `boolean(BTreeSetI64)` | `boolean(BTreeSetI64)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.gt` | `boolean(BTreeSetI8)` | `boolean(BTreeSetI8)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.gt` | `boolean(BTreeSetISize)` | `boolean(BTreeSetISize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.gt` | `boolean(BTreeSetU16)` | `boolean(BTreeSetU16)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.gt` | `boolean(BTreeSetU32)` | `boolean(BTreeSetU32)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.gt` | `boolean(BTreeSetU64)` | `boolean(BTreeSetU64)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.gt` | `boolean(BTreeSetU8)` | `boolean(BTreeSetU8)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.gt` | `boolean(BTreeSetUSize)` | `boolean(BTreeSetUSize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.gt` | `boolean(LinkedListF32)` | `boolean(LinkedListF32)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.gt` | `boolean(LinkedListF64)` | `boolean(LinkedListF64)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.gt` | `boolean(LinkedListI16)` | `boolean(LinkedListI16)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.gt` | `boolean(LinkedListI32)` | `boolean(LinkedListI32)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.gt` | `boolean(LinkedListI64)` | `boolean(LinkedListI64)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.gt` | `boolean(LinkedListI8)` | `boolean(LinkedListI8)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.gt` | `boolean(LinkedListISize)` | `boolean(LinkedListISize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.gt` | `boolean(LinkedListU16)` | `boolean(LinkedListU16)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.gt` | `boolean(LinkedListU32)` | `boolean(LinkedListU32)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.gt` | `boolean(LinkedListU64)` | `boolean(LinkedListU64)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.gt` | `boolean(LinkedListU8)` | `boolean(LinkedListU8)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.gt` | `boolean(LinkedListUSize)` | `boolean(LinkedListUSize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.gt` | `boolean(VecDequeF32)` | `boolean(VecDequeF32)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.gt` | `boolean(VecDequeF64)` | `boolean(VecDequeF64)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.gt` | `boolean(VecDequeI16)` | `boolean(VecDequeI16)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.gt` | `boolean(VecDequeI32)` | `boolean(VecDequeI32)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.gt` | `boolean(VecDequeI64)` | `boolean(VecDequeI64)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.gt` | `boolean(VecDequeI8)` | `boolean(VecDequeI8)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.gt` | `boolean(VecDequeISize)` | `boolean(VecDequeISize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.gt` | `boolean(VecDequeU16)` | `boolean(VecDequeU16)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.gt` | `boolean(VecDequeU32)` | `boolean(VecDequeU32)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.gt` | `boolean(VecDequeU64)` | `boolean(VecDequeU64)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.gt` | `boolean(VecDequeU8)` | `boolean(VecDequeU8)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.gt` | `boolean(VecDequeUSize)` | `boolean(VecDequeUSize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.ffi.CString.gt` | `boolean(CString)` | `boolean(CString)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.rc.Rc.gt` | `boolean(Rc<T>)` | `boolean(Rc<T>)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.string.RustString.gt` | `boolean(RustString)` | `boolean(RustString)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.sync.Arc.gt` | `boolean(Arc<T>)` | `boolean(Arc<T>)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecF32.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecF64.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF64)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecI16.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI16)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecI32.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI32)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecI64.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI64)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecI8.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI8)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecISize.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecISize)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecU16.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU16)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecU32.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU32)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecU64.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecU8.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.vec.VecUSize.gt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.cmp.Ordering.gt` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.ffi.CStr.gt` | `boolean(CStr)` | `boolean(CStr)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.IpAddr.gt` | `boolean(IpAddr)` | `boolean(IpAddr)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.Ipv4Addr.gt` | `boolean(Ipv4Addr)` | `boolean(Ipv4Addr)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.Ipv6Addr.gt` | `boolean(Ipv6Addr)` | `boolean(Ipv6Addr)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.SocketAddr.gt` | `boolean(SocketAddr)` | `boolean(SocketAddr)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.SocketAddrV4.gt` | `boolean(SocketAddrV4)` | `boolean(SocketAddrV4)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.SocketAddrV6.gt` | `boolean(SocketAddrV6)` | `boolean(SocketAddrV6)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.gt` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.gt` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.gt` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
@@ -18139,6 +19998,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingU64.gt` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingU8.gt` | `boolean(WrappingU8)` | `boolean(WrappingU8)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.gt` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.option.Option.gt` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.panic.Location.gt` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.result.Result.gt` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.time.Duration.gt` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F32.gt` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F64.gt` | `boolean(double, double)` | `boolean(double, double)` | same |
@@ -18154,7 +20016,85 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U64.gt` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U8.gt` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.USize.gt` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.ffi.OsStr.gt` | `boolean(OsStr)` | `boolean(OsStr)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.ffi.OsString.gt` | `boolean(OsString)` | `boolean(OsString)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.io.ErrorKind.gt` | `boolean(ErrorKind)` | `boolean(ErrorKind)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.Component.gt` | `boolean(Component)` | `boolean(Component)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.Path.gt` | `boolean(Path)` | `boolean(Path)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.PathBuf.gt` | `boolean(PathBuf)` | `boolean(PathBuf)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.Prefix.gt` | `boolean(Prefix)` | `boolean(Prefix)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.path.PrefixComponent.gt` | `boolean(PrefixComponent)` | `boolean(PrefixComponent)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.time.Instant.gt` | `boolean(Instant)` | `boolean(Instant)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.time.SystemTime.gt` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.boxed.Box.le` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.le` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.le` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.le` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.le` | `boolean(BTreeMapI8)` | `boolean(BTreeMapI8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.le` | `boolean(BTreeMapISize)` | `boolean(BTreeMapISize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.le` | `boolean(BTreeMapU16)` | `boolean(BTreeMapU16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.le` | `boolean(BTreeMapU32)` | `boolean(BTreeMapU32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.le` | `boolean(BTreeMapU64)` | `boolean(BTreeMapU64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.le` | `boolean(BTreeMapU8)` | `boolean(BTreeMapU8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.le` | `boolean(BTreeMapUSize)` | `boolean(BTreeMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.le` | `boolean(BTreeSetI16)` | `boolean(BTreeSetI16)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.le` | `boolean(BTreeSetI32)` | `boolean(BTreeSetI32)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.le` | `boolean(BTreeSetI64)` | `boolean(BTreeSetI64)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.le` | `boolean(BTreeSetI8)` | `boolean(BTreeSetI8)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.le` | `boolean(BTreeSetISize)` | `boolean(BTreeSetISize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.le` | `boolean(BTreeSetU16)` | `boolean(BTreeSetU16)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.le` | `boolean(BTreeSetU32)` | `boolean(BTreeSetU32)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.le` | `boolean(BTreeSetU64)` | `boolean(BTreeSetU64)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.le` | `boolean(BTreeSetU8)` | `boolean(BTreeSetU8)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.le` | `boolean(BTreeSetUSize)` | `boolean(BTreeSetUSize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.le` | `boolean(LinkedListF32)` | `boolean(LinkedListF32)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.le` | `boolean(LinkedListF64)` | `boolean(LinkedListF64)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.le` | `boolean(LinkedListI16)` | `boolean(LinkedListI16)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.le` | `boolean(LinkedListI32)` | `boolean(LinkedListI32)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.le` | `boolean(LinkedListI64)` | `boolean(LinkedListI64)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.le` | `boolean(LinkedListI8)` | `boolean(LinkedListI8)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.le` | `boolean(LinkedListISize)` | `boolean(LinkedListISize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.le` | `boolean(LinkedListU16)` | `boolean(LinkedListU16)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.le` | `boolean(LinkedListU32)` | `boolean(LinkedListU32)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.le` | `boolean(LinkedListU64)` | `boolean(LinkedListU64)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.le` | `boolean(LinkedListU8)` | `boolean(LinkedListU8)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.le` | `boolean(LinkedListUSize)` | `boolean(LinkedListUSize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.le` | `boolean(VecDequeF32)` | `boolean(VecDequeF32)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.le` | `boolean(VecDequeF64)` | `boolean(VecDequeF64)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.le` | `boolean(VecDequeI16)` | `boolean(VecDequeI16)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.le` | `boolean(VecDequeI32)` | `boolean(VecDequeI32)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.le` | `boolean(VecDequeI64)` | `boolean(VecDequeI64)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.le` | `boolean(VecDequeI8)` | `boolean(VecDequeI8)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.le` | `boolean(VecDequeISize)` | `boolean(VecDequeISize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.le` | `boolean(VecDequeU16)` | `boolean(VecDequeU16)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.le` | `boolean(VecDequeU32)` | `boolean(VecDequeU32)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.le` | `boolean(VecDequeU64)` | `boolean(VecDequeU64)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.le` | `boolean(VecDequeU8)` | `boolean(VecDequeU8)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.le` | `boolean(VecDequeUSize)` | `boolean(VecDequeUSize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.ffi.CString.le` | `boolean(CString)` | `boolean(CString)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.rc.Rc.le` | `boolean(Rc<T>)` | `boolean(Rc<T>)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.string.RustString.le` | `boolean(RustString)` | `boolean(RustString)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.sync.Arc.le` | `boolean(Arc<T>)` | `boolean(Arc<T>)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecF32.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecF64.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF64)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecI16.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI16)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecI32.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI32)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecI64.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI64)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecI8.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI8)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecISize.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecISize)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecU16.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU16)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecU32.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU32)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecU64.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecU8.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.vec.VecUSize.le` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.cmp.Ordering.le` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.ffi.CStr.le` | `boolean(CStr)` | `boolean(CStr)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.IpAddr.le` | `boolean(IpAddr)` | `boolean(IpAddr)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.Ipv4Addr.le` | `boolean(Ipv4Addr)` | `boolean(Ipv4Addr)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.Ipv6Addr.le` | `boolean(Ipv6Addr)` | `boolean(Ipv6Addr)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.SocketAddr.le` | `boolean(SocketAddr)` | `boolean(SocketAddr)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.SocketAddrV4.le` | `boolean(SocketAddrV4)` | `boolean(SocketAddrV4)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.SocketAddrV6.le` | `boolean(SocketAddrV6)` | `boolean(SocketAddrV6)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.le` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.le` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.le` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
@@ -18191,6 +20131,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingU64.le` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingU8.le` | `boolean(WrappingU8)` | `boolean(WrappingU8)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.le` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.option.Option.le` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.panic.Location.le` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.result.Result.le` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.time.Duration.le` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F32.le` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F64.le` | `boolean(double, double)` | `boolean(double, double)` | same |
@@ -18206,7 +20149,85 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U64.le` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U8.le` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.USize.le` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.ffi.OsStr.le` | `boolean(OsStr)` | `boolean(OsStr)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.ffi.OsString.le` | `boolean(OsString)` | `boolean(OsString)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.io.ErrorKind.le` | `boolean(ErrorKind)` | `boolean(ErrorKind)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.Component.le` | `boolean(Component)` | `boolean(Component)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.Path.le` | `boolean(Path)` | `boolean(Path)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.PathBuf.le` | `boolean(PathBuf)` | `boolean(PathBuf)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.Prefix.le` | `boolean(Prefix)` | `boolean(Prefix)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.path.PrefixComponent.le` | `boolean(PrefixComponent)` | `boolean(PrefixComponent)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.time.Instant.le` | `boolean(Instant)` | `boolean(Instant)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.time.SystemTime.le` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.boxed.Box.lt` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.lt` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.lt` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.lt` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.lt` | `boolean(BTreeMapI8)` | `boolean(BTreeMapI8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.lt` | `boolean(BTreeMapISize)` | `boolean(BTreeMapISize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.lt` | `boolean(BTreeMapU16)` | `boolean(BTreeMapU16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.lt` | `boolean(BTreeMapU32)` | `boolean(BTreeMapU32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.lt` | `boolean(BTreeMapU64)` | `boolean(BTreeMapU64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.lt` | `boolean(BTreeMapU8)` | `boolean(BTreeMapU8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.lt` | `boolean(BTreeMapUSize)` | `boolean(BTreeMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.lt` | `boolean(BTreeSetI16)` | `boolean(BTreeSetI16)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.lt` | `boolean(BTreeSetI32)` | `boolean(BTreeSetI32)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.lt` | `boolean(BTreeSetI64)` | `boolean(BTreeSetI64)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.lt` | `boolean(BTreeSetI8)` | `boolean(BTreeSetI8)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.lt` | `boolean(BTreeSetISize)` | `boolean(BTreeSetISize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.lt` | `boolean(BTreeSetU16)` | `boolean(BTreeSetU16)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.lt` | `boolean(BTreeSetU32)` | `boolean(BTreeSetU32)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.lt` | `boolean(BTreeSetU64)` | `boolean(BTreeSetU64)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.lt` | `boolean(BTreeSetU8)` | `boolean(BTreeSetU8)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.lt` | `boolean(BTreeSetUSize)` | `boolean(BTreeSetUSize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.lt` | `boolean(LinkedListF32)` | `boolean(LinkedListF32)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.lt` | `boolean(LinkedListF64)` | `boolean(LinkedListF64)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.lt` | `boolean(LinkedListI16)` | `boolean(LinkedListI16)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.lt` | `boolean(LinkedListI32)` | `boolean(LinkedListI32)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.lt` | `boolean(LinkedListI64)` | `boolean(LinkedListI64)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.lt` | `boolean(LinkedListI8)` | `boolean(LinkedListI8)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.lt` | `boolean(LinkedListISize)` | `boolean(LinkedListISize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.lt` | `boolean(LinkedListU16)` | `boolean(LinkedListU16)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.lt` | `boolean(LinkedListU32)` | `boolean(LinkedListU32)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.lt` | `boolean(LinkedListU64)` | `boolean(LinkedListU64)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.lt` | `boolean(LinkedListU8)` | `boolean(LinkedListU8)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.lt` | `boolean(LinkedListUSize)` | `boolean(LinkedListUSize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.lt` | `boolean(VecDequeF32)` | `boolean(VecDequeF32)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.lt` | `boolean(VecDequeF64)` | `boolean(VecDequeF64)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.lt` | `boolean(VecDequeI16)` | `boolean(VecDequeI16)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.lt` | `boolean(VecDequeI32)` | `boolean(VecDequeI32)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.lt` | `boolean(VecDequeI64)` | `boolean(VecDequeI64)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.lt` | `boolean(VecDequeI8)` | `boolean(VecDequeI8)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.lt` | `boolean(VecDequeISize)` | `boolean(VecDequeISize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.lt` | `boolean(VecDequeU16)` | `boolean(VecDequeU16)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.lt` | `boolean(VecDequeU32)` | `boolean(VecDequeU32)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.lt` | `boolean(VecDequeU64)` | `boolean(VecDequeU64)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.lt` | `boolean(VecDequeU8)` | `boolean(VecDequeU8)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.lt` | `boolean(VecDequeUSize)` | `boolean(VecDequeUSize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.ffi.CString.lt` | `boolean(CString)` | `boolean(CString)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.rc.Rc.lt` | `boolean(Rc<T>)` | `boolean(Rc<T>)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.string.RustString.lt` | `boolean(RustString)` | `boolean(RustString)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.sync.Arc.lt` | `boolean(Arc<T>)` | `boolean(Arc<T>)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecF32.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF32)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecF64.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecF64)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecI16.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI16)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecI32.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI32)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecI64.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI64)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecI8.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecI8)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecISize.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecISize)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecU16.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU16)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecU32.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU32)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecU64.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecU8.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.vec.VecUSize.lt` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.cmp.Ordering.lt` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.ffi.CStr.lt` | `boolean(CStr)` | `boolean(CStr)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.IpAddr.lt` | `boolean(IpAddr)` | `boolean(IpAddr)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.Ipv4Addr.lt` | `boolean(Ipv4Addr)` | `boolean(Ipv4Addr)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.Ipv6Addr.lt` | `boolean(Ipv6Addr)` | `boolean(Ipv6Addr)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.SocketAddr.lt` | `boolean(SocketAddr)` | `boolean(SocketAddr)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.SocketAddrV4.lt` | `boolean(SocketAddrV4)` | `boolean(SocketAddrV4)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.SocketAddrV6.lt` | `boolean(SocketAddrV6)` | `boolean(SocketAddrV6)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.lt` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.lt` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.lt` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
@@ -18243,6 +20264,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingU64.lt` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingU8.lt` | `boolean(WrappingU8)` | `boolean(WrappingU8)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.lt` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.option.Option.lt` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.panic.Location.lt` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.result.Result.lt` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.time.Duration.lt` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F32.lt` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F64.lt` | `boolean(double, double)` | `boolean(double, double)` | same |
@@ -18258,7 +20282,85 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U64.lt` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U8.lt` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.USize.lt` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.ffi.OsStr.lt` | `boolean(OsStr)` | `boolean(OsStr)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.ffi.OsString.lt` | `boolean(OsString)` | `boolean(OsString)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.io.ErrorKind.lt` | `boolean(ErrorKind)` | `boolean(ErrorKind)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.Component.lt` | `boolean(Component)` | `boolean(Component)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.Path.lt` | `boolean(Path)` | `boolean(Path)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.PathBuf.lt` | `boolean(PathBuf)` | `boolean(PathBuf)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.Prefix.lt` | `boolean(Prefix)` | `boolean(Prefix)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.path.PrefixComponent.lt` | `boolean(PrefixComponent)` | `boolean(PrefixComponent)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.time.Instant.lt` | `boolean(Instant)` | `boolean(Instant)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.time.SystemTime.lt` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.boxed.Box.partialCmp` | `Option<Ordering>(Box<T>)` | `Option<Ordering>(Box<T>)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.partialCmp` | `Option<Ordering>(BTreeMapI16)` | `Option<Ordering>(BTreeMapI16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.partialCmp` | `Option<Ordering>(BTreeMapI32)` | `Option<Ordering>(BTreeMapI32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.partialCmp` | `Option<Ordering>(BTreeMapI64)` | `Option<Ordering>(BTreeMapI64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.partialCmp` | `Option<Ordering>(BTreeMapI8)` | `Option<Ordering>(BTreeMapI8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.partialCmp` | `Option<Ordering>(BTreeMapISize)` | `Option<Ordering>(BTreeMapISize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.partialCmp` | `Option<Ordering>(BTreeMapU16)` | `Option<Ordering>(BTreeMapU16<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.partialCmp` | `Option<Ordering>(BTreeMapU32)` | `Option<Ordering>(BTreeMapU32<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.partialCmp` | `Option<Ordering>(BTreeMapU64)` | `Option<Ordering>(BTreeMapU64<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.partialCmp` | `Option<Ordering>(BTreeMapU8)` | `Option<Ordering>(BTreeMapU8<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.partialCmp` | `Option<Ordering>(BTreeMapUSize)` | `Option<Ordering>(BTreeMapUSize<V>)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.partialCmp` | `Option<Ordering>(BTreeSetI16)` | `Option<Ordering>(BTreeSetI16)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.partialCmp` | `Option<Ordering>(BTreeSetI32)` | `Option<Ordering>(BTreeSetI32)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.partialCmp` | `Option<Ordering>(BTreeSetI64)` | `Option<Ordering>(BTreeSetI64)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.partialCmp` | `Option<Ordering>(BTreeSetI8)` | `Option<Ordering>(BTreeSetI8)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.partialCmp` | `Option<Ordering>(BTreeSetISize)` | `Option<Ordering>(BTreeSetISize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.partialCmp` | `Option<Ordering>(BTreeSetU16)` | `Option<Ordering>(BTreeSetU16)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.partialCmp` | `Option<Ordering>(BTreeSetU32)` | `Option<Ordering>(BTreeSetU32)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.partialCmp` | `Option<Ordering>(BTreeSetU64)` | `Option<Ordering>(BTreeSetU64)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.partialCmp` | `Option<Ordering>(BTreeSetU8)` | `Option<Ordering>(BTreeSetU8)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.partialCmp` | `Option<Ordering>(BTreeSetUSize)` | `Option<Ordering>(BTreeSetUSize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.partialCmp` | `Option<Ordering>(LinkedListF32)` | `Option<Ordering>(LinkedListF32)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.partialCmp` | `Option<Ordering>(LinkedListF64)` | `Option<Ordering>(LinkedListF64)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.partialCmp` | `Option<Ordering>(LinkedListI16)` | `Option<Ordering>(LinkedListI16)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.partialCmp` | `Option<Ordering>(LinkedListI32)` | `Option<Ordering>(LinkedListI32)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.partialCmp` | `Option<Ordering>(LinkedListI64)` | `Option<Ordering>(LinkedListI64)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.partialCmp` | `Option<Ordering>(LinkedListI8)` | `Option<Ordering>(LinkedListI8)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.partialCmp` | `Option<Ordering>(LinkedListISize)` | `Option<Ordering>(LinkedListISize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.partialCmp` | `Option<Ordering>(LinkedListU16)` | `Option<Ordering>(LinkedListU16)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.partialCmp` | `Option<Ordering>(LinkedListU32)` | `Option<Ordering>(LinkedListU32)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.partialCmp` | `Option<Ordering>(LinkedListU64)` | `Option<Ordering>(LinkedListU64)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.partialCmp` | `Option<Ordering>(LinkedListU8)` | `Option<Ordering>(LinkedListU8)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.partialCmp` | `Option<Ordering>(LinkedListUSize)` | `Option<Ordering>(LinkedListUSize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.partialCmp` | `Option<Ordering>(VecDequeF32)` | `Option<Ordering>(VecDequeF32)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.partialCmp` | `Option<Ordering>(VecDequeF64)` | `Option<Ordering>(VecDequeF64)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.partialCmp` | `Option<Ordering>(VecDequeI16)` | `Option<Ordering>(VecDequeI16)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.partialCmp` | `Option<Ordering>(VecDequeI32)` | `Option<Ordering>(VecDequeI32)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.partialCmp` | `Option<Ordering>(VecDequeI64)` | `Option<Ordering>(VecDequeI64)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.partialCmp` | `Option<Ordering>(VecDequeI8)` | `Option<Ordering>(VecDequeI8)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.partialCmp` | `Option<Ordering>(VecDequeISize)` | `Option<Ordering>(VecDequeISize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.partialCmp` | `Option<Ordering>(VecDequeU16)` | `Option<Ordering>(VecDequeU16)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.partialCmp` | `Option<Ordering>(VecDequeU32)` | `Option<Ordering>(VecDequeU32)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.partialCmp` | `Option<Ordering>(VecDequeU64)` | `Option<Ordering>(VecDequeU64)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.partialCmp` | `Option<Ordering>(VecDequeU8)` | `Option<Ordering>(VecDequeU8)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.partialCmp` | `Option<Ordering>(VecDequeUSize)` | `Option<Ordering>(VecDequeUSize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.ffi.CString.partialCmp` | `Option<Ordering>(CString)` | `Option<Ordering>(CString)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.rc.Rc.partialCmp` | `Option<Ordering>(Rc<T>)` | `Option<Ordering>(Rc<T>)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.string.RustString.partialCmp` | `Option<Ordering>(RustString)` | `Option<Ordering>(RustString)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.sync.Arc.partialCmp` | `Option<Ordering>(Arc<T>)` | `Option<Ordering>(Arc<T>)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecF32.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecF32)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecF64.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecF64)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecI16.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecI16)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecI32.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecI32)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecI64.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecI64)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecI8.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecI8)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecISize.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecISize)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecU16.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecU16)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecU32.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecU32)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecU64.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecU64)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecU8.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecU8)` | differs, stated |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.vec.VecUSize.partialCmp` | `no rule: Vec: no Java class is tagged for this Rust type` | `Option<Ordering>(VecUSize)` | differs, stated |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.cmp.Ordering.partialCmp` | `Option<Ordering>(Ordering)` | `Option<Ordering>(Ordering)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.ffi.CStr.partialCmp` | `Option<Ordering>(CStr)` | `Option<Ordering>(CStr)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.IpAddr.partialCmp` | `Option<Ordering>(IpAddr)` | `Option<Ordering>(IpAddr)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.Ipv4Addr.partialCmp` | `Option<Ordering>(Ipv4Addr)` | `Option<Ordering>(Ipv4Addr)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.Ipv6Addr.partialCmp` | `Option<Ordering>(Ipv6Addr)` | `Option<Ordering>(Ipv6Addr)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.SocketAddr.partialCmp` | `Option<Ordering>(SocketAddr)` | `Option<Ordering>(SocketAddr)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.SocketAddrV4.partialCmp` | `Option<Ordering>(SocketAddrV4)` | `Option<Ordering>(SocketAddrV4)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.SocketAddrV6.partialCmp` | `Option<Ordering>(SocketAddrV6)` | `Option<Ordering>(SocketAddrV6)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.partialCmp` | `Option<Ordering>(NonZeroI128)` | `Option<Ordering>(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.partialCmp` | `Option<Ordering>(NonZeroI16)` | `Option<Ordering>(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.nonzero.NonZeroI32.partialCmp` | `Option<Ordering>(NonZeroI32)` | `Option<Ordering>(NonZeroI32)` | same |
@@ -18295,6 +20397,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU64.partialCmp` | `Option<Ordering>(WrappingU64)` | `Option<Ordering>(WrappingU64)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.partialCmp` | `Option<Ordering>(WrappingU8)` | `Option<Ordering>(WrappingU8)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.partialCmp` | `Option<Ordering>(WrappingUSize)` | `Option<Ordering>(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.option.Option.partialCmp` | `Option<Ordering>(Option<T>)` | `Option<Ordering>(Option<T>)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.panic.Location.partialCmp` | `Option<Ordering>(Location)` | `Option<Ordering>(Location)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.result.Result.partialCmp` | `Option<Ordering>(Result<T, E>)` | `Option<Ordering>(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.time.Duration.partialCmp` | `Option<Ordering>(Duration)` | `Option<Ordering>(Duration)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F32.partialCmp` | `Option<Ordering>(float, float)` | `Option<Ordering>(float, float)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F64.partialCmp` | `Option<Ordering>(double, double)` | `Option<Ordering>(double, double)` | same |
@@ -18310,6 +20415,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U64.partialCmp` | `Option<Ordering>(long, long)` | `Option<Ordering>(long, long)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U8.partialCmp` | `Option<Ordering>(byte, byte)` | `Option<Ordering>(byte, byte)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.USize.partialCmp` | `Option<Ordering>(long, long)` | `Option<Ordering>(long, long)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.ffi.OsStr.partialCmp` | `Option<Ordering>(OsStr)` | `Option<Ordering>(OsStr)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.ffi.OsString.partialCmp` | `Option<Ordering>(OsString)` | `Option<Ordering>(OsString)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.io.ErrorKind.partialCmp` | `Option<Ordering>(ErrorKind)` | `Option<Ordering>(ErrorKind)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.Component.partialCmp` | `Option<Ordering>(Component)` | `Option<Ordering>(Component)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.Path.partialCmp` | `Option<Ordering>(Path)` | `Option<Ordering>(Path)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.PathBuf.partialCmp` | `Option<Ordering>(PathBuf)` | `Option<Ordering>(PathBuf)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.Prefix.partialCmp` | `Option<Ordering>(Prefix)` | `Option<Ordering>(Prefix)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.path.PrefixComponent.partialCmp` | `Option<Ordering>(PrefixComponent)` | `Option<Ordering>(PrefixComponent)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.time.Instant.partialCmp` | `Option<Ordering>(Instant)` | `Option<Ordering>(Instant)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.std.time.SystemTime.partialCmp` | `Option<Ordering>(SystemTime)` | `Option<Ordering>(SystemTime)` | same |
 | `core::cmp::max` | `dev.rjc.rust.core.cmp.Cmp.max` | `T(T, T)` | `T(T, T)` | same |
 | `core::cmp::max_by` | `dev.rjc.rust.core.cmp.Cmp.maxBy` | `T(T, T, BiFunction<T, T, Ordering>)` | `T(T, T, BiFunction<T,T,Ordering>)` | same |
 | `core::cmp::max_by_key` | `dev.rjc.rust.core.cmp.Cmp.maxByKey` | `T(T, T, Function<T, K>)` | `T(T, T, Function<T,K>)` | same |
@@ -18545,7 +20660,62 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.tryFromU128` | `Result<Long, TryFromIntError>(U128)` | `Result<Long,TryFromIntError>(U128)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.tryFromU32` | `Result<Long, TryFromIntError>(int)` | `Result<Long,TryFromIntError>(int)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.tryFromU64` | `Result<Long, TryFromIntError>(long)` | `Result<Long,TryFromIntError>(long)` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.default_` | `BinaryHeapI16()` | `BinaryHeapI16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.default_` | `BinaryHeapI32()` | `BinaryHeapI32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.default_` | `BinaryHeapI64()` | `BinaryHeapI64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8.default_` | `BinaryHeapI8()` | `BinaryHeapI8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize.default_` | `BinaryHeapISize()` | `BinaryHeapISize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16.default_` | `BinaryHeapU16()` | `BinaryHeapU16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32.default_` | `BinaryHeapU32()` | `BinaryHeapU32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64.default_` | `BinaryHeapU64()` | `BinaryHeapU64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8.default_` | `BinaryHeapU8()` | `BinaryHeapU8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize.default_` | `BinaryHeapUSize()` | `BinaryHeapUSize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.default_` | `BTreeMapI16()` | `BTreeMapI16<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.default_` | `BTreeMapI32()` | `BTreeMapI32<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.default_` | `BTreeMapI64()` | `BTreeMapI64<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8.default_` | `BTreeMapI8()` | `BTreeMapI8<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize.default_` | `BTreeMapISize()` | `BTreeMapISize<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16.default_` | `BTreeMapU16()` | `BTreeMapU16<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32.default_` | `BTreeMapU32()` | `BTreeMapU32<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.default_` | `BTreeMapU64()` | `BTreeMapU64<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.default_` | `BTreeMapU8()` | `BTreeMapU8<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.default_` | `BTreeMapUSize()` | `BTreeMapUSize<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.default_` | `BTreeSetI16()` | `BTreeSetI16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.default_` | `BTreeSetI32()` | `BTreeSetI32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.default_` | `BTreeSetI64()` | `BTreeSetI64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.default_` | `BTreeSetI8()` | `BTreeSetI8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.default_` | `BTreeSetISize()` | `BTreeSetISize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.default_` | `BTreeSetU16()` | `BTreeSetU16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.default_` | `BTreeSetU32()` | `BTreeSetU32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.default_` | `BTreeSetU64()` | `BTreeSetU64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.default_` | `BTreeSetU8()` | `BTreeSetU8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.default_` | `BTreeSetUSize()` | `BTreeSetUSize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF32.default_` | `LinkedListF32()` | `LinkedListF32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListF64.default_` | `LinkedListF64()` | `LinkedListF64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI16.default_` | `LinkedListI16()` | `LinkedListI16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI32.default_` | `LinkedListI32()` | `LinkedListI32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI64.default_` | `LinkedListI64()` | `LinkedListI64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListI8.default_` | `LinkedListI8()` | `LinkedListI8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListISize.default_` | `LinkedListISize()` | `LinkedListISize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU16.default_` | `LinkedListU16()` | `LinkedListU16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU32.default_` | `LinkedListU32()` | `LinkedListU32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU64.default_` | `LinkedListU64()` | `LinkedListU64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListU8.default_` | `LinkedListU8()` | `LinkedListU8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize.default_` | `LinkedListUSize()` | `LinkedListUSize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32.default_` | `VecDequeF32()` | `VecDequeF32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64.default_` | `VecDequeF64()` | `VecDequeF64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16.default_` | `VecDequeI16()` | `VecDequeI16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32.default_` | `VecDequeI32()` | `VecDequeI32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64.default_` | `VecDequeI64()` | `VecDequeI64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8.default_` | `VecDequeI8()` | `VecDequeI8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize.default_` | `VecDequeISize()` | `VecDequeISize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16.default_` | `VecDequeU16()` | `VecDequeU16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32.default_` | `VecDequeU32()` | `VecDequeU32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.default_` | `VecDequeU64()` | `VecDequeU64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.default_` | `VecDequeU8()` | `VecDequeU8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.default_` | `VecDequeUSize()` | `VecDequeUSize()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.ffi.CString.default_` | `CString()` | `CString()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.string.RustString.default_` | `RustString()` | `RustString()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecF32.default_` | `VecF32()` | `VecF32()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecF64.default_` | `VecF64()` | `VecF64()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecI16.default_` | `VecI16()` | `VecI16()` | same |
@@ -18593,6 +20763,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.range.RangeU64.default_` | `RangeU64()` | `RangeU64()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.range.RangeU8.default_` | `RangeU8()` | `RangeU8()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.range.RangeUSize.default_` | `RangeUSize()` | `RangeUSize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.core.option.Option.default_` | `Option<T>()` | `Option<T>()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.time.Duration.default_` | `Duration()` | `Duration()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.F32.default_` | `float()` | `float()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.F64.default_` | `double()` | `double()` | same |
@@ -18608,6 +20779,26 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | `long()` | `long()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | `byte()` | `byte()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | `long()` | `long()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.default_` | `HashMapI16()` | `HashMapI16<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.default_` | `HashMapI32()` | `HashMapI32<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.default_` | `HashMapI64()` | `HashMapI64<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.default_` | `HashMapI8()` | `HashMapI8<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.default_` | `HashMapISize()` | `HashMapISize<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.default_` | `HashMapU16()` | `HashMapU16<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.default_` | `HashMapU32()` | `HashMapU32<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.default_` | `HashMapU64()` | `HashMapU64<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.default_` | `HashMapU8()` | `HashMapU8<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.default_` | `HashMapUSize()` | `HashMapUSize<V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.default_` | `HashSetI16()` | `HashSetI16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.default_` | `HashSetI32()` | `HashSetI32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.default_` | `HashSetI64()` | `HashSetI64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.default_` | `HashSetI8()` | `HashSetI8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.default_` | `HashSetISize()` | `HashSetISize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.default_` | `HashSetU16()` | `HashSetU16()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.default_` | `HashSetU32()` | `HashSetU32()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.default_` | `HashSetU64()` | `HashSetU64()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.default_` | `HashSetU8()` | `HashSetU8()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.default_` | `HashSetUSize()` | `HashSetUSize()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.std.process.ExitCode.default_` | `ExitCode()` | `ExitCode()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.std.process.ExitStatus.default_` | `ExitStatus()` | `ExitStatus()` | same |
 | `core::error::Error::source` | `dev.rjc.rust.std.io.IoError.source` | `no rule: dyn Error + 'static: trait object` | `Option<Object>()` | differs, stated |

@@ -56,4 +56,12 @@ public final class FromBytesWithNulError {
     public FromBytesWithNulError clone() {
         return this;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::ffi::FromBytesWithNulError")
+    public boolean ne(FromBytesWithNulError other) {
+        return !eq(other);
+    }
 }

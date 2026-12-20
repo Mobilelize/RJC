@@ -117,6 +117,7 @@ public final class RustItems {
         if (left instanceof Box && right instanceof Box) return partialCompare(((Box<?>) left).asRef(), ((Box<?>) right).asRef());
         if (left instanceof Rc && right instanceof Rc) return partialCompare(((Rc<?>) left).asRef(), ((Rc<?>) right).asRef());
         if (left instanceof Arc && right instanceof Arc) return partialCompare(((Arc<?>) left).asRef(), ((Arc<?>) right).asRef());
+        if (left instanceof RustOrder && right != null && left.getClass() == right.getClass()) return RustOrder.code(((RustOrder) left).partialCmp(right));
         if (left instanceof Comparable) return Integer.signum(((Comparable) left).compareTo(right));
         throw new IllegalArgumentException("no order for " + (left == null ? "null" : left.getClass().getName()));
     }

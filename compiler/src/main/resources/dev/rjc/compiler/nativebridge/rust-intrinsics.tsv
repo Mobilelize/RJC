@@ -11587,3 +11587,954 @@ dev.rjc.rust.alloc.vec.VecExtractIf	sizeHint	0	true	true	NONE	__rjc_iterator_siz
 dev.rjc.rust.alloc.vec.VecSplice	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
 dev.rjc.rust.core.slice.Windows	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
 dev.rjc.rust.core.iter.adapters.Zip	sizeHint	0	true	true	NONE	__rjc_iterator_sizehint	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	clone	0	true	true	NONE	__rjc_value_clone	#[inline]\nfn __rjc_value_clone<T: Clone>(a0: &T) -> Result<T, JavaFault> {\n    __rjc_catch(move || a0.clone())\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	eq	1	true	true	NONE	__rjc_value_eq	#[inline]\nfn __rjc_value_eq<T: PartialEq>(a0: &T, a1: &T) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.eq(a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	ne	1	true	true	NONE	__rjc_value_ne	#[inline]\nfn __rjc_value_ne<T: PartialEq>(a0: &T, a1: &T) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.ne(a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	cmp	1	true	true	NONE	__rjc_value_cmp	#[inline]\nfn __rjc_value_cmp<T: Ord>(a0: &T, a1: &T) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || a0.cmp(a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	#[inline]\nfn __rjc_value_partial_cmp<T: PartialOrd>(a0: &T, a1: &T) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || a0.partial_cmp(a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	lt	1	true	true	NONE	__rjc_value_lt	#[inline]\nfn __rjc_value_lt<T: PartialOrd>(a0: &T, a1: &T) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.lt(a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	gt	1	true	true	NONE	__rjc_value_gt	#[inline]\nfn __rjc_value_gt<T: PartialOrd>(a0: &T, a1: &T) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.gt(a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	le	1	true	true	NONE	__rjc_value_le	#[inline]\nfn __rjc_value_le<T: PartialOrd>(a0: &T, a1: &T) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.le(a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	ge	1	true	true	NONE	__rjc_value_ge	#[inline]\nfn __rjc_value_ge<T: PartialOrd>(a0: &T, a1: &T) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.ge(a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16	default_	0	false	false	NONE	__rjc_btreemapi16_default	#[inline]\nfn __rjc_btreemapi16_default<V>() -> std::collections::BTreeMap<i16, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32	default_	0	false	false	NONE	__rjc_btreemapi32_default	#[inline]\nfn __rjc_btreemapi32_default<V>() -> std::collections::BTreeMap<i32, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64	default_	0	false	false	NONE	__rjc_btreemapi64_default	#[inline]\nfn __rjc_btreemapi64_default<V>() -> std::collections::BTreeMap<i64, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapI8	default_	0	false	false	NONE	__rjc_btreemapi8_default	#[inline]\nfn __rjc_btreemapi8_default<V>() -> std::collections::BTreeMap<i8, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapISize	default_	0	false	false	NONE	__rjc_btreemapisize_default	#[inline]\nfn __rjc_btreemapisize_default<V>() -> std::collections::BTreeMap<isize, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU16	default_	0	false	false	NONE	__rjc_btreemapu16_default	#[inline]\nfn __rjc_btreemapu16_default<V>() -> std::collections::BTreeMap<u16, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU32	default_	0	false	false	NONE	__rjc_btreemapu32_default	#[inline]\nfn __rjc_btreemapu32_default<V>() -> std::collections::BTreeMap<u32, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64	default_	0	false	false	NONE	__rjc_btreemapu64_default	#[inline]\nfn __rjc_btreemapu64_default<V>() -> std::collections::BTreeMap<u64, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8	default_	0	false	false	NONE	__rjc_btreemapu8_default	#[inline]\nfn __rjc_btreemapu8_default<V>() -> std::collections::BTreeMap<u8, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize	default_	0	false	false	NONE	__rjc_btreemapusize_default	#[inline]\nfn __rjc_btreemapusize_default<V>() -> std::collections::BTreeMap<usize, V> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	max	1	true	true	ALL	__rjc_value_max	#[inline]\nfn __rjc_value_max<T: Ord>(a0: T, a1: T) -> Result<T, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	min	1	true	true	ALL	__rjc_value_min	#[inline]\nfn __rjc_value_min<T: Ord>(a0: T, a1: T) -> Result<T, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	clamp	2	true	true	ALL	__rjc_value_clamp	#[inline]\nfn __rjc_value_clamp<T: Ord>(a0: T, a1: T, a2: T) -> Result<T, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16	default_	0	false	false	NONE	__rjc_btreeseti16_default	#[inline]\nfn __rjc_btreeseti16_default() -> std::collections::BTreeSet<i16> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32	default_	0	false	false	NONE	__rjc_btreeseti32_default	#[inline]\nfn __rjc_btreeseti32_default() -> std::collections::BTreeSet<i32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64	default_	0	false	false	NONE	__rjc_btreeseti64_default	#[inline]\nfn __rjc_btreeseti64_default() -> std::collections::BTreeSet<i64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8	default_	0	false	false	NONE	__rjc_btreeseti8_default	#[inline]\nfn __rjc_btreeseti8_default() -> std::collections::BTreeSet<i8> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize	default_	0	false	false	NONE	__rjc_btreesetisize_default	#[inline]\nfn __rjc_btreesetisize_default() -> std::collections::BTreeSet<isize> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16	default_	0	false	false	NONE	__rjc_btreesetu16_default	#[inline]\nfn __rjc_btreesetu16_default() -> std::collections::BTreeSet<u16> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32	default_	0	false	false	NONE	__rjc_btreesetu32_default	#[inline]\nfn __rjc_btreesetu32_default() -> std::collections::BTreeSet<u32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64	default_	0	false	false	NONE	__rjc_btreesetu64_default	#[inline]\nfn __rjc_btreesetu64_default() -> std::collections::BTreeSet<u64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8	default_	0	false	false	NONE	__rjc_btreesetu8_default	#[inline]\nfn __rjc_btreesetu8_default() -> std::collections::BTreeSet<u8> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize	default_	0	false	false	NONE	__rjc_btreesetusize_default	#[inline]\nfn __rjc_btreesetusize_default() -> std::collections::BTreeSet<usize> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16	default_	0	false	false	NONE	__rjc_binaryheapi16_default	#[inline]\nfn __rjc_binaryheapi16_default() -> std::collections::BinaryHeap<i16> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32	default_	0	false	false	NONE	__rjc_binaryheapi32_default	#[inline]\nfn __rjc_binaryheapi32_default() -> std::collections::BinaryHeap<i32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64	default_	0	false	false	NONE	__rjc_binaryheapi64_default	#[inline]\nfn __rjc_binaryheapi64_default() -> std::collections::BinaryHeap<i64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI8	default_	0	false	false	NONE	__rjc_binaryheapi8_default	#[inline]\nfn __rjc_binaryheapi8_default() -> std::collections::BinaryHeap<i8> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapISize	default_	0	false	false	NONE	__rjc_binaryheapisize_default	#[inline]\nfn __rjc_binaryheapisize_default() -> std::collections::BinaryHeap<isize> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU16	default_	0	false	false	NONE	__rjc_binaryheapu16_default	#[inline]\nfn __rjc_binaryheapu16_default() -> std::collections::BinaryHeap<u16> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU32	default_	0	false	false	NONE	__rjc_binaryheapu32_default	#[inline]\nfn __rjc_binaryheapu32_default() -> std::collections::BinaryHeap<u32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU64	default_	0	false	false	NONE	__rjc_binaryheapu64_default	#[inline]\nfn __rjc_binaryheapu64_default() -> std::collections::BinaryHeap<u64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapU8	default_	0	false	false	NONE	__rjc_binaryheapu8_default	#[inline]\nfn __rjc_binaryheapu8_default() -> std::collections::BinaryHeap<u8> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapUSize	default_	0	false	false	NONE	__rjc_binaryheapusize_default	#[inline]\nfn __rjc_binaryheapusize_default() -> std::collections::BinaryHeap<usize> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapI16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapI16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapI16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapI16	default_	0	false	false	NONE	__rjc_hashmapi16_default	#[inline]\nfn __rjc_hashmapi16_default<V>() -> std::collections::HashMap<i16, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapI32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapI32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapI32	default_	0	false	false	NONE	__rjc_hashmapi32_default	#[inline]\nfn __rjc_hashmapi32_default<V>() -> std::collections::HashMap<i32, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapI64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapI64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapI64	default_	0	false	false	NONE	__rjc_hashmapi64_default	#[inline]\nfn __rjc_hashmapi64_default<V>() -> std::collections::HashMap<i64, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapI8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapI8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapI8	default_	0	false	false	NONE	__rjc_hashmapi8_default	#[inline]\nfn __rjc_hashmapi8_default<V>() -> std::collections::HashMap<i8, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapISize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapISize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapISize	default_	0	false	false	NONE	__rjc_hashmapisize_default	#[inline]\nfn __rjc_hashmapisize_default<V>() -> std::collections::HashMap<isize, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapU16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapU16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapU16	default_	0	false	false	NONE	__rjc_hashmapu16_default	#[inline]\nfn __rjc_hashmapu16_default<V>() -> std::collections::HashMap<u16, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapU32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapU32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapU32	default_	0	false	false	NONE	__rjc_hashmapu32_default	#[inline]\nfn __rjc_hashmapu32_default<V>() -> std::collections::HashMap<u32, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapU64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapU64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapU64	default_	0	false	false	NONE	__rjc_hashmapu64_default	#[inline]\nfn __rjc_hashmapu64_default<V>() -> std::collections::HashMap<u64, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapU8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapU8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapU8	default_	0	false	false	NONE	__rjc_hashmapu8_default	#[inline]\nfn __rjc_hashmapu8_default<V>() -> std::collections::HashMap<u8, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_map.HashMapUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_map.HashMapUSize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_map.HashMapUSize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_map.HashMapUSize	default_	0	false	false	NONE	__rjc_hashmapusize_default	#[inline]\nfn __rjc_hashmapusize_default<V>() -> std::collections::HashMap<usize, V> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetI16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetI16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetI16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetI16	default_	0	false	false	NONE	__rjc_hashseti16_default	#[inline]\nfn __rjc_hashseti16_default() -> std::collections::HashSet<i16> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetI32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetI32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetI32	default_	0	false	false	NONE	__rjc_hashseti32_default	#[inline]\nfn __rjc_hashseti32_default() -> std::collections::HashSet<i32> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetI64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetI64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetI64	default_	0	false	false	NONE	__rjc_hashseti64_default	#[inline]\nfn __rjc_hashseti64_default() -> std::collections::HashSet<i64> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetI8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetI8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetI8	default_	0	false	false	NONE	__rjc_hashseti8_default	#[inline]\nfn __rjc_hashseti8_default() -> std::collections::HashSet<i8> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetISize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetISize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetISize	default_	0	false	false	NONE	__rjc_hashsetisize_default	#[inline]\nfn __rjc_hashsetisize_default() -> std::collections::HashSet<isize> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetU16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetU16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetU16	default_	0	false	false	NONE	__rjc_hashsetu16_default	#[inline]\nfn __rjc_hashsetu16_default() -> std::collections::HashSet<u16> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetU32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetU32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetU32	default_	0	false	false	NONE	__rjc_hashsetu32_default	#[inline]\nfn __rjc_hashsetu32_default() -> std::collections::HashSet<u32> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetU64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetU64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetU64	default_	0	false	false	NONE	__rjc_hashsetu64_default	#[inline]\nfn __rjc_hashsetu64_default() -> std::collections::HashSet<u64> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetU8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetU8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetU8	default_	0	false	false	NONE	__rjc_hashsetu8_default	#[inline]\nfn __rjc_hashsetu8_default() -> std::collections::HashSet<u8> {\n    Default::default()\n}\n
+dev.rjc.rust.std.collections.hash_set.HashSetUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.std.collections.hash_set.HashSetUSize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.std.collections.hash_set.HashSetUSize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.std.collections.hash_set.HashSetUSize	default_	0	false	false	NONE	__rjc_hashsetusize_default	#[inline]\nfn __rjc_hashsetusize_default() -> std::collections::HashSet<usize> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF32	default_	0	false	false	NONE	__rjc_linkedlistf32_default	#[inline]\nfn __rjc_linkedlistf32_default() -> std::collections::LinkedList<f32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListF64	default_	0	false	false	NONE	__rjc_linkedlistf64_default	#[inline]\nfn __rjc_linkedlistf64_default() -> std::collections::LinkedList<f64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI16	default_	0	false	false	NONE	__rjc_linkedlisti16_default	#[inline]\nfn __rjc_linkedlisti16_default() -> std::collections::LinkedList<i16> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI32	default_	0	false	false	NONE	__rjc_linkedlisti32_default	#[inline]\nfn __rjc_linkedlisti32_default() -> std::collections::LinkedList<i32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI64	default_	0	false	false	NONE	__rjc_linkedlisti64_default	#[inline]\nfn __rjc_linkedlisti64_default() -> std::collections::LinkedList<i64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListI8	default_	0	false	false	NONE	__rjc_linkedlisti8_default	#[inline]\nfn __rjc_linkedlisti8_default() -> std::collections::LinkedList<i8> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListISize	default_	0	false	false	NONE	__rjc_linkedlistisize_default	#[inline]\nfn __rjc_linkedlistisize_default() -> std::collections::LinkedList<isize> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU16	default_	0	false	false	NONE	__rjc_linkedlistu16_default	#[inline]\nfn __rjc_linkedlistu16_default() -> std::collections::LinkedList<u16> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU32	default_	0	false	false	NONE	__rjc_linkedlistu32_default	#[inline]\nfn __rjc_linkedlistu32_default() -> std::collections::LinkedList<u32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU64	default_	0	false	false	NONE	__rjc_linkedlistu64_default	#[inline]\nfn __rjc_linkedlistu64_default() -> std::collections::LinkedList<u64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListU8	default_	0	false	false	NONE	__rjc_linkedlistu8_default	#[inline]\nfn __rjc_linkedlistu8_default() -> std::collections::LinkedList<u8> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.linked_list.LinkedListUSize	default_	0	false	false	NONE	__rjc_linkedlistusize_default	#[inline]\nfn __rjc_linkedlistusize_default() -> std::collections::LinkedList<usize> {\n    Default::default()\n}\n
+dev.rjc.rust.core.option.Option	clone	0	true	true	NONE	__rjc_option_clone	#[inline]\nfn __rjc_option_clone<T: Clone, A0: core::borrow::Borrow<core::option::Option<T>>>(a0: A0) -> Result<core::option::Option<T>, JavaFault> {\n    __rjc_catch(move || core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0).clone())\n}\n
+dev.rjc.rust.core.option.Option	eq	1	true	true	NONE	__rjc_option_eq	#[inline]\nfn __rjc_option_eq<T: PartialEq, A0: core::borrow::Borrow<core::option::Option<T>>, A1: core::borrow::Borrow<core::option::Option<T>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::eq(core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0), core::borrow::Borrow::<core::option::Option<T>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.option.Option	ne	1	true	true	NONE	__rjc_option_ne	#[inline]\nfn __rjc_option_ne<T: PartialEq, A0: core::borrow::Borrow<core::option::Option<T>>, A1: core::borrow::Borrow<core::option::Option<T>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0), core::borrow::Borrow::<core::option::Option<T>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.option.Option	partialCmp	1	true	true	NONE	__rjc_option_partial_cmp	#[inline]\nfn __rjc_option_partial_cmp<T: PartialOrd, A0: core::borrow::Borrow<core::option::Option<T>>, A1: core::borrow::Borrow<core::option::Option<T>>>(a0: A0, a1: A1) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0), core::borrow::Borrow::<core::option::Option<T>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.option.Option	lt	1	true	true	NONE	__rjc_option_lt	#[inline]\nfn __rjc_option_lt<T: PartialOrd, A0: core::borrow::Borrow<core::option::Option<T>>, A1: core::borrow::Borrow<core::option::Option<T>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0), core::borrow::Borrow::<core::option::Option<T>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.option.Option	le	1	true	true	NONE	__rjc_option_le	#[inline]\nfn __rjc_option_le<T: PartialOrd, A0: core::borrow::Borrow<core::option::Option<T>>, A1: core::borrow::Borrow<core::option::Option<T>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0), core::borrow::Borrow::<core::option::Option<T>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.option.Option	gt	1	true	true	NONE	__rjc_option_gt	#[inline]\nfn __rjc_option_gt<T: PartialOrd, A0: core::borrow::Borrow<core::option::Option<T>>, A1: core::borrow::Borrow<core::option::Option<T>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0), core::borrow::Borrow::<core::option::Option<T>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.option.Option	ge	1	true	true	NONE	__rjc_option_ge	#[inline]\nfn __rjc_option_ge<T: PartialOrd, A0: core::borrow::Borrow<core::option::Option<T>>, A1: core::borrow::Borrow<core::option::Option<T>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0), core::borrow::Borrow::<core::option::Option<T>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.option.Option	cmp	1	true	true	NONE	__rjc_option_cmp	#[inline]\nfn __rjc_option_cmp<T: Ord, A0: core::borrow::Borrow<core::option::Option<T>>, A1: core::borrow::Borrow<core::option::Option<T>>>(a0: A0, a1: A1) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || core::cmp::Ord::cmp(core::borrow::Borrow::<core::option::Option<T>>::borrow(&a0), core::borrow::Borrow::<core::option::Option<T>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.option.Option	max	1	true	true	ALL	__rjc_option_max	#[inline]\nfn __rjc_option_max<T: Ord>(a0: core::option::Option<T>, a1: core::option::Option<T>) -> Result<core::option::Option<T>, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.core.option.Option	min	1	true	true	ALL	__rjc_option_min	#[inline]\nfn __rjc_option_min<T: Ord>(a0: core::option::Option<T>, a1: core::option::Option<T>) -> Result<core::option::Option<T>, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.core.option.Option	clamp	2	true	true	ALL	__rjc_option_clamp	#[inline]\nfn __rjc_option_clamp<T: Ord>(a0: core::option::Option<T>, a1: core::option::Option<T>, a2: core::option::Option<T>) -> Result<core::option::Option<T>, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.core.option.Option	default_	0	false	false	NONE	__rjc_option_default	#[inline]\nfn __rjc_option_default<T>() -> core::option::Option<T> {\n    None\n}\n
+dev.rjc.rust.core.result.Result	clone	0	true	true	NONE	__rjc_result_clone	#[inline]\nfn __rjc_result_clone<T: Clone, E: Clone, A0: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0) -> Result<core::result::Result<T, E>, JavaFault> {\n    __rjc_catch(move || core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0).clone())\n}\n
+dev.rjc.rust.core.result.Result	eq	1	true	true	NONE	__rjc_result_eq	#[inline]\nfn __rjc_result_eq<T: PartialEq, E: PartialEq, A0: core::borrow::Borrow<core::result::Result<T, E>>, A1: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::eq(core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0), core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.result.Result	ne	1	true	true	NONE	__rjc_result_ne	#[inline]\nfn __rjc_result_ne<T: PartialEq, E: PartialEq, A0: core::borrow::Borrow<core::result::Result<T, E>>, A1: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0), core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.result.Result	partialCmp	1	true	true	NONE	__rjc_result_partial_cmp	#[inline]\nfn __rjc_result_partial_cmp<T: PartialOrd, E: PartialOrd, A0: core::borrow::Borrow<core::result::Result<T, E>>, A1: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0, a1: A1) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0), core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.result.Result	lt	1	true	true	NONE	__rjc_result_lt	#[inline]\nfn __rjc_result_lt<T: PartialOrd, E: PartialOrd, A0: core::borrow::Borrow<core::result::Result<T, E>>, A1: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0), core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.result.Result	le	1	true	true	NONE	__rjc_result_le	#[inline]\nfn __rjc_result_le<T: PartialOrd, E: PartialOrd, A0: core::borrow::Borrow<core::result::Result<T, E>>, A1: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0), core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.result.Result	gt	1	true	true	NONE	__rjc_result_gt	#[inline]\nfn __rjc_result_gt<T: PartialOrd, E: PartialOrd, A0: core::borrow::Borrow<core::result::Result<T, E>>, A1: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0), core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.result.Result	ge	1	true	true	NONE	__rjc_result_ge	#[inline]\nfn __rjc_result_ge<T: PartialOrd, E: PartialOrd, A0: core::borrow::Borrow<core::result::Result<T, E>>, A1: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0, a1: A1) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0), core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.result.Result	cmp	1	true	true	NONE	__rjc_result_cmp	#[inline]\nfn __rjc_result_cmp<T: Ord, E: Ord, A0: core::borrow::Borrow<core::result::Result<T, E>>, A1: core::borrow::Borrow<core::result::Result<T, E>>>(a0: A0, a1: A1) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || core::cmp::Ord::cmp(core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a0), core::borrow::Borrow::<core::result::Result<T, E>>::borrow(&a1)))\n}\n
+dev.rjc.rust.core.result.Result	max	1	true	true	ALL	__rjc_result_max	#[inline]\nfn __rjc_result_max<T: Ord, E: Ord>(a0: core::result::Result<T, E>, a1: core::result::Result<T, E>) -> Result<core::result::Result<T, E>, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.core.result.Result	min	1	true	true	ALL	__rjc_result_min	#[inline]\nfn __rjc_result_min<T: Ord, E: Ord>(a0: core::result::Result<T, E>, a1: core::result::Result<T, E>) -> Result<core::result::Result<T, E>, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.core.result.Result	clamp	2	true	true	ALL	__rjc_result_clamp	#[inline]\nfn __rjc_result_clamp<T: Ord, E: Ord>(a0: core::result::Result<T, E>, a1: core::result::Result<T, E>, a2: core::result::Result<T, E>) -> Result<core::result::Result<T, E>, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.alloc.string.RustString	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.string.RustString	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.string.RustString	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.string.RustString	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.string.RustString	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.string.RustString	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.string.RustString	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.string.RustString	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.string.RustString	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.string.RustString	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.string.RustString	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.string.RustString	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.string.RustString	default_	0	false	false	NONE	__rjc_ruststring_default	#[inline]\nfn __rjc_ruststring_default() -> String {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF32	default_	0	false	false	NONE	__rjc_vecdequef32_default	#[inline]\nfn __rjc_vecdequef32_default() -> std::collections::VecDeque<f32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeF64	default_	0	false	false	NONE	__rjc_vecdequef64_default	#[inline]\nfn __rjc_vecdequef64_default() -> std::collections::VecDeque<f64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI16	default_	0	false	false	NONE	__rjc_vecdequei16_default	#[inline]\nfn __rjc_vecdequei16_default() -> std::collections::VecDeque<i16> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI32	default_	0	false	false	NONE	__rjc_vecdequei32_default	#[inline]\nfn __rjc_vecdequei32_default() -> std::collections::VecDeque<i32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI64	default_	0	false	false	NONE	__rjc_vecdequei64_default	#[inline]\nfn __rjc_vecdequei64_default() -> std::collections::VecDeque<i64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeI8	default_	0	false	false	NONE	__rjc_vecdequei8_default	#[inline]\nfn __rjc_vecdequei8_default() -> std::collections::VecDeque<i8> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeISize	default_	0	false	false	NONE	__rjc_vecdequeisize_default	#[inline]\nfn __rjc_vecdequeisize_default() -> std::collections::VecDeque<isize> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU16	default_	0	false	false	NONE	__rjc_vecdequeu16_default	#[inline]\nfn __rjc_vecdequeu16_default() -> std::collections::VecDeque<u16> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU32	default_	0	false	false	NONE	__rjc_vecdequeu32_default	#[inline]\nfn __rjc_vecdequeu32_default() -> std::collections::VecDeque<u32> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64	default_	0	false	false	NONE	__rjc_vecdequeu64_default	#[inline]\nfn __rjc_vecdequeu64_default() -> std::collections::VecDeque<u64> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8	default_	0	false	false	NONE	__rjc_vecdequeu8_default	#[inline]\nfn __rjc_vecdequeu8_default() -> std::collections::VecDeque<u8> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	clone	0	true	true	NONE	__rjc_value_clone	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	eq	1	true	true	NONE	__rjc_value_eq	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	ne	1	true	true	NONE	__rjc_value_ne	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize	default_	0	false	false	NONE	__rjc_vecdequeusize_default	#[inline]\nfn __rjc_vecdequeusize_default() -> std::collections::VecDeque<usize> {\n    Default::default()\n}\n
+dev.rjc.rust.alloc.vec.VecF32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecF32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecF32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecF32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecF32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecF64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecF64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecF64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecF64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecF64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecI16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecI16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecI16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecI16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecI16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecI16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecI16	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecI16	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecI16	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecI32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecI32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecI32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecI32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecI32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecI32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecI32	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecI32	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecI32	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecI64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecI64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecI64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecI64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecI64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecI64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecI64	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecI64	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecI64	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecI8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecI8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecI8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecI8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecI8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecI8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecI8	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecI8	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecI8	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecISize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecISize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecISize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecISize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecISize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecISize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecISize	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecISize	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecISize	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecU16	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecU16	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecU16	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecU16	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecU16	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecU16	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecU16	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecU16	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecU16	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecU32	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecU32	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecU32	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecU32	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecU32	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecU32	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecU32	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecU32	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecU32	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecU64	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecU64	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecU64	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecU64	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecU64	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecU64	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecU64	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecU64	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecU64	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecU8	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecU8	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecU8	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecU8	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecU8	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecU8	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecU8	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecU8	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecU8	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.alloc.vec.VecUSize	cmp	1	true	true	NONE	__rjc_value_cmp	
+dev.rjc.rust.alloc.vec.VecUSize	partialCmp	1	true	true	NONE	__rjc_value_partial_cmp	
+dev.rjc.rust.alloc.vec.VecUSize	lt	1	true	true	NONE	__rjc_value_lt	
+dev.rjc.rust.alloc.vec.VecUSize	gt	1	true	true	NONE	__rjc_value_gt	
+dev.rjc.rust.alloc.vec.VecUSize	le	1	true	true	NONE	__rjc_value_le	
+dev.rjc.rust.alloc.vec.VecUSize	ge	1	true	true	NONE	__rjc_value_ge	
+dev.rjc.rust.alloc.vec.VecUSize	max	1	true	true	ALL	__rjc_value_max	
+dev.rjc.rust.alloc.vec.VecUSize	min	1	true	true	ALL	__rjc_value_min	
+dev.rjc.rust.alloc.vec.VecUSize	clamp	2	true	true	ALL	__rjc_value_clamp	
+dev.rjc.rust.core.net.AddrParseError	ne	1	true	true	NONE	__rjc_addrparseerror_ne	#[inline]\nfn __rjc_addrparseerror_ne(a0: &core::net::AddrParseError, a1: &core::net::AddrParseError) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.sync.Arc	ne	1	true	true	NONE	__rjc_arc_ne	#[inline]\nfn __rjc_arc_ne<T: PartialEq>(a0: &std::sync::Arc<T>, a1: &std::sync::Arc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.sync.Arc	partialCmp	1	true	true	NONE	__rjc_arc_partial_cmp	#[inline]\nfn __rjc_arc_partial_cmp<T: PartialOrd>(a0: &std::sync::Arc<T>, a1: &std::sync::Arc<T>) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.sync.Arc	lt	1	true	true	NONE	__rjc_arc_lt	#[inline]\nfn __rjc_arc_lt<T: PartialOrd>(a0: &std::sync::Arc<T>, a1: &std::sync::Arc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.sync.Arc	gt	1	true	true	NONE	__rjc_arc_gt	#[inline]\nfn __rjc_arc_gt<T: PartialOrd>(a0: &std::sync::Arc<T>, a1: &std::sync::Arc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.sync.Arc	le	1	true	true	NONE	__rjc_arc_le	#[inline]\nfn __rjc_arc_le<T: PartialOrd>(a0: &std::sync::Arc<T>, a1: &std::sync::Arc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.sync.Arc	ge	1	true	true	NONE	__rjc_arc_ge	#[inline]\nfn __rjc_arc_ge<T: PartialOrd>(a0: &std::sync::Arc<T>, a1: &std::sync::Arc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.boxed.Box	ne	1	true	true	NONE	__rjc_box_ne	#[inline]\nfn __rjc_box_ne<T: PartialEq>(a0: &std::boxed::Box<T>, a1: &std::boxed::Box<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.boxed.Box	partialCmp	1	true	true	NONE	__rjc_box_partial_cmp	#[inline]\nfn __rjc_box_partial_cmp<T: PartialOrd>(a0: &std::boxed::Box<T>, a1: &std::boxed::Box<T>) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.boxed.Box	lt	1	true	true	NONE	__rjc_box_lt	#[inline]\nfn __rjc_box_lt<T: PartialOrd>(a0: &std::boxed::Box<T>, a1: &std::boxed::Box<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.boxed.Box	gt	1	true	true	NONE	__rjc_box_gt	#[inline]\nfn __rjc_box_gt<T: PartialOrd>(a0: &std::boxed::Box<T>, a1: &std::boxed::Box<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.boxed.Box	le	1	true	true	NONE	__rjc_box_le	#[inline]\nfn __rjc_box_le<T: PartialOrd>(a0: &std::boxed::Box<T>, a1: &std::boxed::Box<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.boxed.Box	ge	1	true	true	NONE	__rjc_box_ge	#[inline]\nfn __rjc_box_ge<T: PartialOrd>(a0: &std::boxed::Box<T>, a1: &std::boxed::Box<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.core.ffi.CStr	ne	1	true	true	NONE	__rjc_cstr_ne	#[inline]\nfn __rjc_cstr_ne(a0: &std::ffi::CStr, a1: &std::ffi::CStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.ffi.CStr	partialCmp	1	true	true	NONE	__rjc_cstr_partial_cmp	#[inline]\nfn __rjc_cstr_partial_cmp(a0: &std::ffi::CStr, a1: &std::ffi::CStr) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.ffi.CStr	lt	1	true	true	NONE	__rjc_cstr_lt	#[inline]\nfn __rjc_cstr_lt(a0: &std::ffi::CStr, a1: &std::ffi::CStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.core.ffi.CStr	gt	1	true	true	NONE	__rjc_cstr_gt	#[inline]\nfn __rjc_cstr_gt(a0: &std::ffi::CStr, a1: &std::ffi::CStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.core.ffi.CStr	le	1	true	true	NONE	__rjc_cstr_le	#[inline]\nfn __rjc_cstr_le(a0: &std::ffi::CStr, a1: &std::ffi::CStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.core.ffi.CStr	ge	1	true	true	NONE	__rjc_cstr_ge	#[inline]\nfn __rjc_cstr_ge(a0: &std::ffi::CStr, a1: &std::ffi::CStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	ne	1	true	true	NONE	__rjc_cstring_ne	#[inline]\nfn __rjc_cstring_ne(a0: &std::ffi::CString, a1: &std::ffi::CString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	partialCmp	1	true	true	NONE	__rjc_cstring_partial_cmp	#[inline]\nfn __rjc_cstring_partial_cmp(a0: &std::ffi::CString, a1: &std::ffi::CString) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	lt	1	true	true	NONE	__rjc_cstring_lt	#[inline]\nfn __rjc_cstring_lt(a0: &std::ffi::CString, a1: &std::ffi::CString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	gt	1	true	true	NONE	__rjc_cstring_gt	#[inline]\nfn __rjc_cstring_gt(a0: &std::ffi::CString, a1: &std::ffi::CString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	le	1	true	true	NONE	__rjc_cstring_le	#[inline]\nfn __rjc_cstring_le(a0: &std::ffi::CString, a1: &std::ffi::CString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	ge	1	true	true	NONE	__rjc_cstring_ge	#[inline]\nfn __rjc_cstring_ge(a0: &std::ffi::CString, a1: &std::ffi::CString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	max	1	true	true	ALL	__rjc_cstring_max	#[inline]\nfn __rjc_cstring_max(a0: std::ffi::CString, a1: std::ffi::CString) -> Result<std::ffi::CString, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	min	1	true	true	ALL	__rjc_cstring_min	#[inline]\nfn __rjc_cstring_min(a0: std::ffi::CString, a1: std::ffi::CString) -> Result<std::ffi::CString, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.alloc.ffi.CString	clamp	2	true	true	ALL	__rjc_cstring_clamp	#[inline]\nfn __rjc_cstring_clamp(a0: std::ffi::CString, a1: std::ffi::CString, a2: std::ffi::CString) -> Result<std::ffi::CString, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.std.path.Component	ne	1	true	true	NONE	__rjc_component_ne	#[inline]\nfn __rjc_component_ne(a0: std::path::Component<'_>, a1: std::path::Component<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Component	partialCmp	1	true	true	NONE	__rjc_component_partial_cmp	#[inline]\nfn __rjc_component_partial_cmp(a0: std::path::Component<'_>, a1: std::path::Component<'_>) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Component	lt	1	true	true	NONE	__rjc_component_lt	#[inline]\nfn __rjc_component_lt(a0: std::path::Component<'_>, a1: std::path::Component<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Component	gt	1	true	true	NONE	__rjc_component_gt	#[inline]\nfn __rjc_component_gt(a0: std::path::Component<'_>, a1: std::path::Component<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Component	le	1	true	true	NONE	__rjc_component_le	#[inline]\nfn __rjc_component_le(a0: std::path::Component<'_>, a1: std::path::Component<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Component	ge	1	true	true	NONE	__rjc_component_ge	#[inline]\nfn __rjc_component_ge(a0: std::path::Component<'_>, a1: std::path::Component<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Component	max	1	true	true	NONE	__rjc_component_max	#[inline]\nfn __rjc_component_max<'a>(a0: std::path::Component<'a>, a1: std::path::Component<'a>) -> Result<std::path::Component<'a>, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.std.path.Component	min	1	true	true	NONE	__rjc_component_min	#[inline]\nfn __rjc_component_min<'a>(a0: std::path::Component<'a>, a1: std::path::Component<'a>) -> Result<std::path::Component<'a>, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.std.path.Component	clamp	2	true	true	NONE	__rjc_component_clamp	#[inline]\nfn __rjc_component_clamp<'a>(a0: std::path::Component<'a>, a1: std::path::Component<'a>, a2: std::path::Component<'a>) -> Result<std::path::Component<'a>, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.std.io.ErrorKind	ne	1	true	true	ALL	__rjc_errorkind_ne	#[inline]\nfn __rjc_errorkind_ne(a0: std::io::ErrorKind, a1: std::io::ErrorKind) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.io.ErrorKind	partialCmp	1	true	true	ALL	__rjc_errorkind_partial_cmp	#[inline]\nfn __rjc_errorkind_partial_cmp(a0: std::io::ErrorKind, a1: std::io::ErrorKind) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.io.ErrorKind	lt	1	true	true	ALL	__rjc_errorkind_lt	#[inline]\nfn __rjc_errorkind_lt(a0: std::io::ErrorKind, a1: std::io::ErrorKind) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.io.ErrorKind	gt	1	true	true	ALL	__rjc_errorkind_gt	#[inline]\nfn __rjc_errorkind_gt(a0: std::io::ErrorKind, a1: std::io::ErrorKind) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.io.ErrorKind	le	1	true	true	ALL	__rjc_errorkind_le	#[inline]\nfn __rjc_errorkind_le(a0: std::io::ErrorKind, a1: std::io::ErrorKind) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.io.ErrorKind	ge	1	true	true	ALL	__rjc_errorkind_ge	#[inline]\nfn __rjc_errorkind_ge(a0: std::io::ErrorKind, a1: std::io::ErrorKind) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.io.ErrorKind	max	1	true	true	ALL	__rjc_errorkind_max	#[inline]\nfn __rjc_errorkind_max(a0: std::io::ErrorKind, a1: std::io::ErrorKind) -> Result<std::io::ErrorKind, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.std.io.ErrorKind	min	1	true	true	ALL	__rjc_errorkind_min	#[inline]\nfn __rjc_errorkind_min(a0: std::io::ErrorKind, a1: std::io::ErrorKind) -> Result<std::io::ErrorKind, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.std.io.ErrorKind	clamp	2	true	true	ALL	__rjc_errorkind_clamp	#[inline]\nfn __rjc_errorkind_clamp(a0: std::io::ErrorKind, a1: std::io::ErrorKind, a2: std::io::ErrorKind) -> Result<std::io::ErrorKind, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.std.process.ExitStatus	ne	1	true	true	NONE	__rjc_exitstatus_ne	#[inline]\nfn __rjc_exitstatus_ne(a0: &std::process::ExitStatus, a1: &std::process::ExitStatus) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.fs.FileType	ne	1	true	true	NONE	__rjc_filetype_ne	#[inline]\nfn __rjc_filetype_ne(a0: std::fs::FileType, a1: std::fs::FileType) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.fmt.FmtError	ne	1	true	true	NONE	__rjc_fmterror_ne	#[inline]\nfn __rjc_fmterror_ne(a0: &std::fmt::Error, a1: &std::fmt::Error) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.ffi.FromBytesUntilNulError	ne	1	true	true	NONE	__rjc_frombytesuntilnulerror_ne	#[inline]\nfn __rjc_frombytesuntilnulerror_ne(a0: &core::ffi::FromBytesUntilNulError, a1: &core::ffi::FromBytesUntilNulError) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.ffi.FromBytesWithNulError	ne	1	true	true	NONE	__rjc_frombyteswithnulerror_ne	#[inline]\nfn __rjc_frombyteswithnulerror_ne(a0: &core::ffi::FromBytesWithNulError, a1: &core::ffi::FromBytesWithNulError) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.Instant	ne	1	true	true	NONE	__rjc_instant_ne	#[inline]\nfn __rjc_instant_ne(a0: std::time::Instant, a1: std::time::Instant) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.Instant	partialCmp	1	true	true	NONE	__rjc_instant_partial_cmp	#[inline]\nfn __rjc_instant_partial_cmp(a0: std::time::Instant, a1: std::time::Instant) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.Instant	lt	1	true	true	NONE	__rjc_instant_lt	#[inline]\nfn __rjc_instant_lt(a0: std::time::Instant, a1: std::time::Instant) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.Instant	gt	1	true	true	NONE	__rjc_instant_gt	#[inline]\nfn __rjc_instant_gt(a0: std::time::Instant, a1: std::time::Instant) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.Instant	le	1	true	true	NONE	__rjc_instant_le	#[inline]\nfn __rjc_instant_le(a0: std::time::Instant, a1: std::time::Instant) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.Instant	ge	1	true	true	NONE	__rjc_instant_ge	#[inline]\nfn __rjc_instant_ge(a0: std::time::Instant, a1: std::time::Instant) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.Instant	max	1	true	true	NONE	__rjc_instant_max	#[inline]\nfn __rjc_instant_max(a0: std::time::Instant, a1: std::time::Instant) -> Result<std::time::Instant, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.std.time.Instant	min	1	true	true	NONE	__rjc_instant_min	#[inline]\nfn __rjc_instant_min(a0: std::time::Instant, a1: std::time::Instant) -> Result<std::time::Instant, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.std.time.Instant	clamp	2	true	true	NONE	__rjc_instant_clamp	#[inline]\nfn __rjc_instant_clamp(a0: std::time::Instant, a1: std::time::Instant, a2: std::time::Instant) -> Result<std::time::Instant, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.core.net.IpAddr	ne	1	true	true	NONE	__rjc_ipaddr_ne	#[inline]\nfn __rjc_ipaddr_ne(a0: core::net::IpAddr, a1: core::net::IpAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.IpAddr	partialCmp	1	true	true	NONE	__rjc_ipaddr_partial_cmp	#[inline]\nfn __rjc_ipaddr_partial_cmp(a0: core::net::IpAddr, a1: core::net::IpAddr) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.IpAddr	lt	1	true	true	NONE	__rjc_ipaddr_lt	#[inline]\nfn __rjc_ipaddr_lt(a0: core::net::IpAddr, a1: core::net::IpAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.IpAddr	gt	1	true	true	NONE	__rjc_ipaddr_gt	#[inline]\nfn __rjc_ipaddr_gt(a0: core::net::IpAddr, a1: core::net::IpAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.IpAddr	le	1	true	true	NONE	__rjc_ipaddr_le	#[inline]\nfn __rjc_ipaddr_le(a0: core::net::IpAddr, a1: core::net::IpAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.IpAddr	ge	1	true	true	NONE	__rjc_ipaddr_ge	#[inline]\nfn __rjc_ipaddr_ge(a0: core::net::IpAddr, a1: core::net::IpAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.IpAddr	max	1	true	true	NONE	__rjc_ipaddr_max	#[inline]\nfn __rjc_ipaddr_max(a0: core::net::IpAddr, a1: core::net::IpAddr) -> Result<core::net::IpAddr, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.core.net.IpAddr	min	1	true	true	NONE	__rjc_ipaddr_min	#[inline]\nfn __rjc_ipaddr_min(a0: core::net::IpAddr, a1: core::net::IpAddr) -> Result<core::net::IpAddr, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.core.net.IpAddr	clamp	2	true	true	NONE	__rjc_ipaddr_clamp	#[inline]\nfn __rjc_ipaddr_clamp(a0: core::net::IpAddr, a1: core::net::IpAddr, a2: core::net::IpAddr) -> Result<core::net::IpAddr, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	ne	1	true	true	NONE	__rjc_ipv4addr_ne	#[inline]\nfn __rjc_ipv4addr_ne(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	partialCmp	1	true	true	NONE	__rjc_ipv4addr_partial_cmp	#[inline]\nfn __rjc_ipv4addr_partial_cmp(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	lt	1	true	true	NONE	__rjc_ipv4addr_lt	#[inline]\nfn __rjc_ipv4addr_lt(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	gt	1	true	true	NONE	__rjc_ipv4addr_gt	#[inline]\nfn __rjc_ipv4addr_gt(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	le	1	true	true	NONE	__rjc_ipv4addr_le	#[inline]\nfn __rjc_ipv4addr_le(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	ge	1	true	true	NONE	__rjc_ipv4addr_ge	#[inline]\nfn __rjc_ipv4addr_ge(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	max	1	true	true	NONE	__rjc_ipv4addr_max	#[inline]\nfn __rjc_ipv4addr_max(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr) -> Result<core::net::Ipv4Addr, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	min	1	true	true	NONE	__rjc_ipv4addr_min	#[inline]\nfn __rjc_ipv4addr_min(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr) -> Result<core::net::Ipv4Addr, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.core.net.Ipv4Addr	clamp	2	true	true	NONE	__rjc_ipv4addr_clamp	#[inline]\nfn __rjc_ipv4addr_clamp(a0: core::net::Ipv4Addr, a1: core::net::Ipv4Addr, a2: core::net::Ipv4Addr) -> Result<core::net::Ipv4Addr, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	ne	1	true	true	NONE	__rjc_ipv6addr_ne	#[inline]\nfn __rjc_ipv6addr_ne(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	partialCmp	1	true	true	NONE	__rjc_ipv6addr_partial_cmp	#[inline]\nfn __rjc_ipv6addr_partial_cmp(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	lt	1	true	true	NONE	__rjc_ipv6addr_lt	#[inline]\nfn __rjc_ipv6addr_lt(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	gt	1	true	true	NONE	__rjc_ipv6addr_gt	#[inline]\nfn __rjc_ipv6addr_gt(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	le	1	true	true	NONE	__rjc_ipv6addr_le	#[inline]\nfn __rjc_ipv6addr_le(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	ge	1	true	true	NONE	__rjc_ipv6addr_ge	#[inline]\nfn __rjc_ipv6addr_ge(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	max	1	true	true	NONE	__rjc_ipv6addr_max	#[inline]\nfn __rjc_ipv6addr_max(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr) -> Result<core::net::Ipv6Addr, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	min	1	true	true	NONE	__rjc_ipv6addr_min	#[inline]\nfn __rjc_ipv6addr_min(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr) -> Result<core::net::Ipv6Addr, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.core.net.Ipv6Addr	clamp	2	true	true	NONE	__rjc_ipv6addr_clamp	#[inline]\nfn __rjc_ipv6addr_clamp(a0: core::net::Ipv6Addr, a1: core::net::Ipv6Addr, a2: core::net::Ipv6Addr) -> Result<core::net::Ipv6Addr, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.core.alloc.Layout	ne	1	true	true	NONE	__rjc_layout_ne	#[inline]\nfn __rjc_layout_ne(a0: core::alloc::Layout, a1: core::alloc::Layout) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.alloc.LayoutError	ne	1	true	true	NONE	__rjc_layouterror_ne	#[inline]\nfn __rjc_layouterror_ne(a0: &core::alloc::LayoutError, a1: &core::alloc::LayoutError) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.sync.OnceLock	ne	1	true	true	NONE	__rjc_oncelock_ne	#[inline]\nfn __rjc_oncelock_ne<T: PartialEq>(a0: &std::sync::OnceLock<T>, a1: &std::sync::OnceLock<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsStr	ne	1	true	true	NONE	__rjc_osstr_ne	#[inline]\nfn __rjc_osstr_ne(a0: &std::ffi::OsStr, a1: &std::ffi::OsStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsStr	partialCmp	1	true	true	NONE	__rjc_osstr_partial_cmp	#[inline]\nfn __rjc_osstr_partial_cmp(a0: &std::ffi::OsStr, a1: &std::ffi::OsStr) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsStr	lt	1	true	true	NONE	__rjc_osstr_lt	#[inline]\nfn __rjc_osstr_lt(a0: &std::ffi::OsStr, a1: &std::ffi::OsStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsStr	gt	1	true	true	NONE	__rjc_osstr_gt	#[inline]\nfn __rjc_osstr_gt(a0: &std::ffi::OsStr, a1: &std::ffi::OsStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsStr	le	1	true	true	NONE	__rjc_osstr_le	#[inline]\nfn __rjc_osstr_le(a0: &std::ffi::OsStr, a1: &std::ffi::OsStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsStr	ge	1	true	true	NONE	__rjc_osstr_ge	#[inline]\nfn __rjc_osstr_ge(a0: &std::ffi::OsStr, a1: &std::ffi::OsStr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	ne	1	true	true	NONE	__rjc_osstring_ne	#[inline]\nfn __rjc_osstring_ne(a0: &std::ffi::OsString, a1: &std::ffi::OsString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	partialCmp	1	true	true	NONE	__rjc_osstring_partial_cmp	#[inline]\nfn __rjc_osstring_partial_cmp(a0: &std::ffi::OsString, a1: &std::ffi::OsString) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	lt	1	true	true	NONE	__rjc_osstring_lt	#[inline]\nfn __rjc_osstring_lt(a0: &std::ffi::OsString, a1: &std::ffi::OsString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	gt	1	true	true	NONE	__rjc_osstring_gt	#[inline]\nfn __rjc_osstring_gt(a0: &std::ffi::OsString, a1: &std::ffi::OsString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	le	1	true	true	NONE	__rjc_osstring_le	#[inline]\nfn __rjc_osstring_le(a0: &std::ffi::OsString, a1: &std::ffi::OsString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	ge	1	true	true	NONE	__rjc_osstring_ge	#[inline]\nfn __rjc_osstring_ge(a0: &std::ffi::OsString, a1: &std::ffi::OsString) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	max	1	true	true	ALL	__rjc_osstring_max	#[inline]\nfn __rjc_osstring_max(a0: std::ffi::OsString, a1: std::ffi::OsString) -> Result<std::ffi::OsString, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	min	1	true	true	ALL	__rjc_osstring_min	#[inline]\nfn __rjc_osstring_min(a0: std::ffi::OsString, a1: std::ffi::OsString) -> Result<std::ffi::OsString, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.std.ffi.OsString	clamp	2	true	true	ALL	__rjc_osstring_clamp	#[inline]\nfn __rjc_osstring_clamp(a0: std::ffi::OsString, a1: std::ffi::OsString, a2: std::ffi::OsString) -> Result<std::ffi::OsString, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.std.process.Output	ne	1	true	true	NONE	__rjc_output_ne	#[inline]\nfn __rjc_output_ne(a0: &std::process::Output, a1: &std::process::Output) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Path	ne	1	true	true	NONE	__rjc_path_ne	#[inline]\nfn __rjc_path_ne(a0: &std::path::Path, a1: &std::path::Path) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Path	partialCmp	1	true	true	NONE	__rjc_path_partial_cmp	#[inline]\nfn __rjc_path_partial_cmp(a0: &std::path::Path, a1: &std::path::Path) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Path	lt	1	true	true	NONE	__rjc_path_lt	#[inline]\nfn __rjc_path_lt(a0: &std::path::Path, a1: &std::path::Path) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Path	gt	1	true	true	NONE	__rjc_path_gt	#[inline]\nfn __rjc_path_gt(a0: &std::path::Path, a1: &std::path::Path) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Path	le	1	true	true	NONE	__rjc_path_le	#[inline]\nfn __rjc_path_le(a0: &std::path::Path, a1: &std::path::Path) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Path	ge	1	true	true	NONE	__rjc_path_ge	#[inline]\nfn __rjc_path_ge(a0: &std::path::Path, a1: &std::path::Path) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	ne	1	true	true	NONE	__rjc_pathbuf_ne	#[inline]\nfn __rjc_pathbuf_ne(a0: &std::path::PathBuf, a1: &std::path::PathBuf) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	partialCmp	1	true	true	NONE	__rjc_pathbuf_partial_cmp	#[inline]\nfn __rjc_pathbuf_partial_cmp(a0: &std::path::PathBuf, a1: &std::path::PathBuf) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	lt	1	true	true	NONE	__rjc_pathbuf_lt	#[inline]\nfn __rjc_pathbuf_lt(a0: &std::path::PathBuf, a1: &std::path::PathBuf) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	gt	1	true	true	NONE	__rjc_pathbuf_gt	#[inline]\nfn __rjc_pathbuf_gt(a0: &std::path::PathBuf, a1: &std::path::PathBuf) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	le	1	true	true	NONE	__rjc_pathbuf_le	#[inline]\nfn __rjc_pathbuf_le(a0: &std::path::PathBuf, a1: &std::path::PathBuf) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	ge	1	true	true	NONE	__rjc_pathbuf_ge	#[inline]\nfn __rjc_pathbuf_ge(a0: &std::path::PathBuf, a1: &std::path::PathBuf) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	max	1	true	true	ALL	__rjc_pathbuf_max	#[inline]\nfn __rjc_pathbuf_max(a0: std::path::PathBuf, a1: std::path::PathBuf) -> Result<std::path::PathBuf, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	min	1	true	true	ALL	__rjc_pathbuf_min	#[inline]\nfn __rjc_pathbuf_min(a0: std::path::PathBuf, a1: std::path::PathBuf) -> Result<std::path::PathBuf, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.std.path.PathBuf	clamp	2	true	true	ALL	__rjc_pathbuf_clamp	#[inline]\nfn __rjc_pathbuf_clamp(a0: std::path::PathBuf, a1: std::path::PathBuf, a2: std::path::PathBuf) -> Result<std::path::PathBuf, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.std.fs.Permissions	ne	1	true	true	NONE	__rjc_permissions_ne	#[inline]\nfn __rjc_permissions_ne(a0: &std::fs::Permissions, a1: &std::fs::Permissions) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Prefix	ne	1	true	true	NONE	__rjc_prefix_ne	#[inline]\nfn __rjc_prefix_ne(a0: std::path::Prefix<'_>, a1: std::path::Prefix<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Prefix	partialCmp	1	true	true	NONE	__rjc_prefix_partial_cmp	#[inline]\nfn __rjc_prefix_partial_cmp(a0: std::path::Prefix<'_>, a1: std::path::Prefix<'_>) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Prefix	lt	1	true	true	NONE	__rjc_prefix_lt	#[inline]\nfn __rjc_prefix_lt(a0: std::path::Prefix<'_>, a1: std::path::Prefix<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Prefix	gt	1	true	true	NONE	__rjc_prefix_gt	#[inline]\nfn __rjc_prefix_gt(a0: std::path::Prefix<'_>, a1: std::path::Prefix<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Prefix	le	1	true	true	NONE	__rjc_prefix_le	#[inline]\nfn __rjc_prefix_le(a0: std::path::Prefix<'_>, a1: std::path::Prefix<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Prefix	ge	1	true	true	NONE	__rjc_prefix_ge	#[inline]\nfn __rjc_prefix_ge(a0: std::path::Prefix<'_>, a1: std::path::Prefix<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.Prefix	max	1	true	true	NONE	__rjc_prefix_max	#[inline]\nfn __rjc_prefix_max<'a>(a0: std::path::Prefix<'a>, a1: std::path::Prefix<'a>) -> Result<std::path::Prefix<'a>, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.std.path.Prefix	min	1	true	true	NONE	__rjc_prefix_min	#[inline]\nfn __rjc_prefix_min<'a>(a0: std::path::Prefix<'a>, a1: std::path::Prefix<'a>) -> Result<std::path::Prefix<'a>, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.std.path.Prefix	clamp	2	true	true	NONE	__rjc_prefix_clamp	#[inline]\nfn __rjc_prefix_clamp<'a>(a0: std::path::Prefix<'a>, a1: std::path::Prefix<'a>, a2: std::path::Prefix<'a>) -> Result<std::path::Prefix<'a>, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	ne	1	true	true	NONE	__rjc_prefixcomponent_ne	#[inline]\nfn __rjc_prefixcomponent_ne(a0: std::path::PrefixComponent<'_>, a1: std::path::PrefixComponent<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	partialCmp	1	true	true	NONE	__rjc_prefixcomponent_partial_cmp	#[inline]\nfn __rjc_prefixcomponent_partial_cmp(a0: std::path::PrefixComponent<'_>, a1: std::path::PrefixComponent<'_>) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	lt	1	true	true	NONE	__rjc_prefixcomponent_lt	#[inline]\nfn __rjc_prefixcomponent_lt(a0: std::path::PrefixComponent<'_>, a1: std::path::PrefixComponent<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	gt	1	true	true	NONE	__rjc_prefixcomponent_gt	#[inline]\nfn __rjc_prefixcomponent_gt(a0: std::path::PrefixComponent<'_>, a1: std::path::PrefixComponent<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	le	1	true	true	NONE	__rjc_prefixcomponent_le	#[inline]\nfn __rjc_prefixcomponent_le(a0: std::path::PrefixComponent<'_>, a1: std::path::PrefixComponent<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	ge	1	true	true	NONE	__rjc_prefixcomponent_ge	#[inline]\nfn __rjc_prefixcomponent_ge(a0: std::path::PrefixComponent<'_>, a1: std::path::PrefixComponent<'_>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	max	1	true	true	NONE	__rjc_prefixcomponent_max	#[inline]\nfn __rjc_prefixcomponent_max<'a>(a0: std::path::PrefixComponent<'a>, a1: std::path::PrefixComponent<'a>) -> Result<std::path::PrefixComponent<'a>, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	min	1	true	true	NONE	__rjc_prefixcomponent_min	#[inline]\nfn __rjc_prefixcomponent_min<'a>(a0: std::path::PrefixComponent<'a>, a1: std::path::PrefixComponent<'a>) -> Result<std::path::PrefixComponent<'a>, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.std.path.PrefixComponent	clamp	2	true	true	NONE	__rjc_prefixcomponent_clamp	#[inline]\nfn __rjc_prefixcomponent_clamp<'a>(a0: std::path::PrefixComponent<'a>, a1: std::path::PrefixComponent<'a>, a2: std::path::PrefixComponent<'a>) -> Result<std::path::PrefixComponent<'a>, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.alloc.rc.Rc	ne	1	true	true	NONE	__rjc_rc_ne	#[inline]\nfn __rjc_rc_ne<T: PartialEq>(a0: &std::rc::Rc<T>, a1: &std::rc::Rc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.rc.Rc	partialCmp	1	true	true	NONE	__rjc_rc_partial_cmp	#[inline]\nfn __rjc_rc_partial_cmp<T: PartialOrd>(a0: &std::rc::Rc<T>, a1: &std::rc::Rc<T>) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.rc.Rc	lt	1	true	true	NONE	__rjc_rc_lt	#[inline]\nfn __rjc_rc_lt<T: PartialOrd>(a0: &std::rc::Rc<T>, a1: &std::rc::Rc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.rc.Rc	gt	1	true	true	NONE	__rjc_rc_gt	#[inline]\nfn __rjc_rc_gt<T: PartialOrd>(a0: &std::rc::Rc<T>, a1: &std::rc::Rc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.rc.Rc	le	1	true	true	NONE	__rjc_rc_le	#[inline]\nfn __rjc_rc_le<T: PartialOrd>(a0: &std::rc::Rc<T>, a1: &std::rc::Rc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.alloc.rc.Rc	ge	1	true	true	NONE	__rjc_rc_ge	#[inline]\nfn __rjc_rc_ge<T: PartialOrd>(a0: &std::rc::Rc<T>, a1: &std::rc::Rc<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.core.cell.RefCell	ne	1	true	true	NONE	__rjc_refcell_ne	#[inline]\nfn __rjc_refcell_ne<T: PartialEq>(a0: &core::cell::RefCell<T>, a1: &core::cell::RefCell<T>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.io.SeekFrom	ne	1	true	true	NONE	__rjc_seekfrom_ne	#[inline]\nfn __rjc_seekfrom_ne(a0: std::io::SeekFrom, a1: std::io::SeekFrom) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	ne	1	true	true	NONE	__rjc_socketaddr_ne	#[inline]\nfn __rjc_socketaddr_ne(a0: core::net::SocketAddr, a1: core::net::SocketAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	partialCmp	1	true	true	NONE	__rjc_socketaddr_partial_cmp	#[inline]\nfn __rjc_socketaddr_partial_cmp(a0: core::net::SocketAddr, a1: core::net::SocketAddr) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	lt	1	true	true	NONE	__rjc_socketaddr_lt	#[inline]\nfn __rjc_socketaddr_lt(a0: core::net::SocketAddr, a1: core::net::SocketAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	gt	1	true	true	NONE	__rjc_socketaddr_gt	#[inline]\nfn __rjc_socketaddr_gt(a0: core::net::SocketAddr, a1: core::net::SocketAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	le	1	true	true	NONE	__rjc_socketaddr_le	#[inline]\nfn __rjc_socketaddr_le(a0: core::net::SocketAddr, a1: core::net::SocketAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	ge	1	true	true	NONE	__rjc_socketaddr_ge	#[inline]\nfn __rjc_socketaddr_ge(a0: core::net::SocketAddr, a1: core::net::SocketAddr) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	max	1	true	true	NONE	__rjc_socketaddr_max	#[inline]\nfn __rjc_socketaddr_max(a0: core::net::SocketAddr, a1: core::net::SocketAddr) -> Result<core::net::SocketAddr, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	min	1	true	true	NONE	__rjc_socketaddr_min	#[inline]\nfn __rjc_socketaddr_min(a0: core::net::SocketAddr, a1: core::net::SocketAddr) -> Result<core::net::SocketAddr, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.core.net.SocketAddr	clamp	2	true	true	NONE	__rjc_socketaddr_clamp	#[inline]\nfn __rjc_socketaddr_clamp(a0: core::net::SocketAddr, a1: core::net::SocketAddr, a2: core::net::SocketAddr) -> Result<core::net::SocketAddr, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	ne	1	true	true	NONE	__rjc_socketaddrv4_ne	#[inline]\nfn __rjc_socketaddrv4_ne(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	partialCmp	1	true	true	NONE	__rjc_socketaddrv4_partial_cmp	#[inline]\nfn __rjc_socketaddrv4_partial_cmp(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	lt	1	true	true	NONE	__rjc_socketaddrv4_lt	#[inline]\nfn __rjc_socketaddrv4_lt(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	gt	1	true	true	NONE	__rjc_socketaddrv4_gt	#[inline]\nfn __rjc_socketaddrv4_gt(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	le	1	true	true	NONE	__rjc_socketaddrv4_le	#[inline]\nfn __rjc_socketaddrv4_le(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	ge	1	true	true	NONE	__rjc_socketaddrv4_ge	#[inline]\nfn __rjc_socketaddrv4_ge(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	max	1	true	true	NONE	__rjc_socketaddrv4_max	#[inline]\nfn __rjc_socketaddrv4_max(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4) -> Result<core::net::SocketAddrV4, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	min	1	true	true	NONE	__rjc_socketaddrv4_min	#[inline]\nfn __rjc_socketaddrv4_min(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4) -> Result<core::net::SocketAddrV4, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV4	clamp	2	true	true	NONE	__rjc_socketaddrv4_clamp	#[inline]\nfn __rjc_socketaddrv4_clamp(a0: core::net::SocketAddrV4, a1: core::net::SocketAddrV4, a2: core::net::SocketAddrV4) -> Result<core::net::SocketAddrV4, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	ne	1	true	true	NONE	__rjc_socketaddrv6_ne	#[inline]\nfn __rjc_socketaddrv6_ne(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	partialCmp	1	true	true	NONE	__rjc_socketaddrv6_partial_cmp	#[inline]\nfn __rjc_socketaddrv6_partial_cmp(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	lt	1	true	true	NONE	__rjc_socketaddrv6_lt	#[inline]\nfn __rjc_socketaddrv6_lt(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	gt	1	true	true	NONE	__rjc_socketaddrv6_gt	#[inline]\nfn __rjc_socketaddrv6_gt(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	le	1	true	true	NONE	__rjc_socketaddrv6_le	#[inline]\nfn __rjc_socketaddrv6_le(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	ge	1	true	true	NONE	__rjc_socketaddrv6_ge	#[inline]\nfn __rjc_socketaddrv6_ge(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	max	1	true	true	NONE	__rjc_socketaddrv6_max	#[inline]\nfn __rjc_socketaddrv6_max(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6) -> Result<core::net::SocketAddrV6, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	min	1	true	true	NONE	__rjc_socketaddrv6_min	#[inline]\nfn __rjc_socketaddrv6_min(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6) -> Result<core::net::SocketAddrV6, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.core.net.SocketAddrV6	clamp	2	true	true	NONE	__rjc_socketaddrv6_clamp	#[inline]\nfn __rjc_socketaddrv6_clamp(a0: core::net::SocketAddrV6, a1: core::net::SocketAddrV6, a2: core::net::SocketAddrV6) -> Result<core::net::SocketAddrV6, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.std.path.StripPrefixError	ne	1	true	true	NONE	__rjc_stripprefixerror_ne	#[inline]\nfn __rjc_stripprefixerror_ne(a0: &std::path::StripPrefixError, a1: &std::path::StripPrefixError) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	ne	1	true	true	NONE	__rjc_systemtime_ne	#[inline]\nfn __rjc_systemtime_ne(a0: std::time::SystemTime, a1: std::time::SystemTime) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	partialCmp	1	true	true	NONE	__rjc_systemtime_partial_cmp	#[inline]\nfn __rjc_systemtime_partial_cmp(a0: std::time::SystemTime, a1: std::time::SystemTime) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::partial_cmp(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	lt	1	true	true	NONE	__rjc_systemtime_lt	#[inline]\nfn __rjc_systemtime_lt(a0: std::time::SystemTime, a1: std::time::SystemTime) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::lt(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	gt	1	true	true	NONE	__rjc_systemtime_gt	#[inline]\nfn __rjc_systemtime_gt(a0: std::time::SystemTime, a1: std::time::SystemTime) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::gt(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	le	1	true	true	NONE	__rjc_systemtime_le	#[inline]\nfn __rjc_systemtime_le(a0: std::time::SystemTime, a1: std::time::SystemTime) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::le(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	ge	1	true	true	NONE	__rjc_systemtime_ge	#[inline]\nfn __rjc_systemtime_ge(a0: std::time::SystemTime, a1: std::time::SystemTime) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialOrd::ge(&a0, &a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	max	1	true	true	NONE	__rjc_systemtime_max	#[inline]\nfn __rjc_systemtime_max(a0: std::time::SystemTime, a1: std::time::SystemTime) -> Result<std::time::SystemTime, JavaFault> {\n    __rjc_catch(move || Ord::max(a0, a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	min	1	true	true	NONE	__rjc_systemtime_min	#[inline]\nfn __rjc_systemtime_min(a0: std::time::SystemTime, a1: std::time::SystemTime) -> Result<std::time::SystemTime, JavaFault> {\n    __rjc_catch(move || Ord::min(a0, a1))\n}\n
+dev.rjc.rust.std.time.SystemTime	clamp	2	true	true	NONE	__rjc_systemtime_clamp	#[inline]\nfn __rjc_systemtime_clamp(a0: std::time::SystemTime, a1: std::time::SystemTime, a2: std::time::SystemTime) -> Result<std::time::SystemTime, JavaFault> {\n    __rjc_catch(move || Ord::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.core.any.TypeId	ne	1	true	true	NONE	__rjc_typeid_ne	#[inline]\nfn __rjc_typeid_ne(a0: core::any::TypeId, a1: core::any::TypeId) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n
+dev.rjc.rust.std.env.VarError	ne	1	true	true	NONE	__rjc_varerror_ne	#[inline]\nfn __rjc_varerror_ne(a0: &std::env::VarError, a1: &std::env::VarError) -> Result<bool, JavaFault> {\n    __rjc_catch(move || core::cmp::PartialEq::ne(&a0, &a1))\n}\n

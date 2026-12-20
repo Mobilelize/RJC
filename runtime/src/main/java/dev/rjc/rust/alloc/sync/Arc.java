@@ -262,4 +262,56 @@ public final class Arc<T> implements Counted {
     @Override public String toString() {
         return get().toString();
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "alloc::sync::Arc")
+    public boolean ne(Arc<T> other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "alloc::sync::Arc")
+    public Option<Ordering> partialCmp(Arc<T> other) {
+        return dev.rjc.runtime.support.RustOrder.of(dev.rjc.runtime.support.RustItems.partialCompare(this, other));
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "alloc::sync::Arc")
+    public boolean lt(Arc<T> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "alloc::sync::Arc")
+    public boolean gt(Arc<T> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "alloc::sync::Arc")
+    public boolean le(Arc<T> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "alloc::sync::Arc")
+    public boolean ge(Arc<T> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Less;
+    }
 }

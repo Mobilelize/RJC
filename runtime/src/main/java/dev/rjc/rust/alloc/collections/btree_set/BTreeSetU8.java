@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.collections.btree_set;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.primitive.Tuple2;
@@ -21,8 +22,8 @@ import java.util.function.Predicate;
  * order Rust shows them in; Rust's B-tree nodes are not visible to a caller and are not copied.
  * Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"alloc::collections::BTreeSet", "impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>"}, instance = "BTreeSet<u8>", part = "BTreeSet<u8>")
-public final class BTreeSetU8 implements IntoIterator<Byte, BTreeSetIntoIter<Byte>> {
+@Rust(value = {"alloc::collections::BTreeSet", "impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>", "impl core::clone::Clone for alloc::collections::BTreeSet<T, A>", "impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>", "impl core::default::Default for alloc::collections::BTreeSet<T>", "impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>", "impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>"}, instance = "BTreeSet<u8>", part = "BTreeSet<u8>")
+public final class BTreeSetU8 implements IntoIterator<Byte, BTreeSetIntoIter<Byte>>, dev.rjc.runtime.support.RustEq<BTreeSetU8>, dev.rjc.runtime.support.RustOrder<BTreeSetU8> {
     private TreeSet<Byte> set = new TreeSet<>((a, b) -> Long.compare((a & 0xffL), (b & 0xffL)));
 
     private java.util.NavigableSet<Byte> view(Tuple2<Bound<Byte>, Bound<Byte>> range) {
@@ -315,5 +316,112 @@ public final class BTreeSetU8 implements IntoIterator<Byte, BTreeSetIntoIter<Byt
         var taken = set;
         set = new TreeSet<>(taken.comparator());
         return new BTreeSetIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.iterator(), taken.descendingIterator(), taken.size())));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BTreeSet<u8>")
+    @Override public BTreeSetU8 clone() {
+        var copy = new BTreeSetU8();
+        copy.set.addAll(set);
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "BTreeSet<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(BTreeSetU8 other) {
+        return set.size() == other.set.size() && iter().eq(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "BTreeSet<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(BTreeSetU8 other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "BTreeSet<u8>")
+    public static BTreeSetU8 default_() {
+        return new BTreeSetU8();
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "BTreeSet<u8>")
+    public Ordering cmp(BTreeSetU8 other) {
+        return iter().cmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "BTreeSet<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(BTreeSetU8 other) {
+        return iter().partialCmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "BTreeSet<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(BTreeSetU8 other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "BTreeSet<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(BTreeSetU8 other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "BTreeSet<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(BTreeSetU8 other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "BTreeSet<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(BTreeSetU8 other) {
+        return cmp(other) != Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "BTreeSet<u8>")
+    public BTreeSetU8 max(BTreeSetU8 other) {
+        return other.cmp(this) == Ordering.Less ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "BTreeSet<u8>")
+    public BTreeSetU8 min(BTreeSetU8 other) {
+        return other.cmp(this) == Ordering.Less ? other : this;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp} for {@code BTreeSet<u8>}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "BTreeSet<u8>")
+    public BTreeSetU8 clamp(BTreeSetU8 min, BTreeSetU8 max) {
+        if (min.cmp(max) == Ordering.Greater) throw new dev.rjc.rust.Panic("assertion failed: min <= max");
+        return cmp(min) == Ordering.Less ? min : cmp(max) == Ordering.Greater ? max : this;
     }
 }

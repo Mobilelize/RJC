@@ -27,4 +27,12 @@ public enum RecvError {
     @Override public String toString() {
         return text;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::sync::mpsc::RecvError")
+    public boolean ne(RecvError other) {
+        return !eq(other);
+    }
 }

@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.collections.btree_set;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.primitive.Tuple2;
@@ -21,8 +22,8 @@ import java.util.function.Predicate;
  * order Rust shows them in; Rust's B-tree nodes are not visible to a caller and are not copied.
  * Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"alloc::collections::BTreeSet", "impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>"}, instance = "BTreeSet<i64>", part = "BTreeSet<i64>")
-public final class BTreeSetI64 implements IntoIterator<Long, BTreeSetIntoIter<Long>> {
+@Rust(value = {"alloc::collections::BTreeSet", "impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>", "impl core::clone::Clone for alloc::collections::BTreeSet<T, A>", "impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>", "impl core::default::Default for alloc::collections::BTreeSet<T>", "impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>", "impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>"}, instance = "BTreeSet<i64>", part = "BTreeSet<i64>")
+public final class BTreeSetI64 implements IntoIterator<Long, BTreeSetIntoIter<Long>>, dev.rjc.runtime.support.RustEq<BTreeSetI64>, dev.rjc.runtime.support.RustOrder<BTreeSetI64> {
     private TreeSet<Long> set = new TreeSet<>((a, b) -> Long.compare(a, b));
 
     private java.util.NavigableSet<Long> view(Tuple2<Bound<Long>, Bound<Long>> range) {
@@ -301,5 +302,112 @@ public final class BTreeSetI64 implements IntoIterator<Long, BTreeSetIntoIter<Lo
         var taken = set;
         set = new TreeSet<>(taken.comparator());
         return new BTreeSetIntoIter<>(Ends.counted(taken.iterator(), taken.descendingIterator(), taken.size()));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BTreeSet<i64>")
+    @Override public BTreeSetI64 clone() {
+        var copy = new BTreeSetI64();
+        copy.set.addAll(set);
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "BTreeSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(BTreeSetI64 other) {
+        return set.size() == other.set.size() && iter().eq(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "BTreeSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(BTreeSetI64 other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "BTreeSet<i64>")
+    public static BTreeSetI64 default_() {
+        return new BTreeSetI64();
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "BTreeSet<i64>")
+    public Ordering cmp(BTreeSetI64 other) {
+        return iter().cmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "BTreeSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(BTreeSetI64 other) {
+        return iter().partialCmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "BTreeSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(BTreeSetI64 other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "BTreeSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(BTreeSetI64 other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "BTreeSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(BTreeSetI64 other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "BTreeSet<i64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(BTreeSetI64 other) {
+        return cmp(other) != Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "BTreeSet<i64>")
+    public BTreeSetI64 max(BTreeSetI64 other) {
+        return other.cmp(this) == Ordering.Less ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "BTreeSet<i64>")
+    public BTreeSetI64 min(BTreeSetI64 other) {
+        return other.cmp(this) == Ordering.Less ? other : this;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp} for {@code BTreeSet<i64>}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "BTreeSet<i64>")
+    public BTreeSetI64 clamp(BTreeSetI64 min, BTreeSetI64 max) {
+        if (min.cmp(max) == Ordering.Greater) throw new dev.rjc.rust.Panic("assertion failed: min <= max");
+        return cmp(min) == Ordering.Less ? min : cmp(max) == Ordering.Greater ? max : this;
     }
 }

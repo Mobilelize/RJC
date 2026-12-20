@@ -184,7 +184,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - G generator rule only: 1 open here
 - B01 unsafe functions: verified safety conditions: 1 open here
 
-### `core::clone::Clone` — 1 done, 1 open, 0 unsafe + T2: Clone per class; for Copy values Java needs no method (value semantics).
+### `core::clone::Clone` — 1 done, 1 open, 0 unsafe + T2 done for collections and values (D-2026-12-19-02). Left: iterators, which cycle needs.
 
 - [x] 1: clone
 - [ ] G s P04 `clone_from(&mut self, source: &Self) -> ()` — port: Clone

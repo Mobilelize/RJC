@@ -57,4 +57,12 @@ public final class TypeId {
     @Override public String toString() {
         return "TypeId(" + (type instanceof Class<?> of ? of.getTypeName() : type) + ")";
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::any::TypeId")
+    public boolean ne(TypeId other) {
+        return !eq(other);
+    }
 }

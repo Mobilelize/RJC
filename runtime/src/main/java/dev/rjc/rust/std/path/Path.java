@@ -416,4 +416,52 @@ public final class Path implements Comparable<Path> {
     @Override public String toString() {
         return display();
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::path::Path")
+    public boolean ne(Path other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "std::path::Path")
+    public Option<Ordering> partialCmp(Path other) {
+        return Option.some(cmp(other));
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "std::path::Path")
+    public boolean lt(Path other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "std::path::Path")
+    public boolean gt(Path other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "std::path::Path")
+    public boolean le(Path other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "std::path::Path")
+    public boolean ge(Path other) {
+        return cmp(other) != Ordering.Less;
+    }
 }

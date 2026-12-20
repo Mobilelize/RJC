@@ -64,4 +64,12 @@ public final class ExitCode {
     public static ExitCode default_() {
         return SUCCESS;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::process::ExitCode")
+    public boolean ne(ExitCode other) {
+        return !eq(other);
+    }
 }

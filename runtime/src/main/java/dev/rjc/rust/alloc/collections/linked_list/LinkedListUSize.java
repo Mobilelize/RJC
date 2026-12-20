@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.collections.linked_list;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.runtime.support.Ends;
@@ -18,8 +19,8 @@ import java.util.function.Predicate;
  * at the ends and for append, a walk from the nearer end for split_off. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = {"alloc::collections::LinkedList", "impl core::iter::IntoIterator for alloc::collections::LinkedList<T, A>"}, instance = "LinkedList<usize>", part = "LinkedList<usize>")
-public final class LinkedListUSize implements IntoIterator<Long, LinkedListIntoIter<Long>> {
+@Rust(value = {"alloc::collections::LinkedList", "impl core::iter::IntoIterator for alloc::collections::LinkedList<T, A>", "impl core::clone::Clone for alloc::collections::LinkedList<T, A>", "impl core::cmp::PartialEq for alloc::collections::LinkedList<T, A>", "impl core::default::Default for alloc::collections::LinkedList<T>", "impl core::cmp::Ord for alloc::collections::LinkedList<T, A>", "impl core::cmp::PartialOrd for alloc::collections::LinkedList<T, A>"}, instance = "LinkedList<usize>", part = "LinkedList<usize>")
+public final class LinkedListUSize implements IntoIterator<Long, LinkedListIntoIter<Long>>, dev.rjc.runtime.support.RustEq<LinkedListUSize>, dev.rjc.runtime.support.RustOrder<LinkedListUSize> {
     private static final class Node {
         long value;
         Node prev;
@@ -339,5 +340,112 @@ public final class LinkedListUSize implements IntoIterator<Long, LinkedListIntoI
         tail = null;
         length = 0;
         return new LinkedListIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(forward(first), node -> node.value), Ends.mapped(backward(last), node -> node.value), count)));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "LinkedList<usize>")
+    @Override public LinkedListUSize clone() {
+        var copy = new LinkedListUSize();
+        iter().forEach(value -> copy.pushBack(value));
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "LinkedList<usize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(LinkedListUSize other) {
+        return length == other.length && iter().eq(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "LinkedList<usize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(LinkedListUSize other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "LinkedList<usize>")
+    public static LinkedListUSize default_() {
+        return new LinkedListUSize();
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "LinkedList<usize>")
+    public Ordering cmp(LinkedListUSize other) {
+        return iter().cmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "LinkedList<usize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(LinkedListUSize other) {
+        return iter().partialCmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "LinkedList<usize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(LinkedListUSize other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "LinkedList<usize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(LinkedListUSize other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "LinkedList<usize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(LinkedListUSize other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "LinkedList<usize>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(LinkedListUSize other) {
+        return cmp(other) != Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "LinkedList<usize>")
+    public LinkedListUSize max(LinkedListUSize other) {
+        return other.cmp(this) == Ordering.Less ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "LinkedList<usize>")
+    public LinkedListUSize min(LinkedListUSize other) {
+        return other.cmp(this) == Ordering.Less ? other : this;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp} for {@code LinkedList<usize>}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "LinkedList<usize>")
+    public LinkedListUSize clamp(LinkedListUSize min, LinkedListUSize max) {
+        if (min.cmp(max) == Ordering.Greater) throw new dev.rjc.rust.Panic("assertion failed: min <= max");
+        return cmp(min) == Ordering.Less ? min : cmp(max) == Ordering.Greater ? max : this;
     }
 }

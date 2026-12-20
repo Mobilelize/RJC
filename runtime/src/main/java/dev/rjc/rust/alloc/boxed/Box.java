@@ -6,6 +6,8 @@ import dev.rjc.rust.core.any.TypeId;
 import dev.rjc.rust.core.any.Types;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.mem.Mem;
+import dev.rjc.rust.core.option.Option;
+
 import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -146,5 +148,57 @@ public final class Box<T> implements Counted {
     /** The text of the value. */
     @Override public String toString() {
         return held().toString();
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "alloc::boxed::Box")
+    public boolean ne(Box<T> other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "alloc::boxed::Box")
+    public Option<Ordering> partialCmp(Box<T> other) {
+        return dev.rjc.runtime.support.RustOrder.of(dev.rjc.runtime.support.RustItems.partialCompare(this, other));
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "alloc::boxed::Box")
+    public boolean lt(Box<T> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "alloc::boxed::Box")
+    public boolean gt(Box<T> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "alloc::boxed::Box")
+    public boolean le(Box<T> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "alloc::boxed::Box")
+    public boolean ge(Box<T> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Less;
     }
 }

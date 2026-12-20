@@ -4851,7 +4851,8 @@ def main():
         import generate_fmt
         import generate_order
         import generate_back
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back)]
+        import generate_traits_cases
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back, generate_traits_cases)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
@@ -4914,6 +4915,9 @@ def main():
         for family in later:
             expected.update(family.files)
         rows += generate_iter.size_hint_rows(expected, rows)
+        import generate_traits
+        rows += generate_traits.complete(expected, rows, {java.rsplit(".", 1)[-1]: native[0] for java, native in
+                                                          deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + (("RustString", ("String", "", "")),)})
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types["Char"] = CHAR

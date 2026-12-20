@@ -62,4 +62,12 @@ public final class ExitStatus {
     public static ExitStatus default_() {
         return new ExitStatus(0);
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::process::ExitStatus")
+    public boolean ne(ExitStatus other) {
+        return !eq(other);
+    }
 }

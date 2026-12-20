@@ -23,7 +23,7 @@ import java.util.function.Predicate;
  * {@code as_slice} and {@code into_vec} show it. Elements compare by {@code u64}'s order. Where
  * Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"alloc::collections::BinaryHeap", "impl core::iter::IntoIterator for alloc::collections::BinaryHeap<T, A>"}, instance = "BinaryHeap<u64>", part = "BinaryHeap<u64>")
+@Rust(value = {"alloc::collections::BinaryHeap", "impl core::iter::IntoIterator for alloc::collections::BinaryHeap<T, A>", "impl core::clone::Clone for alloc::collections::BinaryHeap<T, A>", "impl core::default::Default for alloc::collections::BinaryHeap<T>"}, instance = "BinaryHeap<u64>", part = "BinaryHeap<u64>")
 public final class BinaryHeapU64 implements IntoIterator<Long, BinaryHeapIntoIter<Long>> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;
@@ -432,5 +432,25 @@ public final class BinaryHeapU64 implements IntoIterator<Long, BinaryHeapIntoIte
         data = new long[0];
         length = 0;
         return new BinaryHeapIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.indexed(index -> items[index], 0, count)));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code BinaryHeap<u64>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BinaryHeap<u64>", adapted = "Rust does not say what capacity the copy has; here it is that of Rust 1.94")
+    @Override public BinaryHeapU64 clone() {
+        settle();
+        var copy = new BinaryHeapU64(length);
+        System.arraycopy(data, 0, copy.data, 0, length);
+        copy.length = length;
+        return copy;
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code BinaryHeap<u64>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "BinaryHeap<u64>")
+    public static BinaryHeapU64 default_() {
+        return new BinaryHeapU64();
     }
 }

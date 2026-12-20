@@ -54,4 +54,12 @@ public sealed interface TrySendError<T> extends RustEq<TrySendError<T>> permits 
     @Override default boolean eq(TrySendError<T> other) {
         return isFull() == other.isFull() && RustItems.equal(value(), other.value());
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::sync::mpsc::TrySendError")
+    default boolean ne(TrySendError<T> other) {
+        return !eq(other);
+    }
 }

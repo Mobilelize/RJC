@@ -41,4 +41,12 @@ public final class FmtError implements Debug, Display {
     public boolean eq(FmtError other) {
         return true;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::fmt::Error")
+    public boolean ne(FmtError other) {
+        return !eq(other);
+    }
 }

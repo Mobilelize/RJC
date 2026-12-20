@@ -4,6 +4,7 @@ package dev.rjc.rust.alloc.string;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.alloc.vec.VecU8;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
@@ -28,8 +29,8 @@ import java.util.function.Predicate;
  * the rule of {@code Vec<u8>}, so the capacity is Rust's. Where Rust panics, these methods throw
  * {@link Panic}.
  */
-@Rust(value = {"alloc::string::String", "impl core::iter::Extend<char> for alloc::string::String", "impl core::iter::FromIterator<char> for alloc::string::String", "impl core::iter::Extend<&'a str> for alloc::string::String", "impl core::iter::FromIterator<&'a str> for alloc::string::String", "impl core::iter::Extend<String> for alloc::string::String", "impl core::iter::FromIterator<String> for alloc::string::String"})
-public final class RustString {
+@Rust(value = {"alloc::string::String", "impl core::iter::Extend<char> for alloc::string::String", "impl core::iter::FromIterator<char> for alloc::string::String", "impl core::iter::Extend<&'a str> for alloc::string::String", "impl core::iter::FromIterator<&'a str> for alloc::string::String", "impl core::iter::Extend<String> for alloc::string::String", "impl core::iter::FromIterator<String> for alloc::string::String", "impl core::clone::Clone for alloc::string::String", "impl core::cmp::PartialEq for alloc::string::String", "impl core::cmp::PartialEq<ByteStr> for alloc::string::String", "impl core::cmp::PartialEq<ByteString> for alloc::string::String", "impl core::default::Default for alloc::string::String", "impl core::cmp::Ord for alloc::string::String", "impl core::cmp::PartialOrd for alloc::string::String"})
+public final class RustString implements dev.rjc.runtime.support.RustEq<RustString>, dev.rjc.runtime.support.RustOrder<RustString> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 8;
 
@@ -568,5 +569,113 @@ public final class RustString {
         RustString buffer = first.unwrap();
         buffer.extendString(items);
         return buffer;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code String}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "String", adapted = "Rust does not say what capacity the copy has; here it is that of Rust 1.94")
+    @Override public RustString clone() {
+        var copy = new RustString(length);
+        System.arraycopy(data, 0, copy.data, 0, length);
+        copy.length = length;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code String}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "String", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(RustString other) {
+        return dev.rjc.runtime.support.Java8.equalPrefix(data, length, other.data, other.length);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code String}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "String", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(RustString other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code String}.
+     */
+    @Rust(value = "core::default::Default::default", part = "String")
+    public static RustString default_() {
+        return new RustString();
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp} for {@code String}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "String")
+    public Ordering cmp(RustString other) {
+        return asBytes().iter().cmp(other.asBytes().iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code String}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "String", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(RustString other) {
+        return asBytes().iter().partialCmp(other.asBytes().iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code String}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "String", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(RustString other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code String}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "String", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(RustString other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code String}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "String", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(RustString other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code String}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "String", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(RustString other) {
+        return cmp(other) != Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max} for {@code String}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "String")
+    public RustString max(RustString other) {
+        return other.cmp(this) == Ordering.Less ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min} for {@code String}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "String")
+    public RustString min(RustString other) {
+        return other.cmp(this) == Ordering.Less ? other : this;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp} for {@code String}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "String")
+    public RustString clamp(RustString min, RustString max) {
+        if (min.cmp(max) == Ordering.Greater) throw new dev.rjc.rust.Panic("assertion failed: min <= max");
+        return cmp(min) == Ordering.Less ? min : cmp(max) == Ordering.Greater ? max : this;
     }
 }

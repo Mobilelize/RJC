@@ -4,6 +4,10 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Whole values copied, compared and ordered (2026-12-19)
+
+`clone`, `eq`, `cmp`, `max` and their relatives on collections, String, Option, Result and every class with an order. Test: `RustTraitsTest`. Example: `Compared`. The limits are in D-2026-12-19-02.
+
 ### Adapters walked from the back (2026-12-19)
 
 `rev`, `next_back` and the other functions of DoubleEndedIterator on 15 adapters. Test: `RustBackTest`. Example: `BackForms`. The limits are in D-2026-12-19-01.

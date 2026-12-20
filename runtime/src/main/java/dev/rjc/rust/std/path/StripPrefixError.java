@@ -30,4 +30,12 @@ public final class StripPrefixError {
     @Override public String toString() {
         return "prefix not found";
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::path::StripPrefixError")
+    public boolean ne(StripPrefixError other) {
+        return !eq(other);
+    }
 }

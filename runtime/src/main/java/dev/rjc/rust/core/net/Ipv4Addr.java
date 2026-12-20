@@ -6,6 +6,8 @@ import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.primitive.Str;
 import dev.rjc.rust.primitive.U128;
+import dev.rjc.rust.core.option.Option;
+
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
 
@@ -232,5 +234,78 @@ public final class Ipv4Addr implements Comparable<Ipv4Addr> {
     /** The text, as Rust's {@code Display} and {@code Debug} print it. */
     @Override public String toString() {
         return (bits >>> 24) + "." + (bits >>> 16 & 0xff) + "." + (bits >>> 8 & 0xff) + "." + (bits & 0xff);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::net::Ipv4Addr")
+    public boolean ne(Ipv4Addr other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "core::net::Ipv4Addr")
+    public Option<Ordering> partialCmp(Ipv4Addr other) {
+        return Option.some(cmp(other));
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "core::net::Ipv4Addr")
+    public boolean lt(Ipv4Addr other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "core::net::Ipv4Addr")
+    public boolean gt(Ipv4Addr other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "core::net::Ipv4Addr")
+    public boolean le(Ipv4Addr other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "core::net::Ipv4Addr")
+    public boolean ge(Ipv4Addr other) {
+        return cmp(other) != Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "core::net::Ipv4Addr")
+    public Ipv4Addr max(Ipv4Addr other) {
+        return other.cmp(this) == Ordering.Less ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "core::net::Ipv4Addr")
+    public Ipv4Addr min(Ipv4Addr other) {
+        return other.cmp(this) == Ordering.Less ? other : this;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "core::net::Ipv4Addr")
+    public Ipv4Addr clamp(Ipv4Addr min, Ipv4Addr max) {
+        if (min.cmp(max) == Ordering.Greater) throw new dev.rjc.rust.Panic("assertion failed: min <= max");
+        return cmp(min) == Ordering.Less ? min : cmp(max) == Ordering.Greater ? max : this;
     }
 }

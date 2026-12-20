@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-19-02 — Whole values are copied, compared and ordered
+
+- **Decision:** `clone`, `eq`, `ne`, `partialCmp`, `lt`, `le`, `gt`, `ge`, `cmp`, `max`, `min`, `clamp` and `default_` come from rules over all generated classes
+  (`tools/generators/generate_traits.py`), not from each class's generator. Collections, String, Option and Result get their own bodies (before, only Vec could be
+  cloned and compared); a class with `eq` gets `ne`, and a class with `cmp` gets what Rust derives from it, with its native form made from that of its own `cmp`.
+  967 more members can be called from native code (12,540 with those of D-2026-12-19-01).
+- **Nested values:** `RustItems` compares a collection in an Option, a tuple or a map by its content (`RustEq`, `RustOrder`); before, two equal vectors in two Options
+  were different on the JVM. `ItemOrder.total` refuses a float inside a pair, Option or Result too, as rustc does.
+- **Fixed: classes missing from a native JAR.** The packager packed a list of support classes kept by hand, and `ItemOrder` (D-2026-12-18-03), `Backward` (D-2026-12-19-01)
+  and the printing classes (D-2026-12-17-07) were not in it: a `@Jvm` method of the JAR that used them failed with NoClassDefFoundError. The packager now
+  follows the references of the packed classes; `NativeJarPackagingTest.packsEverySupportClassThatThePackedClassesUse` checks it.
+- **Fixed: two records that meet, on Java 8 and 11.** For `c ? circle : square` javac names `java.lang.Record` in the verifier's frames, casts and calls; the rewritten
+  classes kept the name, which Java before 16 does not have. `ClassDowngrade` writes Object there (`ClassDowngradeTest.twoRecordsThatMeetAreObjects`).
+- **Limits:** `max`, `min` and `clamp` are not on Rc, Arc, Box (one of the two values ends, which the JVM does not see), maps, Path, OsStr and CStr. RefCell has `ne` and no order functions.
+  The map wrappers of native code take values that Rust can copy (`V: Copy`), so a map of vectors is refused there. `hash` has no Java form: there is no Hasher.
+- **Left out on purpose** (`rust_ports`): `clone_from` (Java: `a = b.clone()`) and `clone` of a Copy type without a Java clone (the value is its own copy).
+- **Checked:** `RustTraitsTest`, 72 cases equal to rustc: three values of 24 types, every pair through every function. Example `values/Compared` the same on plain Java, FFM and JNI
+  on Java 8; of 10 small programs 5 gave plain Java's result and 5 were refused. No speed was measured.
+
 ### D-2026-12-19-01 — Adapters walked from the back
 
 - **Decision:** Map, Filter, FilterMap, Copied, Cloned, Inspect, Fuse, Peekable, Chain, Enumerate, Skip, Take, StepBy, FlatMap and Flatten are

@@ -32,8 +32,8 @@ import java.util.function.Supplier;
  * length, which is the capacity. Head and capacity change by Rust's rules, so {@code as_slices} and
  * {@code capacity} give what Rust gives. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = {"alloc::collections::VecDeque", "impl core::iter::IntoIterator for alloc::collections::VecDeque<T, A>", "impl core::iter::FromIterator<T> for alloc::collections::VecDeque<T>", "impl core::iter::Extend<T> for alloc::collections::VecDeque<T, A>"}, instance = "VecDeque<f64>", part = "VecDeque<f64>")
-public final class VecDequeF64 implements IntoIterator<Double, VecDequeIntoIter<Double>> {
+@Rust(value = {"alloc::collections::VecDeque", "impl core::iter::IntoIterator for alloc::collections::VecDeque<T, A>", "impl core::iter::FromIterator<T> for alloc::collections::VecDeque<T>", "impl core::iter::Extend<T> for alloc::collections::VecDeque<T, A>", "impl core::clone::Clone for alloc::collections::VecDeque<T, A>", "impl core::cmp::PartialEq for alloc::collections::VecDeque<T, A>", "impl core::default::Default for alloc::collections::VecDeque<T>", "impl core::cmp::PartialOrd for alloc::collections::VecDeque<T, A>"}, instance = "VecDeque<f64>", part = "VecDeque<f64>")
+public final class VecDequeF64 implements IntoIterator<Double, VecDequeIntoIter<Double>>, dev.rjc.runtime.support.RustEq<VecDequeF64>, dev.rjc.runtime.support.RustOrder<VecDequeF64> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;
 
@@ -776,5 +776,84 @@ public final class VecDequeF64 implements IntoIterator<Double, VecDequeIntoIter<
                 length++;
             }
         }
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "VecDeque<f64>", adapted = "Rust does not say what capacity the copy has; here it is that of Rust 1.94")
+    @Override public VecDequeF64 clone() {
+        var copy = new VecDequeF64(length);
+        for (int i = 0; i < length; i++) copy.data[i] = data[(int) (((long) head + i) % data.length)];
+        copy.length = length;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "VecDeque<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(VecDequeF64 other) {
+        return length == other.length && iter().eq(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "VecDeque<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(VecDequeF64 other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "VecDeque<f64>")
+    public static VecDequeF64 default_() {
+        return new VecDequeF64();
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "VecDeque<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(VecDequeF64 other) {
+        return iter().partialCmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "VecDeque<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(VecDequeF64 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "VecDeque<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(VecDequeF64 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "VecDeque<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(VecDequeF64 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code VecDeque<f64>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "VecDeque<f64>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(VecDequeF64 other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Less;
     }
 }

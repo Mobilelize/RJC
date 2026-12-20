@@ -42,4 +42,12 @@ public final class AddrParseError {
             default: return "invalid IPv6 socket address syntax";
         }
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::net::AddrParseError")
+    public boolean ne(AddrParseError other) {
+        return !eq(other);
+    }
 }

@@ -28,4 +28,12 @@ public final class AccessError {
     @Override public String toString() {
         return "already destroyed";
     }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "std::thread::AccessError")
+    public boolean ne(AccessError other) {
+        return !eq(other);
+    }
 }

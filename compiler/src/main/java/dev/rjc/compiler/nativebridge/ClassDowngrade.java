@@ -16,10 +16,12 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.InnerClassNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 
 /**
  * Rewrites class files compiled for Java 17 so that a Java 8 or Java 11 JVM loads them. javac has
@@ -155,6 +157,52 @@ final class ClassDowngrade {
         return owner + "." + name + descriptor;
     }
 
+    /**
+     * javac names java.lang.Record where two records meet ({@code c ? circle : square}): in the frames of the verifier, a
+     * cast, a call of toString, a lambda's types. A rewritten record is an Object, and so is what two of them share.
+     */
+    private static void withoutRecord(ClassNode node) {
+        for (FieldNode field : node.fields) field.desc = plain(field.desc);
+        for (var method : node.methods) {
+            method.desc = plain(method.desc);
+            if (method.localVariables != null) method.localVariables.forEach(local -> local.desc = plain(local.desc));
+            for (AbstractInsnNode instruction : method.instructions) {
+                if (instruction instanceof FrameNode frame) {
+                    if (frame.local != null) frame.local = plain(frame.local);
+                    if (frame.stack != null) frame.stack = plain(frame.stack);
+                } else if (instruction instanceof TypeInsnNode type) {
+                    type.desc = plain(type.desc);
+                } else if (instruction instanceof FieldInsnNode access) {
+                    access.desc = plain(access.desc);
+                } else if (instruction instanceof MethodInsnNode call) {
+                    call.owner = plain(call.owner);
+                    call.desc = plain(call.desc);
+                } else if (instruction instanceof InvokeDynamicInsnNode dynamic) {
+                    dynamic.desc = plain(dynamic.desc);
+                    for (int index = 0; index < dynamic.bsmArgs.length; index++) {
+                        Object argument = dynamic.bsmArgs[index];
+                        if (argument instanceof Type type) {
+                            dynamic.bsmArgs[index] = Type.getType(plain(type.getDescriptor()));
+                        } else if (argument instanceof Handle handle) {
+                            dynamic.bsmArgs[index] = new Handle(handle.getTag(), plain(handle.getOwner()), handle.getName(), plain(handle.getDesc()), handle.isInterface());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static List<Object> plain(List<Object> types) {
+        var plain = new ArrayList<Object>();
+        for (Object type : types) plain.add(type instanceof String name ? plain(name) : type);
+        return plain;
+    }
+
+    /** An internal name or a descriptor with Object for Record. */
+    private static String plain(String name) {
+        return name.equals(RECORD) ? "java/lang/Object" : name.replace("L" + RECORD + ";", "Ljava/lang/Object;");
+    }
+
     private static void rewrite(ClassNode node, int release, Set<String> shared) {
         int version = release == 8 ? Opcodes.V1_8 : Opcodes.V11;
         if ((node.version & 0xffff) > version) node.version = version;
@@ -210,6 +258,7 @@ final class ClassDowngrade {
             }
         }
         node.methods.addAll(written);
+        withoutRecord(node);
         if (release >= 11) return;
         node.nestHostClass = null;
         node.nestMembers = null;

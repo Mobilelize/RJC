@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.collections.btree_map;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.adapters.Map;
 import dev.rjc.rust.core.ops.Bound;
@@ -22,8 +23,8 @@ import java.util.function.BiPredicate;
  * <p>The entries are kept in the key type's order (unsigned for an unsigned type), which is the
  * order Rust shows them in; Rust's B-tree nodes are not visible to a caller and are not copied.
  */
-@Rust(value = {"alloc::collections::BTreeMap", "impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>"}, instance = "BTreeMap<i32>", part = "BTreeMap<i32>")
-public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BTreeMapIntoIter<Integer, V>> {
+@Rust(value = {"alloc::collections::BTreeMap", "impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>", "impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>", "impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>", "impl core::default::Default for alloc::collections::BTreeMap<K, V>", "impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>", "impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>"}, instance = "BTreeMap<i32>", part = "BTreeMap<i32>")
+public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BTreeMapIntoIter<Integer, V>>, dev.rjc.runtime.support.RustEq<BTreeMapI32<V>>, dev.rjc.runtime.support.RustOrder<BTreeMapI32<V>> {
     private TreeMap<Integer, V> map = new TreeMap<>((a, b) -> Long.compare((long) a, (long) b));
 
     private java.util.NavigableMap<Integer, V> view(Tuple2<Bound<Integer>, Bound<Integer>> range) {
@@ -365,5 +366,88 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
         var taken = take();
         return new BTreeMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), BTreeMapI32::entry),
             Ends.mapped(taken.descendingMap().entrySet().iterator(), BTreeMapI32::entry), taken.size()));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V")
+    @SuppressWarnings("unchecked")
+    @Override public BTreeMapI32<V> clone() {
+        var copy = new BTreeMapI32<V>();
+        for (var entry : map.entrySet()) copy.map.put(entry.getKey(), (V) dev.rjc.runtime.support.Counted.copy(entry.getValue()));
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean eq(BTreeMapI32<V> other) {
+        return map.size() == other.map.size() && iter().eq(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean ne(BTreeMapI32<V> other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V")
+    public static <V> BTreeMapI32<V> default_() {
+        return new BTreeMapI32<>();
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V")
+    public Ordering cmp(BTreeMapI32<V> other) {
+        return iter().cmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(BTreeMapI32<V> other) {
+        return iter().partialCmp(other.iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(BTreeMapI32<V> other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(BTreeMapI32<V> other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(BTreeMapI32<V> other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code BTreeMap<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "BTreeMap<i32>", adapted = "the map's values are the class's type parameter V. Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(BTreeMapI32<V> other) {
+        return cmp(other) != Ordering.Less;
     }
 }

@@ -33,6 +33,7 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 - [ ] C14 l Generic program methods (monomorphized per use), beyond library generics.
 - [ ] C15 l Strings: a Java String is `&str` for a call; owned program strings are RustString only.
 - [ ] C16 l Threads started by native code (native code starts no threads today: JVM-only rows in std::thread and std::sync::mpsc).
+- [ ] C17 m Maps whose values are not Copy: the map wrappers have `V: Copy` (HashMap<_, Vec> is refused, E0277).
 
 ## Open: analysis (roadmap M2 and on)
 

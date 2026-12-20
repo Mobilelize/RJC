@@ -1,5 +1,7 @@
 package dev.rjc.runtime.support;
 
+import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.Tuple2;
 
 /**
@@ -36,13 +38,28 @@ public abstract class ItemOrder {
      * the JVM refuses it here, when the first two items meet.
      */
     public final int total(Object left, Object right) {
-        if (left instanceof Float || left instanceof Double) {
-            throw new IllegalArgumentException("Rust's cmp, max and min need Ord, which " + (left instanceof Float ? "f32" : "f64")
-                    + " does not have: use partialCmp, maxBy or a key of a total order");
-        }
+        refuseFloat(left);
+        refuseFloat(right);
         int order = partial(left, right);
         if (order == RustItems.UNORDERED) throw new IllegalArgumentException("these items have no total order");
         return order;
+    }
+
+    /** Rust has no Ord for a float, nor for a tuple, Option or Result that holds one. */
+    private static void refuseFloat(Object value) {
+        if (value instanceof Float || value instanceof Double) {
+            throw new IllegalArgumentException("Rust's cmp, max and min need Ord, which " + (value instanceof Float ? "f32" : "f64")
+                    + " does not have: use partialCmp, maxBy or a key of a total order");
+        }
+        if (value instanceof Tuple2) {
+            refuseFloat(((Tuple2<?, ?>) value)._0());
+            refuseFloat(((Tuple2<?, ?>) value)._1());
+        } else if (value instanceof Option) {
+            if (((Option<?>) value).isSome()) refuseFloat(((Option<?>) value).unwrap());
+        } else if (value instanceof Result) {
+            Result<?, ?> result = (Result<?, ?>) value;
+            refuseFloat(result.isOk() ? result.ok().unwrap() : result.err().unwrap());
+        }
     }
 
     /** A pair whose halves have these orders, compared as Rust compares a tuple: the first half, then the second. */

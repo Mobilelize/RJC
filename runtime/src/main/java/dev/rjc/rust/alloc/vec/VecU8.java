@@ -4,6 +4,7 @@ package dev.rjc.rust.alloc.vec;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.alloc.collections.TryReserveError;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
@@ -32,8 +33,8 @@ import java.util.function.Supplier;
  * {@code Integer.MAX_VALUE - 8} elements, and asking for more panics with "capacity overflow". Where
  * Rust panics, these methods throw {@link Panic}. The capacity grows by Rust's rule.
  */
-@Rust(value = {"alloc::vec::Vec", "impl core::iter::IntoIterator for alloc::vec::Vec<T, A>", "impl core::clone::Clone for alloc::vec::Vec<T, A>", "impl core::cmp::PartialEq<ByteStr> for alloc::vec::Vec<u8>", "impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>", "impl core::default::Default for alloc::vec::Vec<T>", "impl core::iter::FromIterator<T> for alloc::vec::Vec<T>", "impl core::iter::Extend<T> for alloc::vec::Vec<T, A>"}, instance = "Vec<u8>", part = "Vec<u8>")
-public final class VecU8 implements IntoIterator<Byte, IntoIterU8>, Write<VecU8> {
+@Rust(value = {"alloc::vec::Vec", "impl core::iter::IntoIterator for alloc::vec::Vec<T, A>", "impl core::clone::Clone for alloc::vec::Vec<T, A>", "impl core::cmp::PartialEq<ByteStr> for alloc::vec::Vec<u8>", "impl core::cmp::PartialEq<ByteString> for alloc::vec::Vec<u8>", "impl core::default::Default for alloc::vec::Vec<T>", "impl core::iter::FromIterator<T> for alloc::vec::Vec<T>", "impl core::iter::Extend<T> for alloc::vec::Vec<T, A>", "impl core::cmp::Ord for alloc::vec::Vec<T, A>"}, instance = "Vec<u8>", part = "Vec<u8>")
+public final class VecU8 implements IntoIterator<Byte, IntoIterU8>, Write<VecU8>, dev.rjc.runtime.support.RustEq<VecU8>, dev.rjc.runtime.support.RustOrder<VecU8> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 8;
 
@@ -729,5 +730,78 @@ public final class VecU8 implements IntoIterator<Byte, IntoIterU8>, Write<VecU8>
         if (tailStart != length) System.arraycopy(data, tailStart, data, length, tailLength);
         length += tailLength;
         return new VecSplice<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.of(drained)));
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "Vec<u8>")
+    public Ordering cmp(VecU8 other) {
+        return asSlice().iter().cmp(other.asSlice().iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "Vec<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public Option<Ordering> partialCmp(VecU8 other) {
+        return asSlice().iter().partialCmp(other.asSlice().iter());
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "Vec<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean lt(VecU8 other) {
+        return cmp(other) == Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "Vec<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean gt(VecU8 other) {
+        return cmp(other) == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "Vec<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean le(VecU8 other) {
+        return cmp(other) != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "Vec<u8>", adapted = "Rust compares with any type whose elements compare; here with the same type")
+    public boolean ge(VecU8 other) {
+        return cmp(other) != Ordering.Less;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "Vec<u8>")
+    public VecU8 max(VecU8 other) {
+        return other.cmp(this) == Ordering.Less ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "Vec<u8>")
+    public VecU8 min(VecU8 other) {
+        return other.cmp(this) == Ordering.Less ? other : this;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "Vec<u8>")
+    public VecU8 clamp(VecU8 min, VecU8 max) {
+        if (min.cmp(max) == Ordering.Greater) throw new dev.rjc.rust.Panic("assertion failed: min <= max");
+        return cmp(min) == Ordering.Less ? min : cmp(max) == Ordering.Greater ? max : this;
     }
 }

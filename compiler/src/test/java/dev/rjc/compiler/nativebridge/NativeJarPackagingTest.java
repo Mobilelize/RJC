@@ -32,6 +32,18 @@ class NativeJarPackagingTest {
         assertTrue(NativeTarget.detect("Linux", "riscv64").isEmpty());
     }
 
+    @Test void packsEverySupportClassThatThePackedClassesUse() {
+        for (boolean jni : new boolean[] {true, false}) {
+            var packed = new java.util.HashSet<String>();
+            for (var type : NativeJarPackager.supportClasses(jni)) packed.add(type.getName().replace('.', '/'));
+            for (var type : NativeJarPackager.supportClasses(jni)) {
+                for (String name : NativeJarPackager.references(type)) assertTrue(packed.contains(name), type.getName() + " uses " + name);
+            }
+            // The JVM body of Iterator.max orders by ItemOrder: a @Jvm method in a native JAR needs it.
+            assertTrue(packed.contains("dev/rjc/runtime/support/ItemOrder"));
+        }
+    }
+
     @Test void leavesTheAuthoredSourceIntactAndInsertsOnlyPublicDispatch() throws Exception {
         String java = """
                 package sample;
