@@ -70,6 +70,8 @@ final class JavaScalarControlFlow {
     private final String prefix;
     /** The native type of a declared local: a primitive or a Copy Rust value, else null. */
     private final java.util.function.Function<javax.lang.model.type.TypeMirror, Type> localType;
+    /** The loop of the innermost each whose lambda is being lowered: return goes on with the next element. */
+    private Target lambda;
     private int labels;
     /** Labels of scopes no break names (a Java block, a statement's temporary): negative, apart from break targets. */
     private int blockLabels;
@@ -113,6 +115,14 @@ final class JavaScalarControlFlow {
                 return null;
             }
 
+            // The lambda of each is the body of a loop: what it declares are locals of this function.
+            @Override public Void visitMethodInvocation(com.sun.source.tree.MethodInvocationTree call, Void ignored) {
+                if (!(eachLambda(call) instanceof com.sun.source.tree.LambdaExpressionTree lambda)) return super.visitMethodInvocation(call, ignored);
+                scan(call.getMethodSelect(), ignored);
+                visitVariable((VariableTree) lambda.getParameters().getFirst(), ignored);
+                return scan(lambda.getBody(), ignored);
+            }
+
             @Override public Void visitVariable(VariableTree declaration, Void ignored) {
                 var symbol = element.apply(declaration);
                 // A second name for a shared array: see the declaration statement.
@@ -134,6 +144,15 @@ final class JavaScalarControlFlow {
         if (unit() && ScalarFlow.completes(statements)) statements.add(new Return(nothing()));
         return new Graph(new Signature(resultType, parameters.stream().map(Local::type).toList()),
                 parameters, locals.stream().filter(local -> !scoped.contains(local)).toList(), statements);
+    }
+
+    /** The lambda of {@code array.each(x -> ...)}; null for any other call. */
+    private com.sun.source.tree.LambdaExpressionTree eachLambda(com.sun.source.tree.MethodInvocationTree call) {
+        if (!RustKernelEmitter.sharedEach(element.apply(call))) return null;
+        ExpressionTree work = call.getArguments().getFirst();
+        while (work instanceof ParenthesizedTree grouped) work = grouped.getExpression();
+        if (work instanceof com.sun.source.tree.LambdaExpressionTree lambda) return lambda;
+        throw diagnostic.apply(call, "each takes a lambda in native code: all.each(x -> ...)");
     }
 
     private boolean unit() {
@@ -213,6 +232,8 @@ final class JavaScalarControlFlow {
                     output.add(store(new Place(local), null, value));
                 }
             }
+            case ExpressionStatementTree operation when operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call
+                    && eachLambda(call) != null -> every(call, eachLambda(call), output);
             case ExpressionStatementTree operation -> {
                 if (operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call
                         && RustKernelEmitter.sharedArray(element.apply(call), "set")) {
@@ -220,22 +241,17 @@ final class JavaScalarControlFlow {
                     var array = sharedArray(((com.sun.source.tree.MemberSelectTree) call.getMethodSelect()).getExpression());
                     var index = PrimitiveSemantics.convert(expression(call.getArguments().get(0)), Primitive.I32);
                     var place = new Place(array).project(new Index(index));
-                    var value = expression(call.getArguments().get(1));
+                    var value = element(stored(call.getArguments().get(1)), place.type());
                     if (!place.type().equals(value.type())) throw diagnostic.apply(statement, "the value disagrees with the array's element type");
                     output.add(new WriteElement(place, null, value));
-                } else if (operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call) {
-                    // A call for its effect, such as Vec::push: the result goes to a local nothing reads.
-                    var value = expression(call);
-                    if (!(value instanceof StaticCall)) throw diagnostic.apply(statement, "expected a native call");
-                    var discarded = new Local(prefix + "discarded" + locals.size(), value.type());
-                    locals.add(discarded);
-                    // Dropped at the end of the statement, as Rust drops a statement's temporary
-                    // value: a Drain whose result is ignored releases its collection at once.
-                    scoped.add(discarded);
-                    output.add(new Scope(--blockLabels, List.of(discarded), List.of(new Store(discarded, value))));
                 } else {
-                    output.add(assignment(operation.getExpression(), output));
+                    effect(operation.getExpression(), statement, output);
                 }
+            }
+            case ReturnTree ret when lambda != null -> {
+                // javac allows no value here: the lambda of each gives none.
+                lambda.continued = true;
+                output.add(new Break(lambda.next));
             }
             case ReturnTree ret -> {
                 if (ret.getExpression() == null) {
@@ -263,6 +279,23 @@ final class JavaScalarControlFlow {
             }
             default -> throw diagnostic.apply(statement, "unsupported primitive control-flow statement");
         }
+    }
+
+    /** An expression that is a statement: a call or an assignment. */
+    private void effect(ExpressionTree expression, Tree statement, List<Statement> output) {
+        if (!(expression instanceof com.sun.source.tree.MethodInvocationTree call)) {
+            output.add(assignment(expression, output));
+            return;
+        }
+        // A call for its effect, such as Vec::push: the result goes to a local nothing reads.
+        var value = expression(call);
+        if (!(value instanceof StaticCall)) throw diagnostic.apply(statement, "expected a native call");
+        var discarded = new Local(prefix + "discarded" + locals.size(), value.type());
+        locals.add(discarded);
+        // Dropped at the end of the statement, as Rust drops a statement's temporary
+        // value: a Drain whose result is ignored releases its collection at once.
+        scoped.add(discarded);
+        output.add(new Scope(--blockLabels, List.of(discarded), List.of(new Store(discarded, value))));
     }
 
     /** {@code return expression;}. An owned local is given away, as Rust's function or closure gives it. */
@@ -365,6 +398,90 @@ final class JavaScalarControlFlow {
         else iteration.addAll(statements);
         iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
         output.add(new Loop(target.exit, iteration));
+    }
+
+    /**
+     * {@code array.each(x -> ...)}, as the method in Java: per index a copy of the element, the body, and the copy put
+     * back. The array is named by a parameter, so it and its length stay the same.
+     */
+    private void every(com.sun.source.tree.MethodInvocationTree call, com.sun.source.tree.LambdaExpressionTree work, List<Statement> output) {
+        var array = sharedArray(((com.sun.source.tree.MemberSelectTree) call.getMethodSelect()).getExpression());
+        var columns = NativeIr.Bundle.flat(List.of(array));
+        if (!(columns.getFirst().type() instanceof Slice first) || !first.mutable()) throw diagnostic.apply(call, "each needs a shared array that this code may write");
+        var item = names.get(element.apply(work.getParameters().getFirst()));
+        var index = new Local(prefix + "local" + locals.size(), Primitive.I32);
+        locals.add(index);
+        output.add(new Store(index, new Constant(0)));
+        var target = new Target(null, labels++, labels++, true);
+        var iteration = new ArrayList<Statement>();
+        iteration.add(new If(new Binary(PrimitiveOperator.LESS, new Read(index), new ArrayLength(columns.getFirst())), List.of(), List.of(new Break(target.exit))));
+        boolean inColumns = array.type() instanceof NativeIr.Bundle;
+        Type stored = array.type() instanceof NativeIr.Bundle bundle ? RustKernelEmitter.columnElement(bundle) : first.element();
+        String name = stored instanceof ValueRecord record ? record.name() : "";
+        var arguments = new ArrayList<Expr>();
+        for (var column : columns) arguments.add(new Read(column));
+        arguments.add(new Read(index));
+        var place = inColumns ? null : new Place(array).project(new Index(new Read(index)));
+        Expr read = inColumns ? new StaticCall("__rjc_columns_get_" + name, new Signature(stored, arguments.stream().map(Expr::type).toList()), arguments, true)
+                : new Read(place);
+        boolean changes = item.type() instanceof RustValue;
+        var element = new ArrayList<Statement>();
+        element.add(store(new Place(item), null, changes ? new StaticCall("core::convert::identity", new Signature(item.type(), List.of(stored)), List.of(read)) : read));
+        var around = lambda;
+        // break and continue cannot leave a lambda, so the targets outside stay out of reach through javac.
+        lambda = target;
+        var body = new ArrayList<Statement>();
+        if (work.getBody() instanceof StatementTree block) statement(block, null, body);
+        else effect((ExpressionTree) work.getBody(), work, body);
+        lambda = around;
+        if (target.continued) element.add(new Scope(target.next, body));
+        else element.addAll(body);
+        // The copy lives for one turn of the loop.
+        var declared = new ArrayList<>(List.of(item));
+        if (changes) {
+            var value = element(new Read(item), stored);
+            if (inColumns) {
+                arguments.add(value);
+                var written = new Local(prefix + "discarded" + locals.size(), new RustValue("()", "()"));
+                locals.add(written);
+                declared.add(written);
+                element.add(new Store(written, new StaticCall("__rjc_columns_set_" + name,
+                        new Signature(written.type(), arguments.stream().map(Expr::type).toList()), arguments, true)));
+            } else {
+                element.add(new WriteElement(place, null, value));
+            }
+        }
+        scoped.addAll(declared);
+        iteration.add(new Scope(--blockLabels, declared, element));
+        iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
+        output.add(new Loop(target.exit, iteration));
+    }
+
+    /** The value that set stores: an object of a Columnar class is read from its local, which the lowering of other expressions refuses. */
+    private Expr stored(ExpressionTree expression) {
+        while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+        var local = expression instanceof IdentifierTree ? names.get(element.apply(expression)) : null;
+        return local != null && local.type() instanceof RustValue value && value.owned() ? new Read(local) : expression(expression);
+    }
+
+    /**
+     * An object of a Columnar class as the element that it becomes: the same struct. One that a local holds is copied
+     * field by field. Copied as a whole, LLVM joined neighboring fields into one wide load after their separate stores,
+     * for which the processor waits: a loop over 16 floats took 5.8 ns for each element in place of 0.1.
+     */
+    static Expr element(Expr value, Type element) {
+        if (!(value.type() instanceof RustValue object) || !object.owned() || !(element instanceof ValueRecord record) || !object.rust().equals(record.name())) return value;
+        return value instanceof Read read && read.place().projections().isEmpty() ? fields(new Place(new Local(read.place().base().name(), record)), record)
+                : new StaticCall("core::convert::identity", new Signature(record, List.of(object)), List.of(value), false, StaticCall.Moves.ALL);
+    }
+
+    private static Expr fields(Place place, ValueRecord record) {
+        var parts = new ArrayList<Expr>();
+        for (int index = 0; index < record.fields().size(); index++) {
+            var field = place.project(new Field(index));
+            parts.add(record.fields().get(index) instanceof ValueRecord nested ? fields(field, nested) : new Read(field));
+        }
+        return new Construct(record, parts);
     }
 
     /** Whether a statement assigns the local itself, not an element of it. */

@@ -8,7 +8,7 @@ Written by hand. The rounds I would do next, in order, with the map codes they c
 2. [x] T2 Copying, comparing, ordering of whole values (D-2026-12-19-02).
 2b. [x] T2b `Hash`, `DefaultHasher`, `Clone` of iterators, `cycle` (D-2026-12-19-05). Left: clone of native chains with a lambda; `Default` of iterators, locks and atomics; `Hash` of paths.
 2c. [x] C17 Native maps of vectors and other owned values (D-2026-12-19-03). C18, `values` and `iter` over them: done (D-2026-12-19-04).
-2d. [~] Shared storage (owner, 2026-12-20): [plan](../SHARED-STORAGE-PLAN.md). Steps 1 (measurement, D-2026-12-20-01) and 2 (`SharedColumns`, D-2026-12-20-02) and 3 (`SharedStore`, `Id`, D-2026-12-20-03) are done. Next: step 4, `@Columnar` classes. Small: a view of columns; ids in native code.
+2d. [~] Shared storage (owner, 2026-12-20): [plan](../SHARED-STORAGE-PLAN.md). Steps 1 (measurement, D-2026-12-20-01) and 2 (`SharedColumns`, D-2026-12-20-02) and 3 (`SharedStore`, `Id`, D-2026-12-20-03) and 4 (`@Columnar`, `each`, D-2026-12-20-04) are done. Next: step 5, the particle demo and parallel scans. Small: a view of columns; ids in native code.
 3. [ ] B04 s `as_deref`/`as_deref_mut` of Option and Result, through Deref targets ([port-core-small](port-core-small.md)).
 4. [ ] B03 m Java classes for the generic forms the reach list names: Pin, MaybeUninit, Cow, Waker, Backtrace, Args ([INDEX](INDEX.md#order-rules-that-unlock-most)).
 5. [ ] F03..F06 m Run the CI workflow for Linux and macOS (needs the user's OK to push) ([platforms](platforms.md)).

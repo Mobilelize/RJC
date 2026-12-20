@@ -58,6 +58,11 @@ public final class SharedColumns<T> implements AutoCloseable {
         rows.set(index, value);
     }
 
+    /** Gives a copy of each element to the work, in order, and puts it back: {@link SharedArray#each}. */
+    public void each(Consumer<? super T> work) {
+        rows.each(work);
+    }
+
     /** Where this part begins in the whole: {@link SharedArray#start}. */
     public int start() {
         return rows.start();

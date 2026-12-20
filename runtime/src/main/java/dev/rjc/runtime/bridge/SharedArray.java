@@ -200,6 +200,20 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** Replaces the element at the index. */
     public abstract void set(int index, T value);
 
+    /**
+     * Gives a copy of each element to the work, from the first to the last, and puts the copy back when the work
+     * returns. This is how every element of a {@link dev.rjc.runtime.Columnar} class changes:
+     * {@code all.each(m -> m.advance(dt))}. If the work fails, the element it had stays as it was.
+     */
+    public final void each(Consumer<? super T> work) {
+        Objects.requireNonNull(work, "work");
+        for (int index = 0; index < length; index++) {
+            T element = get(index);
+            work.accept(element);
+            set(index, element);
+        }
+    }
+
     // Rust's slice functions on the elements. In native code each is that function on the
     // `&mut [T]` of the array; here it is the same work through get and set. Where Rust panics,
     // these throw dev.rjc.rust.Panic, before they change an element. Indexes are Java ints; a
@@ -768,11 +782,14 @@ public abstract class SharedArray<T> implements AutoCloseable {
     private static final class Heap<T> extends SharedArray<T> {
         private final Object[] elements;
         private final int first;
+        /** For a Columnar class, whose objects change: the array keeps copies and gives copies. Else null. */
+        private final Copies copies;
 
         Heap(Class<T> type, int length) {
             super(type, length, 1, null, 0);
             elements = new Object[length];
-            java.util.Arrays.fill(elements, zero(type));
+            copies = type.isAnnotationPresent(dev.rjc.runtime.Columnar.class) ? new Copies(type) : null;
+            java.util.Arrays.fill(elements, copies != null ? copies.zero() : zero(type));
             first = 0;
         }
 
@@ -780,6 +797,7 @@ public abstract class SharedArray<T> implements AutoCloseable {
             super(whole, start, length);
             elements = whole.elements;
             first = whole.first + start;
+            copies = whole.copies;
         }
 
         @Override
@@ -790,12 +808,58 @@ public abstract class SharedArray<T> implements AutoCloseable {
         @Override
         @SuppressWarnings("unchecked")
         public T get(int index) {
-            return (T) elements[first + offset(index)];
+            Object element = elements[first + offset(index)];
+            return (T) (copies == null ? element : copies.of(element));
         }
 
         @Override
         public void set(int index, T value) {
-            elements[first + offset(index)] = Objects.requireNonNull(value, "element");
+            int at = first + offset(index);
+            Objects.requireNonNull(value, "element");
+            elements[at] = copies == null ? value : copies.of(value);
+        }
+
+        /** Copies objects of a class field by field, without running its constructor. The values of the fields do not change. */
+        private static final class Copies {
+            private final Constructor<?> blank;
+            private final List<java.lang.reflect.Field> fields = new ArrayList<>();
+
+            Copies(Class<?> type) {
+                try {
+                    // As deserialization makes an object; jdk.unsupported has the class since Java 9, rt.jar before.
+                    Class<?> factory = Class.forName("sun.reflect.ReflectionFactory");
+                    blank = (Constructor<?>) factory.getMethod("newConstructorForSerialization", Class.class, Constructor.class)
+                            .invoke(factory.getMethod("getReflectionFactory").invoke(null), type, Object.class.getDeclaredConstructor());
+                } catch (ReflectiveOperationException failure) {
+                    throw new IllegalStateException("cannot copy objects of " + type.getName() + " on this JVM", failure);
+                }
+                for (var field : type.getDeclaredFields()) {
+                    if (Modifier.isStatic(field.getModifiers())) continue;
+                    field.setAccessible(true);
+                    fields.add(field);
+                }
+            }
+
+            Object zero() {
+                return copy(null);
+            }
+
+            Object of(Object element) {
+                return copy(element);
+            }
+
+            private Object copy(Object element) {
+                try {
+                    Object made = blank.newInstance();
+                    for (var field : fields) {
+                        if (element != null) field.set(made, field.get(element));
+                        else if (!field.getType().isPrimitive()) field.set(made, Heap.zero(field.getType()));
+                    }
+                    return made;
+                } catch (ReflectiveOperationException failure) {
+                    throw new IllegalStateException("cannot copy an element", failure);
+                }
+            }
         }
 
         /** The record with zeros. Its fields are its components, in order, also where records do not exist yet (Java 8). */

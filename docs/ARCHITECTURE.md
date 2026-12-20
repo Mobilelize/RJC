@@ -333,6 +333,26 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-20-04 — `@Columnar`: elements that are objects with methods
+
+- **A final class with private fields** (primitives, records of primitives) is an element of `SharedColumns`, `SharedArray` or
+  `SharedStore`. It becomes the struct a record with these fields would be; an instance method is a Rust function of `&mut` that struct.
+- **An element is a value.** `get` copies, `set` puts back, `each(m -> m.advance(dt))` does both for every element. Plain
+  Java does the same: the array copies the object field by field without running its constructor.
+- **A method reaches no other element by construction:** the Rust function receives one struct and its arguments. This is the
+  `SELF_ONLY` and `NO_STRUCTURAL_CHANGE` of the owner's plan, always on, so there is no guarantee name for them.
+- **One object, one name.** A Java local is a reference and the struct is a copy, so they differ as soon as an object has a
+  second name. `ColumnarUses` therefore lists the uses that agree (`new`, `get` and `each` into a local, method calls, `set`)
+  and refuses all others: aliases, arguments, results, fields, collections, `==`, conditionals, capture by a lambda, `this` as a value.
+- **A field that holds a record** is null in Java and zeros in Rust until it is assigned: the constructor must assign these first.
+- **On the JVM the methods run as Java**, because JVM code has Java objects, as with a record's accessors. `@NativeOnly` on a
+  method removes that body. No loop moves to the JVM by itself: a loop is native if its method is.
+- **The object is put back field by field.** Copied as a whole, LLVM read two neighboring fields with one wide load right after
+  storing them separately. The processor waits for that: 5.8 ns in place of 0.1 for each element.
+- **Limits:** one constructor, which takes primitives; no final fields, inheritance, interfaces or arrays in a class; an object is not
+  passed to a helper; a component of a record that a method returned needs a local first; no pair operations on two elements.
+  `get(i).advance(1)` in JVM code changes a copy and is not reported; `SharedStore.update` does what was meant.
+
 ### D-2026-12-20-03 — `SharedStore`: elements that come and go, found by a lasting id
 
 - **`SharedStore.rows(type, n)` and `SharedStore.columns(type, n)`** over the memory of a `SharedArray` or `SharedColumns`.
@@ -375,7 +395,7 @@ The owner's [shared storage plan](SHARED-STORAGE-PLAN.md) is part of the project
 - **One block for all columns**, whose starts differ in their cache offset. Sixteen allocations took 8.6 to 10.2 ns per
   element where one block took 2.6 to 2.7.
 - **Built on `SharedArray`**: its memory, owner, parts and views serve the store too. No second lease mechanism.
-- **Proposed, not built:** `@Columnar` classes. The column layout followed in D-2026-12-20-02, stores and ids in -03.
+- The column layout followed in D-2026-12-20-02, stores and ids in -03, `@Columnar` classes in -04.
 
 ### D-2026-12-19-05 — Copies of iterators, cycle, and Rust's hashes
 

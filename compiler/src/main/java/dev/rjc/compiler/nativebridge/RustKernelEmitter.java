@@ -118,7 +118,7 @@ public final class RustKernelEmitter {
     /** A helper source in the native scope with the method bodies that the packager replaces. */
     record HelperUnit(Path path, String java, List<NativeBody> nativeBodies, List<SourceEdit> edits, String className) {}
     /** A native object class: its Rust struct, the prefix of its exported names, and `this` with its fields. */
-    record ObjectClass(String struct, String prefix, Map<Element, Local> members) {}
+    record ObjectClass(String struct, String prefix, Map<Element, Local> members, boolean columnar) {}
     record Translation(String rust, String java, String packageName, String className, List<Binding> bindings,
                        List<NativeBody> nativeBodies, List<HelperUnit> helpers, List<SourceEdit> edits,
                        List<GuaranteeCheck.Method> methods, List<SharedLayout> shared) {}
@@ -193,6 +193,12 @@ public final class RustKernelEmitter {
     }
 
     /** Whether the element is the method of SharedArray or SharedView with this name; any of their methods for a null name. */
+    /** {@code array.each(lambda)} on a shared array or shared columns. */
+    static boolean sharedEach(Element element) {
+        return element instanceof ExecutableElement && element.getSimpleName().contentEquals("each")
+                && (sharedArray(element, "each") || sharedColumns(element.getEnclosingElement().asType()));
+    }
+
     static boolean sharedArray(Element element, String method) {
         return element instanceof ExecutableElement && element.getEnclosingElement() instanceof TypeElement type
                 && sharedClass(type) && (method == null || element.getSimpleName().contentEquals(method));
@@ -201,6 +207,7 @@ public final class RustKernelEmitter {
     static final String JVM = "dev.rjc.runtime.Jvm";
     static final String NATIVE_ONLY = "dev.rjc.runtime.NativeOnly";
     static final String GUARANTEE = "dev.rjc.runtime.Guarantee";
+    static final String COLUMNAR = "dev.rjc.runtime.Columnar";
     /** The nested types of the annotation, whose constants a source may import statically. */
     private static final Set<String> GUARANTEE_TYPES = Set.of(GUARANTEE, GUARANTEE + ".Property", GUARANTEE + ".Profile",
             GUARANTEE + ".Mode");
@@ -279,7 +286,21 @@ public final class RustKernelEmitter {
         return false;
     }
 
-    private record NativeRecord(ValueRecord layout, List<? extends RecordComponentElement> components) {}
+    /** A record, or a Columnar class, whose components are its fields: a value with a layout. */
+    private record NativeRecord(ValueRecord layout, List<? extends Element> components) {
+        boolean columnar() { return !(components.getFirst() instanceof RecordComponentElement); }
+
+        /** Whether the method is the accessor that a record has for the component. */
+        boolean accessor(int index, Element method) {
+            return components.get(index) instanceof RecordComponentElement component && component.getAccessor().equals(method);
+        }
+
+        /** The call that reads the component in generated Java. */
+        String read(int index) { return (columnar() ? "__rjc_" : "") + components.get(index).getSimpleName() + "()"; }
+
+        /** The start of the expression that makes a value in a generated subclass of SharedArray. */
+        String made(String type) { return "new " + type + "(" + (columnar() ? "this, " : ""); }
+    }
     private record ArrayParameter(int index, Type element) {}
     private record Kernel(Lowering owner, MethodTree method, ExecutableElement symbol, boolean entry, String specialized,
                           ScalarBody scalar, OwnedRegion owned) {
@@ -381,11 +402,15 @@ public final class RustKernelEmitter {
             for (var declaration : recordDeclarations.keySet()) {
                 if (!holdsShared(declaration, new HashSet<>())) emitter.resolveRecord(declaration, recordDeclarations, new HashSet<>());
             }
+            var columnar = new ArrayList<List<SourceEdit>>();
+            for (int index = 0; index < nativeUnits; index++) {
+                columnar.add(columnar(types.get(index)) ? emitter.in(units.get(index)).declareColumnar(types.get(index), methods.get(index)) : List.of());
+            }
             for (var declaration : recordDeclarations.keySet()) {
                 if (holdsShared(declaration, new HashSet<>())) emitter.resolveBundle(declaration, recordDeclarations, new HashSet<>());
             }
             for (int index = 0; index < nativeUnits; index++) {
-                unitEdits.add(new ArrayList<>());
+                unitEdits.add(new ArrayList<>(columnar.get(index)));
                 if (types.get(index).getImplementsClause().isEmpty()) continue;
                 if (!java.util.Objects.toString(units.get(index).getPackageName()).equals(java.util.Objects.toString(unit.getPackageName()))) {
                     throw emitter.in(units.get(index)).unsupported(types.get(index),
@@ -395,6 +420,12 @@ public final class RustKernelEmitter {
             }
             for (int index = 0; index < nativeUnits; index++) {
                 if (!types.get(index).getImplementsClause().isEmpty()) emitter.in(units.get(index)).checkNesting(types.get(index));
+            }
+            for (int index = 0; index < nativeUnits; index++) {
+                var owner = emitter.in(units.get(index));
+                if (emitter.objects().values().stream().anyMatch(ObjectClass::columnar)) {
+                    new ColumnarUses(owner::element, owner::typeOf, owner::columnar, type -> owner.record(type) != null, owner::unsupported).scan(types.get(index), null);
+                }
             }
             boolean object = !types.getFirst().getImplementsClause().isEmpty();
             var objectEdits = unitEdits.getFirst();
@@ -467,6 +498,7 @@ public final class RustKernelEmitter {
                 var helper = emitter.in(units.get(index));
                 var type = types.get(index);
                 boolean helperObject = !type.getImplementsClause().isEmpty();
+                boolean elements = columnar(type);
                 var helperNames = new HashSet<String>();
                 for (var method : methods.get(index)) {
                     var symbol = (ExecutableElement) helper.element(method);
@@ -475,6 +507,11 @@ public final class RustKernelEmitter {
                             throw helper.unsupported(method, "@Jvm and @NativeOnly cannot both apply to " + method.getName());
                         }
                         jvmMethods.put(symbol, method);
+                    } else if (elements && !symbol.getModifiers().contains(Modifier.STATIC)) {
+                        // Native code calls the Rust function. JVM code has Java objects of the class, with their methods.
+                        emitter.rustNames().put(symbol, "__rjc_helper_" + dependency++);
+                        if (symbol.getKind() == ElementKind.METHOD && annotated(symbol, NATIVE_ONLY)) nativeMethods.put(symbol, method);
+                        if (packaged) pending.add(symbol);
                     } else if (symbol.getKind() == javax.lang.model.element.ElementKind.METHOD) {
                         if (helperObject && method.getName().contentEquals("close")) {
                             throw helper.unsupported(method, "close() of a native object is generated: it frees the object");
@@ -645,9 +682,20 @@ public final class RustKernelEmitter {
     private static ClassTree kernelType(CompilationUnitTree unit, boolean allowRecord, boolean primary) {
         if (unit.getTypeDecls().size() != 1 || !(unit.getTypeDecls().getFirst() instanceof ClassTree type)
                 || type.getExtendsClause() != null || !type.getTypeParameters().isEmpty()
-                || !policyAnnotationsOnly(type.getModifiers())) {
+                || !columnar(type) && !policyAnnotationsOnly(type.getModifiers())) {
             throw new UnsupportedJava(unit.getSourceFile().getName()
                     + ": native kernels require one class without fields, initializers, or inheritance");
+        }
+        if (columnar(type)) {
+            if (!allowRecord || type.getKind() != Tree.Kind.CLASS || !type.getImplementsClause().isEmpty()
+                    || !type.getModifiers().getFlags().contains(Modifier.FINAL)
+                    || !type.getModifiers().getAnnotations().stream().map(annotation -> annotation.getAnnotationType().toString())
+                            .allMatch(name -> Set.of("Columnar", COLUMNAR, "Jvm", "NativeOnly", "Guarantee", JVM, NATIVE_ONLY, GUARANTEE).contains(name))
+                    || !type.getMembers().stream().allMatch(member -> member instanceof MethodTree || member instanceof VariableTree)) {
+                throw new UnsupportedJava(unit.getSourceFile().getName() + ": a @Columnar class is a final class with fields and methods that"
+                        + " implements nothing and is listed beside the primary native source, not as it");
+            }
+            return type;
         }
         // A native object: the primary class implements NativeObject and may have fields.
         boolean object = primary && type.getKind() == Tree.Kind.CLASS && type.getImplementsClause().size() == 1
@@ -671,6 +719,10 @@ public final class RustKernelEmitter {
                 + " A class with fields becomes a Rust struct when it implements dev.rjc.runtime.NativeObject");
     }
 
+    private static boolean columnar(ClassTree type) {
+        return type.getModifiers().getAnnotations().stream().anyMatch(annotation -> Set.of("Columnar", COLUMNAR).contains(annotation.getAnnotationType().toString()));
+    }
+
     /** Execution policy annotations are the only annotations a native declaration may carry. */
     private static boolean policyAnnotationsOnly(com.sun.source.tree.ModifiersTree modifiers) {
         return modifiers.getAnnotations().stream().map(annotation -> annotation.getAnnotationType().toString())
@@ -691,7 +743,7 @@ public final class RustKernelEmitter {
         String name = imported.getQualifiedIdentifier().toString();
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
         if (imported.isStatic() && JavaLibrary.covers(name.substring(0, name.lastIndexOf('.')))) return true;
-        return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, "dev.rjc.runtime.NativeObject").contains(name)
+        return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, COLUMNAR, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, "dev.rjc.runtime.NativeObject").contains(name)
                 || RustIntrinsic.OWNERS.contains(name) || RustIntrinsic.TYPES.containsKey(name));
     }
 
@@ -714,6 +766,15 @@ public final class RustKernelEmitter {
                         + ": " + diagnostic.getMessage(Locale.ROOT));
             }
         }
+    }
+
+    /** Starts the name of the bundle that the columns of a record are. */
+    private static final String COLUMNS_OF = "the columns of ";
+
+    /** The layout whose fields are in these columns. */
+    static ValueRecord columnElement(Bundle columns) {
+        return new ValueRecord(columns.name().substring(COLUMNS_OF.length()), columns.fields().stream()
+                .map(field -> field instanceof Bundle nested ? (Type) columnElement(nested) : ((Slice) field).element()).toList());
     }
 
     /** Columns that an expression reads, and the call of get that names the element. */
@@ -843,7 +904,7 @@ public final class RustKernelEmitter {
                     columnLayouts.putIfAbsent(((DeclaredType) component).asElement(), new ColumnLayout(null, nested.layout(), columns(nested)));
                 }
             }
-            return new Bundle("the columns of " + representation.layout().name(), fields);
+            return new Bundle(COLUMNS_OF + representation.layout().name(), fields);
         }
 
         /** The generated JVM side of shared columns: as {@link #sharedLayout}, with each field at its row of its column. */
@@ -886,7 +947,7 @@ public final class RustKernelEmitter {
             var reads = new ArrayList<String>();
             for (int index = 0; index < representation.components().size(); index++) {
                 var component = representation.components().get(index);
-                String field = value + "." + component.getSimpleName() + "()";
+                String field = value + "." + representation.read(index);
                 var nested = record(component.asType());
                 if (nested != null) {
                     reads.add(columnFields(component.asType().toString(), field, nested, leaves, writes));
@@ -899,7 +960,7 @@ public final class RustKernelEmitter {
                         .append(primitive == Primitive.BOOL ? "(byte) (" + field + " ? 1 : 0)" : field).append(");\n");
                 leaves.add(primitive);
             }
-            return "new " + type + "(" + String.join(", ", reads) + ")";
+            return representation.made(type) + String.join(", ", reads) + ")";
         }
 
         /** The columns behind {@code columns.get(index)} and accessors after it, with the call of get; null for any other expression. */
@@ -917,7 +978,7 @@ public final class RustKernelEmitter {
             var holder = representation == null ? null : columnAccess(select.getExpression(), names);
             if (holder == null) return null;
             for (int index = 0; index < representation.components().size(); index++) {
-                if (representation.components().get(index).getAccessor().equals(element(call))) {
+                if (representation.accessor(index, element(call))) {
                     return new ColumnAccess(Bundle.part(holder.columns(), index), holder.get());
                 }
             }
@@ -937,6 +998,18 @@ public final class RustKernelEmitter {
             return new StaticCall(name, new Signature(result, arguments.stream().map(Expr::type).toList()), arguments, true, StaticCall.Moves.NONE);
         }
 
+        /** Whether the type is a Columnar class of the native scope. */
+        private boolean columnar(TypeMirror type) {
+            return type instanceof DeclaredType declared && objects.get(declared.asElement()) != null && objects.get(declared.asElement()).columnar();
+        }
+
+        /** An object of a Columnar class that becomes an element: the local that holds it, a new one, or a copy of another element. */
+        private Expr columnarValue(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+            return expression instanceof IdentifierTree && names.get(element(expression)) != null ? new Read(names.get(element(expression)))
+                    : scalar(expression, names, callees);
+        }
+
         /** length and set of shared columns; get of a whole element is a record value, and get of one field a place. */
         private Expr columnMethod(MethodInvocationTree call, MemberSelectTree select, Map<Element, Local> names,
                                   Collection<ExecutableElement> callees) {
@@ -948,7 +1021,8 @@ public final class RustKernelEmitter {
                 var representation = record(((DeclaredType) typeOf(select.getExpression())).getTypeArguments().getFirst());
                 // Java evaluates the index and the value and then checks the index.
                 return columnCall(ColumnLayout.write(representation.layout()), columns, columnIndex(call, names, callees),
-                        recordValue(call.getArguments().get(1), representation, names, callees), UNIT);
+                        representation.columnar() ? JavaScalarControlFlow.element(columnarValue(call.getArguments().get(1), names, callees), representation.layout())
+                                : recordValue(call.getArguments().get(1), representation, names, callees), UNIT);
             }
             throw unsupported(call, "native code uses shared columns through their parameter, with get, length and the statement set");
         }
@@ -1061,13 +1135,13 @@ public final class RustKernelEmitter {
                         : representation.layout().fields().get(index) == Primitive.BOOL ? "memory.get(at + " + offset + ") != 0"
                         : "memory.get" + accessor((Primitive) representation.layout().fields().get(index)) + "(at + " + offset + ")");
             }
-            return "new " + type + "(" + String.join(", ", fields) + ")";
+            return representation.made(type) + String.join(", ", fields) + ")";
         }
 
         private void sharedWrites(StringBuilder code, String value, NativeRecord representation, int start) {
             for (int index = 0; index < representation.components().size(); index++) {
                 int offset = start + NativeIr.offset(representation.layout(), index);
-                String field = value + "." + representation.components().get(index).getSimpleName() + "()";
+                String field = value + "." + representation.read(index);
                 var nested = record(representation.components().get(index).asType());
                 if (nested != null) {
                     sharedWrites(code, field, nested, offset);
@@ -1173,6 +1247,9 @@ public final class RustKernelEmitter {
             }
             var helper = helperCall(expression, names, callees);
             if (helper != null && helper.type().equals(representation.layout())) return helper;
+            // A record that a method of a native object returns.
+            if (expression instanceof MethodInvocationTree call && element(call) instanceof ExecutableElement target
+                    && rustNames.containsKey(target) && ofObject(target)) return scalar(expression, names, callees);
             return constructRecord(expression, representation, names, callees);
         }
 
@@ -1394,7 +1471,97 @@ public final class RustKernelEmitter {
          * classes apart.
          */
         void registerObject(ClassTree type, String struct, String prefix) {
-            objects.put(element(type), new ObjectClass(struct, prefix, new LinkedHashMap<>()));
+            objects.put(element(type), new ObjectClass(struct, prefix, new LinkedHashMap<>(), false));
+        }
+
+        /**
+         * A Columnar class: the struct of a record with its fields, and a native object whose methods change such a
+         * struct. The edits give the class the JVM sees what the generated layouts read and make elements with.
+         */
+        List<SourceEdit> declareColumnar(ClassTree type, List<MethodTree> authored) {
+            var symbol = (TypeElement) element(type);
+            if (!annotated(symbol, COLUMNAR)) throw unsupported(type, "only the RJC runtime's Columnar annotation has a native form");
+            var constructors = authored.stream().filter(method -> method.getReturnType() == null).toList();
+            if (constructors.size() > 1) throw unsupported(constructors.get(1), "a @Columnar class has one constructor");
+            var fields = new ArrayList<VariableElement>();
+            var layout = new ArrayList<Type>();
+            var held = new HashSet<Element>();
+            for (var member : type.getMembers()) {
+                if (!(member instanceof VariableTree declaration)) continue;
+                var field = (VariableElement) element(declaration);
+                if (field.getModifiers().contains(Modifier.STATIC) && field.getConstantValue() != null) continue;
+                var value = inlineType(field.asType());
+                if (!field.getModifiers().equals(Set.of(Modifier.PRIVATE)) || declaration.getInitializer() != null
+                        || !declaration.getModifiers().getAnnotations().isEmpty() || value == null
+                        || !asciiIdentifier(field.getSimpleName().toString()) || field.getSimpleName().toString().startsWith("__rjc")) {
+                    throw unsupported(declaration, "a field of a @Columnar class is private and neither static nor final, has no initializer,"
+                            + " and holds a primitive or a record of primitives of the native scope");
+                }
+                if (value instanceof ValueRecord) held.add(field);
+                fields.add(field);
+                layout.add(value);
+            }
+            if (fields.isEmpty()) throw unsupported(type, "a @Columnar class has a field");
+            requireRecordsFirst(type, constructors, symbol, held);
+            NativeRecord representation;
+            try {
+                representation = new NativeRecord(new ValueRecord("RjcRecord" + records.size(), layout), fields);
+            } catch (InvalidIr invalid) {
+                throw unsupported(type, invalid.getMessage());
+            }
+            records.put(symbol, representation);
+            var members = new LinkedHashMap<Element, Local>();
+            objects.put(symbol, new ObjectClass(representation.layout().name(), type.getSimpleName() + "_", members, true));
+            members.put(symbol, new Local("this", objectReference(symbol)));
+            for (int index = 0; index < fields.size(); index++) members.put(fields.get(index), new Local("this.field" + index, layout.get(index)));
+            var code = new StringBuilder(" ").append(type.getSimpleName()).append("(").append(SHARED_ARRAY).append("<?> __rjc");
+            for (var field : fields) code.append(", ").append(field.asType()).append(" ").append(field.getSimpleName());
+            code.append(") {");
+            for (var field : fields) code.append(" this.").append(field.getSimpleName()).append(" = ").append(field.getSimpleName()).append(";");
+            code.append(" }");
+            for (var field : fields) {
+                code.append(" ").append(field.asType()).append(" __rjc_").append(field.getSimpleName()).append("() { return this.").append(field.getSimpleName()).append("; }");
+            }
+            // The constructor that Java adds to a class without one.
+            if (constructors.isEmpty()) code.append(symbol.getModifiers().contains(Modifier.PUBLIC) ? " public " : " ").append(type.getSimpleName()).append("() {}");
+            try {
+                String source = unit.getSourceFile().getCharContent(false).toString();
+                int brace = source.indexOf('{', Math.toIntExact(trees.getSourcePositions().getEndPosition(unit, type.getModifiers())));
+                return List.of(new SourceEdit(brace + 1, brace + 1, code.toString()));
+            } catch (IOException failure) {
+                throw new java.io.UncheckedIOException(failure);
+            }
+        }
+
+        /**
+         * A field that holds a record is null in Java until it is assigned, and zeros in Rust. So the constructor
+         * assigns these fields first, from values that do not involve the object, and nobody sees the difference.
+         */
+        private void requireRecordsFirst(ClassTree type, List<MethodTree> constructors, Element owner, Set<Element> held) {
+            if (held.isEmpty()) return;
+            var missing = new HashSet<>(held);
+            for (var statement : constructors.isEmpty() ? List.<com.sun.source.tree.StatementTree>of() : constructors.getFirst().getBody().getStatements()) {
+                if (missing.isEmpty()) break;
+                if (!(statement instanceof com.sun.source.tree.ExpressionStatementTree operation)) break;
+                if (operation.getExpression() instanceof MethodInvocationTree call && call.getMethodSelect().toString().equals("super")) continue;
+                if (!(operation.getExpression() instanceof com.sun.source.tree.AssignmentTree assignment)) break;
+                boolean[] own = {false};
+                new com.sun.source.util.TreeScanner<Void, Void>() {
+                    @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
+                        var used = element(name);
+                        own[0] |= name.getName().contentEquals("this") || used != null && owner.equals(used.getEnclosingElement())
+                                && !used.getModifiers().contains(Modifier.STATIC);
+                        return null;
+                    }
+                }.scan(assignment.getExpression(), null);
+                if (own[0]) break;
+                missing.remove(element(assignment.getVariable()));
+            }
+            if (!missing.isEmpty()) {
+                throw unsupported(type, "the constructor of a @Columnar class first assigns the fields that hold a record ("
+                        + missing.stream().map(field -> field.getSimpleName().toString()).sorted().collect(Collectors.joining(", "))
+                        + "), each from its parameters: until then Java has null there");
+            }
         }
 
         /** A struct that held itself, directly or through another, would have no size. */
@@ -1456,6 +1623,12 @@ public final class RustKernelEmitter {
 
         /** The Rust struct of a native object and the export that frees one. */
         String objectStruct(ObjectClass object) {
+            if (object.columnar()) {
+                var initial = object.members().values().stream().filter(field -> !field.name().equals("this"))
+                        .map(field -> field.name().substring("this.".length()) + ": " + RustRegionSource.initial(field.type())).collect(Collectors.joining(", "));
+                return "\nimpl " + object.struct() + " {\n    /** The fields before the constructor runs. */\n    #[allow(dead_code)]\n    fn rjc_initial() -> Self {\n        "
+                        + object.struct() + " { " + initial + " }\n    }\n}\n";
+            }
             var code = new StringBuilder("\npub struct ").append(object.struct()).append(" {\n");
             for (var field : object.members().values()) {
                 if (field.name().equals("this")) continue;
@@ -2302,7 +2475,7 @@ public final class RustKernelEmitter {
                 if (representation == null) return null;
                 var target = element(call);
                 for (int index = 0; index < representation.components().size(); index++) {
-                    if (representation.components().get(index).getAccessor().equals(target)) {
+                    if (representation.accessor(index, target)) {
                         var receiver = recordProjection(select.getExpression(), names, callees);
                         return receiver == null ? null : receiver.project(new Field(index));
                     }
@@ -2313,6 +2486,11 @@ public final class RustKernelEmitter {
 
         private Expr scalar(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             if (expression instanceof ParenthesizedTree grouped) return scalar(grouped.getExpression(), names, callees);
+            // get of a Columnar element: the same struct, which from here on is an object with methods.
+            if (expression instanceof MethodInvocationTree && columnar(typeOf(expression))) {
+                return new StaticCall("core::convert::identity", new Signature(valueType(typeOf(expression)), List.of(record(typeOf(expression)).layout())),
+                        List.of(recordValue(expression, record(typeOf(expression)), names, callees)));
+            }
             if (expression instanceof LiteralTree literal && literal.getKind() == Tree.Kind.STRING_LITERAL) {
                 try {
                     return new Text((String) literal.getValue());
@@ -2428,11 +2606,13 @@ public final class RustKernelEmitter {
                     var holder = ((MemberSelectTree) call.getMethodSelect()).getExpression();
                     while (holder instanceof ParenthesizedTree grouped) holder = grouped.getExpression();
                     var local = holder instanceof IdentifierTree || JavaScalarControlFlow.thisField(holder) ? names.get(element(holder)) : null;
-                    if (local == null || !local.type().equals(valueType(target.getEnclosingElement().asType()))
-                            && !local.type().equals(objectReference(target.getEnclosingElement()))) {
+                    // all.get(i).x(): a copy that has no name, so nothing sees it after the call.
+                    boolean unnamed = local == null && columnar(typeOf(holder)) && (holder instanceof NewClassTree || holder instanceof MethodInvocationTree);
+                    if (!unnamed && (local == null || !local.type().equals(valueType(target.getEnclosingElement().asType()))
+                            && !local.type().equals(objectReference(target.getEnclosingElement())))) {
                         throw unsupported(call, "a method of a native object is called on a local or a field that holds the object");
                     }
-                    receiver = new Read(local);
+                    receiver = unnamed ? scalar(holder, names, callees) : new Read(local);
                 }
                 var arguments = new ArrayList<Expr>(List.of(receiver));
                 var parameters = new ArrayList<Type>(List.of(receiver.type()));
@@ -2987,7 +3167,7 @@ public final class RustKernelEmitter {
 
         /** A local may hold a primitive or a Rust value, but not a box: a box could be null. */
         private Type localType(TypeMirror mirror) {
-            if (record(mirror) != null) return record(mirror).layout();
+            if (record(mirror) != null && !columnar(mirror)) return record(mirror).layout();
             if (mirror instanceof ArrayType array) {
                 var element = Primitive.from(array.getComponentType().getKind());
                 return element == null ? valueType(mirror) : new OwnedArray(element, true);
@@ -3531,7 +3711,7 @@ public final class RustKernelEmitter {
             var accessed = onType && locals.size() == 1 && locals.getFirst().type() instanceof ValueRecord ? record(owner.asType()) : null;
             if (accessed != null && accessed.layout().equals(locals.getFirst().type())) {
                 for (int index = 0; index < accessed.components().size(); index++) {
-                    if (accessed.components().get(index).getAccessor().equals(target)) {
+                    if (accessed.accessor(index, target)) {
                         return new Read(new Place(locals.getFirst()).project(new Field(index)));
                     }
                 }

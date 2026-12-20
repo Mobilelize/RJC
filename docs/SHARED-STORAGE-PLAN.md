@@ -40,8 +40,8 @@ holds (D-2026-12-20-01). Implemented so far: "Already there" and the ticked step
 3. [x] `SharedStore` with IDs over either layout (D-2026-12-20-03): spawn, read, destroy, close; randomized model test against a map;
    stale, foreign, reused and exhausted IDs; also on Java 8.
    Left: ids that native code resolves, for elements that refer to others; growing.
-4. [ ] `@Columnar` classes with instance methods, with negative tests for aliases, escapes and structural changes.
-   Also left from step 2: a read-only view of columns for many threads.
+4. [x] `@Columnar` classes with instance methods (D-2026-12-20-04), with negative tests for aliases, escapes and structural changes.
+   Left: operations on a pair of elements. Also left from step 2: a read-only view of columns for many threads.
 5. [ ] Particle demo, then parallel scans over `split` parts.
 
 Later, each only with a measurement: dirty tracking, hot and cold fields, loop fusion, blocked layouts. A spatial

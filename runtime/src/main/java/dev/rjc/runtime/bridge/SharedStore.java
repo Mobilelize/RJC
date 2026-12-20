@@ -115,6 +115,14 @@ public final class SharedStore<T, A> implements AutoCloseable {
         elements.set(living(id), value);
     }
 
+    /** Gives a copy of the element to the work and puts it back: {@code store.update(id, m -> m.advance(dt))}. */
+    public void update(Id<T> id, Consumer<? super T> work) {
+        Objects.requireNonNull(work, "work");
+        T element = get(id);
+        work.accept(element);
+        set(id, element);
+    }
+
     /** Ends the element. Its id finds nothing from now on. Throws a NoSuchElementException if it was destroyed before. */
     public void destroy(Id<T> id) {
         int row = living(id);

@@ -5,8 +5,8 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `8fb1dee`: everything up to D-2026-12-20-02 is in it.
-- **Uncommitted:** `SharedStore` with `Id`, step 3 of the [shared storage plan](SHARED-STORAGE-PLAN.md) (D-2026-12-20-03; example `records/StoreBodies`, `SharedStoreTest`). Next there: step 4.
+- Branch `guarantees`, last commit `ac9f7fb`: everything up to D-2026-12-20-03 is in it.
+- **Uncommitted:** `@Columnar` classes, step 4 of the [shared storage plan](SHARED-STORAGE-PLAN.md) (D-2026-12-20-04; `ColumnarUses`, `declareColumnar`, example `records/Motions`, `ColumnarTest`). Next there: step 5.
 - **Committed last:** adapters walked from the back (D-2026-12-19-01): `generate_iter.NEXT_BACK`, `runtime/support/Backward`, `generate_back.py`, example `iterators/BackForms`.
   Whole values copied, compared and ordered (D-2026-12-19-02): `generate_traits.py`, `generate_traits_cases.py`, `runtime/support/RustOrder`, example `values/Compared`;
   with two fixes: support classes missing from native JARs (`NativeJarPackager.withReferences`) and `java.lang.Record` on Java 8 and 11 (`ClassDowngrade.withoutRecord`).
@@ -14,7 +14,7 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
   Iterators that lend such values (D-2026-12-19-04): `RjcRead` in generate_iter.py, `NativeIr.RustValue.lentItem`.
   Clone of iterators, cycle, hashes (D-2026-12-19-05): `generate_traits.cloned_iterators`, `generate_hashing.py`, `runtime/support/hash`, example `values/Hashed`.
 - The work map is `docs/map/`: start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
-- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s; again on 2026-12-20, after D-2026-12-20-03: 600 tests, 0 failed. After it only documentation changed.
+- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s; again on 2026-12-20, after D-2026-12-20-04: 606 tests, 0 failed. After it only documentation changed.
   The socket case "zero and late" connects to 192.0.2.1; it failed on 2026-12-18 while a VPN (NordLynx) answered that address.
 - 12,700 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.

@@ -173,6 +173,26 @@ Choose it when loops over many elements use few of their fields, and a `SharedAr
 elements or uses most fields ([numbers](BENCHMARK-RESULTS.md#rows-and-columns-2026-12-20)). It has `get`, `set`,
 `length`, `split`, `parallel`, `release` and `claim`, and takes records of up to 32 fields.
 
+**Elements with methods.** A `@Columnar` class is an ordinary class instead of a record:
+
+```java
+@Columnar
+public final class Motion {
+    private double x, vx;
+    public Motion(double x, double vx) { this.x = x; this.vx = vx; }
+    public void advance(double dt) { x += vx * dt; }
+    public double x() { return x; }
+}
+
+public static void advanceAll(SharedColumns<Motion> all, double dt) {   // native
+    all.each(m -> m.advance(dt));
+}
+```
+
+List its source with the native helpers. `get` gives a copy: call methods on it and `set` it, or use `each`, or `update(id, ...)` of a
+store. A method sees its own fields and its arguments only. Native code refuses a second name for an object
+(`Motion b = a;`), passing it to a method and `==`, because Java and Rust would disagree there.
+
 **Things that come and go.** A `SharedStore` gives each element an `Id` that stays good wherever the element moves:
 
 ```java

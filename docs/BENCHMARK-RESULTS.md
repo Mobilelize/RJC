@@ -1,5 +1,27 @@
 # Exploratory benchmark results
 
+## Methods of columnar classes (2026-12-20)
+
+[`ThingApp`](../benchmarks/current/demo/bench/ThingApp.java): `all.each(t -> t.move(time))` in native code on a `@Columnar` class of 16
+floats, the same loop over records, and plain Java calling the same methods on an array of objects. ns per element, the range of two
+processes, machine as below. Shuffled: the objects lie in memory in another order than the array, as after a program has run for a while.
+
+| Method | Elements | Java objects | Shuffled | `each`, columns | Records, columns |
+|---|---:|---:|---:|---:|---:|
+| `one`: x | 10,000 | 0.62-0.63 | 0.57-0.58 | 0.10-0.11 | 0.10 |
+| | 1,000,000 | 3.8-4.1 | 9.0-9.6 | 0.06-0.09 | 0.06-0.08 |
+| `move`: x, y, z | 10,000 | 1.2-1.4 | 1.6-1.7 | 0.22 | 0.21-0.22 |
+| | 1,000,000 | 3.5-3.6 | 14.9-15.0 | 0.49 | 0.48-0.50 |
+| `bounce`: x, and a branch | 10,000 | 0.70-0.79 | 0.65-0.70 | 0.10-0.11 | not measured |
+| | 1,000,000 | 3.5-3.6 | 9.1-9.2 | 0.06-0.07 | not measured |
+
+- The first form took 5.8 to 6.2 ns for `one` and `move`, slower than Java objects: D-2026-12-20-04 has the cause.
+- Methods that use most of the fields, or a few elements by index, were not measured here; for records, rows are better there.
+
+Raw output: `columnar-java25.txt` in [results](../benchmarks/results/2026-12-20/). Built as below, with
+`-PrjcNativeSource=$B/ThingKernels.java -PrjcNativeMain=demo.bench.ThingApp -PrjcJvmSources=$B/ThingApp.java
+-PrjcNativeHelpers=$B/Entity.java,$B/Thing.java`; arguments such as `one methods 10000 1000000`.
+
 ## Shared stores (2026-12-20)
 
 [`StoreApp`](../benchmarks/current/demo/bench/StoreApp.java): a `SharedStore` of 16-float records against a
