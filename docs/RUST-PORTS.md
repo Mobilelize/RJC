@@ -4120,14 +4120,24 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator` | `dev.rjc.rust.core.iter.DoubleEndedIterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` |  |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ArrayWindows.nextBack` | part: ArrayWindows |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Chain.nextBack` | part: Chain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunkBy.nextBack` | part: ChunkBy |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunkByMut.nextBack` | part: ChunkByMut |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.Chunks.nextBack` | part: Chunks |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunksExact.nextBack` | part: ChunksExact |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunksExactMut.nextBack` | part: ChunksExactMut |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunksMut.nextBack` | part: ChunksMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Cloned.nextBack` | part: Cloned |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Copied.nextBack` | part: Copied |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.sources.Empty.nextBack` | part: Empty |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Enumerate.nextBack` | part: Enumerate |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.EscapeAscii.nextBack` | part: EscapeAscii |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Filter.nextBack` | part: Filter |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.FilterMap.nextBack` | part: FilterMap |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.FlatMap.nextBack` | part: FlatMap |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Flatten.nextBack` | part: Flatten |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Fuse.nextBack` | part: Fuse |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Inspect.nextBack` | part: Inspect |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF32.nextBack` | part: IntoIter<f32> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF64.nextBack` | part: IntoIter<f64> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterI16.nextBack` | part: IntoIter<i16> |
@@ -4140,8 +4150,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU64.nextBack` | part: IntoIter<u64> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU8.nextBack` | part: IntoIter<u8> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterUSize.nextBack` | part: IntoIter<usize> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Map.nextBack` | part: Map |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.sources.Once.nextBack` | part: Once |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.sources.OnceWith.nextBack` | part: OnceWith |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Peekable.nextBack` | part: Peekable |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.RChunks.nextBack` | part: RChunks |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.RChunksExact.nextBack` | part: RChunksExact |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.RChunksExactMut.nextBack` | part: RChunksExactMut |
@@ -4171,10 +4183,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.sources.Repeat.nextBack` | part: Repeat |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.sources.RepeatN.nextBack` | part: RepeatN |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Rev.nextBack` | part: Rev |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Skip.nextBack` | part: Skip |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.Split.nextBack` | part: Split |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SplitInclusive.nextBack` | part: SplitInclusive |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SplitInclusiveMut.nextBack` | part: SplitInclusiveMut |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SplitMut.nextBack` | part: SplitMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.StepBy.nextBack` | part: StepBy |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Take.nextBack` | part: Take |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.char_.ToLowercase.nextBack` | part: ToLowercase |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.char_.ToUppercase.nextBack` | part: ToUppercase |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.Windows.nextBack` | part: Windows |
@@ -18693,7 +18708,22 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.char_.ToLowercase.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.char_.ToUppercase.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` | `Option<T>()` | `Option<T>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Chain.nextBack` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Cloned.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Copied.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Enumerate.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<Tuple2<Long,T>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Filter.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.FilterMap.nextBack` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.FlatMap.nextBack` | `no rule: <U as IntoIterator>::Item: associated type` | `Option<U>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Flatten.nextBack` | `no rule: <U as Iterator>::Item: associated type` | `Option<U>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Fuse.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Inspect.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Map.nextBack` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Peekable.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Rev.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Skip.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.StepBy.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.adapters.Take.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.sources.Empty.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.sources.Once.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.sources.OnceWith.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |

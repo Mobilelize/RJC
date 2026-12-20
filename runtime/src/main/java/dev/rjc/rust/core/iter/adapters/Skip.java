@@ -2,9 +2,11 @@
 package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -22,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Skip}, which {@code Iterator::skip} returns.
  */
 @Rust(value = {"core::iter::Skip", "impl core::iter::Iterator for core::iter::Skip<I>", "impl core::iter::FusedIterator for core::iter::Skip<I>", "impl core::iter::TrustedLen for core::iter::Skip<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Skip<T, I extends Iterator<T, I>> implements Iterator<T, Skip<T, I>> {
+public final class Skip<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Skip<T, I>> {
     private final I iter;
     private long n;
 
@@ -43,6 +45,14 @@ public final class Skip<T, I extends Iterator<T, I>> implements Iterator<T, Skip
             return iter.nth(first);
         }
         return iter.next();
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Skip}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Skip")
+    @Override public Option<T> nextBack() {
+        return Backward.minus(Backward.exact(iter), n) != 0 ? Backward.of(iter).nextBack() : Option.none();
     }
 
     /**

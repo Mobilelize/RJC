@@ -4850,7 +4850,8 @@ def main():
         import generate_cstring
         import generate_fmt
         import generate_order
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order)]
+        import generate_back
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]

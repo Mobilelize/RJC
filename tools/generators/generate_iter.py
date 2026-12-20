@@ -206,14 +206,14 @@ ADAPTERS = [
         return iter.nth(step - 1);""", "a step of zero panics"),
     Adapter("chain", "Chain", "A extends Iterator<T, A>, B extends Iterator<T, B>",
             "<U extends Iterator<T, U>> Chain<T, S, U> chain(IntoIterator<T, U> other)", "new Chain<>(self(), other.intoIter())",
-            "private A a;\n    private final B b;\n    private final boolean trusted;      // Rust's bound on both, kept when a ends",
+            "private A a;\n    private B b;                        // null once next_back found it empty, as in Rust\n    private final boolean trusted;      // Rust's bound on both, kept when a ends",
             "Chain(A a, B b) {\n        this.a = a;\n        this.b = b;\n        this.trusted = a.trustedLen() && b.trustedLen();\n    }",
             """if (a != null) {
             Option<T> item = a.next();
             if (item.isSome()) return item;
             a = null;
         }
-        return b.next();""", extra="""
+        return b == null ? Option.none() : b.next();""", extra="""
     /**
      * {@code core::iter::chain}: the items of a, then those of b.
      */
@@ -262,7 +262,7 @@ ADAPTERS = [
     Adapter("flat_map", "FlatMap", "U, J extends Iterator<U, J>, I extends Iterator<T, I>",
             "<U, J extends Iterator<U, J>> FlatMap<T, U, J, S> flatMap(Function<T, ? extends IntoIterator<U, J>> f)",
             "new FlatMap<>(self(), f)",
-            "private final I iter;\n    private final Function<T, ? extends IntoIterator<U, J>> f;\n    private J current;\n    private boolean outerDone;",
+            "private final I iter;\n    private final Function<T, ? extends IntoIterator<U, J>> f;\n    private J current;\n    private boolean outerDone;\n    private J back;                     // the inner iterator that next_back reads (Rust's backiter)",
             "FlatMap(I iter, Function<T, ? extends IntoIterator<U, J>> f) {\n        this.iter = iter;\n        this.f = f;\n    }",
             """while (true) {
             if (current != null) {
@@ -270,11 +270,11 @@ ADAPTERS = [
                 if (item.isSome()) return item;
                 current = null;
             }
-            if (outerDone) return Option.none();
+            if (outerDone) return fromBack();
             Option<T> outer = iter.next();
             if (outer.isNone()) {
                 outerDone = true;
-                return Option.none();
+                return fromBack();
             }
             current = f.apply(outer.unwrap()).intoIter();
         }"""),
@@ -282,7 +282,7 @@ ADAPTERS = [
     Adapter("flatten", "Flatten", "U, J extends Iterator<U, J>, I extends Iterator<T, I>",
             "<X extends IntoIterator<U, J>, U, J extends Iterator<U, J>, I extends Iterator<X, I>> Flatten<X, U, J, I> flatten(I self)",
             "new Flatten<>(self)",
-            "private final I iter;\n    private J current;\n    private boolean outerDone;",
+            "private final I iter;\n    private J current;\n    private boolean outerDone;\n    private J back;                     // the inner iterator that next_back reads (Rust's backiter)",
             "Flatten(I iter) {\n        this.iter = iter;\n    }",
             """while (true) {
             if (current != null) {
@@ -290,11 +290,11 @@ ADAPTERS = [
                 if (item.isSome()) return item;
                 current = null;
             }
-            if (outerDone) return Option.none();
+            if (outerDone) return fromBack();
             Option<T> outer = iter.next();
             if (outer.isNone()) {
                 outerDone = true;
-                return Option.none();
+                return fromBack();
             }
             current = outer.unwrap().intoIter();
         }""", bound=" extends IntoIterator<U, J>",
@@ -436,6 +436,13 @@ ADAPTERS = [
 # filter_map.rs 126, fuse.rs 75, inspect.rs 83, peekable.rs 76-89. usize::MAX is -1 in a long.
 HINT = "Tuple2<Long, Option<Long>>"
 UPPER = "Option<Long> upper = iter.sizeHint()._1();\n        return SizeHint.of(0, upper);"
+# flatten.rs size_hint: the front and back inner iterators, and the outer one only when it is known to be empty.
+FLAT_HINT = """var front = current == null ? SizeHint.exact(0) : current.sizeHint();
+        var rear = back == null ? SizeHint.exact(0) : back.sizeHint();
+        var outer = outerDone ? SizeHint.exact(0) : iter.sizeHint();
+        boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
+        Option<Long> upper = empty && front._1().isSome() && rear._1().isSome() ? SizeHint.checkedAdd(front._1().unwrap(), rear._1().unwrap()) : Option.none();
+        return SizeHint.of(SizeHint.saturatingAdd(front._0(), rear._0()), upper);"""
 HINTS = {
     "Skip": """var hint = iter.sizeHint();
         return SizeHint.of(SizeHint.saturatingSub(hint._0(), n), hint._1().map(upper -> SizeHint.saturatingSub(upper, n)));""",
@@ -448,7 +455,8 @@ HINTS = {
             ? count -> count == 0 ? 0 : 1 + Long.divideUnsigned(count - 1, step)
             : count -> Long.divideUnsigned(count, step);
         return SizeHint.of(size.applyAsLong(hint._0()), hint._1().map(size::applyAsLong));""",
-    "Chain": """if (a == null) return b.sizeHint();
+    "Chain": """if (a == null) return b == null ? SizeHint.exact(0) : b.sizeHint();
+        if (b == null) return a.sizeHint();
         var left = a.sizeHint();
         var right = b.sizeHint();
         Option<Long> upper = left._1().isSome() && right._1().isSome() ? SizeHint.checkedAdd(left._1().unwrap(), right._1().unwrap()) : Option.none();
@@ -463,15 +471,9 @@ HINTS = {
     "Filter": UPPER,
     "Copied": "return iter.sizeHint();",
     "Cloned": "return iter.sizeHint();",
-    "FlatMap": """var front = current == null ? SizeHint.exact(0) : current.sizeHint();
-        var outer = outerDone ? SizeHint.exact(0) : iter.sizeHint();
-        boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
-        return SizeHint.of(front._0(), empty && front._1().isSome() ? front._1() : Option.none());""",
+    "FlatMap": FLAT_HINT,
     # flatten.rs 682: an item that gives at most one item (Option) has a tighter hint in Rust, by its type.
-    "Flatten": """var front = current == null ? SizeHint.exact(0) : current.sizeHint();
-        var outer = outerDone ? SizeHint.exact(0) : iter.sizeHint();
-        boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
-        return SizeHint.of(front._0(), empty && front._1().isSome() ? front._1() : Option.none());""",
+    "Flatten": FLAT_HINT,
     "Scan": UPPER,
     "TakeWhile": "if (done) return SizeHint.exact(0);\n        " + UPPER,
     "SkipWhile": UPPER,
@@ -605,6 +607,7 @@ public final class SizeHint {{
 # The item of an adapter, where it is not T.
 ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B", "FlatMap": "U", "Flatten": "U", "Scan": "B"}
 IMPORTS = """import dev.rjc.runtime.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.Result;
@@ -905,11 +908,107 @@ def adapter_impls(rust, items, double_ended=False, trusted=(None, None)):
     return families.impl_ids(items, rust, traits, required=traits) + families.impl_ids(items, rust, optional)
 
 
+# DoubleEndedIterator::next_back of the adapters that Rust makes double-ended where the inner iterator is
+# (core/src/iter/adapters/*.rs, 1.94.1); Skip, Take, Enumerate and StepBy also need its exact length. Backward refuses on
+# the JVM what rustc refuses when it compiles. Zip (which trims the longer side first), Scan, TakeWhile, SkipWhile and
+# MapWhile are not double-ended here: the last four are not in Rust either.
+NEXT_BACK = {
+    "Map": "return Backward.of(iter).nextBack().map(f);",
+    "Filter": "return Backward.of(iter).rfind(predicate);",
+    "FilterMap": """DoubleEndedIterator<T, ?> back = Backward.of(iter);
+        for (Option<T> item = back.nextBack(); item.isSome(); item = back.nextBack()) {
+            Option<B> made = f.apply(item.unwrap());
+            if (made.isSome()) return made;
+        }
+        return Option.none();""",
+    "Copied": "return Backward.of(iter).nextBack();",
+    "Cloned": "return Backward.of(iter).nextBack();",
+    "Inspect": """Option<T> item = Backward.of(iter).nextBack();
+        if (item.isSome()) f.accept(item.unwrap());
+        return item;""",
+    "Fuse": """if (done) return Option.none();
+        Option<T> item = Backward.of(iter).nextBack();
+        done = item.isNone();
+        return item;""",
+    # peekable.rs: a peeked item is the last one left when the back runs out; a peeked None ends both ends.
+    "Peekable": """if (peeked == null) return Backward.of(iter).nextBack();
+        if (peeked.isNone()) return peeked;
+        Option<T> item = Backward.of(iter).nextBack();
+        if (item.isSome()) return item;
+        item = peeked;
+        peeked = Option.none();
+        return item;""",
+    # chain.rs: b from the back until it is empty, then cleared; then a, which is not cleared.
+    "Chain": """if (b != null) {
+            Option<T> item = Backward.of(b).nextBack();
+            if (item.isSome()) return item;
+            b = null;
+        }
+        return a == null ? Option.none() : Backward.of(a).nextBack();""",
+    "Enumerate": """Option<T> item = Backward.of(iter).nextBack();
+        if (item.isNone()) return Option.none();
+        return Option.some(new Tuple2<>(count + Backward.exact(iter), item.unwrap()));""",
+    "Skip": "return Backward.minus(Backward.exact(iter), n) != 0 ? Backward.of(iter).nextBack() : Option.none();",
+    "Take": """if (n == 0) return Option.none();
+        long taken = n;
+        n--;
+        return Backward.of(iter).nthBack(Backward.minus(Backward.exact(iter), taken));""",
+    # step_by.rs next_back_index: the steps counted from the back, so that the same items come.
+    "StepBy": """long left = Long.remainderUnsigned(Backward.exact(iter), step);
+        return Backward.of(iter).nthBack(first ? (left == 0 ? step - 1 : left - 1) : left);""",
+}
+# flatten.rs: the back inner iterator, then the next from the back of the outer one; when that has ended, the front one.
+FLAT = """while (true) {
+            if (back != null) {
+                Option<U> item = Backward.of(back).nextBack();
+                if (item.isSome()) return item;
+                back = null;
+            }
+            Option<T> outer = outerDone ? Option.none() : Backward.of(iter).nextBack();
+            if (outer.isNone()) {
+                outerDone = true;
+                if (current == null) return Option.none();
+                Option<U> item = Backward.of(current).nextBack();
+                if (item.isNone()) current = null;
+                return item;
+            }
+            back = MAKE;
+        }"""
+NEXT_BACK["FlatMap"] = FLAT.replace("MAKE", "f.apply(outer.unwrap()).intoIter()")
+NEXT_BACK["Flatten"] = FLAT.replace("MAKE", "outer.unwrap().intoIter()")
+# The front of a flattening reads the back inner iterator last, when the outer one has ended (flatten.rs next).
+FROM_BACK = """
+    /** The rest of the back inner iterator, read from the front. Not a Rust function. */
+    private Option<U> fromBack() {
+        if (back == null) return Option.none();
+        Option<U> item = back.next();
+        if (item.isNone()) back = null;
+        return item;
+    }
+"""
+
+
+def back_method(adapter):
+    body = NEXT_BACK.get(adapter.name)
+    if not body:
+        return ""
+    item = ITEMS.get(adapter.name, "T")
+    return f"""
+    /**
+     * {{@code {DOUBLE_ENDED}::next_back}} for {{@code {adapter.rust}}}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "{DOUBLE_ENDED}::next_back", part = "{adapter.name}")
+    @Override public Option<{item}> nextBack() {{
+        {body}
+    }}
+{FROM_BACK if adapter.name in ("FlatMap", "Flatten") else ""}"""
+
+
 # The adapters whose items are the items of their inner iterators, or pairs of them, order them as those do (ItemOrder).
 # The others make new items in Java code: Java values, ordered as such.
 ORDER_OF = {**{name: "iter.itemOrder()" for name in ("Skip", "Take", "StepBy", "Filter", "Copied", "Cloned", "TakeWhile",
                                                       "SkipWhile", "Fuse", "Inspect", "Peekable")},
-            "Chain": "b.itemOrder()", "Enumerate": "ItemOrder.pair(ItemOrder.JAVA, iter.itemOrder())",
+            "Chain": "(a != null ? a : (Iterator<T, ?>) b).itemOrder()", "Enumerate": "ItemOrder.pair(ItemOrder.JAVA, iter.itemOrder())",
             "Zip": "ItemOrder.pair(a.itemOrder(), b.itemOrder())"}
 
 
@@ -986,7 +1085,7 @@ def adapter_class(adapter, items):
  * Rust's {{@code {adapter.rust}}}, which {{@code Iterator::{adapter.function}}} returns.
  */
 {families.rust_tag([adapter.rust] + adapter_impls(adapter.rust, items, trusted=TRUSTED.get(adapter.name, (None, None))), ITEM)}
-public final class {adapter.name}<T{adapter.bound}, {adapter.parameters}> implements Iterator<{item}, {own}> {{
+public final class {adapter.name}<T{adapter.bound}, {adapter.parameters}> implements {"DoubleEndedIterator" if adapter.name in NEXT_BACK else "Iterator"}<{item}, {own}> {{
     {adapter.fields}
 
     /** Made by {{@code {adapter.function}}}. Not a Rust function. */
@@ -999,7 +1098,7 @@ public final class {adapter.name}<T{adapter.bound}, {adapter.parameters}> implem
     @Override public Option<{item}> next() {{
         {adapter.next_body}
     }}
-{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{in_place_method(IN_PLACE.get(adapter.name))}{order_method(ORDER_OF.get(adapter.name))}{adapter.extra}}}
+{back_method(adapter)}{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{in_place_method(IN_PLACE.get(adapter.name))}{order_method(ORDER_OF.get(adapter.name))}{adapter.extra}}}
 """
 
 
@@ -1792,6 +1891,10 @@ def native_rows(slice_iterators):
     for name in NATIVE_TYPES:
         add(name, "next", NATIVE_ITERATOR["next"])
     add("Rev", "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
+    # The adapters that declare next_back; rustc refuses one whose inner iterator Rust does not walk from the back.
+    for name in sorted(NEXT_BACK):
+        if name in NATIVE_TYPES:
+            add(name, "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
     for name, (java_name, parameters, generics, inputs, result, body) in NATIVE_SOURCES.items():
         # A source class declares next_back too, where Rust has it; it is made by a static function of
         # its class, which is fallible when it takes a function (a fault in one leaves through a call).

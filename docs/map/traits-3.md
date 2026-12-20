@@ -6,60 +6,6 @@ See traits.md for the order.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-## `std::ascii::AsciiExt` — 8 in 2 types
-
-Methods: eq_ignore_ascii_case is_ascii to_ascii_lowercase to_ascii_uppercase
-
-- [ ] `char` 4: ALL
-- [ ] `u8` 4: ALL
-
-## `core::borrow::Borrow` — 7 in 7 types
-
-Methods: borrow
-
-- [ ] `alloc::borrow::Cow` 1: borrow
-- [ ] `alloc::boxed::Box` 1: borrow
-- [ ] `alloc::ffi::CString` 1: borrow
-- [ ] `alloc::rc::Rc` 1: borrow
-- [ ] `alloc::sync::Arc` 1: borrow
-- [ ] `std::ffi::OsString` 1: borrow
-- [ ] `std::path::PathBuf` 1: borrow
-
-## `core::ops::Deref` — 7 in 7 types
-
-Methods: deref
-
-- [ ] `alloc::borrow::Cow` 1: deref
-- [ ] `alloc::collections::binary_heap::PeekMut` 1: deref
-- [ ] `alloc::ffi::CString` 1: deref
-- [ ] `core::mem::ManuallyDrop` 1: deref
-- [ ] `core::panic::AssertUnwindSafe` 1: deref
-- [ ] `std::ffi::OsString` 1: deref
-- [ ] `std::path::PathBuf` 1: deref
-
-## `std::io::IsTerminal` — 7 in 7 types
-
-Methods: is_terminal
-
-- [ ] `std::fs::File` 1: is_terminal
-- [ ] `std::io::Stderr` 1: is_terminal
-- [ ] `std::io::StderrLock` 1: is_terminal
-- [ ] `std::io::Stdin` 1: is_terminal
-- [ ] `std::io::StdinLock` 1: is_terminal
-- [ ] `std::io::Stdout` 1: is_terminal
-- [ ] `std::io::StdoutLock` 1: is_terminal
-
-## `core::fmt::Pointer` — 6 in 6 types
-
-Methods: fmt
-
-- [ ] `alloc::boxed::Box` 1: fmt
-- [ ] `alloc::rc::Rc` 1: fmt
-- [ ] `alloc::sync::Arc` 1: fmt
-- [ ] `core::pin::Pin` 1: fmt
-- [ ] `core::ptr::NonNull` 1: fmt
-- [ ] `core::sync::atomic::AtomicPtr` 1: fmt
-
 ## `core::ops::DerefMut` — 5 in 5 types
 
 Methods: deref_mut

@@ -605,6 +605,9 @@ def trait_reach(ports, items):
         for entry in port.missing:
             identifier, _, reason = entry.partition(": ")
             declared[identifier] = reason
+    # The types Rust walks from the back: rev has the bound Self: DoubleEndedIterator.
+    backward = {rust_signature.type_arguments(identifier.split(" for ", 1)[1])[0] for identifier in items
+                if identifier.startswith("impl core::iter::DoubleEndedIterator for ")}
     supertypes = java_supertypes()
     result = {"implementations": 0, "skipped": 0, "pairs": 0, "status": defaultdict(int), "native": 0, "provided": 0, "inherited": 0}
     waiting, traits, implementors, blocked = defaultdict(int), defaultdict(int), defaultdict(int), defaultdict(int)
@@ -663,6 +666,8 @@ def trait_reach(ports, items):
             elif implementor in java_of and on_java.get(function, set()) & supertypes.get(java_of[implementor].rsplit(".", 1)[-1], set()):
                 result["provided"] += 1
                 result["inherited"] += 1
+            elif function == "core::iter::Iterator::rev" and implementor not in backward:
+                omitted["rev: Rust has it only on a DoubleEndedIterator, which this type is not"] += 1
             elif function in declared and trait in java_of:
                 omitted[declared[function].split(";")[0]] += 1
             elif function in CHOSEN_RESULT:

@@ -645,97 +645,6 @@ Methods: fmt
 - [ ] `u8` 1: fmt
 - [ ] `usize` 1: fmt
 
-## `core::iter::Iterator` — 244 in 86 types + T1 done (D-2026-12-18-03). Left: rev on adapters (Java adapters are double-ended only as Rev); a few classes that do not implement the Java Iterator.
-
-Methods: by_ref cloned cmp copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable rev size_hint skip step_by take
-
-- [ ] `alloc::boxed::Box` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
-- [ ] `alloc::collections::btree_map::ExtractIf` 1: rev
-- [ ] `alloc::collections::btree_set::Difference` 1: rev
-- [ ] `alloc::collections::btree_set::ExtractIf` 1: rev
-- [ ] `alloc::collections::btree_set::Intersection` 1: rev
-- [ ] `alloc::collections::btree_set::SymmetricDifference` 1: rev
-- [ ] `alloc::collections::btree_set::Union` 1: rev
-- [ ] `alloc::collections::linked_list::ExtractIf` 1: rev
-- [ ] `alloc::vec::ExtractIf` 1: rev
-- [ ] `alloc::vec::IntoIter` 1: rev
-- [ ] `core::array::IntoIter` 27: ALL
-- [ ] `core::char::DecodeUtf16` 1: rev
-- [ ] `core::char::EscapeDebug` 1: rev
-- [ ] `core::char::EscapeDefault` 1: rev
-- [ ] `core::char::EscapeUnicode` 1: rev
-- [ ] `core::iter::Chain` 1: rev
-- [ ] `core::iter::Cloned` 1: rev
-- [ ] `core::iter::Copied` 1: rev
-- [ ] `core::iter::Cycle` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
-- [ ] `core::iter::Enumerate` 1: rev
-- [ ] `core::iter::Filter` 1: rev
-- [ ] `core::iter::FilterMap` 1: rev
-- [ ] `core::iter::FlatMap` 1: rev
-- [ ] `core::iter::Flatten` 1: rev
-- [ ] `core::iter::FromFn` 1: rev
-- [ ] `core::iter::Fuse` 1: rev
-- [ ] `core::iter::Inspect` 1: rev
-- [ ] `core::iter::Map` 1: rev
-- [ ] `core::iter::MapWhile` 1: rev
-- [ ] `core::iter::Peekable` 1: rev
-- [ ] `core::iter::RepeatWith` 1: rev
-- [ ] `core::iter::Scan` 1: rev
-- [ ] `core::iter::Skip` 1: rev
-- [ ] `core::iter::SkipWhile` 1: rev
-- [ ] `core::iter::StepBy` 1: rev
-- [ ] `core::iter::Successors` 1: rev
-- [ ] `core::iter::Take` 1: rev
-- [ ] `core::iter::TakeWhile` 1: rev
-- [ ] `core::iter::Zip` 1: rev
-- [ ] `core::ops::RangeFrom` 27: ALL
-- [ ] `core::slice::RSplitN` 1: rev
-- [ ] `core::slice::RSplitNMut` 1: rev
-- [ ] `core::slice::SplitN` 1: rev
-- [ ] `core::slice::SplitNMut` 1: rev
-- [ ] `core::str::EncodeUtf16` 1: rev
-- [ ] `core::str::EscapeDebug` 1: rev
-- [ ] `core::str::EscapeDefault` 1: rev
-- [ ] `core::str::EscapeUnicode` 1: rev
-- [ ] `core::str::LinesAny` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
-- [ ] `core::str::RSplitN` 1: rev
-- [ ] `core::str::SplitN` 1: rev
-- [ ] `core::str::Utf8Chunks` 1: rev
-- [ ] `std::collections::hash_map::Drain` 1: rev
-- [ ] `std::collections::hash_map::ExtractIf` 1: rev
-- [ ] `std::collections::hash_map::IntoIter` 1: rev
-- [ ] `std::collections::hash_map::IntoKeys` 1: rev
-- [ ] `std::collections::hash_map::IntoValues` 1: rev
-- [ ] `std::collections::hash_map::Iter` 1: rev
-- [ ] `std::collections::hash_map::IterMut` 1: rev
-- [ ] `std::collections::hash_map::Keys` 1: rev
-- [ ] `std::collections::hash_map::Values` 1: rev
-- [ ] `std::collections::hash_map::ValuesMut` 1: rev
-- [ ] `std::collections::hash_set::Difference` 1: rev
-- [ ] `std::collections::hash_set::Drain` 1: rev
-- [ ] `std::collections::hash_set::ExtractIf` 1: rev
-- [ ] `std::collections::hash_set::Intersection` 1: rev
-- [ ] `std::collections::hash_set::IntoIter` 1: rev
-- [ ] `std::collections::hash_set::Iter` 1: rev
-- [ ] `std::collections::hash_set::SymmetricDifference` 1: rev
-- [ ] `std::collections::hash_set::Union` 1: rev
-- [ ] `std::env::Args` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
-- [ ] `std::env::ArgsOs` 27: ALL
-- [ ] `std::env::SplitPaths` 1: rev
-- [ ] `std::env::Vars` 1: rev
-- [ ] `std::env::VarsOs` 1: rev
-- [ ] `std::fs::ReadDir` 1: rev
-- [ ] `std::io::Bytes` 1: rev
-- [ ] `std::io::Lines` 1: rev
-- [ ] `std::io::Split` 1: rev
-- [ ] `std::net::Incoming` 1: rev
-- [ ] `std::path::Ancestors` 1: rev
-- [ ] `std::process::CommandArgs` 1: rev
-- [ ] `std::process::CommandEnvs` 1: rev
-- [ ] `std::sync::mpsc::IntoIter` 1: rev
-- [ ] `std::sync::mpsc::Iter` 1: rev
-- [ ] `std::sync::mpsc::TryIter` 1: rev
-
 ## `core::cmp::PartialOrd` — 220 in 44 types
 
 Methods: ge gt le lt partial_cmp
@@ -784,3 +693,68 @@ Methods: ge gt le lt partial_cmp
 - [ ] `std::path::PrefixComponent` 5: ALL
 - [ ] `std::time::Instant` 5: ALL
 - [ ] `std::time::SystemTime` 5: ALL
+
+## `core::iter::Iterator` — 165 in 9 types + T1 done (D-2026-12-18-03). T1b done: 15 adapters walk from the back (D-2026-12-19-01). Left: Zip from the back; a few classes that do not implement the Java Iterator.
+
+Methods: by_ref cloned cmp copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable rev size_hint skip step_by take
+
+- [ ] `alloc::boxed::Box` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `alloc::vec::IntoIter` 1: rev
+- [ ] `core::array::IntoIter` 27: ALL
+- [ ] `core::iter::Cycle` 20: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable size_hint skip step_by take
+- [ ] `core::iter::Zip` 1: rev
+- [ ] `core::ops::RangeFrom` 26: by_ref cloned cmp copied count enumerate eq flatten fuse ge gt is_sorted last le lt max min ne next nth partial_cmp peekable size_hint skip step_by take
+- [ ] `core::str::LinesAny` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `std::env::Args` 21: by_ref cloned copied count enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
+- [ ] `std::env::ArgsOs` 27: ALL
+
+## `core::cmp::Ord` — 161 in 46 types
+
+Methods: clamp cmp max min
+
+- [ ] `alloc::borrow::Cow` 4: ALL
+- [ ] `alloc::boxed::Box` 3: clamp max min
+- [ ] `alloc::collections::BTreeMap` 4: ALL
+- [ ] `alloc::collections::BTreeSet` 4: ALL
+- [ ] `alloc::collections::LinkedList` 4: ALL
+- [ ] `alloc::collections::VecDeque` 4: ALL
+- [ ] `alloc::ffi::CString` 3: clamp max min
+- [ ] `alloc::rc::Rc` 3: clamp max min
+- [ ] `alloc::string::String` 4: ALL
+- [ ] `alloc::sync::Arc` 3: clamp max min
+- [ ] `alloc::vec::Vec` 4: ALL
+- [ ] `bool` 4: ALL
+- [ ] `char` 4: ALL
+- [ ] `core::any::TypeId` 4: ALL
+- [ ] `core::cell::Cell` 4: ALL
+- [ ] `core::cell::RefCell` 3: clamp max min
+- [ ] `core::cmp::Reverse` 4: ALL
+- [ ] `core::convert::Infallible` 4: ALL
+- [ ] `core::ffi::CStr` 3: clamp max min
+- [ ] `core::fmt::Error` 4: ALL
+- [ ] `core::marker::PhantomData` 4: ALL
+- [ ] `core::marker::PhantomPinned` 4: ALL
+- [ ] `core::mem::ManuallyDrop` 4: ALL
+- [ ] `core::net::IpAddr` 3: clamp max min
+- [ ] `core::net::Ipv4Addr` 3: clamp max min
+- [ ] `core::net::Ipv6Addr` 3: clamp max min
+- [ ] `core::net::SocketAddr` 3: clamp max min
+- [ ] `core::net::SocketAddrV4` 3: clamp max min
+- [ ] `core::net::SocketAddrV6` 3: clamp max min
+- [ ] `core::option::Option` 4: ALL
+- [ ] `core::panic::Location` 3: clamp max min
+- [ ] `core::pin::Pin` 4: ALL
+- [ ] `core::ptr::NonNull` 4: ALL
+- [ ] `core::result::Result` 4: ALL
+- [ ] `core::task::Poll` 4: ALL
+- [ ] `std::ffi::OsStr` 3: clamp max min
+- [ ] `std::ffi::OsString` 3: clamp max min
+- [ ] `std::io::ErrorKind` 3: clamp max min
+- [ ] `std::path::Component` 3: clamp max min
+- [ ] `std::path::Components` 4: ALL
+- [ ] `std::path::Path` 3: clamp max min
+- [ ] `std::path::PathBuf` 3: clamp max min
+- [ ] `std::path::Prefix` 3: clamp max min
+- [ ] `std::path::PrefixComponent` 3: clamp max min
+- [ ] `std::time::Instant` 3: clamp max min
+- [ ] `std::time::SystemTime` 3: clamp max min

@@ -2,9 +2,11 @@
 package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -22,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::FilterMap}, which {@code Iterator::filter_map} returns.
  */
 @Rust(value = {"core::iter::FilterMap", "impl core::iter::Iterator for core::iter::FilterMap<I, F>", "impl core::iter::FusedIterator for core::iter::FilterMap<I, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class FilterMap<T, B, I extends Iterator<T, I>> implements Iterator<B, FilterMap<T, B, I>> {
+public final class FilterMap<T, B, I extends Iterator<T, I>> implements DoubleEndedIterator<B, FilterMap<T, B, I>> {
     private final I iter;
     private final Function<T, Option<B>> f;
 
@@ -38,6 +40,19 @@ public final class FilterMap<T, B, I extends Iterator<T, I>> implements Iterator
     @Rust(value = "core::iter::Iterator::next", part = "FilterMap")
     @Override public Option<B> next() {
         return iter.findMap(f);
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::FilterMap}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "FilterMap")
+    @Override public Option<B> nextBack() {
+        DoubleEndedIterator<T, ?> back = Backward.of(iter);
+        for (Option<T> item = back.nextBack(); item.isSome(); item = back.nextBack()) {
+            Option<B> made = f.apply(item.unwrap());
+            if (made.isSome()) return made;
+        }
+        return Option.none();
     }
 
     /**

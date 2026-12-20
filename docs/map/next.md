@@ -4,7 +4,7 @@ Written by hand. The rounds I would do next, in order, with the map codes they c
 (port, platforms or speed). Marks: see [INDEX](INDEX.md#marks).
 
 1. [x] T1 `Iterator` comparing functions on every iterator, item order for unsigned sources (D-2026-12-18-03). Open pairs 4,693 → 2,701.
-1b. [ ] T1b m Double-ended adapters: `rev`, `next_back` on Map, Filter, Skip, ... where Rust has them (86 types).
+1b. [x] T1b Double-ended adapters: `rev`, `next_back` on 15 adapters (D-2026-12-19-01). Left: Zip.
 2. [ ] T2 m `Clone`, `PartialEq`, `PartialOrd`, `Ord`, `Hash`, `Default` per class: ~1,300 pairs, one rule per trait.
 3. [ ] B04 s `as_deref`/`as_deref_mut` of Option and Result, through Deref targets ([port-core-small](port-core-small.md)).
 4. [ ] B03 m Java classes for the generic forms the reach list names: Pin, MaybeUninit, Cow, Waker, Backtrace, Args ([INDEX](INDEX.md#order-rules-that-unlock-most)).

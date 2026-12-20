@@ -3,9 +3,11 @@ package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -23,7 +25,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::StepBy}, which {@code Iterator::step_by} returns.
  */
 @Rust(value = {"core::iter::StepBy", "impl core::iter::Iterator for core::iter::StepBy<I>", "impl core::iter::TrustedLen for core::iter::StepBy<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class StepBy<T, I extends Iterator<T, I>> implements Iterator<T, StepBy<T, I>> {
+public final class StepBy<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, StepBy<T, I>> {
     private final I iter;
     private final long step;
     private boolean first = true;
@@ -45,6 +47,15 @@ public final class StepBy<T, I extends Iterator<T, I>> implements Iterator<T, St
             return iter.next();
         }
         return iter.nth(step - 1);
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::StepBy}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "StepBy")
+    @Override public Option<T> nextBack() {
+        long left = Long.remainderUnsigned(Backward.exact(iter), step);
+        return Backward.of(iter).nthBack(first ? (left == 0 ? step - 1 : left - 1) : left);
     }
 
     /**

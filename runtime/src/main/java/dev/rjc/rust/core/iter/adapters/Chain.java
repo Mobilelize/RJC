@@ -2,10 +2,12 @@
 package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -23,9 +25,9 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Chain}, which {@code Iterator::chain} returns.
  */
 @Rust(value = {"core::iter::Chain", "impl core::iter::Iterator for core::iter::Chain<A, B>", "impl core::iter::FusedIterator for core::iter::Chain<A, B>", "impl core::iter::TrustedLen for core::iter::Chain<A, B>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> implements Iterator<T, Chain<T, A, B>> {
+public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> implements DoubleEndedIterator<T, Chain<T, A, B>> {
     private A a;
-    private final B b;
+    private B b;                        // null once next_back found it empty, as in Rust
     private final boolean trusted;      // Rust's bound on both, kept when a ends
 
     /** Made by {@code chain}. Not a Rust function. */
@@ -45,7 +47,20 @@ public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> 
             if (item.isSome()) return item;
             a = null;
         }
-        return b.next();
+        return b == null ? Option.none() : b.next();
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Chain}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Chain")
+    @Override public Option<T> nextBack() {
+        if (b != null) {
+            Option<T> item = Backward.of(b).nextBack();
+            if (item.isSome()) return item;
+            b = null;
+        }
+        return a == null ? Option.none() : Backward.of(a).nextBack();
     }
 
     /**
@@ -53,7 +68,8 @@ public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> 
      */
     @Rust(value = "core::iter::Iterator::size_hint", part = "Chain")
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
-        if (a == null) return b.sizeHint();
+        if (a == null) return b == null ? SizeHint.exact(0) : b.sizeHint();
+        if (b == null) return a.sizeHint();
         var left = a.sizeHint();
         var right = b.sizeHint();
         Option<Long> upper = left._1().isSome() && right._1().isSome() ? SizeHint.checkedAdd(left._1().unwrap(), right._1().unwrap()) : Option.none();
@@ -65,9 +81,9 @@ public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> 
         return trusted;
     }
 
-    /** The order of the items: b.itemOrder(). Not a Rust function. */
+    /** The order of the items: (a != null ? a : (Iterator<T, ?>) b).itemOrder(). Not a Rust function. */
     @Override public ItemOrder itemOrder() {
-        return b.itemOrder();
+        return (a != null ? a : (Iterator<T, ?>) b).itemOrder();
     }
 
     /**

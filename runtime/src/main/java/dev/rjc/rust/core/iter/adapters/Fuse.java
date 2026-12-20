@@ -2,9 +2,11 @@
 package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -22,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Fuse}, which {@code Iterator::fuse} returns.
  */
 @Rust(value = {"core::iter::Fuse", "impl core::iter::Iterator for core::iter::Fuse<I>", "impl core::iter::FusedIterator for core::iter::Fuse<I>", "impl core::iter::TrustedLen for core::iter::Fuse<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Fuse<T, I extends Iterator<T, I>> implements Iterator<T, Fuse<T, I>> {
+public final class Fuse<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Fuse<T, I>> {
     private final I iter;
     private boolean done;
 
@@ -38,6 +40,17 @@ public final class Fuse<T, I extends Iterator<T, I>> implements Iterator<T, Fuse
     @Override public Option<T> next() {
         if (done) return Option.none();
         Option<T> item = iter.next();
+        done = item.isNone();
+        return item;
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Fuse}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Fuse")
+    @Override public Option<T> nextBack() {
+        if (done) return Option.none();
+        Option<T> item = Backward.of(iter).nextBack();
         done = item.isNone();
         return item;
     }

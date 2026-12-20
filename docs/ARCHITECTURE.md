@@ -333,6 +333,23 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-19-01 — Adapters walked from the back
+
+- **Decision:** Map, Filter, FilterMap, Copied, Cloned, Inspect, Fuse, Peekable, Chain, Enumerate, Skip, Take, StepBy, FlatMap and Flatten are
+  `DoubleEndedIterator`s in Java, so `iter().map(f).rev()`, `next_back`, `nth_back`, `rfind` and `rfold` work on them. The bodies follow
+  core/src/iter/adapters (`generate_iter.NEXT_BACK`); Chain clears its second half once the back finds it empty, and the two flattening adapters keep
+  a back inner iterator beside the front one, as Rust's do.
+- **Why always, and not only where the inner iterator is double-ended:** Rust implements the trait on that condition; a Java class cannot. Native code is checked
+  by rustc (E0277). The JVM throws `IllegalArgumentException` when `nextBack` is called on an inner iterator without a back, or, for Enumerate, Skip, Take
+  and StepBy, without an exact length (`runtime/support/Backward`). The exact length is a `size_hint` with equal bounds, so a Filter that is known to be
+  empty passes there on the JVM and not in Rust.
+- **Counted right:** D-2026-12-18-03 spoke of 86 adapter classes without `rev`; most of those types have no back in Rust (hash iterators, TakeWhile, ...), so
+  `rust_ports.trait_reach` now leaves 64 of them out. Open trait pairs: 2,701 → 2,612, of Iterator 244 → 165.
+- **No form:** Zip from the back (Rust first trims the longer side). Scan, TakeWhile, SkipWhile and MapWhile have none in Rust either.
+- **Checked:** `RustBackTest`, 215 cases equal to rustc: every adapter and every allowed pair, 5 arrays with 6 mixes of both ends, with each item, the size_hint after
+  each step and the order of the closure calls. Example `iterators/BackForms` the same on plain Java, FFM and JNI on Java 8; of 8 small programs 4 gave plain Java's
+  result and 4 were refused by rustc. No speed was measured.
+
 ### D-2026-12-18-03 — Iterator's comparing functions on every iterator
 
 - **Decision:** `cmp`, `partial_cmp`, `lt`, `le`, `gt`, `ge`, `is_sorted`, `max` and `min` are default methods of the Java `Iterator` interface, so every

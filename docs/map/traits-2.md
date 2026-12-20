@@ -6,57 +6,6 @@ See traits.md for the order.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-## `core::cmp::Ord` — 161 in 46 types
-
-Methods: clamp cmp max min
-
-- [ ] `alloc::borrow::Cow` 4: ALL
-- [ ] `alloc::boxed::Box` 3: clamp max min
-- [ ] `alloc::collections::BTreeMap` 4: ALL
-- [ ] `alloc::collections::BTreeSet` 4: ALL
-- [ ] `alloc::collections::LinkedList` 4: ALL
-- [ ] `alloc::collections::VecDeque` 4: ALL
-- [ ] `alloc::ffi::CString` 3: clamp max min
-- [ ] `alloc::rc::Rc` 3: clamp max min
-- [ ] `alloc::string::String` 4: ALL
-- [ ] `alloc::sync::Arc` 3: clamp max min
-- [ ] `alloc::vec::Vec` 4: ALL
-- [ ] `bool` 4: ALL
-- [ ] `char` 4: ALL
-- [ ] `core::any::TypeId` 4: ALL
-- [ ] `core::cell::Cell` 4: ALL
-- [ ] `core::cell::RefCell` 3: clamp max min
-- [ ] `core::cmp::Reverse` 4: ALL
-- [ ] `core::convert::Infallible` 4: ALL
-- [ ] `core::ffi::CStr` 3: clamp max min
-- [ ] `core::fmt::Error` 4: ALL
-- [ ] `core::marker::PhantomData` 4: ALL
-- [ ] `core::marker::PhantomPinned` 4: ALL
-- [ ] `core::mem::ManuallyDrop` 4: ALL
-- [ ] `core::net::IpAddr` 3: clamp max min
-- [ ] `core::net::Ipv4Addr` 3: clamp max min
-- [ ] `core::net::Ipv6Addr` 3: clamp max min
-- [ ] `core::net::SocketAddr` 3: clamp max min
-- [ ] `core::net::SocketAddrV4` 3: clamp max min
-- [ ] `core::net::SocketAddrV6` 3: clamp max min
-- [ ] `core::option::Option` 4: ALL
-- [ ] `core::panic::Location` 3: clamp max min
-- [ ] `core::pin::Pin` 4: ALL
-- [ ] `core::ptr::NonNull` 4: ALL
-- [ ] `core::result::Result` 4: ALL
-- [ ] `core::task::Poll` 4: ALL
-- [ ] `std::ffi::OsStr` 3: clamp max min
-- [ ] `std::ffi::OsString` 3: clamp max min
-- [ ] `std::io::ErrorKind` 3: clamp max min
-- [ ] `std::path::Component` 3: clamp max min
-- [ ] `std::path::Components` 4: ALL
-- [ ] `std::path::Path` 3: clamp max min
-- [ ] `std::path::PathBuf` 3: clamp max min
-- [ ] `std::path::Prefix` 3: clamp max min
-- [ ] `std::path::PrefixComponent` 3: clamp max min
-- [ ] `std::time::Instant` 3: clamp max min
-- [ ] `std::time::SystemTime` 3: clamp max min
-
 ## `core::cmp::PartialEq` — 154 in 97 types
 
 Methods: eq ne
@@ -731,19 +680,6 @@ Methods: fmt
 - [ ] `u8` 1: fmt
 - [ ] `usize` 1: fmt
 
-## `core::iter::DoubleEndedIterator` — 15 in 8 types
-
-Methods: next_back nth_back
-
-- [ ] `alloc::vec::IntoIter` 1: nth_back
-- [ ] `core::array::IntoIter` 2: next_back nth_back
-- [ ] `core::iter::Cloned` 2: next_back nth_back
-- [ ] `core::iter::Copied` 2: next_back nth_back
-- [ ] `core::iter::FilterMap` 2: next_back nth_back
-- [ ] `core::iter::Map` 2: next_back nth_back
-- [ ] `core::iter::Take` 2: next_back nth_back
-- [ ] `std::env::ArgsOs` 2: next_back nth_back
-
 ## `core::convert::AsRef` — 13 in 13 types
 
 Methods: as_ref
@@ -793,3 +729,65 @@ Methods: extend
 - [ ] `std::collections::HashMap` 1: extend
 - [ ] `std::collections::HashSet` 1: extend
 - [ ] `std::ffi::OsString` 1: extend
+
+## `std::ascii::AsciiExt` — 8 in 2 types
+
+Methods: eq_ignore_ascii_case is_ascii to_ascii_lowercase to_ascii_uppercase
+
+- [ ] `char` 4: ALL
+- [ ] `u8` 4: ALL
+
+## `core::borrow::Borrow` — 7 in 7 types
+
+Methods: borrow
+
+- [ ] `alloc::borrow::Cow` 1: borrow
+- [ ] `alloc::boxed::Box` 1: borrow
+- [ ] `alloc::ffi::CString` 1: borrow
+- [ ] `alloc::rc::Rc` 1: borrow
+- [ ] `alloc::sync::Arc` 1: borrow
+- [ ] `std::ffi::OsString` 1: borrow
+- [ ] `std::path::PathBuf` 1: borrow
+
+## `core::ops::Deref` — 7 in 7 types
+
+Methods: deref
+
+- [ ] `alloc::borrow::Cow` 1: deref
+- [ ] `alloc::collections::binary_heap::PeekMut` 1: deref
+- [ ] `alloc::ffi::CString` 1: deref
+- [ ] `core::mem::ManuallyDrop` 1: deref
+- [ ] `core::panic::AssertUnwindSafe` 1: deref
+- [ ] `std::ffi::OsString` 1: deref
+- [ ] `std::path::PathBuf` 1: deref
+
+## `std::io::IsTerminal` — 7 in 7 types
+
+Methods: is_terminal
+
+- [ ] `std::fs::File` 1: is_terminal
+- [ ] `std::io::Stderr` 1: is_terminal
+- [ ] `std::io::StderrLock` 1: is_terminal
+- [ ] `std::io::Stdin` 1: is_terminal
+- [ ] `std::io::StdinLock` 1: is_terminal
+- [ ] `std::io::Stdout` 1: is_terminal
+- [ ] `std::io::StdoutLock` 1: is_terminal
+
+## `core::fmt::Pointer` — 6 in 6 types
+
+Methods: fmt
+
+- [ ] `alloc::boxed::Box` 1: fmt
+- [ ] `alloc::rc::Rc` 1: fmt
+- [ ] `alloc::sync::Arc` 1: fmt
+- [ ] `core::pin::Pin` 1: fmt
+- [ ] `core::ptr::NonNull` 1: fmt
+- [ ] `core::sync::atomic::AtomicPtr` 1: fmt
+
+## `core::iter::DoubleEndedIterator` — 5 in 3 types
+
+Methods: next_back nth_back
+
+- [ ] `alloc::vec::IntoIter` 1: nth_back
+- [ ] `core::array::IntoIter` 2: next_back nth_back
+- [ ] `std::env::ArgsOs` 2: next_back nth_back

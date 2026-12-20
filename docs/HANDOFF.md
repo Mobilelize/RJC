@@ -1,19 +1,16 @@
 # Handoff
 
-Written 2026-12-17. Replace or delete this file when a later round makes it stale. The order of work is in
+Written 2026-12-19. Replace or delete this file when a later round makes it stale. The order of work is in
 [EXECUTION-PLAN.md](EXECUTION-PLAN.md); the rules are in [AGENTS.md](../AGENTS.md).
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `0c67f07`: printing as Rust does (D-2026-12-17-07 and -08) is in it.
-- **Uncommitted, finished:** a faster NativeExecutionTest (D-2026-12-18-01): `NativeJarPackager` keeps the runtime classes in memory, the test shares them.
-  Iterator's comparing functions on every iterator (D-2026-12-18-03): `runtime/support/ItemOrder`, `generate_order.py`, example `iterators/OrderForms`.
-  The work map `docs/map/` (D-2026-12-18-02): start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
-- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-18, after D-2026-12-18-03): 8m 58s (every native example rebuilt by rustc after the table changed),
-  578 tests; OrderForms's allocation flag was then corrected and its example passes alone. `runtime:test` and `rustCasesOnJava8/11/17` failed in one case,
-  `TcpStream::connect_timeout` "zero and late": it connects to 192.0.2.1, which no network answers, but a VPN (NordLynx) on this machine does.
-  It passes without the VPN.
-- 11,572 members can be called from native code. Every function that the generated Java classes provide has a
+- Branch `guarantees`, last commit `9edcc4e`: the faster native tests, the work map and Iterator's comparing functions (D-2026-12-18-01 to -03) are in it.
+- **Uncommitted, finished:** adapters walked from the back (D-2026-12-19-01): `generate_iter.NEXT_BACK`, `runtime/support/Backward`, `generate_back.py`, example `iterators/BackForms`.
+- The work map is `docs/map/`: start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
+- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19) passed: 580 tests, 0 failed, 3m 48s. After it only documentation changed.
+  The socket case "zero and late" connects to 192.0.2.1; it failed on 2026-12-18 while a VPN (NordLynx) answered that address.
+- 11,589 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
 - Not run yet: files, sockets and programs on Unix, symbolic links (Windows wants a privilege).
 - No speed was measured in the rounds of 2026-12-16.

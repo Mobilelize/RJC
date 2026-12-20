@@ -2,9 +2,11 @@
 package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -22,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Take}, which {@code Iterator::take} returns.
  */
 @Rust(value = {"core::iter::Take", "impl core::iter::Iterator for core::iter::Take<I>", "impl core::iter::FusedIterator for core::iter::Take<I>", "impl core::iter::TrustedLen for core::iter::Take<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Take<T, I extends Iterator<T, I>> implements Iterator<T, Take<T, I>> {
+public final class Take<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Take<T, I>> {
     private final I iter;
     private long n;
 
@@ -40,6 +42,17 @@ public final class Take<T, I extends Iterator<T, I>> implements Iterator<T, Take
         if (n == 0) return Option.none();
         n--;
         return iter.next();
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Take}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Take")
+    @Override public Option<T> nextBack() {
+        if (n == 0) return Option.none();
+        long taken = n;
+        n--;
+        return Backward.of(iter).nthBack(Backward.minus(Backward.exact(iter), taken));
     }
 
     /**

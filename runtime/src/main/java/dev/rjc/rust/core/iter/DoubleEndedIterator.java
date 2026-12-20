@@ -6,6 +6,7 @@ import dev.rjc.rust.core.iter.adapters.Rev;
 import dev.rjc.rust.core.ops.ControlFlow;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;

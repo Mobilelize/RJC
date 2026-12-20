@@ -2,9 +2,11 @@
 package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -22,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Peekable}, which {@code Iterator::peekable} returns.
  */
 @Rust(value = {"core::iter::Peekable", "impl core::iter::Iterator for core::iter::Peekable<I>", "impl core::iter::FusedIterator for core::iter::Peekable<I>", "impl core::iter::TrustedLen for core::iter::Peekable<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Peekable<T, I extends Iterator<T, I>> implements Iterator<T, Peekable<T, I>> {
+public final class Peekable<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Peekable<T, I>> {
     private final I iter;
     private Option<T> peeked;      // null: nothing was read ahead
 
@@ -39,6 +41,20 @@ public final class Peekable<T, I extends Iterator<T, I>> implements Iterator<T, 
         if (peeked == null) return iter.next();
         Option<T> item = peeked;
         peeked = null;
+        return item;
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Peekable}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Peekable")
+    @Override public Option<T> nextBack() {
+        if (peeked == null) return Backward.of(iter).nextBack();
+        if (peeked.isNone()) return peeked;
+        Option<T> item = Backward.of(iter).nextBack();
+        if (item.isSome()) return item;
+        item = peeked;
+        peeked = Option.none();
         return item;
     }
 

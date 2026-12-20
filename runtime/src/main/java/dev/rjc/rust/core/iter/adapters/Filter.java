@@ -2,9 +2,11 @@
 package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -22,7 +24,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Filter}, which {@code Iterator::filter} returns.
  */
 @Rust(value = {"core::iter::Filter", "impl core::iter::Iterator for core::iter::Filter<I, P>", "impl core::iter::FusedIterator for core::iter::Filter<I, P>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Filter<T, I extends Iterator<T, I>> implements Iterator<T, Filter<T, I>> {
+public final class Filter<T, I extends Iterator<T, I>> implements DoubleEndedIterator<T, Filter<T, I>> {
     private final I iter;
     private final Predicate<T> predicate;
 
@@ -38,6 +40,14 @@ public final class Filter<T, I extends Iterator<T, I>> implements Iterator<T, Fi
     @Rust(value = "core::iter::Iterator::next", part = "Filter")
     @Override public Option<T> next() {
         return iter.find(predicate);
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Filter}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Filter")
+    @Override public Option<T> nextBack() {
+        return Backward.of(iter).rfind(predicate);
     }
 
     /**

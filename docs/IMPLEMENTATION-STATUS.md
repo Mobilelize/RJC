@@ -4,6 +4,10 @@ Updated: 2026-12-17
 
 ## Current checkpoint
 
+### Adapters walked from the back (2026-12-19)
+
+`rev`, `next_back` and the other functions of DoubleEndedIterator on 15 adapters. Test: `RustBackTest`. Example: `BackForms`. The limits are in D-2026-12-19-01.
+
 ### Comparing iterators (2026-12-18)
 
 Every iterator has `cmp`, `partial_cmp`, `lt`, `le`, `gt`, `ge`, `is_sorted`, `max` and `min`, ordered as Rust orders its items, also unsigned ones. Tests: `RustIterTest`, `RustOrderTest`. Example: `OrderForms`. The limits are in D-2026-12-18-03.

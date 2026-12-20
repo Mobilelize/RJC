@@ -2,10 +2,12 @@
 package dev.rjc.rust.core.iter.adapters;
 
 import dev.rjc.rust.SizeHint;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.support.Backward;
 import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -23,10 +25,11 @@ import java.util.function.Supplier;
  * Rust's {@code core::iter::Flatten}, which {@code Iterator::flatten} returns.
  */
 @Rust(value = {"core::iter::Flatten", "impl core::iter::Iterator for core::iter::Flatten<I>", "impl core::iter::FusedIterator for core::iter::Flatten<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public final class Flatten<T extends IntoIterator<U, J>, U, J extends Iterator<U, J>, I extends Iterator<T, I>> implements Iterator<U, Flatten<T, U, J, I>> {
+public final class Flatten<T extends IntoIterator<U, J>, U, J extends Iterator<U, J>, I extends Iterator<T, I>> implements DoubleEndedIterator<U, Flatten<T, U, J, I>> {
     private final I iter;
     private J current;
     private boolean outerDone;
+    private J back;                     // the inner iterator that next_back reads (Rust's backiter)
 
     /** Made by {@code flatten}. Not a Rust function. */
     public Flatten(I iter) {
@@ -44,14 +47,45 @@ public final class Flatten<T extends IntoIterator<U, J>, U, J extends Iterator<U
                 if (item.isSome()) return item;
                 current = null;
             }
-            if (outerDone) return Option.none();
+            if (outerDone) return fromBack();
             Option<T> outer = iter.next();
             if (outer.isNone()) {
                 outerDone = true;
-                return Option.none();
+                return fromBack();
             }
             current = outer.unwrap().intoIter();
         }
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Flatten}, where the inner iterator is double-ended.
+     */
+    @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Flatten")
+    @Override public Option<U> nextBack() {
+        while (true) {
+            if (back != null) {
+                Option<U> item = Backward.of(back).nextBack();
+                if (item.isSome()) return item;
+                back = null;
+            }
+            Option<T> outer = outerDone ? Option.none() : Backward.of(iter).nextBack();
+            if (outer.isNone()) {
+                outerDone = true;
+                if (current == null) return Option.none();
+                Option<U> item = Backward.of(current).nextBack();
+                if (item.isNone()) current = null;
+                return item;
+            }
+            back = outer.unwrap().intoIter();
+        }
+    }
+
+    /** The rest of the back inner iterator, read from the front. Not a Rust function. */
+    private Option<U> fromBack() {
+        if (back == null) return Option.none();
+        Option<U> item = back.next();
+        if (item.isNone()) back = null;
+        return item;
     }
 
     /**
@@ -60,8 +94,10 @@ public final class Flatten<T extends IntoIterator<U, J>, U, J extends Iterator<U
     @Rust(value = "core::iter::Iterator::size_hint", part = "Flatten")
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         var front = current == null ? SizeHint.exact(0) : current.sizeHint();
+        var rear = back == null ? SizeHint.exact(0) : back.sizeHint();
         var outer = outerDone ? SizeHint.exact(0) : iter.sizeHint();
         boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
-        return SizeHint.of(front._0(), empty && front._1().isSome() ? front._1() : Option.none());
+        Option<Long> upper = empty && front._1().isSome() && rear._1().isSome() ? SizeHint.checkedAdd(front._1().unwrap(), rear._1().unwrap()) : Option.none();
+        return SizeHint.of(SizeHint.saturatingAdd(front._0(), rear._0()), upper);
     }
 }
