@@ -333,6 +333,22 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-11 — Each task explains itself
+
+Step 6, the last of the [task graph plan](TASK-GRAPH-PLAN.md). A slow frame should be explained, not guessed at.
+
+- **`task.report()`** (`Report`): the task before it that finished last and why it came after that one (it had the memory this one writes, it read
+  what this one writes, it wrote what this one reads, it computes a value, or only the order), the wait for other tasks, the wait for a thread, the
+  work and its thread, how old the result was when it was taken, and why it was refused or cancelled, or what the work threw. Any thread may ask.
+- **`tasks.totals()`** (`Totals`): counts by end, and the sums and largest of the three waits. Kept always, so a program logs it now and then and
+  asks for single reports only when something is slow.
+- **Kept always:** four time stamps a task, under the lock that was taken anyway. Cost: there and back 2.0-2.2 µs against 1.8-1.9 before, within the
+  spread between processes; not hidden behind a switch, because an explanation that is off when the problem happens is of no use.
+- **Example:** `Frames` names its slowest drawing. With the queue full: "waited for no task, for a thread 59.944 ms, ran 0.246 ms": the other
+  work held the thread. With a slow drawing: "ran 25.709 ms". Workers are now named `rjc-task-1`, `-2`, ...
+- **Limits:** one task before it is named, the last to finish; not a whole chain. No timeline across tasks is kept; a program that wants one stores
+  the reports. Times are of `System.nanoTime`.
+
 ### D-2026-12-21-10 — The task library stays: measured in a frame that never waits
 
 Step 5 of the [task graph plan](TASK-GRAPH-PLAN.md). The plan's test: no repeatable gain over the frame's thread, or a clear loss against a plain executor, and the

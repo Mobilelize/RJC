@@ -3,6 +3,7 @@ package demo.nativejar.sparks;
 import dev.rjc.runtime.bridge.SharedArray;
 import dev.rjc.runtime.bridge.SharedColumns;
 import dev.rjc.runtime.bridge.SharedStore;
+import dev.rjc.runtime.task.Report;
 import dev.rjc.runtime.task.Task;
 import dev.rjc.runtime.task.Tasks;
 import java.util.Arrays;
@@ -187,6 +188,8 @@ public final class Frames {
     private static final class WithTasks implements Way {
         final Tasks tasks = new Tasks(1, 1);
         Task<SharedArray<Integer>> drawing;
+        /** The drawing that took longest from its offer to its end, to explain it. */
+        Report slowest;
 
         @Override
         public void frame(Scene scene) {
@@ -206,6 +209,8 @@ public final class Frames {
 
         void collect(Scene scene) {
             if (drawing == null || !drawing.finished()) return;
+            Report report = drawing.report();
+            if (slowest == null || report.waited() + report.queued() + report.ran() > slowest.waited() + slowest.queued() + slowest.ran()) slowest = report;
             try {
                 drawing.take();
                 scene.swap(drawing.version());
@@ -298,6 +303,9 @@ public final class Frames {
                     trouble.name().toLowerCase(Locale.ROOT), count, WAYS[kind], at(busy[kind], frames, .5), at(busy[kind], frames, .95),
                     at(busy[kind], frames, .99), at(busy[kind], frames, 1), (double) sum / frames, most, skipped[kind], refused[kind], accepted[kind]);
         }
+        var withTasks = (WithTasks) ways[2];
+        System.out.println("  Tasks " + withTasks.tasks.totals());
+        System.out.println("  slowest drawing: " + withTasks.slowest);
         ((Executor) ways[1]).threads.shutdown();
         ((WithTasks) ways[2]).tasks.close();
         ((WithTasks) ways[2]).tasks.runFinished();

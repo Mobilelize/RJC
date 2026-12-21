@@ -237,6 +237,9 @@ shown.onFinished(later -> label = later.get());                                 
 Only values that cannot change are passed: records of numbers, strings, enums and such records. A task can start further tasks with `compute`.
 Handing work over costs microseconds, so it pays for work of about 50 µs and more, not for a counter or a field.
 
+When a frame is slow, a task says why: `drawing.report()` prints for example
+`task 4537 DONE: waited for no task, for a thread 59.944 ms, ran 0.246 ms on rjc-task-1`. `tasks.totals()` sums all tasks, cheap enough to log every second.
+
 Until `take`, only the task can use `picture` and `sparks`. It pays for work of about 50 microseconds and more. Close `tasks` before the memory it is lent.
 
 **Things that come and go.** A `SharedStore` gives each element an `Id` that stays good wherever the element moves:

@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-71 leads from 66 decisions.
+72 leads from 67 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-21-11 (Each task explains itself) Limits: one task before it is named, the last to finish; not a whole chain. No timeline across tasks is kept; a program that wants one stores the reports. Times are of `System.nanoTime`.
 - [ ] L D-2026-12-21-09 (Values that come later; tasks that start tasks) Limits: a value whose class is mutable cannot be passed, even if the program never changes it (no lists yet). A `Later` of a `Later` is not flattened: the next step is a task after it. A value read inside a task must come from a task named in `after`, not one that comes after that.
 - [ ] L D-2026-12-21-08 (Tasks that read the same memory at once) Limits: the lender cannot read the memory itself while it is lent for reading. It can make a view of its own first, which the tasks then use without `reading`. A task that is never taken keeps the memory it reads from being freed, as long as the `Tasks` are in use. Elements of a store cannot be found by key (`SharedIds`) in its view. Before Java 22 the JVM frees memory that was viewed some time after its `close`, as with every view.
 - [ ] L D-2026-12-21-07 (Tasks in a stated order) Limits: the tasks before must be offered by the same thread and to the same `Tasks`. One lock for each `Tasks`, held for a few steps but not while work runs; a failure at the start of a long chain settles the whole chain under it. A task that must run even after a failure cannot be stated.

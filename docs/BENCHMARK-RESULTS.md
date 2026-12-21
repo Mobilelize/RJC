@@ -26,6 +26,10 @@ Microseconds the frame's thread is busy, the median of three processes, 120 fram
 
 Raw output: `frames-java25.txt` in [results](../benchmarks/results/2026-12-21/).
 
+**Reports kept always** (step 6, D-2026-12-21-11): a task there and back took 2.0, 2.1 and 2.2 µs in three processes, against 1.9, 1.9 and 1.8 before
+(`later-java25.txt`); hand over 0.7-0.8 against 0.6-0.7. A small cost, about the spread between processes. Raw output: `report-java25.txt`, and the
+explained slowest drawings in `frames-explained-java25.txt`.
+
 ## Drawing in the background (2026-12-21)
 
 Step 1 of the [task graph plan](TASK-GRAPH-PLAN.md): what the frame's thread gains when another thread draws the sparks, with a plain bounded

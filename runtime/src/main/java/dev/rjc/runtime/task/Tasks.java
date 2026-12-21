@@ -64,10 +64,13 @@ public final class Tasks implements AutoCloseable {
     private final LinkedBlockingQueue<Runnable> ready = new LinkedBlockingQueue<>();
     private final ThreadPoolExecutor threads;
     /** Guards what follows, and the order between the tasks. No work runs under it. */
-    private final Object lock = new Object();
+    final Object lock = new Object();
     /** How many more tasks may wait. */
     private int room;
     private boolean closed;
+    // The totals, under the lock.
+    private long offered, refused, done, failed, cancelled, waited, mostWaited, queued, mostQueued, ran, mostRan;
+    private final java.util.concurrent.atomic.AtomicInteger workers = new java.util.concurrent.atomic.AtomicInteger();
     /** The memory that tasks read now, and that no later task writes yet. */
     final Map<Lendable, Readers> readers = new IdentityHashMap<>();
     /** Work for lenders, for finished tasks, in the order they finished. */
@@ -84,7 +87,7 @@ public final class Tasks implements AutoCloseable {
     }
 
     /** The output of a task that computes a value: nothing to lend. */
-    private static final class Unlent implements Lendable {
+    static final class Unlent implements Lendable {
         @Override
         public void release() {}
 
@@ -118,7 +121,7 @@ public final class Tasks implements AutoCloseable {
         final Tasks tasks;
 
         Worker(Tasks tasks, Runnable loop) {
-            super(loop, "rjc-task");
+            super(loop, "rjc-task-" + tasks.workers.incrementAndGet());
             this.tasks = tasks;
             // A program that forgets to close its tasks still ends.
             setDaemon(true);
@@ -324,23 +327,19 @@ public final class Tasks implements AutoCloseable {
         task.whenFinished = new ArrayList<>(0);
         synchronized (lock) {
             if (closed) throw new IllegalStateException("the tasks are closed");
+            offered++;
             for (Task<?> earlier : before) {
-                if (earlier.state == Task.State.REFUSED) {
-                    task.state = Task.State.REFUSED;
-                    task.whenFinished = null;
-                    return task;
-                }
+                if (earlier.state == Task.State.REFUSED) return refuse(task, "task " + earlier.version() + " before it was refused");
             }
             task.lend(before, room > 0);
-            if (room == 0) {
-                task.state = Task.State.REFUSED;
-                task.whenFinished = null;
-                return task;
-            }
+            if (room == 0) return refuse(task, "no room: as many tasks wait as the Tasks allow");
             room--;
             for (Task<?> earlier : before) {
                 if (earlier.later == null) {
                     if (earlier.state != Task.State.DONE) stop(task, earlier);
+                    // Finished already: the report names it, with a wait of almost nothing, unless one that is open comes last.
+                    task.waitedFor = earlier;
+                    task.why = task.reason(earlier);
                 } else {
                     earlier.later.add(task);
                     task.open++;
@@ -349,6 +348,23 @@ public final class Tasks implements AutoCloseable {
             if (task.open == 0) goNow(task);
         }
         return task;
+    }
+
+    /** Under the lock. */
+    private <O extends Lendable> Task<O> refuse(Task<O> task, String reason) {
+        refused++;
+        task.stopped = reason;
+        task.endedAt = System.nanoTime();
+        task.state = Task.State.REFUSED;
+        task.whenFinished = null;
+        return task;
+    }
+
+    /** The counts and times of all tasks so far. */
+    public Totals totals() {
+        synchronized (lock) {
+            return new Totals(offered, refused, done, failed, cancelled, waited, mostWaited, queued, mostQueued, ran, mostRan);
+        }
     }
 
     /** The task will not run, because of one before it. */
@@ -362,9 +378,12 @@ public final class Tasks implements AutoCloseable {
     private void go(Task<?> task, ArrayDeque<Task<?>> finished) {
         if (closed && task.stopped == null) task.stopped = "the tasks were closed before this one began";
         if (task.stopped == null) {
+            task.readyAt = System.nanoTime();
             threads.execute(task.entry);
         } else {
             room++;
+            cancelled++;
+            task.endedAt = System.nanoTime();
             task.state = Task.State.CANCELLED;
             finished.add(task);
         }
@@ -387,7 +406,11 @@ public final class Tasks implements AutoCloseable {
             task.whenFinished = null;
             for (Task<?> next : later) {
                 if (task.state != Task.State.DONE) stop(next, task);
-                if (--next.open == 0) go(next, finished);
+                if (--next.open == 0) {
+                    next.waitedFor = task;
+                    next.why = next.reason(task);
+                    go(next, finished);
+                }
             }
         }
     }
@@ -397,6 +420,8 @@ public final class Tasks implements AutoCloseable {
             // Cancelled between the queue and here.
             if (task.state != Task.State.WAITING) return;
             room++;
+            task.beganAt = System.nanoTime();
+            task.thread = Thread.currentThread().getName();
             task.state = Task.State.RUNNING;
         }
         RUNNING.set(task);
@@ -406,7 +431,18 @@ public final class Tasks implements AutoCloseable {
         } finally {
             RUNNING.remove();
         }
+        long ended = System.nanoTime();
         synchronized (lock) {
+            task.endedAt = ended;
+            long wait = task.readyAt - task.offeredAt, queue = task.beganAt - task.readyAt, work = ended - task.beganAt;
+            waited += wait;
+            mostWaited = Math.max(mostWaited, wait);
+            queued += queue;
+            mostQueued = Math.max(mostQueued, queue);
+            ran += work;
+            mostRan = Math.max(mostRan, work);
+            if (thrown == null) done++;
+            else failed++;
             task.failure = thrown;
             task.state = thrown == null ? Task.State.DONE : Task.State.FAILED;
             var finished = new ArrayDeque<Task<?>>();

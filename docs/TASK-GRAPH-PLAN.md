@@ -1,7 +1,7 @@
 # Task graph: work beside the frame, in a known order
 
 Added 2026-12-21. Part 1 is the working plan. Parts 2 and 3 are the owner's two texts, unchanged but for the level of their
-headings. Where they differ, part 1 holds (D-2026-12-21-04 to -10). Steps 1 to 5 are done; other names are provisional.
+headings. Where they differ, part 1 holds (D-2026-12-21-04 to -11). All six steps are done; other names are provisional.
 
 # Part 1: working plan
 
@@ -33,7 +33,7 @@ as in ordinary programs with several threads. Not a goal: work that is certain t
 | A limit on native memory | `rjc.native.memoryBudgetBytes`, 64 MB unless set |
 
 Since steps 2 and 3 also a bounded queue that refuses, results with a version, order between tasks, tasks that read the same
-memory at once, values that come later (`Later`), and tasks that start tasks. Missing: a timeline.
+memory at once, values that come later (`Later`), and tasks that start tasks. Each task explains itself (`report`, `totals`).
 
 ## Decisions where the two texts differ or leave it open
 
@@ -80,7 +80,7 @@ try (var tasks = new Tasks(2, 8)) {                                   // 2 threa
 5. [x] **The sparks in the background** (D-2026-12-21-10, [numbers](BENCHMARK-RESULTS.md#a-frame-that-never-waits-2026-12-21)): a third to half less work for the frame, level with a plain executor. with the last picture kept while a new one is made. The same kernel three ways: on the frame's thread, with a plain Java
    executor, with this library. Median, p95 and p99 of the frame, waiting time, age of the picture, bytes copied, memory; also with a slow worker and
    a full queue. If there is no repeatable gain over the frame's thread, or a clear loss against the plain executor, that is recorded and the library stays an experiment.
-6. [ ] **An explanation.** For each task what it waited for and why (input, order, access, thread), how long, how old its result was, why it was dropped.
+6. [x] **An explanation** (`Task.report`, `Tasks.totals`, D-2026-12-21-11). For each task what it waited for and why (input, order, access, thread), how long, how old its result was, why it was dropped.
 
 Each step ends with tests, numbers and a decision, as in the [shared storage plan](SHARED-STORAGE-PLAN.md).
 

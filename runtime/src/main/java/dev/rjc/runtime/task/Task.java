@@ -59,6 +59,17 @@ public final class Task<O extends Lendable> implements Awaitable {
     String stopped;
     /** What the work threw, or that of the task before it that failed. */
     Throwable failure;
+    /** For the {@link #report}: times of System.nanoTime, -1 until they happen. */
+    final long offeredAt = System.nanoTime();
+    long readyAt = -1, beganAt = -1, endedAt = -1;
+    /** Written by the lender, read by the report on any thread. */
+    volatile long takenAt = -1;
+    /** The task before it that finished last, and why it came after that one. */
+    Task<?> waitedFor;
+    Report.Why why;
+    /** Why it came after each of before, where memory says more than the order; null else. */
+    private Report.Why[] whys;
+    String thread;
 
     // Only the lender uses these.
     /** Which of the memory was lent on to a later task. */
@@ -115,6 +126,7 @@ public final class Task<O extends Lendable> implements Awaitable {
         if (now == State.WAITING || now == State.RUNNING) throw new IllegalStateException("the task is not finished: ask finished() first");
         if (taken) throw new IllegalStateException("the task has given everything back already");
         taken = true;
+        takenAt = System.nanoTime();
         Throwable trouble = null;
         for (int index = 0; index < lent.length; index++) {
             if (lentOn[index]) continue;
@@ -194,6 +206,7 @@ public final class Task<O extends Lendable> implements Awaitable {
      */
     void lend(Task<?>[] before, boolean room) {
         var undo = new ArrayDeque<Runnable>();
+        whys = new Report.Why[before.length];
         IllegalStateException failed = null;
         try {
             for (Lendable memory : lent) toWrite(memory, before, undo);
@@ -222,11 +235,12 @@ public final class Task<O extends Lendable> implements Awaitable {
     private void toWrite(Lendable memory, Task<?>[] before, ArrayDeque<Runnable> undo) {
         Readers readers = tasks.readers.get(memory);
         if (readers == null) {
-            fromOne(memory, before, undo);
+            because(fromOne(memory, before, undo), before, Report.Why.WROTE);
             return;
         }
         for (Task<?> reader : readers.tasks) {
             if (!named(reader, before)) throw new Order("a task reads the memory that this one is to write: name every such task in after(...), or take it first");
+            because(reader, before, Report.Why.READ);
         }
         tasks.readers.remove(memory);
         readers.lentOn = true;
@@ -240,6 +254,7 @@ public final class Task<O extends Lendable> implements Awaitable {
         Readers known = tasks.readers.get(memory);
         if (known == null) {
             var made = new Readers(memory, fromOne(memory, before, undo));
+            because(made.source, before, Report.Why.WRITER);
             made.tasks.add(this);
             tasks.readers.put(memory, made);
             undo.push(() -> tasks.readers.remove(memory));
@@ -247,6 +262,7 @@ public final class Task<O extends Lendable> implements Awaitable {
         }
         if (known.lender != lender) throw new Order("tasks of another thread read this memory");
         if (!known.follows(before)) throw new Order("the memory was written by a task that is not named in after(...), and others read it now");
+        because(known.source, before, Report.Why.WRITER);
         if (!known.tasks.contains(this)) {
             known.tasks.add(this);
             undo.push(() -> known.tasks.remove(this));
@@ -266,6 +282,37 @@ public final class Task<O extends Lendable> implements Awaitable {
         memory.release();
         undo.push(memory::claim);
         return null;
+    }
+
+    /** Notes why this task comes after that one, if it is named: the first reason found stays. */
+    private void because(Task<?> earlier, Task<?>[] before, Report.Why reason) {
+        if (earlier == null) return;
+        for (int index = 0; index < before.length; index++) {
+            if (before[index] == earlier && whys[index] == null) whys[index] = reason;
+        }
+    }
+
+    /** Under the lock, while before is still known: why it came after that task. */
+    Report.Why reason(Task<?> earlier) {
+        for (int index = 0; index < before.length; index++) {
+            if (before[index] == earlier && whys != null && whys[index] != null) return whys[index];
+        }
+        return earlier.output instanceof Tasks.Unlent ? Report.Why.VALUE : Report.Why.ORDER;
+    }
+
+    /**
+     * What happened to the task so far, and why: what it waited for and how long, the wait for a thread, the work, and how old
+     * its result was when it was taken. Any thread may ask, at any time; it costs a little, so a program asks when something is
+     * slow, and logs {@link Tasks#totals} else.
+     */
+    public Report report() {
+        synchronized (tasks.lock) {
+            long taken = takenAt;
+            String reason = state == State.FAILED ? String.valueOf(failure) : stopped;
+            return new Report(version, state, waitedFor == null ? -1 : waitedFor.version, why, readyAt < 0 ? -1 : readyAt - offeredAt,
+                    beganAt < 0 ? -1 : beganAt - readyAt, beganAt < 0 || endedAt < 0 ? -1 : endedAt - beganAt,
+                    taken < 0 || endedAt < 0 ? -1 : taken - endedAt, thread, reason);
+        }
     }
 
     static boolean named(Task<?> task, Task<?>[] before) {
