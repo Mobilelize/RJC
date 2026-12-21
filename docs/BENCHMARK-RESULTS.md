@@ -1,5 +1,31 @@
 # Exploratory benchmark results
 
+## A frame that never waits (2026-12-21)
+
+Step 5 of the [task graph plan](TASK-GRAPH-PLAN.md) ([`Frames`](../benchmarks/current/demo/nativejar/sparks/Frames.java)). Each frame takes a finished picture if there is one,
+moves the sparks and offers the next drawing if the sparks are back, and shows the newest picture; it never waits. Three ways in turns of 20 frames, 60 frames a
+second, one worker: all on the frame's thread; a plain `ThreadPoolExecutor` with the same rules written by hand; `Tasks`. The drawing is lent the whole store.
+Microseconds the frame's thread is busy, the median of three processes, 120 frames of each way in each:
+
+| Case | On the frame's thread | Executor | `Tasks` | p95: frame's thread | Executor | `Tasks` |
+|---|---:|---:|---:|---:|---:|---:|
+| 10,000 sparks | 438 | 367 | 368 | 661 | 524 | 524 |
+| 100,000 | 752 | 489 | 495 | 1,112 | 699 | 742 |
+| 1,000,000 | 3,870 | 1,886 | 1,878 | 6,274 | 3,446 | 3,177 |
+| 100,000, every 10th drawing 25 ms late | 694 | 466 | 462 | 1,049 | 723 | 730 |
+| 100,000, other work fills thread and queue | 714 | 457 | 481 | 1,086 | 766 | 710 |
+
+- **Gain over the frame's thread, every time:** a third less at 100,000 sparks, half at 1,000,000. The picture is one frame old.
+- **`Tasks` against the executor:** level within the noise. The library adds its checks for nothing that shows here.
+- **When the drawing is late, the frame does not wait:** it shows the old picture (at most 2 frames old with a slow drawing). But the sparks were lent, so they do
+  not move meanwhile: 6 to 12 of 360 moves were left out. A copy would avoid that, for its cost (step 1).
+- **Other work:** two pieces of 60 ms in each block. Pictures were at most 4 frames old with the executor and 8 with `Tasks`, because `Tasks` accepted 7 of the 12 pieces
+  and the executor 6: once it took both, and the drawing waited for both. The executor drops a piece when its queue is full, as `Tasks` refuses one.
+- **Negative results:** p99 and the slowest frame vary a lot between processes for all three ways (at 100,000: 0.73-2.06 ms p99); no way is reliably better there.
+  No copies were made, so "bytes copied" is 0 for all.
+
+Raw output: `frames-java25.txt` in [results](../benchmarks/results/2026-12-21/).
+
 ## Drawing in the background (2026-12-21)
 
 Step 1 of the [task graph plan](TASK-GRAPH-PLAN.md): what the frame's thread gains when another thread draws the sparks, with a plain bounded

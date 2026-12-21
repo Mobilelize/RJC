@@ -194,6 +194,7 @@ class TaskOrderTest {
             while (first.state() != Task.State.RUNNING) Thread.yield();
             var second = tasks.after(first).offer(2, b, NOTHING);
             var third = tasks.after(second).offer(3, c, NOTHING);
+            assertEquals(0, tasks.room());
             var refused = tasks.after(first).offer(4, d, NOTHING, a);
             assertTrue(refused.refused());
             // What comes after a refused task is refused too, and the first task still has its memory.
@@ -205,6 +206,7 @@ class TaskOrderTest {
             second.take();
             third.take();
             // All the room is there again.
+            assertEquals(2, tasks.room());
             for (int round = 0; round < 5; round++) {
                 var again = tasks.offer(6, a, NOTHING);
                 var after = tasks.after(again).offer(7, b, NOTHING);

@@ -333,6 +333,13 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-10 — The task library stays: measured in a frame that never waits
+
+Step 5 of the [task graph plan](TASK-GRAPH-PLAN.md). The plan's test: no repeatable gain over the frame's thread, or a clear loss against a plain executor, and the
+library would stay an experiment. Neither happened (BENCHMARK-RESULTS): the frame was a third to half less busy, as with the executor. So it stays and goes on.
+`Tasks.room()` is new: how many more may wait, as a hint, after the example of step 4b counted wrong. Lent memory has a price that the numbers show: while a late
+drawing has the sparks, they do not move.
+
 ### D-2026-12-21-09 — Values that come later; tasks that start tasks
 
 Step 4b of the [task graph plan](TASK-GRAPH-PLAN.md), after the owner's wish: the program goes on, and only the part that needs a value waits for it.

@@ -196,6 +196,13 @@ public final class Tasks implements AutoCloseable {
         return later;
     }
 
+    /** How many more tasks may wait now: an offer is refused at 0. Others may change it at once, so it is a hint, not a promise. */
+    public int room() {
+        synchronized (lock) {
+            return room;
+        }
+    }
+
     /** The task that runs on this thread, or null. */
     static Task<?> running() {
         return RUNNING.get();
