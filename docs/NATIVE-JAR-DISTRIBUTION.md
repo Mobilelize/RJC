@@ -237,6 +237,9 @@ shown.onFinished(later -> label = later.get());                                 
 Only values that cannot change are passed: records of numbers, strings, enums and such records. A task can start further tasks with `compute`.
 Handing work over costs microseconds, so it pays for work of about 50 µs and more, not for a counter or a field.
 
+Work that may be left out, such as a picture, is offered as `tasks.skippable()`. Memory that must change every turn is marked `tasks.live(sparks)`, and
+is then never lent to such work: the offer fails and asks for a copy. Work that must happen cannot come after skippable work.
+
 When a frame is slow, a task says why: `drawing.report()` prints for example
 `task 4537 DONE: waited for no task, for a thread 59.944 ms, ran 0.246 ms on rjc-task-1`. `tasks.totals()` sums all tasks, cheap enough to log every second.
 

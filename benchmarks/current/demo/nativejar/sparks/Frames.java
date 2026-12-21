@@ -255,8 +255,10 @@ public final class Frames {
                 return;
             }
             long of = scene.frame;
+            // Lending the sparks to a skippable drawing would fail here: they are live.
+            if (!tasks.isLive(scene.sparks)) tasks.live(scene.sparks);
             scene.sparks.scan(all -> DrawKernels.copy(all, dots));
-            drawing = tasks.offer(of, scene.back, pixels -> scene.drawCopy(dots, pixels, of), dots);
+            drawing = tasks.skippable().offer(of, scene.back, pixels -> scene.drawCopy(dots, pixels, of), dots);
             if (drawing.refused()) {
                 drawing = null;
                 scene.refused++;

@@ -1,0 +1,6 @@
+none 100000 Tasks copy: frame 550.7 p95 865.6 p99 956.4 max 1030.5 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks copy 969 tasks: 969 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.002 ms (most 0.208 ms), for a thread 0.017 ms (most 0.557 ms), work 0.246 ms (most 1.479 ms)
+slow 100000 Tasks copy: frame 528.1 p95 930.2 p99 982.6 max 1749.4 us | picture age mean 1.20 max 2 frames | moves skipped 0, pictures not drawn 4, refused 0, other work accepted 0
+  Tasks copy 169 tasks: 169 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.002 ms (most 0.025 ms), for a thread 0.034 ms (most 0.424 ms), work 4.718 ms (most 25.730 ms)
+full 100000 Tasks copy: frame 523.0 p95 745.5 p99 943.3 max 1635.2 us | picture age mean 1.45 max 4 frames | moves skipped 0, pictures not drawn 6, refused 0, other work accepted 2
+  Tasks copy 1142 tasks: 1140 done, 0 failed, 0 cancelled, 2 refused; mean wait for tasks 0.001 ms (most 0.020 ms), for a thread 0.118 ms (most 59.976 ms), work 0.333 ms (most 60.092 ms)

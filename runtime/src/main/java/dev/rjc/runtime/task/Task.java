@@ -70,6 +70,8 @@ public final class Task<O extends Lendable> implements Awaitable {
     /** Why it came after each of before, where memory says more than the order; null else. */
     private Report.Why[] whys;
     String thread;
+    /** Offered as {@link Tasks#skippable}. Written before the task is shared. */
+    boolean skippable;
 
     // Only the lender uses these.
     /** Which of the memory was lent on to a later task. */
@@ -96,6 +98,11 @@ public final class Task<O extends Lendable> implements Awaitable {
 
     public State state() {
         return state;
+    }
+
+    /** Whether it was offered as work that may be left out: {@link Tasks#skippable}. */
+    public boolean skippable() {
+        return skippable;
     }
 
     /** Whether the task was refused for lack of room. */

@@ -73,6 +73,8 @@ public final class Tasks implements AutoCloseable {
     private final java.util.concurrent.atomic.AtomicInteger workers = new java.util.concurrent.atomic.AtomicInteger();
     /** The memory that tasks read now, and that no later task writes yet. */
     final Map<Lendable, Readers> readers = new IdentityHashMap<>();
+    /** Memory marked {@link #live}. Under the lock. */
+    private final Map<Lendable, Boolean> live = new IdentityHashMap<>();
     /** Work for lenders, for finished tasks, in the order they finished. */
     private final ConcurrentLinkedQueue<Finished> finishedWork = new ConcurrentLinkedQueue<>();
 
@@ -131,9 +133,16 @@ public final class Tasks implements AutoCloseable {
     /** Tasks that others come after: {@link Tasks#after}. */
     public final class After {
         private final Task<?>[] before;
+        private final boolean skippable;
 
-        private After(Task<?>[] before) {
+        private After(Task<?>[] before, boolean skippable) {
             this.before = before;
+            this.skippable = skippable;
+        }
+
+        /** The same for work that may be left out: {@link Tasks#skippable}. */
+        public After skippable() {
+            return new After(before, true);
         }
 
         /**
@@ -142,18 +151,18 @@ public final class Tasks implements AutoCloseable {
          * cancelled, this one is cancelled, whether it was offered before that or later.
          */
         public <O extends Lendable> Task<O> offer(long version, O output, Consumer<? super O> work, Lendable... lent) {
-            return offerAfter(before, NOTHING, version, output, writing(work), lent);
+            return offerAfter(before, NOTHING, version, output, writing(work), lent, skippable);
         }
 
         /** {@link Tasks#compute} for work that comes after these, and may {@link Later#get} what they computed. */
         public <T> Later<T> compute(long version, Supplier<? extends T> work) {
             Objects.requireNonNull(work, "work");
-            return computeAfter(before, NOTHING, version, views -> work.get());
+            return computeAfter(before, NOTHING, version, views -> work.get(), skippable);
         }
 
         /** {@link Tasks#reading} for a task that comes after these. */
         public Reading reading(Lendable... memory) {
-            return new Reading(before, memory.clone());
+            return new Reading(before, memory.clone(), skippable);
         }
     }
 
@@ -161,10 +170,12 @@ public final class Tasks implements AutoCloseable {
     public final class Reading {
         private final Task<?>[] before;
         private final Lendable[] memory;
+        private final boolean skippable;
 
-        private Reading(Task<?>[] before, Lendable[] memory) {
+        private Reading(Task<?>[] before, Lendable[] memory, boolean skippable) {
             this.before = before;
             this.memory = memory;
+            this.skippable = skippable;
             for (Lendable one : memory) Objects.requireNonNull(one, "memory");
         }
 
@@ -173,13 +184,13 @@ public final class Tasks implements AutoCloseable {
          * nothing, if a task that is not named before this one writes that memory.
          */
         public <O extends Lendable> Task<O> offer(long version, O output, BiConsumer<? super O, Views> work, Lendable... lent) {
-            return offerAfter(before, memory, version, output, work, lent);
+            return offerAfter(before, memory, version, output, work, lent, skippable);
         }
 
         /** {@link Tasks#compute} for work that reads memory. The memory comes back with the first look at the finished value. */
         public <T> Later<T> compute(long version, Function<Views, ? extends T> work) {
             Objects.requireNonNull(work, "work");
-            return computeAfter(before, memory, version, work);
+            return computeAfter(before, memory, version, work, skippable);
         }
     }
 
@@ -190,12 +201,12 @@ public final class Tasks implements AutoCloseable {
      */
     public <T> Later<T> compute(long version, Supplier<? extends T> work) {
         Objects.requireNonNull(work, "work");
-        return computeAfter(NONE, NOTHING, version, views -> work.get());
+        return computeAfter(NONE, NOTHING, version, views -> work.get(), false);
     }
 
-    private <T> Later<T> computeAfter(Task<?>[] before, Lendable[] reads, long version, Function<Views, ? extends T> work) {
+    private <T> Later<T> computeAfter(Task<?>[] before, Lendable[] reads, long version, Function<Views, ? extends T> work, boolean skippable) {
         var later = new Later<T>();
-        later.task = offerAfter(before, reads, version, new Unlent(), (nothing, views) -> later.set(work.apply(views)), NOTHING);
+        later.task = offerAfter(before, reads, version, new Unlent(), (nothing, views) -> later.set(work.apply(views)), NOTHING, skippable);
         return later;
     }
 
@@ -268,7 +279,7 @@ public final class Tasks implements AutoCloseable {
      * @param version any number that tells the lender what the result belongs to: {@link Task#version}
      */
     public <O extends Lendable> Task<O> offer(long version, O output, Consumer<? super O> work, Lendable... lent) {
-        return offerAfter(NONE, NOTHING, version, output, writing(work), lent);
+        return offerAfter(NONE, NOTHING, version, output, writing(work), lent, false);
     }
 
     private static <O> BiConsumer<O, Views> writing(Consumer<? super O> work) {
@@ -282,7 +293,7 @@ public final class Tasks implements AutoCloseable {
      * this thread cannot use it, but can read a view of its own that it makes before the first offer and that the tasks use.
      */
     public Reading reading(Lendable... memory) {
-        return new Reading(NONE, memory.clone());
+        return new Reading(NONE, memory.clone(), false);
     }
 
     /** Whether the task was the last to read, so that its lender holds the memory again. */
@@ -308,11 +319,53 @@ public final class Tasks implements AutoCloseable {
             if (actingLender() != task.lender) throw new IllegalStateException("only the thread that offered a task orders others after it");
             tasks.add(task);
         }
-        return new After(tasks.toArray(NONE));
+        return new After(tasks.toArray(NONE), false);
+    }
+
+    /**
+     * Work that may be left out, such as a picture that the next one replaces: offer, compute and reading as for any task. It is
+     * refused, and nothing changes, if it would be lent or read {@link #live} memory; work that is not skippable cannot come
+     * after it, because its refusal or cancellation would stop that work too. So what must happen never waits for what may be
+     * left out, and a left-out task leaves out only itself and other skippable work.
+     */
+    public After skippable() {
+        return new After(NONE, true);
+    }
+
+    /**
+     * Marks memory that the owner changes every turn, such as the state of a world: it is never lent to {@link #skippable} work,
+     * which gets a copy of what it needs instead. Marked for the life of these tasks.
+     */
+    public void live(Lendable... memory) {
+        synchronized (lock) {
+            for (Lendable one : memory) live.put(Objects.requireNonNull(one, "memory"), Boolean.TRUE);
+        }
+    }
+
+    /** Whether the memory was marked {@link #live}. */
+    public boolean isLive(Lendable memory) {
+        synchronized (lock) {
+            return live.containsKey(memory);
+        }
+    }
+
+    private void checkSkippable(Task<?>[] before, Lendable[] reads, Lendable[] all, boolean skippable) {
+        if (skippable) {
+            for (Lendable one : all) {
+                if (live.containsKey(one)) throw new IllegalStateException("live memory is not lent to work that may be left out: give it a copy");
+            }
+            for (Lendable one : reads) {
+                if (live.containsKey(one)) throw new IllegalStateException("live memory is not read by work that may be left out: give it a copy");
+            }
+        } else {
+            for (Task<?> earlier : before) {
+                if (earlier.skippable) throw new IllegalStateException("work that must happen does not come after work that may be left out");
+            }
+        }
     }
 
     private <O extends Lendable> Task<O> offerAfter(Task<?>[] before, Lendable[] reads, long version, O output,
-                                                       BiConsumer<? super O, Views> work, Lendable[] lent) {
+                                                       BiConsumer<? super O, Views> work, Lendable[] lent, boolean skippable) {
         Objects.requireNonNull(output, "output");
         Objects.requireNonNull(work, "work");
         var all = new Lendable[lent.length + 1];
@@ -322,11 +375,13 @@ public final class Tasks implements AutoCloseable {
             throw new IllegalStateException("a task offers only work that computes a value: it cannot lend memory");
         }
         var task = new Task<O>(this, version, output, work, all, reads);
+        task.skippable = skippable;
         task.before = before;
         if (before.length == 0) task.before = NONE;
         task.whenFinished = new ArrayList<>(0);
         synchronized (lock) {
             if (closed) throw new IllegalStateException("the tasks are closed");
+            checkSkippable(before, reads, all, skippable);
             offered++;
             for (Task<?> earlier : before) {
                 if (earlier.state == Task.State.REFUSED) return refuse(task, "task " + earlier.version() + " before it was refused");

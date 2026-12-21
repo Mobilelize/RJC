@@ -333,6 +333,18 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-13 — The rule of D-2026-12-21-12, checked at the offer
+
+- **`tasks.live(memory)`** marks memory that the owner changes every turn (the sparks, a world). **`tasks.skippable()`**, and `after(...).skippable()`,
+  offer work that may be left out, with offer, compute and reading as for any task.
+- **Refused at the offer, nothing changed** (an `IllegalStateException`, not counted in `totals`): live memory lent to or read by skippable work ("give it
+  a copy"); work that is not skippable offered after skippable work, because the refusal or cancellation of the skippable one would stop it too. So what must
+  happen never waits for what may be left out, and a left-out task leaves out only itself and skippable work after it.
+- **Not checked:** what is live is the program's statement; RJC does not find it. A copy that is lent to skippable work is not live and may be.
+  Skippable work gets no room of its own yet: it can fill the room that must-work needs (a reserve is in the plan's later list).
+- **Tests:** `TaskSkippableTest` (also on Java 8, 11 and 17), with the pattern of the sparks: the world moves in all 50 turns while 19-21 pictures are left out.
+  `Frames` uses the mark; frame times as before (523-551 µs at 100,000, raw output `frames-skippable-java25.txt`).
+
 ### D-2026-12-21-12 — Work that must happen gets no lent memory from work that may be skipped
 
 After the owner's question: a frame may be left out, but only things that are needed should be shown, and nothing that must happen may be lost.
