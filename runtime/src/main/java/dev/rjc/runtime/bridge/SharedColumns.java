@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  * <p>For a record outside the native scope, and on a plain JVM, the elements are Java objects with
  * the same behavior.
  */
-public final class SharedColumns<T> implements AutoCloseable {
+public final class SharedColumns<T> implements Lendable {
     private final SharedArray<T> rows;
 
     SharedColumns(SharedArray<T> rows) {
@@ -97,11 +97,13 @@ public final class SharedColumns<T> implements AutoCloseable {
     }
 
     /** {@link SharedArray#release}. */
+    @Override
     public void release() {
         rows.release();
     }
 
     /** {@link SharedArray#claim}. */
+    @Override
     public void claim() {
         rows.claim();
     }

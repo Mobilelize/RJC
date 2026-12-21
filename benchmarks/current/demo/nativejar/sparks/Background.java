@@ -3,6 +3,8 @@ package demo.nativejar.sparks;
 import dev.rjc.runtime.bridge.SharedArray;
 import dev.rjc.runtime.bridge.SharedColumns;
 import dev.rjc.runtime.bridge.SharedStore;
+import dev.rjc.runtime.task.Task;
+import dev.rjc.runtime.task.Tasks;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Random;
@@ -76,6 +78,30 @@ public final class Background {
         array.close();
         System.out.printf(Locale.ROOT, "empty %s: hand over %.1f p99 %.1f, begins after %.1f p99 %.1f, there and back %.1f p99 %.1f us%n", name,
                 micros(execute, .5), micros(execute, .99), micros(begin, .5), micros(begin, .99), micros(whole, .5), micros(whole, .99));
+    }
+
+    /** The same with {@link Tasks}: without its begin, which the library does not show. */
+    private static void emptyTask(String name, long pause, int rounds) {
+        var array = SharedArray.of(int.class, 16);
+        long[] offer = new long[rounds], whole = new long[rounds];
+        try (var tasks = new Tasks(1, 8)) {
+            for (int i = -2000; i < rounds; i++) {
+                if (i >= 0 && pause > 0) waitUntil(System.nanoTime() + pause);
+                long t0 = System.nanoTime();
+                Task<SharedArray<Integer>> task = tasks.offer(i, array, mine -> {});
+                long t1 = System.nanoTime();
+                while (!task.finished()) Thread.onSpinWait();
+                task.take();
+                long t2 = System.nanoTime();
+                if (i >= 0) {
+                    offer[i] = t1 - t0;
+                    whole[i] = t2 - t0;
+                }
+            }
+        }
+        array.close();
+        System.out.printf(Locale.ROOT, "Tasks %s: hand over %.1f p99 %.1f, there and back %.1f p99 %.1f us%n", name,
+                micros(offer, .5), micros(offer, .99), micros(whole, .5), micros(whole, .99));
     }
 
     private static final class Scene {
@@ -244,6 +270,8 @@ public final class Background {
         try {
             empty("one after the other", 0, 20_000);
             empty("each 4 ms", 4_000_000, 500);
+            emptyTask("one after the other", 0, 20_000);
+            emptyTask("each 4 ms", 4_000_000, 500);
             for (int i = 1; i < args.length; i++) frames(Integer.parseInt(args[i]), Integer.parseInt(args[0]));
             System.out.println("shown " + shown);
         } finally {

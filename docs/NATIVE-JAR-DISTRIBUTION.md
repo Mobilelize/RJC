@@ -198,6 +198,17 @@ A method may take another object and change both: `a.bounce(b)`. For two element
 `all.pair(i, j, (a, b) -> a.bounce(b))`, which refuses `i == j`; a store has `pair(idA, idB, ...)`. See the
 [balls](../examples/native-jar/demo/nativejar/records/Balls.java), which keep the first ball in a local while a loop tries the others: that is faster than `pair` there.
 
+**Work on another thread.** `Tasks` lends shared memory to a task and never makes the thread that offers it wait:
+
+```java
+var tasks = new Tasks(1, 2);                                        // one thread, at most two tasks waiting
+var drawing = tasks.offer(frame, picture, pixels -> sparks.scan(all -> Sparks.draw(all, pixels, 320, 200)), sparks);
+if (drawing.refused()) skipped++;                                   // no room: nothing was lent
+if (drawing.finished()) show(drawing.take());                       // in a later frame: sparks and picture are back
+```
+
+Until `take`, only the task can use `picture` and `sparks`. It pays for work of about 50 microseconds and more. Close `tasks` before the memory it is lent.
+
 **Things that come and go.** A `SharedStore` gives each element an `Id` that stays good wherever the element moves:
 
 ```java

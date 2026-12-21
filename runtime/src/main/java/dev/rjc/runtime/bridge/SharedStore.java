@@ -43,7 +43,7 @@ import java.util.function.IntFunction;
  * <p>An element refers to another one by a {@link #key}, a {@code long} field. A scan with two arguments finds such
  * elements, also in native code: {@link SharedIds}.
  */
-public final class SharedStore<T, A> implements AutoCloseable {
+public final class SharedStore<T, A> implements Lendable {
     private static final int NONE = -1;
 
     private final Object token = new Object();
@@ -429,6 +429,7 @@ public final class SharedStore<T, A> implements AutoCloseable {
     }
 
     /** Gives the store up, for another thread to {@link #claim}: {@link SharedArray#release}. */
+    @Override
     public void release() {
         elements.requireHeld();
         if (slotTable != null) {
@@ -439,6 +440,7 @@ public final class SharedStore<T, A> implements AutoCloseable {
     }
 
     /** Takes a store that was released: {@link SharedArray#claim}. */
+    @Override
     public void claim() {
         latest.claim();
         if (slotTable != null) {

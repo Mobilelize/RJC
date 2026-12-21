@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Tasks (2026-12-21)
+
+`Tasks` and `Task`: work on another thread that is lent its shared memory, with a bounded queue that refuses. Tests: `TasksTest` (also on Java 8, 11 and 17), example `Sparks`. The limits are in D-2026-12-21-06.
+
 ### Shared columns and stores (2026-12-20)
 
 `@Columnar` classes: elements with fields that change and methods, and `each`. Tests: `ColumnarTest`, example `Motions`. The limits are in D-2026-12-20-04.

@@ -27,6 +27,15 @@ An empty task, for a worker that slept 4 ms: `execute` takes 6-9 (p99 26-104), a
 - No picture was late for the next frame. A slow worker and other load on the processor were not tested, nor two sets of columns that change places.
 - With 360 frames of each kind, p99 rests on few frames.
 
+**The library against the plain executor** (step 2, D-2026-12-21-06): an empty task that is lent one array, the median of five processes in microseconds.
+
+| | Hand over: executor | `Tasks` | There and back: executor | `Tasks` |
+|---|---:|---:|---:|---:|
+| One after the other | 0.4 | 0.4 | 1.1 | 1.1 |
+| Each 4 ms | 4.3 | 4.3 | 37.5 | 38.8 |
+
+`Tasks` varied more between the processes with pauses: there and back 35-48 and not 37-39. Raw output: `tasks-java25.txt` in the same folder.
+
 Raw output: `background-java25.txt` in [results](../benchmarks/results/2026-12-21/).
 
 ## Why the native VecDeque was slower than Rust's (2026-12-21)

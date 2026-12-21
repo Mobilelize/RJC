@@ -1,0 +1,26 @@
+# Background 0: an empty task with a plain executor (empty) and with dev.rjc.runtime.task.Tasks, one worker; medians unless marked; five processes one after the other
+## 1
+empty one after the other: hand over 0.4 p99 3.0, begins after 1.0 p99 8.7, there and back 1.1 p99 9.4 us
+empty each 4 ms: hand over 4.2 p99 19.8, begins after 36.4 p99 593.2, there and back 36.7 p99 593.3 us
+Tasks one after the other: hand over 0.4 p99 2.0, there and back 1.0 p99 6.8 us
+Tasks each 4 ms: hand over 3.6 p99 23.4, there and back 35.0 p99 658.4 us
+## 2
+empty one after the other: hand over 0.5 p99 3.1, begins after 1.0 p99 10.7, there and back 1.2 p99 11.4 us
+empty each 4 ms: hand over 4.3 p99 18.3, begins after 37.2 p99 513.0, there and back 37.5 p99 513.2 us
+Tasks one after the other: hand over 0.4 p99 2.1, there and back 1.2 p99 7.2 us
+Tasks each 4 ms: hand over 5.7 p99 22.3, there and back 47.4 p99 490.3 us
+## 3
+empty one after the other: hand over 0.4 p99 2.6, begins after 0.9 p99 6.2, there and back 1.1 p99 6.6 us
+empty each 4 ms: hand over 4.9 p99 19.1, begins after 38.1 p99 650.8, there and back 38.4 p99 651.0 us
+Tasks one after the other: hand over 0.4 p99 1.8, there and back 1.1 p99 6.1 us
+Tasks each 4 ms: hand over 4.3 p99 17.5, there and back 38.8 p99 1010.7 us
+## 4
+empty one after the other: hand over 0.5 p99 2.3, begins after 1.1 p99 6.8, there and back 1.3 p99 7.2 us
+empty each 4 ms: hand over 3.5 p99 20.1, begins after 36.9 p99 707.1, there and back 37.4 p99 707.3 us
+Tasks one after the other: hand over 0.4 p99 2.4, there and back 1.2 p99 7.0 us
+Tasks each 4 ms: hand over 5.6 p99 24.6, there and back 48.0 p99 780.7 us
+## 5
+empty one after the other: hand over 0.4 p99 2.8, begins after 1.0 p99 9.0, there and back 1.1 p99 9.5 us
+empty each 4 ms: hand over 4.7 p99 21.1, begins after 38.8 p99 498.7, there and back 39.1 p99 498.9 us
+Tasks one after the other: hand over 0.4 p99 2.5, there and back 1.0 p99 7.0 us
+Tasks each 4 ms: hand over 3.9 p99 20.1, there and back 38.2 p99 640.8 us

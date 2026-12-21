@@ -58,7 +58,7 @@ import java.util.function.Consumer;
  * <p>For a record outside the native scope, and on a plain JVM, the elements are Java objects with
  * the same behavior.
  */
-public abstract class SharedArray<T> implements AutoCloseable {
+public abstract class SharedArray<T> implements Lendable {
     /** Ends the name of the class the packager generates beside a record of the native scope. */
     public static final String LAYOUT_SUFFIX = "__RjcShared";
 
@@ -722,6 +722,7 @@ public abstract class SharedArray<T> implements AutoCloseable {
     }
 
     /** Gives the array up, for another thread to {@link #claim}. Until then no thread can use it. */
+    @Override
     public final void release() {
         if (closed || Thread.currentThread() != owner) throw unusable();
         owner = null;
@@ -729,6 +730,7 @@ public abstract class SharedArray<T> implements AutoCloseable {
     }
 
     /** Takes an array that was released. This thread then sees everything the earlier owners wrote. */
+    @Override
     public final void claim() {
         if (!RELEASED.compareAndSet(this, 1, 0)) {
             if (open != 0) throw unusable();

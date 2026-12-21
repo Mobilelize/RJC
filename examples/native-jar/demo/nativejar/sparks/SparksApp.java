@@ -1,6 +1,7 @@
 package demo.nativejar.sparks;
 
 import dev.rjc.runtime.bridge.SharedArray;
+import dev.rjc.runtime.task.Tasks;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -70,6 +71,7 @@ public final class SparksApp {
                 sum += spark.x() + spark.y();
             }
             one.sparks.scan(all -> Sparks.draw(all, pixels, 320, 200));
+            drawInBackground(one, pixels);
             int lit = 0;
             long colors = 0;
             for (int i = 0; i < pixels.length(); i++) {
@@ -77,6 +79,22 @@ public final class SparksApp {
                 colors = colors * 31 + pixels.get(i);
             }
             System.out.println("replaced " + replaced + ", sum " + sum + ", lit " + lit + ", colors " + colors);
+        }
+    }
+
+    /** Another thread draws the same sparks, which are lent to it, and the picture is the same. */
+    private static void drawInBackground(Fountain fountain, SharedArray<Integer> expected) {
+        try (var picture = SharedArray.of(int.class, expected.length()); var tasks = new Tasks(1, 1)) {
+            for (int frame = 0; frame < 20; frame++) {
+                picture.fill(-1);
+                var drawing = tasks.offer(frame, picture,
+                        pixels -> fountain.sparks.scan(all -> Sparks.draw(all, pixels, 320, 200)), fountain.sparks);
+                while (!drawing.finished()) Thread.yield();
+                drawing.take();
+                for (int i = 0; i < expected.length(); i++) {
+                    if (!expected.get(i).equals(picture.get(i))) throw new AssertionError("pixel " + i);
+                }
+            }
         }
     }
 

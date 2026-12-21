@@ -315,7 +315,7 @@ tasks.register('compileSample', Exec) {
 def oldJvmCases = layout.buildDirectory.dir('old-jvm-cases')
 tasks.register('compileOldJvmCases', JavaCompile) {
     description = 'Compiles the tests of the generated Rust library classes for Java 17.'
-    source = rootProject.fileTree('runtime/src/test/java') { include 'dev/rjc/rust/*.java' }
+    source = rootProject.fileTree('runtime/src/test/java') { include 'dev/rjc/rust/*.java', 'dev/rjc/runtime/task/*.java' }
     classpath = sourceSets.test.compileClasspath
     destinationDirectory = oldJvmCases.map { it.dir('compiled') }
     options.release = 17
@@ -348,7 +348,7 @@ tasks.register('compileOldJvmCases', JavaCompile) {
         mainClass = 'dev.rjc.rust.OldJvmCases'
         args 'dev.rjc.rust.RustCoreTest', 'dev.rjc.rust.RustFamiliesTest', 'dev.rjc.rust.RustIterTest',
                 'dev.rjc.rust.RustNetTest', 'dev.rjc.rust.RustRcTest', 'dev.rjc.rust.RustBoxTest', 'dev.rjc.rust.RustLockTest', 'dev.rjc.rust.RustSyncTest', 'dev.rjc.rust.RustTimeTest', 'dev.rjc.rust.RustMpscTest', 'dev.rjc.rust.RustLayoutTest', 'dev.rjc.rust.RustThreadTest', 'dev.rjc.rust.RustPanicTest', 'dev.rjc.rust.RustAnyTest', 'dev.rjc.rust.RustIoTest', 'dev.rjc.rust.RustPathTest', 'dev.rjc.rust.PathPartsTest', 'dev.rjc.rust.RustStreamTest', 'dev.rjc.rust.RustFilesTest', 'dev.rjc.rust.RustEnvTest', 'dev.rjc.rust.RustSocketTest', 'dev.rjc.rust.RustProcessTest', 'dev.rjc.rust.RustLazyTest', 'dev.rjc.rust.RustCStringTest', 'dev.rjc.rust.RustFmtTest', 'dev.rjc.rust.RustOrderTest', 'dev.rjc.rust.RustBackTest', 'dev.rjc.rust.RustTraitsTest', 'dev.rjc.rust.RustCloneTest', 'dev.rjc.rust.RustHashTest', 'dev.rjc.rust.ChildArgumentsTest', 'dev.rjc.rust.RustRefCellTest', 'dev.rjc.rust.RustSliceTest', 'dev.rjc.rust.RustSourcesTest',
-                'dev.rjc.rust.RustStrTest', 'dev.rjc.rust.RustVecTest'
+                'dev.rjc.rust.RustStrTest', 'dev.rjc.rust.RustVecTest', 'dev.rjc.runtime.task.TasksTest'
         inputs.dir rootProject.file('runtime/src/test/resources')
         def marker = oldJvmCases.map { it.file("java${version}.passed") }
         outputs.file marker

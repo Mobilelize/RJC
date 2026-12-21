@@ -294,7 +294,7 @@ No `unsafe` to satisfy the borrow checker.
 | 2026-12-20 | Shared storage: elements that refer to others | Done, limits listed | `store.key(id)` in a `long` field; `scan((all, ids) -> ...)` with `SharedIds.row` and `key` in native code. D-2026-12-20-09. |
 | 2026-12-20 | Shared storage: a read-only view of columns | Done, limits listed | `SharedColumns.view()`: many threads read all, each writes its part. D-2026-12-20-10. |
 | 2026-12-20 | B04: `as_deref`, `as_deref_mut` of Option and Result | Done on the JVM | The caller passes the deref, as Rust's body applies it; 8 cases against rustc. Native form left. D-2026-12-20-11. |
-| 2026-12-21 | Task graph | Step 1 (measurement) done | One [plan](TASK-GRAPH-PLAN.md) from the owner's two texts. Drawing in the background pays; lending beats copying. D-2026-12-21-04, -05. |
+| 2026-12-21 | Task graph | Steps 1 (measurement) and 2 (`Tasks`) done | One [plan](TASK-GRAPH-PLAN.md) from the owner's two texts. Drawing in the background pays; lending beats copying. One task with one result, lent memory and a queue that refuses. D-2026-12-21-04 to -06. |
 | 2026-12-21 | S18: the VecDeque's gap to Rust | Explained; closed with `RJC_CODEGEN_UNITS=1` | LLVM's branch or conditional move for the wrap of the index. The default setting still takes 1.4 times as long as Rust. D-2026-12-21-03. |
 | 2026-12-21 | S18: `FastState`, a faster hasher for native maps | Done | 1.3 to 1.6 times as fast as SipHash; programs without it unchanged. D-2026-12-21-02. |
 | 2026-12-21 | S10: collections, native vs Java | Measured | Native equals handwritten Rust but for VecDeque; large heaps and maps 1.9 to 5.7 times as fast as Java; linked lists and small hash maps slower. BENCHMARK-RESULTS. |

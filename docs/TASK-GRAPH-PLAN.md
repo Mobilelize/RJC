@@ -1,7 +1,7 @@
 # Task graph: work beside the frame, in a known order
 
 Added 2026-12-21. Part 1 is the working plan. Parts 2 and 3 are the owner's two texts, unchanged but for the level of their
-headings. Where they differ, part 1 holds (D-2026-12-21-04, -05). Only the measurement of step 1 is done; all names are provisional.
+headings. Where they differ, part 1 holds (D-2026-12-21-04 to -06). Steps 1 and 2 are done; other names are provisional.
 
 # Part 1: working plan
 
@@ -31,7 +31,7 @@ show to be safe. Not a goal: work that is certain to be done at a given time. No
 | What native code does | `@Guarantee` and its report ([GUARANTEES](GUARANTEES.md)): `NO_BLOCKING`, `NO_IO`, `NO_LOCKING`, `NO_ALLOCATION` and more |
 | A limit on native memory | `rjc.native.memoryBudgetBytes`, 64 MB unless set |
 
-Missing: a bounded queue with a visible refusal, results with a version, order between tasks, an access check across tasks, a timeline.
+Since step 2 also a bounded queue that refuses, and results with a version. Missing: order between tasks, an access check across tasks, a timeline.
 
 ## Decisions where the two texts differ or leave it open
 
@@ -46,8 +46,8 @@ Missing: a bounded queue with a visible refusal, results with a version, order b
    chasers a copy made the step 1.6 to 2.1 times as long on one thread ([numbers](BENCHMARK-RESULTS.md#elements-that-refer-to-others-2026-12-20)).
 4. **No cycles by construction.** A task can only name tasks that were made before it. A check for cycles is needed only if graphs are later
    declared as a whole.
-5. **Memory changes hands when a task is accepted.** A refused task leaves its inputs with the caller, unchanged. A task that failed, was
-   cancelled or is out of date frees its memory exactly once.
+5. **Memory changes hands when a task is accepted.** A refused task leaves its inputs with the caller, unchanged. After a task that failed or was
+   cancelled the lender gets everything back; the task itself frees nothing.
 6. **One thread for each task.** A task does not call `parallel`: that waits, and uses the pool all of Java shares.
 7. **The core knows no Minecraft.** World, entity and render thread are the program's; RJC knows an owner thread and a version number.
 
@@ -55,9 +55,9 @@ Missing: a bounded queue with a visible refusal, results with a version, order b
 
 ~~~java
 try (var tasks = new Tasks(2, 8)) {                                   // 2 threads, at most 8 tasks waiting
-    Task<Picture> drawn = tasks.task(sparks, spare, Sparks::draw);    // lent the store, owns the picture `spare`
-    if (!tasks.offer(drawn, frame)) skipped++;                        // never waits; a refusal gives both back
-    Picture shown = pictures.latest(drawn, frame);                    // done and not too old, else the last good one
+    var drawing = tasks.offer(frame, spare, pixels -> draw(sparks, pixels), sparks);   // never waits; lends both
+    if (drawing.refused()) skipped++;                                 // this thread still holds both
+    if (drawing.finished()) shown = drawing.take();                   // in a later frame: both are back
 }
 ~~~
 
@@ -67,7 +67,7 @@ try (var tasks = new Tasks(2, 8)) {                                   // 2 threa
    only 0.05 to 0.25 ms a frame, and the slowest frames did not get reliably better. The drawing stays the first job. A plain bounded `ThreadPoolExecutor`: the time to hand a task over and get its result back; `Sparks.draw` and the copy
    it needs at 1,000, 10,000, 100,000 and 1,000,000 sparks. Done when the size is known from which another thread frees time for the frame.
    If the drawing never pays at 100,000 or fewer, choose another job before step 2.
-2. [ ] **One task, one result.** Inputs lent or copied. A bounded queue, `offer` that refuses, a result that belongs to the task and then to the owner thread, a version, `close`.
+2. [x] **One task, one result** (`Tasks`, `Task`, D-2026-12-21-06). Inputs lent or copied. A bounded queue, `offer` that refuses, a result that belongs to the task and then to the owner thread, a version, `close`.
    Tests: full queue, a task that fails, a late result after `close`, use from the wrong thread, memory freed once, also on Java 8.
 3. [ ] **Order.** Typed inputs from other tasks, and a stated order for side effects. A task enters the queue only when its inputs are done, so no
    thread waits inside one. A failure or cancellation reaches the tasks after it. Random graphs against a serial run.

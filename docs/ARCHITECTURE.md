@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-06 — `Tasks`: work on another thread, with its memory lent to it
+
+Step 2 of the [task graph plan](TASK-GRAPH-PLAN.md). `dev.rjc.runtime.task.Tasks` has a fixed number of threads and a bounded queue (a `ThreadPoolExecutor`).
+`offer(version, output, work, lent...)` gives back a `Task` at once.
+
+- **Memory:** `SharedArray`, `SharedColumns` and `SharedStore` are `Lendable`. `offer` releases them, the worker claims them and releases them after the work,
+  and `take` claims them for the lender. So the owner checks that exist already refuse every use by the wrong thread, and shared memory that was not lent.
+  A copy is lent like anything else. A `view()` needs no lending: many threads may read it.
+- **Refused:** no room gives a task that is `refused()`; it is no exception, because it is normal under load. The lender holds everything as before.
+- **Always back:** `take` returns the memory also after a failure (then a `CompletionException`) or a cancellation. The task frees nothing. Who never takes
+  a finished task can close the memory directly; it is freed once. This differs from the plan, where a failed task frees its memory: a lent store must survive a failed drawing.
+- **No waiting:** `offer`, `finished`, `take` and `cancel` never wait for a task. `close` does, for the tasks that run, and is for the end of a program or a world.
+  There is no `join`: a program polls, or closes.
+- **Refused as mistakes:** offering or closing from inside a task; taking on another thread than the lender's; taking before the end.
+- **Limits:** ordinary Java objects that the work refers to are not checked. The queue has a short lock. Released memory can be claimed by any thread, so one that claims
+  what was lent before the worker does makes the task fail. A running task cannot be stopped. A view that is closed too early fails the task or the close, as
+  `SharedView` says. The threads of tasks that are never closed stay until the program ends.
+- **Speed:** as a plain executor (BENCHMARK-RESULTS).
+
 ### D-2026-12-21-05 — Tasks are lent their data; a copy is the second choice
 
 Measured for step 1 of the [task graph plan](TASK-GRAPH-PLAN.md): a `SharedStore` that the frame gives away with `release` and takes back at the next
