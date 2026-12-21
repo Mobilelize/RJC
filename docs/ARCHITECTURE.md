@@ -333,6 +333,12 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-05 — Tasks are lent their data; a copy is the second choice
+
+Measured for step 1 of the [task graph plan](TASK-GRAPH-PLAN.md): a `SharedStore` that the frame gives away with `release` and takes back at the next
+frame costs it 13 to 20 µs at any count, a copy up to 976 (BENCHMARK-RESULTS). So a task takes its inputs lent, and copied when the frame needs them
+meanwhile. The plan goes on with step 2, although the gain is small below 1,000,000 sparks: what it adds are the checks, not speed over a plain executor.
+
 ### D-2026-12-21-04 — A plan for a task graph
 
 The owner's two texts on a task graph are one [plan](TASK-GRAPH-PLAN.md), with a working plan in front of them. Decided there: a library first, without

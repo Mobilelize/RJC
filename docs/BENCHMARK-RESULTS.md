@@ -1,5 +1,34 @@
 # Exploratory benchmark results
 
+## Drawing in the background (2026-12-21)
+
+Step 1 of the [task graph plan](TASK-GRAPH-PLAN.md): what the frame's thread gains when another thread draws the sparks, with a plain bounded
+`ThreadPoolExecutor` of one thread and no new RJC code ([`Background`](../benchmarks/current/demo/nativejar/sparks/Background.java)).
+A frame moves the sparks, draws them into 1000x600 pixels and reads the picture once. *Copy*: the frame copies the 12 bytes that the
+drawing needs of each spark. *Lend*: it gives the whole `SharedStore` away with `release` and takes it back at the next frame. All three draw the
+same picture, compared pixel by pixel. 60 frames a second, the kinds in turns, 120 frames of each kind in each of three processes, machine as below.
+
+Microseconds, the median of the three processes' medians. "Drawing" is what the drawing costs the frame's thread:
+
+| Sparks | Drawing: here | Copy | Lend | Whole frame: here | Copy | Lend | Picture ready after (copy) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 75 | 29 | 20 | 416 | 366 | 354 | 133 |
+| 10,000 | 87 | 28 | 13 | 411 | 347 | 341 | 157 |
+| 100,000 | 261 | 70 | 16 | 695 | 500 | 450 | 391 |
+| 1,000,000 | 1,788 | 976 | 17 | 3,643 | 2,986 | 1,956 | 2,306 |
+
+An empty task, for a worker that slept 4 ms: `execute` takes 6-9 (p99 26-104), and the task begins after 23-39 (p99 248-684). One after the other: 0.5 and 1.2.
+
+- It pays at every count, and lending more than copying: the frame then does the same small work at any count. The copy at 1,000,000 takes
+  more than half as long as the drawing itself.
+- **Small gain up to 100,000:** 0.05 to 0.25 ms of a frame of 16.7 ms. At 1,000,000 it is 1.7 ms with lending.
+- **Negative results:** the slowest frames did not get reliably better below 1,000,000 (p99 at 100,000: 1.12-1.36 ms here, 1.01-1.33 with a copy,
+  0.74-1.33 with lending). The picture is ready later than on the frame's thread, and is shown one frame late.
+- No picture was late for the next frame. A slow worker and other load on the processor were not tested, nor two sets of columns that change places.
+- With 360 frames of each kind, p99 rests on few frames.
+
+Raw output: `background-java25.txt` in [results](../benchmarks/results/2026-12-21/).
+
 ## Why the native VecDeque was slower than Rust's (2026-12-21)
 
 The queue of the collections section below. The index of a ring buffer goes back to 0 at its end. LLVM makes that a branch, which the

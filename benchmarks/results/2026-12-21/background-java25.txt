@@ -1,0 +1,49 @@
+# Background 120 1000 10000 100000 1000000: us on the frame's thread, 60 frames a second, picture 1000x600, one worker; medians unless marked; three processes one after the other
+## 1
+empty one after the other: hand over 0.5 p99 3.2, begins after 1.2 p99 10.8, there and back 1.3 p99 11.4 us
+empty each 4 ms: hand over 9.4 p99 103.7, begins after 36.9 p99 604.1, there and back 37.2 p99 604.3 us
+1000 here: frame 416.0 p95 913.5 p99 1135.8 | step 28.5, draw or hand over 84.7, show 284.0 | worker done after 0.0 p99 0.0 | late 0
+1000 copy: frame 355.7 p95 781.7 p99 1172.3 | step 26.8, draw or hand over 30.5, show 284.4 | worker done after 132.6 p99 642.0 | late 0
+1000 lend: frame 362.6 p95 1402.5 p99 1632.3 | step 27.2, draw or hand over 20.0, show 315.2 | worker done after 144.7 p99 933.9 | late 0
+10000 here: frame 410.7 p95 665.7 p99 837.1 | step 28.9, draw or hand over 98.7, show 263.5 | worker done after 0.0 p99 0.0 | late 0
+10000 copy: frame 327.9 p95 555.2 p99 1476.4 | step 25.7, draw or hand over 30.6, show 267.4 | worker done after 157.1 p99 543.2 | late 0
+10000 lend: frame 319.0 p95 525.6 p99 777.6 | step 25.6, draw or hand over 13.0, show 272.7 | worker done after 154.1 p99 459.7 | late 0
+100000 here: frame 755.4 p95 1133.1 p99 1362.7 | step 168.6, draw or hand over 314.7, show 259.2 | worker done after 0.0 p99 0.0 | late 0
+100000 copy: frame 520.7 p95 816.5 p99 1329.5 | step 158.6, draw or hand over 79.1, show 265.4 | worker done after 390.7 p99 783.2 | late 0
+100000 lend: frame 449.5 p95 758.2 p99 1333.1 | step 162.5, draw or hand over 16.3, show 268.0 | worker done after 396.4 p99 749.5 | late 0
+1000000 here: frame 4116.9 p95 6125.8 p99 6361.8 | step 1997.4, draw or hand over 1858.3, show 258.8 | worker done after 0.0 p99 0.0 | late 0
+1000000 copy: frame 3166.0 p95 4773.0 p99 5619.7 | step 1875.6, draw or hand over 980.1, show 260.5 | worker done after 2283.8 p99 3241.8 | late 0
+1000000 lend: frame 2309.6 p95 3474.1 p99 3683.6 | step 2033.6, draw or hand over 16.9, show 260.1 | worker done after 2192.4 p99 3924.9 | late 0
+shown -347666279
+## 2
+empty one after the other: hand over 0.5 p99 3.6, begins after 1.2 p99 11.4, there and back 1.4 p99 12.1 us
+empty each 4 ms: hand over 6.0 p99 26.8, begins after 22.5 p99 247.7, there and back 22.8 p99 248.0 us
+1000 here: frame 426.0 p95 643.0 p99 1387.9 | step 24.6, draw or hand over 75.0, show 284.7 | worker done after 0.0 p99 0.0 | late 0
+1000 copy: frame 391.2 p95 540.9 p99 588.3 | step 21.7, draw or hand over 26.6, show 324.4 | worker done after 132.5 p99 483.8 | late 0
+1000 lend: frame 339.8 p95 496.8 p99 712.3 | step 21.6, draw or hand over 19.3, show 294.9 | worker done after 138.4 p99 528.1 | late 0
+10000 here: frame 411.5 p95 613.2 p99 666.5 | step 26.0, draw or hand over 86.3, show 283.2 | worker done after 0.0 p99 0.0 | late 0
+10000 copy: frame 347.4 p95 495.4 p99 984.0 | step 26.2, draw or hand over 24.9, show 291.4 | worker done after 148.6 p99 606.8 | late 0
+10000 lend: frame 384.3 p95 507.9 p99 622.0 | step 28.3, draw or hand over 13.3, show 318.7 | worker done after 159.3 p99 583.8 | late 0
+100000 here: frame 680.5 p95 1015.3 p99 1123.6 | step 153.8, draw or hand over 252.4, show 282.9 | worker done after 0.0 p99 0.0 | late 0
+100000 copy: frame 499.5 p95 811.7 p99 1012.2 | step 155.7, draw or hand over 70.2, show 286.1 | worker done after 384.8 p99 765.4 | late 0
+100000 lend: frame 445.8 p95 648.5 p99 739.2 | step 141.0, draw or hand over 16.4, show 285.9 | worker done after 391.4 p99 764.2 | late 0
+1000000 here: frame 3634.4 p95 5370.2 p99 6143.3 | step 1580.5, draw or hand over 1788.5, show 257.9 | worker done after 0.0 p99 0.0 | late 0
+1000000 copy: frame 2986.3 p95 4972.4 p99 5071.1 | step 1683.4, draw or hand over 970.4, show 262.3 | worker done after 2311.6 p99 3099.8 | late 0
+1000000 lend: frame 1887.7 p95 2950.5 p99 3193.4 | step 1605.2, draw or hand over 18.0, show 265.1 | worker done after 2288.8 p99 3701.3 | late 0
+shown -1933601377
+## 3
+empty one after the other: hand over 0.5 p99 2.8, begins after 1.2 p99 8.3, there and back 1.4 p99 9.0 us
+empty each 4 ms: hand over 6.1 p99 25.8, begins after 38.7 p99 684.0, there and back 38.9 p99 684.2 us
+1000 here: frame 393.5 p95 611.6 p99 656.3 | step 25.8, draw or hand over 66.9, show 287.4 | worker done after 0.0 p99 0.0 | late 0
+1000 copy: frame 365.8 p95 487.3 p99 920.1 | step 22.2, draw or hand over 28.7, show 311.1 | worker done after 132.3 p99 547.0 | late 0
+1000 lend: frame 354.2 p95 480.4 p99 499.3 | step 22.1, draw or hand over 19.8, show 297.9 | worker done after 136.4 p99 507.6 | late 0
+10000 here: frame 396.1 p95 588.3 p99 898.3 | step 26.8, draw or hand over 86.8, show 282.8 | worker done after 0.0 p99 0.0 | late 0
+10000 copy: frame 393.0 p95 572.8 p99 1084.8 | step 27.0, draw or hand over 27.8, show 313.5 | worker done after 158.1 p99 549.3 | late 0
+10000 lend: frame 341.3 p95 467.0 p99 582.4 | step 25.6, draw or hand over 13.2, show 299.4 | worker done after 155.1 p99 494.0 | late 0
+100000 here: frame 695.2 p95 993.9 p99 1296.6 | step 155.9, draw or hand over 261.1, show 282.2 | worker done after 0.0 p99 0.0 | late 0
+100000 copy: frame 492.8 p95 926.8 p99 1141.2 | step 141.8, draw or hand over 69.4, show 284.5 | worker done after 391.0 p99 830.0 | late 0
+100000 lend: frame 458.6 p95 755.4 p99 1117.8 | step 155.4, draw or hand over 15.4, show 292.2 | worker done after 384.3 p99 773.4 | late 0
+1000000 here: frame 3643.2 p95 5567.8 p99 6994.5 | step 1599.8, draw or hand over 1781.7, show 256.9 | worker done after 0.0 p99 0.0 | late 0
+1000000 copy: frame 2785.0 p95 4722.3 p99 5407.7 | step 1560.0, draw or hand over 975.5, show 258.5 | worker done after 2305.6 p99 3070.5 | late 0
+1000000 lend: frame 1955.6 p95 3351.9 p99 3770.3 | step 1671.1, draw or hand over 14.1, show 261.2 | worker done after 2294.7 p99 3574.3 | late 0
+shown -1349760600

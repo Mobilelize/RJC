@@ -1,7 +1,7 @@
 # Task graph: work beside the frame, in a known order
 
 Added 2026-12-21. Part 1 is the working plan. Parts 2 and 3 are the owner's two texts, unchanged but for the level of their
-headings. Where they differ, part 1 holds (D-2026-12-21-04). Nothing is implemented; all names are provisional.
+headings. Where they differ, part 1 holds (D-2026-12-21-04, -05). Only the measurement of step 1 is done; all names are provisional.
 
 # Part 1: working plan
 
@@ -17,7 +17,7 @@ show to be safe. Not a goal: work that is certain to be done at a given time. No
 3. **Unknown effects never allow overlap.** A declared access is a limit that is checked, not a proof.
 4. **The frame's thread never waits for a task:** not for a result, not for a place in the queue, and it never runs a refused task itself. It
    can still wait for the garbage collector, the driver or the system, and short locks remain, so this is not called wait-free.
-5. **A task is not a thread, and a small task does not pay.** Work below a measured size runs where it is.
+5. **A task is not a thread, and a small task does not pay.** Handing over costs the frame 13 to 30 µs, so work under about 50 µs stays where it is.
 6. **Ordinary Java is unchanged.** Only what is given to the graph follows these rules. A native kernel stays native or fails the build;
    showing an older result is not a change of backend.
 
@@ -39,9 +39,11 @@ Missing: a bounded queue with a visible refusal, results with a version, order b
    helper calls ([compiler](map/compiler.md) C22), which do not exist. Until then a task may use only the inputs it is given.
 2. **The first job is the drawing of the sparks** (`Sparks.draw`: particles to pixels), as part 3 proposes, and not the movement, armor and animation
    of part 2. It exists, is native, can be checked pixel by pixel, and one frame late does no harm.
-3. **Two sets of columns that change places, not a copy for each frame.** The step writes the next set from a view of the last one. In the
+3. **Lend first, copy only when the frame needs the data too** (measured in step 1). The frame gives the whole store away and takes it back at the next
+   frame: 17 µs at 1,000,000 sparks, where a copy takes 976. The price: if the task is late, the frame cannot move the sparks. Then a program
+   skips that step or uses a copy from the start; the task says which.
+   **Two sets of columns that change places** are the third way, for elements that neither come nor go. The step writes the next set from a view of the last one. In the
    chasers a copy made the step 1.6 to 2.1 times as long on one thread ([numbers](BENCHMARK-RESULTS.md#elements-that-refer-to-others-2026-12-20)).
-   `SharedStore` cannot be read whole and written at once, so its elements that come and go need a copy at first; step 1 measures it.
 4. **No cycles by construction.** A task can only name tasks that were made before it. A check for cycles is needed only if graphs are later
    declared as a whole.
 5. **Memory changes hands when a task is accepted.** A refused task leaves its inputs with the caller, unchanged. A task that failed, was
@@ -53,18 +55,19 @@ Missing: a bounded queue with a visible refusal, results with a version, order b
 
 ~~~java
 try (var tasks = new Tasks(2, 8)) {                                   // 2 threads, at most 8 tasks waiting
-    Task<Picture> drawn = tasks.task(before, spare, Sparks::draw);    // reads the view `before`, owns `spare`
-    if (!tasks.offer(drawn, frame)) skipped++;                        // never waits; a refusal gives `spare` back
+    Task<Picture> drawn = tasks.task(sparks, spare, Sparks::draw);    // lent the store, owns the picture `spare`
+    if (!tasks.offer(drawn, frame)) skipped++;                        // never waits; a refusal gives both back
     Picture shown = pictures.latest(drawn, frame);                    // done and not too old, else the last good one
 }
 ~~~
 
 ## Steps
 
-1. [ ] **Measure before any API.** A plain bounded `ThreadPoolExecutor`: the time to hand a task over and get its result back; `Sparks.draw` and the copy
+1. [x] **Measure before any API** (2026-12-21, [numbers](BENCHMARK-RESULTS.md#drawing-in-the-background-2026-12-21)). It pays at every count, up to 100,000 sparks
+   only 0.05 to 0.25 ms a frame, and the slowest frames did not get reliably better. The drawing stays the first job. A plain bounded `ThreadPoolExecutor`: the time to hand a task over and get its result back; `Sparks.draw` and the copy
    it needs at 1,000, 10,000, 100,000 and 1,000,000 sparks. Done when the size is known from which another thread frees time for the frame.
    If the drawing never pays at 100,000 or fewer, choose another job before step 2.
-2. [ ] **One task, one result.** A bounded queue, `offer` that refuses, a result that belongs to the task and then to the owner thread, a version, `close`.
+2. [ ] **One task, one result.** Inputs lent or copied. A bounded queue, `offer` that refuses, a result that belongs to the task and then to the owner thread, a version, `close`.
    Tests: full queue, a task that fails, a late result after `close`, use from the wrong thread, memory freed once, also on Java 8.
 3. [ ] **Order.** Typed inputs from other tasks, and a stated order for side effects. A task enters the queue only when its inputs are done, so no
    thread waits inside one. A failure or cancellation reaches the tasks after it. Random graphs against a serial run.
