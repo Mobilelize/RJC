@@ -333,6 +333,13 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-04 — A plan for a task graph
+
+The owner's two texts on a task graph are one [plan](TASK-GRAPH-PLAN.md), with a working plan in front of them. Decided there: a library first, without
+annotations or inferred effects (they need C22); the first job is the drawing of the sparks; sets of columns that change places, not a copy for each
+frame; a conflict without a stated order is refused; the frame's thread never waits for a task; nothing about Minecraft in the core. Step 1 is a
+measurement that can stop the plan. Nothing is implemented.
+
 ### D-2026-12-21-03 — A deque's push without a second way out of the loop; `RJC_CODEGEN_UNITS`
 
 - **`pushBack`, `pushFront` of the VecDeques:** the wrapper asks whether the deque is full and only then calls `__rjc_grow_deque`, which reserves as
