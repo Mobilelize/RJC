@@ -119,6 +119,30 @@ class TaskSkippableTest {
         }
     }
 
+    @Test
+    void workThatMustHappenGoesFirstInTheQueue() {
+        try (var tasks = new Tasks(1, 8); var a = SharedArray.of(int.class, 1)) {
+            var ran = new java.util.concurrent.ConcurrentLinkedQueue<String>();
+            var open = new CountDownLatch(1);
+            var started = new CountDownLatch(1);
+            var blocks = tasks.offer(0, a, x -> {
+                started.countDown();
+                await(open);
+            });
+            await(started);
+            Later<Integer> picture1 = tasks.skippable().compute(1, () -> ran.add("picture 1") ? 1 : 0);
+            Later<Integer> picture2 = tasks.skippable().compute(2, () -> ran.add("picture 2") ? 1 : 0);
+            Later<Integer> must1 = tasks.compute(3, () -> ran.add("must 1") ? 1 : 0);
+            // Ready only after must 1: still before the pictures that waited longer.
+            Later<Integer> must2 = tasks.after(must1).compute(4, () -> ran.add("must 2") ? 1 : 0);
+            Later<Integer> must3 = tasks.compute(5, () -> ran.add("must 3") ? 1 : 0);
+            open.countDown();
+            finish(blocks, picture1, picture2, must1, must2, must3);
+            blocks.take();
+            assertEquals(java.util.Arrays.asList("must 1", "must 3", "must 2", "picture 1", "picture 2"), new java.util.ArrayList<>(ran));
+        }
+    }
+
     /** The pattern of the sparks: the world moves every turn, the picture gets a copy and is left out while one is out. */
     @Test
     void theWorldMovesEveryTurnWhilePicturesAreLeftOut() {

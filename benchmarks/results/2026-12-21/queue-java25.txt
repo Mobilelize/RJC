@@ -1,0 +1,28 @@
+# Background 0 with a priority queue (must-work first): medians; three processes
+## 1
+empty one after the other: hand over 0.4 p99 2.6, begins after 1.2 p99 6.8, there and back 1.4 p99 7.2 us
+empty each 4 ms: hand over 5.4 p99 23.8, begins after 39.1 p99 821.4, there and back 39.4 p99 821.6 us
+value one after the other: there and back 1.8 p99 20.6 us
+Tasks one after the other: hand over 0.8 p99 7.9, there and back 2.1 p99 22.7 us
+value each 4 ms: there and back 40.6 p99 856.6 us
+Tasks each 4 ms: hand over 4.4 p99 27.5, there and back 38.4 p99 840.6 us
+two one after the other: there and back executor 4.2 p99 12.7, Tasks 4.5 p99 13.6, hand over Tasks 1.8 p99 4.5 us
+two each 4 ms: there and back executor 38.1 p99 801.5, Tasks 39.4 p99 850.2, hand over Tasks 7.9 p99 37.8 us
+## 2
+empty one after the other: hand over 0.5 p99 3.4, begins after 1.2 p99 11.5, there and back 1.3 p99 12.1 us
+empty each 4 ms: hand over 5.2 p99 28.5, begins after 37.5 p99 823.2, there and back 37.7 p99 823.3 us
+value one after the other: there and back 1.8 p99 14.2 us
+Tasks one after the other: hand over 0.7 p99 5.7, there and back 2.0 p99 19.5 us
+value each 4 ms: there and back 42.8 p99 805.4 us
+Tasks each 4 ms: hand over 5.8 p99 36.9, there and back 38.2 p99 792.8 us
+two one after the other: there and back executor 4.4 p99 16.5, Tasks 4.8 p99 19.2, hand over Tasks 2.0 p99 4.6 us
+two each 4 ms: there and back executor 39.4 p99 907.9, Tasks 40.5 p99 825.7, hand over Tasks 6.6 p99 27.7 us
+## 3
+empty one after the other: hand over 0.4 p99 3.2, begins after 1.0 p99 10.6, there and back 1.1 p99 11.5 us
+empty each 4 ms: hand over 5.3 p99 19.2, begins after 38.0 p99 754.0, there and back 38.3 p99 754.2 us
+value one after the other: there and back 1.7 p99 19.6 us
+Tasks one after the other: hand over 0.7 p99 5.1, there and back 2.0 p99 16.1 us
+value each 4 ms: there and back 39.8 p99 814.8 us
+Tasks each 4 ms: hand over 6.3 p99 37.3, there and back 36.9 p99 161.0 us
+two one after the other: there and back executor 4.4 p99 14.6, Tasks 4.8 p99 16.0, hand over Tasks 2.0 p99 5.4 us
+two each 4 ms: there and back executor 40.5 p99 805.0, Tasks 40.9 p99 812.7, hand over Tasks 8.0 p99 37.2 us

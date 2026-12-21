@@ -96,7 +96,26 @@ class TaskReportTest {
         try (var tasks = new Tasks(1, 1); var a = SharedArray.of(int.class, 1); var b = SharedArray.of(int.class, 1);
              var c = SharedArray.of(int.class, 1)) {
             var open = new CountDownLatch(1);
-            var blocks = tasks.offer(1, a, array -> await(open));
+            var started = new CountDownLatch(1);
+            var blocks = tasks.offer(1, a, array -> {
+                started.countDown();
+                await(open);
+            });
+            await(started);
+            try {
+                droppedTasks(tasks, blocks, b, c, open);
+            } finally {
+                // Else a failed check leaves the thread waiting, and close with it.
+                open.countDown();
+            }
+            finish(blocks);
+            blocks.take();
+        }
+    }
+
+    private static void droppedTasks(Tasks tasks, Task<SharedArray<Integer>> blocks, SharedArray<Integer> b, SharedArray<Integer> c,
+                                     CountDownLatch open) {
+        {
             // Waits for a thread: the room is used.
             var waits = tasks.after(blocks).offer(2, b, array -> {});
             var noRoom = tasks.offer(3, c, array -> {});
@@ -105,6 +124,7 @@ class TaskReportTest {
             var afterRefused = tasks.after(noRoom).offer(4, c, array -> {});
             assertTrue(afterRefused.report().reason().contains("task 3 before it was refused"));
             assertTrue(waits.cancel());
+            // It ends when the one before it does.
             open.countDown();
             finish(blocks, waits);
             assertEquals(Task.State.CANCELLED, waits.report().state());
@@ -123,7 +143,6 @@ class TaskReportTest {
             assertEquals(1, totals.cancelled());
             assertTrue(totals.ran() >= totals.mostRan() && totals.mostRan() > 0, totals.toString());
             assertTrue(totals.toString().startsWith("5 tasks: 1 done, 1 failed, 1 cancelled, 2 refused"), totals.toString());
-            blocks.take();
         }
     }
 }

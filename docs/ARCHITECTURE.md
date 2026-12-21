@@ -333,6 +333,19 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-15 — Work that must happen goes first in the queue
+
+- **The queue of ready tasks** is a `PriorityBlockingQueue`: tasks that must happen before skippable ones, each kind in the order its tasks became ready
+  (a counter under the lock). A must task that becomes ready later still goes before pictures that waited longer. The reserve (D-2026-12-21-14) keeps a
+  place; this gives the turn.
+- **Still not:** a skippable task that runs is not stopped; must-work waits for its end. With one thread that is up to the length of one drawing.
+- **Cost:** none measurable. A task there and back 2.0-2.1 µs, as before (`queue-java25.txt`).
+- **Negative result:** `Frames` shows no difference (counts and times as in D-2026-12-21-14, `frames-queue-java25.txt`): there the other work is offered
+  before the drawing in the same frame, and waits behind other work that runs, not behind waiting drawings. The order is shown by
+  `TaskSkippableTest.workThatMustHappenGoesFirstInTheQueue`, not by a measured gain.
+- **A test was racy:** `TaskReportTest.droppedTasksSayWhy` assumed that its first task already ran; with the new queue the worker took it later, the test
+  failed and then waited forever in `close`. It now waits until the task began, and opens its latch in `finally`.
+
 ### D-2026-12-21-14 — A reserve of room for work that must happen
 
 - **`new Tasks(threads, waiting, reserved)`:** skippable work is refused when no more than `reserved` places are left ("no room for work that may be left

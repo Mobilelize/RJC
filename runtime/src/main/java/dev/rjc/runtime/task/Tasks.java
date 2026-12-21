@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
@@ -61,7 +61,13 @@ public final class Tasks implements AutoCloseable {
     /** The task that runs on this thread. */
     private static final ThreadLocal<Task<?>> RUNNING = new ThreadLocal<>();
 
-    private final LinkedBlockingQueue<Runnable> ready = new LinkedBlockingQueue<>();
+    /**
+     * The tasks that wait for a thread: work that must happen first, then skippable work, each in the order it became ready. Only
+     * {@link Entry} goes in.
+     */
+    private final PriorityBlockingQueue<Runnable> ready = new PriorityBlockingQueue<>(16, Tasks::first);
+    /** Counts the tasks that became ready, for their order in the queue. Under the lock. */
+    private long readied;
     private final ThreadPoolExecutor threads;
     /** Guards what follows, and the order between the tasks. No work runs under it. */
     final Object lock = new Object();
@@ -110,6 +116,8 @@ public final class Tasks implements AutoCloseable {
     /** A task in the queue: Task itself has no public run. */
     static final class Entry implements Runnable {
         final Task<?> task;
+        /** Its place among the ready ones; written under the lock before it goes in the queue. */
+        long order;
 
         Entry(Task<?> task) {
             this.task = task;
@@ -447,6 +455,12 @@ public final class Tasks implements AutoCloseable {
         }
     }
 
+    private static int first(Runnable one, Runnable other) {
+        Entry a = (Entry) one, b = (Entry) other;
+        if (a.task.skippable != b.task.skippable) return a.task.skippable ? 1 : -1;
+        return Long.compare(a.order, b.order);
+    }
+
     /** The task will not run, because of one before it. */
     private static void stop(Task<?> task, Task<?> earlier) {
         if (task.stopped != null) return;
@@ -459,6 +473,7 @@ public final class Tasks implements AutoCloseable {
         if (closed && task.stopped == null) task.stopped = "the tasks were closed before this one began";
         if (task.stopped == null) {
             task.readyAt = System.nanoTime();
+            task.entry.order = ++readied;
             threads.execute(task.entry);
         } else {
             room++;
