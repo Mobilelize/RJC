@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-68 leads from 63 decisions.
+69 leads from 64 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-21-07 (Tasks in a stated order) Limits: the tasks before must be offered by the same thread and to the same `Tasks`. One lock for each `Tasks`, held for a few steps but not while work runs; a failure at the start of a long chain settles the whole chain under it. A task that must run even after a failure cannot be stated.
 - [ ] L D-2026-12-21-06 (`Tasks`: work on another thread, with its memory lent to it) Refused: no room gives a task that is `refused()`; it is no exception, because it is normal under load. The lender holds everything as before.
 - [ ] L D-2026-12-21-06 (`Tasks`: work on another thread, with its memory lent to it) Limits: ordinary Java objects that the work refers to are not checked. The queue has a short lock. Released memory can be claimed by any thread, so one that claims what was lent before the worker does makes the task fail. A running task cannot be stopped. A view that is closed too early fails the task or the close, as `SharedView` says. The threads of tasks that are never closed stay until the program ends.
 - [ ] L D-2026-12-21-02 (`FastState`: a faster hasher for native maps) Limits: the JVM's maps accept a hasher and do not use it. The generic `HashMap<K, V>` and `HashSet<T>` have no `withHasher`, no class has `hasher()`, and a hasher of the program's own is not possible. `Mem.sizeOf` and `Layout` give the size of Rust's type (48), where a map in a library with `FastState` takes 56.

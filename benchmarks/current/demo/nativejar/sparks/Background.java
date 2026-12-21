@@ -104,6 +104,50 @@ public final class Background {
                 micros(offer, .5), micros(offer, .99), micros(whole, .5), micros(whole, .99));
     }
 
+    /** Two empty tasks, the second after the first, both lent the same array: with the executor, the first one submits the second. */
+    private static void two(String name, long pause, int rounds) {
+        var array = SharedArray.of(int.class, 16);
+        long[][] whole = new long[2][rounds];
+        long[] offer = new long[rounds];
+        var done = new AtomicReference<SharedArray<Integer>>();
+        try (var tasks = new Tasks(1, 8)) {
+            for (int i = -2000; i < rounds; i++) {
+                if (i >= 0 && pause > 0) waitUntil(System.nanoTime() + pause);
+                long t0 = System.nanoTime();
+                array.release();
+                WORKER.execute(() -> {
+                    array.claim();
+                    array.release();
+                    WORKER.execute(() -> {
+                        array.claim();
+                        array.release();
+                        done.set(array);
+                    });
+                });
+                while (done.get() == null) Thread.onSpinWait();
+                done.set(null);
+                array.claim();
+                long t1 = System.nanoTime();
+                if (i >= 0 && pause > 0) waitUntil(System.nanoTime() + pause);
+                long t2 = System.nanoTime();
+                var first = tasks.offer(i, array, mine -> {});
+                var second = tasks.after(first).offer(i, array, mine -> {});
+                long t3 = System.nanoTime();
+                while (!second.finished()) Thread.onSpinWait();
+                second.take();
+                long t4 = System.nanoTime();
+                if (i >= 0) {
+                    whole[0][i] = t1 - t0;
+                    whole[1][i] = t4 - t2;
+                    offer[i] = t3 - t2;
+                }
+            }
+        }
+        array.close();
+        System.out.printf(Locale.ROOT, "two %s: there and back executor %.1f p99 %.1f, Tasks %.1f p99 %.1f, hand over Tasks %.1f p99 %.1f us%n", name,
+                micros(whole[0], .5), micros(whole[0], .99), micros(whole[1], .5), micros(whole[1], .99), micros(offer, .5), micros(offer, .99));
+    }
+
     private static final class Scene {
         final SharedStore<Spark, SharedColumns<Spark>> sparks;
         final SharedArray<Integer> rows;
@@ -272,6 +316,8 @@ public final class Background {
             empty("each 4 ms", 4_000_000, 500);
             emptyTask("one after the other", 0, 20_000);
             emptyTask("each 4 ms", 4_000_000, 500);
+            two("one after the other", 0, 20_000);
+            two("each 4 ms", 4_000_000, 500);
             for (int i = 1; i < args.length; i++) frames(Integer.parseInt(args[i]), Integer.parseInt(args[0]));
             System.out.println("shown " + shown);
         } finally {

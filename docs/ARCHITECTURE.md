@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-07 — Tasks in a stated order
+
+Step 3 of the [task graph plan](TASK-GRAPH-PLAN.md). `tasks.after(a, b).offer(...)` offers a task that begins when `a` and `b` are done.
+
+- **An input is memory.** The later task is lent what the earlier one wrote, and has it as that one left it. So there is no second kind of input: Java's types already say
+  what `picture` or `sparks` is. An order without shared memory is stated the same way, for side effects.
+- **A missing order is refused.** Memory is with one task at a time. A task that wants it names the one that has it now, else the offer fails and changes nothing.
+  Two tasks that use the same memory therefore always have an order, and it is never guessed. Two that only read the same memory need one too, until step 4 (or a `view()`).
+- **No thread waits for a task.** A task enters the queue when the last one before it is done. While it waits it takes room, so an accepted task is never refused later.
+- **Failure:** what comes after a failed or cancelled task is cancelled, with the failure as its cause, the same whether it was offered before the failure or after. What
+  comes after a refused task is refused. A cancelled task ends only when those before it have ended, because they may still use its memory.
+- **`take`** gives back what the task still has. What was lent on comes back with the last task that had it.
+- **Changed from D-2026-12-21-06:** after `cancel` the memory comes back by `take`, not at once, for the same reason. An own bound counts the tasks that wait; the
+  executor's queue has none.
+- **No circles:** a task can only name tasks that exist.
+- **Limits:** the tasks before must be offered by the same thread and to the same `Tasks`. One lock for each `Tasks`, held for a few steps but not while work runs;
+  a failure at the start of a long chain settles the whole chain under it. A task that must run even after a failure cannot be stated.
+- **Checked:** 300 random graphs with failures against the same work done one after the other, also on Java 8, 11 and 17.
+
 ### D-2026-12-21-06 — `Tasks`: work on another thread, with its memory lent to it
 
 Step 2 of the [task graph plan](TASK-GRAPH-PLAN.md). `dev.rjc.runtime.task.Tasks` has a fixed number of threads and a bounded queue (a `ThreadPoolExecutor`).

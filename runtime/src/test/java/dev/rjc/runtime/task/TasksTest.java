@@ -121,6 +121,7 @@ class TasksTest {
             var waits = busy.tasks.offer(1, second, array -> ran.incrementAndGet());
             assertTrue(waits.cancel());
             assertEquals(Task.State.CANCELLED, waits.state());
+            assertThrows(CancellationException.class, waits::take);
             second.set(0, 5);
             assertFalse(waits.cancel());
             assertThrows(IllegalStateException.class, waits::take);
@@ -364,6 +365,7 @@ class TasksTest {
                         free.add(array);
                         counts[0]++;
                     } else if (random.nextInt(4) == 0 && task.cancel()) {
+                        assertThrows(CancellationException.class, task::take);
                         assertEquals(-1, array.get(0));
                         free.add(array);
                         counts[1]++;

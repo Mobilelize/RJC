@@ -27,14 +27,18 @@ An empty task, for a worker that slept 4 ms: `execute` takes 6-9 (p99 26-104), a
 - No picture was late for the next frame. A slow worker and other load on the processor were not tested, nor two sets of columns that change places.
 - With 360 frames of each kind, p99 rests on few frames.
 
-**The library against the plain executor** (step 2, D-2026-12-21-06): an empty task that is lent one array, the median of five processes in microseconds.
+**The library against the plain executor** (D-2026-12-21-06, -07): an empty task that is lent one array, and two of them in order; with the executor the first one submits the second.
+The median of five processes in microseconds.
 
 | | Hand over: executor | `Tasks` | There and back: executor | `Tasks` |
 |---|---:|---:|---:|---:|
-| One after the other | 0.4 | 0.4 | 1.1 | 1.1 |
-| Each 4 ms | 4.3 | 4.3 | 37.5 | 38.8 |
+| One task, one after the other | 0.5 | 0.6 | 1.3 | 1.7 |
+| One task each 4 ms | 3.9 | 5.9 | 37.9 | 40.4 |
+| Two in order, one after the other | | 1.7 | 4.1 | 4.5 |
+| Two in order each 4 ms | | 5.7 | 36.4 | 39.5 |
 
-`Tasks` varied more between the processes with pauses: there and back 35-48 and not 37-39. Raw output: `tasks-java25.txt` in the same folder.
+**Negative result:** the order between tasks made a single task a little slower too. Before it `Tasks` was level with the executor (0.4 and 4.3 to hand over, both).
+Raw output: `task-order-java25.txt`, and `tasks-java25.txt` for the version before, in the same folder.
 
 Raw output: `background-java25.txt` in [results](../benchmarks/results/2026-12-21/).
 

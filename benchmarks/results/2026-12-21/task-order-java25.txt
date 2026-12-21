@@ -1,0 +1,36 @@
+# Background 0: an empty task with a plain executor (empty) and with Tasks, and two empty tasks in order (two), one worker; medians unless marked; five processes one after the other
+## 1
+empty one after the other: hand over 0.5 p99 3.0, begins after 1.2 p99 10.7, there and back 1.4 p99 11.4 us
+empty each 4 ms: hand over 5.2 p99 25.7, begins after 39.3 p99 683.9, there and back 40.3 p99 684.1 us
+Tasks one after the other: hand over 0.6 p99 4.1, there and back 1.7 p99 13.7 us
+Tasks each 4 ms: hand over 5.9 p99 31.6, there and back 38.9 p99 759.6 us
+two one after the other: there and back executor 4.1 p99 16.1, Tasks 4.5 p99 17.9, hand over Tasks 1.7 p99 5.5 us
+two each 4 ms: there and back executor 37.3 p99 843.3, Tasks 39.6 p99 960.7, hand over Tasks 6.1 p99 27.8 us
+## 2
+empty one after the other: hand over 0.5 p99 2.7, begins after 1.2 p99 8.6, there and back 1.4 p99 9.1 us
+empty each 4 ms: hand over 3.9 p99 22.5, begins after 37.7 p99 708.6, there and back 37.9 p99 708.9 us
+Tasks one after the other: hand over 0.6 p99 4.3, there and back 1.7 p99 12.6 us
+Tasks each 4 ms: hand over 4.5 p99 31.5, there and back 40.4 p99 626.6 us
+two one after the other: there and back executor 4.0 p99 12.4, Tasks 4.2 p99 13.9, hand over Tasks 1.7 p99 4.4 us
+two each 4 ms: there and back executor 37.2 p99 847.3, Tasks 39.5 p99 961.5, hand over Tasks 5.7 p99 24.6 us
+## 3
+empty one after the other: hand over 0.4 p99 2.7, begins after 1.1 p99 8.7, there and back 1.3 p99 9.0 us
+empty each 4 ms: hand over 3.9 p99 28.7, begins after 37.7 p99 694.0, there and back 37.9 p99 694.2 us
+Tasks one after the other: hand over 0.5 p99 4.9, there and back 1.7 p99 16.9 us
+Tasks each 4 ms: hand over 6.0 p99 23.2, there and back 45.4 p99 632.5 us
+two one after the other: there and back executor 4.1 p99 12.4, Tasks 4.5 p99 13.7, hand over Tasks 1.7 p99 4.6 us
+two each 4 ms: there and back executor 35.2 p99 817.8, Tasks 36.9 p99 884.6, hand over Tasks 5.3 p99 27.0 us
+## 4
+empty one after the other: hand over 0.5 p99 2.7, begins after 1.1 p99 7.7, there and back 1.3 p99 8.1 us
+empty each 4 ms: hand over 3.9 p99 20.9, begins after 36.3 p99 892.9, there and back 36.5 p99 893.0 us
+Tasks one after the other: hand over 0.6 p99 5.5, there and back 1.6 p99 17.9 us
+Tasks each 4 ms: hand over 6.6 p99 36.9, there and back 40.6 p99 760.3 us
+two one after the other: there and back executor 3.9 p99 12.3, Tasks 4.3 p99 14.4, hand over Tasks 1.6 p99 4.2 us
+two each 4 ms: there and back executor 35.2 p99 804.0, Tasks 36.4 p99 850.9, hand over Tasks 5.7 p99 33.0 us
+## 5
+empty one after the other: hand over 0.4 p99 4.2, begins after 1.1 p99 11.8, there and back 1.3 p99 12.8 us
+empty each 4 ms: hand over 4.5 p99 23.2, begins after 35.2 p99 758.7, there and back 35.4 p99 758.9 us
+Tasks one after the other: hand over 0.6 p99 5.8, there and back 1.5 p99 19.4 us
+Tasks each 4 ms: hand over 4.8 p99 30.1, there and back 39.3 p99 705.3 us
+two one after the other: there and back executor 4.1 p99 13.6, Tasks 4.7 p99 17.1, hand over Tasks 1.7 p99 4.9 us
+two each 4 ms: there and back executor 36.4 p99 697.7, Tasks 40.4 p99 736.6, hand over Tasks 5.7 p99 28.6 us

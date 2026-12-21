@@ -1,11 +1,11 @@
 package dev.rjc.runtime.task;
 
 import dev.rjc.runtime.bridge.Lendable;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -29,13 +29,28 @@ import java.util.function.Consumer;
  * after the task. A task that uses shared memory it was not lent fails. Ordinary Java objects that the work refers to are
  * not checked.
  *
+ * <p>Tasks have no order among each other unless {@link #after} gives them one. Memory that a task has goes to another one only
+ * with such an order, so two tasks never use the same memory at once or in an order that nobody stated:
+ *
+ * <pre>{@code
+ * var moved = tasks.offer(frame, sparks, all -> all.scan(Sparks::step));
+ * var drawn = tasks.after(moved).offer(frame, picture, pixels -> ..., sparks);
+ * }</pre>
+ *
  * <p>Handing a task over costs its lender 10 to 30 microseconds, so work of less than about 50 is better done at once.
  *
  * <p>{@link #close} is for the end of the program or of a world, not for a frame: it waits for the tasks that run.
  */
 public final class Tasks implements AutoCloseable {
-    private final ArrayBlockingQueue<Runnable> waiting;
+    private static final Task<?>[] NONE = {};
+
+    private final LinkedBlockingQueue<Runnable> ready = new LinkedBlockingQueue<>();
     private final ThreadPoolExecutor threads;
+    /** Guards what follows, and the order between the tasks. No work runs under it. */
+    private final Object lock = new Object();
+    /** How many more tasks may wait. */
+    private int room;
+    private boolean closed;
 
     /** A task in the queue: Task itself has no public run. */
     static final class Entry implements Runnable {
@@ -47,7 +62,7 @@ public final class Tasks implements AutoCloseable {
 
         @Override
         public void run() {
-            task.run();
+            task.tasks.run(task);
         }
     }
 
@@ -62,11 +77,32 @@ public final class Tasks implements AutoCloseable {
         }
     }
 
-    /** Starts the threads. At most this many tasks wait for one of them; those that run do not count. */
+    /** Tasks that others come after: {@link Tasks#after}. */
+    public final class After {
+        private final Task<?>[] before;
+
+        private After(Task<?>[] before) {
+            this.before = before;
+        }
+
+        /**
+         * {@link Tasks#offer} for a task that begins when all the tasks named are {@link Task.State#DONE}. It may be lent memory
+         * that one of them has, and then uses it as that one leaves it. If one of them was refused, this one is too. If one fails or is
+         * cancelled, this one is cancelled, whether it was offered before that or later.
+         */
+        public <O extends Lendable> Task<O> offer(long version, O output, Consumer<? super O> work, Lendable... lent) {
+            return offerAfter(before, version, output, work, lent);
+        }
+    }
+
+    /**
+     * Starts the threads. At most this many tasks wait, for a thread or for the tasks before them; those that run do not
+     * count.
+     */
     public Tasks(int threads, int waiting) {
         if (threads < 1 || waiting < 1) throw new IllegalArgumentException(threads + " threads and room for " + waiting + " tasks");
-        this.waiting = new ArrayBlockingQueue<>(waiting);
-        this.threads = new ThreadPoolExecutor(threads, threads, 0, TimeUnit.SECONDS, this.waiting, loop -> new Worker(this, loop));
+        room = waiting;
+        this.threads = new ThreadPoolExecutor(threads, threads, 0, TimeUnit.SECONDS, ready, loop -> new Worker(this, loop));
         // Else the first offers would start them, on the thread that must not wait.
         this.threads.prestartAllCoreThreads();
     }
@@ -80,30 +116,122 @@ public final class Tasks implements AutoCloseable {
      * @param version any number that tells the lender what the result belongs to: {@link Task#version}
      */
     public <O extends Lendable> Task<O> offer(long version, O output, Consumer<? super O> work, Lendable... lent) {
+        return offerAfter(NONE, version, output, work, lent);
+    }
+
+    /**
+     * An order: what is offered to the result comes after all these tasks, which this thread has offered here. They may be
+     * finished or taken already. Since a task can only come after tasks that exist, no order goes in a circle.
+     */
+    public After after(Task<?>... before) {
+        for (Task<?> earlier : before) {
+            if (Objects.requireNonNull(earlier, "task").tasks != this) throw new IllegalArgumentException("a task of other Tasks");
+            earlier.requireLender();
+        }
+        return new After(before.clone());
+    }
+
+    private <O extends Lendable> Task<O> offerAfter(Task<?>[] before, long version, O output, Consumer<? super O> work, Lendable[] lent) {
         Objects.requireNonNull(output, "output");
         Objects.requireNonNull(work, "work");
         var all = new Lendable[lent.length + 1];
         all[0] = output;
         for (int index = 0; index < lent.length; index++) all[index + 1] = Objects.requireNonNull(lent[index], "lent");
         if (Thread.currentThread() instanceof Worker) throw new IllegalStateException("a task cannot offer tasks");
-        if (threads.isShutdown()) throw closed();
+        for (Task<?> earlier : before) earlier.requireLender();
         var task = new Task<O>(this, version, output, work, all);
-        task.lend();
-        try {
-            threads.execute(task.entry);
-        } catch (RejectedExecutionException full) {
-            task.refuse();
-            if (threads.isShutdown()) throw closed();
+        synchronized (lock) {
+            if (closed) throw new IllegalStateException("the tasks are closed");
+            for (Task<?> earlier : before) {
+                if (earlier.state == Task.State.REFUSED) {
+                    task.state = Task.State.REFUSED;
+                    return task;
+                }
+            }
+            task.lend(before, room > 0);
+            if (room == 0) {
+                task.state = Task.State.REFUSED;
+                return task;
+            }
+            room--;
+            for (Task<?> earlier : before) {
+                if (earlier.later == null) {
+                    if (earlier.state != Task.State.DONE) stop(task, earlier);
+                } else {
+                    earlier.later.add(task);
+                    task.open++;
+                }
+            }
+            if (task.open == 0) goNow(task);
         }
         return task;
     }
 
-    private static IllegalStateException closed() {
-        return new IllegalStateException("the tasks are closed");
+    /** The task will not run, because of one before it. */
+    private static void stop(Task<?> task, Task<?> earlier) {
+        if (task.stopped != null) return;
+        task.failure = earlier.failure;
+        task.stopped = earlier.state == Task.State.FAILED ? "a task before this one failed" : earlier.stopped;
     }
 
-    void forget(Task<?> task) {
-        waiting.remove(task.entry);
+    /** Under the lock: nothing before the task is open any more. It gets its turn, or ends here and is added to the finished ones. */
+    private void go(Task<?> task, ArrayDeque<Task<?>> finished) {
+        if (closed && task.stopped == null) task.stopped = "the tasks were closed before this one began";
+        if (task.stopped == null) {
+            threads.execute(task.entry);
+        } else {
+            room++;
+            task.state = Task.State.CANCELLED;
+            finished.add(task);
+        }
+    }
+
+    private void goNow(Task<?> task) {
+        var finished = new ArrayDeque<Task<?>>(4);
+        go(task, finished);
+        settle(finished);
+    }
+
+    /** Under the lock: tells the tasks that come after the finished ones. A list and no recursion, because the chain may be long. */
+    private void settle(ArrayDeque<Task<?>> finished) {
+        while (!finished.isEmpty()) {
+            Task<?> task = finished.remove();
+            List<Task<?>> later = task.later;
+            task.later = null;
+            for (Task<?> next : later) {
+                if (task.state != Task.State.DONE) stop(next, task);
+                if (--next.open == 0) go(next, finished);
+            }
+        }
+    }
+
+    private void run(Task<?> task) {
+        synchronized (lock) {
+            // Cancelled between the queue and here.
+            if (task.state != Task.State.WAITING) return;
+            room++;
+            task.state = Task.State.RUNNING;
+        }
+        Throwable thrown = task.work();
+        synchronized (lock) {
+            task.failure = thrown;
+            task.state = thrown == null ? Task.State.DONE : Task.State.FAILED;
+            var finished = new ArrayDeque<Task<?>>();
+            finished.add(task);
+            settle(finished);
+        }
+    }
+
+    boolean cancel(Task<?> task) {
+        synchronized (lock) {
+            if (task.state != Task.State.WAITING) return false;
+            if (task.stopped == null) task.stopped = "the task or one before it was cancelled";
+            if (task.open == 0) {
+                ready.remove(task.entry);
+                goNow(task);
+            }
+            return true;
+        }
     }
 
     /**
@@ -114,10 +242,14 @@ public final class Tasks implements AutoCloseable {
     public void close() {
         Thread now = Thread.currentThread();
         if (now instanceof Worker && ((Worker) now).tasks == this) throw new IllegalStateException("a task cannot close the tasks it is one of");
-        threads.shutdown();
-        List<Runnable> never = new ArrayList<>();
-        waiting.drainTo(never);
-        for (Runnable entry : never) ((Entry) entry).task.end();
+        synchronized (lock) {
+            closed = true;
+            threads.shutdown();
+            List<Runnable> never = new ArrayList<>();
+            ready.drainTo(never);
+            // The tasks that come after these, or after those that run, end with them.
+            for (Runnable entry : never) goNow(((Entry) entry).task);
+        }
         boolean interrupted = false;
         while (true) {
             try {

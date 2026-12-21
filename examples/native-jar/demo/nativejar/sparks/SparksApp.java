@@ -72,6 +72,7 @@ public final class SparksApp {
             }
             one.sparks.scan(all -> Sparks.draw(all, pixels, 320, 200));
             drawInBackground(one, pixels);
+            moveAndDrawInBackground(one, many);
             int lit = 0;
             long colors = 0;
             for (int i = 0; i < pixels.length(); i++) {
@@ -93,6 +94,24 @@ public final class SparksApp {
                 drawing.take();
                 for (int i = 0; i < expected.length(); i++) {
                     if (!expected.get(i).equals(picture.get(i))) throw new AssertionError("pixel " + i);
+                }
+            }
+        }
+    }
+
+    /** One task moves the sparks and the next one draws them; the other fountain does the same here. */
+    private static void moveAndDrawInBackground(Fountain there, Fountain here) {
+        try (var picture = SharedArray.of(int.class, 320 * 200); var expected = SharedArray.of(int.class, 320 * 200); var tasks = new Tasks(2, 4)) {
+            for (int frame = 0; frame < 20; frame++) {
+                var moved = tasks.offer(frame, there.sparks, sparks -> sparks.scan(all -> Sparks.step(all, TIME)));
+                var drawn = tasks.after(moved).offer(frame, picture,
+                        pixels -> there.sparks.scan(all -> Sparks.draw(all, pixels, 320, 200)), there.sparks);
+                here.sparks.scan(all -> Sparks.step(all, TIME));
+                here.sparks.scan(all -> Sparks.draw(all, expected, 320, 200));
+                while (!drawn.finished()) Thread.yield();
+                drawn.take();
+                for (int i = 0; i < expected.length(); i++) {
+                    if (!expected.get(i).equals(picture.get(i))) throw new AssertionError("frame " + frame + ", pixel " + i);
                 }
             }
         }

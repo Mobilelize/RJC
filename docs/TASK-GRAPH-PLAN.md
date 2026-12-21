@@ -1,7 +1,7 @@
 # Task graph: work beside the frame, in a known order
 
 Added 2026-12-21. Part 1 is the working plan. Parts 2 and 3 are the owner's two texts, unchanged but for the level of their
-headings. Where they differ, part 1 holds (D-2026-12-21-04 to -06). Steps 1 and 2 are done; other names are provisional.
+headings. Where they differ, part 1 holds (D-2026-12-21-04 to -07). Steps 1 to 3 are done; other names are provisional.
 
 # Part 1: working plan
 
@@ -31,7 +31,8 @@ show to be safe. Not a goal: work that is certain to be done at a given time. No
 | What native code does | `@Guarantee` and its report ([GUARANTEES](GUARANTEES.md)): `NO_BLOCKING`, `NO_IO`, `NO_LOCKING`, `NO_ALLOCATION` and more |
 | A limit on native memory | `rjc.native.memoryBudgetBytes`, 64 MB unless set |
 
-Since step 2 also a bounded queue that refuses, and results with a version. Missing: order between tasks, an access check across tasks, a timeline.
+Since steps 2 and 3 also a bounded queue that refuses, results with a version, and order between tasks. Missing: tasks that read the same
+memory at once, a timeline.
 
 ## Decisions where the two texts differ or leave it open
 
@@ -69,10 +70,10 @@ try (var tasks = new Tasks(2, 8)) {                                   // 2 threa
    If the drawing never pays at 100,000 or fewer, choose another job before step 2.
 2. [x] **One task, one result** (`Tasks`, `Task`, D-2026-12-21-06). Inputs lent or copied. A bounded queue, `offer` that refuses, a result that belongs to the task and then to the owner thread, a version, `close`.
    Tests: full queue, a task that fails, a late result after `close`, use from the wrong thread, memory freed once, also on Java 8.
-3. [ ] **Order.** Typed inputs from other tasks, and a stated order for side effects. A task enters the queue only when its inputs are done, so no
+3. [x] **Order** (`Tasks.after`, D-2026-12-21-07). Typed inputs from other tasks, and a stated order for side effects. A task enters the queue only when its inputs are done, so no
    thread waits inside one. A failure or cancellation reaches the tasks after it. Random graphs against a serial run.
-4. [ ] **Access.** Each task states the whole arrays or stores it reads and writes. A conflict without an order is refused when the graph is made; the
-   owner checks of shared memory stay as a second net.
+4. [ ] **Access.** Each task states the whole arrays or stores it reads and those it writes. Tasks that only read the same memory may run at once. A conflict without
+   an order is refused when the task is offered: done in step 3 for memory that counts as written. The owner checks of shared memory stay as a second net.
 5. [ ] **The sparks in the background,** with the last picture kept while a new one is made. The same kernel three ways: on the frame's thread, with a plain Java
    executor, with this library. Median, p95 and p99 of the frame, waiting time, age of the picture, bytes copied, memory; also with a slow worker and
    a full queue. If there is no repeatable gain over the frame's thread, or a clear loss against the plain executor, that is recorded and the library stays an experiment.

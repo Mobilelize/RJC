@@ -207,6 +207,15 @@ if (drawing.refused()) skipped++;                                   // no room: 
 if (drawing.finished()) show(drawing.take());                       // in a later frame: sparks and picture are back
 ```
 
+A task that uses what another one wrote comes after it, and enters the queue only when that one is done:
+
+```java
+var moved = tasks.offer(frame, sparks, store -> store.scan(all -> Sparks.step(all, time)));
+var drawn = tasks.after(moved).offer(frame, picture, pixels -> sparks.scan(all -> Sparks.draw(all, pixels, 320, 200)), sparks);
+```
+
+Without `after(moved)` the second offer fails, because `sparks` is with the first task. `drawn.take()` gives both back. If `moved` fails, `drawn` is cancelled.
+
 Until `take`, only the task can use `picture` and `sparks`. It pays for work of about 50 microseconds and more. Close `tasks` before the memory it is lent.
 
 **Things that come and go.** A `SharedStore` gives each element an `Id` that stays good wherever the element moves:
