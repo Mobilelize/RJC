@@ -1,5 +1,44 @@
 # Exploratory benchmark results
 
+## Collections (2026-12-21)
+
+[`CollectionKernels`](../benchmarks/current/demo/bench/CollectionKernels.java): one call makes a collection of `int`, uses it and ends it.
+ns for each number, the median of three processes (each the median of its rounds, after a warm-up); one thread, machine as below.
+Java's collections hold boxed numbers (`ArrayList`, `ArrayDeque`, `LinkedList`, `PriorityQueue`, `HashMap`, `TreeMap`). "RJC on the JVM" is the
+same source as "Native", compiled by javac. "Rust" is [the same work by hand](../benchmarks/current/demo/bench/collections.rs). All forms gave equal results.
+
+| Work | Count | Java | RJC on the JVM | Native | Rust |
+|---|---:|---:|---:|---:|---:|
+| Vec: append, read all | 100 | 4.2 | 2.7 | 2.9 | 3.0 |
+| | 10,000 | 3.0 | 2.2 | 1.1 | 1.1 |
+| | 1,000,000 | 5.5 | 1.6 | 1.9 | 2.0 |
+| VecDeque: queue of 1,000 | 100 | 4.2 | 3.8 | 3.4 | 2.9 |
+| | 10,000 | 3.3 | 1.8 | 1.7 | 1.2 |
+| | 1,000,000 | 5.0 | 1.7 | 1.8 | 1.2 |
+| LinkedList: queue of 1,000 | 100 | 1.9 | 1.8 | 28.1 | 28.0 |
+| | 10,000 | 5.7 | 3.6 | 25.4 | 25.5 |
+| | 1,000,000 | 6.1 | 3.6 | 26.2 | 25.9 |
+| BinaryHeap: push all, pop all | 100 | 18.9 | 10.2 | 15.6 | 16.2 |
+| | 10,000 | 93.7 | 50.7 | 18.7 | 18.7 |
+| | 1,000,000 | 345 | 83.5 | 60.8 | 64.2 |
+| HashMap: insert all, look up as many | 100 | 12.2 | 14.5 | 28.2 | 22.6 |
+| | 10,000 | 23.2 | 31.2 | 27.9 | 34.9 |
+| | 1,000,000 | 167 | 204 | 90.1 | 95.0 |
+| BTreeMap: insert all, look up as many | 100 | 19.3 | 27.6 | 20.4 | 19.4 |
+| | 10,000 | 131 | 216 | 87.7 | 88.4 |
+| | 1,000,000 | 894 | 996 | 256 | 343 |
+
+- **Negative results:** the native linked list takes 4 to 15 times as long as Java's, and a native HashMap of 100 more than twice as long.
+  At 10,000 it is 1.2 times as long. Handwritten Rust has the same two weaknesses, so they are not the translation's.
+- The list's cause is the memory allocator: one `Box` of the size of a node made and ended costs 25 ns by itself. The small map's is in part
+  Rust's default hash, SipHash: with a multiplication instead, handwritten Rust took 15 ns, not 24, at 100, and 21-23, not 42, at 10,000.
+- Native code is within 1.25 times of handwritten Rust, but for the VecDeque from 10,000 on: about 1.5 times. Not explained.
+- On the JVM, RJC's HashMap and BTreeMap are 1.1 to 1.6 times as slow as Java's; they wrap those and box the key. The others are faster than Java's.
+- The BTreeMap and HashMap of a million varied much between processes (native 254-360 and 87-114, Rust 256-352 and 90-111).
+- Not measured: memory, garbage collection apart from the time, other processors and systems, values larger than a `long`.
+
+Raw output: `collections-java25.txt` in [results](../benchmarks/results/2026-12-21/).
+
 ## Elements that refer to others (2026-12-20)
 
 [`ChasersApp`](../examples/native-jar/demo/nativejar/records/ChasersApp.java) with `<objects|columns|rows> <count>`: each of them moves

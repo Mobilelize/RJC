@@ -294,6 +294,7 @@ No `unsafe` to satisfy the borrow checker.
 | 2026-12-20 | Shared storage: elements that refer to others | Done, limits listed | `store.key(id)` in a `long` field; `scan((all, ids) -> ...)` with `SharedIds.row` and `key` in native code. D-2026-12-20-09. |
 | 2026-12-20 | Shared storage: a read-only view of columns | Done, limits listed | `SharedColumns.view()`: many threads read all, each writes its part. D-2026-12-20-10. |
 | 2026-12-20 | B04: `as_deref`, `as_deref_mut` of Option and Result | Done on the JVM | The caller passes the deref, as Rust's body applies it; 8 cases against rustc. Native form left. D-2026-12-20-11. |
+| 2026-12-21 | S10: collections, native vs Java | Measured | Native equals handwritten Rust but for VecDeque; large heaps and maps 1.9 to 5.7 times as fast as Java; linked lists and small hash maps slower. BENCHMARK-RESULTS. |
 | 2026-12-21 | B03: generic `HashMap<K, V>`, `BTreeMap<K, V>` | Done on the JVM | Any key; the held key is returned; two defects of the generic sets fixed; 23 cases against rustc. D-2026-12-21-01. |
 | 2026-12-20 | B03: generic `HashSet<T>`, `BTreeSet<T>` | Done on the JVM | Sets of Strings, tuples, Options, records; Rust's order and capacity; 20 cases against rustc. D-2026-12-20-14. |
 | 2026-12-20 | B03: MaybeUninit, Waker, Context, Wake; Cow rule | Done on the JVM | Safe functions only; Box/Rc/Arc new_uninit, Box::write; Cow translates as the owned value (P12). 18 cases against rustc. D-2026-12-20-13. |
