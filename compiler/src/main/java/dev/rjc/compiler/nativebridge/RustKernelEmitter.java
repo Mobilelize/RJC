@@ -631,6 +631,14 @@ public final class RustKernelEmitter {
                     }
                 }
             }
+            // The maps' hasher is a type that a local may name without a call.
+            // Without a FastState it is Rust's own: a choice for each hash makes those maps slower.
+            boolean fast = generated.indexOf("RjcFastState") >= 0;
+            if (fast || generated.indexOf("RjcHash") >= 0) {
+                for (var intrinsic : RustIntrinsic.values()) {
+                    if (intrinsic.javaName.equals(fast ? "<state>" : "<plain>")) generated.append(intrinsic.rustSource);
+                }
+            }
             JavaLibrary.write(generated, called);
             FormatTexts.write(generated, called);
             SharedSlices.write(generated, called);

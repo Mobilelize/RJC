@@ -26,6 +26,7 @@ import generate_deque as deque
 import generate_disjoint
 import generate_families as families
 import generate_shrink
+import generate_state
 import generate_slice
 import generate_walks as walks
 import generate_vec
@@ -250,7 +251,7 @@ BORROWED = "Rust takes any borrowed form Q of the key; here the key type itself"
 SET_ADAPTED = {**{name: BORROWED for name in ("contains", "get", "remove", "take")},
                **{name: "the other set is a HashSet of the same element type with the default hasher: this class"
                   for name in ("is_disjoint", "is_subset", "is_superset")},
-               "new": "RandomState is the only hasher", "with_capacity": "RandomState is the only hasher",
+               "new": "the hasher is no part of the Java type: here RandomState", "with_capacity": "the hasher is no part of the Java type: here RandomState",
                "drain": "the allocator is the global one: Drain has no allocator parameter here",
                "try_reserve": "a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it",
                "extract_if": "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type",
@@ -261,18 +262,17 @@ SET_ADAPTED = {**{name: BORROWED for name in ("contains", "get", "remove", "take
 MAP_ENTRY_SIZE = 16
 MAP_ADAPTED = {**{name: BORROWED for name in ("get", "get_key_value", "contains_key", "remove", "remove_entry")},
                "get_mut": BORROWED,
-               "new": "RandomState is the only hasher",
-               "with_capacity": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
+               "new": "the hasher is no part of the Java type: here RandomState",
+               "with_capacity": "the hasher is no part of the Java type: here RandomState; a static method of a class generic in V declares V itself",
                "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty",
                "try_reserve": "a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; "
                               "a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it"}
 NOT_PROVIDED = {
-    **{name: "a hasher other than RandomState" for name in ("with_hasher", "with_capacity_and_hasher")},
     "get_disjoint_mut": "an array of N borrowed keys: arrays of references have no rule yet",
     "get_disjoint_unchecked_mut": "unsafe",
 }
 # Not provided yet: name -> what it waits for (written into each class's @Rust(missing)).
-MISSING = {"#hasher": "returns the BuildHasher; RandomState has no Java class"}
+MISSING = {"#hasher": "the hasher is no part of the Java type, and only native code hashes with it"}
 STATES = [(0, 0, []), (0, 0, [5]), (2, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (16, 0, [3, 1, 2, 8, 6])]
 
 
@@ -426,7 +426,7 @@ import dev.rjc.upstream.Rust;
 import java.util.function.Predicate;
 
 /**
- * Rust's {{@code HashSet<{t.rust}>}} with the default hasher: an unordered set of {{@code {t.carrier}}}. Java
+ * Rust's {{@code HashSet<{t.rust}>}}: an unordered set of {{@code {t.carrier}}}. Java
  * generics cannot hold a primitive, so each element type has its own class.
  *
  * <p>The capacity follows hashbrown's tables (x86_64 group width); after a removal Rust may keep a
@@ -449,7 +449,7 @@ public final class {name}{walks.into_clause("HashSet", t)} {{
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group if member.java())}}}
+{chr(10).join(member.java() for member in group if member.java())}{generate_state.members("HashSet", t)}}}
 """
 
 
@@ -466,7 +466,7 @@ import dev.rjc.upstream.Rust;
 import java.util.function.BiPredicate;
 
 /**
- * Rust's {{@code HashMap<{t.rust}, V>}} with the default hasher: an unordered map from {{@code {t.carrier}}}
+ * Rust's {{@code HashMap<{t.rust}, V>}}: an unordered map from {{@code {t.carrier}}}
  * keys to values of any class. Java generics cannot hold a primitive key, so each key type has its
  * own class; the value is the type parameter.
  *
@@ -503,7 +503,7 @@ public final class {name}<V>{walks.into_clause("HashMap", t)} {{
         return text.append('}}').toString();
     }}
 
-{chr(10).join(member.java() for member in group if member.java())}{generate_disjoint.map_members(t)}}}
+{chr(10).join(member.java() for member in group if member.java())}{generate_disjoint.map_members(t)}{generate_state.members("HashMap", t)}}}
 """
 
 

@@ -111,6 +111,7 @@ final class RustRegionSource {
                 QUIET.call_once(|| std::panic::set_hook(Box::new(|_| {})));
                 match std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)) {
                     Ok(result) => result,
+                    Err(payload) if payload.is::<RjcRefused>() => Err(RJC_REFUSED.take().unwrap_or(JavaFault::Panic)),
                     Err(payload) => Err(payload.downcast::<JavaFault>().map_or(JavaFault::Panic, |fault| *fault)),
                 }
             }
@@ -128,6 +129,21 @@ final class RustRegionSource {
                     Err(fault) => std::panic::resume_unwind(Box::new(fault)),
                 }
             }
+
+            /**
+             * A refused allocation that unwinds to __rjc_guard, from a function whose loop must have no other
+             * way out: a return of the fault can make a queue's loop a third slower (docs/BENCHMARK-RESULTS.md). There may
+             * be no memory left, so the fault is kept for the thread and the payload has no size, which allocates nothing.
+             */
+            #[allow(dead_code)]
+            #[cold]
+            #[inline(never)]
+            fn __rjc_refuse(fault: JavaFault) -> ! {
+                RJC_REFUSED.set(Some(fault));
+                std::panic::resume_unwind(Box::new(RjcRefused))
+            }
+            struct RjcRefused;
+            thread_local! { static RJC_REFUSED: std::cell::Cell<Option<JavaFault>> = const { std::cell::Cell::new(None) }; }
 
             /**
              * Reserves room before a Vec function that would otherwise allocate inside std, where a

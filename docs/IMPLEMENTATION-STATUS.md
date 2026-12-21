@@ -19,6 +19,7 @@ Updated: 2026-12-20
 ### Native maps of owned values (2026-12-19)
 
 HashMap and BTreeMap hold vectors, Strings, sets and maps in native code. Example: `MapsOfValues`. Their iterators lend the values. The limits are in D-2026-12-19-03 and -04.
+`withHasher(new FastState())` makes a map or set with a faster hasher (D-2026-12-21-02).
 
 ### Whole values copied, compared and ordered (2026-12-19)
 

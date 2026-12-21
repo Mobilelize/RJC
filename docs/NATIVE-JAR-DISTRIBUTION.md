@@ -130,6 +130,7 @@ executable explicitly. Any stable release from the minimum in
 provisioning of the compiler and requested standard libraries. Normal builds
 locate installed tools. The platform linker and SDK are still required. For
 a custom linker, set `RJC_LINKER_<UPPERCASE_TRIPLE_WITH_UNDERSCORES>`.
+`RJC_CODEGEN_UNITS=1` compiles a library as one part: longer builds, some loops faster and some slower; measure it.
 Provisioning and Gradle offline mode are mutually exclusive.
 
 The JAR needs JDK 22 or newer. It embeds the generated bindings and runtime

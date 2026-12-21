@@ -305,15 +305,24 @@ MAP_RESULTS = (None, "Self", "usize", "bool", "Option<V>", "Option<&V>", "Option
 # reserve; with_capacity and split_off allocate their deque inside std, so here it is reserved
 # exactly first, as with_capacity_in does; split_off's drain panics for an `at` past the end, as
 # Rust's assert does.
+# push_back and push_front test for a full deque themselves and tell rustc that there is room after it: with the usual
+# reserve and its return of a fault, or without the hint, LLVM makes the wrap of an index in std a conditional move, on
+# which the next index waits. Compiled as one part (RJC_CODEGEN_UNITS=1) a queue's loop then takes 1.6 ns for each number
+# and not 1.2; with rustc's own 16 parts it takes 1.6 either way (docs/BENCHMARK-RESULTS.md).
+PUSH = ("if a0.len() == a0.capacity() {{ __rjc_grow_deque(a0); }}\n"
+        "    // SAFETY: the deque was not full, or __rjc_grow_deque returned: try_reserve(1) gave room for one more.\n"
+        "    unsafe {{ core::hint::assert_unchecked(a0.len() < a0.capacity()) }};\n"
+        "    __rjc_catch(move || a0.{call}(a1 as {{T}}))")
 NATIVE_FORMS = {
     DEQUE: NativeForm(
         "std::collections::VecDeque",
-        {"push_back": ("1", False), "push_front": ("1", False), "insert": ("1", False),
+        {"insert": ("1", False),
          "reserve": ("a1 as usize", False), "reserve_exact": ("a1 as usize", True),
          "resize": ("(a1 as usize).saturating_sub(a0.len())", False), "append": ("a1.len()", False),
          # resize_with extends from repeat_with(..).take(n), whose size hint reserves n, as resize does.
          "resize_with": ("(a1 as usize).saturating_sub(a0.len())", False)},
-        {"with_capacity": "let mut deque = std::collections::VecDeque::new();\n"
+        {"push_back": PUSH.format(call="push_back"), "push_front": PUSH.format(call="push_front"),
+         "with_capacity": "let mut deque = std::collections::VecDeque::new();\n"
                           "    __rjc_reserved::<{T}>(0, a0 as usize, deque.try_reserve_exact(a0 as usize))?;\n    Ok(deque)",
          "split_off": "let mut tail = std::collections::VecDeque::new();\n    let length = a0.len().saturating_sub(a1 as usize);\n"
                       "    __rjc_reserved::<{T}>(0, length, tail.try_reserve_exact(length))?;\n"

@@ -36,9 +36,9 @@ import dev.rjc.runtime.support.HashTables;
  * library's values. The maps of primitive keys are their own classes, such as {@code HashMapI32}.
  */
 @Rust(value = {"std::collections::HashMap", "impl core::clone::Clone for std::collections::HashMap<K, V, S, A>", "impl core::cmp::PartialEq for std::collections::HashMap<K, V, S, A>", "impl core::cmp::Eq for std::collections::HashMap<K, V, S, A>", "impl core::default::Default for std::collections::HashMap<K, V, S>", "impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>"},
-      missing = {"#with_hasher: a hasher other than RandomState",
-                 "#with_capacity_and_hasher: a hasher other than RandomState",
-                 "#hasher: a hasher other than RandomState",
+      missing = {"#with_hasher: the class has no native form, and on the JVM the hasher is not used",
+                 "#with_capacity_and_hasher: the class has no native form, and on the JVM the hasher is not used",
+                 "#hasher: the class has no native form, and on the JVM the hasher is not used",
                  "#try_reserve: its error reports the table's layout, which needs Rust's size of the entry",
                  "#get_disjoint_mut: an array of N borrowed keys: arrays of references have no rule yet"})
 public final class HashMap<K, V> implements IntoIterator<Tuple2<K, V>, HashMapIntoIter<K, V>>, dev.rjc.runtime.support.RustEq<HashMap<K, V>>, Counted {

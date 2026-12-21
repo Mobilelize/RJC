@@ -151,15 +151,27 @@ def typed(code):
 
 
 MEM_NATIVE = (
-    ("Mem", "sizeOf", 1, False, ["T: RjcLayout"], [TYPE], "i64", typed("core::mem::size_of::<T>() as i64"), False),
+    ("Mem", "sizeOf", 1, False, ["T: RjcLayout"], [TYPE], "i64", typed("T::array(1).unwrap_or_else(|_| unreachable!()).size() as i64"), False),
     ("Mem", "alignOf", 1, False, ["T: RjcLayout"], [TYPE], "i64", typed("core::mem::align_of::<T>() as i64"), False),
-    ("Mem", "sizeOfVal", 1, False, ["T: RjcLayout + ?Sized"], [HELD], "i64", typed("core::mem::size_of_val(a0) as i64"), False),
+    ("Mem", "sizeOfVal", 1, False, ["T: RjcLayout + ?Sized"], [HELD], "i64", typed("T::layout_of(a0).size() as i64"), False),
     ("Mem", "alignOfVal", 1, False, ["T: RjcLayout + ?Sized"], [HELD], "i64", typed("core::mem::align_of_val(a0) as i64"), False),
     ("Mem", "needsDrop", 1, False, ["T: RjcLayout"], [TYPE], "bool", typed("core::mem::needs_drop::<T>()"), False),
 )
-TRAIT = ("/// The types whose layout the JVM knows too.\ntrait RjcLayout { fn known(_: Option<&Self>) {} }\n"
+
+
+def hashed(rust):
+    """Native code holds a map with its choice of a hasher (generate_state.py); its layout is said to be that of Rust's type."""
+    if "collections::Hash" not in rust:
+        return ""
+    own = "/* std */" + rust
+    return (f" fn layout_of(_: &Self) -> core::alloc::Layout {{ core::alloc::Layout::new::<{own}>() }} "
+            f"fn array(count: usize) -> Result<core::alloc::Layout, core::alloc::LayoutError> {{ core::alloc::Layout::array::<{own}>(count) }} ")
+
+
+TRAIT = ("/// The types whose layout the JVM knows too.\ntrait RjcLayout {\n    fn known(_: Option<&Self>) {}\n    fn layout_of(value: &Self) -> core::alloc::Layout { core::alloc::Layout::for_value(value) }\n"
+         "    fn array(count: usize) -> Result<core::alloc::Layout, core::alloc::LayoutError> where Self: Sized { core::alloc::Layout::array::<Self>(count) }\n}\n"
          "impl RjcLayout for str {}\nimpl<T: RjcLayout> RjcLayout for [T] {}\n"
-         + "".join(f"impl{f'<{generics}>' if generics else ''} RjcLayout for {rust} {{}}\n" for _, rust, _, _, _, generics in KNOWN))
+         + "".join(f"impl{f'<{generics}>' if generics else ''} RjcLayout for {rust} {{{hashed(rust)}}}\n" for _, rust, _, _, _, generics in KNOWN))
 
 
 # ---- the classes -------------------------------------------------------------------------------------------
@@ -288,16 +300,16 @@ def native_rows():
         rows.append(families.Row(f"dev.rjc.rust.{java}", name, len(inputs) - receiver, receiver, False, rust,
                                  families.wrapper(rust, list(generics), inputs, result, code, False)))
 
-    add("Layout", "<init>", [TYPE], LAYOUT, typed(f"{LAYOUT}::new::<T>()"), False, ["T: RjcLayout"])
+    add("Layout", "<init>", [TYPE], LAYOUT, typed("T::array(1).unwrap_or_else(|_| unreachable!())"), False, ["T: RjcLayout"])
     add("Layout", "fromSizeAlign", ["a0: i64", "a1: i64"], made, f"{LAYOUT}::from_size_align(a0 as usize, a1 as usize)", False)
     add("Layout", "size", [own], "i64", "a0.size() as i64")
     add("Layout", "align", [own], "i64", "a0.align() as i64")
-    add("Layout", "forValue", [HELD], LAYOUT, typed(f"{LAYOUT}::for_value(a0)"), False, ["T: RjcLayout + ?Sized"])
+    add("Layout", "forValue", [HELD], LAYOUT, typed("T::layout_of(a0)"), False, ["T: RjcLayout + ?Sized"])
     add("Layout", "alignTo", [own, "a1: i64"], made, "a0.align_to(a1 as usize)")
     add("Layout", "padToAlign", [own], LAYOUT, "a0.pad_to_align()")
     add("Layout", "extend", [own, f"a1: {LAYOUT}"], f"core::result::Result<({LAYOUT}, i64), {ERROR}>",
         "a0.extend(a1).map(|(whole, offset)| (whole, offset as i64))")
-    add("Layout", "array", [TYPE, "a1: i64"], made, typed(f"{LAYOUT}::array::<T>(a1 as usize)"), False, ["T: RjcLayout"])
+    add("Layout", "array", [TYPE, "a1: i64"], made, typed("T::array(a1 as usize)"), False, ["T: RjcLayout"])
     add("Layout", "clone", [own], LAYOUT, "a0")
     add("Layout", "eq", [own, f"a1: {LAYOUT}"], "bool", "a0 == a1")
     add("LayoutError", "clone", [f"a0: &{ERROR}"], ERROR, "a0.clone()")

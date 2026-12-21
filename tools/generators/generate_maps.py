@@ -194,7 +194,7 @@ import java.util.function.BiPredicate;
 
 def hash_class(items):
     impls = families.impl_ids(items, HASH, ("core::clone::Clone", "core::cmp::PartialEq", "core::cmp::Eq", "core::default::Default", "core::iter::IntoIterator"))
-    missing = {f"#{name}": "a hasher other than RandomState" for name in ("with_hasher", "with_capacity_and_hasher", "hasher")}
+    missing = {f"#{name}": "the class has no native form, and on the JVM the hasher is not used" for name in ("with_hasher", "with_capacity_and_hasher", "hasher")}
     missing["#try_reserve"] = "its error reports the table's layout, which needs Rust's size of the entry"
     missing["#get_disjoint_mut"] = generate_hash.NOT_PROVIDED["get_disjoint_mut"]
     return f"""{families.HEADER}package dev.rjc.rust;

@@ -28,9 +28,9 @@ import java.util.function.Predicate;
  * for the library's values. The sets of primitive elements are their own classes, such as {@code HashSetI32}.
  */
 @Rust(value = {"std::collections::HashSet", "impl core::clone::Clone for std::collections::HashSet<T, S, A>", "impl core::cmp::PartialEq for std::collections::HashSet<T, S, A>", "impl core::cmp::Eq for std::collections::HashSet<T, S, A>", "impl core::default::Default for std::collections::HashSet<T, S>", "impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>"},
-      missing = {"#with_hasher: a hasher other than RandomState",
-                 "#with_capacity_and_hasher: a hasher other than RandomState",
-                 "#hasher: a hasher other than RandomState",
+      missing = {"#with_hasher: the class has no native form, and on the JVM the hasher is not used",
+                 "#with_capacity_and_hasher: the class has no native form, and on the JVM the hasher is not used",
+                 "#hasher: the class has no native form, and on the JVM the hasher is not used",
                  "#try_reserve: its error reports the table's layout, which needs Rust's size of the element",
                  "#extract_if: not yet for the generic set"})
 public final class HashSet<T> implements IntoIterator<T, HashSetIntoIter<T>>, dev.rjc.runtime.support.RustEq<HashSet<T>>, Counted {

@@ -3924,11 +3924,13 @@ NATIVE_TYPES.update({f"dev.rjc.rust.Tuple{length}": ((f"({', '.join(f'{{{index}}
 
 
 def table(rows, classes, types, probed):
+    import generate_state
     owners = sorted({row.java_class for row in rows})
     # javac infers the types of nested generic calls together: with the types
     # named the compiler module compiles in 6 s instead of 33 s (343 entries).
     types = "".join(f'        Map.<String, String[]>entry("{java}", new String[] {{"{rust}", {java_string(initial)}, "{access}"}}),\n'
-                    for java, (rust, initial, access) in {**NATIVE_TYPES, **dict(types)}.items())
+                    for java, (rust, initial, access) in ((name, (generate_state.native(rust), generate_state.native(initial), access))
+                                                       for name, (rust, initial, access) in {**NATIVE_TYPES, **dict(types)}.items()))
     quoted = lambda names: ", ".join(f'"{name}"' for name in names)
     return f"""{HEADER}package dev.rjc.compiler.nativebridge;
 
@@ -4605,6 +4607,7 @@ fn __rjc_range(range: (std::ops::Bound<usize>, std::ops::Bound<usize>), length: 
     let start = match range.0 { std::ops::Bound::Included(start) => start, std::ops::Bound::Excluded(start) => start.checked_add(1)?, std::ops::Bound::Unbounded => 0 };
     if start > end || end > length { None } else { Some((start, end)) }
 }
+fn __rjc_refuse(_: JavaFault) -> ! { panic!() }
 fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
     let result = if exact { string.try_reserve_exact(additional) } else { string.try_reserve(additional) };
     result.map_err(|_| JavaFault::Panic)
@@ -4641,7 +4644,7 @@ def order_unsigned_ends(files):
 
 def check_wrappers(rustc, rows):
     """The Rust functions native code calls must compile as written."""
-    text = WRAPPER_PRELUDE + "".join(row.source for row in rows)
+    text = WRAPPER_PRELUDE + "".join(row.source for row in rows if row.java_name != "<plain>")     # the same names as <state>
     flags = ["--edition=2021", "--crate-type=lib", "--emit=metadata", "-D", "warnings"]
     key = cache_key(rustc, "check", flags, text)
     if USE_CACHE and cached(key) is not None:
@@ -4859,7 +4862,8 @@ def main():
         import generate_waker
         import generate_sets
         import generate_maps
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back, generate_traits_cases, generate_clone_cases, generate_hashing, generate_pin, generate_uninit, generate_waker, generate_sets, generate_maps)]
+        import generate_state
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back, generate_traits_cases, generate_clone_cases, generate_hashing, generate_pin, generate_uninit, generate_waker, generate_sets, generate_maps, generate_state)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
@@ -4925,6 +4929,8 @@ def main():
         import generate_traits
         rows += generate_traits.complete(expected, rows, {java.rsplit(".", 1)[-1]: native[0] for java, native in
                                                           deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + (("RustString", ("String", "", "")),)}, items)
+        for row in rows:
+            row.source = generate_state.native(row.source)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types["Char"] = CHAR

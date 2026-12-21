@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-65 leads from 61 decisions.
+66 leads from 62 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-21-02 (`FastState`: a faster hasher for native maps) Limits: the JVM's maps accept a hasher and do not use it. The generic `HashMap<K, V>` and `HashSet<T>` have no `withHasher`, no class has `hasher()`, and a hasher of the program's own is not possible. `Mem.sizeOf` and `Layout` give the size of Rust's type (48), where a map in a library with `FastState` takes 56.
 - [ ] L D-2026-12-21-01 (Generic maps: `HashMap<K, V>` and `BTreeMap<K, V>` of any key) Limits: JVM only. As in the maps with primitive keys, `clear`, `retain`, `append` and replacing a value do not end the values they drop, where Rust does (an `Rc` in them keeps its count); `Mem.drop` of the whole collection does. Not here: `try_reserve` of the HashMap, other hashers, `get_disjoint_mut`.
 - [ ] L D-2026-12-20-14 (Generic sets: `HashSet<T>` and `BTreeSet<T>` of any element) Not here: `try_reserve` (its error reports Rust's layout, which needs the element's size), `with_hasher` and the other hashers, `extract_if` and `range` of the generic forms.
 - [ ] L D-2026-12-20-14 (Generic sets: `HashSet<T>` and `BTreeSet<T>` of any element) Limits: JVM only.

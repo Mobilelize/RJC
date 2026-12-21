@@ -17,8 +17,8 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 
 ## Totals
 
-- Rust 1.94.1 functions: 19898. Done 3598, open 757, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
-- Stable on every target: 4196. With a Java signature today: 3472; of those native-ready 3144, done 3023.
+- Rust 1.94.1 functions: 19898. Done 3602, open 753, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
+- Stable on every target: 4196. With a Java signature today: 3472; of those native-ready 3144, done 3027.
 - Trait methods per type: 6913 done, 1830 none on purpose, 1944 open ([traits](traits.md)).
 
 ## Order: rules that unlock most
@@ -160,7 +160,7 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 - [-] `std::alloc`: 0 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [-] `std::ascii`: 0 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [ ] `std::backtrace`: 0 done, 4 open, 0 unsafe — [port-std-small.md](port-std-small.md)
-- [~] `std::collections`: 73 done, 7 open, 1 unsafe — [port-std-small.md](port-std-small.md)
+- [~] `std::collections`: 77 done, 3 open, 1 unsafe — [port-std-small.md](port-std-small.md)
 - [~] `std::env`: 9 done, 4 open, 2 unsafe — [port-std-small.md](port-std-small.md)
 - [-] `std::error`: 0 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [~] `std::ffi`: 28 done, 3 open, 2 unsafe — [port-std-small.md](port-std-small.md)

@@ -397,9 +397,9 @@ final class CompiledEffects {
         return function != null && function.defined ? function : null;
     }
 
-    /** Whether a call of the function ends the normal path: a panic, or a fault raised by a lambda. */
+    /** Whether a call of the function ends the normal path: a panic, or a fault raised by a lambda or a refused allocation. */
     private static boolean raises(Function function) {
-        return function.name.endsWith("::__rjc_raise") || function.name.contains("::__rjc_raise::<")
+        return function.name.endsWith("::__rjc_refuse") || function.name.endsWith("::__rjc_raise") || function.name.contains("::__rjc_raise::<")
                 || function.noReturn && (!function.defined || library(function.name));
     }
 

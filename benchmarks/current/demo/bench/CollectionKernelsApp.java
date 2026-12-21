@@ -95,8 +95,12 @@ public final class CollectionKernelsApp {
         return sum + map.size();
     }
 
+    /** Only the kernels whose name contains this: the second argument. */
+    private static String only = "";
+
     /** The median round after the warm-up; a round of a small count makes many calls. */
     private static void time(String name, int count, IntToLongFunction work) {
+        if (!name.contains(only)) return;
         int calls = Math.max(1, 200_000 / count);
         long result = 0;
         long warm = System.nanoTime() + 400_000_000L;
@@ -116,12 +120,14 @@ public final class CollectionKernelsApp {
 
     public static void main(String[] args) {
         boolean rjc = args[0].equals("rjc");
+        if (args.length > 1) only = args[1];
         for (int count : new int[] {100, 10_000, 1_000_000}) {
             time("vec", count, rjc ? CollectionKernels::vec : CollectionKernelsApp::vec);
             time("deque", count, rjc ? CollectionKernels::deque : CollectionKernelsApp::deque);
             time("linked", count, rjc ? CollectionKernels::linked : CollectionKernelsApp::linked);
             time("heap", count, rjc ? CollectionKernels::heap : CollectionKernelsApp::heap);
             time("hashMap", count, rjc ? CollectionKernels::hashMap : CollectionKernelsApp::hashMap);
+            time("fastMap", count, rjc ? CollectionKernels::fastMap : CollectionKernelsApp::hashMap);
             time("treeMap", count, rjc ? CollectionKernels::treeMap : CollectionKernelsApp::treeMap);
         }
     }

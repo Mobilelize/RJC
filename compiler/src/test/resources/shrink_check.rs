@@ -110,5 +110,28 @@ fn main() {
             assert!((0..count).all(|key| map.get(&key).copied() == if key < kept { Some(key as i32) } else { None }));
         }
     }
+    // A deque grows as std's does; a refused growth is a fault that needs no memory, and leaves the deque as it was.
+    for head in 0..9 {
+        for front in [false, true] {
+            let (mut left, mut right) = (VecDeque::new(), VecDeque::new());
+            for value in 0..head { left.push_back(value); right.push_back(value); left.pop_front(); right.pop_front(); }
+            for value in 0..100 {
+                if front { left.push_front(value) } else { left.push_back(value) }
+                let push = if front { __rjc_vecdequei32_push_front } else { __rjc_vecdequei32_push_back };
+                let (full, before) = (right.len() == right.capacity(), right.clone());
+                REFUSE.store(true, Ordering::Relaxed);
+                let refused = __rjc_guard(|| push(&mut right, value));
+                REFUSE.store(false, Ordering::Relaxed);
+                if full {
+                    assert!(matches!(refused, Err(JavaFault::OutOfMemory(bytes)) if bytes == (before.len() as i64 + 1) * 4), "{refused:?}");
+                    assert_eq!(before, right);
+                    assert!(__rjc_guard(|| push(&mut right, value)).is_ok());
+                } else {
+                    assert!(refused.is_ok());
+                }
+                assert_eq!((left.as_slices(), left.capacity()), (right.as_slices(), right.capacity()));
+            }
+        }
+    }
     println!("equal");
 }

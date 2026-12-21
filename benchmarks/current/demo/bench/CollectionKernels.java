@@ -1,5 +1,6 @@
 package demo.bench;
 
+import dev.rjc.rust.FastState;
 import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32;
 import dev.rjc.rust.alloc.collections.linked_list.LinkedListI32;
@@ -69,6 +70,24 @@ public final class CollectionKernels {
     /** Puts count keys in a map, then looks up count keys, half of which it does not have. */
     public static long hashMap(int count) {
         HashMapI32<Long> map = new HashMapI32<>();
+        int next = 1;
+        for (int index = 0; index < count; index++) {
+            next = next * 1103515245 + 12345;
+            map.insert(next >>> 8, (long) index);
+        }
+        next = 1;
+        long sum = 0;
+        for (int index = 0; index < count; index++) {
+            next = next * 1103515245 + 12345;
+            int key = (index & 1) == 0 ? next >>> 8 : -1 - (next >>> 8);
+            sum = sum * 31 + map.get(key).unwrapOr(-1L);
+        }
+        return sum + map.len();
+    }
+
+    /** The same work with RJC's faster hasher. */
+    public static long fastMap(int count) {
+        HashMapI32<Long> map = HashMapI32.withHasher(new FastState());
         int next = 1;
         for (int index = 0; index < count; index++) {
             next = next * 1103515245 + 12345;

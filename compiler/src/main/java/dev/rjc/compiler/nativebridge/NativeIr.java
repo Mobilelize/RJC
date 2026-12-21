@@ -85,7 +85,7 @@ final class NativeIr {
         }
 
         private static final java.util.regex.Pattern LENT = java.util.regex.Pattern.compile(
-                "Vec<|String$|std::collections::(?:VecDeque|LinkedList|BTreeSet|HashSet|BTreeMap|HashMap)<|std::path::PathBuf$|std::ffi::OsString$");
+                "Vec<|String$|std::collections::(?:VecDeque|LinkedList|BTreeSet|BTreeMap)<|RjcHash(?:Set|Map)<|std::path::PathBuf$|std::ffi::OsString$");
 
         /** The components of a tuple type, or the arguments of a generic one. */
         static List<String> parts(String rust) {

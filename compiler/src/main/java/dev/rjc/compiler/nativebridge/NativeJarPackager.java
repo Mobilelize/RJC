@@ -186,6 +186,15 @@ public final class NativeJarPackager {
             // Integer overflow in Rust's own operators (I32.add, an iterator's sum) panics in every
             // build, and is not left to the optimization level. Java's operators are wrapping calls.
             command.addAll(List.of("-C", "overflow-checks=on"));
+            // Rust's own choice is 16 parts at once. One makes some loops faster and the build of a large source
+            // longer (docs/BENCHMARK-RESULTS.md).
+            String units = System.getenv("RJC_CODEGEN_UNITS");
+            if (units != null && !units.isBlank()) {
+                if (!units.strip().matches("[1-9][0-9]{0,2}")) {
+                    throw new IllegalArgumentException("RJC_CODEGEN_UNITS is a number from 1 to 999, not " + units);
+                }
+                command.addAll(List.of("-C", "codegen-units=" + units.strip()));
+            }
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
             var builds = new ArrayList<>(List.of(new LibraryBuild(target.triple(), targetDir, command, library)));

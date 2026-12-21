@@ -16,8 +16,8 @@ Written by hand. What has been measured, and which claims still wait for a measu
 ## Not measured (rounds that made no claim)
 
 - [x] S10 m Collections in native code vs Java collections, with handwritten Rust beside them (2026-12-21).
-- [ ] S18 m What S10 showed: a hasher faster than SipHash for native maps (needs `with_hasher`); a faster allocator for small blocks; why the native
-  VecDeque takes 1.5 times as long as Rust's; the boxed key of the JVM maps.
+- [~] S18 m What S10 showed: a hasher faster than SipHash for native maps (done, `FastState`, D-2026-12-21-02); left: a faster allocator for small blocks;
+  the boxed key of the JVM maps. The VecDeque's gap to Rust is explained (D-2026-12-21-03): closed with `RJC_CODEGEN_UNITS=1`, open by default.
 - [ ] S11 m Iterator chains in native code vs Java streams and loops.
 - [ ] S12 m Strings and text (`str` functions, `format!`) vs Java String and String.format.
 - [ ] S13 m Cells, Rc, Arc, locks, atomics vs Java equivalents.

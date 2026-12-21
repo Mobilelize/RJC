@@ -1,0 +1,8 @@
+std::collections::HashMap::with_hasher	RandomState	0 2 Some(2) None
+std::collections::HashMap::with_hasher	FastState	0 2 Some(2) None
+std::collections::HashMap::with_capacity_and_hasher	RandomState	28 0
+std::collections::HashMap::with_capacity_and_hasher	FastState	28 0
+std::collections::HashSet::with_hasher	RandomState	0 true false false
+std::collections::HashSet::with_hasher	FastState	0 true false false
+std::collections::HashSet::with_capacity_and_hasher	RandomState	7 true
+std::collections::HashSet::with_capacity_and_hasher	FastState	7 true

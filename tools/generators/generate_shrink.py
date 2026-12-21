@@ -40,6 +40,17 @@ fn __rjc_shrink_vec<T: Copy>(vector: &mut Vec<T>, least: usize) -> Result<(), Ja
     Ok(())
 }
 '''
+# What push_back and push_front of a deque call where it is full. The refusal unwinds (__rjc_refuse, RustRegionSource.java).
+GROW_DEQUE = """/// Room for one more element of a full deque, or no return.
+#[allow(dead_code)]
+#[cold]
+#[inline(never)]
+fn __rjc_grow_deque<T>(deque: &mut std::collections::VecDeque<T>) {
+    if let Err(fault) = __rjc_reserved::<T>(deque.len(), 1, deque.try_reserve(1)) {
+        __rjc_refuse(fault)
+    }
+}
+"""
 DEQUE = '''/// VecDeque::shrink_to on the deque's buffer as a Vec (neither conversion reallocates), with the
 /// elements where std puts them (vec_deque/mod.rs shrink_to): as_slices shows the place they wrap.
 #[allow(dead_code)]
@@ -112,4 +123,5 @@ MAP_BODIES = bodies(_TABLE, table="HashMap", entry="({T}, V)")
 def rows():
     """After the wrappers: the compiler adds a table entry when the code before it names it."""
     return [families.Row("dev.rjc.rust.VecDequeI32", "<shrink>", -2, False, True, "__rjc_shrink_deque", DEQUE),
-            families.Row("dev.rjc.rust.VecI32", "<shrink>", -2, False, True, "__rjc_shrink_vec", VEC)]
+            families.Row("dev.rjc.rust.VecI32", "<shrink>", -2, False, True, "__rjc_shrink_vec", VEC),
+            families.Row("dev.rjc.rust.VecDequeI32", "<grow>", -2, False, True, "__rjc_grow_deque", GROW_DEQUE)]

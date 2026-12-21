@@ -333,6 +333,30 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-03 — A deque's push without a second way out of the loop; `RJC_CODEGEN_UNITS`
+
+- **`pushBack`, `pushFront` of the VecDeques:** the wrapper asks whether the deque is full and only then calls `__rjc_grow_deque`, which reserves as
+  before. After it `assert_unchecked(len < capacity)` tells rustc that there is room: the deque was not full, or `try_reserve(1)` succeeded.
+- **A refused allocation** there unwinds to `__rjc_guard` (`__rjc_refuse`), as panics do, and Java gets the same OutOfMemoryError. The fault is
+  kept in a thread local and the payload has no size, so RJC allocates nothing for it. On Unix Rust's own unwinding allocates a small object; if
+  that fails too, the process ends.
+- **`RJC_CODEGEN_UNITS`:** an environment variable for rustc's `codegen-units`. Default: rustc's 16. With 1 a deque's loop is as fast as Rust's, but builds
+  take longer and some maps are slower (BENCHMARK-RESULTS), so the default stays.
+- **Checked:** pushes at both ends against std's from every head, each growth first refused by an allocator that refuses everything.
+
+### D-2026-12-21-02 — `FastState`: a faster hasher for native maps
+
+- **`HashMap*.withHasher`, `withCapacityAndHasher`, the same for `HashSet*`:** with Rust's `RandomState` or RJC's own `dev.rjc.rust.FastState`. The
+  hasher is no part of the Java type, so maps of both can be compared, joined and passed to one method. Default: unchanged, Rust's SipHash.
+- **Native form:** `RjcState` (`tools/generators/generate_state.py`). In a library that names no `FastState` it is `RandomState`, so its maps are Rust's
+  own type. Otherwise it is one of the two for each map. Always having the choice was tried and dropped: it made default maps slower.
+- **The hash:** (hash ^ value) times an odd constant to 128 bits, both halves folded by xor; each state starts at random. It is no protection
+  against keys chosen to collide: keep the default for keys from outside. The method is known (wyhash, foldhash); no code was copied.
+- **Limits:** the JVM's maps accept a hasher and do not use it. The generic `HashMap<K, V>` and `HashSet<T>` have no `withHasher`, no class has
+  `hasher()`, and a hasher of the program's own is not possible. `Mem.sizeOf` and `Layout` give the size of Rust's type (48), where a map in a
+  library with `FastState` takes 56.
+- **Checked:** 8 cases against rustc; example `collections/Hashers` the same on plain Java and in native code. Speed: BENCHMARK-RESULTS.
+
 ### D-2026-12-21-01 — Generic maps: `HashMap<K, V>` and `BTreeMap<K, V>` of any key
 
 - **`dev.rjc.rust.std.collections.HashMap<K, V>`, `dev.rjc.rust.alloc.collections.BTreeMap<K, V>`:** the functions of the maps with

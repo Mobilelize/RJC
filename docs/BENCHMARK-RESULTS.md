@@ -1,5 +1,52 @@
 # Exploratory benchmark results
 
+## Why the native VecDeque was slower than Rust's (2026-12-21)
+
+The queue of the collections section below. The index of a ring buffer goes back to 0 at its end. LLVM makes that a branch, which the
+processor foresees, or a conditional move, on which the next index waits: 6 or 8 clock cycles for each number. Which one it takes
+depends on small things around it: a second way out of the loop (the fault of a refused allocation), rustc's `overflow-checks`, and the number
+of parts rustc compiles a library in. Not the cause: the position of the code or data in memory, and the JVM.
+
+ns for each number from Java, the median of three processes, machine as below:
+
+| Work | Count | 16 parts (rustc's default) | `RJC_CODEGEN_UNITS=1` | Rust by hand, one part |
+|---|---:|---:|---:|---:|
+| VecDeque | 100 | 3.28 | 3.05 | 2.99 |
+| | 10,000 | 1.65 | 1.14 | 1.20 |
+| | 1,000,000 | 1.67 | 1.12 | 1.15 |
+| HashMap | 100 | 29.5 | 30.8 | |
+| | 10,000 | 28.5 | 30.1 | |
+| | 1,000,000 | 95.7 | 104 | |
+
+- With one part and the new `push_back` (D-2026-12-21-03) the deque is as fast as Rust's. The old one took 1.6-1.7 with one part too.
+- **Negative result:** with 16 parts, the default, the new `push_back` gains nothing.
+- **Negative results of one part:** HashMap 4-9% slower; in a library with `FastState` the maps of the default hasher about 40% slower (called without a
+  JVM: 49 and 35 ns at 10,000); rustc took 8.1 s and not 5.1 s for a large source (`collections/RustCollections`), 0.8 and not 0.6 s for this one. Vec,
+  BinaryHeap, LinkedList and BTreeMap did not change clearly. So it is a setting to measure with, not the default.
+- One test of the hasher for each hash in place of three did not help the maps beside `FastState`; not kept.
+
+Raw output: `deque-java25.txt` in [results](../benchmarks/results/2026-12-21/). The runs without a JVM were not saved.
+
+## Native maps with `FastState` (2026-12-21)
+
+The HashMap work of the next section, with `HashMapI32.withHasher(new FastState())` in place of `new HashMapI32<>()`. ns for each number,
+the median of three processes, machine as below. "Rust" is the same hash as the only hasher of a handwritten program's map.
+
+| Count | Java's HashMap | Native, default | Native, `FastState` | Rust, the same hash |
+|---:|---:|---:|---:|---:|
+| 100 | 11.6 | 30.9 | 20.5 | 18.3 |
+| 10,000 | 24.3 | 29.9 | 18.5 | 15.2 |
+| 1,000,000 | 173 | 106 | 79.6 | 63.2 |
+
+- `FastState` is 1.3 to 1.6 times as fast as the default. **Negative result:** at 100 numbers Java's map is still 1.8 times as fast.
+- **Negative result:** a program that uses `FastState` anywhere pays for the choice in its maps of the default hasher: 3-7% up to
+  10,000 and 9-24% at a million (medians of five processes in turn, two comparisons, the second in the raw output). A program without it is as fast as before: 29.4, 29.1 and 94.6 against 29.3, 29.2 and 97.0.
+- It is also 1.1 to 1.3 times as slow as Rust with that hash as the type's only hasher, most likely for the same reason.
+- Spread over the buckets, 131,072 keys of ten patterns (in order, multiples of powers of two, negative, two halves, bits of a double):
+  at most 12 in a place, and `FastState` was faster than the default with every pattern.
+
+Raw output: `fast-state-java25.txt` in [results](../benchmarks/results/2026-12-21/).
+
 ## Collections (2026-12-21)
 
 [`CollectionKernels`](../benchmarks/current/demo/bench/CollectionKernels.java): one call makes a collection of `int`, uses it and ends it.
@@ -32,7 +79,7 @@ same source as "Native", compiled by javac. "Rust" is [the same work by hand](..
   At 10,000 it is 1.2 times as long. Handwritten Rust has the same two weaknesses, so they are not the translation's.
 - The list's cause is the memory allocator: one `Box` of the size of a node made and ended costs 25 ns by itself. The small map's is in part
   Rust's default hash, SipHash: with a multiplication instead, handwritten Rust took 15 ns, not 24, at 100, and 21-23, not 42, at 10,000.
-- Native code is within 1.25 times of handwritten Rust, but for the VecDeque from 10,000 on: about 1.5 times. Not explained.
+- Native code is within 1.25 times of handwritten Rust, but for the VecDeque from 10,000 on: about 1.5 times (explained in the section on it above).
 - On the JVM, RJC's HashMap and BTreeMap are 1.1 to 1.6 times as slow as Java's; they wrap those and box the key. The others are faster than Java's.
 - The BTreeMap and HashMap of a million varied much between processes (native 254-360 and 87-114, Rust 256-352 and 90-111).
 - Not measured: memory, garbage collection apart from the time, other processors and systems, values larger than a `long`.

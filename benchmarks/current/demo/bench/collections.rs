@@ -56,6 +56,30 @@ fn hash_map(count: i32) -> i64 {
     sum + map.len() as i64
 }
 
+/// The hash of RJC's FastState (tools/generators/generate_state.py), as the only hasher of the map.
+struct Fast(u64);
+struct FastHasher(u64);
+impl std::hash::BuildHasher for Fast { type Hasher = FastHasher; #[inline] fn build_hasher(&self) -> FastHasher { FastHasher(self.0) } }
+impl std::hash::Hasher for FastHasher {
+    fn finish(&self) -> u64 { self.0 }
+    fn write(&mut self, _: &[u8]) { unreachable!() }
+    fn write_i32(&mut self, value: i32) {
+        let wide = u128::from(self.0 ^ u64::from(value as u32)) * 0x9E37_79B9_7F4A_7C15;
+        self.0 = wide as u64 ^ (wide >> 64) as u64;
+    }
+}
+
+fn fast_map(count: i32) -> i64 {
+    let (mut map, mut next, mut sum) = (HashMap::with_hasher(Fast(std::hash::BuildHasher::hash_one(&std::hash::RandomState::new(), 0_u8))), 1, 0);
+    for index in 0..count { map.insert(step(&mut next), index as i64); }
+    next = 1;
+    for index in 0..count {
+        let key = step(&mut next);
+        sum = mix(sum, map.get(&if index & 1 == 0 { key } else { -1 - key }).copied().unwrap_or(-1));
+    }
+    sum + map.len() as i64
+}
+
 fn tree_map(count: i32) -> i64 {
     let (mut map, mut next, mut sum) = (BTreeMap::new(), 1, 0);
     for index in 0..count { map.insert(step(&mut next), index as i64); }
@@ -88,8 +112,9 @@ fn time(name: &str, count: i32, work: fn(i32) -> i64) {
 }
 
 fn main() {
-    let work: [(&str, fn(i32) -> i64); 6] = [("vec", vec), ("deque", deque), ("linked", linked), ("heap", heap), ("hashMap", hash_map), ("treeMap", tree_map)];
+    let only = std::env::args().nth(1).unwrap_or_default();
+    let work: [(&str, fn(i32) -> i64); 7] = [("vec", vec), ("deque", deque), ("linked", linked), ("heap", heap), ("hashMap", hash_map), ("fastMap", fast_map), ("treeMap", tree_map)];
     for count in [100, 10_000, 1_000_000] {
-        for (name, kernel) in work { time(name, count, kernel); }
+        for (name, kernel) in work.iter().copied().filter(|(name, _)| name.contains(&only)) { time(name, count, kernel); }
     }
 }

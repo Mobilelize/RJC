@@ -106,6 +106,7 @@ class NativeExecutionTest {
                 new Example("values/Compared.java", "demo.nativejar.values.ComparedApp", List.of(), List.of("values/ComparedApp.java"), false),
                 new Example("values/Hashed.java", "demo.nativejar.values.HashedApp", List.of(), List.of("values/HashedApp.java"), false),
                 new Example("collections/MapsOfValues.java", "demo.nativejar.collections.MapsOfValuesApp", List.of(), List.of("collections/MapsOfValuesApp.java"), false),
+                new Example("collections/Hashers.java", "demo.nativejar.collections.HashersApp", List.of(), List.of("collections/HashersApp.java"), false),
                 new Example("values/Atomics.java", "demo.nativejar.values.AtomicsApp", List.of(), List.of("values/AtomicsApp.java"), false),
                 new Example("collections/Disjoint.java", "demo.nativejar.collections.DisjointApp", List.of(), List.of("collections/DisjointApp.java"), false),
                 new Example("iterators/FunctionSources.java", "demo.nativejar.iterators.FunctionSourcesApp", List.of(), List.of("iterators/FunctionSourcesApp.java"), false),
@@ -658,6 +659,8 @@ class NativeExecutionTest {
         for (var row : RustIntrinsic.values()) {
             // The translation already holds what its method calls, and the item trait once.
             if (row.rustSource.isEmpty() || made.contains(row.rustSource.strip())) continue;
+            // The hasher of a library without FastState has the names of the other, <state>: a library holds one of them.
+            if (row.javaName.equals("<plain>")) continue;
             if (written.add(row.rustName)) rust.append(row.rustSource).append('\n');
         }
         assertTrue(written.size() > 8000, "the table is read");
@@ -708,7 +711,8 @@ class NativeExecutionTest {
         var rust = new StringBuilder(RustKernelEmitter.translate(source, true).rust());
         var wanted = java.util.Set.of("__rjc_vecu16_shrink_to", "__rjc_vecdequei32_shrink_to", "__rjc_binaryheapu8_shrink_to",
                 "__rjc_rust_string_shrink_to", "__rjc_hashsetu8_shrink_to", "__rjc_hashmapi64_shrink_to",
-                "__rjc_shrink_vec", "__rjc_shrink_deque");
+                "__rjc_shrink_vec", "__rjc_shrink_deque", "RjcPlainState",
+                "__rjc_vecdequei32_push_back", "__rjc_vecdequei32_push_front", "__rjc_grow_deque");
         var found = new java.util.HashSet<String>();
         for (var row : RustIntrinsic.values()) {
             if (wanted.contains(row.rustName) && found.add(row.rustName)) rust.append(row.rustSource).append('\n');
