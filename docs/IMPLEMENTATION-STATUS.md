@@ -6,7 +6,7 @@ Updated: 2026-12-20
 
 ### Tasks (2026-12-21)
 
-`Tasks` and `Task`: work on another thread that is lent its shared memory, with a bounded queue that refuses, and an order between tasks. Tests: `TasksTest`, `TaskOrderTest` (also on Java 8, 11 and 17), example `Sparks`. The limits are in D-2026-12-21-06 and -07.
+`Tasks` and `Task`: work on another thread that is lent its shared memory, with a bounded queue that refuses, an order between tasks, and tasks that read the same memory at once. Tests: `TasksTest`, `TaskOrderTest`, `TaskReadersTest` (also on Java 8, 11 and 17), example `Sparks`. The limits are in D-2026-12-21-06 to -08.
 
 ### Shared columns and stores (2026-12-20)
 

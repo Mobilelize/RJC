@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-69 leads from 64 decisions.
+70 leads from 65 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-21-08 (Tasks that read the same memory at once) Limits: the lender cannot read the memory itself while it is lent for reading. It can make a view of its own first, which the tasks then use without `reading`. A task that is never taken keeps the memory it reads from being freed, as long as the `Tasks` are in use. Elements of a store cannot be found by key (`SharedIds`) in its view. Before Java 22 the JVM frees memory that was viewed some time after its `close`, as with every view.
 - [ ] L D-2026-12-21-07 (Tasks in a stated order) Limits: the tasks before must be offered by the same thread and to the same `Tasks`. One lock for each `Tasks`, held for a few steps but not while work runs; a failure at the start of a long chain settles the whole chain under it. A task that must run even after a failure cannot be stated.
 - [ ] L D-2026-12-21-06 (`Tasks`: work on another thread, with its memory lent to it) Refused: no room gives a task that is `refused()`; it is no exception, because it is normal under load. The lender holds everything as before.
 - [ ] L D-2026-12-21-06 (`Tasks`: work on another thread, with its memory lent to it) Limits: ordinary Java objects that the work refers to are not checked. The queue has a short lock. Released memory can be claimed by any thread, so one that claims what was lent before the worker does makes the task fail. A running task cannot be stopped. A view that is closed too early fails the task or the close, as `SharedView` says. The threads of tasks that are never closed stay until the program ends.

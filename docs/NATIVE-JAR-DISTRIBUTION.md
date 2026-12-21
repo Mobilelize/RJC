@@ -216,6 +216,14 @@ var drawn = tasks.after(moved).offer(frame, picture, pixels -> sparks.scan(all -
 
 Without `after(moved)` the second offer fails, because `sparks` is with the first task. `drawn.take()` gives both back. If `moved` fails, `drawn` is cancelled.
 
+Tasks that only read the same memory run at the same time; native methods take the view (`SharedColumnsView<Spark>`):
+
+```java
+var drawn = tasks.after(moved).reading(sparks).offer(frame, picture, (out, views) -> Sparks.drawSeen(views.of(sparks).columns(), out, 320, 200));
+var counted = tasks.after(moved).reading(sparks).offer(frame, above, (out, views) -> Sparks.count(views.of(sparks).columns(), out));
+var next = tasks.after(drawn, counted).offer(frame + 1, sparks, store -> store.scan(all -> Sparks.step(all, time)));
+```
+
 Until `take`, only the task can use `picture` and `sparks`. It pays for work of about 50 microseconds and more. Close `tasks` before the memory it is lent.
 
 **Things that come and go.** A `SharedStore` gives each element an `Id` that stays good wherever the element moves:

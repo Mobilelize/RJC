@@ -92,6 +92,7 @@ public final class SharedColumns<T> implements Lendable {
     }
 
     /** Lets any number of threads read the columns at the same time, until the view is closed: {@link SharedArray#view}. */
+    @Override
     public SharedColumnsView<T> view() {
         return new SharedColumnsView<>(rows.view());
     }

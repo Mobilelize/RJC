@@ -3,11 +3,14 @@ package dev.rjc.runtime.task;
 import dev.rjc.runtime.bridge.Lendable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -37,12 +40,21 @@ import java.util.function.Consumer;
  * var drawn = tasks.after(moved).offer(frame, picture, pixels -> ..., sparks);
  * }</pre>
  *
+ * <p>Tasks that only {@link #reading read} the same memory need no order among each other and run at the same time:
+ *
+ * <pre>{@code
+ * var lit = tasks.after(moved).reading(sparks).offer(frame, light, (out, views) -> Light.add(views.of(sparks).columns(), out));
+ * var drawn = tasks.after(moved).reading(sparks).offer(frame, picture, (out, views) -> Sparks.show(views.of(sparks).columns(), out));
+ * var next = tasks.after(lit, drawn).offer(frame + 1, sparks, all -> all.scan(Sparks::step));
+ * }</pre>
+ *
  * <p>Handing a task over costs its lender 10 to 30 microseconds, so work of less than about 50 is better done at once.
  *
  * <p>{@link #close} is for the end of the program or of a world, not for a frame: it waits for the tasks that run.
  */
 public final class Tasks implements AutoCloseable {
     private static final Task<?>[] NONE = {};
+    private static final Lendable[] NOTHING = {};
 
     private final LinkedBlockingQueue<Runnable> ready = new LinkedBlockingQueue<>();
     private final ThreadPoolExecutor threads;
@@ -51,6 +63,8 @@ public final class Tasks implements AutoCloseable {
     /** How many more tasks may wait. */
     private int room;
     private boolean closed;
+    /** The memory that tasks read now, and that no later task writes yet. */
+    final Map<Lendable, Readers> readers = new IdentityHashMap<>();
 
     /** A task in the queue: Task itself has no public run. */
     static final class Entry implements Runnable {
@@ -91,7 +105,32 @@ public final class Tasks implements AutoCloseable {
          * cancelled, this one is cancelled, whether it was offered before that or later.
          */
         public <O extends Lendable> Task<O> offer(long version, O output, Consumer<? super O> work, Lendable... lent) {
-            return offerAfter(before, version, output, work, lent);
+            return offerAfter(before, NOTHING, version, output, writing(work), lent);
+        }
+
+        /** {@link Tasks#reading} for a task that comes after these. */
+        public Reading reading(Lendable... memory) {
+            return new Reading(before, memory.clone());
+        }
+    }
+
+    /** Memory that a task only reads: {@link Tasks#reading}. */
+    public final class Reading {
+        private final Task<?>[] before;
+        private final Lendable[] memory;
+
+        private Reading(Task<?>[] before, Lendable[] memory) {
+            this.before = before;
+            this.memory = memory;
+            for (Lendable one : memory) Objects.requireNonNull(one, "memory");
+        }
+
+        /**
+         * {@link Tasks#offer} for work that gets views of the memory it reads: {@code views.of(sparks)}. It fails, and changes
+         * nothing, if a task that is not named before this one writes that memory.
+         */
+        public <O extends Lendable> Task<O> offer(long version, O output, BiConsumer<? super O, Views> work, Lendable... lent) {
+            return offerAfter(before, memory, version, output, work, lent);
         }
     }
 
@@ -116,7 +155,30 @@ public final class Tasks implements AutoCloseable {
      * @param version any number that tells the lender what the result belongs to: {@link Task#version}
      */
     public <O extends Lendable> Task<O> offer(long version, O output, Consumer<? super O> work, Lendable... lent) {
-        return offerAfter(NONE, version, output, work, lent);
+        return offerAfter(NONE, NOTHING, version, output, writing(work), lent);
+    }
+
+    private static <O> BiConsumer<O, Views> writing(Consumer<? super O> work) {
+        Objects.requireNonNull(work, "work");
+        return (output, views) -> work.accept(output);
+    }
+
+    /**
+     * Memory that the task to offer only reads. Any number of tasks read the same memory at once. One that writes it later is
+     * offered {@link #after} all of them that were not taken yet. The memory comes back when the last one is taken; until then
+     * this thread cannot use it, but can read a view of its own that it makes before the first offer and that the tasks use.
+     */
+    public Reading reading(Lendable... memory) {
+        return new Reading(NONE, memory.clone());
+    }
+
+    /** Whether the task was the last to read, so that its lender holds the memory again. */
+    boolean lastReader(Readers of, Task<?> task) {
+        synchronized (lock) {
+            if (!of.tasks.remove(task) || !of.tasks.isEmpty() || of.lentOn) return false;
+            readers.remove(of.memory);
+            return true;
+        }
     }
 
     /**
@@ -131,7 +193,8 @@ public final class Tasks implements AutoCloseable {
         return new After(before.clone());
     }
 
-    private <O extends Lendable> Task<O> offerAfter(Task<?>[] before, long version, O output, Consumer<? super O> work, Lendable[] lent) {
+    private <O extends Lendable> Task<O> offerAfter(Task<?>[] before, Lendable[] reads, long version, O output,
+                                                       BiConsumer<? super O, Views> work, Lendable[] lent) {
         Objects.requireNonNull(output, "output");
         Objects.requireNonNull(work, "work");
         var all = new Lendable[lent.length + 1];
@@ -139,7 +202,7 @@ public final class Tasks implements AutoCloseable {
         for (int index = 0; index < lent.length; index++) all[index + 1] = Objects.requireNonNull(lent[index], "lent");
         if (Thread.currentThread() instanceof Worker) throw new IllegalStateException("a task cannot offer tasks");
         for (Task<?> earlier : before) earlier.requireLender();
-        var task = new Task<O>(this, version, output, work, all);
+        var task = new Task<O>(this, version, output, work, all, reads);
         synchronized (lock) {
             if (closed) throw new IllegalStateException("the tasks are closed");
             for (Task<?> earlier : before) {

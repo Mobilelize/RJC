@@ -11,6 +11,12 @@ public interface Lendable extends AutoCloseable {
     /** Takes memory that was released. This thread then sees everything the earlier holders wrote. */
     void claim();
 
+    /**
+     * Lets any number of threads read the memory at the same time; nobody writes it until the view is closed. The thread that
+     * holds the memory makes the view. If another one closes it, the memory is released.
+     */
+    AutoCloseable view();
+
     /** Frees the memory. A second call does nothing. */
     @Override
     void close();

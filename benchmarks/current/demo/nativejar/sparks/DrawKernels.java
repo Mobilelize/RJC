@@ -2,6 +2,7 @@ package demo.nativejar.sparks;
 
 import dev.rjc.runtime.bridge.SharedArray;
 import dev.rjc.runtime.bridge.SharedColumns;
+import dev.rjc.runtime.bridge.SharedColumnsView;
 
 /** The loops of {@link Sparks}, the copy that a drawing in the background needs, and the same drawing from that copy. */
 public final class DrawKernels {
@@ -23,6 +24,18 @@ public final class DrawKernels {
     }
 
     public static void draw(SharedColumns<Spark> all, SharedArray<Integer> pixels, int width, int height) {
+        pixels.fill(0);
+        float scale = width / 20f;
+        for (int i = 0; i < all.length(); i++) {
+            Spark spark = all.get(i);
+            int column = (int) (spark.x() * scale);
+            int row = height - 1 - (int) (spark.y() * scale);
+            if (column >= 0 && column < width && row >= 0 && row < height) pixels.set(row * width + column, spark.color());
+        }
+    }
+
+    /** {@link #draw} for sparks that other threads read at the same time. */
+    public static void drawSeen(SharedColumnsView<Spark> all, SharedArray<Integer> pixels, int width, int height) {
         pixels.fill(0);
         float scale = width / 20f;
         for (int i = 0; i < all.length(); i++) {

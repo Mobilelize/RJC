@@ -635,6 +635,7 @@ public abstract class SharedArray<T> implements Lendable {
      * Lets any number of threads read the array at the same time. Nothing is copied, and nobody can
      * write the array until the view is closed.
      */
+    @Override
     public final SharedView<T> view() {
         if (closed || Thread.currentThread() != owner) throw unusable();
         var elements = part(0, length);

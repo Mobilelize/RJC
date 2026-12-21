@@ -428,6 +428,33 @@ public final class SharedStore<T, A> implements Lendable {
         if (failure != null) throw new IllegalStateException(failure);
     }
 
+    /**
+     * Lets any number of threads read the store at the same time, also by id. Nothing is copied, and the store refuses every use
+     * until the view is closed.
+     */
+    @Override
+    public SharedStoreView<T> view() {
+        elements.requireHeld();
+        var living = elements.front(size);
+        var view = new SharedStoreView<>(this, living, handedOut.apply(living) instanceof SharedColumns);
+        if (slotTable != null) {
+            slotTable.release();
+            keyTable.release();
+        }
+        return view;
+    }
+
+    /** The view was closed: the thread that made it holds the store again, or else the next one to claim it. */
+    void viewed(SharedArray<T> living, Thread maker) {
+        living.close();
+        if (Thread.currentThread() != maker) return;
+        elements.claim();
+        if (slotTable != null) {
+            slotTable.claim();
+            keyTable.claim();
+        }
+    }
+
     /** Gives the store up, for another thread to {@link #claim}: {@link SharedArray#release}. */
     @Override
     public void release() {
@@ -466,7 +493,7 @@ public final class SharedStore<T, A> implements Lendable {
         return row;
     }
 
-    private int find(Id<T> id) {
+    int find(Id<T> id) {
         Objects.requireNonNull(id, "id");
         if (id.store != token) throw new IllegalArgumentException(id + " is of another shared store");
         return generations[id.slot] == id.generation ? rowOfSlot[id.slot] : NONE;

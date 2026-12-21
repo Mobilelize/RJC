@@ -310,7 +310,48 @@ public final class Background {
         scene.close();
     }
 
+    /** Two drawings of the same sparks: in this thread, as two tasks in order, and as two tasks that read at once. Time until both are done. */
+    private static void readers(int count, int rounds) {
+        var scene = new Scene(count);
+        long[][] time = new long[3][rounds];
+        long[] offer = new long[rounds];
+        try (var tasks = new Tasks(2, 8)) {
+            for (int i = -rounds; i < rounds; i++) {
+                scene.step();
+                for (int kind = 0; kind < 3; kind++) {
+                    long t0 = System.nanoTime();
+                    long t1 = t0;
+                    if (kind == 0) {
+                        scene.sparks.scan(all -> DrawKernels.draw(all, scene.front.pixels, WIDTH, HEIGHT));
+                        scene.sparks.scan(all -> DrawKernels.draw(all, scene.back.pixels, WIDTH, HEIGHT));
+                    } else {
+                        var first = tasks.reading(scene.sparks).offer(i, scene.front.pixels,
+                                (pixels, views) -> DrawKernels.drawSeen(views.of(scene.sparks).columns(), pixels, WIDTH, HEIGHT));
+                        var order = kind == 1 ? tasks.after(first) : tasks.after();
+                        var second = order.reading(scene.sparks).offer(i, scene.back.pixels,
+                                (pixels, views) -> DrawKernels.drawSeen(views.of(scene.sparks).columns(), pixels, WIDTH, HEIGHT));
+                        t1 = System.nanoTime();
+                        while (!first.finished() || !second.finished()) Thread.onSpinWait();
+                        first.take();
+                        second.take();
+                    }
+                    if (i < 0) continue;
+                    time[kind][i] = System.nanoTime() - t0;
+                    if (kind == 2) offer[i] = t1 - t0;
+                }
+            }
+        }
+        System.out.printf(Locale.ROOT, "readers %d: here %.1f, in order %.1f, at once %.1f, offering both %.1f us%n", count,
+                micros(time[0], .5), micros(time[1], .5), micros(time[2], .5), micros(offer, .5));
+        scene.close();
+    }
+
     public static void main(String[] args) {
+        if (args[0].equals("readers")) {
+            for (int i = 2; i < args.length; i++) readers(Integer.parseInt(args[i]), Integer.parseInt(args[1]));
+            WORKER.shutdown();
+            return;
+        }
         try {
             empty("one after the other", 0, 20_000);
             empty("each 4 ms", 4_000_000, 500);

@@ -285,6 +285,11 @@ class TasksTest {
             }
 
             @Override
+            public AutoCloseable view() {
+                return array.view();
+            }
+
+            @Override
             public void close() {
                 array.close();
                 if (!closed) frees.incrementAndGet();

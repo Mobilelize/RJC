@@ -731,6 +731,7 @@ public final class NativeJarPackager {
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.bridge.NativeHandle.class,
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.bridge.SharedColumns.class, dev.rjc.runtime.bridge.SharedColumnsView.class,
                 dev.rjc.runtime.bridge.Lendable.class, dev.rjc.runtime.task.Tasks.class, dev.rjc.runtime.task.Task.class,
+                dev.rjc.runtime.task.Views.class, dev.rjc.runtime.bridge.SharedStoreView.class,
                 dev.rjc.runtime.bridge.SharedStore.class, dev.rjc.runtime.bridge.SharedIds.class, dev.rjc.runtime.bridge.Id.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class, dev.rjc.runtime.Columnar.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
@@ -759,6 +760,7 @@ public final class NativeJarPackager {
             var primitives = Class.forName("dev.rjc.runtime.bridge.SharedPrimitives");
             classes.add(primitives);
             classes.add(Class.forName("dev.rjc.runtime.bridge.SharedMemory"));
+            classes.add(Class.forName("dev.rjc.runtime.task.Readers"));
             classes.addAll(List.of(primitives.getDeclaredClasses()));
             for (String name : RustIntrinsic.RUNTIME_CLASSES) {
                 var generated = Class.forName(name);

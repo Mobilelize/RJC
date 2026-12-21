@@ -40,6 +40,17 @@ The median of five processes in microseconds.
 **Negative result:** the order between tasks made a single task a little slower too. Before it `Tasks` was level with the executor (0.4 and 4.3 to hand over, both).
 Raw output: `task-order-java25.txt`, and `tasks-java25.txt` for the version before, in the same folder.
 
+**Two tasks that read the same sparks** (step 4, D-2026-12-21-08): two drawings of 1000x600 pixels, time until both are done, two threads, the median of three
+processes in microseconds. Offering both takes the main thread about 3.
+
+| Sparks | Both on this thread | Two tasks in order | Two tasks at once |
+|---:|---:|---:|---:|
+| 10,000 | 81 | 94 | 65 |
+| 100,000 | 382 | 392 | 296 |
+| 1,000,000 | 3,458 | 3,911 | 2,134 |
+
+Two threads are 1.2 to 1.6 times as fast, not twice. Raw output: `task-readers-java25.txt` in the same folder.
+
 Raw output: `background-java25.txt` in [results](../benchmarks/results/2026-12-21/).
 
 ## Why the native VecDeque was slower than Rust's (2026-12-21)

@@ -73,6 +73,7 @@ public final class SparksApp {
             one.sparks.scan(all -> Sparks.draw(all, pixels, 320, 200));
             drawInBackground(one, pixels);
             moveAndDrawInBackground(one, many);
+            readTogether(one, many);
             int lit = 0;
             long colors = 0;
             for (int i = 0; i < pixels.length(); i++) {
@@ -113,6 +114,35 @@ public final class SparksApp {
                 for (int i = 0; i < expected.length(); i++) {
                     if (!expected.get(i).equals(picture.get(i))) throw new AssertionError("frame " + frame + ", pixel " + i);
                 }
+            }
+        }
+    }
+
+    /** Two tasks read the sparks at once, and the next one moves them when both are done. */
+    private static void readTogether(Fountain there, Fountain here) {
+        try (var picture = SharedArray.of(int.class, 320 * 200); var expected = SharedArray.of(int.class, 320 * 200);
+             var above = SharedArray.of(int.class, 12); var tasks = new Tasks(2, 4)) {
+            var moved = tasks.offer(0, there.sparks, sparks -> sparks.scan(all -> Sparks.step(all, TIME)));
+            for (int frame = 0; frame < 20; frame++) {
+                var drawn = tasks.after(moved).reading(there.sparks).offer(frame, picture,
+                        (pixels, views) -> Sparks.drawSeen(views.of(there.sparks).columns(), pixels, 320, 200));
+                var counted = tasks.after(moved).reading(there.sparks).offer(frame, above,
+                        (counts, views) -> Sparks.count(views.of(there.sparks).columns(), counts));
+                moved = tasks.after(drawn, counted).offer(frame, there.sparks, sparks -> sparks.scan(all -> Sparks.step(all, TIME)));
+                here.sparks.scan(all -> Sparks.step(all, TIME));
+                here.sparks.scan(all -> Sparks.draw(all, expected, 320, 200));
+                int[] counts = new int[above.length()];
+                for (int row = 0; row < here.sparks.size(); row++) {
+                    int meters = (int) here.sparks.get(here.sparks.idAt(row)).y();
+                    if (meters >= 0 && meters < counts.length) counts[meters]++;
+                }
+                while (!drawn.finished() || !counted.finished()) Thread.yield();
+                drawn.take();
+                counted.take();
+                for (int i = 0; i < expected.length(); i++) {
+                    if (!expected.get(i).equals(picture.get(i))) throw new AssertionError("frame " + frame + ", pixel " + i);
+                }
+                for (int i = 0; i < counts.length; i++) if (counts[i] != above.get(i)) throw new AssertionError("meter " + i);
             }
         }
     }

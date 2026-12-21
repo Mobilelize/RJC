@@ -2,11 +2,13 @@ package dev.rjc.runtime.task;
 
 import dev.rjc.runtime.bridge.Lendable;
 import dev.rjc.runtime.support.Java8;
+import java.io.Serial;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /**
  * One piece of work that {@link Tasks#offer} gave to another thread. Its lender, the thread that offered it, asks
@@ -36,7 +38,9 @@ public final class Task<O extends Lendable> {
     private final O output;
     /** Everything lent, the output first. */
     private final Lendable[] lent;
-    private final Consumer<? super O> work;
+    /** What it only reads. */
+    private final Lendable[] toRead;
+    private final BiConsumer<? super O, Views> work;
 
     // Changed under the lock of the tasks. The state is written last, and makes the rest visible to the lender.
     volatile State state = State.WAITING;
@@ -53,13 +57,17 @@ public final class Task<O extends Lendable> {
     /** Which of the memory was lent on to a later task. */
     private final boolean[] lentOn;
     private boolean taken;
+    /** With whom it reads. Written before the task can begin. */
+    private Readers[] reads;
 
-    Task(Tasks tasks, long version, O output, Consumer<? super O> work, Lendable[] lent) {
+    Task(Tasks tasks, long version, O output, BiConsumer<? super O, Views> work, Lendable[] lent, Lendable[] toRead) {
         this.tasks = tasks;
         this.version = version;
         this.output = output;
         this.work = work;
         this.lent = lent;
+        this.toRead = toRead;
+        reads = new Readers[toRead.length];
         lentOn = new boolean[lent.length];
     }
 
@@ -90,6 +98,7 @@ public final class Task<O extends Lendable> {
      * Also then the lender holds its memory again; what a failed task wrote to it stays.
      *
      * <p>Memory that was lent on comes back with the later task. That can be the output: it is usable when that task was taken.
+     * Memory that several tasks read comes back with the last of them that is taken.
      */
     public O take() {
         requireLender();
@@ -107,6 +116,16 @@ public final class Task<O extends Lendable> {
                 trouble = joined(trouble, thrown);
             }
         }
+        for (Readers readers : reads) {
+            if (!tasks.lastReader(readers, this)) continue;
+            try {
+                readers.memory.claim();
+            } catch (RuntimeException | Error thrown) {
+                trouble = joined(trouble, thrown);
+            }
+        }
+        // Else a long row of tasks, each of which reads what the one before wrote, would stay in memory.
+        reads = new Readers[0];
         if (now == State.DONE) {
             if (trouble != null) throw new IllegalStateException("memory lent to a task cannot be taken back", trouble);
             return output;
@@ -153,47 +172,114 @@ public final class Task<O extends Lendable> {
 
     /**
      * Lends everything to this task: what a task before it has is lent on, and the lender releases the rest. If something is
-     * with neither, nothing changes, and this fails. Nothing changes either if there is no room.
+     * with neither, or read by a task that is not before this one, nothing changes, and this fails. Nothing changes either if there
+     * is no room.
      */
     void lend(Task<?>[] before, boolean room) {
-        var from = new Task<?>[lent.length];
-        var places = new int[lent.length];
-        int count = 0;
+        var undo = new ArrayDeque<Runnable>();
         IllegalStateException failed = null;
         try {
-            for (; count < lent.length; count++) {
-                for (Task<?> earlier : before) {
-                    int place = earlier.place(lent[count]);
-                    if (place < 0) continue;
-                    from[count] = earlier;
-                    places[count] = place;
-                    earlier.lentOn[place] = true;
-                    break;
-                }
-                if (from[count] == null) lent[count].release();
-            }
+            for (Lendable memory : lent) toWrite(memory, before, undo);
+            for (int index = 0; index < reads.length; index++) reads[index] = toRead(toRead[index], before, undo);
+        } catch (Order missing) {
+            failed = missing;
         } catch (RuntimeException | Error thrown) {
             failed = new IllegalStateException("this thread does not hold the memory it lends: name the task that has it, "
                     + "the last one it was lent to, in after(...), or take that task first", thrown);
         }
         if (failed == null && room) return;
-        while (count > 0) {
-            count--;
-            if (from[count] == null) lent[count].claim();
-            else from[count].lentOn[places[count]] = false;
-        }
+        while (!undo.isEmpty()) undo.pop().run();
         if (failed != null) throw failed;
     }
 
-    /** Claims the memory, works and releases it. Gives back what went wrong, or null. */
+    /** An order between two tasks that use the same memory was not stated. */
+    private static final class Order extends IllegalStateException {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        Order(String message) {
+            super(message);
+        }
+    }
+
+    private void toWrite(Lendable memory, Task<?>[] before, ArrayDeque<Runnable> undo) {
+        Readers readers = tasks.readers.get(memory);
+        if (readers == null) {
+            fromOne(memory, before, undo);
+            return;
+        }
+        for (Task<?> reader : readers.tasks) {
+            if (!named(reader, before)) throw new Order("a task reads the memory that this one is to write: name every such task in after(...), or take it first");
+        }
+        tasks.readers.remove(memory);
+        readers.lentOn = true;
+        undo.push(() -> {
+            readers.lentOn = false;
+            tasks.readers.put(memory, readers);
+        });
+    }
+
+    private Readers toRead(Lendable memory, Task<?>[] before, ArrayDeque<Runnable> undo) {
+        Readers known = tasks.readers.get(memory);
+        if (known == null) {
+            var made = new Readers(memory, fromOne(memory, before, undo));
+            made.tasks.add(this);
+            tasks.readers.put(memory, made);
+            undo.push(() -> tasks.readers.remove(memory));
+            return made;
+        }
+        if (known.lender != lender) throw new Order("tasks of another thread read this memory");
+        if (!known.follows(before)) throw new Order("the memory was written by a task that is not named in after(...), and others read it now");
+        if (!known.tasks.contains(this)) {
+            known.tasks.add(this);
+            undo.push(() -> known.tasks.remove(this));
+        }
+        return known;
+    }
+
+    /** Takes memory from the task before this one that has it, which is given back, or else from the lender: null. */
+    private static Task<?> fromOne(Lendable memory, Task<?>[] before, ArrayDeque<Runnable> undo) {
+        for (Task<?> earlier : before) {
+            int place = earlier.place(memory);
+            if (place < 0) continue;
+            earlier.lentOn[place] = true;
+            undo.push(() -> earlier.lentOn[place] = false);
+            return earlier;
+        }
+        memory.release();
+        undo.push(memory::claim);
+        return null;
+    }
+
+    static boolean named(Task<?> task, Task<?>[] before) {
+        for (Task<?> earlier : before) if (earlier == task) return true;
+        return false;
+    }
+
+    /** Whether the lender took this task, which then no longer matters for an order. */
+    boolean taken() {
+        return taken;
+    }
+
+    /** Claims or views the memory, works and gives it up again. Gives back what went wrong, or null. */
     Throwable work() {
         int held = 0;
+        int read = 0;
         Throwable thrown = null;
         try {
             for (; held < lent.length; held++) lent[held].claim();
-            work.accept(output);
+            var views = new AutoCloseable[reads.length];
+            for (; read < reads.length; read++) views[read] = reads[read].begin();
+            work.accept(output, new Views(reads, views));
         } catch (Throwable any) {
             thrown = any;
+        }
+        for (int index = 0; index < read; index++) {
+            try {
+                reads[index].end();
+            } catch (RuntimeException | Error kept) {
+                thrown = joined(thrown, kept);
+            }
         }
         for (int index = 0; index < held; index++) {
             try {

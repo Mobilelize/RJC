@@ -333,6 +333,21 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-08 — Tasks that read the same memory at once
+
+Step 4 of the [task graph plan](TASK-GRAPH-PLAN.md). `tasks.reading(a, b).offer(...)`, also after `after(...)`: the work gets `views`, and `views.of(a)` is what it reads.
+
+- **Read or write is stated by the place:** memory in `reading(...)` is read, the output and what is lent are written. The task gets only a view of what it reads, so
+  it cannot write it: Java refuses it, and Rust sees `&[T]`. The statement is a limit that is checked, not a promise.
+- **Order:** tasks that read the same memory need none among each other. One that writes it names all of them that were not taken, else the offer fails. One
+  that joins the readers names the task that wrote what they read, or another reader, unless the lender has that memory from before or took that task.
+- **How:** the first reader to begin makes the view, the last one to end closes it. The memory comes back to the lender with the last reader that is taken.
+- **`SharedStore.view()`** is new: `SharedStoreView`, read by id and as rows or columns, by any number of threads.
+- **Limits:** the lender cannot read the memory itself while it is lent for reading. It can make a view of its own first, which the tasks then use without `reading`.
+  A task that is never taken keeps the memory it reads from being freed, as long as the `Tasks` are in use. Elements of a store cannot be found by key (`SharedIds`) in its view.
+  Before Java 22 the JVM frees memory that was viewed some time after its `close`, as with every view.
+- **Checked:** 300 random graphs in which each task reads two arrays, with failures, against the same work done one after the other; also on Java 8, 11 and 17.
+
 ### D-2026-12-21-07 — Tasks in a stated order
 
 Step 3 of the [task graph plan](TASK-GRAPH-PLAN.md). `tasks.after(a, b).offer(...)` offers a task that begins when `a` and `b` are done.
