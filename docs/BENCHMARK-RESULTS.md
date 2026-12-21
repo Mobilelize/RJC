@@ -26,6 +26,25 @@ Microseconds the frame's thread is busy, the median of three processes, 120 fram
 
 Raw output: `frames-java25.txt` in [results](../benchmarks/results/2026-12-21/).
 
+**A copy for the drawing** (D-2026-12-21-12): a fourth way moves the sparks every frame and gives the drawing a copy of what it needs (x, y and color, 12
+bytes of a spark), made on the frame's thread; when the last drawing is still out, the frame is not drawn. Median of three processes, 120 frames each:
+
+| Case | Frame's thread | `Tasks`, lent | `Tasks`, copy | Moves left out: lent | copy | Pictures not drawn: lent | copy |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 10,000 sparks | 423 | 347 | 345 | 0 | 0 | 0 | 0 |
+| 100,000 | 731 | 458 | 535 | 0 | 0 | 0 | 0 |
+| 1,000,000 | 3,854 | 2,030 | 3,030 | 0 | 0 | 0 | 0 |
+| 100,000, every 10th drawing 25 ms late | 719 | 498 | 516 | 6 | **0** | 6 | 6 |
+| 100,000, other work fills thread and queue | 748 | 474 | 527 | 16-18 | **0** | 16-18 | 18-30 |
+
+- **No move is left out with the copy,** in every run; only pictures are, which a frame may skip.
+- **The price is the copy on the frame's thread:** 80 µs at 100,000 sparks, 1,000 at 1,000,000 (as in step 1, 976). Still a fifth to a third less than all on
+  the frame's thread. At 10,000 no difference shows.
+- **Negative result:** with a full queue the copy left out more pictures (18-30 against 16-18): the frame no longer waits for the sparks, so it offers more
+  drawings, and more are refused. Shown pictures were as old (at most 8 frames).
+
+Raw output: `frames-copy-java25.txt`.
+
 **Reports kept always** (step 6, D-2026-12-21-11): a task there and back took 2.0, 2.1 and 2.2 µs in three processes, against 1.9, 1.9 and 1.8 before
 (`later-java25.txt`); hand over 0.7-0.8 against 0.6-0.7. A small cost, about the spread between processes. Raw output: `report-java25.txt`, and the
 explained slowest drawings in `frames-explained-java25.txt`.

@@ -100,6 +100,8 @@ Ideas of the owner (2026-12-21) that are not planned yet: that the compiler itse
 ## Later, each only with a measurement or a real use
 
 - Ranges of rows in place of whole stores, once a range can be held while nothing moves elements.
+- Work marked as one that may be left out (a picture), which may not be lent memory that must-work changes: checked at the offer (D-2026-12-21-12).
+  A copy of only what is visible.
 - Replacing a waiting task by a newer one of the same kind, and stopping a running one between parts. Never for work that must happen.
 - Effects inferred by the compiler (after C22), then annotations, then a check of the graph when the program is built.
 - Separate limits for work the owner thread does with results, such as uploads: time, number, bytes.

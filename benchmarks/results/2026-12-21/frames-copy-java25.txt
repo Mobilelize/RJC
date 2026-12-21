@@ -1,0 +1,124 @@
+# Frames 120 10000 100000 1000000, then slow and full at 100000, with a fourth way that copies x, y and color for the drawing; three processes one after the other
+## 1
+none 10000 here: frame 421.8 p95 660.3 p99 691.3 max 1563.1 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 executor: frame 363.6 p95 571.9 p99 827.4 max 1617.5 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 Tasks: frame 336.0 p95 549.3 p99 1390.9 max 1794.6 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 Tasks copy: frame 340.9 p95 580.1 p99 1207.2 max 2017.4 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 4188 tasks: 4188 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.954 ms), for a thread 0.011 ms (most 0.501 ms), work 0.057 ms (most 0.503 ms)
+  slowest drawing: task 3 DONE: waited for no task, for a thread 0.087 ms, ran 0.290 ms on rjc-task-1
+  Tasks copy 4188 tasks: 4188 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.052 ms), for a thread 0.011 ms (most 0.392 ms), work 0.055 ms (most 1.107 ms)
+  slowest drawing: task 4 DONE: waited for no task, for a thread 0.057 ms, ran 1.107 ms on rjc-task-1
+none 100000 here: frame 731.2 p95 1165.7 p99 1840.1 max 2351.1 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 executor: frame 444.6 p95 686.6 p99 818.7 max 1030.5 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 Tasks: frame 440.5 p95 755.8 p99 1011.5 max 2084.9 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 Tasks copy: frame 525.4 p95 931.0 p99 1581.4 max 2225.7 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 1169 tasks: 1169 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.190 ms), for a thread 0.022 ms (most 0.443 ms), work 0.244 ms (most 1.613 ms)
+  slowest drawing: task 4493 DONE: waited for no task, for a thread 0.044 ms, ran 1.613 ms on rjc-task-1
+  Tasks copy 1169 tasks: 1169 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.000 ms (most 0.009 ms), for a thread 0.020 ms (most 0.471 ms), work 0.249 ms (most 2.272 ms)
+  slowest drawing: task 3940 DONE: waited for no task, for a thread 0.007 ms, ran 2.272 ms on rjc-task-1
+none 1000000 here: frame 3854.0 p95 5974.5 p99 7643.6 max 10588.6 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 executor: frame 2017.6 p95 3552.2 p99 4030.1 max 4873.5 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 Tasks: frame 2029.8 p95 3100.3 p99 3407.5 max 3597.2 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 Tasks copy: frame 2956.9 p95 5361.0 p99 6559.7 max 7246.4 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 211 tasks: 211 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.002 ms (most 0.014 ms), for a thread 0.072 ms (most 0.852 ms), work 2.350 ms (most 3.983 ms)
+  slowest drawing: task 664 DONE: waited for no task, for a thread 0.508 ms, ran 3.591 ms on rjc-task-1
+  Tasks copy 211 tasks: 211 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.002 ms (most 0.004 ms), for a thread 0.099 ms (most 0.780 ms), work 2.336 ms (most 4.915 ms)
+  slowest drawing: task 516 DONE: waited for no task, for a thread 0.089 ms, ran 4.915 ms on rjc-task-1
+slow 100000 here: frame 685.6 p95 1175.9 p99 1559.9 max 2424.3 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+slow 100000 executor: frame 474.2 p95 712.3 p99 748.3 max 2135.8 us | picture age mean 1.10 max 2 frames | moves skipped 6, pictures not drawn 6, refused 0, other work accepted 0
+slow 100000 Tasks: frame 430.3 p95 706.4 p99 786.4 max 931.8 us | picture age mean 1.10 max 2 frames | moves skipped 6, pictures not drawn 6, refused 0, other work accepted 0
+slow 100000 Tasks copy: frame 506.5 p95 821.7 p99 1446.6 max 1678.4 us | picture age mean 1.10 max 2 frames | moves skipped 0, pictures not drawn 6, refused 0, other work accepted 0
+  Tasks 244 tasks: 244 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.003 ms), for a thread 0.049 ms (most 0.520 ms), work 1.538 ms (most 25.442 ms)
+  slowest drawing: task 660 DONE: waited for no task, for a thread 0.481 ms, ran 25.322 ms on rjc-task-1
+  Tasks copy 244 tasks: 244 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.004 ms), for a thread 0.042 ms (most 0.525 ms), work 4.204 ms (most 25.363 ms)
+  slowest drawing: task 670 DONE: waited for no task, for a thread 0.257 ms, ran 25.217 ms on rjc-task-1
+full 100000 here: frame 748.4 p95 1119.7 p99 1576.1 max 2181.7 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+full 100000 executor: frame 442.0 p95 692.3 p99 822.5 max 2565.1 us | picture age mean 1.44 max 4 frames | moves skipped 17, pictures not drawn 17, refused 1, other work accepted 6
+full 100000 Tasks: frame 444.0 p95 702.8 p99 899.3 max 1206.2 us | picture age mean 1.62 max 8 frames | moves skipped 16, pictures not drawn 16, refused 6, other work accepted 7
+full 100000 Tasks copy: frame 527.3 p95 927.9 p99 1853.9 max 2196.1 us | picture age mean 1.60 max 8 frames | moves skipped 0, pictures not drawn 22, refused 8, other work accepted 7
+  Tasks 1190 tasks: 1179 done, 0 failed, 0 cancelled, 11 refused; mean wait for tasks 0.001 ms (most 0.035 ms), for a thread 0.350 ms (most 60.256 ms), work 0.593 ms (most 60.075 ms)
+  slowest drawing: task 4582 DONE: waited for no task, for a thread 59.965 ms, ran 0.469 ms on rjc-task-1
+  Tasks copy 1192 tasks: 1179 done, 0 failed, 0 cancelled, 13 refused; mean wait for tasks 0.001 ms (most 0.030 ms), for a thread 0.323 ms (most 60.022 ms), work 0.594 ms (most 60.097 ms)
+  slowest drawing: task 4362 DONE: waited for no task, for a thread 59.751 ms, ran 0.232 ms on rjc-task-1
+## 2
+none 10000 here: frame 423.2 p95 639.9 p99 1479.8 max 1777.4 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 executor: frame 353.5 p95 496.9 p99 1541.5 max 1705.5 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 Tasks: frame 347.5 p95 543.9 p99 843.6 max 1308.8 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 Tasks copy: frame 344.6 p95 579.8 p99 1083.5 max 1609.0 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 4979 tasks: 4979 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.660 ms), for a thread 0.009 ms (most 0.184 ms), work 0.050 ms (most 0.423 ms)
+  slowest drawing: task 3 DONE: waited for no task, for a thread 0.053 ms, ran 0.205 ms on rjc-task-1
+  Tasks copy 4979 tasks: 4979 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.000 ms (most 0.142 ms), for a thread 0.009 ms (most 0.357 ms), work 0.048 ms (most 0.917 ms)
+  slowest drawing: task 4 DONE: waited for no task, for a thread 0.058 ms, ran 0.917 ms on rjc-task-1
+none 100000 here: frame 812.8 p95 1590.5 p99 2314.2 max 21900.5 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 executor: frame 501.2 p95 809.1 p99 1451.0 max 56900.9 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 Tasks: frame 513.0 p95 1938.7 p99 8554.9 max 51008.7 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 Tasks copy: frame 591.5 p95 1274.8 p99 4408.2 max 5893.6 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 1141 tasks: 1141 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.000 ms (most 0.025 ms), for a thread 0.041 ms (most 10.019 ms), work 0.311 ms (most 51.035 ms)
+  slowest drawing: task 4369 DONE: waited for no task, for a thread 0.041 ms, ran 51.035 ms on rjc-task-1
+  Tasks copy 1141 tasks: 1141 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.000 ms (most 0.063 ms), for a thread 0.039 ms (most 7.168 ms), work 0.271 ms (most 15.522 ms)
+  slowest drawing: task 4398 DONE: waited for no task, for a thread 0.038 ms, ran 15.522 ms on rjc-task-1
+none 1000000 here: frame 4096.1 p95 5599.6 p99 6655.5 max 7193.0 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 executor: frame 2204.8 p95 3845.6 p99 4175.2 max 4285.7 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 Tasks: frame 2220.3 p95 3346.8 p99 3663.5 max 3953.1 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 Tasks copy: frame 3262.1 p95 4949.1 p99 5497.5 max 5881.5 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 191 tasks: 191 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.002 ms (most 0.007 ms), for a thread 0.056 ms (most 2.207 ms), work 2.377 ms (most 7.735 ms)
+  slowest drawing: task 243 DONE: waited for no task, for a thread 0.119 ms, ran 7.735 ms on rjc-task-1
+  Tasks copy 191 tasks: 191 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.002 ms (most 0.006 ms), for a thread 0.049 ms (most 0.160 ms), work 2.487 ms (most 14.228 ms)
+  slowest drawing: task 252 DONE: waited for no task, for a thread 0.160 ms, ran 14.228 ms on rjc-task-1
+slow 100000 here: frame 719.3 p95 958.3 p99 1053.8 max 2507.9 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+slow 100000 executor: frame 478.7 p95 729.2 p99 1668.7 max 1772.8 us | picture age mean 1.10 max 2 frames | moves skipped 6, pictures not drawn 6, refused 0, other work accepted 0
+slow 100000 Tasks: frame 498.2 p95 810.0 p99 1007.1 max 1888.0 us | picture age mean 1.10 max 2 frames | moves skipped 6, pictures not drawn 6, refused 0, other work accepted 0
+slow 100000 Tasks copy: frame 516.3 p95 895.4 p99 1852.9 max 2259.5 us | picture age mean 1.10 max 2 frames | moves skipped 0, pictures not drawn 6, refused 0, other work accepted 0
+  Tasks 244 tasks: 244 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.005 ms), for a thread 0.047 ms (most 0.658 ms), work 1.568 ms (most 25.632 ms)
+  slowest drawing: task 660 DONE: waited for no task, for a thread 0.077 ms, ran 25.632 ms on rjc-task-1
+  Tasks copy 244 tasks: 244 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.004 ms), for a thread 0.046 ms (most 0.438 ms), work 4.230 ms (most 25.740 ms)
+  slowest drawing: task 920 DONE: waited for no task, for a thread 0.101 ms, ran 25.740 ms on rjc-task-1
+full 100000 here: frame 707.8 p95 1109.5 p99 1496.9 max 1667.3 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+full 100000 executor: frame 472.6 p95 733.7 p99 1014.3 max 1660.8 us | picture age mean 1.45 max 4 frames | moves skipped 18, pictures not drawn 18, refused 0, other work accepted 6
+full 100000 Tasks: frame 474.4 p95 746.3 p99 1226.5 max 1845.8 us | picture age mean 1.63 max 8 frames | moves skipped 18, pictures not drawn 18, refused 4, other work accepted 7
+full 100000 Tasks copy: frame 516.2 p95 809.4 p99 905.7 max 1107.1 us | picture age mean 1.44 max 4 frames | moves skipped 0, pictures not drawn 18, refused 1, other work accepted 6
+  Tasks 1220 tasks: 1211 done, 0 failed, 0 cancelled, 9 refused; mean wait for tasks 0.001 ms (most 0.031 ms), for a thread 0.358 ms (most 60.064 ms), work 0.583 ms (most 60.085 ms)
+  slowest drawing: task 4790 DONE: waited for no task, for a thread 59.855 ms, ran 0.432 ms on rjc-task-1
+  Tasks copy 1221 tasks: 1214 done, 0 failed, 0 cancelled, 7 refused; mean wait for tasks 0.001 ms (most 0.019 ms), for a thread 0.301 ms (most 59.908 ms), work 0.529 ms (most 60.152 ms)
+  slowest drawing: task 4730 DONE: waited for no task, for a thread 59.896 ms, ran 0.399 ms on rjc-task-1
+## 3
+none 10000 here: frame 428.0 p95 643.4 p99 932.1 max 1404.8 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 executor: frame 354.3 p95 501.9 p99 529.3 max 1340.5 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 Tasks: frame 374.7 p95 521.4 p99 641.8 max 1728.3 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 10000 Tasks copy: frame 387.5 p95 546.9 p99 573.6 max 1433.9 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 5217 tasks: 5217 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.998 ms), for a thread 0.009 ms (most 0.661 ms), work 0.050 ms (most 0.470 ms)
+  slowest drawing: task 3 DONE: waited for no task, for a thread 0.133 ms, ran 0.399 ms on rjc-task-1
+  Tasks copy 5217 tasks: 5217 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.000 ms (most 0.076 ms), for a thread 0.009 ms (most 0.461 ms), work 0.046 ms (most 0.912 ms)
+  slowest drawing: task 4 DONE: waited for no task, for a thread 0.048 ms, ran 0.912 ms on rjc-task-1
+none 100000 here: frame 724.1 p95 1102.5 p99 1543.7 max 2138.7 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 executor: frame 447.7 p95 657.2 p99 688.9 max 726.1 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 Tasks: frame 457.8 p95 685.7 p99 819.9 max 860.1 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 100000 Tasks copy: frame 535.4 p95 830.5 p99 1182.4 max 2659.6 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 1254 tasks: 1254 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.000 ms (most 0.007 ms), for a thread 0.017 ms (most 0.537 ms), work 0.229 ms (most 1.171 ms)
+  slowest drawing: task 3391 DONE: waited for no task, for a thread 0.164 ms, ran 1.085 ms on rjc-task-1
+  Tasks copy 1254 tasks: 1254 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.000 ms (most 0.004 ms), for a thread 0.016 ms (most 0.421 ms), work 0.231 ms (most 1.465 ms)
+  slowest drawing: task 4923 DONE: waited for no task, for a thread 0.208 ms, ran 1.441 ms on rjc-task-1
+none 1000000 here: frame 3795.9 p95 6324.6 p99 6916.9 max 7308.3 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 executor: frame 2071.9 p95 3613.4 p99 3880.7 max 5239.9 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 Tasks: frame 2025.1 p95 3918.7 p99 4274.0 max 4442.5 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+none 1000000 Tasks copy: frame 3029.5 p95 5727.3 p99 6242.4 max 6981.6 us | picture age mean 1.00 max 1 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+  Tasks 213 tasks: 213 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.002 ms (most 0.010 ms), for a thread 0.074 ms (most 0.600 ms), work 2.261 ms (most 4.119 ms)
+  slowest drawing: task 95 DONE: waited for no task, for a thread 0.056 ms, ran 4.119 ms on rjc-task-1
+  Tasks copy 213 tasks: 213 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.002 ms (most 0.008 ms), for a thread 0.093 ms (most 0.758 ms), work 2.315 ms (most 4.100 ms)
+  slowest drawing: task 196 DONE: waited for no task, for a thread 0.514 ms, ran 4.019 ms on rjc-task-1
+slow 100000 here: frame 825.7 p95 1160.3 p99 1220.3 max 1440.0 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+slow 100000 executor: frame 556.0 p95 783.4 p99 882.4 max 2307.6 us | picture age mean 1.10 max 2 frames | moves skipped 6, pictures not drawn 6, refused 0, other work accepted 0
+slow 100000 Tasks: frame 550.6 p95 855.6 p99 997.5 max 1041.2 us | picture age mean 1.10 max 2 frames | moves skipped 6, pictures not drawn 6, refused 0, other work accepted 0
+slow 100000 Tasks copy: frame 584.0 p95 997.6 p99 1108.5 max 1926.5 us | picture age mean 1.10 max 2 frames | moves skipped 0, pictures not drawn 6, refused 0, other work accepted 0
+  Tasks 239 tasks: 239 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.005 ms), for a thread 0.043 ms (most 0.490 ms), work 1.643 ms (most 25.736 ms)
+  slowest drawing: task 640 DONE: waited for no task, for a thread 0.045 ms, ran 25.736 ms on rjc-task-1
+  Tasks copy 239 tasks: 239 done, 0 failed, 0 cancelled, 0 refused; mean wait for tasks 0.001 ms (most 0.005 ms), for a thread 0.049 ms (most 0.731 ms), work 4.252 ms (most 25.759 ms)
+  slowest drawing: task 740 DONE: waited for no task, for a thread 0.731 ms, ran 25.457 ms on rjc-task-1
+full 100000 here: frame 813.3 p95 1075.1 p99 1168.8 max 1367.6 us | picture age mean 0.00 max 0 frames | moves skipped 0, pictures not drawn 0, refused 0, other work accepted 0
+full 100000 executor: frame 552.0 p95 832.8 p99 1255.8 max 1844.0 us | picture age mean 1.45 max 4 frames | moves skipped 18, pictures not drawn 18, refused 0, other work accepted 6
+full 100000 Tasks: frame 510.7 p95 735.6 p99 930.1 max 1586.2 us | picture age mean 1.82 max 8 frames | moves skipped 18, pictures not drawn 18, refused 8, other work accepted 8
+full 100000 Tasks copy: frame 537.0 p95 880.7 p99 1031.7 max 1154.7 us | picture age mean 2.00 max 8 frames | moves skipped 0, pictures not drawn 30, refused 12, other work accepted 9
+  Tasks 1199 tasks: 1187 done, 0 failed, 0 cancelled, 12 refused; mean wait for tasks 0.001 ms (most 0.031 ms), for a thread 0.409 ms (most 60.460 ms), work 0.643 ms (most 60.154 ms)
+  slowest drawing: task 4466 DONE: waited for no task, for a thread 59.941 ms, ran 0.586 ms on rjc-task-1
+  Tasks copy 1199 tasks: 1184 done, 0 failed, 0 cancelled, 15 refused; mean wait for tasks 0.001 ms (most 0.020 ms), for a thread 0.453 ms (most 60.063 ms), work 0.696 ms (most 60.083 ms)
+  slowest drawing: task 4406 DONE: waited for no task, for a thread 59.939 ms, ran 0.534 ms on rjc-task-1

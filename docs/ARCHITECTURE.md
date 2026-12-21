@@ -333,6 +333,21 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-12 — Work that must happen gets no lent memory from work that may be skipped
+
+After the owner's question: a frame may be left out, but only things that are needed should be shown, and nothing that must happen may be lost.
+
+- **Two kinds of work.** What must happen every turn (moving the sparks; in a game the world, physics, rules) and what may be left out when it is late
+  (a picture, a sound level, statistics). A late picture is replaced by the next; a left-out move changes the world.
+- **Rule for programs:** memory that must-work changes is never lent to may-work. May-work gets a copy of only what it needs (here `Dot`: x, y and color,
+  12 bytes), made on the owner's thread. Lending stays right when the owner does nothing with the memory until it is back, or the work is cheap to wait for.
+- **How it is accounted for:** RJC cannot lose a move silently: lent memory cannot be used (it throws), so the program had to decide to leave the move
+  out. `Frames` now counts both: moves left out and pictures not drawn. With the copy the first is 0 in every run (BENCHMARK-RESULTS).
+- **Only what is needed:** the copy holds only the fields the drawing reads, and a picture is drawn from the newest copy when the thread is free; frames in
+  between are not drawn at all, not drawn and thrown away.
+- **Not done:** the task library does not know which work may be skipped. An idea for later: a task marked as such may not be lent memory that the
+  owner must change, checked at the offer; and a copy of only the sparks on screen.
+
 ### D-2026-12-21-11 — Each task explains itself
 
 Step 6, the last of the [task graph plan](TASK-GRAPH-PLAN.md). A slow frame should be explained, not guessed at.
