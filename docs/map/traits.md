@@ -2,7 +2,7 @@
 
 # Trait methods per type
 
-1881 pairs of a type and a trait method that native code could call but Java has no method for yet. 1831 have none on purpose.
+1947 pairs of a type and a trait method that native code could call but Java has no method for yet. 1830 have none on purpose.
 
 Marks: see [INDEX](INDEX.md#marks).
 
@@ -429,7 +429,7 @@ Methods: by_ref cloned cmp copied count cycle enumerate eq flatten fuse ge gt is
 - [ ] `std::env::Args` 22: by_ref cloned copied count cycle enumerate eq flatten fuse ge gt is_sorted le lt ne partial_cmp peekable rev size_hint skip step_by take
 - [ ] `std::env::ArgsOs` 28: ALL
 
-## `core::cmp::PartialOrd` — 105 in 21 types
+## `core::cmp::PartialOrd` — 110 in 22 types
 
 Methods: ge gt le lt partial_cmp
 
@@ -447,6 +447,7 @@ Methods: ge gt le lt partial_cmp
 - [ ] `core::mem::ManuallyDrop` 5: ALL
 - [ ] `core::net::Ipv4Addr` 5: ALL
 - [ ] `core::net::Ipv6Addr` 5: ALL
+- [ ] `core::pin::Pin` 5: ALL
 - [ ] `core::ptr::NonNull` 5: ALL
 - [ ] `core::task::Poll` 5: ALL
 - [ ] `std::ffi::OsStr` 5: ALL
@@ -454,6 +455,60 @@ Methods: ge gt le lt partial_cmp
 - [ ] `std::path::Components` 5: ALL
 - [ ] `std::path::Path` 5: ALL
 - [ ] `std::path::PathBuf` 5: ALL
+
+## `core::cmp::PartialEq` — 98 in 49 types
+
+Methods: eq ne
+
+- [ ] `alloc::borrow::Cow` 2: eq ne
+- [ ] `alloc::collections::TryReserveError` 2: eq ne
+- [ ] `alloc::ffi::CString` 2: eq ne
+- [ ] `alloc::ffi::FromVecWithNulError` 2: eq ne
+- [ ] `alloc::ffi::IntoStringError` 2: eq ne
+- [ ] `alloc::ffi::NulError` 2: eq ne
+- [ ] `alloc::string::FromUtf8Error` 2: eq ne
+- [ ] `bool` 2: eq ne
+- [ ] `char` 2: eq ne
+- [ ] `core::cell::Cell` 2: eq ne
+- [ ] `core::cell::OnceCell` 2: eq ne
+- [ ] `core::char::CharTryFromError` 2: eq ne
+- [ ] `core::char::TryFromCharError` 2: eq ne
+- [ ] `core::cmp::Reverse` 2: eq ne
+- [ ] `core::convert::Infallible` 2: eq ne
+- [ ] `core::fmt::Alignment` 2: eq ne
+- [ ] `core::hash::BuildHasherDefault` 2: eq ne
+- [ ] `core::marker::PhantomData` 2: eq ne
+- [ ] `core::marker::PhantomPinned` 2: eq ne
+- [ ] `core::mem::Discriminant` 2: eq ne
+- [ ] `core::mem::ManuallyDrop` 2: eq ne
+- [ ] `core::net::Ipv4Addr` 2: eq ne
+- [ ] `core::net::Ipv6Addr` 2: eq ne
+- [ ] `core::num::FpCategory` 2: eq ne
+- [ ] `core::num::IntErrorKind` 2: eq ne
+- [ ] `core::num::ParseIntError` 2: eq ne
+- [ ] `core::num::TryFromIntError` 2: eq ne
+- [ ] `core::ops::Bound` 2: eq ne
+- [ ] `core::ops::ControlFlow` 2: eq ne
+- [ ] `core::ops::RangeFrom` 2: eq ne
+- [ ] `core::ops::RangeFull` 2: eq ne
+- [ ] `core::ops::RangeTo` 2: eq ne
+- [ ] `core::ops::RangeToInclusive` 2: eq ne
+- [ ] `core::pin::Pin` 2: eq ne
+- [ ] `core::ptr::NonNull` 2: eq ne
+- [ ] `core::slice::GetDisjointMutError` 2: eq ne
+- [ ] `core::str::Utf8Chunk` 2: eq ne
+- [ ] `core::sync::atomic::Ordering` 2: eq ne
+- [ ] `core::task::Poll` 2: eq ne
+- [ ] `core::task::RawWaker` 2: eq ne
+- [ ] `core::task::RawWakerVTable` 2: eq ne
+- [ ] `std::backtrace::BacktraceStatus` 2: eq ne
+- [ ] `std::ffi::OsStr` 2: eq ne
+- [ ] `std::ffi::OsString` 2: eq ne
+- [ ] `std::io::Cursor` 2: eq ne
+- [ ] `std::net::Shutdown` 2: eq ne
+- [ ] `std::path::Components` 2: eq ne
+- [ ] `std::path::Path` 2: eq ne
+- [ ] `std::path::PathBuf` 2: eq ne
 
 ## `core::fmt::Display` — 97 in 97 types
 
@@ -557,59 +612,6 @@ Methods: fmt
 - [ ] `u8` 1: fmt
 - [ ] `usize` 1: fmt
 
-## `core::cmp::PartialEq` — 96 in 48 types
-
-Methods: eq ne
-
-- [ ] `alloc::borrow::Cow` 2: eq ne
-- [ ] `alloc::collections::TryReserveError` 2: eq ne
-- [ ] `alloc::ffi::CString` 2: eq ne
-- [ ] `alloc::ffi::FromVecWithNulError` 2: eq ne
-- [ ] `alloc::ffi::IntoStringError` 2: eq ne
-- [ ] `alloc::ffi::NulError` 2: eq ne
-- [ ] `alloc::string::FromUtf8Error` 2: eq ne
-- [ ] `bool` 2: eq ne
-- [ ] `char` 2: eq ne
-- [ ] `core::cell::Cell` 2: eq ne
-- [ ] `core::cell::OnceCell` 2: eq ne
-- [ ] `core::char::CharTryFromError` 2: eq ne
-- [ ] `core::char::TryFromCharError` 2: eq ne
-- [ ] `core::cmp::Reverse` 2: eq ne
-- [ ] `core::convert::Infallible` 2: eq ne
-- [ ] `core::fmt::Alignment` 2: eq ne
-- [ ] `core::hash::BuildHasherDefault` 2: eq ne
-- [ ] `core::marker::PhantomData` 2: eq ne
-- [ ] `core::marker::PhantomPinned` 2: eq ne
-- [ ] `core::mem::Discriminant` 2: eq ne
-- [ ] `core::mem::ManuallyDrop` 2: eq ne
-- [ ] `core::net::Ipv4Addr` 2: eq ne
-- [ ] `core::net::Ipv6Addr` 2: eq ne
-- [ ] `core::num::FpCategory` 2: eq ne
-- [ ] `core::num::IntErrorKind` 2: eq ne
-- [ ] `core::num::ParseIntError` 2: eq ne
-- [ ] `core::num::TryFromIntError` 2: eq ne
-- [ ] `core::ops::Bound` 2: eq ne
-- [ ] `core::ops::ControlFlow` 2: eq ne
-- [ ] `core::ops::RangeFrom` 2: eq ne
-- [ ] `core::ops::RangeFull` 2: eq ne
-- [ ] `core::ops::RangeTo` 2: eq ne
-- [ ] `core::ops::RangeToInclusive` 2: eq ne
-- [ ] `core::ptr::NonNull` 2: eq ne
-- [ ] `core::slice::GetDisjointMutError` 2: eq ne
-- [ ] `core::str::Utf8Chunk` 2: eq ne
-- [ ] `core::sync::atomic::Ordering` 2: eq ne
-- [ ] `core::task::Poll` 2: eq ne
-- [ ] `core::task::RawWaker` 2: eq ne
-- [ ] `core::task::RawWakerVTable` 2: eq ne
-- [ ] `std::backtrace::BacktraceStatus` 2: eq ne
-- [ ] `std::ffi::OsStr` 2: eq ne
-- [ ] `std::ffi::OsString` 2: eq ne
-- [ ] `std::io::Cursor` 2: eq ne
-- [ ] `std::net::Shutdown` 2: eq ne
-- [ ] `std::path::Components` 2: eq ne
-- [ ] `std::path::Path` 2: eq ne
-- [ ] `std::path::PathBuf` 2: eq ne
-
 ## `core::default::Default` — 89 in 89 types
 
 Methods: default
@@ -704,7 +706,7 @@ Methods: default
 - [ ] `std::sync::OnceLock` 1: default
 - [ ] `std::sync::RwLock` 1: default
 
-## `core::cmp::Ord` — 84 in 23 types
+## `core::cmp::Ord` — 80 in 22 types
 
 Methods: clamp cmp max min
 
@@ -725,7 +727,6 @@ Methods: clamp cmp max min
 - [ ] `core::marker::PhantomData` 4: ALL
 - [ ] `core::marker::PhantomPinned` 4: ALL
 - [ ] `core::mem::ManuallyDrop` 4: ALL
-- [ ] `core::pin::Pin` 4: ALL
 - [ ] `core::ptr::NonNull` 4: ALL
 - [ ] `core::task::Poll` 4: ALL
 - [ ] `std::ffi::OsStr` 3: clamp max min
@@ -884,7 +885,7 @@ Methods: len
 - [ ] `std::env::Args` 1: len
 - [ ] `std::env::ArgsOs` 1: len
 
-## `core::clone::Clone` — 29 in 29 types + T2 done for collections and values (D-2026-12-19-02) and iterators (D-2026-12-19-05). Left: set operations, small types.
+## `core::clone::Clone` — 28 in 28 types + T2 done for collections and values (D-2026-12-19-02) and iterators (D-2026-12-19-05). Left: set operations, small types.
 
 Methods: clone
 
@@ -911,7 +912,6 @@ Methods: clone
 - [ ] `core::slice::GetDisjointMutError` 1: clone
 - [ ] `core::str::LinesAny` 1: clone
 - [ ] `core::str::Utf8Chunk` 1: clone
-- [ ] `core::task::Waker` 1: clone
 - [ ] `std::collections::hash_set::Difference` 1: clone
 - [ ] `std::collections::hash_set::Intersection` 1: clone
 - [ ] `std::collections::hash_set::SymmetricDifference` 1: clone

@@ -55,13 +55,26 @@ public final class MotionsApp {
             for (int i = 0; i < 6; i++) System.out.print(columns.get(i).speed() + " ");
             System.out.println();
         }
-        try (var store = SharedStore.columns(Motion.class, 10)) {
+        try (var store = SharedStore.columns(Motion.class, 1, 10)) {
             Id<Motion> a = store.spawn(new Motion(1, 2));
             Id<Motion> b = store.spawn(new Motion(3, 4));
             store.scan(all -> Motions.advance(all, 0.5f));
             store.update(b, m -> m.advance(1));
             store.destroy(a);
             System.out.println(show(store.get(b)) + " " + store.contains(a));
+        }
+        try (var store = SharedStore.columns(Motion.class, 1, 10); var rows = SharedArray.of(int.class, 10)) {
+            for (int i = 0; i < 10; i++) {
+                int number = i;
+                Id<Motion> id = store.spawn(new Motion(i, i * 0.5));
+                store.update(id, m -> {
+                    for (int step = 0; step < number; step++) m.advance(number == 8 ? 60 : 1);
+                });
+            }
+            int[] gone = {1, 2, 5, 9};
+            for (int i = 0; i < gone.length; i++) rows.set(i, gone[i]);
+            store.destroyRows(rows, gone.length);
+            for (int row = 0; row < store.size(); row++) System.out.println(row + " " + store.idAt(row) + " " + show(store.get(store.idAt(row))));
         }
     }
 }

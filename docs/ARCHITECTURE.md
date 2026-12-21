@@ -333,6 +333,123 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-20-13 — MaybeUninit, Waker and Context, and Cow by rule
+
+- **`dev.rjc.rust.core.mem.MaybeUninit<T>`:** `new`, `uninit`, `zeroed`, `write` (a Place over the value), `Clone`; with
+  `Box::new_uninit`, `new_zeroed`, `Box::write`, and `new_uninit`, `new_zeroed` of Rc and Arc. Only the safe functions: they put
+  a value in, and reading one out is `assume_init` and its relatives, unsafe in Rust and not here (B01). Like Rust's it has no drop:
+  a value written over or left inside is not ended (tested with an Rc's count). `zeroed` is `uninit`: Java has no zero of an
+  arbitrary type, and nothing safe reads it. Rules: `tools/generators/generate_uninit.py`, 12 cases against rustc.
+- **`core::task::Waker`, `Context`, `alloc::task::Wake`:** a Waker holds the Arc of a value whose class implements
+  `Wake<W>`, or nothing for `noop` (one shared value that waking or dropping leaves as it is; a clone of it is a new Waker).
+  `wake`, `wake_by_ref`, `will_wake` (the same Arc, or two noop wakers, as Rust compares data and vtable), `Clone`, drop ends the
+  Arc's count; `Context::from_waker` and `waker`. As in Rust, `wake` gives the Arc to the value, whose Java method ends it with
+  `Mem.drop` unless it keeps it. Not here: `Waker::new`, `from_raw` (unsafe), `data`, `vtable` (raw pointers).
+  Rules: `tools/generators/generate_waker.py`, 6 cases against rustc.
+- **Snapshot gap:** the snapshot has no row for alloc's `From<Arc<W>> for Waker` (an impl of core's trait for core's type);
+  the Java `Waker.from` states it.
+- **Cow:** no class. Pattern P12 already returned the owned value; the translator now has the rule (`Cow<str>` is a String,
+  `Cow<Path>` a PathBuf, OsStr and CStr likewise), so `from_utf8_lossy` and the `to_string_lossy` functions translate.
+- **Defect found by the tests:** the first Waker let `wake` on the shared noop value mark it moved, so every later noop
+  panicked. Fixed as above.
+- **Limits:** JVM only, no native forms. `Cow::into_owned` and `to_mut` wait on associated types (B04).
+
+### D-2026-12-20-12 — `Pin`: the pointer with Rust's functions, since every Java value is Unpin
+
+- **Changed decision:** Pin was left out as meaningless for a Java object (D-2026-12-15, Option's `as_pin_ref`), so every function with Pin
+  in its signature waited. A Java object has no address that code can see, so nothing depends on a value staying where it is: every
+  Java value is `Unpin`. Then Pin is the pointer, and Rust's safe functions keep their meaning.
+- **`dev.rjc.rust.core.pin.Pin<P>`:** `new`, `into_inner`, `as_ref`, `as_mut`, `set`, `get_ref`, `into_ref`, `get_mut`, `static_ref`,
+  `static_mut`, `PartialEq`, `Ord` (rust-src 1.94.1 core/src/pin.rs). A `&T` is the Java value and a `&mut T` a Place, so `Pin<&mut T>` is
+  `Pin<Place<T>>`; as for `as_deref`, `as_ref`, `as_mut` and `set` take the pointer's deref (`p.asRef(Box::get)`). Also `Box::pin`,
+  `Box::into_pin`, `Rc::pin`, `Arc::pin`, `Option::as_pin_ref` and `as_pin_mut`. Rules: `tools/generators/generate_pin.py`.
+- **Comparison:** Rust compares a Pin with a Pin of another pointer type (`PartialEq<Pin<Q>>`); Java only with a Pin, stated in the tags.
+- **Not here:** the five unsafe functions (`new_unchecked`, `get_unchecked_mut`, `map_unchecked`...), declared missing in the class's tag.
+- **Tests:** 16 cases against rustc: Box, Rc, Arc and `&mut i32` pointers, writes through `as_mut`, `set` and `get_mut`, order.
+- **Limits:** JVM only; native code that calls them fails the build. `Pin::as_deref_mut` and receivers `self: Pin<&mut Self>` (B11) wait.
+
+### D-2026-12-20-11 — `as_deref` and `as_deref_mut` of Option and Result
+
+- **Java has no `Deref` trait,** so the Java function takes T's deref: `Option.asDeref(o, Box::get)`, and for `as_deref_mut` a function
+  from the Place of the payload to a Place of the target: `Option.asDerefMut(cell, p -> p.get().asMut())`. Rust's bodies apply exactly
+  that to the payload (rust-src 1.94.1 core/src/option.rs 1390-1419, result.rs 1046-1079), as `fromIter` already takes the function
+  that Rust picks by type. Rules in `tools/generators/generate_option.py`.
+- **Tests:** 8 cases against rustc on `Box<i32>`: None, Some, Ok, Err, and a write through the target.
+- **Limits:** JVM only for now; native code that calls them fails the build (`definitions/native-exclusions.tsv`), because a Java method
+  reference such as `Box::get` has no native form as an argument yet.
+
+### D-2026-12-20-10 — `SharedColumnsView`: columns that many threads read
+
+- **`columns.view()`** gives a `SharedColumnsView<T>` with `length`, `get` and `close`, and the rules of `SharedView`: any number of
+  threads and native calls read, the columns themselves refuse every use until it is closed, and closing fails while a call reads.
+- **In Rust** each column is a `&[F]` in place of a `&mut [F]`, so rustc refuses a write as javac does. One call may take the
+  same view several times, also in a record. The lowering is that of `SharedColumns`; only the borrow differs.
+- **What it is for:** each thread reads all elements and writes its own part, as `Chasers.stepPart` does with a copy from before the
+  step. The result does not depend on the number of threads.
+- **Limits:** the store's elements cannot be read whole and written in parts at once, as Rust refuses both borrows: the step reads a
+  copy, which costs time and memory ([numbers](BENCHMARK-RESULTS.md#elements-that-refer-to-others-2026-12-20)).
+
+### D-2026-12-20-09 — Elements that refer to others, found in native code
+
+- **A key** is an id as a `long`: the generation in the upper half, the slot in the lower. An element keeps it in a field. `store.key(id)`
+  and `store.idOf(key)` convert; 0 is the key of no element, and zeroed memory refers to nothing.
+- **`store.scan((all, ids) -> ...)`** and `parallel` also hand out a `SharedIds<T>`: `ids.row(key)` is the row or -1, `ids.key(row)` the
+  key to keep. A destroyed element is not found, also after its slot is used again.
+- **Two tables of `long`** hold the generation with the row of each slot, and the key of each row. The first such scan makes them (16 bytes
+  for each slot); from then on each change of the store changes them too, so a scan copies nothing and other stores pay nothing.
+- **In Rust** they are two `&[i64]`, lent as a `SharedView` is. The lookup is one checked load and a comparison. A record may hold the
+  ids together with the arrays.
+- **Limits:** a key does not know its store, so another store may find an element of its own with it; memory stays safe. In
+  `parallel` a part reaches only targets within itself; D-2026-12-20-10 adds a view of all. Native code can read an element found
+  by key, but not add or destroy one ([numbers](BENCHMARK-RESULTS.md#elements-that-refer-to-others-2026-12-20)).
+
+### D-2026-12-20-08 — Stores that grow
+
+- **`SharedStore.columns(type, n, most)`** and `rows(type, n, most)` have room for n elements and grow when they are full, up to most.
+  With one number a store stays fixed, as before. `reserve(k)` makes room ahead of time, as Rust's `Vec::reserve`.
+- **Growing** makes an array of at least twice the size (Rust's rule, at least 4), copies the living elements in bulk, column by column,
+  and frees the old memory. Ids stay good, because they name slots. Both memories count against the budget meanwhile.
+- **Nothing can hold the old memory:** only a scan hands it out, the store refuses to grow during one, and an open part keeps it
+  refused. If there is no memory or the limit is reached, the store stays as it was.
+- **Another thread** takes the store with `claim()`. The array is a field that changes now, so `claim` and `close` read it through a
+  volatile field; every other use is refused for a thread that has not claimed the store.
+- **Two defects fixed:** `SharedStore.pair` (D-2026-12-20-07) kept row numbers while the work ran, so work that destroyed an element could
+  write to another one; it finds both ids again now. And a view of a part did not tell the memory that it has readers, so on Java 8 to
+  21 the memory could be freed below one that was not finished.
+- **Limits:** a store does not shrink; one block has at most 2^31 - 1 bytes, and doubling is not replaced by a smaller step when
+  it fails, so `most` should be what is really needed ([numbers](BENCHMARK-RESULTS.md#shared-stores-2026-12-20)).
+
+### D-2026-12-20-07 — Operations on two elements
+
+- **A method of a `@Columnar` class may take other objects of such classes** and change them: `a.bounce(b)`. Each is a `&mut` struct in
+  Rust. D-2026-12-20-04 refused this; a method without such a parameter still reaches no other element.
+- **Why two locals are two objects:** `ColumnarUses` gives every object one name, so different locals cannot be one object. The call
+  is given no object twice and not to its own method, and rustc checks the two exclusive references again.
+- **`all.pair(i, j, (a, b) -> a.bounce(b))`** copies two elements, runs the lambda in place and puts both back. Equal indexes fail
+  with a `Panic` before anything changes, as Rust's `get_disjoint_mut` refuses an overlap. `SharedStore.pair` takes two ids.
+- **A parameter keeps its object.** Assigning a new object to a parameter of `each` did nothing in Java and replaced the element in
+  native code, a defect of D-2026-12-20-04. It and the same for `pair` and method parameters are refused now.
+- **Limits:** an object is still not passed to a static method, nor `this` as an argument. `pair` copies both elements for each call: a loop
+  over all pairs keeps the first in a local ([numbers](BENCHMARK-RESULTS.md#pairs-of-objects-2026-12-20)).
+
+### D-2026-12-20-06 — `SharedStore.destroyRows`: many elements end in one call
+
+- **`destroyRows(rows, count)`** takes ascending rows, as a native search writes them into a `SharedArray<Integer>`. Every row is
+  checked before anything changes. The result, with the order of the elements and the next ids, is that of `destroy` for each
+  row from the last to the first; a test compares the two over 6,000 random rounds, also while generations run out.
+- **Each element moves at most once,** from behind the new end into a gap, and one column is moved after the other. The
+  processor then waits for many distant rows at the same time. 4 times as fast as single calls ([numbers](BENCHMARK-RESULTS.md#the-spark-fountain-2026-12-20)).
+
+### D-2026-12-20-05 — The spark fountain, and elements copied field by field in both directions
+
+- **The demo** `examples/native-jar/demo/nativejar/sparks` is an application on top of RJC, with no code in compiler or runtime:
+  a `SharedStore` of a `@Columnar` class, native steps on one or more threads, a native search for the sparks that went out, Java
+  code that replaces them, and a native drawing into shared pixels. Its check compares 400 steps with Java objects in a list.
+- **Reading an element copies its fields one by one too** (a generated macro, because a function argument is a copy of the whole
+  struct). D-2026-12-20-04 did this for writing only. Without it the object of the demo stayed in memory inside the loop, LLVM
+  reported "write to a loop invariant address could not be vectorized", and a step took 9 times as long.
+- **Threads are a choice of the program.** `parallel` costs about 10 microseconds for 8 parts, so for this loop it pays only for data larger than the caches.
+
 ### D-2026-12-20-04 — `@Columnar`: elements that are objects with methods
 
 - **A final class with private fields** (primitives, records of primitives) is an element of `SharedColumns`, `SharedArray` or
@@ -367,7 +484,7 @@ equivalent enough to support performance claims.
   code never sees the store: it cannot add or remove. If the work leaves a part open, the store stays refused.
 - **Model test:** 40,000 random steps against a map on Java objects, also while generations run out, and 8,000 in shared
   memory through native steps on both layouts (FFM, and JNI on Java 8).
-- **Limits:** ids are resolved in Java only, not in native code; fixed capacity; an `Id` is a Java object; one field cannot be
+- **Limits:** ids are resolved in Java only, not in native code (until D-2026-12-20-09); fixed capacity (until D-2026-12-20-08); an `Id` is a Java object; one field cannot be
   written alone; adding and destroying is slower than in a `HashMap` ([numbers](BENCHMARK-RESULTS.md#shared-stores-2026-12-20)).
 
 ### D-2026-12-20-02 — `SharedColumns`: the same record and source, each field in a column
@@ -1430,7 +1547,7 @@ Options is looser than Rust's, which chooses a tighter one by the item's type.
 
 **Not provided, 12 of the 26, each for another reason than a class:** `into_boxed_slice`,
 `into_boxed_str`, `into_vec` (a `Box<[T]>`: an owned slice without capacity); `as_pin_ref`,
-`as_pin_mut` (Pin has no meaning for a Java object, which has no address); `with_hasher` and
+`as_pin_mut` (Pin has no meaning for a Java object, which has no address; changed by D-2026-12-20-12); `with_hasher` and
 `with_capacity_and_hasher` of both hash types (the Java classes fix the hasher);
 `Vec::into_flattened`, `array_windows` (arrays as elements); `Iterator::cycle`, declared missing: it needs
 `Clone` of every iterator class. These are counted with their reasons by `ports --missing all`.

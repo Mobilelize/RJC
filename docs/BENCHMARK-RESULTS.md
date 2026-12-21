@@ -1,5 +1,79 @@
 # Exploratory benchmark results
 
+## Elements that refer to others (2026-12-20)
+
+[`ChasersApp`](../examples/native-jar/demo/nativejar/records/ChasersApp.java) with `<objects|columns|rows> <count>`: each of them moves
+towards another one anywhere in the store, which it knows by its key; the Java objects have a reference. One thread, ns for each, the
+range of two processes, six at 100,000; machine as below, `-Drjc.native.memoryBudgetBytes=1000000000`.
+
+| Chasers | Java objects | Columns | Rows |
+|---:|---:|---:|---:|
+| 1,000 | 1.1-1.3 | 1.5-1.6 | 1.3-1.4 |
+| 100,000 | 2.2-8.1 | 2.8-2.9 | 2.3-9.0 |
+| 1,000,000 | 16.1-16.5 | 12.0-12.4 | 14.5-15.7 |
+
+- **Negative results:** at 1,000 the store is no faster than Java objects: a reference needs no lookup. At a million most of the time
+  is spent waiting for memory, and the store is 1.0 to 1.4 times as fast.
+- At 100,000 the Java objects and once the rows varied much between processes; the columns did not. Not explained.
+- The Java objects were made in order, one after the other, which is the best case for them.
+
+The step with threads: all are copied, then each chaser follows the place its target had in the copy, which every thread reads through a
+`SharedColumnsView` (`together1` and `together8`, the copying included). Columns and Java objects are the step above, on one thread.
+
+| Chasers | Java objects, 1 thread | Columns, 1 thread | Copy and view, 1 thread | Copy and view, 8 threads |
+|---:|---:|---:|---:|---:|
+| 10,000 | 1.2 | 1.6 | 2.5-2.6 | 5.7-5.9 |
+| 100,000 | 2.3-2.7 | 2.8-2.9 | 4.4 | 4.0-4.1 |
+| 1,000,000 | 16.2-16.4 | 11.7-12.0 | 21.3-25.1 | 5.0-5.2 |
+
+- **Negative results:** the copy makes the step 1.6 to 2.1 times as long on one thread, and up to 100,000 chasers 8 threads do not make up
+  for it. At a million they take less than a third of the time of the Java objects. A Java version with threads was not measured.
+
+Raw output: `chasers-java25.txt` and `chasers-threads-java25.txt` in [results](../benchmarks/results/2026-12-20/).
+
+## Pairs of objects (2026-12-20)
+
+[`BallsApp`](../examples/native-jar/demo/nativejar/records/BallsApp.java) with `<objects|columns|rows> <count>`: every ball against every
+later one, few of which touch. ns for each pair, the range of two processes, machine as below. Java objects are an array made in order.
+
+| Balls | Java objects | Columns, the first ball in a local | Rows, `pair` for each |
+|---:|---:|---:|---:|
+| 1,000 | 0.59-0.66 | 0.60-0.62 | 1.72 |
+| 3,000 | 1.49-1.53 | 0.59-0.61 | 1.74 |
+| 10,000 | 1.49-1.54 | 0.59 | 1.75-1.79 |
+
+- **Negative results:** `pair` in the inner loop is slower than Java objects at every size, because it copies both balls out and back for
+  every pair. At 1,000 balls columns are no faster than Java objects.
+
+Raw output: `pairs-java25.txt` in [results](../benchmarks/results/2026-12-20/).
+
+## The spark fountain (2026-12-20)
+
+[`SparksApp`](../examples/native-jar/demo/nativejar/sparks/SparksApp.java) `bench`: one whole step in time. All sparks move, those that
+went out (0.6%) are found, removed and replaced. A `SharedStore` with native loops against an `ArrayList` of Java objects of the same
+class that does the same work. Microseconds for each step, the range of two processes, machine as below.
+
+| Sparks | Objects, 1 thread | Objects, 8 | Store, 1 thread | Store, 8 |
+|---:|---:|---:|---:|---:|
+| 10,000 | 28-30 | 43-46 | 7.2-7.5 | 18-19 |
+| 100,000 | 375-388 | 303-316 | 69-71 | 98-100 |
+| 1,000,000 | 13,200-14,000 | 4,600-4,670 | 1,250-1,450 | 1,200-1,240 |
+
+The parts of a step of the store on one thread, one process ([`Phase`](../benchmarks/current/demo/nativejar/sparks/Phase.java);
+`-Dsingle=true` removes one by one):
+
+| Sparks | Move | Find | Remove one by one | `destroyRows` | Add | Move, 8 threads |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10,000 | 1.5 | 3.5 | 2.1 | 0.4 | 1.2 | 11.7 |
+| 100,000 | 15 | 33 | 25 | 6.1 | 11 | 30 |
+| 1,000,000 | 513 | 327 | 1,220 | 250 | 106 | 287 |
+
+- **Negative results:** 8 threads make the move slower up to 100,000 sparks, and at 1,000,000 the whole step is hardly faster with them.
+  The move alone varied there: 1.2 and 1.8 times as fast with 8 threads in two runs.
+- The search for the sparks that went out writes a list, which LLVM does not vectorize. Up to 100,000 sparks it is the longest part.
+
+Raw output: `sparks-java25.txt` in [results](../benchmarks/results/2026-12-20/).
+
 ## Methods of columnar classes (2026-12-20)
 
 [`ThingApp`](../benchmarks/current/demo/bench/ThingApp.java): `all.each(t -> t.move(time))` in native code on a `@Columnar` class of 16
@@ -46,7 +120,23 @@ another x. Replace destroys an element and adds one. Scan is `x += vx * t` over 
 - Not explained: writes at 100,000 elements take 121 to 134 ns in rows and 46 to 48 in columns.
 - Not measured: garbage collection pauses, which the map's objects cause and the store's memory does not.
 
-Raw output: `store-java25.txt` in [results](../benchmarks/results/2026-12-20/). Built as below, with
+Filling a new store one element at a time and freeing it, ns per element, the range of two processes. "Grown" starts with no room:
+
+| Elements | Rows | Rows, grown | Columns | Columns, grown | `ArrayList` |
+|---:|---:|---:|---:|---:|---:|
+| 1,000 | 25-26 | 183 | 28-30 | 182-192 | 2.9 |
+| 100,000 | 19-21 | 43-44 | 24 | 48 | 2.4 |
+| 1,000,000 | 16 | 33-34 | 21 | 39-42 | 3.0 |
+
+- **Negative result:** growing from nothing about doubles the time of filling, and takes 6 to 7 times as long at 1,000 elements, where
+  making and freeing each new memory weighs most. `reserve` avoids it. The list is not comparable work: it only keeps references to
+  records that exist.
+- The grown stores of 1,000,000 elements need a budget above the default 64 MB, since both memories exist during a copy.
+- Reading and replacing by id did not change (the classes before and after, alternating, four processes each). Both were slower
+  that day than in the table above for columns (read 12.5-13.7 at 1,000), and at 100,000 elements jumped between processes
+  (read 25-77, replace 69-147). Not explained.
+
+Raw output: `store-java25.txt` and `store-growing-java25.txt` in [results](../benchmarks/results/2026-12-20/). Built as below, with
 `-PrjcNativeMain=demo.bench.StoreApp -PrjcJvmSources=$B/StoreApp.java`; arguments such as `read rows 1000 100000`.
 
 ## Rows and columns (2026-12-20)

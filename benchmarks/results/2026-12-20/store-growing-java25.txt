@@ -1,0 +1,96 @@
+# work form elements ns
+fill columns 1000 28.14
+fill columns 1000 29.72
+fill columns 100000 23.76
+fill columns 100000 24.10
+fill columns 1000000 21.10
+fill columns 1000000 21.37
+fill grown-columns 1000 182.41
+fill grown-columns 1000 191.79
+fill grown-columns 100000 47.57
+fill grown-columns 100000 48.06
+fill grown-columns 1000000 38.52
+fill grown-columns 1000000 41.80
+fill grown-rows 1000 182.82
+fill grown-rows 1000 182.86
+fill grown-rows 100000 43.03
+fill grown-rows 100000 44.28
+fill grown-rows 1000000 33.29
+fill grown-rows 1000000 34.35
+fill list 1000 2.89
+fill list 1000 2.89
+fill list 100000 2.38
+fill list 100000 2.38
+fill list 1000000 2.95
+fill list 1000000 2.99
+fill rows 1000 24.69
+fill rows 1000 25.81
+fill rows 100000 18.89
+fill rows 100000 20.92
+fill rows 1000000 16.05
+fill rows 1000000 16.29
+# the classes before and after the change, alternating
+read rows 1000 1.57 old
+read rows 100000 16.29 old
+read columns 1000 13.26 old
+read columns 100000 28.15 old
+replace rows 1000 27.21 old
+replace rows 100000 59.06 old
+replace columns 1000 36.76 old
+replace columns 100000 69.98 old
+read rows 1000 1.53 new
+read rows 100000 13.10 new
+read columns 1000 12.88 new
+read columns 100000 26.22 new
+replace rows 1000 28.27 new
+replace rows 100000 40.80 new
+replace columns 1000 36.17 new
+replace columns 100000 107.50 new
+read rows 1000 1.51 old
+read rows 100000 12.44 old
+read columns 1000 12.54 old
+read columns 100000 25.59 old
+replace rows 1000 28.04 old
+replace rows 100000 58.03 old
+replace columns 1000 37.18 old
+replace columns 100000 106.58 old
+read rows 1000 1.62 new
+read rows 100000 11.73 new
+read columns 1000 12.77 new
+read columns 100000 74.02 new
+replace rows 1000 28.19 new
+replace rows 100000 40.30 new
+replace columns 1000 36.94 new
+replace columns 100000 144.81 new
+read rows 1000 1.53 old
+read rows 100000 16.09 old
+read columns 1000 13.69 old
+read columns 100000 77.10 old
+replace rows 1000 27.57 old
+replace rows 100000 41.46 old
+replace columns 1000 36.61 old
+replace columns 100000 139.97 old
+read rows 1000 1.56 new
+read rows 100000 10.95 new
+read columns 1000 13.26 new
+read columns 100000 76.93 new
+replace rows 1000 27.81 new
+replace rows 100000 60.46 new
+replace columns 1000 35.56 new
+replace columns 100000 69.32 new
+read rows 1000 1.58 old
+read rows 100000 12.89 old
+read columns 1000 13.08 old
+read columns 100000 70.27 old
+replace rows 1000 27.74 old
+replace rows 100000 39.72 old
+replace columns 1000 37.20 old
+replace columns 100000 69.55 old
+read rows 1000 1.67 new
+read rows 100000 17.96 new
+read columns 1000 13.23 new
+read columns 100000 66.38 new
+replace rows 1000 27.72 new
+replace rows 100000 42.72 new
+replace columns 1000 36.69 new
+replace columns 100000 147.18 new

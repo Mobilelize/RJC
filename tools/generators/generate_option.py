@@ -37,6 +37,11 @@ BORROW_RESULT = "a reference to a Java value is the value, so Result<&T, E> is R
 # The &mut T into the payload of the Option in `self`: reads the payload, writes a new Some.
 OPTION_PAYLOAD = "Place.of(() -> ((Some<T>) self.get()).value(), written -> self.set(some(written)))"
 RESULT_PAYLOAD = "Place.of(() -> ((Ok<T, E>) self.get()).value(), written -> self.set(ok(written)))"
+# rust-src 1.94.1 core/src/option.rs 1390-1419, result.rs 1046-1079: self.as_ref().map(Deref::deref) and
+# self.as_mut().map(DerefMut::deref_mut). Java has no Deref trait, so the caller passes T's deref, as fromIter takes f.
+DEREF = "Java has no Deref trait: the caller passes T's deref (Box::get), which Rust's body applies to the payload"
+DEREF_MUT = ("Java has no DerefMut trait: the caller passes T's deref_mut, from the Place of the payload to a Place of the target "
+             "(p -> p.get().asMut())")
 INTO = "core::iter::IntoIterator::into_iter"
 INTO_NOTE = "Rust moves the value into the iterator; a Java record is immutable, so it stays as it was"
 
@@ -58,6 +63,17 @@ _MEMBERS = {
          f"if (self.get() instanceof Some && predicate.test({OPTION_PAYLOAD})) return take(self);\n        return none();"),
         ([f"{OPTION}::as_mut"], PLACE, "static <T> Option<Place<T>> asMut(Place<Option<T>> self)",
          f"return self.get() instanceof Some ? some({OPTION_PAYLOAD}) : none();"),
+        ([f"{OPTION}::as_deref"], DEREF, "static <T, U> Option<U> asDeref(Option<T> self, Function<? super T, ? extends U> deref)",
+         "return self instanceof Some<T> held ? some(deref.apply(held.value())) : none();"),
+        ([f"{OPTION}::as_deref_mut"], PLACE + "; " + DEREF_MUT,
+         "static <T, U> Option<Place<U>> asDerefMut(Place<Option<T>> self, Function<? super Place<T>, ? extends Place<U>> derefMut)",
+         "return asMut(self) instanceof Some<Place<T>> held ? some(derefMut.apply(held.value())) : none();"),
+        ([f"{OPTION}::as_pin_ref"], "a function of Pin<&Option<T>>: a static function; a &T is the Java value, so Pin<&T> is Pin<T>",
+         "static <T> Option<Pin<T>> asPinRef(Pin<Option<T>> self)",
+         "return Pin.getRef(self) instanceof Some<T> held ? some(new Pin<>(held.value())) : none();"),
+        ([f"{OPTION}::as_pin_mut"], "a function of Pin<&mut Option<T>>: a static function; a &mut T is a Place, so Pin<&mut T> is Pin<Place<T>>",
+         "static <T> Option<Pin<Place<T>>> asPinMut(Pin<Place<Option<T>>> self)",
+         "return asMut(Pin.getMut(self)) instanceof Some<Place<T>> held ? some(new Pin<>(held.value())) : none();"),
         ([f"{OPTION}::flatten"], NESTED.format(type="Option<Option<T>>"), "static <T> Option<T> flatten(Option<Option<T>> self)",
          "return self instanceof Some<Option<T>> held ? held.value() : none();"),
         ([f"{OPTION}::transpose"], NESTED.format(type="Option<Result<T, E>>"),
@@ -81,6 +97,12 @@ _MEMBERS = {
         ([f"{RESULT}::as_mut"], PLACE_RESULT, "static <T, E> Result<Place<T>, Place<E>> asMut(Place<Result<T, E>> self)",
          "if (self.get() instanceof Ok) return ok(Place.of(() -> ((Ok<T, E>) self.get()).value(), value -> self.set(ok(value))));\n"
          "        return err(Place.of(() -> ((Err<T, E>) self.get()).error(), error -> self.set(err(error))));"),
+        ([f"{RESULT}::as_deref"], DEREF, "static <T, E, U> Result<U, E> asDeref(Result<T, E> self, Function<? super T, ? extends U> deref)",
+         "return self instanceof Ok<T, E> held ? ok(deref.apply(held.value())) : err(((Err<T, E>) self).error());"),
+        ([f"{RESULT}::as_deref_mut"], PLACE_RESULT + "; " + DEREF_MUT,
+         "static <T, E, U> Result<Place<U>, Place<E>> asDerefMut(Place<Result<T, E>> self, Function<? super Place<T>, ? extends Place<U>> derefMut)",
+         "Result<Place<T>, Place<E>> places = asMut(self);\n"
+         "        return places instanceof Ok<Place<T>, Place<E>> held ? ok(derefMut.apply(held.value())) : err(((Err<Place<T>, Place<E>>) places).error());"),
         ([f"{RESULT}::transpose"], NESTED.format(type="Result<Option<T>, E>"),
          "static <T, E> Option<Result<T, E>> transpose(Result<Option<T>, E> self)",
          "if (self instanceof Err<Option<T>, E> held) return Option.some(err(held.error()));\n"
@@ -216,6 +238,23 @@ def cases():
             f"let mut o = {rust}; let r = o.as_mut().map(|r| {{ *r += 10; *r }}); format!(\"{{:?}}~{{:?}}\", r, o)",
             f"var o = cell({java}); var r = Option.asMut(o).map(p -> {{ p.set(p.get() + 10); return p.get(); }}); "
             f"return d(r) + \"~\" + d(o.get());")
+    box = "dev.rjc.rust.alloc.boxed.Box"
+    for label, rust, java in (("None", "None::<Box<i32>>", f"Option.<{box}<Integer>>none()"), ("Some(4)", "Some(Box::new(4i32))", f"Option.some(new {box}<>(4))")):
+        add(f"{OPTION}::as_deref", label, f"let o = {rust}; format!(\"{{:?}}~{{:?}}\", o.as_deref(), o)", f"var o = {java}; return d(Option.asDeref(o, {box}::get)) + \"~\" + d(Option.asDeref(o, {box}::get));")
+        add(f"{OPTION}::as_deref_mut", label,
+            f"let mut o = {rust}; let r = o.as_deref_mut().map(|r| {{ *r += 10; *r }}); format!(\"{{:?}}~{{:?}}\", r, o.as_deref())",
+            f"var o = cell({java}); var r = Option.asDerefMut(o, p -> p.get().asMut()).map(p -> {{ p.set(p.get() + 10); return p.get(); }}); "
+            f"return d(r) + \"~\" + d(Option.asDeref(o.get(), {box}::get));")
+    for label, rust, java in (("Ok(4)", "Ok::<Box<i32>, i32>(Box::new(4))", f"Result.<{box}<Integer>, Integer>ok(new {box}<>(4))"),
+                              ("Err(3)", "Err::<Box<i32>, i32>(3)", f"Result.<{box}<Integer>, Integer>err(3)")):
+        add(f"{RESULT}::as_deref", label, f"let r = {rust}; format!(\"{{:?}}\", r.as_deref())", f"return d(Result.asDeref({java}, {box}::get));")
+        add(f"{RESULT}::as_deref_mut", label,
+            f"let mut r = {rust}; let t = match r.as_deref_mut() {{ Ok(v) => {{ *v += 10; format!(\"Ok({{}})\", v) }}, "
+            f"Err(e) => {{ *e += 20; format!(\"Err({{}})\", e) }} }}; format!(\"{{}}~{{:?}}\", t, r.as_deref())",
+            f"var r = cell({java}); var m = Result.asDerefMut(r, p -> p.get().asMut()); String t; "
+            f"if (m.isOk()) {{ var p = m.unwrap(); p.set(p.get() + 10); t = \"Ok(\" + p.get() + \")\"; }} "
+            f"else {{ var p = m.unwrapErr(); p.set(p.get() + 20); t = \"Err(\" + p.get() + \")\"; }} "
+            f"return t + \"~\" + d(Result.asDeref(r.get(), {box}::get));")
     for label, rust, java in (("None", "None::<Option<i32>>", "Option.<Option<Integer>>none()"),
                               ("Some(None)", "Some(None::<i32>)", "Option.some(Option.<Integer>none())"),
                               ("Some(Some(4))", "Some(Some(4i32))", "Option.some(Option.some(4))")):

@@ -32,10 +32,10 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ### `std::backtrace::Backtrace` — 0 done, 4 open, 0 unsafe
 
-- [ ] C m* B03 `capture() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
-- [ ] C m* B03 `disabled() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 `force_capture() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
-- [ ] C m* B03 `status(&self) -> BacktraceStatus` — BacktraceStatus: no Java class is tagged for this Rust type
+- [ ] C m B03 `capture() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
+- [ ] C m B03 `disabled() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
+- [ ] C m B03 P02 `force_capture() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
+- [ ] C m B03 `status(&self) -> BacktraceStatus` — BacktraceStatus: no Java class is tagged for this Rust type
 - [-] unst 1: frames
 
 ## std::collections
@@ -51,8 +51,8 @@ Marks: see [INDEX](INDEX.md#marks).
 - [x] 29: capacity clear contains_key drain entry extract_if get get_disjoint_mut get_key_value get_mut insert into_keys into_values is_empty iter iter_mut keys len new remove remove_entry reserve retain shrink_to shrink_to_fit try_reserve values values_mut with_capacity
 - [~] J `get_disjoint_mut` JVM only: no native form yet
 - [ ] G s P02 P17 `hasher(&self) -> &S` — port: HashMap
-- [ ] C m* B03 `with_capacity_and_hasher(capacity: usize; hasher: S) -> std::collections::HashMap<K, V, S>` — std::collections::HashMap: no Java class is tagged for this Rust type
-- [ ] C m* B03 `with_hasher(hash_builder: S) -> std::collections::HashMap<K, V, S>` — std::collections::HashMap: no Java class is tagged for this Rust type
+- [ ] C m B03 `with_capacity_and_hasher(capacity: usize; hasher: S) -> std::collections::HashMap<K, V, S>` — std::collections::HashMap: no Java class is tagged for this Rust type
+- [ ] C m B03 `with_hasher(hash_builder: S) -> std::collections::HashMap<K, V, S>` — std::collections::HashMap: no Java class is tagged for this Rust type
 - [?] U l B01 1: get_disjoint_unchecked_mut
 - [-] unst 5: new_in try_insert with_capacity_and_hasher_in with_capacity_in with_hasher_in
 
@@ -60,8 +60,8 @@ Marks: see [INDEX](INDEX.md#marks).
 
 - [x] 27: capacity clear contains difference drain extract_if get insert intersection is_disjoint is_empty is_subset is_superset iter len new remove replace reserve retain shrink_to shrink_to_fit symmetric_difference take try_reserve union with_capacity
 - [ ] G s P02 P17 `hasher(&self) -> &S` — port: HashSet
-- [ ] C m* B03 `with_capacity_and_hasher(capacity: usize; hasher: S) -> std::collections::HashSet<T, S>` — std::collections::HashSet: no Java class is tagged for this Rust type
-- [ ] C m* B03 `with_hasher(hasher: S) -> std::collections::HashSet<T, S>` — std::collections::HashSet: no Java class is tagged for this Rust type
+- [ ] C m B03 `with_capacity_and_hasher(capacity: usize; hasher: S) -> std::collections::HashSet<T, S>` — std::collections::HashSet: no Java class is tagged for this Rust type
+- [ ] C m B03 `with_hasher(hasher: S) -> std::collections::HashSet<T, S>` — std::collections::HashSet: no Java class is tagged for this Rust type
 - [-] unst 7: entry get_or_insert get_or_insert_with new_in with_capacity_and_hasher_in with_capacity_in with_hasher_in
 
 ### `std::collections::hash_map::Entry` — 6 done, 1 open, 0 unsafe
@@ -102,8 +102,8 @@ Marks: see [INDEX](INDEX.md#marks).
 - [x] 9: current_dir home_dir join_paths split_paths temp_dir var var_os vars vars_os
 - [ ] G s P02 `current_exe() -> std::io::Result<crate::path::PathBuf>` — port: env
 - [ ] G s P02 `set_current_dir(path: P) -> std::io::Result<()>` — port, generic bound: AsRef
-- [ ] C m* B03 `args() -> Args` — Args: no Java class is tagged for this Rust type
-- [ ] C m* B03 `args_os() -> ArgsOs` — ArgsOs: no Java class is tagged for this Rust type
+- [ ] C m B03 `args() -> Args` — Args: no Java class is tagged for this Rust type
+- [ ] C m B03 `args_os() -> ArgsOs` — ArgsOs: no Java class is tagged for this Rust type
 - [?] U l B01 2: remove_var set_var
 
 ## std::error

@@ -127,7 +127,7 @@ Marks: see [INDEX](INDEX.md#marks).
 ### `std::io::Write` — 4 done, 2 open, 0 unsafe
 
 - [x] 4: by_ref flush write write_all
-- [ ] C m* B03 P13 `write_fmt(&mut self, args: fmt::Arguments<'_>) -> std::io::Result<()>` — fmt::Arguments: no Java class is tagged for this Rust type
+- [ ] C m B03 P13 `write_fmt(&mut self, args: fmt::Arguments<'_>) -> std::io::Result<()>` — fmt::Arguments: no Java class is tagged for this Rust type
 - [ ] R m B07 P02 `write_vectored(&mut self, bufs: &[IoSlice<'_>]) -> std::io::Result<usize>` — slice of IoSlice<'_>: only slices of primitives have a rule
 - [-] unst 2: is_write_vectored write_all_vectored
 

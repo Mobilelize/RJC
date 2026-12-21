@@ -17,8 +17,8 @@ Marks: see [INDEX](INDEX.md#marks).
 ### `core::alloc::Allocator` — 0 done, 3 open, 4 unsafe
 
 - [ ] G s P17 `by_ref(&self) -> &Self` — port, generic bound: Sized
-- [ ] C m* B03 P11 `allocate(&self, layout: Layout) -> core::result::Result<NonNull<[u8]>, AllocError>` — NonNull: no Java class is tagged for this Rust type; AllocError: no Java class is tagged for this Rust type
-- [ ] C m* B03 P11 P14 `allocate_zeroed(&self, layout: Layout) -> core::result::Result<NonNull<[u8]>, AllocError>` — NonNull: no Java class is tagged for this Rust type; AllocError: no Java class is tagged for this Rust type
+- [ ] C m B03 P11 `allocate(&self, layout: Layout) -> core::result::Result<NonNull<[u8]>, AllocError>` — NonNull: no Java class is tagged for this Rust type; AllocError: no Java class is tagged for this Rust type
+- [ ] C m B03 P11 P14 `allocate_zeroed(&self, layout: Layout) -> core::result::Result<NonNull<[u8]>, AllocError>` — NonNull: no Java class is tagged for this Rust type; AllocError: no Java class is tagged for this Rust type
 - [?] U l B01 4: deallocate grow grow_zeroed shrink
 
 ### `core::alloc::GlobalAlloc` — 0 done, 0 open, 4 unsafe
@@ -130,7 +130,7 @@ Marks: see [INDEX](INDEX.md#marks).
 ### `core::async_iter::AsyncIterator` — 0 done, 2 open, 0 unsafe
 
 - [ ] G s P03 `size_hint(&self) -> (usize, Option<usize>)` — port: AsyncIterator
-- [ ] R m B11 `poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>>` — receiver self: Pin<&mut Self>; Context: no Java class is tagged for this Rust type; Self::Item: associated type
+- [ ] R m B11 `poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>>` — receiver self: Pin<&mut Self>; Self::Item: associated type
 
 ### `core::async_iter::IntoAsyncIterator` — 0 done, 1 open, 0 unsafe
 
@@ -341,9 +341,9 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ### `core::future` — 0 done, 3 open, 0 unsafe
 
-- [ ] C m* B03 `pending() -> Pending<T>` — Pending: no Java class is tagged for this Rust type
-- [ ] C m* B03 P15 `poll_fn(f: F) -> PollFn<F>` — crate::task::Context: no Java class is tagged for this Rust type; PollFn: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 `ready(t: T) -> Ready<T>` — Ready: no Java class is tagged for this Rust type
+- [ ] C m B03 `pending() -> Pending<T>` — Pending: no Java class is tagged for this Rust type
+- [ ] C m B03 P15 `poll_fn(f: F) -> PollFn<F>` — PollFn: no Java class is tagged for this Rust type
+- [ ] C m B03 P02 `ready(t: T) -> Ready<T>` — Ready: no Java class is tagged for this Rust type
 - [-] unst 1: async_drop_in_place
 
 ### `core::future::AsyncDrop` — 0 done, 1 open, 0 unsafe
@@ -352,7 +352,7 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ### `core::future::Future` — 0 done, 1 open, 0 unsafe
 
-- [ ] R m B11 `poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output>` — receiver self: Pin<&mut Self>; Context: no Java class is tagged for this Rust type; Self::Output: associated type
+- [ ] R m B11 `poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output>` — receiver self: Pin<&mut Self>; Self::Output: associated type
 
 ### `core::future::IntoFuture` — 0 done, 1 open, 0 unsafe
 
@@ -423,7 +423,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] G s P05 P17 `into_filled(self) -> &'data [u8]` — port: BorrowedBuf
 - [ ] G s P05 P17 `into_filled_mut(self) -> &'data mut [u8]` — port: BorrowedBuf
 - [ ] G s P01 `len(&self) -> usize` — port: BorrowedBuf
-- [ ] C m* B03 `unfilled(&mut self) -> BorrowedCursor<'this>` — BorrowedCursor: no Java class is tagged for this Rust type
+- [ ] C m B03 `unfilled(&mut self) -> BorrowedCursor<'this>` — BorrowedCursor: no Java class is tagged for this Rust type
 - [?] U l B01 1: set_init
 
 ### `core::io::BorrowedCursor` — 0 done, 8 open, 3 unsafe
@@ -434,8 +434,8 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] G s P17 P19 `ensure_init(&mut self) -> &mut Self` — port: BorrowedCursor
 - [ ] G s P17 P19 `init_mut(&mut self) -> &mut [u8]` — port: BorrowedCursor
 - [ ] G m `written(&self) -> usize` — port: BorrowedCursor
-- [ ] C m* B03 `reborrow(&mut self) -> BorrowedCursor<'this>` — BorrowedCursor: no Java class is tagged for this Rust type
-- [ ] C m* B03 P13 `with_unfilled_buf(&mut self, f: impl FnOnce(&mut BorrowedBuf<'_>) -> T) -> T` — BorrowedBuf: no Java class is tagged for this Rust type
+- [ ] C m B03 `reborrow(&mut self) -> BorrowedCursor<'this>` — BorrowedCursor: no Java class is tagged for this Rust type
+- [ ] C m B03 P13 `with_unfilled_buf(&mut self, f: impl FnOnce(&mut BorrowedBuf<'_>) -> T) -> T` — BorrowedBuf: no Java class is tagged for this Rust type
 - [?] U l B01 3: advance_unchecked as_mut set_init
 
 ## core::marker
@@ -477,65 +477,6 @@ Marks: see [INDEX](INDEX.md#marks).
 
 - [ ] G s P01 P02 `new() -> Self` — port: PhantomInvariantLifetime
 
-## core::mem
-
-8 done, 15 open, 10 unsafe (need proof), 15 unstable, 3 deprecated.
-
-- B01 unsafe functions: verified safety conditions: 10 open here
-- G generator rule only: 9 open here
-- B03 a Java class for a Rust type: 4 open here
-- B02 raw pointers: 2 open here
-
-### `core::mem` — 8 done, 3 open, 2 unsafe
-
-- [x] 8: align_of align_of_val drop needs_drop replace size_of size_of_val swap
-- [ ] G m `forget(t: T) -> ()` — port: mem
-- [ ] G s P02 `take(dest: &mut T) -> T` — port, generic bound: ~const Default
-- [ ] C m* B03 P02 `discriminant(v: &T) -> Discriminant<T>` — Discriminant: no Java class is tagged for this Rust type
-- [?] U l B01 2: transmute_copy zeroed
-- [-] unst 6: align_of_val_raw conjure_zst copy forget_unsized size_of_val_raw variant_count
-- [-] dep 3: min_align_of min_align_of_val uninitialized
-
-### `core::mem::Assume` — 0 done, 0 open, 0 unsafe
-
-- [-] unst 2: and but_not
-
-### `core::mem::DropGuard` — 0 done, 0 open, 0 unsafe
-
-- [-] unst 2: dismiss new
-
-### `core::mem::ManuallyDrop` — 0 done, 2 open, 2 unsafe
-
-- [ ] G m `new(value: T) -> ManuallyDrop<T>` — port: ManuallyDrop
-- [ ] C m* B03 `into_inner(slot: ManuallyDrop<T>) -> T` — ManuallyDrop: no Java class is tagged for this Rust type
-- [?] U l B01 2: drop take
-
-### `core::mem::MaybeDangling` — 0 done, 4 open, 0 unsafe
-
-- [ ] G s P17 P19 `as_mut(&mut self) -> &mut P` — port: MaybeDangling
-- [ ] G s P17 `as_ref(&self) -> &P` — port: MaybeDangling
-- [ ] G m `into_inner(self) -> P` — port, generic bound: Sized
-- [ ] G s P02 `new(x: P) -> Self` — port, generic bound: Sized
-
-### `core::mem::MaybeUninit` — 0 done, 6 open, 5 unsafe
-
-- [ ] G m `new(val: T) -> MaybeUninit<T>` — port: MaybeUninit
-- [ ] G s P17 P19 `write(&mut self, val: T) -> &mut T` — port: MaybeUninit
-- [ ] R m* B02 `as_mut_ptr(&mut self) -> *mut T` — *mut T: raw pointer
-- [ ] R m* B02 `as_ptr(&self) -> *const T` — *const T: raw pointer
-- [ ] C m* B03 `uninit() -> MaybeUninit<T>` — MaybeUninit: no Java class is tagged for this Rust type
-- [ ] C m* B03 `zeroed() -> MaybeUninit<T>` — MaybeUninit: no Java class is tagged for this Rust type
-- [?] U l B01 5: assume_init assume_init_drop assume_init_mut assume_init_read assume_init_ref
-- [-] unst 4: array_assume_init as_bytes as_bytes_mut transpose
-
-### `core::mem::TransmuteFrom` — 0 done, 0 open, 1 unsafe
-
-- [?] U l B01 1: transmute
-
-### `core::mem::type_info::Type` — 0 done, 0 open, 0 unsafe
-
-- [-] unst 1: of
-
 ## core::net
 
 56 done, 0 open, 0 unsafe (need proof), 23 unstable, 0 deprecated.
@@ -573,25 +514,23 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## core::option
 
-36 done, 10 open, 1 unsafe (need proof), 7 unstable, 0 deprecated.
+40 done, 6 open, 1 unsafe (need proof), 7 unstable, 0 deprecated.
 
 - G generator rule only: 4 open here
-- B04 associated types (the implementor fixes them): 2 open here
 - B07 slices and arrays of non-primitives: 2 open here
-- B11 receivers such as self: Pin<&mut Self>: 2 open here
 - B01 unsafe functions: verified safety conditions: 1 open here
 
-### `core::option::Option` — 34 done, 8 open, 1 unsafe
+### `core::option::Option` — 38 done, 4 open, 1 unsafe
 
-- [x] 34: and and_then as_mut as_ref expect filter flatten get_or_insert get_or_insert_with insert inspect is_none is_none_or is_some is_some_and iter iter_mut map map_or map_or_else ok_or ok_or_else or or_else replace take take_if transpose unwrap unwrap_or unwrap_or_else unzip xor zip
+- [x] 38: and and_then as_deref as_deref_mut as_mut as_pin_mut as_pin_ref as_ref expect filter flatten get_or_insert get_or_insert_with insert inspect is_none is_none_or is_some is_some_and iter iter_mut map map_or map_or_else ok_or ok_or_else or or_else replace take take_if transpose unwrap unwrap_or unwrap_or_else unzip xor zip
+- [~] J `as_deref` JVM only: no native form yet
+- [~] J `as_deref_mut` JVM only: no native form yet
+- [~] J `as_pin_mut` JVM only: no native form yet
+- [~] J `as_pin_ref` JVM only: no native form yet
 - [ ] G s P02 P17 P19 `get_or_insert_default(&mut self) -> &mut T` — port, generic bound: ~const Default
 - [ ] G m `unwrap_or_default(self) -> T` — port, generic bound: ~const Default
-- [ ] R m B04 P02 P03 P06 `as_deref(&self) -> Option<&T::Target>` — T::Target: associated type
-- [ ] R m B04 P02 P03 P19 `as_deref_mut(&mut self) -> Option<&mut T::Target>` — T::Target: associated type
 - [ ] R m B07 P17 P19 `as_mut_slice(&mut self) -> &mut [T]` — slice of T: only slices of primitives have a rule
 - [ ] R m B07 P06 P17 `as_slice(&self) -> &[T]` — slice of T: only slices of primitives have a rule
-- [ ] R m B11 P03 P19 `as_pin_mut(self: Pin<&mut Self>) -> Option<Pin<&mut T>>` — receiver self: Pin<&mut Self>; Pin: no Java class is tagged for this Rust type
-- [ ] R m B11 P03 `as_pin_ref(self: Pin<&Self>) -> Option<Pin<&T>>` — receiver self: Pin<&Self>; Pin: no Java class is tagged for this Rust type
 - [?] U l B01 1: unwrap_unchecked
 - [-] unst 5: flatten_mut into_flat_iter map_or_default reduce zip_with
 
@@ -637,7 +576,7 @@ Marks: see [INDEX](INDEX.md#marks).
 ### `core::panic::PanicInfo` — 0 done, 2 open, 0 unsafe
 
 - [ ] G s P02 P03 `location(&self) -> Option<&Location<'_>>` — port: PanicInfo
-- [ ] C m* B03 `message(&self) -> PanicMessage<'_>` — PanicMessage: no Java class is tagged for this Rust type
+- [ ] C m B03 `message(&self) -> PanicMessage<'_>` — PanicMessage: no Java class is tagged for this Rust type
 - [-] unst 1: can_unwind
 - [-] dep 1: payload
 
@@ -653,40 +592,40 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ### `core::panicking` — 0 done, 9 open, 0 unsafe
 
-- [ ] C m* B03 P13 `const_panic_fmt(fmt: fmt::Arguments<'_>) -> never` — fmt::Arguments: no Java class is tagged for this Rust type; never: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 P13 `panic(expr: &'static str) -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 P13 `panic_display(x: &T) -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 P13 `panic_fmt(fmt: fmt::Arguments<'_>) -> never` — fmt::Arguments: no Java class is tagged for this Rust type; never: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 P13 `panic_nounwind(expr: &'static str) -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 P13 `panic_nounwind_fmt(fmt: fmt::Arguments<'_>; force_no_backtrace: bool) -> never` — fmt::Arguments: no Java class is tagged for this Rust type; never: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 P13 `panic_nounwind_nobacktrace(expr: &'static str) -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 P13 `panic_str_2015(expr: &str) -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 P13 `unreachable_display(x: &T) -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 P13 `const_panic_fmt(fmt: fmt::Arguments<'_>) -> never` — fmt::Arguments: no Java class is tagged for this Rust type; never: no Java class is tagged for this Rust type
+- [ ] C m B03 P02 P13 `panic(expr: &'static str) -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 P02 P13 `panic_display(x: &T) -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 P13 `panic_fmt(fmt: fmt::Arguments<'_>) -> never` — fmt::Arguments: no Java class is tagged for this Rust type; never: no Java class is tagged for this Rust type
+- [ ] C m B03 P02 P13 `panic_nounwind(expr: &'static str) -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 P13 `panic_nounwind_fmt(fmt: fmt::Arguments<'_>; force_no_backtrace: bool) -> never` — fmt::Arguments: no Java class is tagged for this Rust type; never: no Java class is tagged for this Rust type
+- [ ] C m B03 P02 P13 `panic_nounwind_nobacktrace(expr: &'static str) -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 P02 P13 `panic_str_2015(expr: &str) -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 P02 P13 `unreachable_display(x: &T) -> never` — never: no Java class is tagged for this Rust type
 
 ### `core::panicking::panic_const` — 0 done, 22 open, 0 unsafe
 
-- [ ] C m* B03 `panic_const_add_overflow() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_async_fn_resumed() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_async_fn_resumed_drop() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_async_fn_resumed_panic() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_async_gen_fn_resumed() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_async_gen_fn_resumed_drop() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_async_gen_fn_resumed_panic() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_coroutine_resumed() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_coroutine_resumed_drop() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_coroutine_resumed_panic() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_div_by_zero() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_div_overflow() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_gen_fn_none() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_gen_fn_none_drop() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_gen_fn_none_panic() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_mul_overflow() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_neg_overflow() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_rem_by_zero() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_rem_overflow() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_shl_overflow() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_shr_overflow() -> never` — never: no Java class is tagged for this Rust type
-- [ ] C m* B03 `panic_const_sub_overflow() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_add_overflow() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_async_fn_resumed() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_async_fn_resumed_drop() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_async_fn_resumed_panic() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_async_gen_fn_resumed() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_async_gen_fn_resumed_drop() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_async_gen_fn_resumed_panic() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_coroutine_resumed() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_coroutine_resumed_drop() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_coroutine_resumed_panic() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_div_by_zero() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_div_overflow() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_gen_fn_none() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_gen_fn_none_drop() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_gen_fn_none_panic() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_mul_overflow() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_neg_overflow() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_rem_by_zero() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_rem_overflow() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_shl_overflow() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_shr_overflow() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `panic_const_sub_overflow() -> never` — never: no Java class is tagged for this Rust type
 
 ## core::pat
 
@@ -700,27 +639,25 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## core::pin
 
-0 done, 11 open, 5 unsafe (need proof), 7 unstable, 0 deprecated.
+10 done, 1 open, 5 unsafe (need proof), 7 unstable, 0 deprecated.
 
-- B03 a Java class for a Rust type: 6 open here
 - B01 unsafe functions: verified safety conditions: 5 open here
-- G generator rule only: 3 open here
-- B04 associated types (the implementor fixes them): 1 open here
 - B11 receivers such as self: Pin<&mut Self>: 1 open here
 
-### `core::pin::Pin` — 0 done, 11 open, 5 unsafe
+### `core::pin::Pin` — 10 done, 1 open, 5 unsafe
 
-- [ ] G s P17 `get_mut(self) -> &'a mut T` — port, generic bound: Unpin
-- [ ] G s P17 `get_ref(self) -> &'a T` — port: Pin
-- [ ] G m `new(pointer: Ptr) -> Pin<Ptr>` — port: Pin
-- [ ] C m* B03 P19 `as_mut(&mut self) -> Pin<&mut Ptr::Target>` — Pin: no Java class is tagged for this Rust type
-- [ ] C m* B03 `as_ref(&self) -> Pin<&Ptr::Target>` — Pin: no Java class is tagged for this Rust type
-- [ ] C m* B03 `into_inner(pin: Pin<Ptr>) -> Ptr` — Pin: no Java class is tagged for this Rust type
-- [ ] C m* B03 `into_ref(self) -> Pin<&'a T>` — Pin: no Java class is tagged for this Rust type
-- [ ] C m* B03 `static_mut(r: &'static mut T) -> Pin<&'static mut T>` — Pin: no Java class is tagged for this Rust type
-- [ ] C m* B03 `static_ref(r: &'static T) -> Pin<&'static T>` — Pin: no Java class is tagged for this Rust type
-- [ ] R m B04 `set(&mut self, value: Ptr::Target) -> ()` — Ptr::Target: associated type
-- [ ] R m B11 P19 `as_deref_mut(self: Pin<&mut Self>) -> Pin<&mut Ptr::Target>` — receiver self: Pin<&mut Self>; Pin: no Java class is tagged for this Rust type
+- [x] 10: as_mut as_ref get_mut get_ref into_inner into_ref new set static_mut static_ref
+- [~] J `as_mut` JVM only: no native form yet
+- [~] J `as_ref` JVM only: no native form yet
+- [~] J `get_mut` JVM only: no native form yet
+- [~] J `get_ref` JVM only: no native form yet
+- [~] J `into_inner` JVM only: no native form yet
+- [~] J `into_ref` JVM only: no native form yet
+- [~] J `new` JVM only: no native form yet
+- [~] J `set` JVM only: no native form yet
+- [~] J `static_mut` JVM only: no native form yet
+- [~] J `static_ref` JVM only: no native form yet
+- [ ] R m B11 P19 `as_deref_mut(self: Pin<&mut Self>) -> Pin<&mut Ptr::Target>` — receiver self: Pin<&mut Self>; Ptr::Target: associated type
 - [?] U l B01 5: get_unchecked_mut into_inner_unchecked map_unchecked map_unchecked_mut new_unchecked
 
 ### `core::pin::UnsafePinned` — 0 done, 0 open, 0 unsafe
@@ -767,7 +704,7 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ### `core::range::RangeFromIter` — 0 done, 1 open, 0 unsafe
 
-- [ ] C m* B03 P05 P13 `remainder(self) -> core::range::RangeFrom<A>` — core::range::RangeFrom: no Java class is tagged for this Rust type
+- [ ] C m B03 P05 P13 `remainder(self) -> core::range::RangeFrom<A>` — core::range::RangeFrom: no Java class is tagged for this Rust type
 
 ### `core::range::RangeInclusive` — 0 done, 0 open, 0 unsafe
 
@@ -775,12 +712,93 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ### `core::range::RangeInclusiveIter` — 0 done, 1 open, 0 unsafe
 
-- [ ] C m* B03 P03 P05 `remainder(self) -> Option<core::range::RangeInclusive<A>>` — core::range::RangeInclusive: no Java class is tagged for this Rust type
+- [ ] C m B03 P03 P05 `remainder(self) -> Option<core::range::RangeInclusive<A>>` — core::range::RangeInclusive: no Java class is tagged for this Rust type
 
 ### `core::range::RangeIter` — 0 done, 1 open, 0 unsafe
 
-- [ ] C m* B03 P05 `remainder(self) -> core::range::Range<A>` — core::range::Range: no Java class is tagged for this Rust type
+- [ ] C m B03 P05 `remainder(self) -> core::range::Range<A>` — core::range::Range: no Java class is tagged for this Rust type
 
 ### `core::range::RangeToInclusive` — 0 done, 0 open, 0 unsafe
 
 - [-] unst 1: contains
+
+## core::result
+
+32 done, 3 open, 2 unsafe (need proof), 3 unstable, 0 deprecated.
+
+- G generator rule only: 3 open here
+- B01 unsafe functions: verified safety conditions: 2 open here
+
+### `core::result::Result` — 30 done, 1 open, 2 unsafe
+
+- [x] 30: and and_then as_deref as_deref_mut as_mut as_ref err expect expect_err flatten inspect inspect_err is_err is_err_and is_ok is_ok_and iter iter_mut map map_err map_or map_or_else ok or or_else transpose unwrap unwrap_err unwrap_or unwrap_or_else
+- [~] J `as_deref` JVM only: no native form yet
+- [~] J `as_deref_mut` JVM only: no native form yet
+- [ ] G m `unwrap_or_default(self) -> T` — port, generic bound: ~const Default
+- [?] U l B01 2: unwrap_err_unchecked unwrap_unchecked
+- [-] unst 3: into_err into_ok map_or_default
+
+### `core::result::Result<&T, E>` — 1 done, 1 open, 0 unsafe
+
+- [x] 1: copied
+- [ ] G s P02 P05 P14 `cloned(self) -> core::result::Result<T, E>` — port, generic bound: Clone
+
+### `core::result::Result<&mut T, E>` — 1 done, 1 open, 0 unsafe
+
+- [x] 1: copied
+- [ ] G s P02 P05 P14 `cloned(self) -> core::result::Result<T, E>` — port, generic bound: Clone
+
+## core::slice
+
+7 done, 3 open, 2 unsafe (need proof), 14 unstable, 0 deprecated.
+
+- B07 slices and arrays of non-primitives: 3 open here
+- B01 unsafe functions: verified safety conditions: 2 open here
+
+### `core::slice` — 0 done, 2 open, 2 unsafe
+
+- [ ] R m B07 P02 P17 P19 `from_mut(s: &mut T) -> &mut [T]` — slice of T: only slices of primitives have a rule
+- [ ] R m B07 P02 P17 `from_ref(s: &T) -> &[T]` — slice of T: only slices of primitives have a rule
+- [?] U l B01 2: from_raw_parts from_raw_parts_mut
+- [-] unst 4: from_mut_ptr_range from_ptr_range range try_range
+
+### `core::slice::ChunksExact` — 1 done, 0 open, 0 unsafe
+
+- [x] 1: remainder
+
+### `core::slice::ChunksExactMut` — 1 done, 0 open, 0 unsafe
+
+- [x] 1: into_remainder
+
+### `core::slice::GetDisjointMutIndex` — 0 done, 0 open, 0 unsafe
+
+- [-] unst 2: is_in_bounds is_overlapping
+
+### `core::slice::Iter` — 1 done, 0 open, 0 unsafe
+
+- [x] 1: as_slice
+
+### `core::slice::IterMut` — 2 done, 0 open, 0 unsafe
+
+- [x] 2: as_slice into_slice
+- [-] unst 1: as_mut_slice
+
+### `core::slice::RChunksExact` — 1 done, 0 open, 0 unsafe
+
+- [x] 1: remainder
+
+### `core::slice::RChunksExactMut` — 1 done, 0 open, 0 unsafe
+
+- [x] 1: into_remainder
+
+### `core::slice::SliceIndex` — 0 done, 0 open, 0 unsafe
+
+- [-] unst 6: get get_mut get_unchecked get_unchecked_mut index index_mut
+
+### `core::slice::SlicePattern` — 0 done, 1 open, 0 unsafe
+
+- [ ] R m B07 P17 `as_slice(&self) -> &[Self::Item]` — slice of Self::Item: only slices of primitives have a rule
+
+### `core::slice::Split` — 0 done, 0 open, 0 unsafe
+
+- [-] unst 1: as_slice

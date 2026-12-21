@@ -24,13 +24,15 @@ import javax.lang.model.type.WildcardType;
  * uses for which that holds and refuses every other one, also one that the lowering would accept:
  *
  * <ul>
- * <li>a local is given a new object or a copy of an element ({@code new}, {@code get}), or is the parameter of {@code each};
- * <li>a method is called on such a local, on {@code this} or on a {@code new} or {@code get} itself, and a field of {@code this} is used;
+ * <li>a local is given a new object or a copy of an element ({@code new}, {@code get}), or is a parameter of {@code each} or {@code pair};
+ * <li>a method is called on such a local, on {@code this} or on a {@code new} or {@code get} itself, and a field of the object is used;
+ * <li>such a local, a new object or a copy is an argument of a method of a Columnar class, where the parameter is its one name. Two
+ *     locals are two objects, so a call is given no object twice, as Rust requires of exclusive references;
  * <li>{@code set} puts the object of a local, a new one or a copy of an element into shared memory, which copies it.
  * </ul>
  */
 final class ColumnarUses extends TreeScanner<Void, Void> {
-    private static final String RULE = ": in native code an object of a @Columnar class stays in one local, which receives it from new, get or each;"
+    private static final String RULE = ": in native code an object of a @Columnar class stays in one local, which receives it from new, get, each or pair;"
             + " its methods are called there, and set puts it back";
 
     private final Function<Tree, Element> element;
@@ -58,7 +60,7 @@ final class ColumnarUses extends TreeScanner<Void, Void> {
         return switch (mirror) {
             case ArrayType array -> mentions(array.getComponentType());
             case WildcardType any -> mentions(any.getExtendsBound()) || mentions(any.getSuperBound());
-            case DeclaredType declared -> !RustKernelEmitter.sharedArray(mirror) && declared.getTypeArguments().stream().anyMatch(this::mentions);
+            case DeclaredType declared -> !RustKernelEmitter.sharedArray(mirror) && !RustKernelEmitter.sharedIds(mirror) && declared.getTypeArguments().stream().anyMatch(this::mentions);
             default -> false;
         };
     }
@@ -111,10 +113,11 @@ final class ColumnarUses extends TreeScanner<Void, Void> {
         if (columnar.test(symbol.getEnclosingElement().asType()) && !symbol.getModifiers().contains(Modifier.STATIC)) {
             for (var parameter : method.getParameters()) {
                 var given = element.apply(parameter).asType();
-                if (!given.getKind().isPrimitive() && (!record.test(given) || columnar.test(given))) {
-                    throw unsupported.apply(parameter, "a method of a @Columnar class takes primitives and records of primitives:"
+                if (!given.getKind().isPrimitive() && !record.test(given)) {
+                    throw unsupported.apply(parameter, "a method of a @Columnar class takes primitives, records of primitives and @Columnar objects:"
                             + " it sees its own object and its arguments, and no other element");
                 }
+                if (columnar.test(given)) allowed.add(parameter);
             }
         }
         return super.visitMethod(method, ignored);
@@ -122,7 +125,7 @@ final class ColumnarUses extends TreeScanner<Void, Void> {
 
     @Override public Void visitVariable(VariableTree variable, Void ignored) {
         var symbol = element.apply(variable);
-        if (mentions(symbol.asType())) {
+        if (mentions(symbol.asType()) && !allowed.contains(variable)) {
             if (symbol.getKind() != ElementKind.LOCAL_VARIABLE || !columnar.test(symbol.asType()) || closure) {
                 throw unsupported.apply(variable, "'" + variable.getName() + "' cannot hold an object of a @Columnar class" + RULE);
             }
@@ -138,6 +141,10 @@ final class ColumnarUses extends TreeScanner<Void, Void> {
 
     @Override public Void visitAssignment(AssignmentTree assignment, Void ignored) {
         if (columnar.test(type.apply(assignment.getVariable())) && local(plain(assignment.getVariable()))) {
+            // Java would leave the caller's object, or the element, as it is. In Rust the new object would replace it.
+            if (element.apply(plain(assignment.getVariable())).getKind() == ElementKind.PARAMETER) {
+                throw unsupported.apply(assignment, "'" + assignment.getVariable() + "' is a parameter, which keeps the @Columnar object that it received");
+            }
             allow(assignment.getVariable());
             received(assignment.getExpression());
         }
@@ -153,12 +160,7 @@ final class ColumnarUses extends TreeScanner<Void, Void> {
     @Override public Void visitMemberSelect(MemberSelectTree select, Void ignored) {
         var holder = plain(select.getExpression());
         var member = element.apply(select);
-        if (self(holder) || member != null && member.getKind() == ElementKind.METHOD && (local(holder) || fresh(holder))) {
-            allow(select.getExpression());
-        } else if (member != null && member.getKind() == ElementKind.FIELD && !(element.apply(holder) instanceof TypeElement) && columnar.test(type.apply(holder))) {
-            throw unsupported.apply(select, "'" + select + "' is a field of another @Columnar object: code uses the fields of 'this' only,"
-                    + " and the methods of others");
-        }
+        if (self(holder) || member != null && (local(holder) || member.getKind() == ElementKind.METHOD && fresh(holder))) allow(select.getExpression());
         return super.visitMemberSelect(select, ignored);
     }
 
@@ -168,13 +170,30 @@ final class ColumnarUses extends TreeScanner<Void, Void> {
             var value = plain(call.getArguments().get(1));
             if (local(value) || fresh(value)) allow(call.getArguments().get(1));
         }
-        if (!closure && RustKernelEmitter.sharedEach(method) && plain(call.getArguments().getFirst()) instanceof LambdaExpressionTree lambda) {
-            // The body of a loop, not a closure. Its parameter is the copy that each puts back.
+        if (method != null && method.getKind() == ElementKind.METHOD && !method.getModifiers().contains(Modifier.STATIC)
+                && columnar.test(method.getEnclosingElement().asType())) passed(call);
+        if (!closure && RustKernelEmitter.sharedWork(method) && plain(call.getArguments().getLast()) instanceof LambdaExpressionTree lambda) {
+            // Code in place, not a closure. Its parameters are the copies that each or pair puts back.
             scan(call.getMethodSelect(), ignored);
+            for (var given : call.getArguments().subList(0, call.getArguments().size() - 1)) scan(given, ignored);
             if (lambda.getBody() instanceof ExpressionTree body && plain(body) instanceof AssignmentTree) allow(body);
             return scan(lambda.getBody(), ignored);
         }
         return super.visitMethodInvocation(call, ignored);
+    }
+
+    /** The objects among the arguments of a method of a Columnar class: each has another name than the receiver and the others. */
+    private void passed(MethodInvocationTree call) {
+        var given = new java.util.HashSet<Element>();
+        if (call.getMethodSelect() instanceof MemberSelectTree select && local(plain(select.getExpression()))) given.add(element.apply(plain(select.getExpression())));
+        for (var argument : call.getArguments()) {
+            if (!columnar.test(type.apply(argument))) continue;
+            var value = plain(argument);
+            if (local(value) && !given.add(element.apply(value))) {
+                throw unsupported.apply(argument, "'" + value + "' would be two objects of one call: a @Columnar object is passed once, and not to its own method");
+            }
+            if (local(value) || fresh(value)) allow(argument);
+        }
     }
 
     @Override public Void visitLambdaExpression(LambdaExpressionTree lambda, Void ignored) {

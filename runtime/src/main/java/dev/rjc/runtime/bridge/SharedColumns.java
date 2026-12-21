@@ -63,6 +63,11 @@ public final class SharedColumns<T> implements AutoCloseable {
         rows.each(work);
     }
 
+    /** Gives copies of two different elements to the work and puts both back: {@link SharedArray#pair}. */
+    public void pair(int first, int second, java.util.function.BiConsumer<? super T, ? super T> work) {
+        rows.pair(first, second, work);
+    }
+
     /** Where this part begins in the whole: {@link SharedArray#start}. */
     public int start() {
         return rows.start();
@@ -84,6 +89,11 @@ public final class SharedColumns<T> implements AutoCloseable {
     public void parallel(int parts, Consumer<? super SharedColumns<T>> work) {
         Objects.requireNonNull(work, "work");
         rows.parallel(parts, part -> work.accept(new SharedColumns<>(part)));
+    }
+
+    /** Lets any number of threads read the columns at the same time, until the view is closed: {@link SharedArray#view}. */
+    public SharedColumnsView<T> view() {
+        return new SharedColumnsView<>(rows.view());
     }
 
     /** {@link SharedArray#release}. */

@@ -15,7 +15,7 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ### `alloc::alloc` — 0 done, 1 open, 4 unsafe
 
-- [ ] C m* B03 P13 `handle_alloc_error(layout: Layout) -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 P13 `handle_alloc_error(layout: Layout) -> never` — never: no Java class is tagged for this Rust type
 - [?] U l B01 4: alloc alloc_zeroed dealloc realloc
 
 ## alloc::borrow
@@ -37,24 +37,24 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## alloc::boxed
 
-4 done, 12 open, 3 unsafe (need proof), 38 unstable, 0 deprecated.
+9 done, 7 open, 3 unsafe (need proof), 38 unstable, 0 deprecated.
 
-- B03 a Java class for a Rust type: 5 open here
-- G generator rule only: 4 open here
+- G generator rule only: 3 open here
 - B01 unsafe functions: verified safety conditions: 3 open here
 - B12 unsized values: 2 open here
 - B02 raw pointers: 1 open here
+- B03 a Java class for a Rust type: 1 open here
 
-### `alloc::boxed::Box` — 1 done, 9 open, 1 unsafe
+### `alloc::boxed::Box` — 6 done, 4 open, 1 unsafe
 
-- [x] 1: new
+- [x] 6: into_pin new new_uninit new_zeroed pin write
+- [~] J `into_pin` JVM only: no native form yet
+- [~] J `new_uninit` JVM only: no native form yet
+- [~] J `new_zeroed` JVM only: no native form yet
+- [~] J `pin` JVM only: no native form yet
+- [~] J `write` JVM only: no native form yet
 - [ ] G s P17 `leak(b: Self) -> &'a mut T` — port: Box
-- [ ] G m `write(boxed: Self; value: T) -> Box<T, A>` — port: Box
 - [ ] R m* B02 `into_raw(b: Self) -> *mut T` — *mut T: raw pointer
-- [ ] C m* B03 `into_pin(boxed: Self) -> Pin<Self>` — Pin: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 `new_uninit() -> Box<mem::MaybeUninit<T>>` — mem::MaybeUninit: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 `new_zeroed() -> Box<mem::MaybeUninit<T>>` — mem::MaybeUninit: no Java class is tagged for this Rust type
-- [ ] C m* B03 P02 `pin(x: T) -> Pin<Box<T>>` — Pin: no Java class is tagged for this Rust type
 - [ ] R m B12 `new_uninit_slice(len: usize) -> Box<[mem::MaybeUninit<T>]>` — [mem::MaybeUninit<T>]: unsized slice by value
 - [ ] R m B12 `new_zeroed_slice(len: usize) -> Box<[mem::MaybeUninit<T>]>` — [mem::MaybeUninit<T>]: unsized slice by value
 - [?] U l B01 1: from_raw
@@ -90,7 +90,7 @@ Marks: see [INDEX](INDEX.md#marks).
 
 - [ ] G m `new(value: T) -> Self` — port: ThinBox
 - [ ] G m `new_unsize(value: T) -> Self` — port, generic bound: Unsize
-- [ ] C m* B03 P11 `try_new(value: T) -> core::result::Result<Self, core::alloc::AllocError>` — core::alloc::AllocError: no Java class is tagged for this Rust type
+- [ ] C m B03 P11 `try_new(value: T) -> core::result::Result<Self, core::alloc::AllocError>` — core::alloc::AllocError: no Java class is tagged for this Rust type
 
 ## alloc::ffi
 
@@ -131,23 +131,22 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## alloc::rc
 
-16 done, 10 open, 6 unsafe (need proof), 37 unstable, 0 deprecated.
+19 done, 7 open, 6 unsafe (need proof), 37 unstable, 0 deprecated.
 
 - B01 unsafe functions: verified safety conditions: 6 open here
 - B02 raw pointers: 4 open here
-- B03 a Java class for a Rust type: 3 open here
 - B12 unsized values: 2 open here
 - G generator rule only: 1 open here
 
-### `alloc::rc::Rc` — 11 done, 8 open, 3 unsafe
+### `alloc::rc::Rc` — 14 done, 5 open, 3 unsafe
 
-- [x] 11: downgrade get_mut into_inner make_mut new new_cyclic ptr_eq strong_count try_unwrap unwrap_or_clone weak_count
+- [x] 14: downgrade get_mut into_inner make_mut new new_cyclic new_uninit new_zeroed pin ptr_eq strong_count try_unwrap unwrap_or_clone weak_count
+- [~] J `new_uninit` JVM only: no native form yet
+- [~] J `new_zeroed` JVM only: no native form yet
+- [~] J `pin` JVM only: no native form yet
 - [ ] G s P05 P14 `downcast(self) -> core::result::Result<Rc<T, A>, Self>` — port, generic bound: Any
 - [ ] R m* B02 `as_ptr(this: &Self) -> *const T` — *const T: raw pointer
 - [ ] R m* B02 `into_raw(this: Self) -> *const T` — *const T: raw pointer
-- [ ] C m* B03 `new_uninit() -> Rc<mem::MaybeUninit<T>>` — mem::MaybeUninit: no Java class is tagged for this Rust type
-- [ ] C m* B03 `new_zeroed() -> Rc<mem::MaybeUninit<T>>` — mem::MaybeUninit: no Java class is tagged for this Rust type
-- [ ] C m* B03 `pin(value: T) -> Pin<Rc<T>>` — Pin: no Java class is tagged for this Rust type
 - [ ] R m B12 `new_uninit_slice(len: usize) -> Rc<[mem::MaybeUninit<T>]>` — [mem::MaybeUninit<T>]: unsized slice by value
 - [ ] R m B12 P13 `new_zeroed_slice(len: usize) -> Rc<[mem::MaybeUninit<T>]>` — [mem::MaybeUninit<T>]: unsized slice by value
 - [?] U l B01 3: decrement_strong_count from_raw increment_strong_count
@@ -234,23 +233,22 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## alloc::sync
 
-16 done, 10 open, 6 unsafe (need proof), 40 unstable, 0 deprecated.
+19 done, 7 open, 6 unsafe (need proof), 40 unstable, 0 deprecated.
 
 - B01 unsafe functions: verified safety conditions: 6 open here
 - B02 raw pointers: 4 open here
-- B03 a Java class for a Rust type: 3 open here
 - B12 unsized values: 2 open here
 - G generator rule only: 1 open here
 
-### `alloc::sync::Arc` — 11 done, 8 open, 3 unsafe
+### `alloc::sync::Arc` — 14 done, 5 open, 3 unsafe
 
-- [x] 11: downgrade get_mut into_inner make_mut new new_cyclic ptr_eq strong_count try_unwrap unwrap_or_clone weak_count
+- [x] 14: downgrade get_mut into_inner make_mut new new_cyclic new_uninit new_zeroed pin ptr_eq strong_count try_unwrap unwrap_or_clone weak_count
+- [~] J `new_uninit` JVM only: no native form yet
+- [~] J `new_zeroed` JVM only: no native form yet
+- [~] J `pin` JVM only: no native form yet
 - [ ] G s P05 P14 `downcast(self) -> core::result::Result<Arc<T, A>, Self>` — port, generic bound: Any, Send, Sync
 - [ ] R m* B02 `as_ptr(this: &Self) -> *const T` — *const T: raw pointer
 - [ ] R m* B02 `into_raw(this: Self) -> *const T` — *const T: raw pointer
-- [ ] C m* B03 `new_uninit() -> Arc<mem::MaybeUninit<T>>` — mem::MaybeUninit: no Java class is tagged for this Rust type
-- [ ] C m* B03 `new_zeroed() -> Arc<mem::MaybeUninit<T>>` — mem::MaybeUninit: no Java class is tagged for this Rust type
-- [ ] C m* B03 `pin(data: T) -> Pin<Arc<T>>` — Pin: no Java class is tagged for this Rust type
 - [ ] R m B12 `new_uninit_slice(len: usize) -> Arc<[mem::MaybeUninit<T>]>` — [mem::MaybeUninit<T>]: unsized slice by value
 - [ ] R m B12 P13 `new_zeroed_slice(len: usize) -> Arc<[mem::MaybeUninit<T>]>` — [mem::MaybeUninit<T>]: unsized slice by value
 - [?] U l B01 3: decrement_strong_count from_raw increment_strong_count
@@ -278,9 +276,8 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## alloc::task
 
-0 done, 2 open, 0 unsafe (need proof), 4 unstable, 0 deprecated.
+2 done, 0 open, 0 unsafe (need proof), 4 unstable, 0 deprecated.
 
-- B11 receivers such as self: Pin<&mut Self>: 2 open here
 
 ### `alloc::task` — 0 done, 0 open, 0 unsafe
 
@@ -290,10 +287,11 @@ Marks: see [INDEX](INDEX.md#marks).
 
 - [-] unst 2: wake wake_by_ref
 
-### `alloc::task::Wake` — 0 done, 2 open, 0 unsafe
+### `alloc::task::Wake` — 2 done, 0 open, 0 unsafe
 
-- [ ] R m B11 `wake(self: Arc<Self>) -> ()` — receiver self: Arc<Self>
-- [ ] R m B11 P02 `wake_by_ref(self: &Arc<Self>) -> ()` — receiver self: &Arc<Self>
+- [x] 2: wake wake_by_ref
+- [~] J `wake` JVM only: no native form yet
+- [~] J `wake_by_ref` JVM only: no native form yet
 
 ## alloc::vec
 

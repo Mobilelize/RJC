@@ -1,0 +1,16 @@
+core::pin::Pin::new	Box	5
+core::pin::Pin::static_ref	i32	9
+alloc::boxed::Box::into_pin	i32	7
+core::option::Option::as_pin_mut	None	None
+core::pin::Pin::as_mut	Box::pin	6 10 10
+core::pin::Pin::static_mut	i32	2
+core::option::Option::as_pin_ref	Some	Some(4)
+core::cmp::Ord::cmp	1 2	Less false true
+core::pin::Pin::into_ref	&mut i32	7 7
+alloc::rc::Rc::pin	i32	5 2
+core::option::Option::as_pin_ref	None	None
+core::cmp::Ord::cmp	2 1	Greater false true
+core::pin::Pin::set	&mut i32	8
+alloc::sync::Arc::pin	i32	6
+core::option::Option::as_pin_mut	Some	Some(5)
+core::cmp::Ord::cmp	3 3	Equal true false

@@ -17,18 +17,18 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 
 ## Totals
 
-- Rust 1.94.1 functions: 19898. Done 3559, open 796, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
-- Stable on every target: 4196. With a Java signature today: 3429; of those native-ready 3104, done 2979.
-- Trait methods per type: 6904 done, 1831 none on purpose, 1881 open ([traits](traits.md)).
+- Rust 1.94.1 functions: 19898. Done 3598, open 757, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
+- Stable on every target: 4196. With a Java signature today: 3452; of those native-ready 3124, done 3007.
+- Trait methods per type: 6910 done, 1830 none on purpose, 1947 open ([traits](traits.md)).
 
 ## Order: rules that unlock most
 
-- [ ] B01* unsafe functions: verified safety conditions: blocks 260, unlocks 122 ? unsafe fns need stated, proven safety conditions (AGENTS safety rule 4); most are processor intrinsics. Pick safe wrappers Rust itself offers first.
+- [ ] B01* unsafe functions: verified safety conditions: blocks 260, unlocks 126 ? unsafe fns need stated, proven safety conditions (AGENTS safety rule 4); most are processor intrinsics. Pick safe wrappers Rust itself offers first.
 - [ ] B02* raw pointers: blocks 151, unlocks 118 + raw pointers: many rows are as_ptr/from_raw pairs; a Java form may be an opaque handle with no arithmetic, never a long address.
-- [ ] B03* a Java class for a Rust type: blocks 125, unlocks 104 + a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
-- [ ] B04 associated types (the implementor fixes them): blocks 98, unlocks 88 + associated types: as_deref of Option/Result needs Deref targets (String to str, Vec to slice); one rule in rust_signature.
-- [ ] B05 methods of the primitive type slice: blocks 131, unlocks 77 + methods of slice: rows the slice generator does not reach yet; check generate_slice NOT_NATIVE first.
+- [ ] B04 associated types (the implementor fixes them): blocks 101, unlocks 90 + associated types: as_deref of Option/Result needs Deref targets (String to str, Vec to slice); one rule in rust_signature.
 - [ ] B06 methods of the primitive type pointer: blocks 78, unlocks 76
+- [ ] B03 a Java class for a Rust type: blocks 87, unlocks 75 + a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
+- [ ] B05 methods of the primitive type slice: blocks 131, unlocks 77 + methods of slice: rows the slice generator does not reach yet; check generate_slice NOT_NATIVE first.
 - [ ] B07 slices and arrays of non-primitives: blocks 92, unlocks 59
 - [ ] B08 const generic parameters: blocks 37, unlocks 32
 - [ ] B09 &mut to a primitive: blocks 24, unlocks 21
@@ -98,16 +98,16 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 
 - [ ] `alloc::alloc`: 0 done, 1 open, 4 unsafe — [port-alloc-small.md](port-alloc-small.md)
 - [~] `alloc::borrow`: 1 done, 3 open, 0 unsafe — [port-alloc-small.md](port-alloc-small.md)
-- [~] `alloc::boxed`: 4 done, 12 open, 3 unsafe — [port-alloc-small.md](port-alloc-small.md)
+- [~] `alloc::boxed`: 9 done, 7 open, 3 unsafe — [port-alloc-small.md](port-alloc-small.md)
 - [~] `alloc::collections`: 168 done, 1 open, 0 unsafe — [port-alloc-collections.md](port-alloc-collections.md)
 - [~] `alloc::ffi`: 14 done, 2 open, 3 unsafe — [port-alloc-small.md](port-alloc-small.md)
 - [x] `alloc::fmt`: 1 done, 0 open, 0 unsafe — [port-alloc-small.md](port-alloc-small.md)
-- [~] `alloc::rc`: 16 done, 10 open, 6 unsafe — [port-alloc-small.md](port-alloc-small.md)
+- [~] `alloc::rc`: 19 done, 7 open, 6 unsafe — [port-alloc-small.md](port-alloc-small.md)
 - [-] `alloc::slice`: 0 done, 0 open, 0 unsafe — [port-alloc-small.md](port-alloc-small.md)
 - [ ] `alloc::str`: 0 done, 0 open, 1 unsafe — [port-alloc-small.md](port-alloc-small.md)
 - [~] `alloc::string`: 36 done, 4 open, 3 unsafe — [port-alloc-small.md](port-alloc-small.md)
-- [~] `alloc::sync`: 16 done, 10 open, 6 unsafe — [port-alloc-small.md](port-alloc-small.md)
-- [ ] `alloc::task`: 0 done, 2 open, 0 unsafe — [port-alloc-small.md](port-alloc-small.md)
+- [~] `alloc::sync`: 19 done, 7 open, 6 unsafe — [port-alloc-small.md](port-alloc-small.md)
+- [x] `alloc::task`: 2 done, 0 open, 0 unsafe — [port-alloc-small.md](port-alloc-small.md)
 - [~] `alloc::vec`: 37 done, 8 open, 2 unsafe — [port-alloc-small.md](port-alloc-small.md)
 - [~] `core::alloc`: 9 done, 3 open, 9 unsafe — [port-core-small.md](port-core-small.md)
 - [x] `core::any`: 4 done, 0 open, 0 unsafe — [port-core-small.md](port-core-small.md)
@@ -136,25 +136,25 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 - [ ] `core::io`: 0 done, 17 open, 4 unsafe — [port-core-small.md](port-core-small.md)
 - [~] `core::iter`: 85 done, 8 open, 2 unsafe — [port-core-iter.md](port-core-iter.md)
 - [ ] `core::marker`: 0 done, 8 open, 0 unsafe — [port-core-small.md](port-core-small.md)
-- [~] `core::mem`: 8 done, 15 open, 10 unsafe — [port-core-small.md](port-core-small.md)
+- [~] `core::mem`: 12 done, 11 open, 10 unsafe — [port-core-mem.md](port-core-mem.md)
 - [x] `core::net`: 56 done, 0 open, 0 unsafe — [port-core-small.md](port-core-small.md)
 - [~] `core::num`: 423 done, 0 open, 1 unsafe — [port-core-num.md](port-core-num.md)
 - [~] `core::ops`: 34 done, 20 open, 0 unsafe — [port-core-ops.md](port-core-ops.md)
-- [~] `core::option`: 36 done, 10 open, 1 unsafe — [port-core-small.md](port-core-small.md)
+- [~] `core::option`: 40 done, 6 open, 1 unsafe — [port-core-small.md](port-core-small.md)
 - [~] `core::panic`: 3 done, 5 open, 0 unsafe — [port-core-small.md](port-core-small.md)
 - [ ] `core::panicking`: 0 done, 31 open, 0 unsafe — [port-core-small.md](port-core-small.md)
 - [ ] `core::pat`: 0 done, 1 open, 0 unsafe — [port-core-small.md](port-core-small.md)
-- [ ] `core::pin`: 0 done, 11 open, 5 unsafe — [port-core-small.md](port-core-small.md)
+- [~] `core::pin`: 10 done, 1 open, 5 unsafe — [port-core-small.md](port-core-small.md)
 - [-] `core::profiling`: 0 done, 0 open, 0 unsafe — [port-core-small.md](port-core-small.md)
 - [ ] `core::ptr`: 0 done, 37 open, 40 unsafe — [port-core-ptr.md](port-core-ptr.md)
 - [ ] `core::random`: 0 done, 2 open, 0 unsafe — [port-core-small.md](port-core-small.md)
 - [ ] `core::range`: 0 done, 3 open, 0 unsafe — [port-core-small.md](port-core-small.md)
-- [~] `core::result`: 30 done, 5 open, 2 unsafe — [port-core-small-2.md](port-core-small-2.md)
+- [~] `core::result`: 32 done, 3 open, 2 unsafe — [port-core-small.md](port-core-small.md)
 - [ ] `core::simd`: 0 done, 161 open, 14 unsafe — [port-core-simd.md](port-core-simd.md)
-- [~] `core::slice`: 7 done, 3 open, 2 unsafe — [port-core-small-2.md](port-core-small-2.md)
+- [~] `core::slice`: 7 done, 3 open, 2 unsafe — [port-core-small.md](port-core-small.md)
 - [~] `core::str`: 9 done, 15 open, 2 unsafe — [port-core-str.md](port-core-str.md)
 - [~] `core::sync`: 184 done, 30 open, 14 unsafe — [port-core-sync.md](port-core-sync.md)
-- [~] `core::task`: 7 done, 10 open, 2 unsafe — [port-core-small-2.md](port-core-small-2.md)
+- [~] `core::task`: 13 done, 4 open, 2 unsafe — [port-core-small-2.md](port-core-small-2.md)
 - [x] `core::time`: 36 done, 0 open, 0 unsafe — [port-core-small-2.md](port-core-small-2.md)
 - [~] `primitive`: 1663 done, 66 open, 131 unsafe — [port-primitive.md](port-primitive.md)
 - [-] `std::alloc`: 0 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)

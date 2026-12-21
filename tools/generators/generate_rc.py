@@ -58,6 +58,11 @@ def strong_members(java):
                f"Inner<T> inner = new Inner<>(null, 0);\n        {weak}<T> given = new {weak}<>(inner);\n"
                f"        inner.value = Objects.requireNonNull(data_fn.apply(given));\n        given.inner = null;\n"
                f"        inner.strong = 1;\n        return new {java}<T>(inner);"),
+        static("pin", "every Java value is Unpin, so a pinned handle is the handle (tools/generators/generate_pin.py)", f"Pin<{own}> pin(T value)",
+               f"return new Pin<>(new {java}<>(value));"),
+        static("new_uninit", "", f"{java}<MaybeUninit<T>> newUninit()", f"return new {java}<>(MaybeUninit.uninit());"),
+        static("new_zeroed", "MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py)", f"{java}<MaybeUninit<T>> newZeroed()",
+               f"return new {java}<>(MaybeUninit.zeroed());"),
         static("downgrade", "", f"{weak}<T> downgrade({own} self)", lock(f"self.held().weak++;\n        return new {weak}<>(self.inner);")),
         static("strong_count", "", f"long strongCount({own} self)", lock("return self.held().strong;")),
         static("weak_count", "", f"long weakCount({own} self)", lock("return self.held().weak;")),
@@ -119,7 +124,7 @@ def strong_class(items, java):
                                                    "core::ops::Deref", "core::convert::AsRef<T>", "core::ops::Drop"))
     any_thread = "As in Rust it is for one thread." if java == "Rc" else "Several threads may hold handles of one value; a handle itself belongs to one."
     dropped = locked(java, "if (--inner.strong == 0) {\n            Counted.drop(inner.value);\n            inner.value = null;\n        }\n        inner = null;")
-    missing = {f"{path}::downcast": "needs dyn Any, a type known only at run time", f"{path}::pin": "Pin has no Java form: a Java object does not move"}
+    missing = {f"{path}::downcast": "needs dyn Any, a type known only at run time"}
     return HEAD + f"""import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;

@@ -134,12 +134,12 @@ final class ScalarFlow {
 
     /**
      * A known local, or a field of a native object behind one ({@code other.f1} behind {@code other},
-     * {@code this.f0.f2} behind {@code this.f0}), which the lowering names for {@code other.field}.
+     * {@code this.f0.f2} behind {@code this.f0}; {@code field1} in a Columnar class), which the lowering names for {@code other.field}.
      */
     private static boolean known(Local local, Set<Local> known) {
         if (known.contains(local)) return true;
         int dot = local.name().lastIndexOf('.');
-        if (dot < 0 || !local.name().substring(dot + 1).matches("f\\d+")) return false;
+        if (dot < 0 || !local.name().substring(dot + 1).matches("f(ield)?\\d+")) return false;
         String holder = local.name().substring(0, dot);
         return holder.equals("this") || known.stream().anyMatch(other -> other.name().equals(holder));
     }

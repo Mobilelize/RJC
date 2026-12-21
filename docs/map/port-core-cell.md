@@ -74,5 +74,5 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] G m `new(value: T) -> UnsafeCell<T>` — port: UnsafeCell
 - [ ] R m* B02 `get(&self) -> *mut T` — *mut T: raw pointer
 - [ ] R m* B02 `raw_get(this: *const Self) -> *mut T` — *const Self: raw pointer; *mut T: raw pointer
-- [ ] C m* B03 P17 P19 `from_mut(value: &mut T) -> &mut UnsafeCell<T>` — UnsafeCell: no Java class is tagged for this Rust type
+- [ ] C m B03 P17 P19 `from_mut(value: &mut T) -> &mut UnsafeCell<T>` — UnsafeCell: no Java class is tagged for this Rust type
 - [-] unst 3: as_mut_unchecked as_ref_unchecked replace

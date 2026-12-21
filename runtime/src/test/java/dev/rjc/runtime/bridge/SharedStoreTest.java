@@ -187,4 +187,266 @@ class SharedStoreTest {
             }
         }
     }
+
+    /** Grows from nothing, also while slots are used up, and agrees with a map. */
+    @Test
+    void aStoreGrowsAndItsIdsStayGood() {
+        for (int firstGeneration : new int[] {1, -3}) {
+            var random = new Random(577);
+            var dead = new ArrayList<Id<Thing>>();
+            var expected = new HashMap<Id<Thing>, Thing>();
+            var living = new ArrayList<Id<Thing>>();
+            try (var store = new SharedStore<Thing, SharedArray<Thing>>(SharedArray.of(Thing.class, 0), all -> all, firstGeneration,
+                    length -> SharedArray.of(Thing.class, length), 500)) {
+                for (int step = 0; step < 4000; step++) {
+                    if (random.nextInt(5) < 3) {
+                        var thing = new Thing(step, step);
+                        int room = store.capacity();
+                        try {
+                            var id = store.spawn(thing);
+                            assertEquals(null, expected.put(id, thing));
+                            living.add(id);
+                        } catch (IllegalStateException full) {
+                            assertEquals(room, living.size());
+                            assertEquals(room, store.capacity());
+                        }
+                    } else if (!living.isEmpty()) {
+                        var id = living.remove(random.nextInt(living.size()));
+                        store.destroy(id);
+                        expected.remove(id);
+                        dead.add(id);
+                    }
+                    assertEquals(living.size(), store.size());
+                    if (step % 7 == 0) for (var id : living) assertEquals(expected.get(id), store.get(id));
+                    if (step % 7 == 0) for (var id : dead) assertFalse(store.contains(id));
+                }
+                assertTrue(firstGeneration == 1 ? store.capacity() == 500 : store.capacity() < 500);
+            }
+        }
+    }
+
+    /** The tables of a scan agree with the store after every kind of change, also while slots are used up. */
+    @Test
+    void keysFindWhatIdsFind() {
+        for (int firstGeneration : new int[] {1, -5}) {
+            var random = new Random(1414);
+            var ids = new ArrayList<Id<Thing>>();
+            try (var store = new SharedStore<Thing, SharedArray<Thing>>(SharedArray.of(Thing.class, 1), all -> all, firstGeneration,
+                    length -> SharedArray.of(Thing.class, length), 40); var rows = SharedArray.of(int.class, 40)) {
+                for (int step = 0; step < 2000; step++) {
+                    int action = random.nextInt(8);
+                    if (action < 5) {
+                        try {
+                            ids.add(store.spawn(new Thing(step, step)));
+                        } catch (IllegalStateException full) {
+                            assertEquals(store.capacity(), store.size());
+                        }
+                    } else if (action < 7 && store.size() > 0) {
+                        store.destroy(store.idAt(random.nextInt(store.size())));
+                    } else if (action == 7) {
+                        int count = 0;
+                        for (int row = 0; row < store.size(); row++) if (random.nextBoolean()) rows.set(count++, row);
+                        store.destroyRows(rows, count);
+                    }
+                    // Not before some changes were made without the tables.
+                    if (step < 50) continue;
+                    var some = ids.subList(Math.max(0, ids.size() - 60), ids.size());
+                    var expected = new HashMap<Long, Integer>();
+                    for (int row = 0; row < store.size(); row++) expected.put(store.key(store.idAt(row)), row);
+                    var keys = new ArrayList<Long>();
+                    for (var id : some) {
+                        long key = store.key(id);
+                        keys.add(key);
+                        assertNotEquals(0, key);
+                        assertEquals(store.contains(id) ? id : null, store.idOf(key));
+                    }
+                    store.scan((all, lookup) -> {
+                        for (long key : keys) assertEquals(expected.getOrDefault(key, -1), lookup.row(key));
+                        expected.forEach((key, row) -> assertEquals(key, lookup.key(row)));
+                        assertEquals(-1, lookup.row(0));
+                        assertThrows(ArrayIndexOutOfBoundsException.class, () -> lookup.key(all.length()));
+                    });
+                }
+            }
+        }
+    }
+
+    @Test
+    void keysGoWithTheStore() throws Exception {
+        var store = SharedStore.rows(Thing.class, 2, 10);
+        var a = store.spawn(new Thing(1, 1));
+        try (var other = SharedStore.rows(Thing.class, 1)) {
+            assertThrows(IllegalArgumentException.class, () -> other.key(a));
+        }
+        var kept = new ArrayList<SharedIds<Thing>>();
+        assertThrows(ArithmeticException.class, () -> store.scan((all, ids) -> {
+            kept.add(ids);
+            throw new ArithmeticException("stop");
+        }));
+        assertThrows(IllegalStateException.class, () -> kept.get(0).row(store.key(a)));
+        store.release();
+        assertThrows(RuntimeException.class, () -> store.key(a));
+        var failures = new ArrayList<Throwable>();
+        var second = new Thread(() -> {
+            try {
+                store.claim();
+                for (int index = 0; index < 5; index++) store.spawn(new Thing(index, 0));
+                store.scan((all, ids) -> assertEquals(4, ids.row(ids.key(4))));
+                store.release();
+            } catch (Throwable failure) {
+                failures.add(failure);
+            }
+        });
+        second.start();
+        second.join();
+        assertEquals(List.of(), failures);
+        // Closes what the other thread released.
+        store.close();
+        store.close();
+        assertThrows(IllegalStateException.class, () -> store.scan((all, ids) -> {}));
+    }
+
+    @Test
+    void growingIsBoundedAndChangesNothingWhenItFails() {
+        boolean[] refuse = {false};
+        try (var store = new SharedStore<Thing, SharedArray<Thing>>(SharedArray.of(Thing.class, 2), all -> all, 1, length -> {
+            if (refuse[0]) throw new OutOfMemoryError("no " + length);
+            return SharedArray.of(Thing.class, length);
+        }, 11)) {
+            var a = store.spawn(new Thing(1, 1));
+            store.spawn(new Thing(2, 2));
+            refuse[0] = true;
+            assertThrows(OutOfMemoryError.class, () -> store.spawn(new Thing(3, 3)));
+            assertEquals(2, store.size());
+            assertEquals(2, store.capacity());
+            assertEquals(new Thing(1, 1), store.get(a));
+            refuse[0] = false;
+            // Refused before anything grows.
+            assertThrows(NullPointerException.class, () -> store.spawn(null));
+            assertThrows(IllegalStateException.class, () -> store.reserve(10));
+            assertThrows(IllegalStateException.class, () -> store.reserve(Integer.MAX_VALUE));
+            assertThrows(IllegalArgumentException.class, () -> store.reserve(-1));
+            assertEquals(2, store.capacity());
+            store.reserve(1);
+            assertEquals(4, store.capacity());
+            store.reserve(2);
+            assertEquals(4, store.capacity());
+            store.reserve(5);
+            assertEquals(8, store.capacity());
+            var kept = new ArrayList<SharedArray<Thing>>();
+            store.scan(all -> {
+                kept.add(all);
+                assertThrows(IllegalStateException.class, () -> store.reserve(9));
+                assertThrows(IllegalStateException.class, () -> store.reserve(0));
+            });
+            store.reserve(9);
+            assertEquals(11, store.capacity());
+            assertThrows(IllegalStateException.class, () -> kept.get(0).get(0));
+            assertEquals(new Thing(1, 1), store.get(a));
+        }
+        assertThrows(IllegalArgumentException.class, () -> SharedStore.rows(Thing.class, 3, 2));
+        try (var fixed = SharedStore.columns(Thing.class, 1)) {
+            fixed.spawn(new Thing(1, 1));
+            assertThrows(IllegalStateException.class, () -> fixed.reserve(1));
+        }
+    }
+
+    /** The second thread uses the store only after it has claimed what the first one grew. */
+    @Test
+    void aStoreThatGrewGoesToAnotherThread() throws Exception {
+        var store = SharedStore.columns(Thing.class, 1, 1000);
+        var ids = new ArrayList<Id<Thing>>();
+        for (int index = 0; index < 100; index++) ids.add(store.spawn(new Thing(index, 0)));
+        store.release();
+        var failures = new ArrayList<Throwable>();
+        var second = new Thread(() -> {
+            try {
+                store.claim();
+                for (int index = 100; index < 600; index++) ids.add(store.spawn(new Thing(index, 0)));
+                store.release();
+            } catch (Throwable failure) {
+                failures.add(failure);
+            }
+        });
+        second.start();
+        second.join();
+        assertEquals(List.of(), failures);
+        store.claim();
+        for (int index = 0; index < 600; index++) assertEquals(index, store.get(ids.get(index)).number());
+        store.close();
+        assertThrows(IllegalStateException.class, () -> store.spawn(new Thing(0, 0)));
+    }
+
+    @Test
+    void workOnAPairMayUseTheStore() {
+        try (var store = SharedStore.rows(Thing.class, 2, 100)) {
+            var a = store.spawn(new Thing(1, 1));
+            var b = store.spawn(new Thing(2, 2));
+            assertThrows(dev.rjc.rust.Panic.class, () -> store.pair(a, a, (x, y) -> {}));
+            // The store grows in the middle.
+            store.pair(a, b, (x, y) -> store.spawn(new Thing(3, 3)));
+            var c = store.idAt(2);
+            // c moves into the row of a, which nothing is put back to.
+            assertThrows(NoSuchElementException.class, () -> store.pair(a, b, (x, y) -> store.destroy(a)));
+            assertEquals(new Thing(3, 3), store.get(c));
+            assertEquals(new Thing(2, 2), store.get(b));
+            assertEquals(c, store.idAt(0));
+        }
+    }
+
+    @Test
+    void destroyingRowsTogetherIsDestroyingEach() {
+        for (int firstGeneration : new int[] {1, -6}) {
+            var random = new Random(2718);
+            var ids = new ArrayList<Id<Thing>>();
+            var others = new ArrayList<Id<Thing>>();
+            try (var store = new SharedStore<Thing, SharedArray<Thing>>(SharedArray.of(Thing.class, 40), all -> all, firstGeneration);
+                 var single = new SharedStore<Thing, SharedArray<Thing>>(SharedArray.of(Thing.class, 40), all -> all, firstGeneration);
+                 var rows = SharedArray.of(int.class, 40)) {
+                for (int step = 0; step < 3000; step++) {
+                    while (store.size() < store.capacity() && random.nextInt(12) != 0) {
+                        var thing = new Thing(step, random.nextInt(1000));
+                        ids.add(store.spawn(thing));
+                        others.add(single.spawn(thing));
+                    }
+                    int count = 0;
+                    int often = random.nextInt(5);
+                    for (int row = 0; row < store.size(); row++) if (random.nextInt(5) <= often) rows.set(count++, row);
+                    store.destroyRows(rows, count);
+                    for (int index = count - 1; index >= 0; index--) single.destroy(single.idAt(rows.get(index)));
+                    assertEquals(single.size(), store.size());
+                    assertEquals(single.capacity(), store.capacity());
+                    for (int row = 0; row < store.size(); row++) {
+                        assertEquals(single.idAt(row).toString(), store.idAt(row).toString());
+                        assertEquals(single.get(single.idAt(row)), store.get(store.idAt(row)));
+                    }
+                    for (int index = Math.max(0, ids.size() - 100); index < ids.size(); index++) {
+                        assertEquals(single.contains(others.get(index)), store.contains(ids.get(index)));
+                    }
+                }
+                assertEquals(firstGeneration == 1 ? 40 : 0, store.capacity());
+            }
+        }
+    }
+
+    @Test
+    void aWrongRowEndsNoElement() {
+        try (var store = SharedStore.rows(Thing.class, 4); var rows = SharedArray.of(int.class, 4)) {
+            var ids = new ArrayList<Id<Thing>>();
+            for (int index = 0; index < 3; index++) ids.add(store.spawn(new Thing(index, index)));
+            for (int[] wrong : new int[][] {{0, 0}, {1, 0}, {0, 3}, {-1, 0}}) {
+                for (int index = 0; index < 2; index++) rows.set(index, wrong[index]);
+                assertThrows(RuntimeException.class, () -> store.destroyRows(rows, 2));
+                for (var id : ids) assertTrue(store.contains(id));
+            }
+            assertThrows(IllegalArgumentException.class, () -> store.destroyRows(rows, 5));
+            assertThrows(IllegalArgumentException.class, () -> store.destroyRows(rows, -1));
+            store.destroyRows(rows, 0);
+            store.scan(all -> assertThrows(IllegalStateException.class, () -> store.destroyRows(rows, 0)));
+            assertEquals(3, store.size());
+            for (int index = 0; index < 3; index++) rows.set(index, index);
+            store.destroyRows(rows, 3);
+            assertEquals(0, store.size());
+        }
+    }
 }

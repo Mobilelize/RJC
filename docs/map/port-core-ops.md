@@ -139,7 +139,7 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ### `core::ops::OneSidedRange` — 0 done, 1 open, 0 unsafe
 
-- [ ] C m* B03 P03 P05 `bound(self) -> (OneSidedRangeBound, T)` — OneSidedRangeBound: no Java class is tagged for this Rust type
+- [ ] C m B03 P03 P05 `bound(self) -> (OneSidedRangeBound, T)` — OneSidedRangeBound: no Java class is tagged for this Rust type
 
 ### `core::ops::Range` — 2 done, 0 open, 0 unsafe
 

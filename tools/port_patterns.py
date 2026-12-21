@@ -140,7 +140,7 @@ PATTERNS = (
             "the result is a Cow",
             lambda row: "Cow<" in result(row),
             "The owned and borrowed cases carry the same value: Java returns the value (a String for "
-            "Cow<str>), via the translator's instances. JVM-only until a native Cow exists.",
+            "Cow<str>), by the translator's Cow rule (tools/rust_signature.py: str, Path, OsStr, CStr). JVM-only until a native Cow exists.",
             "String::from_utf8_lossy (D-2026-12-10-26).",
             "Nothing observable differs in Java; do not invent a borrowed/owned flag."),
     Pattern("P13", "Panics with a message",

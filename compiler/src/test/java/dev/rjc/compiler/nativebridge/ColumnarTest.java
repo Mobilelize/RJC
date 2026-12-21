@@ -53,6 +53,9 @@ class ColumnarTest {
         assertTrue(rust.contains("(this: &mut RjcRecord1, arg0: i32)"), rust);
         assertTrue(rust.contains("this.field0 = this.field0.wrapping_add(arg0)"), rust);
         assertTrue(rust.contains("fn rjc_step(arg0_0: &mut [i32], arg0_1_0: &mut [i32], arg0_1_1: &mut [i32], arg1: i32)"), rust);
+        // Taken out field by field, or the loop has no vector instructions (D-2026-12-20-05).
+        assertTrue(rust.contains("RjcRecord1 { field0: value.field0, field1: RjcRecord0 { field0: value.field1.field0, field1: value.field1.field1 } }"), rust);
+        assertTrue(rust.contains("local0 = __rjc_copy_RjcRecord1!("), rust);
         // Put back field by field: a copy of the whole struct made such a loop 50 times slower (D-2026-12-20-04).
         assertTrue(rust.contains("RjcRecord1 { field0: local0.field0, field1: RjcRecord0 { field0: local0.field1.field0, field1: local0.field1.field1 } }"), rust);
         // The JVM reads and makes the objects through members that the build adds to the class.
@@ -82,6 +85,10 @@ class ColumnarTest {
                 Map.entry("Dot a = all.get(0); java.util.function.IntUnaryOperator f = n -> { a.go(n); return a.x(); };", "is not a use"),
                 Map.entry("Dot a = all.get(0); all.set(0, by > 0 ? a : all.get(1));", "is not a use"),
                 Map.entry("all.each(d -> other(d));", "'d' is not a use"),
+                Map.entry("all.each(d -> d = new Dot(1));", "'d' is a parameter, which keeps"),
+                Map.entry("all.pair(0, 1, (a, b) -> { b = new Dot(1); });", "'b' is a parameter, which keeps"),
+                Map.entry("all.pair(0, 1, (a, b) -> other(b));", "'b' is not a use"),
+                Map.entry("Dot a = all.get(0); all.each(d -> { Runnable r = () -> d.go(a.x()); });", "is not a use"),
                 Map.entry("all.each(d -> { Dot e = d; e.go(1); });", "'d' would give"),
                 Map.entry("all.each(Dot::x);", "is not a use"));
         assertAll(cases.entrySet().stream().map(entry -> () -> {
@@ -91,13 +98,41 @@ class ColumnarTest {
         }));
     }
 
+    /** The columns of a view are shared references, so rustc refuses a write as well as javac. */
+    @Test
+    void aViewOfColumnsIsReadOnly() throws Exception {
+        String view = "dev.rjc.runtime.bridge.SharedColumnsView<Dot> before";
+        String rust = translate("public static void run(" + view + ", SharedColumns<Dot> all) {\n"
+                + "for (int i = 0; i < all.length(); i++) { Dot d = before.get(i); d.go(before.get(0).x()); all.set(i, d); }\n}", dot(FIELDS)).rust();
+        assertTrue(rust.contains("arg0_0: &[i32]") && rust.contains("arg1_0: &mut [i32]"), rust);
+        for (String body : List.of("before.set(0, before.get(0));", "before.each(d -> d.go(1));")) {
+            assertThrows(Exception.class, () -> translate("public static void run(" + view + ") {\n" + body + "\n}", dot(FIELDS)), body);
+        }
+    }
+
+    /** Shared ids are two read-only tables in Rust, reached through their parameter only. */
+    @Test
+    void nativeCodeFindsElementsByKeys() throws Exception {
+        String ids = "dev.rjc.runtime.bridge.SharedIds<Dot> ids";
+        String rust = translate("public static void run(SharedColumns<Dot> all, " + ids + ", long key) {\n"
+                + "int at = ids.row(key); if (at >= 0) all.each(d -> d.go(all.get(at).x() + (int) ids.key(at)));\n}", dot(FIELDS)).rust();
+        assertTrue(rust.contains("__rjc_ids_row(arg1_0, arg2)"), rust);
+        assertTrue(rust.contains("__rjc_ids_key(arg1_1, "), rust);
+        for (String body : List.of("var other = ids; other.row(1);", "java.util.function.LongUnaryOperator f = ids::row;", "Object o = ids;")) {
+            assertThrows(UnsupportedJava.class, () -> translate("public static void run(SharedColumns<Dot> all, " + ids + ") {\n" + body + "\n}", dot(FIELDS)), body);
+        }
+    }
+
     @Test
     void aMethodCannotReachAnotherElement() {
         var cases = Map.ofEntries(
-                Map.entry(FIELDS + "public void take(Dot other) { x = other.x; }", "it sees its own object and its arguments, and no other element"),
+                Map.entry(FIELDS + "public void take(Dot other) { other = new Dot(1); }", "'other' is a parameter, which keeps"),
+                Map.entry(FIELDS + "public void take(Dot other) { other.take(other); }", "'other' would be two objects of one call"),
+                Map.entry(FIELDS + "public void take(Dot other) { other.take(this); }", "'this' is not a use"),
+                Map.entry(FIELDS + "public void take(Dot other) { Dot same = other; same.go(1); }", "'other' would give"),
+                Map.entry(FIELDS + "public void two(Dot a, Dot b) { if (x > 0) two(a, a); }", "'a' would be two objects of one call"),
+                Map.entry(FIELDS + "public void many(Dot[] others) { x = others.length; }", "no other element"),
                 Map.entry(FIELDS + "public void all(SharedColumns<Dot> all) { all.set(0, new Dot(1)); }", "no other element"),
-                Map.entry(FIELDS + "public void made() { Dot other = new Dot(1); other.x = 2; }", "'other.x' is a field of another @Columnar object"),
-                Map.entry(FIELDS + "public void made() { Dot other = new Dot(1); x = (other).x; }", "is a field of another"),
                 Map.entry(FIELDS + "public Dot self() { return this; }", "a native method returns no object"),
                 Map.entry(FIELDS + "public void escape() { Dot me = this; me.go(1); }", "'this' would give"),
                 Map.entry(FIELDS + "public void escape() { keep(this); } private static void keep(Object o) {}", "'this' is not a use"),

@@ -1,0 +1,12 @@
+core::mem::MaybeUninit::new	write over	3
+core::clone::Clone::clone	i32	2
+alloc::rc::Rc::new_uninit	get_mut	5 1
+core::mem::MaybeUninit::uninit	i32	7
+alloc::boxed::Box::new_uninit	write	5 6
+alloc::rc::Rc::new_zeroed	shared	true
+core::mem::MaybeUninit::zeroed	i32	8
+alloc::boxed::Box::new_zeroed	write	6
+alloc::sync::Arc::new_uninit	get_mut	9
+core::mem::MaybeUninit::write	no drop	3
+alloc::boxed::Box::write	used again	panic
+alloc::sync::Arc::new_zeroed	get_mut	4

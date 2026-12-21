@@ -162,6 +162,41 @@ public abstract class SharedArray<T> implements AutoCloseable {
     /** For the generated layout class: a view of {@code length} elements of this array, of the same class. */
     protected abstract SharedArray<T> part(int start, int length);
 
+    /**
+     * Copies the element of each row in from to the row at the same place in to. No row is in both. The generated
+     * column class copies one column after the other, so that the processor waits for many rows at the same time.
+     */
+    protected void move(int[] from, int[] to, int count) {
+        for (int index = 0; index < count; index++) set(to[index], get(from[index]));
+    }
+
+    /** Copies the first elements to the same rows of a larger array of this class. The generated column class copies each column. */
+    protected void copyTo(SharedArray<T> larger, int count) {
+        if (memory == null) {
+            for (int index = 0; index < count; index++) larger.set(index, get(index));
+        } else {
+            copyBytes(larger, 0, 0, count * elementBytes);
+        }
+    }
+
+    /** For the generated column class: {@link #copyTo} for the column at this index, with the arguments of {@link #column}. */
+    protected final void copyColumn(SharedArray<T> larger, int index, int bytesBefore, int fieldBytes, int count) {
+        copyBytes(larger, column(index, bytesBefore), larger.column(index, bytesBefore), count * fieldBytes);
+    }
+
+    private void copyBytes(SharedArray<T> larger, int from, int to, int bytes) {
+        requireHeld();
+        larger.requireHeld();
+        Buffer source = memory.duplicate();
+        source.limit(from + bytes);
+        source.position(from);
+        Buffer target = larger.memory.duplicate();
+        target.position(to);
+        ((ByteBuffer) target).put((ByteBuffer) source);
+        keep();
+        larger.keep();
+    }
+
     /** A new array whose elements hold zeros. */
     public static <T> SharedArray<T> of(Class<T> type, int length) {
         @SuppressWarnings("unchecked")
@@ -212,6 +247,21 @@ public abstract class SharedArray<T> implements AutoCloseable {
             work.accept(element);
             set(index, element);
         }
+    }
+
+    /**
+     * Gives copies of two elements to the work and puts both back when it returns: {@code all.pair(i, j, (a, b) -> a.bounce(b))}.
+     * The two are different elements: equal indexes fail with a {@link Panic}, as an overlap does in Rust's
+     * {@code get_disjoint_mut}. If anything fails, both elements stay as they were.
+     */
+    public final void pair(int first, int second, java.util.function.BiConsumer<? super T, ? super T> work) {
+        Objects.requireNonNull(work, "work");
+        if (first == second) throw new Panic("a pair of elements needs two different indexes");
+        T one = get(first);
+        T other = get(second);
+        work.accept(one, other);
+        set(first, one);
+        set(second, other);
     }
 
     // Rust's slice functions on the elements. In native code each is that function on the
@@ -590,7 +640,9 @@ public abstract class SharedArray<T> implements AutoCloseable {
         var elements = part(0, length);
         elements.readable = true;
         var view = new SharedView<>(this, elements);
-        if (shared != null) shared.keepForReaders();
+        var root = this;
+        while (root.whole != null) root = root.whole;
+        if (root.shared != null) root.shared.keepForReaders();
         open = VIEWED;
         owner = null;
         return view;

@@ -3,7 +3,9 @@ package dev.rjc.rust.alloc.rc;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.mem.MaybeUninit;
 import dev.rjc.rust.core.mem.Mem;
+import dev.rjc.rust.core.pin.Pin;
 import dev.rjc.runtime.support.Counted;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
@@ -23,8 +25,7 @@ import java.util.function.Function;
  * Native code refuses a program in which that would change a result.
  */
 @Rust(value = {"alloc::rc::Rc", "impl core::clone::Clone for alloc::rc::Rc<T, A>", "impl core::cmp::PartialEq for alloc::rc::Rc<T, A>", "impl core::cmp::Eq for alloc::rc::Rc<T, A>", "impl core::cmp::PartialOrd for alloc::rc::Rc<T, A>", "impl core::cmp::Ord for alloc::rc::Rc<T, A>", "impl core::ops::Deref for alloc::rc::Rc<T, A>", "impl core::convert::AsRef<T> for alloc::rc::Rc<T, A>", "impl core::ops::Drop for alloc::rc::Rc<T, A>"},
-      missing = {"alloc::rc::Rc::downcast: needs dyn Any, a type known only at run time",
-                 "alloc::rc::Rc::pin: Pin has no Java form: a Java object does not move"})
+      missing = {"alloc::rc::Rc::downcast: needs dyn Any, a type known only at run time"})
 public final class Rc<T> implements Counted {
     /** The value with its counts, as Rust's {@code RcInner}: the Weaks without the one that all handles share. */
     static final class Inner<T> {
@@ -79,6 +80,32 @@ public final class Rc<T> implements Counted {
         given.inner = null;
         inner.strong = 1;
         return new Rc<T>(inner);
+    }
+
+    /**
+     * {@code alloc::rc::Rc::pin}.
+     * <p>every Java value is Unpin, so a pinned handle is the handle (tools/generators/generate_pin.py).
+     */
+    @Rust(value = "alloc::rc::Rc::pin", adapted = "every Java value is Unpin, so a pinned handle is the handle (tools/generators/generate_pin.py)")
+    public static <T> Pin<Rc<T>> pin(T value) {
+        return new Pin<>(new Rc<>(value));
+    }
+
+    /**
+     * {@code alloc::rc::Rc::new_uninit}.
+     */
+    @Rust(value = "alloc::rc::Rc::new_uninit")
+    public static <T> Rc<MaybeUninit<T>> newUninit() {
+        return new Rc<>(MaybeUninit.uninit());
+    }
+
+    /**
+     * {@code alloc::rc::Rc::new_zeroed}.
+     * <p>MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py).
+     */
+    @Rust(value = "alloc::rc::Rc::new_zeroed", adapted = "MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py)")
+    public static <T> Rc<MaybeUninit<T>> newZeroed() {
+        return new Rc<>(MaybeUninit.zeroed());
     }
 
     /**

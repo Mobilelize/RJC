@@ -301,6 +301,7 @@ class Translator:
     `dev.rjc.runtime.Place<T>`, which reads and writes the referenced value. The collection
     generators turn it on; elsewhere `&mut` of a primitive has no rule.
     """
+    COW_NOTE = "a Cow is the owned value: borrowed or owned, Java code sees the same value (pattern P12)"
     PLACE_NOTE = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it"
 
     def __init__(self, classes=None, tuples=(), slices=None, instances=None, places=False):
@@ -446,6 +447,17 @@ class Translator:
                 return f"{self.lookup('core::result::Result')}<{value}, {error}>"
             if kind.name == "core::fmt::Result" and self.lookup("core::fmt::Error"):
                 return f"{self.lookup('core::result::Result')}<{self.java(parse_type('()', generics), out, generics, boxed=True)}, {self.lookup('core::fmt::Error')}>"
+            if kind.name.rsplit("::", 1)[-1] == "Cow" and len(kind.arguments) == 1:
+                # Pattern P12: borrowed or owned, a Cow is the text or path it holds; Java has the owned form.
+                borrowed = self.bound(kind.arguments[0])
+                owned = {"str": "String", "Path": "std::path::PathBuf", "OsStr": "std::ffi::OsString", "CStr": "alloc::ffi::CString"}.get(borrowed.name)
+                java = (self.instances or {}).get("String", "String") if owned == "String" else self.lookup(owned) if owned else None
+                if java:
+                    if self.COW_NOTE not in out.notes:
+                        out.notes.append(self.COW_NOTE)
+                    return java
+                out.reasons.append(f"{kind.text}: a Cow of {borrowed.text} has no rule")
+                return "?"
             java = self.lookup(kind.name)
             if java is None:
                 out.reasons.append(f"{kind.name}: no Java class is tagged for this Rust type")

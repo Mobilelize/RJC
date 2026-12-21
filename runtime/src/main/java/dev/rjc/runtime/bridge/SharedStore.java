@@ -1,9 +1,14 @@
 package dev.rjc.runtime.bridge;
 
+import dev.rjc.rust.Panic;
+
+import java.util.Arrays;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 
 /**
  * Records that come and go, in memory that Java and native code share. {@link #spawn} gives an
@@ -28,27 +33,52 @@ import java.util.function.Function;
  *
  * <p>One thread at a time uses a store, as a {@link SharedArray}. During a scan the store itself refuses
  * every use, also by this thread: elements are then reached through what the scan handed out, and what
- * it handed out is refused after the scan. The capacity is fixed, and its memory counts against
- * {@code rjc.native.memoryBudgetBytes}.
+ * it handed out is refused after the scan. Its memory counts against {@code rjc.native.memoryBudgetBytes}.
+ *
+ * <p>A store made with one number never grows. With two, {@code SharedStore.columns(Body.class, 1_000, 1_000_000)},
+ * it has room for the first and grows when it is full, up to the second: the elements are copied to memory of
+ * twice the size, and the old memory is freed. Ids stay good. Nothing can hold the old memory, because the
+ * store refuses to add an element during a scan.
+ *
+ * <p>An element refers to another one by a {@link #key}, a {@code long} field. A scan with two arguments finds such
+ * elements, also in native code: {@link SharedIds}.
  */
 public final class SharedStore<T, A> implements AutoCloseable {
     private static final int NONE = -1;
 
     private final Object token = new Object();
-    private final SharedArray<T> elements;
+    /** Growing replaces it. A thread that does not hold the store may find the one before, which is closed or not its own either. */
+    private SharedArray<T> elements;
+    /** The same array, for a thread that takes the store over and has not seen yet what its last owner wrote. */
+    private volatile SharedArray<T> latest;
     private final Function<SharedArray<T>, A> handedOut;
+    private final IntFunction<SharedArray<T>> larger;
+    private final int most;
+    private final int firstGeneration;
     /** The row of a slot's element, or NONE. */
-    private final int[] rowOfSlot;
-    private final int[] generations;
+    private int[] rowOfSlot;
+    private int[] generations;
     /** First the slots of the living elements in the order of their rows, then the free slots, then those that are used up. */
-    private final int[] slotOfRow;
+    private int[] slotOfRow;
+    /** The tables of {@link SharedIds} for native code, kept up to date; null until a scan asks for them. */
+    private SharedArray<Long> slotTable;
+    private SharedArray<Long> keyTable;
     private int size;
     /** How many slots are living or free. */
     private int usable;
 
     SharedStore(SharedArray<T> elements, Function<SharedArray<T>, A> handedOut, int firstGeneration) {
+        this(elements, handedOut, firstGeneration, null, elements.length());
+    }
+
+    /** larger makes the arrays to grow into, for at most this many elements. */
+    SharedStore(SharedArray<T> elements, Function<SharedArray<T>, A> handedOut, int firstGeneration, IntFunction<SharedArray<T>> larger, int most) {
         this.elements = elements;
+        latest = elements;
         this.handedOut = handedOut;
+        this.larger = larger;
+        this.most = most;
+        this.firstGeneration = firstGeneration;
         int capacity = elements.length();
         rowOfSlot = new int[capacity];
         generations = new int[capacity];
@@ -61,16 +91,31 @@ public final class SharedStore<T, A> implements AutoCloseable {
         usable = capacity;
     }
 
-    /** A store that keeps each element in one piece; a scan hands out a {@code SharedArray<T>}. */
+    /** A store that keeps each element in one piece; a scan hands out a {@code SharedArray<T>}. It does not grow. */
     public static <T> SharedStore<T, SharedArray<T>> rows(Class<T> type, int capacity) {
-        if (type.isPrimitive()) throw new IllegalArgumentException("a store keeps records, not " + type);
-        return new SharedStore<>(SharedArray.of(type, capacity), elements -> elements, 1);
+        return rows(type, capacity, capacity);
     }
 
-    /** A store that keeps each field in a column; a scan hands out {@code SharedColumns<T>}. */
+    /** {@link #rows(Class, int)} that has room for this many elements at first and grows up to most. */
+    public static <T> SharedStore<T, SharedArray<T>> rows(Class<T> type, int capacity, int most) {
+        return made(type, capacity, most, length -> SharedArray.of(type, length), elements -> elements);
+    }
+
+    /** A store that keeps each field in a column; a scan hands out {@code SharedColumns<T>}. It does not grow. */
     public static <T> SharedStore<T, SharedColumns<T>> columns(Class<T> type, int capacity) {
+        return columns(type, capacity, capacity);
+    }
+
+    /** {@link #columns(Class, int)} that has room for this many elements at first and grows up to most. */
+    public static <T> SharedStore<T, SharedColumns<T>> columns(Class<T> type, int capacity, int most) {
+        return made(type, capacity, most, length -> SharedArray.layout(type, length, SharedArray.COLUMNS_SUFFIX), SharedColumns::new);
+    }
+
+    private static <T, A> SharedStore<T, A> made(Class<T> type, int capacity, int most, IntFunction<SharedArray<T>> larger,
+                                                 Function<SharedArray<T>, A> handedOut) {
         if (type.isPrimitive()) throw new IllegalArgumentException("a store keeps records, not " + type);
-        return new SharedStore<>(SharedArray.layout(type, capacity, SharedArray.COLUMNS_SUFFIX), SharedColumns::new, 1);
+        if (most < capacity) throw new IllegalArgumentException("a store for " + capacity + " elements and at most " + most);
+        return new SharedStore<>(larger.apply(capacity), handedOut, 1, larger, most);
     }
 
     /** How many elements live. */
@@ -80,7 +125,7 @@ public final class SharedStore<T, A> implements AutoCloseable {
     }
 
     /**
-     * How many elements the store can have at the same time: what it was made for, less one for each slot
+     * How many elements the store can have at the same time without growing: its room, less one for each slot
      * that was used 4,294,967,295 times, because a further use would make an old id valid again.
      */
     public int capacity() {
@@ -88,14 +133,78 @@ public final class SharedStore<T, A> implements AutoCloseable {
         return usable;
     }
 
-    /** Adds an element. Throws an IllegalStateException if the store is full. */
+    /**
+     * Makes room for this many elements more, so that adding them does not grow the store: Rust's {@code Vec::reserve}.
+     * Throws an IllegalStateException if the store would have more than it may, and an OutOfMemoryError if there
+     * is no memory; the store then stays as it was.
+     */
+    public void reserve(int additional) {
+        elements.requireHeld();
+        if (additional < 0) throw new IllegalArgumentException(additional + " elements more");
+        if (additional > usable - size) grow(additional);
+    }
+
+    /** Copies the elements to larger memory, with room for this many more. Both memories exist meanwhile. */
+    private void grow(int additional) {
+        int before = slotOfRow.length;
+        long needed = (long) before + additional - (usable - size);
+        if (needed > most) throw new IllegalStateException("the shared store is full: " + size + " elements");
+        // As Rust's Vec: at least twice the room, so that many single additions copy each element about once.
+        int room = (int) Math.min(most, Math.max(needed, Math.max(4, 2L * before)));
+        var target = larger.apply(room);
+        int[] rows;
+        int[] uses;
+        int[] slots;
+        SharedArray<Long> moreSlots = null;
+        SharedArray<Long> moreKeys = null;
+        try {
+            if (slotTable != null) {
+                moreSlots = SharedArray.of(long.class, room);
+                moreKeys = SharedArray.of(long.class, room);
+                slotTable.copyTo(moreSlots, before);
+                keyTable.copyTo(moreKeys, size);
+            }
+            rows = Arrays.copyOf(rowOfSlot, room);
+            uses = Arrays.copyOf(generations, room);
+            slots = new int[room];
+            elements.copyTo(target, size);
+        } catch (RuntimeException | Error failure) {
+            target.close();
+            if (moreSlots != null) moreSlots.close();
+            if (moreKeys != null) moreKeys.close();
+            throw failure;
+        }
+        Arrays.fill(rows, before, room, NONE);
+        Arrays.fill(uses, before, room, firstGeneration);
+        // The new slots are free ones: they go before those that are used up.
+        int added = room - before;
+        System.arraycopy(slotOfRow, 0, slots, 0, usable);
+        for (int index = 0; index < added; index++) slots[usable + index] = before + index;
+        System.arraycopy(slotOfRow, usable, slots, usable + added, before - usable);
+        var old = elements;
+        rowOfSlot = rows;
+        generations = uses;
+        slotOfRow = slots;
+        usable += added;
+        elements = target;
+        latest = target;
+        old.close();
+        if (slotTable != null) {
+            slotTable.close();
+            keyTable.close();
+            slotTable = moreSlots;
+            keyTable = moreKeys;
+        }
+    }
+
+    /** Adds an element. If the store is full, it grows, or throws an IllegalStateException if it may not. */
     public Id<T> spawn(T value) {
         elements.requireHeld();
         Objects.requireNonNull(value, "element");
-        if (size == usable) throw new IllegalStateException("the shared store is full: " + size + " elements");
+        if (size == usable) grow(1);
         int slot = slotOfRow[size];
         elements.set(size, value);
-        rowOfSlot[slot] = size++;
+        place(slot, size++);
         return new Id<>(token, slot, generations[slot]);
     }
 
@@ -123,6 +232,26 @@ public final class SharedStore<T, A> implements AutoCloseable {
         set(id, element);
     }
 
+    /**
+     * Gives copies of two different elements to the work and puts both back, as {@link SharedArray#pair}. Fails with a
+     * {@link Panic} if both ids name the same element, and with a NoSuchElementException if the work destroyed one of
+     * them; then neither is put back.
+     */
+    public void pair(Id<T> first, Id<T> second, BiConsumer<? super T, ? super T> work) {
+        Objects.requireNonNull(work, "work");
+        int row = living(first);
+        int other = living(second);
+        if (row == other) throw new Panic("a pair of elements needs two different indexes");
+        T one = elements.get(row);
+        T two = elements.get(other);
+        work.accept(one, two);
+        // The work may have used the store: the elements may lie in other rows now.
+        row = living(first);
+        other = living(second);
+        elements.set(row, one);
+        elements.set(other, two);
+    }
+
     /** Ends the element. Its id finds nothing from now on. Throws a NoSuchElementException if it was destroyed before. */
     public void destroy(Id<T> id) {
         int row = living(id);
@@ -131,16 +260,71 @@ public final class SharedStore<T, A> implements AutoCloseable {
         size = last;
         int moved = slotOfRow[last];
         slotOfRow[row] = moved;
-        rowOfSlot[moved] = row;
-        rowOfSlot[id.slot] = NONE;
-        if (generations[id.slot] != -1) {
-            generations[id.slot]++;
-            slotOfRow[last] = id.slot;
+        place(moved, row);
+        slotOfRow[last] = id.slot;
+        end(last);
+    }
+
+    /**
+     * Ends the elements in the first count of these rows, which are in ascending order, as a native method that
+     * looks for them writes them down. The result is that of {@link #destroy} for each, from the last row to the
+     * first, in much less time for many elements. If a row is wrong, this throws and ends none.
+     */
+    public void destroyRows(SharedArray<Integer> rows, int count) {
+        elements.requireHeld();
+        if (count < 0 || count > rows.length()) throw new IllegalArgumentException(count + " of " + rows.length() + " rows");
+        int[] to = new int[count];
+        for (int index = 0, before = -1; index < count; index++) {
+            int row = rows.get(index);
+            if (row < 0 || row >= size) throw JvmFaults.index(row, size);
+            if (row <= before) throw new IllegalArgumentException("row " + row + " after row " + before + ": the rows must ascend");
+            to[index] = before = row;
+        }
+        // Exchange the slots as single calls would. rowOfSlot still has the rows from before.
+        for (int index = count - 1, last = size - 1; index >= 0; index--, last--) {
+            int slot = slotOfRow[to[index]];
+            slotOfRow[to[index]] = slotOfRow[last];
+            slotOfRow[last] = slot;
+        }
+        int left = size - count;
+        int moves = 0;
+        int[] from = new int[count];
+        // Gaps before the new end get elements from behind it, so no element moves twice.
+        while (moves < count && to[moves] < left) {
+            from[moves] = rowOfSlot[slotOfRow[to[moves]]];
+            moves++;
+        }
+        elements.move(from, to, moves);
+        for (int index = 0; index < moves; index++) place(slotOfRow[to[index]], to[index]);
+        for (int place = size - 1; place >= left; place--) end(place);
+        size = left;
+    }
+
+    private void place(int slot, int row) {
+        rowOfSlot[slot] = row;
+        if (slotTable != null) {
+            long key = key(slot);
+            slotTable.set(slot, key >>> 32 << 32 | row + 1);
+            keyTable.set(row, key);
+        }
+    }
+
+    private long key(int slot) {
+        return (long) generations[slot] << 32 | slot;
+    }
+
+    /** The slot at this place behind the living ones has lost its element. */
+    private void end(int place) {
+        int slot = slotOfRow[place];
+        rowOfSlot[slot] = NONE;
+        if (slotTable != null) slotTable.set(slot, 0L);
+        if (generations[slot] != -1) {
+            generations[slot]++;
         } else {
             // The number of uses is exhausted: the slot goes behind the free ones for good.
             usable--;
-            slotOfRow[last] = slotOfRow[usable];
-            slotOfRow[usable] = id.slot;
+            slotOfRow[place] = slotOfRow[usable];
+            slotOfRow[usable] = slot;
         }
     }
 
@@ -153,30 +337,86 @@ public final class SharedStore<T, A> implements AutoCloseable {
     }
 
     /**
+     * The id as a number that an element can keep in a field, to refer to another one of this store: {@link SharedIds}.
+     * It is never 0. After the element is destroyed its key finds nothing.
+     */
+    public long key(Id<T> id) {
+        elements.requireHeld();
+        find(id);
+        return (long) id.generation << 32 | id.slot;
+    }
+
+    /** The id of the element with this {@link #key}, or null if it was destroyed or the key is 0. */
+    public Id<T> idOf(long key) {
+        elements.requireHeld();
+        int slot = (int) key;
+        int generation = (int) (key >>> 32);
+        if (slot < 0 || slot >= generations.length || generations[slot] != generation || rowOfSlot[slot] == NONE) return null;
+        return new Id<>(token, slot, generation);
+    }
+
+    /**
      * Gives all living elements to the work, side by side, for example to pass them to a native method. Nothing
      * can be added, destroyed or looked up until the work returns. What it was given cannot be used afterwards.
      */
     public void scan(Consumer<? super A> work) {
         Objects.requireNonNull(work, "work");
-        scanElements(part -> work.accept(handedOut.apply(part)));
+        scanElements(false, (part, ids) -> work.accept(handedOut.apply(part)));
+    }
+
+    /**
+     * {@link #scan(Consumer)} for elements that refer to others: the second argument finds these by their keys. The
+     * first such scan makes two tables of 8 bytes for each element that the store has room for.
+     */
+    public void scan(BiConsumer<? super A, SharedIds<T>> work) {
+        Objects.requireNonNull(work, "work");
+        scanElements(true, (part, ids) -> work.accept(handedOut.apply(part), ids));
     }
 
     /** Gives parts of the living elements to the work on several threads: {@link SharedArray#parallel(int, Consumer)}. */
     public void parallel(int parts, Consumer<? super A> work) {
         Objects.requireNonNull(work, "work");
-        scanElements(all -> all.parallel(parts, part -> work.accept(handedOut.apply(part))));
+        scanElements(false, (all, ids) -> all.parallel(parts, part -> work.accept(handedOut.apply(part))));
     }
 
-    private void scanElements(Consumer<SharedArray<T>> work) {
+    /** {@link #parallel(int, Consumer)} with the ids, whose rows count from the start of the whole store and not of the part. */
+    public void parallel(int parts, BiConsumer<? super A, SharedIds<T>> work) {
+        Objects.requireNonNull(work, "work");
+        scanElements(true, (all, ids) -> all.parallel(parts, part -> work.accept(handedOut.apply(part), ids)));
+    }
+
+    /** Makes the tables, which place and end then keep up to date. */
+    private void makeTables() {
+        var made = SharedArray.of(long.class, slotOfRow.length);
+        try {
+            keyTable = SharedArray.of(long.class, slotOfRow.length);
+        } catch (RuntimeException | Error failure) {
+            made.close();
+            throw failure;
+        }
+        slotTable = made;
+        for (int row = 0; row < size; row++) place(slotOfRow[row], row);
+    }
+
+    private void scanElements(boolean withIds, BiConsumer<SharedArray<T>, SharedIds<T>> work) {
+        elements.requireHeld();
+        if (withIds && slotTable == null) makeTables();
+        var keys = withIds ? keyTable.front(size) : null;
+        var ids = withIds ? new SharedIds<T>(slotTable.view(), keys.view()) : null;
         var living = elements.front(size);
         Throwable failure = null;
         try {
-            work.accept(living);
+            work.accept(living, ids);
         } catch (Throwable thrown) {
             failure = thrown;
         }
         try {
-            // If the work kept a part or a view of the elements open, this fails, and the store stays refused.
+            // If the work kept a part or a view of the elements open, or a native call that uses the ids, this fails, and the store stays refused.
+            if (withIds) {
+                ids.end();
+                keys.close();
+                keyTable.claim();
+            }
             living.close();
             elements.claim();
         } catch (RuntimeException kept) {
@@ -190,18 +430,31 @@ public final class SharedStore<T, A> implements AutoCloseable {
 
     /** Gives the store up, for another thread to {@link #claim}: {@link SharedArray#release}. */
     public void release() {
+        elements.requireHeld();
+        if (slotTable != null) {
+            slotTable.release();
+            keyTable.release();
+        }
         elements.release();
     }
 
     /** Takes a store that was released: {@link SharedArray#claim}. */
     public void claim() {
-        elements.claim();
+        latest.claim();
+        if (slotTable != null) {
+            slotTable.claim();
+            keyTable.claim();
+        }
     }
 
     /** Frees the memory and ends every element. A second call does nothing. */
     @Override
     public void close() {
-        elements.close();
+        latest.close();
+        if (slotTable != null) {
+            slotTable.close();
+            keyTable.close();
+        }
     }
 
     private int living(Id<T> id) {

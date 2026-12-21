@@ -4854,7 +4854,10 @@ def main():
         import generate_traits_cases
         import generate_clone_cases
         import generate_hashing
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back, generate_traits_cases, generate_clone_cases, generate_hashing)]
+        import generate_pin
+        import generate_uninit
+        import generate_waker
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back, generate_traits_cases, generate_clone_cases, generate_hashing, generate_pin, generate_uninit, generate_waker)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]

@@ -1,0 +1,36 @@
+objects 1 10000 29.8 us, replaced 0.65%
+objects 1 100000 387.6 us, replaced 0.64%
+objects 1 1000000 14010.4 us, replaced 0.56%
+objects 8 10000 43.2 us, replaced 0.65%
+objects 8 100000 303.1 us, replaced 0.64%
+objects 8 1000000 4600.6 us, replaced 0.56%
+store 1 10000 7.5 us, replaced 0.65%
+store 1 100000 69.2 us, replaced 0.64%
+store 1 1000000 1245.8 us, replaced 0.56%
+store 8 10000 17.6 us, replaced 0.65%
+store 8 100000 97.8 us, replaced 0.64%
+store 8 1000000 1242.9 us, replaced 0.56%
+objects 1 10000 28.4 us, replaced 0.65%
+objects 1 100000 375.0 us, replaced 0.64%
+objects 1 1000000 13160.1 us, replaced 0.56%
+objects 8 10000 45.9 us, replaced 0.65%
+objects 8 100000 315.9 us, replaced 0.64%
+objects 8 1000000 4667.1 us, replaced 0.56%
+store 1 10000 7.2 us, replaced 0.65%
+store 1 100000 70.8 us, replaced 0.64%
+store 1 1000000 1450.2 us, replaced 0.56%
+store 8 10000 18.6 us, replaced 0.65%
+store 8 100000 100.1 us, replaced 0.64%
+store 8 1000000 1201.0 us, replaced 0.56%
+one by one: true
+threads 1, 10000: step 1.5 out 3.7 destroy 2.1 spawn 1.2 us, 65 replaced
+threads 1, 100000: step 17.0 out 34.0 destroy 24.8 spawn 11.5 us, 642 replaced
+threads 1, 1000000: step 545.0 out 337.9 destroy 1220.1 spawn 224.0 us, 5607 replaced
+one by one: false
+threads 1, 10000: step 1.5 out 3.5 destroy 0.4 spawn 1.2 us, 65 replaced
+threads 1, 100000: step 15.1 out 33.2 destroy 6.1 spawn 11.0 us, 642 replaced
+threads 1, 1000000: step 512.7 out 326.8 destroy 249.6 spawn 106.4 us, 5607 replaced
+one by one: false
+threads 8, 10000: step 11.7 out 3.7 destroy 0.7 spawn 1.1 us, 65 replaced
+threads 8, 100000: step 29.7 out 36.0 destroy 8.3 spawn 11.6 us, 642 replaced
+threads 8, 1000000: step 286.5 out 345.6 destroy 250.4 spawn 103.6 us, 5607 replaced

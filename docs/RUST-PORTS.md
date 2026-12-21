@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 6264 | provided | has a Java counterpart (@Rust) |
+| 6316 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7220 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7212 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 1518 | open | stable, safe, on every target, no Java counterpart yet |
+| 1474 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -27,7 +27,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 
 | Rust type | Stable members provided | All members provided |
 |---|---|---|
-| `alloc::boxed::Box` | 4 of 16 | 4 of 54 |
+| `alloc::boxed::Box` | 9 of 16 | 9 of 54 |
 | `alloc::collections::BTreeMap` | 31 of 31 | 31 of 37 |
 | `alloc::collections::BTreeSet` | 27 of 27 | 27 of 35 |
 | `alloc::collections::BinaryHeap` | 23 of 23 | 23 of 28 |
@@ -72,14 +72,15 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::ffi::FromVecWithNulError` | 2 of 2 | 2 of 2 |
 | `alloc::ffi::IntoStringError` | 2 of 2 | 2 of 2 |
 | `alloc::ffi::NulError` | 2 of 2 | 2 of 2 |
-| `alloc::rc::Rc` | 11 of 24 | 11 of 51 |
+| `alloc::rc::Rc` | 14 of 24 | 14 of 51 |
 | `alloc::rc::Weak` | 5 of 8 | 5 of 12 |
 | `alloc::string::Drain` | 1 of 1 | 1 of 1 |
 | `alloc::string::FromUtf16Error` | 0 of 0 | 0 of 0 |
 | `alloc::string::FromUtf8Error` | 3 of 3 | 3 of 4 |
 | `alloc::string::String` | 31 of 38 | 31 of 48 |
-| `alloc::sync::Arc` | 11 of 24 | 11 of 54 |
+| `alloc::sync::Arc` | 14 of 24 | 14 of 54 |
 | `alloc::sync::Weak` | 5 of 8 | 5 of 12 |
+| `alloc::task::Wake` | 2 of 2 | 2 of 2 |
 | `alloc::vec::Drain` | 0 of 1 | 0 of 3 |
 | `alloc::vec::ExtractIf` | 0 of 0 | 0 of 1 |
 | `alloc::vec::IntoIter` | 2 of 2 | 2 of 3 |
@@ -158,6 +159,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::Take` | 0 of 0 | 0 of 0 |
 | `core::iter::TakeWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Zip` | 0 of 0 | 0 of 0 |
+| `core::mem::MaybeUninit` | 4 of 11 | 4 of 15 |
 | `core::net::AddrParseError` | 0 of 0 | 0 of 0 |
 | `core::net::IpAddr` | 8 of 8 | 8 of 13 |
 | `core::net::Ipv4Addr` | 18 of 18 | 18 of 24 |
@@ -180,12 +182,13 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::option::IntoIter` | 0 of 0 | 0 of 0 |
 | `core::option::Iter` | 0 of 0 | 0 of 0 |
 | `core::option::IterMut` | 0 of 0 | 0 of 0 |
-| `core::option::Option` | 38 of 49 | 38 of 56 |
+| `core::option::Option` | 42 of 49 | 42 of 56 |
 | `core::panic::Location` | 3 of 5 | 3 of 5 |
+| `core::pin::Pin` | 10 of 16 | 10 of 16 |
 | `core::result::IntoIter` | 0 of 0 | 0 of 0 |
 | `core::result::Iter` | 0 of 0 | 0 of 0 |
 | `core::result::IterMut` | 0 of 0 | 0 of 0 |
-| `core::result::Result` | 32 of 39 | 32 of 42 |
+| `core::result::Result` | 34 of 39 | 34 of 42 |
 | `core::slice::ArrayWindows` | 0 of 0 | 0 of 0 |
 | `core::slice::ChunkBy` | 0 of 0 | 0 of 0 |
 | `core::slice::ChunkByMut` | 0 of 0 | 0 of 0 |
@@ -249,7 +252,9 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::sync::atomic::AtomicU8` | 17 of 20 | 17 of 25 |
 | `core::sync::atomic::AtomicUsize` | 17 of 20 | 17 of 25 |
 | `core::sync::atomic::Ordering` | 5 of 5 | 5 of 5 |
+| `core::task::Context` | 2 of 2 | 2 of 4 |
 | `core::task::Poll` | 9 of 9 | 9 of 9 |
+| `core::task::Waker` | 4 of 8 | 4 of 9 |
 | `core::time::Duration` | 38 of 38 | 38 of 48 |
 | `core::time::TryFromFloatSecsError` | 0 of 0 | 0 of 0 |
 | `f32` | 80 of 81 | 80 of 93 |
@@ -415,7 +420,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::borrow::ToOwned::to_owned` | `dev.rjc.rust.core.ffi.CStr.toOwned` | part: core::ffi::CStr; adapted: ToOwned::Owned of a CStr is a CString |
 | `alloc::borrow::ToOwned::to_owned` | `dev.rjc.rust.primitive.Str.toOwned` | part: str; adapted: an owned Rust String is a RustString |
 | `alloc::boxed::Box` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `alloc::boxed::Box::into_pin` | `dev.rjc.rust.alloc.boxed.Box.intoPin` | adapted: every Java value is Unpin, so a pinned Box is the Box (tools/generators/generate_pin.py) |
 | `alloc::boxed::Box::new` | `dev.rjc.rust.alloc.boxed.Box.Box` |  |
+| `alloc::boxed::Box::new_uninit` | `dev.rjc.rust.alloc.boxed.Box.newUninit` |  |
+| `alloc::boxed::Box::new_zeroed` | `dev.rjc.rust.alloc.boxed.Box.newZeroed` | adapted: MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py) |
+| `alloc::boxed::Box::pin` | `dev.rjc.rust.alloc.boxed.Box.pin` | adapted: every Java value is Unpin, so a pinned Box is the Box (tools/generators/generate_pin.py) |
+| `alloc::boxed::Box::write` | `dev.rjc.rust.alloc.boxed.Box.write` | adapted: a new Box: Java code cannot tell it from the old one, whose MaybeUninit is not ended, as in Rust |
 | `alloc::boxed::Box<dyn Any + Send + Sync, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | adapted: a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument |
 | `alloc::boxed::Box<dyn Any + Send, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | adapted: a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument |
 | `alloc::boxed::Box<dyn Any, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | adapted: a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument |
@@ -2190,6 +2200,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::rc::Rc::make_mut` | `dev.rjc.rust.alloc.rc.Rc.makeMut` | adapted: the &mut is a Place over the value; T: Clone is the clone of a library value; a class of the program has none |
 | `alloc::rc::Rc::new` | `dev.rjc.rust.alloc.rc.Rc.Rc` |  |
 | `alloc::rc::Rc::new_cyclic` | `dev.rjc.rust.alloc.rc.Rc.newCyclic` | adapted: the &Weak is a handle that ends with the function: keep a clone |
+| `alloc::rc::Rc::new_uninit` | `dev.rjc.rust.alloc.rc.Rc.newUninit` |  |
+| `alloc::rc::Rc::new_zeroed` | `dev.rjc.rust.alloc.rc.Rc.newZeroed` | adapted: MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py) |
+| `alloc::rc::Rc::pin` | `dev.rjc.rust.alloc.rc.Rc.pin` | adapted: every Java value is Unpin, so a pinned handle is the handle (tools/generators/generate_pin.py) |
 | `alloc::rc::Rc::ptr_eq` | `dev.rjc.rust.alloc.rc.Rc.ptrEq` |  |
 | `alloc::rc::Rc::strong_count` | `dev.rjc.rust.alloc.rc.Rc.strongCount` |  |
 | `alloc::rc::Rc::try_unwrap` | `dev.rjc.rust.alloc.rc.Rc.tryUnwrap` |  |
@@ -2253,6 +2266,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::sync::Arc::make_mut` | `dev.rjc.rust.alloc.sync.Arc.makeMut` | adapted: the &mut is a Place over the value; T: Clone is the clone of a library value; a class of the program has none |
 | `alloc::sync::Arc::new` | `dev.rjc.rust.alloc.sync.Arc.Arc` |  |
 | `alloc::sync::Arc::new_cyclic` | `dev.rjc.rust.alloc.sync.Arc.newCyclic` | adapted: the &Weak is a handle that ends with the function: keep a clone |
+| `alloc::sync::Arc::new_uninit` | `dev.rjc.rust.alloc.sync.Arc.newUninit` |  |
+| `alloc::sync::Arc::new_zeroed` | `dev.rjc.rust.alloc.sync.Arc.newZeroed` | adapted: MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py) |
+| `alloc::sync::Arc::pin` | `dev.rjc.rust.alloc.sync.Arc.pin` | adapted: every Java value is Unpin, so a pinned handle is the handle (tools/generators/generate_pin.py) |
 | `alloc::sync::Arc::ptr_eq` | `dev.rjc.rust.alloc.sync.Arc.ptrEq` |  |
 | `alloc::sync::Arc::strong_count` | `dev.rjc.rust.alloc.sync.Arc.strongCount` |  |
 | `alloc::sync::Arc::try_unwrap` | `dev.rjc.rust.alloc.sync.Arc.tryUnwrap` |  |
@@ -2264,6 +2280,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::sync::Weak::strong_count` | `dev.rjc.rust.alloc.sync.ArcWeak.strongCount` |  |
 | `alloc::sync::Weak::upgrade` | `dev.rjc.rust.alloc.sync.ArcWeak.upgrade` |  |
 | `alloc::sync::Weak::weak_count` | `dev.rjc.rust.alloc.sync.ArcWeak.weakCount` |  |
+| `alloc::task::Wake` | `dev.rjc.rust.alloc.task.Wake` |  |
+| `alloc::task::Wake::wake` | `dev.rjc.rust.alloc.task.Wake.wake` | part: Self; adapted: self: Arc<Self> is the Arc of the value, passed to the value's method |
+| `alloc::task::Wake::wake_by_ref` | `dev.rjc.rust.alloc.task.Wake.wakeByRef` | part: Self; adapted: self: Arc<Self> is the Arc of the value, passed to the value's method |
 | `alloc::vec::Drain` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::ExtractIf` | `dev.rjc.rust.alloc.vec.VecExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterF32` | adapted: Java has no associated type: the item is the boxed element type |
@@ -3123,10 +3142,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | part: core::char::ParseCharError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ffi.FromBytesUntilNulError.clone` | part: core::ffi::FromBytesUntilNulError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ffi.FromBytesWithNulError.clone` | part: core::ffi::FromBytesWithNulError |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.mem.MaybeUninit.clone` | part: core::mem::MaybeUninit; adapted: T: Copy, a value Java copies by its reference |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.ParseFloatError.clone` | part: core::num::ParseFloatError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.panic.Location.clone` | part: core::panic::Location |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | part: core::str::ParseBoolError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | part: core::str::Utf8Error |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.task.Waker.clone` | part: core::task::Waker |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | part: core::time::Duration |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.TryFromFloatSecsError.clone` | part: core::time::TryFromFloatSecsError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | part: f32 |
@@ -3253,6 +3274,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.SocketAddrV4.clamp` | part: core::net::SocketAddrV4 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.SocketAddrV6.clamp` | part: core::net::SocketAddrV6 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.panic.Location.clamp` | part: core::panic::Location |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.pin.Pin.clamp` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.time.Duration.clamp` | part: core::time::Duration |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I128.clamp` | part: i128 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I16.clamp` | part: i16 |
@@ -3377,6 +3399,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddrV4.cmp` | part: core::net::SocketAddrV4 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.net.SocketAddrV6.cmp` | part: core::net::SocketAddrV6 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.panic.Location.cmp` | part: core::panic::Location |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.pin.Pin.cmp` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.time.Duration.cmp` | part: core::time::Duration |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I128.cmp` | part: i128 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I16.cmp` | part: i16 |
@@ -3489,6 +3512,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.net.SocketAddrV4.max` | part: core::net::SocketAddrV4 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.net.SocketAddrV6.max` | part: core::net::SocketAddrV6 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.panic.Location.max` | part: core::panic::Location |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.pin.Pin.max` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.time.Duration.max` | part: core::time::Duration |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I128.max` | part: i128 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I16.max` | part: i16 |
@@ -3598,6 +3622,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.net.SocketAddrV4.min` | part: core::net::SocketAddrV4 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.net.SocketAddrV6.min` | part: core::net::SocketAddrV6 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.panic.Location.min` | part: core::panic::Location |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.pin.Pin.min` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.time.Duration.min` | part: core::time::Duration |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I128.min` | part: i128 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I16.min` | part: i16 |
@@ -3815,6 +3840,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.net.SocketAddrV6.eq` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.ParseFloatError.eq` | part: core::num::ParseFloatError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.panic.Location.eq` | part: core::panic::Location |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.pin.Pin.eq` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | part: core::str::ParseBoolError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | part: core::str::Utf8Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | part: core::time::Duration |
@@ -4197,6 +4223,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.SocketAddrV4.ge` | part: core::net::SocketAddrV4 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.net.SocketAddrV6.ge` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.panic.Location.ge` | part: core::panic::Location |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.pin.Pin.ge` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.time.Duration.ge` | part: core::time::Duration |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F32.ge` | part: f32 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F64.ge` | part: f64 |
@@ -4330,6 +4357,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.SocketAddrV4.gt` | part: core::net::SocketAddrV4 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.net.SocketAddrV6.gt` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.panic.Location.gt` | part: core::panic::Location |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.pin.Pin.gt` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.time.Duration.gt` | part: core::time::Duration |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F32.gt` | part: f32 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F64.gt` | part: f64 |
@@ -4463,6 +4491,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.SocketAddrV4.le` | part: core::net::SocketAddrV4 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.net.SocketAddrV6.le` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.panic.Location.le` | part: core::panic::Location |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.pin.Pin.le` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.time.Duration.le` | part: core::time::Duration |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F32.le` | part: f32 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F64.le` | part: f64 |
@@ -4596,6 +4625,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.SocketAddrV4.lt` | part: core::net::SocketAddrV4 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.net.SocketAddrV6.lt` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.panic.Location.lt` | part: core::panic::Location |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.pin.Pin.lt` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.time.Duration.lt` | part: core::time::Duration |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F32.lt` | part: f32 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F64.lt` | part: f64 |
@@ -4729,6 +4759,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.SocketAddrV4.partialCmp` | part: core::net::SocketAddrV4 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.net.SocketAddrV6.partialCmp` | part: core::net::SocketAddrV6 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.panic.Location.partialCmp` | part: core::panic::Location |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.pin.Pin.partialCmp` | part: core::pin::Pin; adapted: Rust compares with a Pin of another pointer type whose target compares; here with a Pin |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.time.Duration.partialCmp` | part: core::time::Duration |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F32.partialCmp` | part: f32 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F64.partialCmp` | part: f64 |
@@ -4806,6 +4837,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.core.net.Ipv6Addr.fromU128` | part: core::net::Ipv6Addr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.net.SocketAddr.fromSocketAddrV4` | part: core::net::SocketAddr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.net.SocketAddr.fromSocketAddrV6` | part: core::net::SocketAddr; adapted: Java cannot overload on u32 and i32, which are both an int: the source type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.core.task.Waker.from` | part: core::task::Waker; adapted: From<Arc<W>> for W: Wake, which the snapshot does not list (see the generator) |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromBool` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI16` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI8` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name |
@@ -6815,6 +6847,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::repeat_with` | `dev.rjc.rust.core.iter.sources.RepeatWith.repeatWith` |  |
 | `core::iter::successors` | `dev.rjc.rust.core.iter.sources.Successors.successors` |  |
 | `core::iter::zip` | `dev.rjc.rust.core.iter.adapters.Zip.zip` |  |
+| `core::mem::MaybeUninit` | `dev.rjc.rust.core.mem.MaybeUninit` |  |
+| `core::mem::MaybeUninit::new` | `dev.rjc.rust.core.mem.MaybeUninit.MaybeUninit` |  |
+| `core::mem::MaybeUninit::uninit` | `dev.rjc.rust.core.mem.MaybeUninit.uninit` |  |
+| `core::mem::MaybeUninit::write` | `dev.rjc.rust.core.mem.MaybeUninit.write` | adapted: the &mut is a Place over the value |
+| `core::mem::MaybeUninit::zeroed` | `dev.rjc.rust.core.mem.MaybeUninit.zeroed` | adapted: Java has no zero of an arbitrary type; only the unsafe assume_init functions could read it, so it is uninit |
 | `core::mem::align_of` | `dev.rjc.rust.core.mem.Mem.alignOf` | adapted: the class stands for Rust's type argument: int.class is i32, VecI32.class is Vec<i32> |
 | `core::mem::align_of_val` | `dev.rjc.rust.core.mem.Mem.alignOfVal` | adapted: a String, a slice, an array or a Place stands for what it refers to; a value whose layout its class does not say is refused |
 | `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | adapted: native code frees the value here; on the JVM it ends the handles of an Rc or an Arc in the value, the garbage collector frees the memory, and Java does not refuse a later use |
@@ -8394,7 +8431,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::option::Option::Some` | `dev.rjc.rust.core.option.Option.Some` |  |
 | `core::option::Option::and` | `dev.rjc.rust.core.option.Option.and` |  |
 | `core::option::Option::and_then` | `dev.rjc.rust.core.option.Option.andThen` |  |
+| `core::option::Option::as_deref` | `dev.rjc.rust.core.option.Option.asDeref` | adapted: Java has no Deref trait: the caller passes T's deref (Box::get), which Rust's body applies to the payload |
+| `core::option::Option::as_deref_mut` | `dev.rjc.rust.core.option.Option.asDerefMut` | adapted: Option is an immutable record; the &mut self is the Place that holds it; Java has no DerefMut trait: the caller passes T's deref_mut, from the Place of the payload to a Place of the target (p -> p.get().asMut()) |
 | `core::option::Option::as_mut` | `dev.rjc.rust.core.option.Option.asMut` | adapted: Option is an immutable record; the &mut self is the Place that holds it |
+| `core::option::Option::as_pin_mut` | `dev.rjc.rust.core.option.Option.asPinMut` | adapted: a function of Pin<&mut Option<T>>: a static function; a &mut T is a Place, so Pin<&mut T> is Pin<Place<T>> |
+| `core::option::Option::as_pin_ref` | `dev.rjc.rust.core.option.Option.asPinRef` | adapted: a function of Pin<&Option<T>>: a static function; a &T is the Java value, so Pin<&T> is Pin<T> |
 | `core::option::Option::as_ref` | `dev.rjc.rust.core.option.Option.asRef` |  |
 | `core::option::Option::expect` | `dev.rjc.rust.core.option.Option.expect` |  |
 | `core::option::Option::filter` | `dev.rjc.rust.core.option.Option.filter` |  |
@@ -8432,6 +8473,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::panic::Location::caller` | `dev.rjc.rust.core.panic.Location.caller` | adapted: a reference to a Java value is the value |
 | `core::panic::Location::file` | `dev.rjc.rust.core.panic.Location.file` |  |
 | `core::panic::Location::line` | `dev.rjc.rust.core.panic.Location.line` |  |
+| `core::pin::Pin` | `dev.rjc.rust.core.pin.Pin` |  |
+| `core::pin::Pin::as_mut` | `dev.rjc.rust.core.pin.Pin.asMut` | adapted: Java has no DerefMut trait: the caller passes the pointer's deref_mut (Box::asMut); a &mut T is a Place, so Pin<&mut T> is Pin<Place<T>> |
+| `core::pin::Pin::as_ref` | `dev.rjc.rust.core.pin.Pin.asRef` | adapted: Java has no Deref trait: the caller passes the pointer's deref (Box::get); a &T is the Java value, so Pin<&T> is Pin<T> |
+| `core::pin::Pin::get_mut` | `dev.rjc.rust.core.pin.Pin.getMut` | adapted: every Java value is Unpin: no Java code depends on where a value is; a &mut T is a Place, so Pin<&mut T> is Pin<Place<T>> |
+| `core::pin::Pin::get_ref` | `dev.rjc.rust.core.pin.Pin.getRef` | adapted: a &T is the Java value, so Pin<&T> is Pin<T> |
+| `core::pin::Pin::into_inner` | `dev.rjc.rust.core.pin.Pin.intoInner` | adapted: every Java value is Unpin: no Java code depends on where a value is |
+| `core::pin::Pin::into_ref` | `dev.rjc.rust.core.pin.Pin.intoRef` | adapted: a &mut T is a Place, so Pin<&mut T> is Pin<Place<T>>; a &T is the Java value, so Pin<&T> is Pin<T> |
+| `core::pin::Pin::new` | `dev.rjc.rust.core.pin.Pin.Pin` | adapted: every Java value is Unpin: no Java code depends on where a value is |
+| `core::pin::Pin::set` | `dev.rjc.rust.core.pin.Pin.set` | adapted: Java has no DerefMut trait: the caller passes the pointer's deref_mut (Box::asMut) |
+| `core::pin::Pin::static_mut` | `dev.rjc.rust.core.pin.Pin.staticMut` | adapted: a &mut T is a Place, so Pin<&mut T> is Pin<Place<T>> |
+| `core::pin::Pin::static_ref` | `dev.rjc.rust.core.pin.Pin.staticRef` | adapted: a &T is the Java value, so Pin<&T> is Pin<T> |
 | `core::result::IntoIter` | `dev.rjc.rust.core.result.ResultIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `core::result::Iter` | `dev.rjc.rust.core.result.ResultIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `core::result::IterMut` | `dev.rjc.rust.core.result.ResultIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8440,6 +8492,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::result::Result::Ok` | `dev.rjc.rust.core.result.Result.Ok` |  |
 | `core::result::Result::and` | `dev.rjc.rust.core.result.Result.and` |  |
 | `core::result::Result::and_then` | `dev.rjc.rust.core.result.Result.andThen` |  |
+| `core::result::Result::as_deref` | `dev.rjc.rust.core.result.Result.asDeref` | adapted: Java has no Deref trait: the caller passes T's deref (Box::get), which Rust's body applies to the payload |
+| `core::result::Result::as_deref_mut` | `dev.rjc.rust.core.result.Result.asDerefMut` | adapted: Result is an immutable record; the &mut self is the Place that holds it; Java has no DerefMut trait: the caller passes T's deref_mut, from the Place of the payload to a Place of the target (p -> p.get().asMut()) |
 | `core::result::Result::as_mut` | `dev.rjc.rust.core.result.Result.asMut` | adapted: Result is an immutable record; the &mut self is the Place that holds it |
 | `core::result::Result::as_ref` | `dev.rjc.rust.core.result.Result.asRef` |  |
 | `core::result::Result::err` | `dev.rjc.rust.core.result.Result.err` |  |
@@ -8827,6 +8881,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::sync::atomic::Ordering::Relaxed` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering.Relaxed` |  |
 | `core::sync::atomic::Ordering::Release` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering.Release` |  |
 | `core::sync::atomic::Ordering::SeqCst` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering.SeqCst` |  |
+| `core::task::Context` | `dev.rjc.rust.core.task.Context` |  |
+| `core::task::Context::from_waker` | `dev.rjc.rust.core.task.Context.fromWaker` | adapted: a &Waker is the Java value |
+| `core::task::Context::waker` | `dev.rjc.rust.core.task.Context.waker` | adapted: a &Waker is the Java value |
 | `core::task::Poll` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
 | `core::task::Poll::Pending` | `dev.rjc.rust.core.task.Poll.Pending` |  |
 | `core::task::Poll::Ready` | `dev.rjc.rust.core.task.Poll.Ready` |  |
@@ -8837,6 +8894,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::task::Poll<Option<core::result::Result<T, E>>>::map_ok` | `dev.rjc.rust.core.task.Poll.mapOkOption` | adapted: a function of some Polls only: a static function, as a default method cannot constrain the type argument |
 | `core::task::Poll<core::result::Result<T, E>>::map_err` | `dev.rjc.rust.core.task.Poll.mapErr` | adapted: a function of some Polls only: a static function, as a default method cannot constrain the type argument |
 | `core::task::Poll<core::result::Result<T, E>>::map_ok` | `dev.rjc.rust.core.task.Poll.mapOk` | adapted: a function of some Polls only: a static function, as a default method cannot constrain the type argument |
+| `core::task::Waker` | `dev.rjc.rust.core.task.Waker` |  |
+| `core::task::Waker::noop` | `dev.rjc.rust.core.task.Waker.noop` | adapted: the &'static Waker is the one Java value |
+| `core::task::Waker::wake` | `dev.rjc.rust.core.task.Waker.wake` |  |
+| `core::task::Waker::wake_by_ref` | `dev.rjc.rust.core.task.Waker.wakeByRef` |  |
+| `core::task::Waker::will_wake` | `dev.rjc.rust.core.task.Waker.willWake` |  |
 | `core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
 | `core::time::Duration::MAX` | `dev.rjc.rust.core.time.Duration.MAX` |  |
 | `core::time::Duration::ZERO` | `dev.rjc.rust.core.time.Duration.ZERO` |  |
@@ -9722,6 +9784,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::ffi::FromBytesWithNulError` | `dev.rjc.rust.core.ffi.FromBytesWithNulError` |  |
 | `impl core::clone::Clone for core::fmt::Alignment` | `dev.rjc.rust.core.fmt.Alignment` |  |
 | `impl core::clone::Clone for core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
+| `impl core::clone::Clone for core::mem::MaybeUninit<T>` | `dev.rjc.rust.core.mem.MaybeUninit` |  |
 | `impl core::clone::Clone for core::net::IpAddr` | `dev.rjc.rust.core.net.IpAddr` |  |
 | `impl core::clone::Clone for core::net::Ipv4Addr` | `dev.rjc.rust.core.net.Ipv4Addr` |  |
 | `impl core::clone::Clone for core::net::Ipv6Addr` | `dev.rjc.rust.core.net.Ipv6Addr` |  |
@@ -9835,6 +9898,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::str::Utf8Chunks<'a>` | `dev.rjc.rust.core.str.Utf8Chunks` |  |
 | `impl core::clone::Clone for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::clone::Clone for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
+| `impl core::clone::Clone for core::task::Waker` | `dev.rjc.rust.core.task.Waker` |  |
 | `impl core::clone::Clone for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
 | `impl core::clone::Clone for core::time::TryFromFloatSecsError` | `dev.rjc.rust.core.time.TryFromFloatSecsError` |  |
 | `impl core::clone::Clone for f32` | `dev.rjc.rust.primitive.F32` |  |
@@ -9908,6 +9972,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::cmp::Eq for core::ops::ControlFlow<B, C>` | `dev.rjc.rust.core.ops.ControlFlow` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Eq for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
+| `impl core::cmp::Eq for core::pin::Pin<Ptr>` | `dev.rjc.rust.core.pin.Pin` |  |
 | `impl core::cmp::Eq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
 | `impl core::cmp::Eq for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
 | `impl core::cmp::Eq for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
@@ -10037,6 +10102,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.wrapping.WrappingU8` |  |
 | `impl core::cmp::Ord for core::num::Wrapping<T>` | `dev.rjc.rust.core.num.wrapping.WrappingUSize` |  |
 | `impl core::cmp::Ord for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
+| `impl core::cmp::Ord for core::pin::Pin<Ptr>` | `dev.rjc.rust.core.pin.Pin` |  |
 | `impl core::cmp::Ord for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
 | `impl core::cmp::Ord for i128` | `dev.rjc.rust.primitive.I128` |  |
 | `impl core::cmp::Ord for i16` | `dev.rjc.rust.primitive.I16` |  |
@@ -10270,6 +10336,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq<PathBuf> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
 | `impl core::cmp::PartialEq<PathBuf> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::cmp::PartialEq<PathBuf> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialEq<Pin<Q>> for core::pin::Pin<Ptr>` | `dev.rjc.rust.core.pin.Pin` |  |
 | `impl core::cmp::PartialEq<String> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
 | `impl core::cmp::PartialEq<String> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
 | `impl core::cmp::PartialEq<str> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
@@ -10421,6 +10488,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialOrd<PathBuf> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
 | `impl core::cmp::PartialOrd<PathBuf> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::cmp::PartialOrd<PathBuf> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
+| `impl core::cmp::PartialOrd<Pin<Q>> for core::pin::Pin<Ptr>` | `dev.rjc.rust.core.pin.Pin` |  |
 | `impl core::cmp::PartialOrd<str> for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
 | `impl core::cmp::PartialOrd<str> for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::convert::AsMut<T> for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
@@ -10801,6 +10869,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for core::net::SocketAddrV4` | `dev.rjc.rust.core.net.SocketAddrV4` |  |
 | `impl core::fmt::Display for core::net::SocketAddrV6` | `dev.rjc.rust.core.net.SocketAddrV6` |  |
 | `impl core::fmt::Display for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
+| `impl core::fmt::Display for core::pin::Pin<Ptr>` | `dev.rjc.rust.core.pin.Pin` |  |
 | `impl core::fmt::Display for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::fmt::Display for std::env::JoinPathsError` | `dev.rjc.rust.std.env.JoinPathsError` |  |
 | `impl core::fmt::Display for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
@@ -11825,6 +11894,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::ops::Drop for alloc::rc::Weak<T, A>` | `dev.rjc.rust.alloc.rc.RcWeak` |  |
 | `impl core::ops::Drop for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
 | `impl core::ops::Drop for alloc::sync::Weak<T, A>` | `dev.rjc.rust.alloc.sync.ArcWeak` |  |
+| `impl core::ops::Drop for core::task::Waker` | `dev.rjc.rust.core.task.Waker` |  |
 | `impl core::ops::Drop for std::io::BufWriter<W>` | `dev.rjc.rust.std.io.BufWriter` |  |
 | `impl core::ops::Drop for std::sync::MutexGuard<'_, T>` | `dev.rjc.rust.std.sync.MutexGuard` |  |
 | `impl core::ops::Drop for std::sync::RwLockReadGuard<'_, T>` | `dev.rjc.rust.std.sync.RwLockReadGuard` |  |
@@ -16603,7 +16673,12 @@ the method or its class; an unstated difference fails the gate.
 |---|---|---|---|---|
 | `alloc::borrow::ToOwned::to_owned` | `dev.rjc.rust.core.ffi.CStr.toOwned` | `no rule: Self::Owned: associated type` | `CString()` | differs, stated |
 | `alloc::borrow::ToOwned::to_owned` | `dev.rjc.rust.primitive.Str.toOwned` | `no rule: Self::Owned: associated type` | `RustString(String)` | differs, stated |
+| `alloc::boxed::Box::into_pin` | `dev.rjc.rust.alloc.boxed.Box.intoPin` | `Pin<Box<T>>(Box<T>)` | `Pin<Box<T>>(Box<T>)` | same |
 | `alloc::boxed::Box::new` | `dev.rjc.rust.alloc.boxed.Box.Box` | `new(T)` | `new(T)` | same |
+| `alloc::boxed::Box::new_uninit` | `dev.rjc.rust.alloc.boxed.Box.newUninit` | `Box<MaybeUninit<T>>()` | `Box<MaybeUninit<T>>()` | same |
+| `alloc::boxed::Box::new_zeroed` | `dev.rjc.rust.alloc.boxed.Box.newZeroed` | `Box<MaybeUninit<T>>()` | `Box<MaybeUninit<T>>()` | same |
+| `alloc::boxed::Box::pin` | `dev.rjc.rust.alloc.boxed.Box.pin` | `Pin<Box<T>>(T)` | `Pin<Box<T>>(T)` | same |
+| `alloc::boxed::Box::write` | `dev.rjc.rust.alloc.boxed.Box.write` | `Box<T>(Box<T>, T)` | `Box<T>(Box<MaybeUninit<T>>, T)` | differs, stated |
 | `alloc::boxed::Box<dyn Any + Send + Sync, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | `Result<Box<T>, Box>()` | `Result<Box<T>,Box<Object>>(Box<Object>, Class<T>)` | differs, stated |
 | `alloc::boxed::Box<dyn Any + Send, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | `Result<Box<T>, Box>()` | `Result<Box<T>,Box<Object>>(Box<Object>, Class<T>)` | differs, stated |
 | `alloc::boxed::Box<dyn Any, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | `Result<Box<T>, Box>()` | `Result<Box<T>,Box<Object>>(Box<Object>, Class<T>)` | differs, stated |
@@ -18282,6 +18357,9 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::rc::Rc::make_mut` | `dev.rjc.rust.alloc.rc.Rc.makeMut` | `T(Rc<T>)` | `Place<T>(Rc<T>)` | differs, stated |
 | `alloc::rc::Rc::new` | `dev.rjc.rust.alloc.rc.Rc.Rc` | `new(T)` | `new(T)` | same |
 | `alloc::rc::Rc::new_cyclic` | `dev.rjc.rust.alloc.rc.Rc.newCyclic` | `Rc<T>(Function<RcWeak<T>, T>)` | `Rc<T>(Function<RcWeak<T>,T>)` | same |
+| `alloc::rc::Rc::new_uninit` | `dev.rjc.rust.alloc.rc.Rc.newUninit` | `Rc<MaybeUninit<T>>()` | `Rc<MaybeUninit<T>>()` | same |
+| `alloc::rc::Rc::new_zeroed` | `dev.rjc.rust.alloc.rc.Rc.newZeroed` | `Rc<MaybeUninit<T>>()` | `Rc<MaybeUninit<T>>()` | same |
+| `alloc::rc::Rc::pin` | `dev.rjc.rust.alloc.rc.Rc.pin` | `Pin<Rc<T>>(T)` | `Pin<Rc<T>>(T)` | same |
 | `alloc::rc::Rc::ptr_eq` | `dev.rjc.rust.alloc.rc.Rc.ptrEq` | `boolean(Rc<T>, Rc<T>)` | `boolean(Rc<T>, Rc<T>)` | same |
 | `alloc::rc::Rc::strong_count` | `dev.rjc.rust.alloc.rc.Rc.strongCount` | `long(Rc<T>)` | `long(Rc<T>)` | same |
 | `alloc::rc::Rc::try_unwrap` | `dev.rjc.rust.alloc.rc.Rc.tryUnwrap` | `Result<T, Rc<T>>(Rc<T>)` | `Result<T,Rc<T>>(Rc<T>)` | same |
@@ -18305,7 +18383,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::string::String::from_utf16` | `dev.rjc.rust.alloc.string.RustString.fromUtf16` | `Result<String, FromUtf16Error>(SliceU16)` | `Result<RustString,FromUtf16Error>(SliceU16)` | differs, stated |
 | `alloc::string::String::from_utf16_lossy` | `dev.rjc.rust.alloc.string.RustString.fromUtf16Lossy` | `String(SliceU16)` | `RustString(SliceU16)` | differs, stated |
 | `alloc::string::String::from_utf8` | `dev.rjc.rust.alloc.string.RustString.fromUtf8` | `Result<String, FromUtf8Error>(VecU8)` | `Result<RustString,FromUtf8Error>(VecU8)` | differs, stated |
-| `alloc::string::String::from_utf8_lossy` | `dev.rjc.rust.alloc.string.RustString.fromUtf8Lossy` | `no rule: Cow: no Java class is tagged for this Rust type` | `String(SliceU8)` | differs, stated |
+| `alloc::string::String::from_utf8_lossy` | `dev.rjc.rust.alloc.string.RustString.fromUtf8Lossy` | `String(SliceU8)` | `String(SliceU8)` | same |
 | `alloc::string::String::insert` | `dev.rjc.rust.alloc.string.RustString.insert` | `void(long, int)` | `void(long, int)` | same |
 | `alloc::string::String::insert_str` | `dev.rjc.rust.alloc.string.RustString.insertStr` | `void(long, String)` | `void(long, String)` | same |
 | `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` | `VecU8()` | `VecU8()` | same |
@@ -18339,6 +18417,9 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::sync::Arc::make_mut` | `dev.rjc.rust.alloc.sync.Arc.makeMut` | `T(Arc<T>)` | `Place<T>(Arc<T>)` | differs, stated |
 | `alloc::sync::Arc::new` | `dev.rjc.rust.alloc.sync.Arc.Arc` | `new(T)` | `new(T)` | same |
 | `alloc::sync::Arc::new_cyclic` | `dev.rjc.rust.alloc.sync.Arc.newCyclic` | `Arc<T>(Function<ArcWeak<T>, T>)` | `Arc<T>(Function<ArcWeak<T>,T>)` | same |
+| `alloc::sync::Arc::new_uninit` | `dev.rjc.rust.alloc.sync.Arc.newUninit` | `Arc<MaybeUninit<T>>()` | `Arc<MaybeUninit<T>>()` | same |
+| `alloc::sync::Arc::new_zeroed` | `dev.rjc.rust.alloc.sync.Arc.newZeroed` | `Arc<MaybeUninit<T>>()` | `Arc<MaybeUninit<T>>()` | same |
+| `alloc::sync::Arc::pin` | `dev.rjc.rust.alloc.sync.Arc.pin` | `Pin<Arc<T>>(T)` | `Pin<Arc<T>>(T)` | same |
 | `alloc::sync::Arc::ptr_eq` | `dev.rjc.rust.alloc.sync.Arc.ptrEq` | `boolean(Arc<T>, Arc<T>)` | `boolean(Arc<T>, Arc<T>)` | same |
 | `alloc::sync::Arc::strong_count` | `dev.rjc.rust.alloc.sync.Arc.strongCount` | `long(Arc<T>)` | `long(Arc<T>)` | same |
 | `alloc::sync::Arc::try_unwrap` | `dev.rjc.rust.alloc.sync.Arc.tryUnwrap` | `Result<T, Arc<T>>(Arc<T>)` | `Result<T,Arc<T>>(Arc<T>)` | same |
@@ -18349,6 +18430,8 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::sync::Weak::strong_count` | `dev.rjc.rust.alloc.sync.ArcWeak.strongCount` | `long()` | `long()` | same |
 | `alloc::sync::Weak::upgrade` | `dev.rjc.rust.alloc.sync.ArcWeak.upgrade` | `Option<Arc<T>>()` | `Option<Arc<T>>()` | same |
 | `alloc::sync::Weak::weak_count` | `dev.rjc.rust.alloc.sync.ArcWeak.weakCount` | `long()` | `long()` | same |
+| `alloc::task::Wake::wake` | `dev.rjc.rust.alloc.task.Wake.wake` | `no rule: receiver self: Arc<Self>` | `void(Arc<W>)` | differs, stated |
+| `alloc::task::Wake::wake_by_ref` | `dev.rjc.rust.alloc.task.Wake.wakeByRef` | `no rule: receiver self: &Arc<Self>` | `void(Arc<W>)` | differs, stated |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterF32.asMutSlice` | `SliceMutF32()` | `SliceMutF32()` | same |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterF64.asMutSlice` | `SliceMutF64()` | `SliceMutF64()` | same |
 | `alloc::vec::IntoIter::as_mut_slice` | `dev.rjc.rust.alloc.vec.IntoIterI16.asMutSlice` | `SliceMutI16()` | `SliceMutI16()` | same |
@@ -19020,6 +19103,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.RepeatN.clone` | `RepeatN<A>()` | `RepeatN<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.RepeatWith.clone` | `RepeatWith<F>()` | `RepeatWith<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.sources.Successors.clone` | `Successors<T, F>()` | `Successors<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.mem.MaybeUninit.clone` | `MaybeUninit<T>()` | `MaybeUninit<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.ParseFloatError.clone` | `ParseFloatError()` | `ParseFloatError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI128.clone` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.nonzero.NonZeroI16.clone` | `NonZeroI16()` | `NonZeroI16()` | same |
@@ -19131,6 +19215,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitN.clone` | `StrSplitN()` | `StrSplitN()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitTerminator.clone` | `StrSplitTerminator()` | `StrSplitTerminator()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.iter.StrSplitWhitespace.clone` | `StrSplitWhitespace()` | `StrSplitWhitespace()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.task.Waker.clone` | `Waker()` | `Waker()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | `Duration()` | `Duration()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.TryFromFloatSecsError.clone` | `TryFromFloatSecsError()` | `TryFromFloatSecsError()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | `float(float)` | `float(float)` | same |
@@ -19282,6 +19367,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.clamp` | `WrappingUSize(WrappingUSize, WrappingUSize)` | `WrappingUSize(WrappingUSize, WrappingUSize)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.option.Option.clamp` | `Option<T>(Option<T>, Option<T>)` | `Option<T>(Option<T>, Option<T>)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.panic.Location.clamp` | `Location(Location, Location)` | `Location(Location, Location)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.pin.Pin.clamp` | `Pin<Ptr>(Pin<Ptr>, Pin<Ptr>)` | `Pin<Ptr>(Pin<Ptr>, Pin<Ptr>)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.result.Result.clamp` | `Result<T, E>(Result<T, E>, Result<T, E>)` | `Result<T,E>(Result<T,E>, Result<T,E>)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.time.Duration.clamp` | `Duration(Duration, Duration)` | `Duration(Duration, Duration)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I128.clamp` | `I128(I128, I128, I128)` | `I128(I128, I128, I128)` | same |
@@ -19406,6 +19492,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.cmp` | `Ordering(WrappingUSize)` | `Ordering(WrappingUSize)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.option.Option.cmp` | `Ordering(Option<T>)` | `Ordering(Option<T>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.panic.Location.cmp` | `Ordering(Location)` | `Ordering(Location)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.pin.Pin.cmp` | `Ordering(Pin<Ptr>)` | `Ordering(Pin<Ptr>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.result.Result.cmp` | `Ordering(Result<T, E>)` | `Ordering(Result<T,E>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.time.Duration.cmp` | `Ordering(Duration)` | `Ordering(Duration)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I128.cmp` | `Ordering(I128, I128)` | `Ordering(I128, I128)` | same |
@@ -19518,6 +19605,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.max` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.option.Option.max` | `Option<T>(Option<T>)` | `Option<T>(Option<T>)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.panic.Location.max` | `Location(Location)` | `Location(Location)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.pin.Pin.max` | `Pin<Ptr>(Pin<Ptr>)` | `Pin<Ptr>(Pin<Ptr>)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.result.Result.max` | `Result<T, E>(Result<T, E>)` | `Result<T,E>(Result<T,E>)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.time.Duration.max` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I128.max` | `I128(I128, I128)` | `I128(I128, I128)` | same |
@@ -19627,6 +19715,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.min` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.option.Option.min` | `Option<T>(Option<T>)` | `Option<T>(Option<T>)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.panic.Location.min` | `Location(Location)` | `Location(Location)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.pin.Pin.min` | `Pin<Ptr>(Pin<Ptr>)` | `Pin<Ptr>(Pin<Ptr>)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.result.Result.min` | `Result<T, E>(Result<T, E>)` | `Result<T,E>(Result<T,E>)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.time.Duration.min` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I128.min` | `I128(I128, I128)` | `I128(I128, I128)` | same |
@@ -19796,6 +19885,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.range.RangeUSize.eq` | `boolean(RangeUSize)` | `boolean(RangeUSize)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.option.Option.eq` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.panic.Location.eq` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.pin.Pin.eq` | `no rule: Q: no Java class is tagged for this Rust type` | `boolean(Pin<?>)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.result.Result.eq` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | `boolean(ParseBoolError)` | `boolean(ParseBoolError)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | `boolean(Utf8Error)` | `boolean(Utf8Error)` | same |
@@ -20222,6 +20312,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.ge` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.option.Option.ge` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.panic.Location.ge` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.pin.Pin.ge` | `no rule: Q: no Java class is tagged for this Rust type` | `boolean(Pin<Ptr>)` | differs, stated |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.result.Result.ge` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.time.Duration.ge` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F32.ge` | `boolean(float, float)` | `boolean(float, float)` | same |
@@ -20355,6 +20446,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.gt` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.option.Option.gt` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.panic.Location.gt` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.pin.Pin.gt` | `no rule: Q: no Java class is tagged for this Rust type` | `boolean(Pin<Ptr>)` | differs, stated |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.result.Result.gt` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.time.Duration.gt` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F32.gt` | `boolean(float, float)` | `boolean(float, float)` | same |
@@ -20488,6 +20580,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.le` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.option.Option.le` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.panic.Location.le` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.pin.Pin.le` | `no rule: Q: no Java class is tagged for this Rust type` | `boolean(Pin<Ptr>)` | differs, stated |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.result.Result.le` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.time.Duration.le` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F32.le` | `boolean(float, float)` | `boolean(float, float)` | same |
@@ -20621,6 +20714,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.lt` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.option.Option.lt` | `boolean(Option<T>)` | `boolean(Option<T>)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.panic.Location.lt` | `boolean(Location)` | `boolean(Location)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.pin.Pin.lt` | `no rule: Q: no Java class is tagged for this Rust type` | `boolean(Pin<Ptr>)` | differs, stated |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.result.Result.lt` | `boolean(Result<T, E>)` | `boolean(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.time.Duration.lt` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F32.lt` | `boolean(float, float)` | `boolean(float, float)` | same |
@@ -20754,6 +20848,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.partialCmp` | `Option<Ordering>(WrappingUSize)` | `Option<Ordering>(WrappingUSize)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.option.Option.partialCmp` | `Option<Ordering>(Option<T>)` | `Option<Ordering>(Option<T>)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.panic.Location.partialCmp` | `Option<Ordering>(Location)` | `Option<Ordering>(Location)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.pin.Pin.partialCmp` | `no rule: Q: no Java class is tagged for this Rust type` | `Option<Ordering>(Pin<Ptr>)` | differs, stated |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.result.Result.partialCmp` | `Option<Ordering>(Result<T, E>)` | `Option<Ordering>(Result<T,E>)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.time.Duration.partialCmp` | `Option<Ordering>(Duration)` | `Option<Ordering>(Duration)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F32.partialCmp` | `Option<Ordering>(float, float)` | `Option<Ordering>(float, float)` | same |
@@ -20832,6 +20927,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.core.num.nonzero.NonZeroU64.fromU8` | `NonZeroU64(NonZeroU8)` | `NonZeroU64(NonZeroU8)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.fromU16` | `NonZeroUSize(NonZeroU16)` | `NonZeroUSize(NonZeroU16)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.nonzero.NonZeroUSize.fromU8` | `NonZeroUSize(NonZeroU8)` | `NonZeroUSize(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.task.Waker.from` | `Waker(T)` | `Waker(Arc<W>)` | differs, stated |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromBool` | `float(boolean)` | `float(boolean)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI16` | `float(short)` | `float(short)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI8` | `float(byte)` | `float(byte)` | same |
@@ -22783,6 +22879,10 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::repeat_with` | `dev.rjc.rust.core.iter.sources.RepeatWith.repeatWith` | `RepeatWith<Supplier<A>>(Supplier<A>)` | `RepeatWith<T>(Supplier<T>)` | differs, stated |
 | `core::iter::successors` | `dev.rjc.rust.core.iter.sources.Successors.successors` | `Successors<T, Function<T, Option<T>>>(Option<T>, Function<T, Option<T>>)` | `Successors<T>(Option<T>, Function<T,Option<T>>)` | differs, stated |
 | `core::iter::zip` | `dev.rjc.rust.core.iter.adapters.Zip.zip` | `no rule: A::IntoIter: associated type; B::IntoIter: associated type` | `Zip<T,U,A,B>(IntoIterator<T,A>, IntoIterator<U,B>)` | differs, stated |
+| `core::mem::MaybeUninit::new` | `dev.rjc.rust.core.mem.MaybeUninit.MaybeUninit` | `new(T)` | `new(T)` | same |
+| `core::mem::MaybeUninit::uninit` | `dev.rjc.rust.core.mem.MaybeUninit.uninit` | `MaybeUninit<T>()` | `MaybeUninit<T>()` | same |
+| `core::mem::MaybeUninit::write` | `dev.rjc.rust.core.mem.MaybeUninit.write` | `T(T)` | `Place<T>(T)` | differs, stated |
+| `core::mem::MaybeUninit::zeroed` | `dev.rjc.rust.core.mem.MaybeUninit.zeroed` | `MaybeUninit<T>()` | `MaybeUninit<T>()` | same |
 | `core::mem::align_of` | `dev.rjc.rust.core.mem.Mem.alignOf` | `long()` | `long(Class<T>)` | differs, stated |
 | `core::mem::align_of_val` | `dev.rjc.rust.core.mem.Mem.alignOfVal` | `long(T)` | `long(T)` | same |
 | `core::mem::drop` | `dev.rjc.rust.core.mem.Mem.drop` | `void(T)` | `void(T)` | same |
@@ -24168,7 +24268,11 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Sub::sub` | `dev.rjc.rust.std.time.SystemTime.sub` | `SystemTime(Duration)` | `SystemTime(Duration)` | same |
 | `core::option::Option::and` | `dev.rjc.rust.core.option.Option.and` | `Option<U>(Option<U>)` | `Option<U>(Option<U>)` | same |
 | `core::option::Option::and_then` | `dev.rjc.rust.core.option.Option.andThen` | `Option<U>(Function<T, Option<U>>)` | `Option<U>(Function<T,Option<U>>)` | same |
+| `core::option::Option::as_deref` | `dev.rjc.rust.core.option.Option.asDeref` | `no rule: T::Target: associated type` | `Option<U>(Option<T>, Function<?superT,?extendsU>)` | differs, stated |
+| `core::option::Option::as_deref_mut` | `dev.rjc.rust.core.option.Option.asDerefMut` | `no rule: T::Target: associated type` | `Option<Place<U>>(Place<Option<T>>, Function<?superPlace<T>,?extendsPlace<U>>)` | differs, stated |
 | `core::option::Option::as_mut` | `dev.rjc.rust.core.option.Option.asMut` | `Option<T>()` | `Option<Place<T>>(Place<Option<T>>)` | differs, stated |
+| `core::option::Option::as_pin_mut` | `dev.rjc.rust.core.option.Option.asPinMut` | `no rule: receiver self: Pin<&mut Self>` | `Option<Pin<Place<T>>>(Pin<Place<Option<T>>>)` | differs, stated |
+| `core::option::Option::as_pin_ref` | `dev.rjc.rust.core.option.Option.asPinRef` | `no rule: receiver self: Pin<&Self>` | `Option<Pin<T>>(Pin<Option<T>>)` | differs, stated |
 | `core::option::Option::as_ref` | `dev.rjc.rust.core.option.Option.asRef` | `Option<T>()` | `Option<T>()` | same |
 | `core::option::Option::expect` | `dev.rjc.rust.core.option.Option.expect` | `T(String)` | `T(String)` | same |
 | `core::option::Option::filter` | `dev.rjc.rust.core.option.Option.filter` | `Option<T>(Predicate<T>)` | `Option<T>(Predicate<T>)` | same |
@@ -24205,8 +24309,20 @@ the method or its class; an unstated difference fails the gate.
 | `core::panic::Location::caller` | `dev.rjc.rust.core.panic.Location.caller` | `Location()` | `Location()` | same |
 | `core::panic::Location::file` | `dev.rjc.rust.core.panic.Location.file` | `String()` | `String()` | same |
 | `core::panic::Location::line` | `dev.rjc.rust.core.panic.Location.line` | `int()` | `int()` | same |
+| `core::pin::Pin::as_mut` | `dev.rjc.rust.core.pin.Pin.asMut` | `no rule: Ptr::Target: associated type` | `Pin<Place<T>>(Function<?superPtr,?extendsPlace<T>>)` | differs, stated |
+| `core::pin::Pin::as_ref` | `dev.rjc.rust.core.pin.Pin.asRef` | `no rule: Ptr::Target: associated type` | `Pin<T>(Function<?superPtr,?extendsT>)` | differs, stated |
+| `core::pin::Pin::get_mut` | `dev.rjc.rust.core.pin.Pin.getMut` | `T()` | `Place<T>(Pin<Place<T>>)` | differs, stated |
+| `core::pin::Pin::get_ref` | `dev.rjc.rust.core.pin.Pin.getRef` | `T()` | `T(Pin<T>)` | differs, stated |
+| `core::pin::Pin::into_inner` | `dev.rjc.rust.core.pin.Pin.intoInner` | `Ptr(Pin<Ptr>)` | `Ptr(Pin<Ptr>)` | same |
+| `core::pin::Pin::into_ref` | `dev.rjc.rust.core.pin.Pin.intoRef` | `Pin<T>()` | `Pin<T>(Pin<Place<T>>)` | differs, stated |
+| `core::pin::Pin::new` | `dev.rjc.rust.core.pin.Pin.Pin` | `new(Ptr)` | `new(Ptr)` | same |
+| `core::pin::Pin::set` | `dev.rjc.rust.core.pin.Pin.set` | `no rule: Ptr::Target: associated type` | `void(Function<?superPtr,?extendsPlace<T>>, T)` | differs, stated |
+| `core::pin::Pin::static_mut` | `dev.rjc.rust.core.pin.Pin.staticMut` | `Pin<T>(T)` | `Pin<Place<T>>(Place<T>)` | differs, stated |
+| `core::pin::Pin::static_ref` | `dev.rjc.rust.core.pin.Pin.staticRef` | `Pin<T>(T)` | `Pin<T>(T)` | same |
 | `core::result::Result::and` | `dev.rjc.rust.core.result.Result.and` | `Result<U, E>(Result<U, E>)` | `Result<U,E>(Result<U,E>)` | same |
 | `core::result::Result::and_then` | `dev.rjc.rust.core.result.Result.andThen` | `Result<U, E>(Function<T, Result<U, E>>)` | `Result<U,E>(Function<T,Result<U,E>>)` | same |
+| `core::result::Result::as_deref` | `dev.rjc.rust.core.result.Result.asDeref` | `no rule: T::Target: associated type` | `Result<U,E>(Result<T,E>, Function<?superT,?extendsU>)` | differs, stated |
+| `core::result::Result::as_deref_mut` | `dev.rjc.rust.core.result.Result.asDerefMut` | `no rule: T::Target: associated type` | `Result<Place<U>,Place<E>>(Place<Result<T,E>>, Function<?superPlace<T>,?extendsPlace<U>>)` | differs, stated |
 | `core::result::Result::as_mut` | `dev.rjc.rust.core.result.Result.asMut` | `Result<T, E>()` | `Result<Place<T>,Place<E>>(Place<Result<T,E>>)` | differs, stated |
 | `core::result::Result::as_ref` | `dev.rjc.rust.core.result.Result.asRef` | `Result<T, E>()` | `Result<T,E>()` | same |
 | `core::result::Result::err` | `dev.rjc.rust.core.result.Result.err` | `Option<E>()` | `Option<E>()` | same |
@@ -24502,6 +24618,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.AtomicUsize` | `new(long)` | `new(long)` | same |
 | `core::sync::atomic::AtomicUsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicUsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::task::Context::from_waker` | `dev.rjc.rust.core.task.Context.fromWaker` | `Context(Waker)` | `Context(Waker)` | same |
+| `core::task::Context::waker` | `dev.rjc.rust.core.task.Context.waker` | `Waker()` | `Waker()` | same |
 | `core::task::Poll::is_pending` | `dev.rjc.rust.core.task.Poll.isPending` | `boolean()` | `boolean()` | same |
 | `core::task::Poll::is_ready` | `dev.rjc.rust.core.task.Poll.isReady` | `boolean()` | `boolean()` | same |
 | `core::task::Poll::map` | `dev.rjc.rust.core.task.Poll.map` | `Poll<U>(Function<T, U>)` | `Poll<U>(Function<T,U>)` | same |
@@ -24509,6 +24627,10 @@ the method or its class; an unstated difference fails the gate.
 | `core::task::Poll<Option<core::result::Result<T, E>>>::map_ok` | `dev.rjc.rust.core.task.Poll.mapOkOption` | `Poll<Option<Result<U, E>>>(Function<T, U>)` | `Poll<Option<Result<U,E>>>(Poll<Option<Result<T,E>>>, Function<T,U>)` | differs, stated |
 | `core::task::Poll<core::result::Result<T, E>>::map_err` | `dev.rjc.rust.core.task.Poll.mapErr` | `Poll<Result<T, U>>(Function<E, U>)` | `Poll<Result<T,U>>(Poll<Result<T,E>>, Function<E,U>)` | differs, stated |
 | `core::task::Poll<core::result::Result<T, E>>::map_ok` | `dev.rjc.rust.core.task.Poll.mapOk` | `Poll<Result<U, E>>(Function<T, U>)` | `Poll<Result<U,E>>(Poll<Result<T,E>>, Function<T,U>)` | differs, stated |
+| `core::task::Waker::noop` | `dev.rjc.rust.core.task.Waker.noop` | `Waker()` | `Waker()` | same |
+| `core::task::Waker::wake` | `dev.rjc.rust.core.task.Waker.wake` | `void()` | `void()` | same |
+| `core::task::Waker::wake_by_ref` | `dev.rjc.rust.core.task.Waker.wakeByRef` | `void()` | `void()` | same |
+| `core::task::Waker::will_wake` | `dev.rjc.rust.core.task.Waker.willWake` | `boolean(Waker)` | `boolean(Waker)` | same |
 | `core::time::Duration::abs_diff` | `dev.rjc.rust.core.time.Duration.absDiff` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::time::Duration::as_micros` | `dev.rjc.rust.core.time.Duration.asMicros` | `U128()` | `U128()` | same |
 | `core::time::Duration::as_millis` | `dev.rjc.rust.core.time.Duration.asMillis` | `U128()` | `U128()` | same |
@@ -27768,7 +27890,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::ffi::OsStr::to_ascii_uppercase` | `dev.rjc.rust.std.ffi.OsStr.toAsciiUppercase` | `OsString()` | `OsString()` | same |
 | `std::ffi::OsStr::to_os_string` | `dev.rjc.rust.std.ffi.OsStr.toOsString` | `OsString()` | `OsString()` | same |
 | `std::ffi::OsStr::to_str` | `dev.rjc.rust.std.ffi.OsStr.toStr` | `Option<String>()` | `Option<String>()` | same |
-| `std::ffi::OsStr::to_string_lossy` | `dev.rjc.rust.std.ffi.OsStr.toStringLossy` | `no rule: Cow: no Java class is tagged for this Rust type` | `String()` | differs, stated |
+| `std::ffi::OsStr::to_string_lossy` | `dev.rjc.rust.std.ffi.OsStr.toStringLossy` | `String()` | `String()` | same |
 | `std::ffi::OsString::as_os_str` | `dev.rjc.rust.std.ffi.OsString.asOsStr` | `OsStr()` | `OsStr()` | same |
 | `std::ffi::OsString::capacity` | `dev.rjc.rust.std.ffi.OsString.capacity` | `long()` | `long()` | same |
 | `std::ffi::OsString::clear` | `dev.rjc.rust.std.ffi.OsString.clear` | `void()` | `void()` | same |
@@ -28133,7 +28255,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::path::Path::symlink_metadata` | `dev.rjc.rust.std.path.Path.symlinkMetadata` | `Result<Metadata, IoError>()` | `Result<Metadata,IoError>()` | same |
 | `std::path::Path::to_path_buf` | `dev.rjc.rust.std.path.Path.toPathBuf` | `PathBuf()` | `PathBuf()` | same |
 | `std::path::Path::to_str` | `dev.rjc.rust.std.path.Path.toStr` | `Option<String>()` | `Option<String>()` | same |
-| `std::path::Path::to_string_lossy` | `dev.rjc.rust.std.path.Path.toStringLossy` | `no rule: Cow: no Java class is tagged for this Rust type` | `String()` | differs, stated |
+| `std::path::Path::to_string_lossy` | `dev.rjc.rust.std.path.Path.toStringLossy` | `String()` | `String()` | same |
 | `std::path::Path::try_exists` | `dev.rjc.rust.std.path.Path.tryExists` | `Result<Boolean, IoError>()` | `Result<Boolean,IoError>()` | same |
 | `std::path::Path::with_added_extension` | `dev.rjc.rust.std.path.Path.withAddedExtension` | `PathBuf(S)` | `PathBuf(String)` | differs, stated |
 | `std::path::Path::with_extension` | `dev.rjc.rust.std.path.Path.withExtension` | `PathBuf(S)` | `PathBuf(String)` | differs, stated |
@@ -29084,7 +29206,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1758 exactly and 3676 with notes; 14464 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1786 exactly and 3687 with notes; 14425 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -29099,6 +29221,7 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `__m512i` | 34 |
 | `v128` | 29 |
 | `m128i` | 27 |
+| `AllocError` | 26 |
 | `m256i` | 23 |
 | `float64x2_t` | 20 |
 | `float32x2_t` | 19 |
@@ -29110,7 +29233,6 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `float32x4_t` | 15 |
 | `__m512` | 14 |
 | `std::collections::HashSet` | 14 |
-| `Pin` | 13 |
 
 ## Tags the snapshot does not contain
 

@@ -170,22 +170,36 @@ public final class RustKernelEmitter {
     static final String SHARED_ARRAY = "dev.rjc.runtime.bridge.SharedArray";
     static final String SHARED_VIEW = "dev.rjc.runtime.bridge.SharedView";
     static final String SHARED_COLUMNS = "dev.rjc.runtime.bridge.SharedColumns";
+    static final String SHARED_COLUMNS_VIEW = "dev.rjc.runtime.bridge.SharedColumnsView";
+    static final String SHARED_IDS = "dev.rjc.runtime.bridge.SharedIds";
+    /** A SharedIds is its two tables, as a record of two views would be. */
+    private static final Bundle IDS = new Bundle("shared ids", List.of(new Slice(Primitive.I64, true, false), new Slice(Primitive.I64, true, false)));
 
     /** Whether a record has a SharedArray among its components or theirs. */
     private static boolean holdsShared(Element element, Set<Element> seen) {
         return element instanceof TypeElement type && type.getKind() == ElementKind.RECORD && seen.add(type) && type.getRecordComponents().stream()
-                .anyMatch(component -> sharedArray(component.asType())
+                .anyMatch(component -> sharedArray(component.asType()) || sharedIds(component.asType())
                         || component.asType() instanceof DeclaredType nested && holdsShared(nested.asElement(), seen));
     }
 
-    /** Whether the type is SharedArray, SharedView or SharedColumns. */
+    /** Whether the type is SharedArray, SharedView, SharedColumns or SharedColumnsView. */
     static boolean sharedArray(TypeMirror mirror) {
         return mirror instanceof DeclaredType declared && declared.asElement() instanceof TypeElement type && sharedClass(type) || sharedColumns(mirror);
     }
 
+    /** SharedColumns, or the view of them, whose Rust slices are not mutable. */
     private static boolean sharedColumns(TypeMirror mirror) {
         return mirror instanceof DeclaredType declared && declared.asElement() instanceof TypeElement type
-                && type.getQualifiedName().contentEquals(SHARED_COLUMNS);
+                && (type.getQualifiedName().contentEquals(SHARED_COLUMNS) || columnsView(mirror));
+    }
+
+    private static boolean columnsView(TypeMirror mirror) {
+        return ((TypeElement) ((DeclaredType) mirror).asElement()).getQualifiedName().contentEquals(SHARED_COLUMNS_VIEW);
+    }
+
+    static boolean sharedIds(TypeMirror mirror) {
+        return mirror instanceof DeclaredType declared && declared.asElement() instanceof TypeElement type
+                && type.getQualifiedName().contentEquals(SHARED_IDS);
     }
 
     private static boolean sharedClass(TypeElement type) {
@@ -193,10 +207,10 @@ public final class RustKernelEmitter {
     }
 
     /** Whether the element is the method of SharedArray or SharedView with this name; any of their methods for a null name. */
-    /** {@code array.each(lambda)} on a shared array or shared columns. */
-    static boolean sharedEach(Element element) {
-        return element instanceof ExecutableElement && element.getSimpleName().contentEquals("each")
-                && (sharedArray(element, "each") || sharedColumns(element.getEnclosingElement().asType()));
+    /** {@code array.each(lambda)} and {@code array.pair(i, j, lambda)} on a shared array or shared columns: native code has the lambda in place. */
+    static boolean sharedWork(Element element) {
+        return element instanceof ExecutableElement && Set.of("each", "pair").contains(element.getSimpleName().toString())
+                && sharedArray(element.getEnclosingElement().asType());
     }
 
     static boolean sharedArray(Element element, String method) {
@@ -743,7 +757,7 @@ public final class RustKernelEmitter {
         String name = imported.getQualifiedIdentifier().toString();
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
         if (imported.isStatic() && JavaLibrary.covers(name.substring(0, name.lastIndexOf('.')))) return true;
-        return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, COLUMNAR, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, "dev.rjc.runtime.NativeObject").contains(name)
+        return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, COLUMNAR, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, SHARED_COLUMNS_VIEW, SHARED_IDS, "dev.rjc.runtime.NativeObject").contains(name)
                 || RustIntrinsic.OWNERS.contains(name) || RustIntrinsic.TYPES.containsKey(name));
     }
 
@@ -767,6 +781,9 @@ public final class RustKernelEmitter {
             }
         }
     }
+
+    /** Starts the name of the macro that copies a struct of a Columnar class field by field. */
+    static final String COPY = "__rjc_copy_";
 
     /** Starts the name of the bundle that the columns of a record are. */
     private static final String COLUMNS_OF = "the columns of ";
@@ -883,25 +900,25 @@ public final class RustKernelEmitter {
             var element = ((DeclaredType) mirror).getTypeArguments().getFirst();
             var representation = record(element);
             if (representation == null) return null;
-            var columns = columns(representation);
+            var columns = columns(representation, true);
             var symbol = ((DeclaredType) element).asElement();
             if (columnLayouts.get(symbol) == null || columnLayouts.get(symbol).accessors() == null) {
                 int count = Bundle.flat(List.of(new Local("column", columns))).size();
                 if (count > MAX_COLUMNS) throw new UnsupportedJava(symbol + " has " + count + " fields: shared columns have at most " + MAX_COLUMNS);
                 columnLayouts.put(symbol, new ColumnLayout(columnLayout((TypeElement) symbol, representation), representation.layout(), columns));
             }
-            return columns;
+            return columnsView(mirror) ? columns(representation, false) : columns;
         }
 
-        private Bundle columns(NativeRecord representation) {
+        private Bundle columns(NativeRecord representation, boolean writable) {
             var fields = new ArrayList<Type>();
             for (int index = 0; index < representation.components().size(); index++) {
                 var component = representation.components().get(index).asType();
                 var nested = record(component);
-                fields.add(nested != null ? columns(nested) : new Slice(representation.layout().fields().get(index), true, true));
+                fields.add(nested != null ? columns(nested, writable) : new Slice(representation.layout().fields().get(index), true, writable));
                 // Native code may read the nested record alone.
                 if (nested != null) {
-                    columnLayouts.putIfAbsent(((DeclaredType) component).asElement(), new ColumnLayout(null, nested.layout(), columns(nested)));
+                    columnLayouts.putIfAbsent(((DeclaredType) component).asElement(), new ColumnLayout(null, nested.layout(), columns(nested, true)));
                 }
             }
             return new Bundle(COLUMNS_OF + representation.layout().name(), fields);
@@ -916,10 +933,16 @@ public final class RustKernelEmitter {
             var leaves = new ArrayList<Primitive>();
             String read = columnFields(qualified, "value", representation, leaves, writes);
             var starts = new StringBuilder();
+            var moves = new StringBuilder();
+            var copies = new StringBuilder();
             int bytes = 0;
             for (int index = 0; index < leaves.size(); index++) {
                 starts.append("  private final int c").append(index).append(" = column(").append(index).append(", ").append(bytes).append(");\n");
+                copies.append("    copyColumn(larger, ").append(index).append(", ").append(bytes).append(", ").append(size(leaves.get(index))).append(", count);\n");
                 bytes += size(leaves.get(index));
+                String kind = leaves.get(index) == Primitive.BOOL ? "" : accessor(leaves.get(index));
+                moves.append("    for (int i = 0; i < count; i++) memory.put").append(kind).append("(c").append(index).append(" + to[i] * ").append(size(leaves.get(index)))
+                        .append(", memory.get").append(kind).append("(c").append(index).append(" + from[i] * ").append(size(leaves.get(index))).append("));\n");
             }
             return new SharedLayout(name, (packageName.isEmpty() ? "" : "package " + packageName + ";\n") + """
                     /** Generated by RJC: the fields of %1$s in columns shared with native code. */
@@ -938,8 +961,14 @@ public final class RustKernelEmitter {
                         java.util.Objects.requireNonNull(value, "element");
                     %6$s    keep();
                       }
+                      @Override protected void move(int[] from, int[] to, int count) {
+                        if (count > 0) row(0);
+                    %9$s    keep();
+                      }
+                      @Override protected void copyTo(%3$s<%1$s> larger, int count) {
+                    %10$s  }
                     }
-                    """.formatted(qualified, name, SHARED_ARRAY, bytes, read, writes, starts, leaves.size()));
+                    """.formatted(qualified, name, SHARED_ARRAY, bytes, read, writes, starts, leaves.size(), moves, copies));
         }
 
         /** The expression that reads an element of columns; adds its fields to leaves and the statements that write one to writes. */
@@ -1050,7 +1079,7 @@ public final class RustKernelEmitter {
             }
             var columns = Bundle.flat(List.of(parameter));
             for (var column : columns.subList(1, columns.size())) {
-                code.append("    let Some(").append(column.name()).append(") = ").append(column.name()).append(".get_mut(..")
+                code.append("    let Some(").append(column.name()).append(") = ").append(column.name()).append(((Slice) column.type()).mutable() ? ".get_mut(.." : ".get(..")
                         .append(columns.getFirst().name()).append(".len()) else { return Err(JavaFault::IndexOutOfBounds(0, 0)) };\n");
             }
         }
@@ -1076,15 +1105,25 @@ public final class RustKernelEmitter {
                 // Each column crosses as a shared array of its own.
                 var element = ((DeclaredType) mirror).getTypeArguments().getFirst();
                 var sizes = Bundle.flat(List.of(new Local("column", columns(mirror)))).stream().map(leaf -> size(((Slice) leaf.type()).element())).toList();
+                boolean view = columnsView(mirror);
                 int before = 0;
                 for (int index = 0; index < sizes.size(); index++) {
-                    passed.add(index == 0 ? NativeJarPackager.LEND_COLUMNS + value + ", " + element + ".class, "
+                    passed.add(index == 0 ? (view ? NativeJarPackager.READ + SHARED_COLUMNS_VIEW + ".rows(" + value + ")" : NativeJarPackager.LEND_COLUMNS + value)
+                                    + ", " + element + ".class, "
                                     + sizes.stream().mapToInt(Integer::intValue).sum() + ", " + sizes.getFirst() + ")"
-                            : SHARED_COLUMNS + ".column(" + value + ", " + index + ", " + before + ", " + sizes.get(index) + ")");
+                            : (view ? SHARED_COLUMNS_VIEW : SHARED_COLUMNS) + ".column(" + value + ", " + index + ", " + before + ", " + sizes.get(index) + ")");
                     passed.add(value + ".length()");
                     carried.addAll(List.of(Primitive.I64, Primitive.I64));
                     types.addAll(List.of("long", "long"));
                     before += sizes.get(index);
+                }
+            } else if (sharedIds(mirror)) {
+                for (String table : List.of("slots", "keys")) {
+                    String view = SHARED_IDS + "." + table + "(" + value + ")";
+                    passed.add(NativeJarPackager.READ + view + ", java.lang.Long.class, 8)");
+                    passed.add(view + ".length()");
+                    carried.addAll(List.of(Primitive.I64, Primitive.I64));
+                    types.addAll(List.of("long", "long"));
                 }
             } else if (carriedType(mirror) != null) {
                 for (var component : ((TypeElement) ((DeclaredType) mirror).asElement()).getRecordComponents()) {
@@ -1168,6 +1207,7 @@ public final class RustKernelEmitter {
 
         private Bundle bundle(TypeMirror type) {
             if (sharedColumns(type)) return columns(type);
+            if (sharedIds(type)) return IDS;
             return type instanceof DeclaredType declared ? bundles.get(declared.asElement()) : null;
         }
 
@@ -1180,7 +1220,7 @@ public final class RustKernelEmitter {
             var fields = new ArrayList<Type>();
             for (var component : ((TypeElement) element).getRecordComponents()) {
                 var mirror = component.asType();
-                Type type = sharedColumns(mirror) ? owner.columns(mirror) : sharedArray(mirror) ? owner.sharedElements(mirror)
+                Type type = sharedIds(mirror) ? IDS : sharedColumns(mirror) ? owner.columns(mirror) : sharedArray(mirror) ? owner.sharedElements(mirror)
                         : mirror instanceof DeclaredType nested && declarations.containsKey(nested.asElement())
                                 && holdsShared(nested.asElement(), new HashSet<>())
                         ? resolveBundle(nested.asElement(), declarations, active) : inlineType(mirror);
@@ -1621,12 +1661,22 @@ public final class RustKernelEmitter {
                     + " @Override public void close() { __rjc.close(); }"));
         }
 
+        /** The text of a value that is copied field by field. */
+        private static String copied(Type type, String value) {
+            return !(type instanceof ValueRecord record) ? value : record.name() + " { " + IntStream.range(0, record.fields().size())
+                    .mapToObj(index -> "field" + index + ": " + copied(record.fields().get(index), value + ".field" + index)).collect(Collectors.joining(", ")) + " }";
+        }
+
         /** The Rust struct of a native object and the export that frees one. */
         String objectStruct(ObjectClass object) {
             if (object.columnar()) {
                 var initial = object.members().values().stream().filter(field -> !field.name().equals("this"))
                         .map(field -> field.name().substring("this.".length()) + ": " + RustRegionSource.initial(field.type())).collect(Collectors.joining(", "));
-                return "\nimpl " + object.struct() + " {\n    /** The fields before the constructor runs. */\n    #[allow(dead_code)]\n    fn rjc_initial() -> Self {\n        "
+                var parts = object.members().values().stream().filter(field -> !field.name().equals("this"))
+                        .map(field -> field.name().substring("this.".length()) + ": " + copied(field.type(), "value" + field.name().substring("this".length()))).collect(Collectors.joining(", "));
+                return "\n/** An element that becomes an object: see JavaScalarControlFlow.object. */\n#[allow(unused_macros)]\nmacro_rules! " + COPY + object.struct()
+                        + " {\n    ($value:expr) => {{ let value = $value; " + object.struct() + " { " + parts + " } }};\n}\n"
+                        + "\nimpl " + object.struct() + " {\n    /** The fields before the constructor runs. */\n    #[allow(dead_code)]\n    fn rjc_initial() -> Self {\n        "
                         + object.struct() + " { " + initial + " }\n    }\n}\n";
             }
             var code = new StringBuilder("\npub struct ").append(object.struct()).append(" {\n");
@@ -2488,8 +2538,7 @@ public final class RustKernelEmitter {
             if (expression instanceof ParenthesizedTree grouped) return scalar(grouped.getExpression(), names, callees);
             // get of a Columnar element: the same struct, which from here on is an object with methods.
             if (expression instanceof MethodInvocationTree && columnar(typeOf(expression))) {
-                return new StaticCall("core::convert::identity", new Signature(valueType(typeOf(expression)), List.of(record(typeOf(expression)).layout())),
-                        List.of(recordValue(expression, record(typeOf(expression)), names, callees)));
+                return JavaScalarControlFlow.object(recordValue(expression, record(typeOf(expression)), names, callees), valueType(typeOf(expression)));
             }
             if (expression instanceof LiteralTree literal && literal.getKind() == Tree.Kind.STRING_LITERAL) {
                 try {
@@ -2553,6 +2602,18 @@ public final class RustKernelEmitter {
                     && element(call) instanceof ExecutableElement method && sharedColumns(method.getEnclosingElement().asType())
                     && !select.getIdentifier().contentEquals("get")) {
                 return columnMethod(call, select, names, callees);
+            }
+            if (expression instanceof MethodInvocationTree call && element(call) instanceof ExecutableElement method
+                    && sharedIds(method.getEnclosingElement().asType())) {
+                var ids = call.getMethodSelect() instanceof MemberSelectTree select ? component(select.getExpression(), names) : null;
+                boolean row = method.getSimpleName().contentEquals("row");
+                if (ids == null || !row && !method.getSimpleName().contentEquals("key")) {
+                    throw unsupported(call, "native code uses shared ids through the parameter that received them, with row and key");
+                }
+                var table = Bundle.part(ids, row ? 0 : 1);
+                Type given = row ? Primitive.I64 : Primitive.I32;
+                return new StaticCall(row ? "__rjc_ids_row" : "__rjc_ids_key", new Signature(row ? Primitive.I32 : Primitive.I64, List.of(table.type(), given)),
+                        List.of(new Read(table), PrimitiveSemantics.convert(scalar(call.getArguments().getFirst(), names, callees), (Primitive) given)), !row);
             }
             if (expression instanceof MethodInvocationTree call && sharedArray(element(call), null) && !sharedArray(element(call), "get")) {
                 var array = call.getMethodSelect() instanceof MemberSelectTree select ? sharedLocal(select.getExpression(), names) : null;
@@ -2628,17 +2689,19 @@ public final class RustKernelEmitter {
                         ExpressionTree given = call.getArguments().get(index);
                         while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
                         var local = given instanceof IdentifierTree || JavaScalarControlFlow.thisField(given) ? names.get(element(given)) : null;
-                        if (local == null || !local.type().equals(valueType(declared)) && !local.type().equals(objectReference(declared))) {
+                        // all.get(i) of a Columnar class: a copy without a name, which only this call sees.
+                        boolean unnamed = local == null && columnar(declared) && (given instanceof NewClassTree || given instanceof MethodInvocationTree);
+                        if (!unnamed && (local == null || !local.type().equals(valueType(declared)) && !local.type().equals(objectReference(declared)))) {
                             throw unsupported(given, "a native object is passed from a local, a parameter or a field that holds it");
                         }
-                        String receiverName = ((Read) receiver).place().base().name();
-                        boolean overlaps = local.name().equals(receiverName)
+                        String receiverName = receiver instanceof Read read ? read.place().base().name() : "";
+                        boolean overlaps = !unnamed && (local.name().equals(receiverName)
                                 || receiverName.equals("this") && local.name().startsWith("this.")
-                                || arguments.stream().anyMatch(other -> other instanceof Read read && read.place().base().name().equals(local.name()));
+                                || arguments.stream().anyMatch(other -> other instanceof Read read && read.place().base().name().equals(local.name())));
                         if (overlaps) {
                             throw unsupported(given, "one native object cannot be passed twice to a call, or be passed to a method of the object that holds it");
                         }
-                        value = new Read(local);
+                        value = unnamed ? scalar(given, names, callees) : new Read(local);
                     } else if (bundle(declared) != null) {
                         // A record of shared arrays goes on in parts, as to a static helper.
                         var given = component(call.getArguments().get(index), names);

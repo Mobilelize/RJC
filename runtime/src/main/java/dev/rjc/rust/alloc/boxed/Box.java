@@ -5,7 +5,9 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.any.TypeId;
 import dev.rjc.rust.core.any.Types;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.mem.MaybeUninit;
 import dev.rjc.rust.core.mem.Mem;
+import dev.rjc.rust.core.pin.Pin;
 import dev.rjc.rust.core.option.Option;
 
 import dev.rjc.runtime.support.Counted;
@@ -20,9 +22,7 @@ import java.util.Objects;
  * Rust's {@code alloc::boxed::Box}: one value on the heap with one owner, and only for a sized type: Box of a slice, of
  * a str or of a trait object is not here, but for a Box of Object, which is {@code Box<dyn Any>}. The value ends with the box.
  */
-@Rust(value = {"alloc::boxed::Box", "impl core::clone::Clone for alloc::boxed::Box<T, A>", "impl core::cmp::PartialEq for alloc::boxed::Box<T, A>", "impl core::cmp::Eq for alloc::boxed::Box<T, A>", "impl core::cmp::PartialOrd for alloc::boxed::Box<T, A>", "impl core::cmp::Ord for alloc::boxed::Box<T, A>", "impl core::ops::Deref for alloc::boxed::Box<T, A>", "impl core::ops::DerefMut for alloc::boxed::Box<T, A>", "impl core::convert::AsRef<T> for alloc::boxed::Box<T, A>", "impl core::convert::AsMut<T> for alloc::boxed::Box<T, A>"},
-      missing = {"#pin: Pin has no Java form: a Java object does not move",
-                 "#into_pin: Pin has no Java form: a Java object does not move"})
+@Rust(value = {"alloc::boxed::Box", "impl core::clone::Clone for alloc::boxed::Box<T, A>", "impl core::cmp::PartialEq for alloc::boxed::Box<T, A>", "impl core::cmp::Eq for alloc::boxed::Box<T, A>", "impl core::cmp::PartialOrd for alloc::boxed::Box<T, A>", "impl core::cmp::Ord for alloc::boxed::Box<T, A>", "impl core::ops::Deref for alloc::boxed::Box<T, A>", "impl core::ops::DerefMut for alloc::boxed::Box<T, A>", "impl core::convert::AsRef<T> for alloc::boxed::Box<T, A>", "impl core::convert::AsMut<T> for alloc::boxed::Box<T, A>"})
 public final class Box<T> implements Counted {
     private T value;        // null: the box was dropped or taken
 
@@ -37,6 +37,51 @@ public final class Box<T> implements Counted {
     @Rust(value = "alloc::boxed::Box::new")
     public Box(T x) {
         value = Objects.requireNonNull(x);
+    }
+
+    /**
+     * {@code alloc::boxed::Box::pin}.
+     * <p>every Java value is Unpin, so a pinned Box is the Box (tools/generators/generate_pin.py).
+     */
+    @Rust(value = "alloc::boxed::Box::pin", adapted = "every Java value is Unpin, so a pinned Box is the Box (tools/generators/generate_pin.py)")
+    public static <T> Pin<Box<T>> pin(T x) {
+        return new Pin<>(new Box<>(x));
+    }
+
+    /**
+     * {@code alloc::boxed::Box::into_pin}.
+     * <p>every Java value is Unpin, so a pinned Box is the Box (tools/generators/generate_pin.py).
+     */
+    @Rust(value = "alloc::boxed::Box::into_pin", adapted = "every Java value is Unpin, so a pinned Box is the Box (tools/generators/generate_pin.py)")
+    public static <T> Pin<Box<T>> intoPin(Box<T> boxed) {
+        return new Pin<>(boxed);
+    }
+
+    /**
+     * {@code alloc::boxed::Box::new_uninit}.
+     */
+    @Rust(value = "alloc::boxed::Box::new_uninit")
+    public static <T> Box<MaybeUninit<T>> newUninit() {
+        return new Box<>(MaybeUninit.uninit());
+    }
+
+    /**
+     * {@code alloc::boxed::Box::new_zeroed}.
+     * <p>MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py).
+     */
+    @Rust(value = "alloc::boxed::Box::new_zeroed", adapted = "MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py)")
+    public static <T> Box<MaybeUninit<T>> newZeroed() {
+        return new Box<>(MaybeUninit.zeroed());
+    }
+
+    /**
+     * {@code alloc::boxed::Box::write}.
+     * <p>a new Box: Java code cannot tell it from the old one, whose MaybeUninit is not ended, as in Rust.
+     */
+    @Rust(value = "alloc::boxed::Box::write", adapted = "a new Box: Java code cannot tell it from the old one, whose MaybeUninit is not ended, as in Rust")
+    public static <T> Box<T> write(Box<MaybeUninit<T>> boxed, T value) {
+        boxed.intoInner();
+        return new Box<>(value);
     }
 
     /**

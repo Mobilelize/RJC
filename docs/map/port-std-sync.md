@@ -92,7 +92,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] G s P17 P19 `get_mut(&mut self) -> &mut T` — port: ReentrantLock
 - [ ] G s P01 P05 `into_inner(self) -> T` — port: ReentrantLock
 - [ ] G m `new(t: T) -> ReentrantLock<T>` — port: ReentrantLock
-- [ ] C m* B03 P13 `lock(&self) -> ReentrantLockGuard<'_, T>` — ReentrantLockGuard: no Java class is tagged for this Rust type
+- [ ] C m B03 P13 `lock(&self) -> ReentrantLockGuard<'_, T>` — ReentrantLockGuard: no Java class is tagged for this Rust type
 - [-] unst 1: data_ptr
 
 ### `std::sync::RwLock` — 9 done, 0 open, 0 unsafe

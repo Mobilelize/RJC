@@ -124,6 +124,12 @@ public final class SharedView<T> implements AutoCloseable {
         }
     }
 
+    /** For generated code: {@link #lend(SharedView, Class, int)} for columns, with the address of the first one, whose field has fieldBytes. */
+    public static long lend(SharedView<?> view, Class<?> type, int elementBytes, int fieldBytes) {
+        lend(view, type, elementBytes);
+        return view.elements.columnAddress(0, 0, fieldBytes);
+    }
+
     /** For generated code: the native call is over. */
     public static void returned(SharedView<?> view) {
         READERS.decrementAndGet(view);

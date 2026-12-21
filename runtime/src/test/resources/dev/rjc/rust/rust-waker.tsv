@@ -1,0 +1,6 @@
+core::task::Waker::wake	counts	2 2
+core::task::Waker::noop	wakes nothing	done
+core::task::Waker::wake	used again	panic
+core::task::Context::from_waker	wakes	1
+core::task::Waker::will_wake	each kind	true false true false
+core::ops::Drop::drop	ends the Arc	2 1

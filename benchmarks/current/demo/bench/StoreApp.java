@@ -70,10 +70,32 @@ public final class StoreApp {
         store.close();
     }
 
+    /** A new store or list for each run, filled one by one and freed: room for all at first, or grown from nothing. */
+    private static void fill(String form, int count) {
+        Entity[] entities = new Entity[count];
+        for (int i = 0; i < count; i++) entities[i] = entity(i);
+        time("fill " + form, count, count, () -> {
+            if (form.equals("list")) {
+                var list = new ArrayList<Entity>();
+                for (Entity entity : entities) list.add(entity);
+                return list.get(count - 1).x();
+            }
+            int first = form.startsWith("grown") ? 0 : count;
+            try (SharedStore<Entity, ?> store = form.endsWith("rows") ? SharedStore.rows(Entity.class, first, count) : SharedStore.columns(Entity.class, first, count)) {
+                for (Entity entity : entities) store.spawn(entity);
+                return store.size();
+            }
+        });
+    }
+
     public static void main(String[] args) {
         for (int index = 2; index < args.length; index++) {
             int count = Integer.parseInt(args[index]);
             String work = args[0];
+            if (work.equals("fill")) {
+                fill(args[1], count);
+                continue;
+            }
             switch (args[1]) {
                 case "rows" -> store(work, "rows", SharedStore.rows(Entity.class, count), count, all -> LayoutKernels.oneRows(all, 0.001f));
                 case "columns" -> store(work, "columns", SharedStore.columns(Entity.class, count), count, all -> LayoutKernels.oneStore(all, 0.001f));

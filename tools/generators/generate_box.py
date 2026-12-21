@@ -17,7 +17,8 @@ TEST = families.TEST.with_name("RustBoxTest.java")
 VECTORS = families.VECTORS.with_name("rust-box.tsv")
 BOX = "alloc::boxed::Box"
 PLACED = "the &mut is a Place over the value"
-PIN = "Pin has no Java form: a Java object does not move"
+ZEROED = "MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py)"
+UNPIN = "every Java value is Unpin, so a pinned Box is the Box (tools/generators/generate_pin.py)"
 
 
 def members():
@@ -26,6 +27,12 @@ def members():
 
     return [
         Member((f"{BOX}::new",), "public Box(T x)", "value = Objects.requireNonNull(x);"),
+        Member((f"{BOX}::pin",), "public static <T> Pin<Box<T>> pin(T x)", "return new Pin<>(new Box<>(x));", UNPIN),
+        Member((f"{BOX}::into_pin",), "public static <T> Pin<Box<T>> intoPin(Box<T> boxed)", "return new Pin<>(boxed);", UNPIN),
+        Member((f"{BOX}::new_uninit",), "public static <T> Box<MaybeUninit<T>> newUninit()", "return new Box<>(MaybeUninit.uninit());"),
+        Member((f"{BOX}::new_zeroed",), "public static <T> Box<MaybeUninit<T>> newZeroed()", "return new Box<>(MaybeUninit.zeroed());", ZEROED),
+        Member((f"{BOX}::write",), "public static <T> Box<T> write(Box<MaybeUninit<T>> boxed, T value)", "boxed.intoInner();\n        return new Box<>(value);",
+               "a new Box: Java code cannot tell it from the old one, whose MaybeUninit is not ended, as in Rust"),
         trait("core::convert::From::from", "static <T> Box<T> from(T t)", "return new Box<>(t);", "", "From<T>"),
         trait("core::ops::Deref::deref", "T get()", "return held();", "the copy of a Copy value: Java has no * on an object"),
         trait("core::convert::AsRef::as_ref", "T asRef()", "return held();", "a reference to a Java value is the value"),
@@ -62,7 +69,7 @@ import java.util.Objects;
  * Rust's {{@code {BOX}}}: one value on the heap with one owner, and only for a sized type: Box of a slice, of
  * a str or of a trait object is not here, but for a Box of Object, which is {{@code Box<dyn Any>}}. The value ends with the box.
  */
-{families.rust_tag([BOX] + impls, "", {"#pin": PIN, "#into_pin": PIN})}
+{families.rust_tag([BOX] + impls)}
 public final class Box<T> implements Counted {{
     private T value;        // null: the box was dropped or taken
 

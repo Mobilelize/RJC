@@ -101,7 +101,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] G m `wrapping_sub(a: T; b: T) -> T` — port, generic bound: Copy
 - [ ] R m* B02 `ptr_guaranteed_cmp(ptr: *const T; other: *const T) -> u8` — *const T: raw pointer; *const T: raw pointer
 - [ ] R m* B02 `ptr_mask(ptr: *const T; mask: usize) -> *const T` — *const T: raw pointer; *const T: raw pointer
-- [ ] C m* B03 `abort() -> never` — never: no Java class is tagged for this Rust type
+- [ ] C m B03 `abort() -> never` — never: no Java class is tagged for this Rust type
 - [ ] R m B04 `discriminant_value(v: &T) -> <T as DiscriminantKind>::Discriminant` — <T as DiscriminantKind>::Discriminant: associated type
 - [ ] R m B08 `prefetch_read_data(data: *const T) -> ()` — const generic parameter LOCALITY; *const T: raw pointer
 - [ ] R m B08 `prefetch_read_instruction(data: *const T) -> ()` — const generic parameter LOCALITY; *const T: raw pointer
@@ -189,16 +189,16 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] G m `Variant(place: T; index: u32) -> ()` — port: mir
 - [ ] R m* B02 `PtrMetadata(place: *const P) -> <P as ::core::ptr::Pointee>::Metadata` — *const P: raw pointer; <P as ::core::ptr::Pointee>::Metadata: associated type
 - [ ] R m* B02 `StaticMut(s: T) -> *mut T` — *mut T: raw pointer
-- [ ] C m* B03 `Call(call: (); goto: ReturnToArg; unwind_action: UnwindActionArg) -> ()` — ReturnToArg: no Java class is tagged for this Rust type; UnwindActionArg: no Java class is tagged for this Rust type
-- [ ] C m* B03 `Drop(place: T; goto: ReturnToArg; unwind_action: UnwindActionArg) -> ()` — ReturnToArg: no Java class is tagged for this Rust type; UnwindActionArg: no Java class is tagged for this Rust type
-- [ ] C m* B03 `Goto(destination: BasicBlock) -> BasicBlock` — BasicBlock: no Java class is tagged for this Rust type; BasicBlock: no Java class is tagged for this Rust type
-- [ ] C m* B03 `Return() -> BasicBlock` — BasicBlock: no Java class is tagged for this Rust type
-- [ ] C m* B03 `ReturnTo(goto: BasicBlock) -> ReturnToArg` — BasicBlock: no Java class is tagged for this Rust type; ReturnToArg: no Java class is tagged for this Rust type
-- [ ] C m* B03 `Unreachable() -> BasicBlock` — BasicBlock: no Java class is tagged for this Rust type
-- [ ] C m* B03 `UnwindCleanup(goto: BasicBlock) -> UnwindActionArg` — BasicBlock: no Java class is tagged for this Rust type; UnwindActionArg: no Java class is tagged for this Rust type
-- [ ] C m* B03 `UnwindContinue() -> UnwindActionArg` — UnwindActionArg: no Java class is tagged for this Rust type
-- [ ] C m* B03 `UnwindTerminate(reason: UnwindTerminateReason) -> UnwindActionArg` — UnwindTerminateReason: no Java class is tagged for this Rust type; UnwindActionArg: no Java class is tagged for this Rust type
-- [ ] C m* B03 `UnwindUnreachable() -> UnwindActionArg` — UnwindActionArg: no Java class is tagged for this Rust type
+- [ ] C m B03 `Call(call: (); goto: ReturnToArg; unwind_action: UnwindActionArg) -> ()` — ReturnToArg: no Java class is tagged for this Rust type; UnwindActionArg: no Java class is tagged for this Rust type
+- [ ] C m B03 `Drop(place: T; goto: ReturnToArg; unwind_action: UnwindActionArg) -> ()` — ReturnToArg: no Java class is tagged for this Rust type; UnwindActionArg: no Java class is tagged for this Rust type
+- [ ] C m B03 `Goto(destination: BasicBlock) -> BasicBlock` — BasicBlock: no Java class is tagged for this Rust type; BasicBlock: no Java class is tagged for this Rust type
+- [ ] C m B03 `Return() -> BasicBlock` — BasicBlock: no Java class is tagged for this Rust type
+- [ ] C m B03 `ReturnTo(goto: BasicBlock) -> ReturnToArg` — BasicBlock: no Java class is tagged for this Rust type; ReturnToArg: no Java class is tagged for this Rust type
+- [ ] C m B03 `Unreachable() -> BasicBlock` — BasicBlock: no Java class is tagged for this Rust type
+- [ ] C m B03 `UnwindCleanup(goto: BasicBlock) -> UnwindActionArg` — BasicBlock: no Java class is tagged for this Rust type; UnwindActionArg: no Java class is tagged for this Rust type
+- [ ] C m B03 `UnwindContinue() -> UnwindActionArg` — UnwindActionArg: no Java class is tagged for this Rust type
+- [ ] C m B03 `UnwindTerminate(reason: UnwindTerminateReason) -> UnwindActionArg` — UnwindTerminateReason: no Java class is tagged for this Rust type; UnwindActionArg: no Java class is tagged for this Rust type
+- [ ] C m B03 `UnwindUnreachable() -> UnwindActionArg` — UnwindActionArg: no Java class is tagged for this Rust type
 - [ ] R m B04 `Discriminant(place: T) -> <T as ::core::marker::DiscriminantKind>::Discriminant` — <T as ::core::marker::DiscriminantKind>::Discriminant: associated type
 
 ### `core::intrinsics::simd` — 0 done, 0 open, 73 unsafe

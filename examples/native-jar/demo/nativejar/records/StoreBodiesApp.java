@@ -1,6 +1,7 @@
 package demo.nativejar.records;
 
 import dev.rjc.runtime.bridge.Id;
+import dev.rjc.runtime.bridge.NativeMemoryBudget;
 import dev.rjc.runtime.bridge.SharedStore;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,7 +25,7 @@ public final class StoreBodiesApp {
         }
     }
 
-    private static <A> void random(String name, SharedStore<Body, A> store, Consumer<A> step) {
+    private static <A> void random(String name, SharedStore<Body, A> store, int most, Consumer<A> step) {
         Random random = new Random(7);
         ArrayList<Id<Body>> living = new ArrayList<>();
         ArrayList<Id<Body>> dead = new ArrayList<>();
@@ -32,7 +33,7 @@ public final class StoreBodiesApp {
         int wrong = 0;
         for (int round = 0; round < 4000; round++) {
             int action = random.nextInt(8);
-            if (action < 4 && living.size() < store.capacity()) {
+            if (action < 4 && living.size() < most) {
                 Body body = new Body(new Position(random.nextInt(50), round, -round), random.nextInt(5), round);
                 Id<Body> id = store.spawn(body);
                 living.add(id);
@@ -61,9 +62,15 @@ public final class StoreBodiesApp {
 
     public static void main(String[] args) {
         try (var rows = SharedStore.rows(Body.class, 150); var columns = SharedStore.columns(Body.class, 150)) {
-            random("rows", rows, all -> StoreBodies.stepRows(all, 0.5f));
-            random("columns", columns, all -> StoreBodies.stepColumns(all, 0.5f));
+            random("rows", rows, 150, all -> StoreBodies.stepRows(all, 0.5f));
+            random("columns", columns, 150, all -> StoreBodies.stepColumns(all, 0.5f));
         }
+        try (var rows = SharedStore.rows(Body.class, 0, 150); var columns = SharedStore.columns(Body.class, 0, 150)) {
+            random("growing rows", rows, 150, all -> StoreBodies.stepRows(all, 0.5f));
+            random("growing columns", columns, 150, all -> StoreBodies.stepColumns(all, 0.5f));
+            System.out.println(rows.capacity() + " " + columns.capacity());
+        }
+        System.out.println("bytes left " + NativeMemoryBudget.snapshot().inUseBytes());
         try (var store = SharedStore.columns(Body.class, 5)) {
             store.scan(all -> System.out.println("none " + StoreBodies.farthest(all)));
             var ids = new ArrayList<Id<Body>>();

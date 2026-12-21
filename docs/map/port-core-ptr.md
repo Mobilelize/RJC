@@ -65,7 +65,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] N m P02 `map_addr(self, f: impl FnOnce(NonZero<usize>) -> NonZero<usize>) -> Self` — port Java; native needs closures
 - [ ] R m* B02 `as_ptr(self) -> *mut T` — *mut T: raw pointer
 - [ ] R m* B02 P03 `new(ptr: *mut T) -> Option<Self>` — *mut T: raw pointer
-- [ ] C m* B03 `cast(self) -> NonNull<U>` — NonNull: no Java class is tagged for this Rust type
-- [ ] C m* B03 `slice_from_raw_parts(data: NonNull<T>; len: usize) -> Self` — NonNull: no Java class is tagged for this Rust type
+- [ ] C m B03 `cast(self) -> NonNull<U>` — NonNull: no Java class is tagged for this Rust type
+- [ ] C m B03 `slice_from_raw_parts(data: NonNull<T>; len: usize) -> Self` — NonNull: no Java class is tagged for this Rust type
 - [?] U l B01 27: add as_mut as_ref byte_add byte_offset byte_offset_from byte_offset_from_unsigned byte_sub copy_from copy_from_nonoverlapping copy_to copy_to_nonoverlapping drop_in_place new_unchecked offset offset_from offset_from_unsigned read read_unaligned read_volatile replace sub swap write write_bytes write_unaligned write_volatile
 - [-] unst 14: as_mut_ptr as_non_null_ptr as_uninit_mut as_uninit_ref as_uninit_slice as_uninit_slice_mut cast_array cast_init cast_uninit from_raw_parts get_unchecked_mut is_aligned_to to_raw_parts try_cast_aligned

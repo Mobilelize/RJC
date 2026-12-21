@@ -191,7 +191,11 @@ public static void advanceAll(SharedColumns<Motion> all, double dt) {   // nativ
 
 List its source with the native helpers. `get` gives a copy: call methods on it and `set` it, or use `each`, or `update(id, ...)` of a
 store. A method sees its own fields and its arguments only. Native code refuses a second name for an object
-(`Motion b = a;`), passing it to a method and `==`, because Java and Rust would disagree there.
+(`Motion b = a;`), passing it to a static method and `==`, because Java and Rust would disagree there.
+
+A method may take another object and change both: `a.bounce(b)`. For two elements there is
+`all.pair(i, j, (a, b) -> a.bounce(b))`, which refuses `i == j`; a store has `pair(idA, idB, ...)`. See the
+[balls](../examples/native-jar/demo/nativejar/records/Balls.java), which keep the first ball in a local while a loop tries the others: that is faster than `pair` there.
 
 **Things that come and go.** A `SharedStore` gives each element an `Id` that stays good wherever the element moves:
 
@@ -204,9 +208,47 @@ try (var bodies = SharedStore.columns(Body.class, 10_000)) {        // or Shared
 }
 ```
 
+That store never has more than 10,000 elements. `SharedStore.columns(Body.class, 1_000, 1_000_000)` starts with room for 1,000 and
+grows up to a million; `reserve(n)` makes the room ahead. Old and new memory exist together while it grows, and both count against
+`rjc.native.memoryBudgetBytes`.
+
+**Elements that refer to others.** An element keeps the key of another one in a `long` field, and a scan with two arguments finds it:
+
+```java
+long key = store.key(id);                                           // 0 is the key of nobody
+store.scan((all, ids) -> Chasers.step(all, ids, 0.1f));             // native: step(SharedColumns<Chaser>, SharedIds<Chaser>, float)
+
+int target = ids.row(c.target());                                   // in native code; -1 if it was destroyed
+if (target >= 0) c.follow(all.get(target), time);
+```
+
+With several threads, a thread writes only its own part but may read all through a view, here of a copy from before the step:
+
+```java
+try (var before = copy.view()) {                                    // native: stepPart(SharedColumnsView<Chaser>, ...)
+    all.parallel(8, part -> Chasers.stepPart(before, ids, part, part.start(), 0.1f));
+}
+```
+
+Keep a key in elements of the store it came from: another store may find an element of its own with it. The whole example is in
+[`Chasers`](../examples/native-jar/demo/nativejar/records/Chasers.java).
+
 Native code gets all living elements side by side. During a scan the store refuses `get`, `spawn` and `destroy`; do these
 before or after it. `parallel(8, ...)` scans on several threads, and `idAt(row)` tells whose row a native method found. The
-order of the rows changes when an element is destroyed.
+order of the rows changes when an element is destroyed. To end many, let a native method write their rows, in ascending order,
+into a `SharedArray<Integer>` and call `destroyRows(rows, count)`.
+
+**All of it together:** the [spark fountain](../examples/native-jar/demo/nativejar/sparks/). Build and watch it:
+
+```powershell
+.\gradlew.bat :compiler:packageNativeJar `
+  "-PrjcRustc=$(rustup which --toolchain stable rustc)" `
+  "-PrjcNativeSource=examples/native-jar/demo/nativejar/sparks/Sparks.java" `
+  "-PrjcNativeMain=demo.nativejar.sparks.SparksApp" `
+  "-PrjcJvmSources=examples/native-jar/demo/nativejar/sparks/SparksApp.java,examples/native-jar/demo/nativejar/sparks/Fountain.java" `
+  "-PrjcNativeHelpers=examples/native-jar/demo/nativejar/sparks/Spark.java"
+java --enable-native-access=ALL-UNNAMED -jar build/rjc/Sparks.jar window 200000
+```
 
 **Where code runs.** A class in the native scope (`-PrjcNativeSource`, here `Physics`) runs as Rust,
 except methods marked `@Jvm`. Everything else runs on the JVM, including the second block above.

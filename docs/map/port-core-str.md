@@ -90,18 +90,18 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] N m P02 P05 `is_contained_in(self, haystack: &str) -> bool` — port Java; native needs strings
 - [ ] N m P05 `is_prefix_of(self, haystack: &str) -> bool` — port Java; native needs strings
 - [ ] N m P03 P05 `strip_prefix_of(self, haystack: &str) -> Option<&str>` — port Java; native needs strings
-- [ ] C m* B03 P03 `as_utf8_pattern(&self) -> Option<Utf8Pattern<'_>>` — Utf8Pattern: no Java class is tagged for this Rust type
+- [ ] C m B03 P03 `as_utf8_pattern(&self) -> Option<Utf8Pattern<'_>>` — Utf8Pattern: no Java class is tagged for this Rust type
 - [ ] R m B04 P05 `into_searcher(self, haystack: &str) -> Self::Searcher<'_>` — Self::Searcher<'_>: associated type
 
 ### `core::str::pattern::ReverseSearcher` — 0 done, 3 open, 0 unsafe
 
 - [ ] G s P03 `next_match_back(&mut self) -> Option<(usize, usize)>` — port: ReverseSearcher
 - [ ] G s P03 `next_reject_back(&mut self) -> Option<(usize, usize)>` — port: ReverseSearcher
-- [ ] C m* B03 `next_back(&mut self) -> SearchStep` — SearchStep: no Java class is tagged for this Rust type
+- [ ] C m B03 `next_back(&mut self) -> SearchStep` — SearchStep: no Java class is tagged for this Rust type
 
 ### `core::str::pattern::Searcher` — 0 done, 4 open, 0 unsafe
 
 - [ ] G s P03 `next_match(&mut self) -> Option<(usize, usize)>` — port: Searcher
 - [ ] G s P03 `next_reject(&mut self) -> Option<(usize, usize)>` — port: Searcher
 - [ ] N m P17 `haystack(&self) -> &'a str` — port Java; native needs strings
-- [ ] C m* B03 `next(&mut self) -> SearchStep` — SearchStep: no Java class is tagged for this Rust type
+- [ ] C m B03 `next(&mut self) -> SearchStep` — SearchStep: no Java class is tagged for this Rust type

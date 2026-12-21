@@ -28,7 +28,7 @@ holds (D-2026-12-20-01). Implemented so far: "Already there" and the ticked step
    12 instead of 20 bytes per element. Retired slots need a place in that scheme; the model test covers it.
 8. **The checks ship with the generator**, not one milestone after it (AGENTS: reject unverified transformations).
 9. **First application: particles** owned by RJC, outside the compiler and runtime core. Entity culling later.
-10. **Also decided:** Java 8 is the floor; version 1 has a fixed capacity; the store counts against
+10. **Also decided:** Java 8 is the floor; version 1 has a fixed capacity (growing: D-2026-12-20-08); the store counts against
     `rjc.native.memoryBudgetBytes` (64 MB unless set).
 
 ## Steps
@@ -39,10 +39,10 @@ holds (D-2026-12-20-01). Implemented so far: "Already there" and the ticked step
    neither read nor written.
 3. [x] `SharedStore` with IDs over either layout (D-2026-12-20-03): spawn, read, destroy, close; randomized model test against a map;
    stale, foreign, reused and exhausted IDs; also on Java 8.
-   Left: ids that native code resolves, for elements that refer to others; growing.
+   Growing followed in D-2026-12-20-08, ids that native code resolves, for elements that refer to others, in D-2026-12-20-09.
 4. [x] `@Columnar` classes with instance methods (D-2026-12-20-04), with negative tests for aliases, escapes and structural changes.
-   Left: operations on a pair of elements. Also left from step 2: a read-only view of columns for many threads.
-5. [ ] Particle demo, then parallel scans over `split` parts.
+   Operations on a pair of elements followed in D-2026-12-20-07. A read-only view of columns for many threads followed in D-2026-12-20-10.
+5. [x] Particle demo with parallel scans (D-2026-12-20-05): `examples/native-jar/demo/nativejar/sparks`.
 
 Later, each only with a measurement: dirty tracking, hot and cold fields, loop fusion, blocked layouts. A spatial
 grid is a library on top, not compiler work.

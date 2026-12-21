@@ -138,9 +138,9 @@ Marks: see [INDEX](INDEX.md#marks).
 
 - [ ] R m B14 P05 P17 `get_mut(self) -> &'a mut T` — methods of the primitive type reference have no rule yet
 - [ ] R m B14 P05 P17 `get_ref(self) -> &'a T` — methods of the primitive type reference have no rule yet
-- [ ] R m B14 P05 `into_ref(self) -> Pin<&'a T>` — methods of the primitive type reference have no rule yet; Pin: no Java class is tagged for this Rust type
-- [ ] R m B14 `static_mut(r: &'static mut T) -> Pin<&'static mut T>` — methods of the primitive type reference have no rule yet; Pin: no Java class is tagged for this Rust type
-- [ ] R m B14 `static_ref(r: &'static T) -> Pin<&'static T>` — methods of the primitive type reference have no rule yet; Pin: no Java class is tagged for this Rust type
+- [ ] R m B14 P05 `into_ref(self) -> Pin<&'a T>` — methods of the primitive type reference have no rule yet
+- [ ] R m B14 `static_mut(r: &'static mut T) -> Pin<&'static mut T>` — methods of the primitive type reference have no rule yet
+- [ ] R m B14 `static_ref(r: &'static T) -> Pin<&'static T>` — methods of the primitive type reference have no rule yet
 - [?] U l B01 3: get_unchecked_mut map_unchecked map_unchecked_mut
 
 ### `slice` — 110 done, 8 open, 12 unsafe

@@ -6,7 +6,8 @@ package dev.rjc.runtime.bridge;
  * again. An id of one store is refused by every other store.
  *
  * <p>Two ids are equal if they name the same element. An id does not keep its store in memory. It
- * means nothing outside this run of the program: save an identifier of your own instead.
+ * means nothing outside this run of the program: save an identifier of your own instead. An element refers to
+ * another one by its {@link SharedStore#key}.
  */
 public final class Id<T> {
     /** Which store: an object that only this store has. */
