@@ -18,8 +18,8 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 ## Totals
 
 - Rust 1.94.1 functions: 19898. Done 3598, open 757, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
-- Stable on every target: 4196. With a Java signature today: 3452; of those native-ready 3124, done 3007.
-- Trait methods per type: 6910 done, 1830 none on purpose, 1947 open ([traits](traits.md)).
+- Stable on every target: 4196. With a Java signature today: 3472; of those native-ready 3144, done 3023.
+- Trait methods per type: 6913 done, 1830 none on purpose, 1944 open ([traits](traits.md)).
 
 ## Order: rules that unlock most
 
@@ -27,8 +27,8 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 - [ ] B02* raw pointers: blocks 151, unlocks 118 + raw pointers: many rows are as_ptr/from_raw pairs; a Java form may be an opaque handle with no arithmetic, never a long address.
 - [ ] B04 associated types (the implementor fixes them): blocks 101, unlocks 90 + associated types: as_deref of Option/Result needs Deref targets (String to str, Vec to slice); one rule in rust_signature.
 - [ ] B06 methods of the primitive type pointer: blocks 78, unlocks 76
-- [ ] B03 a Java class for a Rust type: blocks 87, unlocks 75 + a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
-- [ ] B05 methods of the primitive type slice: blocks 131, unlocks 77 + methods of slice: rows the slice generator does not reach yet; check generate_slice NOT_NATIVE first.
+- [ ] B05 methods of the primitive type slice: blocks 131, unlocks 70 + methods of slice: rows the slice generator does not reach yet; check generate_slice NOT_NATIVE first.
+- [ ] B03 a Java class for a Rust type: blocks 67, unlocks 62 + a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
 - [ ] B07 slices and arrays of non-primitives: blocks 92, unlocks 59
 - [ ] B08 const generic parameters: blocks 37, unlocks 32
 - [ ] B09 &mut to a primitive: blocks 24, unlocks 21

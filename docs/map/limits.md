@@ -3,10 +3,13 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-62 leads from 59 decisions.
+65 leads from 61 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-21-01 (Generic maps: `HashMap<K, V>` and `BTreeMap<K, V>` of any key) Limits: JVM only. As in the maps with primitive keys, `clear`, `retain`, `append` and replacing a value do not end the values they drop, where Rust does (an `Rc` in them keeps its count); `Mem.drop` of the whole collection does. Not here: `try_reserve` of the HashMap, other hashers, `get_disjoint_mut`.
+- [ ] L D-2026-12-20-14 (Generic sets: `HashSet<T>` and `BTreeSet<T>` of any element) Not here: `try_reserve` (its error reports Rust's layout, which needs the element's size), `with_hasher` and the other hashers, `extract_if` and `range` of the generic forms.
+- [ ] L D-2026-12-20-14 (Generic sets: `HashSet<T>` and `BTreeSet<T>` of any element) Limits: JVM only.
 - [ ] L D-2026-12-20-13 (MaybeUninit, Waker and Context, and Cow by rule) Limits: JVM only, no native forms. `Cow::into_owned` and `to_mut` wait on associated types (B04).
 - [ ] L D-2026-12-20-12 (`Pin`: the pointer with Rust's functions, since every Java value is Unpin) Not here: the five unsafe functions (`new_unchecked`, `get_unchecked_mut`, `map_unchecked`...), declared missing in the class's tag.
 - [ ] L D-2026-12-20-12 (`Pin`: the pointer with Rust's functions, since every Java value is Unpin) Limits: JVM only; native code that calls them fails the build. `Pin::as_deref_mut` and receivers `self: Pin<&mut Self>` (B11) wait.

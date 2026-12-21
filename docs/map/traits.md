@@ -2,7 +2,7 @@
 
 # Trait methods per type
 
-1947 pairs of a type and a trait method that native code could call but Java has no method for yet. 1830 have none on purpose.
+1944 pairs of a type and a trait method that native code could call but Java has no method for yet. 1830 have none on purpose.
 
 Marks: see [INDEX](INDEX.md#marks).
 
@@ -706,13 +706,12 @@ Methods: default
 - [ ] `std::sync::OnceLock` 1: default
 - [ ] `std::sync::RwLock` 1: default
 
-## `core::cmp::Ord` — 80 in 22 types
+## `core::cmp::Ord` — 77 in 21 types
 
 Methods: clamp cmp max min
 
 - [ ] `alloc::borrow::Cow` 4: ALL
 - [ ] `alloc::boxed::Box` 3: clamp max min
-- [ ] `alloc::collections::BTreeMap` 3: clamp max min
 - [ ] `alloc::rc::Rc` 3: clamp max min
 - [ ] `alloc::sync::Arc` 3: clamp max min
 - [ ] `bool` 4: ALL

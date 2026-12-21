@@ -11,11 +11,11 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 6316 | provided | has a Java counterpart (@Rust) |
+| 6328 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7212 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7200 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
 | 1474 | open | stable, safe, on every target, no Java counterpart yet |
@@ -429,6 +429,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::boxed::Box<dyn Any + Send + Sync, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | adapted: a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument |
 | `alloc::boxed::Box<dyn Any + Send, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | adapted: a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument |
 | `alloc::boxed::Box<dyn Any, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | adapted: a Box of Object is Rust's Box<dyn Any>, and the class of the Java value is the type argument |
+| `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.BTreeMap` |  |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
@@ -439,6 +440,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.BTreeMap.append` | adapted: the other map has the same key and value types: this class with V |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.append` | part: BTreeMap<i16>; adapted: the other map has the same key and value types: this class with V |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.append` | part: BTreeMap<i32>; adapted: the other map has the same key and value types: this class with V |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.append` | part: BTreeMap<i64>; adapted: the other map has the same key and value types: this class with V |
@@ -449,6 +451,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.append` | part: BTreeMap<u64>; adapted: the other map has the same key and value types: this class with V |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.append` | part: BTreeMap<u8>; adapted: the other map has the same key and value types: this class with V |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.append` | part: BTreeMap<usize>; adapted: the other map has the same key and value types: this class with V |
+| `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.BTreeMap.clear` |  |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.clear` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.clear` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.clear` | part: BTreeMap<i64> |
@@ -459,6 +462,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.clear` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.clear` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.clear` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.BTreeMap.containsKey` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.containsKey` | part: BTreeMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.containsKey` | part: BTreeMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.containsKey` | part: BTreeMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -469,6 +473,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.containsKey` | part: BTreeMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.containsKey` | part: BTreeMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.containsKey` | part: BTreeMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.BTreeMap.entry` |  |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.entry` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.entry` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.entry` | part: BTreeMap<i64> |
@@ -479,6 +484,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.entry` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.entry` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.entry` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMap.extractIf` | adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the key and value only: the range, closure and allocator types are not part of the Java type |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.extractIf` | part: BTreeMap<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.extractIf` | part: BTreeMap<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.extractIf` | part: BTreeMap<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
@@ -489,6 +495,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.extractIf` | part: BTreeMap<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.extractIf` | part: BTreeMap<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.extractIf` | part: BTreeMap<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.BTreeMap.firstEntry` |  |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.firstEntry` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.firstEntry` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.firstEntry` | part: BTreeMap<i64> |
@@ -499,6 +506,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.firstEntry` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.firstEntry` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.firstEntry` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.BTreeMap.firstKeyValue` |  |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.firstKeyValue` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.firstKeyValue` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.firstKeyValue` | part: BTreeMap<i64> |
@@ -509,6 +517,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.firstKeyValue` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.firstKeyValue` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.firstKeyValue` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.BTreeMap.get` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.get` | part: BTreeMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.get` | part: BTreeMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.get` | part: BTreeMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -519,6 +528,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.get` | part: BTreeMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.get` | part: BTreeMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.get` | part: BTreeMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.BTreeMap.getKeyValue` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.getKeyValue` | part: BTreeMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.getKeyValue` | part: BTreeMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.getKeyValue` | part: BTreeMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -529,6 +539,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.getKeyValue` | part: BTreeMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.getKeyValue` | part: BTreeMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.getKeyValue` | part: BTreeMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.BTreeMap.getMut` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.getMut` | part: BTreeMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.getMut` | part: BTreeMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.getMut` | part: BTreeMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
@@ -539,6 +550,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.getMut` | part: BTreeMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.getMut` | part: BTreeMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.getMut` | part: BTreeMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.BTreeMap.insert` |  |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.insert` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.insert` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.insert` | part: BTreeMap<i64> |
@@ -549,6 +561,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.insert` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.insert` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.insert` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.BTreeMap.intoKeys` | adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.intoKeys` | part: BTreeMap<i16>; adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.intoKeys` | part: BTreeMap<i32>; adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.intoKeys` | part: BTreeMap<i64>; adapted: Rust moves the map; here it is left empty |
@@ -559,6 +572,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.intoKeys` | part: BTreeMap<u64>; adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.intoKeys` | part: BTreeMap<u8>; adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.intoKeys` | part: BTreeMap<usize>; adapted: Rust moves the map; here it is left empty |
+| `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.BTreeMap.intoValues` | adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.intoValues` | part: BTreeMap<i16>; adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.intoValues` | part: BTreeMap<i32>; adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.intoValues` | part: BTreeMap<i64>; adapted: Rust moves the map; here it is left empty |
@@ -569,6 +583,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.intoValues` | part: BTreeMap<u64>; adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.intoValues` | part: BTreeMap<u8>; adapted: Rust moves the map; here it is left empty |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.intoValues` | part: BTreeMap<usize>; adapted: Rust moves the map; here it is left empty |
+| `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.BTreeMap.isEmpty` |  |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.isEmpty` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.isEmpty` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.isEmpty` | part: BTreeMap<i64> |
@@ -579,6 +594,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.isEmpty` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.isEmpty` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.isEmpty` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.BTreeMap.iter` |  |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.iter` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.iter` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.iter` | part: BTreeMap<i64> |
@@ -589,6 +605,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.iter` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.iter` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.iter` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.BTreeMap.iterMut` |  |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.iterMut` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.iterMut` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.iterMut` | part: BTreeMap<i64> |
@@ -599,6 +616,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.iterMut` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.iterMut` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.iterMut` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.BTreeMap.keys` |  |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.keys` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.keys` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.keys` | part: BTreeMap<i64> |
@@ -609,6 +627,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.keys` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.keys` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.keys` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.BTreeMap.lastEntry` |  |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.lastEntry` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.lastEntry` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.lastEntry` | part: BTreeMap<i64> |
@@ -619,6 +638,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.lastEntry` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.lastEntry` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.lastEntry` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.BTreeMap.lastKeyValue` |  |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.lastKeyValue` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.lastKeyValue` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.lastKeyValue` | part: BTreeMap<i64> |
@@ -629,6 +649,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.lastKeyValue` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.lastKeyValue` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.lastKeyValue` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.BTreeMap.len` |  |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.len` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.len` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.len` | part: BTreeMap<i64> |
@@ -639,6 +660,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.len` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.len` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.len` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.BTreeMap.BTreeMap` |  |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.BTreeMapI16` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.BTreeMapI32` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.BTreeMapI64` | part: BTreeMap<i64> |
@@ -649,6 +671,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.BTreeMapU64` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.BTreeMapU8` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.BTreeMapUSize` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.BTreeMap.popFirst` |  |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.popFirst` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.popFirst` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.popFirst` | part: BTreeMap<i64> |
@@ -659,6 +682,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.popFirst` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.popFirst` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.popFirst` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.BTreeMap.popLast` |  |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.popLast` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.popLast` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.popLast` | part: BTreeMap<i64> |
@@ -669,6 +693,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.popLast` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.popLast` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.popLast` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.BTreeMap.range` | adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.range` | part: BTreeMap<i16>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.range` | part: BTreeMap<i32>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.range` | part: BTreeMap<i64>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
@@ -679,6 +704,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.range` | part: BTreeMap<u64>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.range` | part: BTreeMap<u8>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.range` | part: BTreeMap<usize>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
+| `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.BTreeMap.rangeMut` | adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.rangeMut` | part: BTreeMap<i16>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.rangeMut` | part: BTreeMap<i32>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.rangeMut` | part: BTreeMap<i64>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
@@ -689,6 +715,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.rangeMut` | part: BTreeMap<u64>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.rangeMut` | part: BTreeMap<u8>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.rangeMut` | part: BTreeMap<usize>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
+| `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.BTreeMap.remove` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.remove` | part: BTreeMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.remove` | part: BTreeMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.remove` | part: BTreeMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -699,6 +726,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.remove` | part: BTreeMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.remove` | part: BTreeMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.remove` | part: BTreeMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.BTreeMap.removeEntry` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.removeEntry` | part: BTreeMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.removeEntry` | part: BTreeMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.removeEntry` | part: BTreeMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -709,6 +737,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.removeEntry` | part: BTreeMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.removeEntry` | part: BTreeMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.removeEntry` | part: BTreeMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.BTreeMap.retain` | adapted: the &mut V is a Place over the value |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.retain` | part: BTreeMap<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.retain` | part: BTreeMap<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.retain` | part: BTreeMap<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
@@ -719,6 +748,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.retain` | part: BTreeMap<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.retain` | part: BTreeMap<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.retain` | part: BTreeMap<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.BTreeMap.splitOff` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.splitOff` | part: BTreeMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.splitOff` | part: BTreeMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.splitOff` | part: BTreeMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -729,6 +759,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.splitOff` | part: BTreeMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.splitOff` | part: BTreeMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.splitOff` | part: BTreeMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.BTreeMap.values` |  |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.values` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.values` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.values` | part: BTreeMap<i64> |
@@ -739,6 +770,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.values` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.values` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.values` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.BTreeMap.valuesMut` |  |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.valuesMut` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.valuesMut` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.valuesMut` | part: BTreeMap<i64> |
@@ -749,6 +781,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.valuesMut` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.valuesMut` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.valuesMut` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeSet` | `dev.rjc.rust.alloc.collections.BTreeSet` |  |
 | `alloc::collections::BTreeSet` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
@@ -759,6 +792,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.BTreeSet.append` |  |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.append` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.append` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.append` | part: BTreeSet<i64> |
@@ -769,6 +803,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.append` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.append` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.append` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.BTreeSet.clear` |  |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clear` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clear` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clear` | part: BTreeSet<i64> |
@@ -779,6 +814,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.clear` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.clear` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.clear` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.BTreeSet.contains` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.contains` | part: BTreeSet<i16>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.contains` | part: BTreeSet<i32>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.contains` | part: BTreeSet<i64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
@@ -789,6 +825,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.contains` | part: BTreeSet<u64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.contains` | part: BTreeSet<u8>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.contains` | part: BTreeSet<usize>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.BTreeSet.difference` | adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.difference` | part: BTreeSet<i16>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.difference` | part: BTreeSet<i32>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.difference` | part: BTreeSet<i64>; adapted: the other set is a BTreeSet of the same element type: this class |
@@ -809,6 +846,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.extractIf` | part: BTreeSet<u64>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.extractIf` | part: BTreeSet<u8>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.extractIf` | part: BTreeSet<usize>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.BTreeSet.first` |  |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.first` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.first` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.first` | part: BTreeSet<i64> |
@@ -819,6 +857,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.first` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.first` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.first` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.BTreeSet.get` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.get` | part: BTreeSet<i16>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.get` | part: BTreeSet<i32>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.get` | part: BTreeSet<i64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
@@ -829,6 +868,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.get` | part: BTreeSet<u64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.get` | part: BTreeSet<u8>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.get` | part: BTreeSet<usize>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
+| `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.BTreeSet.insert` |  |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.insert` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.insert` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.insert` | part: BTreeSet<i64> |
@@ -839,6 +879,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.insert` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.insert` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.insert` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.BTreeSet.intersection` | adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.intersection` | part: BTreeSet<i16>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.intersection` | part: BTreeSet<i32>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.intersection` | part: BTreeSet<i64>; adapted: the other set is a BTreeSet of the same element type: this class |
@@ -849,6 +890,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.intersection` | part: BTreeSet<u64>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.intersection` | part: BTreeSet<u8>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.intersection` | part: BTreeSet<usize>; adapted: the other set is a BTreeSet of the same element type: this class |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.BTreeSet.isDisjoint` | adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isDisjoint` | part: BTreeSet<i16>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isDisjoint` | part: BTreeSet<i32>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isDisjoint` | part: BTreeSet<i64>; adapted: the other set is a BTreeSet of the same element type: this class |
@@ -859,6 +901,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isDisjoint` | part: BTreeSet<u64>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isDisjoint` | part: BTreeSet<u8>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isDisjoint` | part: BTreeSet<usize>; adapted: the other set is a BTreeSet of the same element type: this class |
+| `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.BTreeSet.isEmpty` |  |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isEmpty` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isEmpty` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isEmpty` | part: BTreeSet<i64> |
@@ -869,6 +912,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isEmpty` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isEmpty` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isEmpty` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.BTreeSet.isSubset` | adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isSubset` | part: BTreeSet<i16>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isSubset` | part: BTreeSet<i32>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isSubset` | part: BTreeSet<i64>; adapted: the other set is a BTreeSet of the same element type: this class |
@@ -879,6 +923,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isSubset` | part: BTreeSet<u64>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isSubset` | part: BTreeSet<u8>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isSubset` | part: BTreeSet<usize>; adapted: the other set is a BTreeSet of the same element type: this class |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.BTreeSet.isSuperset` | adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isSuperset` | part: BTreeSet<i16>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isSuperset` | part: BTreeSet<i32>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isSuperset` | part: BTreeSet<i64>; adapted: the other set is a BTreeSet of the same element type: this class |
@@ -889,6 +934,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isSuperset` | part: BTreeSet<u64>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isSuperset` | part: BTreeSet<u8>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isSuperset` | part: BTreeSet<usize>; adapted: the other set is a BTreeSet of the same element type: this class |
+| `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.BTreeSet.iter` |  |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.iter` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.iter` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.iter` | part: BTreeSet<i64> |
@@ -899,6 +945,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.iter` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.iter` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.iter` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.BTreeSet.last` |  |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.last` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.last` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.last` | part: BTreeSet<i64> |
@@ -909,6 +956,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.last` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.last` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.last` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.BTreeSet.len` |  |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.len` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.len` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.len` | part: BTreeSet<i64> |
@@ -919,6 +967,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.len` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.len` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.len` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.BTreeSet.BTreeSet` |  |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.BTreeSetI16` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.BTreeSetI32` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.BTreeSetI64` | part: BTreeSet<i64> |
@@ -929,6 +978,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.BTreeSetU64` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.BTreeSetU8` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.BTreeSetUSize` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.BTreeSet.popFirst` |  |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.popFirst` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.popFirst` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.popFirst` | part: BTreeSet<i64> |
@@ -939,6 +989,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.popFirst` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.popFirst` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.popFirst` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::pop_last` | `dev.rjc.rust.alloc.collections.BTreeSet.popLast` |  |
 | `alloc::collections::BTreeSet::pop_last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.popLast` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::pop_last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.popLast` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::pop_last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.popLast` | part: BTreeSet<i64> |
@@ -959,6 +1010,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::range` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.range` | part: BTreeSet<u64>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeSet::range` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.range` | part: BTreeSet<u8>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
 | `alloc::collections::BTreeSet::range` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.range` | part: BTreeSet<usize>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one |
+| `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.BTreeSet.remove` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.remove` | part: BTreeSet<i16>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.remove` | part: BTreeSet<i32>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.remove` | part: BTreeSet<i64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
@@ -969,6 +1021,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.remove` | part: BTreeSet<u64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.remove` | part: BTreeSet<u8>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.remove` | part: BTreeSet<usize>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
+| `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.BTreeSet.replace` |  |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.replace` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.replace` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.replace` | part: BTreeSet<i64> |
@@ -979,6 +1032,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.replace` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.replace` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.replace` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.BTreeSet.retain` |  |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.retain` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.retain` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.retain` | part: BTreeSet<i64> |
@@ -989,6 +1043,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.retain` | part: BTreeSet<u64> |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.retain` | part: BTreeSet<u8> |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.retain` | part: BTreeSet<usize> |
+| `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.BTreeSet.splitOff` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.splitOff` | part: BTreeSet<i16>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.splitOff` | part: BTreeSet<i32>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.splitOff` | part: BTreeSet<i64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
@@ -999,6 +1054,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.splitOff` | part: BTreeSet<u64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.splitOff` | part: BTreeSet<u8>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.splitOff` | part: BTreeSet<usize>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.BTreeSet.symmetricDifference` | adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.symmetricDifference` | part: BTreeSet<i16>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.symmetricDifference` | part: BTreeSet<i32>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.symmetricDifference` | part: BTreeSet<i64>; adapted: the other set is a BTreeSet of the same element type: this class |
@@ -1009,6 +1065,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.symmetricDifference` | part: BTreeSet<u64>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.symmetricDifference` | part: BTreeSet<u8>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.symmetricDifference` | part: BTreeSet<usize>; adapted: the other set is a BTreeSet of the same element type: this class |
+| `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.BTreeSet.take` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.take` | part: BTreeSet<i16>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.take` | part: BTreeSet<i32>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.take` | part: BTreeSet<i64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
@@ -1019,6 +1076,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.take` | part: BTreeSet<u64>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.take` | part: BTreeSet<u8>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.take` | part: BTreeSet<usize>; adapted: Rust takes any borrowed form Q of the element; here the element type itself |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.BTreeSet.union` | adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.union` | part: BTreeSet<i16>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.union` | part: BTreeSet<i32>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.union` | part: BTreeSet<i64>; adapted: the other set is a BTreeSet of the same element type: this class |
@@ -3129,6 +3187,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.clone` | part: Wrapping<usize> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.iter.adapters.Zip.clone` | part: Zip; adapted: a lambda is shared by the two, where Rust copies the closure |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.boxed.Box.clone` | part: alloc::boxed::Box; adapted: T: Clone is the clone of a library value; a class of the program has none |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.BTreeMap.clone` | part: alloc::collections::BTreeMap |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.BTreeSet.clone` | part: alloc::collections::BTreeSet |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.ffi.CString.clone` | part: alloc::ffi::CString |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.Rc.clone` | part: alloc::rc::Rc |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.rc.RcWeak.clone` | part: alloc::rc::Weak |
@@ -3158,6 +3218,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I64.clone` | part: i64 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I8.clone` | part: i8 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.ISize.clone` | part: isize |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.HashMap.clone` | part: std::collections::HashMap; adapted: the copy keeps the capacity, as Rust 1.94's |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.HashSet.clone` | part: std::collections::HashSet; adapted: the copy keeps the capacity, as Rust 1.94's |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.ffi.OsString.clone` | part: std::ffi::OsString |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.Metadata.clone` | part: std::fs::Metadata |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.fs.OpenOptions.clone` | part: std::fs::OpenOptions |
@@ -3265,6 +3327,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingU64.clamp` | part: Wrapping<u64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.clamp` | part: Wrapping<u8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.clamp` | part: Wrapping<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.BTreeMap.clamp` | part: alloc::collections::BTreeMap |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.BTreeSet.clamp` | part: alloc::collections::BTreeSet |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.ffi.CString.clamp` | part: alloc::ffi::CString |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.cmp.Ordering.clamp` | part: core::cmp::Ordering |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.net.IpAddr.clamp` | part: core::net::IpAddr |
@@ -3386,6 +3450,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.cmp` | part: Wrapping<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.cmp` | part: Wrapping<usize> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.boxed.Box.cmp` | part: alloc::boxed::Box |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.BTreeMap.cmp` | part: alloc::collections::BTreeMap |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.BTreeSet.cmp` | part: alloc::collections::BTreeSet |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.ffi.CString.cmp` | part: alloc::ffi::CString |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.rc.Rc.cmp` | part: alloc::rc::Rc |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.sync.Arc.cmp` | part: alloc::sync::Arc |
@@ -3503,6 +3569,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingU64.max` | part: Wrapping<u64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingU8.max` | part: Wrapping<u8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.max` | part: Wrapping<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.BTreeMap.max` | part: alloc::collections::BTreeMap |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.BTreeSet.max` | part: alloc::collections::BTreeSet |
 | `core::cmp::Ord::max` | `dev.rjc.rust.alloc.ffi.CString.max` | part: alloc::ffi::CString |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | part: core::cmp::Ordering |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.net.IpAddr.max` | part: core::net::IpAddr |
@@ -3613,6 +3681,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingU64.min` | part: Wrapping<u64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingU8.min` | part: Wrapping<u8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.min` | part: Wrapping<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.BTreeMap.min` | part: alloc::collections::BTreeMap |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.BTreeSet.min` | part: alloc::collections::BTreeSet |
 | `core::cmp::Ord::min` | `dev.rjc.rust.alloc.ffi.CString.min` | part: alloc::ffi::CString |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.cmp.Ordering.min` | part: core::cmp::Ordering |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.net.IpAddr.min` | part: core::net::IpAddr |
@@ -3817,6 +3887,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.wrapping.WrappingU8.eq` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.eq` | part: Wrapping<usize> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.boxed.Box.eq` | part: alloc::boxed::Box |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.BTreeMap.eq` | part: alloc::collections::BTreeMap; adapted: Rust compares with any type whose entries compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.BTreeSet.eq` | part: alloc::collections::BTreeSet; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.ffi.CString.eq` | part: alloc::ffi::CString |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.rc.Rc.eq` | part: alloc::rc::Rc |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.sync.Arc.eq` | part: alloc::sync::Arc |
@@ -3853,6 +3925,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I64.eq` | part: i64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I8.eq` | part: i8 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.ISize.eq` | part: isize |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.HashMap.eq` | part: std::collections::HashMap; adapted: Rust compares with any type whose entries compare; here with the same type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.HashSet.eq` | part: std::collections::HashSet; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.env.VarError.eq` | part: std::env::VarError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.ffi.OsStr.eq` | part: std::ffi::OsStr |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.ffi.OsString.eq` | part: std::ffi::OsString |
@@ -4047,6 +4121,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.wrapping.WrappingU8.ne` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.ne` | part: Wrapping<usize> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.boxed.Box.ne` | part: alloc::boxed::Box |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.BTreeMap.ne` | part: alloc::collections::BTreeMap; adapted: Rust compares with any type whose entries compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.BTreeSet.ne` | part: alloc::collections::BTreeSet; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.ffi.CString.ne` | part: alloc::ffi::CString |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.rc.Rc.ne` | part: alloc::rc::Rc |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.sync.Arc.ne` | part: alloc::sync::Arc |
@@ -4082,6 +4158,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I64.ne` | part: i64 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I8.ne` | part: i8 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.ISize.ne` | part: isize |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.HashMap.ne` | part: std::collections::HashMap; adapted: Rust compares with any type whose entries compare; here with the same type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.HashSet.ne` | part: std::collections::HashSet; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.env.VarError.ne` | part: std::env::VarError |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.ffi.OsStr.ne` | part: std::ffi::OsStr |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.ffi.OsString.ne` | part: std::ffi::OsString |
@@ -4211,6 +4289,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingU8.ge` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.ge` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.boxed.Box.ge` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.BTreeMap.ge` | part: alloc::collections::BTreeMap |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.BTreeSet.ge` | part: alloc::collections::BTreeSet |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.ffi.CString.ge` | part: alloc::ffi::CString |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.rc.Rc.ge` | part: alloc::rc::Rc |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.sync.Arc.ge` | part: alloc::sync::Arc |
@@ -4345,6 +4425,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingU8.gt` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.gt` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.boxed.Box.gt` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.BTreeMap.gt` | part: alloc::collections::BTreeMap |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.BTreeSet.gt` | part: alloc::collections::BTreeSet |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.ffi.CString.gt` | part: alloc::ffi::CString |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.rc.Rc.gt` | part: alloc::rc::Rc |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.sync.Arc.gt` | part: alloc::sync::Arc |
@@ -4479,6 +4561,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingU8.le` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.le` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.boxed.Box.le` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.BTreeMap.le` | part: alloc::collections::BTreeMap |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.BTreeSet.le` | part: alloc::collections::BTreeSet |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.ffi.CString.le` | part: alloc::ffi::CString |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.rc.Rc.le` | part: alloc::rc::Rc |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.sync.Arc.le` | part: alloc::sync::Arc |
@@ -4613,6 +4697,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingU8.lt` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.lt` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.boxed.Box.lt` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.BTreeMap.lt` | part: alloc::collections::BTreeMap |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.BTreeSet.lt` | part: alloc::collections::BTreeSet |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.ffi.CString.lt` | part: alloc::ffi::CString |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.rc.Rc.lt` | part: alloc::rc::Rc |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.sync.Arc.lt` | part: alloc::sync::Arc |
@@ -4747,6 +4833,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingU8.partialCmp` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.partialCmp` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.boxed.Box.partialCmp` | part: alloc::boxed::Box |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.BTreeMap.partialCmp` | part: alloc::collections::BTreeMap |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.BTreeSet.partialCmp` | part: alloc::collections::BTreeSet |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.ffi.CString.partialCmp` | part: alloc::ffi::CString |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.rc.Rc.partialCmp` | part: alloc::rc::Rc |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.sync.Arc.partialCmp` | part: alloc::sync::Arc |
@@ -5144,6 +5232,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.core.num.wrapping.WrappingU64.default_` | part: Wrapping<u64> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.wrapping.WrappingU8.default_` | part: Wrapping<u8> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.wrapping.WrappingUSize.default_` | part: Wrapping<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.BTreeMap.default_` | part: alloc::collections::BTreeMap |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.BTreeSet.default_` | part: alloc::collections::BTreeSet |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.ffi.CString.default_` | part: alloc::ffi::CString |
 | `core::default::Default::default` | `dev.rjc.rust.core.time.Duration.default_` | part: core::time::Duration |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.F32.default_` | part: f32 |
@@ -5154,6 +5244,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.I64.default_` | part: i64 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.I8.default_` | part: i8 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.ISize.default_` | part: isize |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.HashMap.default_` | part: std::collections::HashMap; adapted: RandomState is the only hasher |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.HashSet.default_` | part: std::collections::HashSet; adapted: RandomState is the only hasher |
 | `core::default::Default::default` | `dev.rjc.rust.std.hash.DefaultHasher.default_` | part: std::hash::DefaultHasher |
 | `core::default::Default::default` | `dev.rjc.rust.std.hash.RandomState.default_` | part: std::hash::RandomState |
 | `core::default::Default::default` | `dev.rjc.rust.std.process.ExitCode.default_` | part: std::process::ExitCode |
@@ -5743,6 +5835,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU64.intoIter` | part: VecDeque<u64>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeU8.intoIter` | part: VecDeque<u8>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeUSize.intoIter` | part: VecDeque<usize>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BTreeMap.intoIter` | part: alloc::collections::BTreeMap; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BTreeSet.intoIter` | part: alloc::collections::BTreeSet; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.HashMap.intoIter` | part: std::collections::HashMap; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.HashSet.intoIter` | part: std::collections::HashSet; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.sync.mpsc.Receiver.intoIter` | part: std::sync::mpsc::Receiver; adapted: Java has no associated type: the item type is the type parameter T |
 | `core::iter::Iterator` | `dev.rjc.rust.core.iter.Iterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Iterator::Item` | `dev.rjc.rust.core.iter.Iterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -9683,6 +9779,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::wrapping_sub` | `dev.rjc.rust.primitive.I8.wrappingSub` |  |
 | `i8::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I8.wrappingSubUnsigned` |  |
 | `impl core::clone::Clone for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.BTreeMap` |  |
 | `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
 | `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
 | `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
@@ -9693,6 +9790,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
 | `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
 | `impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.BTreeSet` |  |
 | `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
 | `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
 | `impl core::clone::Clone for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
@@ -9909,6 +10007,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::clone::Clone for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::clone::Clone for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::clone::Clone for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMap` |  |
+| `impl core::clone::Clone for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSet` |  |
 | `impl core::clone::Clone for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::clone::Clone for std::fs::FileTimes` | `dev.rjc.rust.std.fs.FileTimes` |  |
 | `impl core::clone::Clone for std::fs::FileType` | `dev.rjc.rust.std.fs.FileType` |  |
@@ -9951,6 +10051,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::clone::Clone for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::cmp::Eq for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::cmp::Eq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.BTreeMap` |  |
+| `impl core::cmp::Eq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.BTreeSet` |  |
 | `impl core::cmp::Eq for alloc::ffi::CString` | `dev.rjc.rust.alloc.ffi.CString` |  |
 | `impl core::cmp::Eq for alloc::rc::Rc<T, A>` | `dev.rjc.rust.alloc.rc.Rc` |  |
 | `impl core::cmp::Eq for alloc::sync::Arc<T, A>` | `dev.rjc.rust.alloc.sync.Arc` |  |
@@ -9974,6 +10076,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::cmp::Eq for core::pin::Pin<Ptr>` | `dev.rjc.rust.core.pin.Pin` |  |
 | `impl core::cmp::Eq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
+| `impl core::cmp::Eq for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMap` |  |
+| `impl core::cmp::Eq for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSet` |  |
 | `impl core::cmp::Eq for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
 | `impl core::cmp::Eq for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
 | `impl core::cmp::Eq for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
@@ -10003,6 +10107,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for std::time::Instant` | `dev.rjc.rust.std.time.Instant` |  |
 | `impl core::cmp::Eq for std::time::SystemTime` | `dev.rjc.rust.std.time.SystemTime` |  |
 | `impl core::cmp::Ord for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.BTreeMap` |  |
 | `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
 | `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
 | `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
@@ -10013,6 +10118,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
 | `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
 | `impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.BTreeSet` |  |
 | `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
 | `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
 | `impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
@@ -10128,6 +10234,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Ord for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::cmp::Ord for usize` | `dev.rjc.rust.primitive.USize` |  |
 | `impl core::cmp::PartialEq for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.BTreeMap` |  |
 | `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
 | `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
 | `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
@@ -10138,6 +10245,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
 | `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
 | `impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.BTreeSet` |  |
 | `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
 | `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
 | `impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
@@ -10266,6 +10374,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::PartialEq for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::PartialEq for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::PartialEq for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMap` |  |
+| `impl core::cmp::PartialEq for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSet` |  |
 | `impl core::cmp::PartialEq for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
 | `impl core::cmp::PartialEq for std::ffi::OsStr` | `dev.rjc.rust.std.ffi.OsStr` |  |
 | `impl core::cmp::PartialEq for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
@@ -10344,6 +10454,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq<str> for std::path::Path` | `dev.rjc.rust.std.path.Path` |  |
 | `impl core::cmp::PartialEq<str> for std::path::PathBuf` | `dev.rjc.rust.std.path.PathBuf` |  |
 | `impl core::cmp::PartialOrd for alloc::boxed::Box<T, A>` | `dev.rjc.rust.alloc.boxed.Box` |  |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.BTreeMap` |  |
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
@@ -10354,6 +10465,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.BTreeSet` |  |
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
 | `impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
@@ -10697,6 +10809,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::convert::TryFrom<usize> for u32` | `dev.rjc.rust.primitive.U32` |  |
 | `impl core::convert::TryFrom<usize> for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::convert::TryFrom<usize> for u8` | `dev.rjc.rust.primitive.U8` |  |
+| `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.BTreeMap` |  |
 | `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
 | `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
 | `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
@@ -10707,6 +10820,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
 | `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
 | `impl core::default::Default for alloc::collections::BTreeMap<K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.BTreeSet` |  |
 | `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
 | `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
 | `impl core::default::Default for alloc::collections::BTreeSet<T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
@@ -10808,6 +10922,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::default::Default for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::default::Default for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::default::Default for std::collections::HashMap<K, V, S>` | `dev.rjc.rust.std.collections.HashMap` |  |
+| `impl core::default::Default for std::collections::HashSet<T, S>` | `dev.rjc.rust.std.collections.HashSet` |  |
 | `impl core::default::Default for std::ffi::OsString` | `dev.rjc.rust.std.ffi.OsString` |  |
 | `impl core::default::Default for std::hash::DefaultHasher` | `dev.rjc.rust.std.hash.DefaultHasher` |  |
 | `impl core::default::Default for std::hash::RandomState` | `dev.rjc.rust.std.hash.RandomState` |  |
@@ -11266,6 +11382,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::FusedIterator for std::collections::hash_set::Iter<'_, K>` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::FusedIterator for std::collections::hash_set::SymmetricDifference<'_, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::FusedIterator for std::collections::hash_set::Union<'_, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.BTreeMap` |  |
 | `impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16` | part: BTreeMap<i16> |
 | `impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32` | part: BTreeMap<i32> |
 | `impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64` | part: BTreeMap<i64> |
@@ -11276,6 +11393,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64` | part: BTreeMap<u64> |
 | `impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8` | part: BTreeMap<u8> |
 | `impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize` | part: BTreeMap<usize> |
+| `impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.BTreeSet` |  |
 | `impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16` | part: BTreeSet<i16> |
 | `impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32` | part: BTreeSet<i32> |
 | `impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64` | part: BTreeSet<i64> |
@@ -11334,6 +11452,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::IntoIterator for alloc::vec::Vec<T, A>` | `dev.rjc.rust.alloc.vec.VecUSize` | part: Vec<usize> |
 | `impl core::iter::IntoIterator for core::option::Option<T>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
 | `impl core::iter::IntoIterator for core::result::Result<T, E>` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
+| `impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMap` |  |
+| `impl core::iter::IntoIterator for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSet` |  |
 | `impl core::iter::IntoIterator for std::sync::mpsc::Receiver<T>` | `dev.rjc.rust.std.sync.mpsc.Receiver` |  |
 | `impl core::iter::Iterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -14477,6 +14597,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceMutU64.windows` | part: &mut [u64]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceMutU8.windows` | part: &mut [u8]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceMutUSize.windows` | part: &mut [usize]; adapted: the iterator is generic over the view class it yields, not the element type |
+| `std::collections::HashMap` | `dev.rjc.rust.std.collections.HashMap` |  |
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.hash_map.HashMapI16` | part: HashMap<i16> |
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.hash_map.HashMapI32` | part: HashMap<i32> |
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.hash_map.HashMapI64` | part: HashMap<i64> |
@@ -14487,6 +14608,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.hash_map.HashMapU64` | part: HashMap<u64> |
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.hash_map.HashMapU8` | part: HashMap<u8> |
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize` | part: HashMap<usize> |
+| `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.HashMap.capacity` | adapted: that of an entry of 4 bytes or more, as every Rust type a Java object stands for here |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.capacity` | part: HashMap<i16> |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.capacity` | part: HashMap<i32> |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.capacity` | part: HashMap<i64> |
@@ -14497,6 +14619,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.capacity` | part: HashMap<u64> |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.capacity` | part: HashMap<u8> |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.capacity` | part: HashMap<usize> |
+| `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.HashMap.clear` |  |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.clear` | part: HashMap<i16> |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.clear` | part: HashMap<i32> |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.clear` | part: HashMap<i64> |
@@ -14507,6 +14630,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.clear` | part: HashMap<u64> |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.clear` | part: HashMap<u8> |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.clear` | part: HashMap<usize> |
+| `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.HashMap.containsKey` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.containsKey` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.containsKey` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.containsKey` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -14517,6 +14641,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.containsKey` | part: HashMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.containsKey` | part: HashMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.containsKey` | part: HashMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.HashMap.drain` | adapted: the allocator is the global one: Drain has no allocator parameter here |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.drain` | part: HashMap<i16> |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.drain` | part: HashMap<i32> |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.drain` | part: HashMap<i64> |
@@ -14527,6 +14652,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.drain` | part: HashMap<u64> |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.drain` | part: HashMap<u8> |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.drain` | part: HashMap<usize> |
+| `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.HashMap.entry` |  |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.entry` | part: HashMap<i16> |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.entry` | part: HashMap<i32> |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.entry` | part: HashMap<i64> |
@@ -14537,6 +14663,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.entry` | part: HashMap<u64> |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.entry` | part: HashMap<u8> |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.entry` | part: HashMap<usize> |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMap.extractIf` | adapted: ExtractIf is generic in the key and value only: the closure and allocator types are not part of the Java type |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.extractIf` | part: HashMap<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.extractIf` | part: HashMap<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.extractIf` | part: HashMap<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
@@ -14547,6 +14674,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.extractIf` | part: HashMap<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.extractIf` | part: HashMap<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.extractIf` | part: HashMap<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMap.get` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.get` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.get` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.get` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -14567,6 +14695,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.getDisjointMut` | part: HashMap<u64>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
 | `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.getDisjointMut` | part: HashMap<u8>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
 | `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.getDisjointMut` | part: HashMap<usize>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.HashMap.getKeyValue` | adapted: Rust takes any borrowed form Q of the key; here the key type itself; the key the map holds, which the HashMap finds among its keys: O(n), where Rust's is a lookup |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.getKeyValue` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.getKeyValue` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.getKeyValue` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -14577,6 +14706,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.getKeyValue` | part: HashMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.getKeyValue` | part: HashMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.getKeyValue` | part: HashMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.HashMap.getMut` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.getMut` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.getMut` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.getMut` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
@@ -14587,6 +14717,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.getMut` | part: HashMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.getMut` | part: HashMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.getMut` | part: HashMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.HashMap.insert` |  |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.insert` | part: HashMap<i16> |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.insert` | part: HashMap<i32> |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.insert` | part: HashMap<i64> |
@@ -14597,6 +14728,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.insert` | part: HashMap<u64> |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.insert` | part: HashMap<u8> |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.insert` | part: HashMap<usize> |
+| `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.HashMap.intoKeys` | adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.intoKeys` | part: HashMap<i16>; adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.intoKeys` | part: HashMap<i32>; adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.intoKeys` | part: HashMap<i64>; adapted: Rust moves the map; here it is left empty |
@@ -14607,6 +14739,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.intoKeys` | part: HashMap<u64>; adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.intoKeys` | part: HashMap<u8>; adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.intoKeys` | part: HashMap<usize>; adapted: Rust moves the map; here it is left empty |
+| `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.HashMap.intoValues` | adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.intoValues` | part: HashMap<i16>; adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.intoValues` | part: HashMap<i32>; adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.intoValues` | part: HashMap<i64>; adapted: Rust moves the map; here it is left empty |
@@ -14617,6 +14750,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.intoValues` | part: HashMap<u64>; adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.intoValues` | part: HashMap<u8>; adapted: Rust moves the map; here it is left empty |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.intoValues` | part: HashMap<usize>; adapted: Rust moves the map; here it is left empty |
+| `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.HashMap.isEmpty` |  |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.isEmpty` | part: HashMap<i16> |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.isEmpty` | part: HashMap<i32> |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.isEmpty` | part: HashMap<i64> |
@@ -14627,6 +14761,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.isEmpty` | part: HashMap<u64> |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.isEmpty` | part: HashMap<u8> |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.isEmpty` | part: HashMap<usize> |
+| `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.HashMap.iter` |  |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.iter` | part: HashMap<i16> |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.iter` | part: HashMap<i32> |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.iter` | part: HashMap<i64> |
@@ -14637,6 +14772,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.iter` | part: HashMap<u64> |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.iter` | part: HashMap<u8> |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.iter` | part: HashMap<usize> |
+| `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.HashMap.iterMut` |  |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.iterMut` | part: HashMap<i16> |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.iterMut` | part: HashMap<i32> |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.iterMut` | part: HashMap<i64> |
@@ -14647,6 +14783,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.iterMut` | part: HashMap<u64> |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.iterMut` | part: HashMap<u8> |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.iterMut` | part: HashMap<usize> |
+| `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.HashMap.keys` |  |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.keys` | part: HashMap<i16> |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.keys` | part: HashMap<i32> |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.keys` | part: HashMap<i64> |
@@ -14657,6 +14794,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.keys` | part: HashMap<u64> |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.keys` | part: HashMap<u8> |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.keys` | part: HashMap<usize> |
+| `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.HashMap.len` |  |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.len` | part: HashMap<i16> |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.len` | part: HashMap<i32> |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.len` | part: HashMap<i64> |
@@ -14667,6 +14805,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.len` | part: HashMap<u64> |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.len` | part: HashMap<u8> |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.len` | part: HashMap<usize> |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.HashMap.HashMap` | adapted: RandomState is the only hasher |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.HashMapI16` | part: HashMap<i16>; adapted: RandomState is the only hasher |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.HashMapI32` | part: HashMap<i32>; adapted: RandomState is the only hasher |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.HashMapI64` | part: HashMap<i64>; adapted: RandomState is the only hasher |
@@ -14677,6 +14816,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.HashMapU64` | part: HashMap<u64>; adapted: RandomState is the only hasher |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.HashMapU8` | part: HashMap<u8>; adapted: RandomState is the only hasher |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.HashMapUSize` | part: HashMap<usize>; adapted: RandomState is the only hasher |
+| `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.HashMap.remove` | adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.remove` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.remove` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.remove` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -14687,6 +14827,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.remove` | part: HashMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.remove` | part: HashMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.remove` | part: HashMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.HashMap.removeEntry` | adapted: Rust takes any borrowed form Q of the key; here the key type itself; the key the map holds, which the HashMap finds among its keys: O(n), where Rust's is a lookup |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.removeEntry` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.removeEntry` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.removeEntry` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -14697,6 +14838,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.removeEntry` | part: HashMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.removeEntry` | part: HashMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.removeEntry` | part: HashMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.HashMap.reserve` |  |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.reserve` | part: HashMap<i16> |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.reserve` | part: HashMap<i32> |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.reserve` | part: HashMap<i64> |
@@ -14707,6 +14849,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.reserve` | part: HashMap<u64> |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.reserve` | part: HashMap<u8> |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.reserve` | part: HashMap<usize> |
+| `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.HashMap.retain` | adapted: the &mut V is a Place over the value |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.retain` | part: HashMap<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.retain` | part: HashMap<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.retain` | part: HashMap<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
@@ -14717,6 +14860,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.retain` | part: HashMap<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.retain` | part: HashMap<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.retain` | part: HashMap<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.HashMap.shrinkTo` |  |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.shrinkTo` | part: HashMap<i16> |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.shrinkTo` | part: HashMap<i32> |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.shrinkTo` | part: HashMap<i64> |
@@ -14727,6 +14871,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.shrinkTo` | part: HashMap<u64> |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.shrinkTo` | part: HashMap<u8> |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.shrinkTo` | part: HashMap<usize> |
+| `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.HashMap.shrinkToFit` |  |
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.shrinkToFit` | part: HashMap<i16> |
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.shrinkToFit` | part: HashMap<i32> |
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.shrinkToFit` | part: HashMap<i64> |
@@ -14747,6 +14892,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.tryReserve` | part: HashMap<u64>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
 | `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.tryReserve` | part: HashMap<u8>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
 | `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.tryReserve` | part: HashMap<usize>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.HashMap.values` |  |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.values` | part: HashMap<i16> |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.values` | part: HashMap<i32> |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.values` | part: HashMap<i64> |
@@ -14757,6 +14903,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.values` | part: HashMap<u64> |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.values` | part: HashMap<u8> |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.values` | part: HashMap<usize> |
+| `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.HashMap.valuesMut` |  |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.valuesMut` | part: HashMap<i16> |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.valuesMut` | part: HashMap<i32> |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.valuesMut` | part: HashMap<i64> |
@@ -14767,6 +14914,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.valuesMut` | part: HashMap<u64> |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.valuesMut` | part: HashMap<u8> |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.valuesMut` | part: HashMap<usize> |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.HashMap.withCapacity` | adapted: RandomState is the only hasher; the capacity is that of an entry of 4 bytes or more, as every Rust type a Java object stands for here |
 | `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.withCapacity` | part: HashMap<i16>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
 | `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.withCapacity` | part: HashMap<i32>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
 | `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.withCapacity` | part: HashMap<i64>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
@@ -14777,6 +14925,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.withCapacity` | part: HashMap<u64>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
 | `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.withCapacity` | part: HashMap<u8>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
 | `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.withCapacity` | part: HashMap<usize>; adapted: RandomState is the only hasher; a static method of a class generic in V declares V itself |
+| `std::collections::HashSet` | `dev.rjc.rust.std.collections.HashSet` |  |
 | `std::collections::HashSet` | `dev.rjc.rust.std.collections.hash_set.HashSetI16` | part: HashSet<i16> |
 | `std::collections::HashSet` | `dev.rjc.rust.std.collections.hash_set.HashSetI32` | part: HashSet<i32> |
 | `std::collections::HashSet` | `dev.rjc.rust.std.collections.hash_set.HashSetI64` | part: HashSet<i64> |
@@ -14787,6 +14936,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet` | `dev.rjc.rust.std.collections.hash_set.HashSetU64` | part: HashSet<u64> |
 | `std::collections::HashSet` | `dev.rjc.rust.std.collections.hash_set.HashSetU8` | part: HashSet<u8> |
 | `std::collections::HashSet` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize` | part: HashSet<usize> |
+| `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.HashSet.capacity` | adapted: that of an entry of 4 bytes or more, as every Rust type a Java object stands for here |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.capacity` | part: HashSet<i16> |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.capacity` | part: HashSet<i32> |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.capacity` | part: HashSet<i64> |
@@ -14797,6 +14947,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.capacity` | part: HashSet<u64> |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.capacity` | part: HashSet<u8> |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.capacity` | part: HashSet<usize> |
+| `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.HashSet.clear` |  |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.clear` | part: HashSet<i16> |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.clear` | part: HashSet<i32> |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.clear` | part: HashSet<i64> |
@@ -14807,6 +14958,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.clear` | part: HashSet<u64> |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.clear` | part: HashSet<u8> |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.clear` | part: HashSet<usize> |
+| `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.HashSet.contains` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.contains` | part: HashSet<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.contains` | part: HashSet<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.contains` | part: HashSet<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -14817,6 +14969,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.contains` | part: HashSet<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.contains` | part: HashSet<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.contains` | part: HashSet<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.HashSet.difference` | adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.difference` | part: HashSet<i16>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.difference` | part: HashSet<i32>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.difference` | part: HashSet<i64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
@@ -14827,6 +14980,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.difference` | part: HashSet<u64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.difference` | part: HashSet<u8>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.difference` | part: HashSet<usize>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
+| `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.HashSet.drain` | adapted: the allocator is the global one: Drain has no allocator parameter here |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.drain` | part: HashSet<i16>; adapted: the allocator is the global one: Drain has no allocator parameter here |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.drain` | part: HashSet<i32>; adapted: the allocator is the global one: Drain has no allocator parameter here |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.drain` | part: HashSet<i64>; adapted: the allocator is the global one: Drain has no allocator parameter here |
@@ -14847,6 +15001,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.extractIf` | part: HashSet<u64>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
 | `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.extractIf` | part: HashSet<u8>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
 | `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.extractIf` | part: HashSet<usize>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.HashSet.get` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.get` | part: HashSet<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.get` | part: HashSet<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.get` | part: HashSet<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -14857,6 +15012,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.get` | part: HashSet<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.get` | part: HashSet<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.get` | part: HashSet<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.HashSet.insert` |  |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.insert` | part: HashSet<i16> |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.insert` | part: HashSet<i32> |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.insert` | part: HashSet<i64> |
@@ -14867,6 +15023,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.insert` | part: HashSet<u64> |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.insert` | part: HashSet<u8> |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.insert` | part: HashSet<usize> |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.HashSet.intersection` | adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.intersection` | part: HashSet<i16>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.intersection` | part: HashSet<i32>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.intersection` | part: HashSet<i64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
@@ -14877,6 +15034,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.intersection` | part: HashSet<u64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.intersection` | part: HashSet<u8>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.intersection` | part: HashSet<usize>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.HashSet.isDisjoint` | adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isDisjoint` | part: HashSet<i16>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isDisjoint` | part: HashSet<i32>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isDisjoint` | part: HashSet<i64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
@@ -14887,6 +15045,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isDisjoint` | part: HashSet<u64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isDisjoint` | part: HashSet<u8>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isDisjoint` | part: HashSet<usize>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
+| `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.HashSet.isEmpty` |  |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isEmpty` | part: HashSet<i16> |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isEmpty` | part: HashSet<i32> |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isEmpty` | part: HashSet<i64> |
@@ -14897,6 +15056,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isEmpty` | part: HashSet<u64> |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isEmpty` | part: HashSet<u8> |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isEmpty` | part: HashSet<usize> |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.HashSet.isSubset` | adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isSubset` | part: HashSet<i16>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isSubset` | part: HashSet<i32>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isSubset` | part: HashSet<i64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
@@ -14907,6 +15067,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isSubset` | part: HashSet<u64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isSubset` | part: HashSet<u8>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isSubset` | part: HashSet<usize>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.HashSet.isSuperset` | adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isSuperset` | part: HashSet<i16>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isSuperset` | part: HashSet<i32>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isSuperset` | part: HashSet<i64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
@@ -14917,6 +15078,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isSuperset` | part: HashSet<u64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isSuperset` | part: HashSet<u8>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isSuperset` | part: HashSet<usize>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
+| `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.HashSet.iter` |  |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.iter` | part: HashSet<i16> |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.iter` | part: HashSet<i32> |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.iter` | part: HashSet<i64> |
@@ -14927,6 +15089,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.iter` | part: HashSet<u64> |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.iter` | part: HashSet<u8> |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.iter` | part: HashSet<usize> |
+| `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.HashSet.len` |  |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.len` | part: HashSet<i16> |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.len` | part: HashSet<i32> |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.len` | part: HashSet<i64> |
@@ -14937,6 +15100,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.len` | part: HashSet<u64> |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.len` | part: HashSet<u8> |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.len` | part: HashSet<usize> |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.HashSet.HashSet` | adapted: RandomState is the only hasher |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.HashSetI16` | part: HashSet<i16>; adapted: RandomState is the only hasher |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.HashSetI32` | part: HashSet<i32>; adapted: RandomState is the only hasher |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.HashSetI64` | part: HashSet<i64>; adapted: RandomState is the only hasher |
@@ -14947,6 +15111,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.HashSetU64` | part: HashSet<u64>; adapted: RandomState is the only hasher |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.HashSetU8` | part: HashSet<u8>; adapted: RandomState is the only hasher |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.HashSetUSize` | part: HashSet<usize>; adapted: RandomState is the only hasher |
+| `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.HashSet.remove` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.remove` | part: HashSet<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.remove` | part: HashSet<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.remove` | part: HashSet<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -14957,6 +15122,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.remove` | part: HashSet<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.remove` | part: HashSet<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.remove` | part: HashSet<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.HashSet.replace` |  |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.replace` | part: HashSet<i16> |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.replace` | part: HashSet<i32> |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.replace` | part: HashSet<i64> |
@@ -14967,6 +15133,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.replace` | part: HashSet<u64> |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.replace` | part: HashSet<u8> |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.replace` | part: HashSet<usize> |
+| `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.HashSet.reserve` |  |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.reserve` | part: HashSet<i16> |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.reserve` | part: HashSet<i32> |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.reserve` | part: HashSet<i64> |
@@ -14977,6 +15144,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.reserve` | part: HashSet<u64> |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.reserve` | part: HashSet<u8> |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.reserve` | part: HashSet<usize> |
+| `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.HashSet.retain` |  |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.retain` | part: HashSet<i16> |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.retain` | part: HashSet<i32> |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.retain` | part: HashSet<i64> |
@@ -14987,6 +15155,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.retain` | part: HashSet<u64> |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.retain` | part: HashSet<u8> |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.retain` | part: HashSet<usize> |
+| `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.HashSet.shrinkTo` |  |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.shrinkTo` | part: HashSet<i16> |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.shrinkTo` | part: HashSet<i32> |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.shrinkTo` | part: HashSet<i64> |
@@ -14997,6 +15166,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.shrinkTo` | part: HashSet<u64> |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.shrinkTo` | part: HashSet<u8> |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.shrinkTo` | part: HashSet<usize> |
+| `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.HashSet.shrinkToFit` |  |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.shrinkToFit` | part: HashSet<i16> |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.shrinkToFit` | part: HashSet<i32> |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.shrinkToFit` | part: HashSet<i64> |
@@ -15007,6 +15177,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.shrinkToFit` | part: HashSet<u64> |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.shrinkToFit` | part: HashSet<u8> |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.shrinkToFit` | part: HashSet<usize> |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.HashSet.symmetricDifference` | adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.symmetricDifference` | part: HashSet<i16>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.symmetricDifference` | part: HashSet<i32>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.symmetricDifference` | part: HashSet<i64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
@@ -15017,6 +15188,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.symmetricDifference` | part: HashSet<u64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.symmetricDifference` | part: HashSet<u8>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.symmetricDifference` | part: HashSet<usize>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
+| `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.HashSet.take` | adapted: Rust takes any borrowed form Q of the element; here the element type itself |
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.take` | part: HashSet<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.take` | part: HashSet<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.take` | part: HashSet<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -15037,6 +15209,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.tryReserve` | part: HashSet<u64>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
 | `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.tryReserve` | part: HashSet<u8>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
 | `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.tryReserve` | part: HashSet<usize>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.HashSet.union` | adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.union` | part: HashSet<i16>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.union` | part: HashSet<i32>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.union` | part: HashSet<i64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
@@ -15047,6 +15220,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.union` | part: HashSet<u64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.union` | part: HashSet<u8>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.union` | part: HashSet<usize>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.HashSet.withCapacity` | adapted: RandomState is the only hasher; the capacity is that of an entry of 4 bytes or more, as every Rust type a Java object stands for here |
 | `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.withCapacity` | part: HashSet<i16>; adapted: RandomState is the only hasher |
 | `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.withCapacity` | part: HashSet<i32>; adapted: RandomState is the only hasher |
 | `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.withCapacity` | part: HashSet<i64>; adapted: RandomState is the only hasher |
@@ -16682,6 +16856,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::boxed::Box<dyn Any + Send + Sync, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | `Result<Box<T>, Box>()` | `Result<Box<T>,Box<Object>>(Box<Object>, Class<T>)` | differs, stated |
 | `alloc::boxed::Box<dyn Any + Send, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | `Result<Box<T>, Box>()` | `Result<Box<T>,Box<Object>>(Box<Object>, Class<T>)` | differs, stated |
 | `alloc::boxed::Box<dyn Any, A>::downcast` | `dev.rjc.rust.alloc.boxed.Box.downcast` | `Result<Box<T>, Box>()` | `Result<Box<T>,Box<Object>>(Box<Object>, Class<T>)` | differs, stated |
+| `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.BTreeMap.append` | `void(BTreeMap<K, V>)` | `void(BTreeMap<K,V>)` | same |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.append` | `void(BTreeMapI16)` | `void(BTreeMapI16<V>)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.append` | `void(BTreeMapI32)` | `void(BTreeMapI32<V>)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.append` | `void(BTreeMapI64)` | `void(BTreeMapI64<V>)` | differs, stated |
@@ -16692,6 +16867,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.append` | `void(BTreeMapU64)` | `void(BTreeMapU64<V>)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.append` | `void(BTreeMapU8)` | `void(BTreeMapU8<V>)` | differs, stated |
 | `alloc::collections::BTreeMap::append` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.append` | `void(BTreeMapUSize)` | `void(BTreeMapUSize<V>)` | differs, stated |
+| `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.BTreeMap.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.clear` | `void()` | `void()` | same |
@@ -16702,6 +16878,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeMap::clear` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.clear` | `void()` | `void()` | same |
+| `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.BTreeMap.containsKey` | `boolean(Q)` | `boolean(K)` | differs, stated |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.containsKey` | `boolean(Q)` | `boolean(short)` | differs, stated |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.containsKey` | `boolean(Q)` | `boolean(int)` | differs, stated |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.containsKey` | `boolean(Q)` | `boolean(long)` | differs, stated |
@@ -16712,6 +16889,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.containsKey` | `boolean(Q)` | `boolean(long)` | differs, stated |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.containsKey` | `boolean(Q)` | `boolean(byte)` | differs, stated |
 | `alloc::collections::BTreeMap::contains_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.containsKey` | `boolean(Q)` | `boolean(long)` | differs, stated |
+| `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.BTreeMap.entry` | `BTreeMapEntry<K, V>(K)` | `BTreeMapEntry<K,V>(K)` | same |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.entry` | `BTreeMapEntry<Short, V>(short)` | `BTreeMapEntry<Short,V>(short)` | same |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.entry` | `BTreeMapEntry<Integer, V>(int)` | `BTreeMapEntry<Integer,V>(int)` | same |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.entry` | `BTreeMapEntry<Long, V>(long)` | `BTreeMapEntry<Long,V>(long)` | same |
@@ -16722,6 +16900,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.entry` | `BTreeMapEntry<Long, V>(long)` | `BTreeMapEntry<Long,V>(long)` | same |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.entry` | `BTreeMapEntry<Byte, V>(byte)` | `BTreeMapEntry<Byte,V>(byte)` | same |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.entry` | `BTreeMapEntry<Long, V>(long)` | `BTreeMapEntry<Long,V>(long)` | same |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMap.extractIf` | `BTreeMapExtractIf<K, V, R, BiPredicate<K, V>>(R, BiPredicate<K, V>)` | `BTreeMapExtractIf<K,V>(Tuple2<Bound<K>,Bound<K>>, BiPredicate<K,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.extractIf` | `BTreeMapExtractIf<Short, V, R, BiPredicate<Short, V>>(R, BiPredicate<Short, V>)` | `BTreeMapExtractIf<Short,V>(Tuple2<Bound<Short>,Bound<Short>>, BiPredicate<Short,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.extractIf` | `BTreeMapExtractIf<Integer, V, R, BiPredicate<Integer, V>>(R, BiPredicate<Integer, V>)` | `BTreeMapExtractIf<Integer,V>(Tuple2<Bound<Integer>,Bound<Integer>>, BiPredicate<Integer,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.extractIf` | `BTreeMapExtractIf<Long, V, R, BiPredicate<Long, V>>(R, BiPredicate<Long, V>)` | `BTreeMapExtractIf<Long,V>(Tuple2<Bound<Long>,Bound<Long>>, BiPredicate<Long,Place<V>>)` | differs, stated |
@@ -16732,6 +16911,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.extractIf` | `BTreeMapExtractIf<Long, V, R, BiPredicate<Long, V>>(R, BiPredicate<Long, V>)` | `BTreeMapExtractIf<Long,V>(Tuple2<Bound<Long>,Bound<Long>>, BiPredicate<Long,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.extractIf` | `BTreeMapExtractIf<Byte, V, R, BiPredicate<Byte, V>>(R, BiPredicate<Byte, V>)` | `BTreeMapExtractIf<Byte,V>(Tuple2<Bound<Byte>,Bound<Byte>>, BiPredicate<Byte,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.extractIf` | `BTreeMapExtractIf<Long, V, R, BiPredicate<Long, V>>(R, BiPredicate<Long, V>)` | `BTreeMapExtractIf<Long,V>(Tuple2<Bound<Long>,Bound<Long>>, BiPredicate<Long,Place<V>>)` | differs, stated |
+| `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.BTreeMap.firstEntry` | `Option<BTreeMapOccupiedEntry<K, V>>()` | `Option<BTreeMapOccupiedEntry<K,V>>()` | same |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.firstEntry` | `Option<BTreeMapOccupiedEntry<Short, V>>()` | `Option<BTreeMapOccupiedEntry<Short,V>>()` | same |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.firstEntry` | `Option<BTreeMapOccupiedEntry<Integer, V>>()` | `Option<BTreeMapOccupiedEntry<Integer,V>>()` | same |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.firstEntry` | `Option<BTreeMapOccupiedEntry<Long, V>>()` | `Option<BTreeMapOccupiedEntry<Long,V>>()` | same |
@@ -16742,6 +16922,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.firstEntry` | `Option<BTreeMapOccupiedEntry<Long, V>>()` | `Option<BTreeMapOccupiedEntry<Long,V>>()` | same |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.firstEntry` | `Option<BTreeMapOccupiedEntry<Byte, V>>()` | `Option<BTreeMapOccupiedEntry<Byte,V>>()` | same |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.firstEntry` | `Option<BTreeMapOccupiedEntry<Long, V>>()` | `Option<BTreeMapOccupiedEntry<Long,V>>()` | same |
+| `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.BTreeMap.firstKeyValue` | `Option<Tuple2<K, V>>()` | `Option<Tuple2<K,V>>()` | same |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.firstKeyValue` | `Option<Tuple2<Short, V>>()` | `Option<Tuple2<Short,V>>()` | same |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.firstKeyValue` | `Option<Tuple2<Integer, V>>()` | `Option<Tuple2<Integer,V>>()` | same |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.firstKeyValue` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
@@ -16752,6 +16933,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.firstKeyValue` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.firstKeyValue` | `Option<Tuple2<Byte, V>>()` | `Option<Tuple2<Byte,V>>()` | same |
 | `alloc::collections::BTreeMap::first_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.firstKeyValue` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
+| `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.BTreeMap.get` | `Option<V>(Q)` | `Option<V>(K)` | differs, stated |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.get` | `Option<V>(Q)` | `Option<V>(short)` | differs, stated |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.get` | `Option<V>(Q)` | `Option<V>(int)` | differs, stated |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.get` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
@@ -16762,6 +16944,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.get` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.get` | `Option<V>(Q)` | `Option<V>(byte)` | differs, stated |
 | `alloc::collections::BTreeMap::get` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.get` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
+| `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.BTreeMap.getKeyValue` | `Option<Tuple2<K, V>>(Q)` | `Option<Tuple2<K,V>>(K)` | differs, stated |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.getKeyValue` | `Option<Tuple2<Short, V>>(Q)` | `Option<Tuple2<Short,V>>(short)` | differs, stated |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.getKeyValue` | `Option<Tuple2<Integer, V>>(Q)` | `Option<Tuple2<Integer,V>>(int)` | differs, stated |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.getKeyValue` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
@@ -16772,6 +16955,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.getKeyValue` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.getKeyValue` | `Option<Tuple2<Byte, V>>(Q)` | `Option<Tuple2<Byte,V>>(byte)` | differs, stated |
 | `alloc::collections::BTreeMap::get_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.getKeyValue` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
+| `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.BTreeMap.getMut` | `Option<V>(Q)` | `Option<Place<V>>(K)` | differs, stated |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.getMut` | `Option<V>(Q)` | `Option<Place<V>>(short)` | differs, stated |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.getMut` | `Option<V>(Q)` | `Option<Place<V>>(int)` | differs, stated |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.getMut` | `Option<V>(Q)` | `Option<Place<V>>(long)` | differs, stated |
@@ -16782,6 +16966,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.getMut` | `Option<V>(Q)` | `Option<Place<V>>(long)` | differs, stated |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.getMut` | `Option<V>(Q)` | `Option<Place<V>>(byte)` | differs, stated |
 | `alloc::collections::BTreeMap::get_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.getMut` | `Option<V>(Q)` | `Option<Place<V>>(long)` | differs, stated |
+| `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.BTreeMap.insert` | `Option<V>(K, V)` | `Option<V>(K, V)` | same |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.insert` | `Option<V>(short, V)` | `Option<V>(short, V)` | same |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.insert` | `Option<V>(int, V)` | `Option<V>(int, V)` | same |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.insert` | `Option<V>(long, V)` | `Option<V>(long, V)` | same |
@@ -16792,6 +16977,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.insert` | `Option<V>(long, V)` | `Option<V>(long, V)` | same |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.insert` | `Option<V>(byte, V)` | `Option<V>(byte, V)` | same |
 | `alloc::collections::BTreeMap::insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.insert` | `Option<V>(long, V)` | `Option<V>(long, V)` | same |
+| `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.BTreeMap.intoKeys` | `BTreeMapIntoKeys<K, V>()` | `BTreeMapIntoKeys<K,V>()` | same |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.intoKeys` | `BTreeMapIntoKeys<Short, V>()` | `BTreeMapIntoKeys<Short,V>()` | same |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.intoKeys` | `BTreeMapIntoKeys<Integer, V>()` | `BTreeMapIntoKeys<Integer,V>()` | same |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.intoKeys` | `BTreeMapIntoKeys<Long, V>()` | `BTreeMapIntoKeys<Long,V>()` | same |
@@ -16802,6 +16988,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.intoKeys` | `BTreeMapIntoKeys<Long, V>()` | `BTreeMapIntoKeys<Long,V>()` | same |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.intoKeys` | `BTreeMapIntoKeys<Byte, V>()` | `BTreeMapIntoKeys<Byte,V>()` | same |
 | `alloc::collections::BTreeMap::into_keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.intoKeys` | `BTreeMapIntoKeys<Long, V>()` | `BTreeMapIntoKeys<Long,V>()` | same |
+| `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.BTreeMap.intoValues` | `BTreeMapIntoValues<K, V>()` | `BTreeMapIntoValues<K,V>()` | same |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.intoValues` | `BTreeMapIntoValues<Short, V>()` | `BTreeMapIntoValues<Short,V>()` | same |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.intoValues` | `BTreeMapIntoValues<Integer, V>()` | `BTreeMapIntoValues<Integer,V>()` | same |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.intoValues` | `BTreeMapIntoValues<Long, V>()` | `BTreeMapIntoValues<Long,V>()` | same |
@@ -16812,6 +16999,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.intoValues` | `BTreeMapIntoValues<Long, V>()` | `BTreeMapIntoValues<Long,V>()` | same |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.intoValues` | `BTreeMapIntoValues<Byte, V>()` | `BTreeMapIntoValues<Byte,V>()` | same |
 | `alloc::collections::BTreeMap::into_values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.intoValues` | `BTreeMapIntoValues<Long, V>()` | `BTreeMapIntoValues<Long,V>()` | same |
+| `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.BTreeMap.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.isEmpty` | `boolean()` | `boolean()` | same |
@@ -16822,6 +17010,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeMap::is_empty` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.BTreeMap.iter` | `BTreeMapIter<K, V>()` | `BTreeMapIter<K,V>()` | same |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.iter` | `BTreeMapIter<Short, V>()` | `BTreeMapIter<Short,V>()` | same |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.iter` | `BTreeMapIter<Integer, V>()` | `BTreeMapIter<Integer,V>()` | same |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.iter` | `BTreeMapIter<Long, V>()` | `BTreeMapIter<Long,V>()` | same |
@@ -16832,6 +17021,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.iter` | `BTreeMapIter<Long, V>()` | `BTreeMapIter<Long,V>()` | same |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.iter` | `BTreeMapIter<Byte, V>()` | `BTreeMapIter<Byte,V>()` | same |
 | `alloc::collections::BTreeMap::iter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.iter` | `BTreeMapIter<Long, V>()` | `BTreeMapIter<Long,V>()` | same |
+| `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.BTreeMap.iterMut` | `BTreeMapIterMut<K, V>()` | `BTreeMapIterMut<K,V>()` | same |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.iterMut` | `BTreeMapIterMut<Short, V>()` | `BTreeMapIterMut<Short,V>()` | same |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.iterMut` | `BTreeMapIterMut<Integer, V>()` | `BTreeMapIterMut<Integer,V>()` | same |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.iterMut` | `BTreeMapIterMut<Long, V>()` | `BTreeMapIterMut<Long,V>()` | same |
@@ -16842,6 +17032,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.iterMut` | `BTreeMapIterMut<Long, V>()` | `BTreeMapIterMut<Long,V>()` | same |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.iterMut` | `BTreeMapIterMut<Byte, V>()` | `BTreeMapIterMut<Byte,V>()` | same |
 | `alloc::collections::BTreeMap::iter_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.iterMut` | `BTreeMapIterMut<Long, V>()` | `BTreeMapIterMut<Long,V>()` | same |
+| `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.BTreeMap.keys` | `BTreeMapKeys<K, V>()` | `BTreeMapKeys<K,V>()` | same |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.keys` | `BTreeMapKeys<Short, V>()` | `BTreeMapKeys<Short,V>()` | same |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.keys` | `BTreeMapKeys<Integer, V>()` | `BTreeMapKeys<Integer,V>()` | same |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.keys` | `BTreeMapKeys<Long, V>()` | `BTreeMapKeys<Long,V>()` | same |
@@ -16852,6 +17043,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.keys` | `BTreeMapKeys<Long, V>()` | `BTreeMapKeys<Long,V>()` | same |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.keys` | `BTreeMapKeys<Byte, V>()` | `BTreeMapKeys<Byte,V>()` | same |
 | `alloc::collections::BTreeMap::keys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.keys` | `BTreeMapKeys<Long, V>()` | `BTreeMapKeys<Long,V>()` | same |
+| `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.BTreeMap.lastEntry` | `Option<BTreeMapOccupiedEntry<K, V>>()` | `Option<BTreeMapOccupiedEntry<K,V>>()` | same |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.lastEntry` | `Option<BTreeMapOccupiedEntry<Short, V>>()` | `Option<BTreeMapOccupiedEntry<Short,V>>()` | same |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.lastEntry` | `Option<BTreeMapOccupiedEntry<Integer, V>>()` | `Option<BTreeMapOccupiedEntry<Integer,V>>()` | same |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.lastEntry` | `Option<BTreeMapOccupiedEntry<Long, V>>()` | `Option<BTreeMapOccupiedEntry<Long,V>>()` | same |
@@ -16862,6 +17054,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.lastEntry` | `Option<BTreeMapOccupiedEntry<Long, V>>()` | `Option<BTreeMapOccupiedEntry<Long,V>>()` | same |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.lastEntry` | `Option<BTreeMapOccupiedEntry<Byte, V>>()` | `Option<BTreeMapOccupiedEntry<Byte,V>>()` | same |
 | `alloc::collections::BTreeMap::last_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.lastEntry` | `Option<BTreeMapOccupiedEntry<Long, V>>()` | `Option<BTreeMapOccupiedEntry<Long,V>>()` | same |
+| `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.BTreeMap.lastKeyValue` | `Option<Tuple2<K, V>>()` | `Option<Tuple2<K,V>>()` | same |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.lastKeyValue` | `Option<Tuple2<Short, V>>()` | `Option<Tuple2<Short,V>>()` | same |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.lastKeyValue` | `Option<Tuple2<Integer, V>>()` | `Option<Tuple2<Integer,V>>()` | same |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.lastKeyValue` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
@@ -16872,6 +17065,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.lastKeyValue` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.lastKeyValue` | `Option<Tuple2<Byte, V>>()` | `Option<Tuple2<Byte,V>>()` | same |
 | `alloc::collections::BTreeMap::last_key_value` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.lastKeyValue` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
+| `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.BTreeMap.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.len` | `long()` | `long()` | same |
@@ -16882,6 +17076,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeMap::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.len` | `long()` | `long()` | same |
+| `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.BTreeMap.BTreeMap` | `new()` | `new()` | same |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.BTreeMapI16` | `new()` | `new()` | same |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.BTreeMapI32` | `new()` | `new()` | same |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.BTreeMapI64` | `new()` | `new()` | same |
@@ -16892,6 +17087,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.BTreeMapU64` | `new()` | `new()` | same |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.BTreeMapU8` | `new()` | `new()` | same |
 | `alloc::collections::BTreeMap::new` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.BTreeMapUSize` | `new()` | `new()` | same |
+| `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.BTreeMap.popFirst` | `Option<Tuple2<K, V>>()` | `Option<Tuple2<K,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.popFirst` | `Option<Tuple2<Short, V>>()` | `Option<Tuple2<Short,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.popFirst` | `Option<Tuple2<Integer, V>>()` | `Option<Tuple2<Integer,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.popFirst` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
@@ -16902,6 +17098,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.popFirst` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.popFirst` | `Option<Tuple2<Byte, V>>()` | `Option<Tuple2<Byte,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_first` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.popFirst` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
+| `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.BTreeMap.popLast` | `Option<Tuple2<K, V>>()` | `Option<Tuple2<K,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.popLast` | `Option<Tuple2<Short, V>>()` | `Option<Tuple2<Short,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.popLast` | `Option<Tuple2<Integer, V>>()` | `Option<Tuple2<Integer,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.popLast` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
@@ -16912,6 +17109,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.popLast` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.popLast` | `Option<Tuple2<Byte, V>>()` | `Option<Tuple2<Byte,V>>()` | same |
 | `alloc::collections::BTreeMap::pop_last` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.popLast` | `Option<Tuple2<Long, V>>()` | `Option<Tuple2<Long,V>>()` | same |
+| `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.BTreeMap.range` | `BTreeMapRange<K, V>(R)` | `BTreeMapRange<K,V>(Tuple2<Bound<K>,Bound<K>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.range` | `BTreeMapRange<Short, V>(R)` | `BTreeMapRange<Short,V>(Tuple2<Bound<Short>,Bound<Short>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.range` | `BTreeMapRange<Integer, V>(R)` | `BTreeMapRange<Integer,V>(Tuple2<Bound<Integer>,Bound<Integer>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.range` | `BTreeMapRange<Long, V>(R)` | `BTreeMapRange<Long,V>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
@@ -16922,6 +17120,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.range` | `BTreeMapRange<Long, V>(R)` | `BTreeMapRange<Long,V>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.range` | `BTreeMapRange<Byte, V>(R)` | `BTreeMapRange<Byte,V>(Tuple2<Bound<Byte>,Bound<Byte>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.range` | `BTreeMapRange<Long, V>(R)` | `BTreeMapRange<Long,V>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.BTreeMap.rangeMut` | `BTreeMapRangeMut<K, V>(R)` | `BTreeMapRangeMut<K,V>(Tuple2<Bound<K>,Bound<K>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.rangeMut` | `BTreeMapRangeMut<Short, V>(R)` | `BTreeMapRangeMut<Short,V>(Tuple2<Bound<Short>,Bound<Short>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.rangeMut` | `BTreeMapRangeMut<Integer, V>(R)` | `BTreeMapRangeMut<Integer,V>(Tuple2<Bound<Integer>,Bound<Integer>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.rangeMut` | `BTreeMapRangeMut<Long, V>(R)` | `BTreeMapRangeMut<Long,V>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
@@ -16932,6 +17131,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.rangeMut` | `BTreeMapRangeMut<Long, V>(R)` | `BTreeMapRangeMut<Long,V>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.rangeMut` | `BTreeMapRangeMut<Byte, V>(R)` | `BTreeMapRangeMut<Byte,V>(Tuple2<Bound<Byte>,Bound<Byte>>)` | differs, stated |
 | `alloc::collections::BTreeMap::range_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.rangeMut` | `BTreeMapRangeMut<Long, V>(R)` | `BTreeMapRangeMut<Long,V>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.BTreeMap.remove` | `Option<V>(Q)` | `Option<V>(K)` | differs, stated |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.remove` | `Option<V>(Q)` | `Option<V>(short)` | differs, stated |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.remove` | `Option<V>(Q)` | `Option<V>(int)` | differs, stated |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.remove` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
@@ -16942,6 +17142,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.remove` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.remove` | `Option<V>(Q)` | `Option<V>(byte)` | differs, stated |
 | `alloc::collections::BTreeMap::remove` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.remove` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
+| `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.BTreeMap.removeEntry` | `Option<Tuple2<K, V>>(Q)` | `Option<Tuple2<K,V>>(K)` | differs, stated |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.removeEntry` | `Option<Tuple2<Short, V>>(Q)` | `Option<Tuple2<Short,V>>(short)` | differs, stated |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.removeEntry` | `Option<Tuple2<Integer, V>>(Q)` | `Option<Tuple2<Integer,V>>(int)` | differs, stated |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.removeEntry` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
@@ -16952,6 +17153,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.removeEntry` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.removeEntry` | `Option<Tuple2<Byte, V>>(Q)` | `Option<Tuple2<Byte,V>>(byte)` | differs, stated |
 | `alloc::collections::BTreeMap::remove_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.removeEntry` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
+| `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.BTreeMap.retain` | `void(BiPredicate<K, V>)` | `void(BiPredicate<K,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.retain` | `void(BiPredicate<Short, V>)` | `void(BiPredicate<Short,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.retain` | `void(BiPredicate<Integer, V>)` | `void(BiPredicate<Integer,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.retain` | `void(BiPredicate<Long, V>)` | `void(BiPredicate<Long,Place<V>>)` | differs, stated |
@@ -16962,6 +17164,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.retain` | `void(BiPredicate<Long, V>)` | `void(BiPredicate<Long,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.retain` | `void(BiPredicate<Byte, V>)` | `void(BiPredicate<Byte,Place<V>>)` | differs, stated |
 | `alloc::collections::BTreeMap::retain` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.retain` | `void(BiPredicate<Long, V>)` | `void(BiPredicate<Long,Place<V>>)` | differs, stated |
+| `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.BTreeMap.splitOff` | `BTreeMap<K, V>(Q)` | `BTreeMap<K,V>(K)` | differs, stated |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.splitOff` | `BTreeMapI16(Q)` | `BTreeMapI16<V>(short)` | differs, stated |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.splitOff` | `BTreeMapI32(Q)` | `BTreeMapI32<V>(int)` | differs, stated |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.splitOff` | `BTreeMapI64(Q)` | `BTreeMapI64<V>(long)` | differs, stated |
@@ -16972,6 +17175,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.splitOff` | `BTreeMapU64(Q)` | `BTreeMapU64<V>(long)` | differs, stated |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.splitOff` | `BTreeMapU8(Q)` | `BTreeMapU8<V>(byte)` | differs, stated |
 | `alloc::collections::BTreeMap::split_off` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.splitOff` | `BTreeMapUSize(Q)` | `BTreeMapUSize<V>(long)` | differs, stated |
+| `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.BTreeMap.values` | `BTreeMapValues<K, V>()` | `BTreeMapValues<K,V>()` | same |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.values` | `BTreeMapValues<Short, V>()` | `BTreeMapValues<Short,V>()` | same |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.values` | `BTreeMapValues<Integer, V>()` | `BTreeMapValues<Integer,V>()` | same |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.values` | `BTreeMapValues<Long, V>()` | `BTreeMapValues<Long,V>()` | same |
@@ -16982,6 +17186,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.values` | `BTreeMapValues<Long, V>()` | `BTreeMapValues<Long,V>()` | same |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.values` | `BTreeMapValues<Byte, V>()` | `BTreeMapValues<Byte,V>()` | same |
 | `alloc::collections::BTreeMap::values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.values` | `BTreeMapValues<Long, V>()` | `BTreeMapValues<Long,V>()` | same |
+| `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.BTreeMap.valuesMut` | `BTreeMapValuesMut<K, V>()` | `BTreeMapValuesMut<K,V>()` | same |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.valuesMut` | `BTreeMapValuesMut<Short, V>()` | `BTreeMapValuesMut<Short,V>()` | same |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.valuesMut` | `BTreeMapValuesMut<Integer, V>()` | `BTreeMapValuesMut<Integer,V>()` | same |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.valuesMut` | `BTreeMapValuesMut<Long, V>()` | `BTreeMapValuesMut<Long,V>()` | same |
@@ -16992,6 +17197,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU64.valuesMut` | `BTreeMapValuesMut<Long, V>()` | `BTreeMapValuesMut<Long,V>()` | same |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapU8.valuesMut` | `BTreeMapValuesMut<Byte, V>()` | `BTreeMapValuesMut<Byte,V>()` | same |
 | `alloc::collections::BTreeMap::values_mut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapUSize.valuesMut` | `BTreeMapValuesMut<Long, V>()` | `BTreeMapValuesMut<Long,V>()` | same |
+| `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.BTreeSet.append` | `void(BTreeSet<T>)` | `void(BTreeSet<T>)` | same |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.append` | `void(BTreeSetI16)` | `void(BTreeSetI16)` | same |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.append` | `void(BTreeSetI32)` | `void(BTreeSetI32)` | same |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.append` | `void(BTreeSetI64)` | `void(BTreeSetI64)` | same |
@@ -17002,6 +17208,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.append` | `void(BTreeSetU64)` | `void(BTreeSetU64)` | same |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.append` | `void(BTreeSetU8)` | `void(BTreeSetU8)` | same |
 | `alloc::collections::BTreeSet::append` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.append` | `void(BTreeSetUSize)` | `void(BTreeSetUSize)` | same |
+| `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.BTreeSet.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clear` | `void()` | `void()` | same |
@@ -17012,6 +17219,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.clear` | `void()` | `void()` | same |
 | `alloc::collections::BTreeSet::clear` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.clear` | `void()` | `void()` | same |
+| `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.BTreeSet.contains` | `boolean(Q)` | `boolean(T)` | differs, stated |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.contains` | `boolean(Q)` | `boolean(short)` | differs, stated |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.contains` | `boolean(Q)` | `boolean(int)` | differs, stated |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.contains` | `boolean(Q)` | `boolean(long)` | differs, stated |
@@ -17022,16 +17230,17 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.contains` | `boolean(Q)` | `boolean(long)` | differs, stated |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.contains` | `boolean(Q)` | `boolean(byte)` | differs, stated |
 | `alloc::collections::BTreeSet::contains` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.contains` | `boolean(Q)` | `boolean(long)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Short>(BTreeSetI16)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Integer>(BTreeSetI32)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Long>(BTreeSetI64)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Byte>(BTreeSetI8)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Long>(BTreeSetISize)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Character>(BTreeSetU16)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Integer>(BTreeSetU32)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Long>(BTreeSetU64)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Byte>(BTreeSetU8)` | differs, stated |
-| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Long>(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.BTreeSet.difference` | `BTreeSetDifference<T>(BTreeSet<T>)` | `BTreeSetDifference<T>(BTreeSet<T>)` | same |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.difference` | `BTreeSetDifference<Short>(BTreeSet<Short>)` | `BTreeSetDifference<Short>(BTreeSetI16)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.difference` | `BTreeSetDifference<Integer>(BTreeSet<Integer>)` | `BTreeSetDifference<Integer>(BTreeSetI32)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.difference` | `BTreeSetDifference<Long>(BTreeSet<Long>)` | `BTreeSetDifference<Long>(BTreeSetI64)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.difference` | `BTreeSetDifference<Byte>(BTreeSet<Byte>)` | `BTreeSetDifference<Byte>(BTreeSetI8)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.difference` | `BTreeSetDifference<Long>(BTreeSet<Long>)` | `BTreeSetDifference<Long>(BTreeSetISize)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.difference` | `BTreeSetDifference<Character>(BTreeSet<Character>)` | `BTreeSetDifference<Character>(BTreeSetU16)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.difference` | `BTreeSetDifference<Integer>(BTreeSet<Integer>)` | `BTreeSetDifference<Integer>(BTreeSetU32)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.difference` | `BTreeSetDifference<Long>(BTreeSet<Long>)` | `BTreeSetDifference<Long>(BTreeSetU64)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.difference` | `BTreeSetDifference<Byte>(BTreeSet<Byte>)` | `BTreeSetDifference<Byte>(BTreeSetU8)` | differs, stated |
+| `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.difference` | `BTreeSetDifference<Long>(BTreeSet<Long>)` | `BTreeSetDifference<Long>(BTreeSetUSize)` | differs, stated |
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.extractIf` | `BTreeSetExtractIf<Short, R, Predicate<Short>>(R, Predicate<Short>)` | `BTreeSetExtractIf<Short>(Tuple2<Bound<Short>,Bound<Short>>, Predicate<Short>)` | differs, stated |
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.extractIf` | `BTreeSetExtractIf<Integer, R, Predicate<Integer>>(R, Predicate<Integer>)` | `BTreeSetExtractIf<Integer>(Tuple2<Bound<Integer>,Bound<Integer>>, Predicate<Integer>)` | differs, stated |
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.extractIf` | `BTreeSetExtractIf<Long, R, Predicate<Long>>(R, Predicate<Long>)` | `BTreeSetExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Long>)` | differs, stated |
@@ -17042,6 +17251,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.extractIf` | `BTreeSetExtractIf<Long, R, Predicate<Long>>(R, Predicate<Long>)` | `BTreeSetExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Long>)` | differs, stated |
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.extractIf` | `BTreeSetExtractIf<Byte, R, Predicate<Byte>>(R, Predicate<Byte>)` | `BTreeSetExtractIf<Byte>(Tuple2<Bound<Byte>,Bound<Byte>>, Predicate<Byte>)` | differs, stated |
 | `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.extractIf` | `BTreeSetExtractIf<Long, R, Predicate<Long>>(R, Predicate<Long>)` | `BTreeSetExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Long>)` | differs, stated |
+| `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.BTreeSet.first` | `Option<T>()` | `Option<T>()` | same |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.first` | `Option<Short>()` | `Option<Short>()` | same |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.first` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.first` | `Option<Long>()` | `Option<Long>()` | same |
@@ -17052,6 +17262,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.first` | `Option<Long>()` | `Option<Long>()` | same |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.first` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.first` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.BTreeSet.get` | `Option<T>(Q)` | `Option<T>(T)` | differs, stated |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.get` | `Option<Short>(Q)` | `Option<Short>(short)` | differs, stated |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.get` | `Option<Integer>(Q)` | `Option<Integer>(int)` | differs, stated |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.get` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
@@ -17062,6 +17273,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.get` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.get` | `Option<Byte>(Q)` | `Option<Byte>(byte)` | differs, stated |
 | `alloc::collections::BTreeSet::get` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.get` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
+| `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.BTreeSet.insert` | `boolean(T)` | `boolean(T)` | same |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.insert` | `boolean(short)` | `boolean(short)` | same |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.insert` | `boolean(int)` | `boolean(int)` | same |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.insert` | `boolean(long)` | `boolean(long)` | same |
@@ -17072,26 +17284,29 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.insert` | `boolean(long)` | `boolean(long)` | same |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.insert` | `boolean(byte)` | `boolean(byte)` | same |
 | `alloc::collections::BTreeSet::insert` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.insert` | `boolean(long)` | `boolean(long)` | same |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Short>(BTreeSetI16)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Integer>(BTreeSetI32)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Long>(BTreeSetI64)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Byte>(BTreeSetI8)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Long>(BTreeSetISize)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Character>(BTreeSetU16)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Integer>(BTreeSetU32)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Long>(BTreeSetU64)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Byte>(BTreeSetU8)` | differs, stated |
-| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.intersection` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetIntersection<Long>(BTreeSetUSize)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI16)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI32)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI64)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI8)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetISize)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU16)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU32)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU64)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU8)` | differs, stated |
-| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isDisjoint` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.BTreeSet.intersection` | `BTreeSetIntersection<T>(BTreeSet<T>)` | `BTreeSetIntersection<T>(BTreeSet<T>)` | same |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.intersection` | `BTreeSetIntersection<Short>(BTreeSet<Short>)` | `BTreeSetIntersection<Short>(BTreeSetI16)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.intersection` | `BTreeSetIntersection<Integer>(BTreeSet<Integer>)` | `BTreeSetIntersection<Integer>(BTreeSetI32)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.intersection` | `BTreeSetIntersection<Long>(BTreeSet<Long>)` | `BTreeSetIntersection<Long>(BTreeSetI64)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.intersection` | `BTreeSetIntersection<Byte>(BTreeSet<Byte>)` | `BTreeSetIntersection<Byte>(BTreeSetI8)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.intersection` | `BTreeSetIntersection<Long>(BTreeSet<Long>)` | `BTreeSetIntersection<Long>(BTreeSetISize)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.intersection` | `BTreeSetIntersection<Character>(BTreeSet<Character>)` | `BTreeSetIntersection<Character>(BTreeSetU16)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.intersection` | `BTreeSetIntersection<Integer>(BTreeSet<Integer>)` | `BTreeSetIntersection<Integer>(BTreeSetU32)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.intersection` | `BTreeSetIntersection<Long>(BTreeSet<Long>)` | `BTreeSetIntersection<Long>(BTreeSetU64)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.intersection` | `BTreeSetIntersection<Byte>(BTreeSet<Byte>)` | `BTreeSetIntersection<Byte>(BTreeSetU8)` | differs, stated |
+| `alloc::collections::BTreeSet::intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.intersection` | `BTreeSetIntersection<Long>(BTreeSet<Long>)` | `BTreeSetIntersection<Long>(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.BTreeSet.isDisjoint` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isDisjoint` | `boolean(BTreeSet<Short>)` | `boolean(BTreeSetI16)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isDisjoint` | `boolean(BTreeSet<Integer>)` | `boolean(BTreeSetI32)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isDisjoint` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetI64)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.isDisjoint` | `boolean(BTreeSet<Byte>)` | `boolean(BTreeSetI8)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.isDisjoint` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetISize)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.isDisjoint` | `boolean(BTreeSet<Character>)` | `boolean(BTreeSetU16)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.isDisjoint` | `boolean(BTreeSet<Integer>)` | `boolean(BTreeSetU32)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isDisjoint` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetU64)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isDisjoint` | `boolean(BTreeSet<Byte>)` | `boolean(BTreeSetU8)` | differs, stated |
+| `alloc::collections::BTreeSet::is_disjoint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isDisjoint` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.BTreeSet.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isEmpty` | `boolean()` | `boolean()` | same |
@@ -17102,26 +17317,29 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isEmpty` | `boolean()` | `boolean()` | same |
 | `alloc::collections::BTreeSet::is_empty` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isEmpty` | `boolean()` | `boolean()` | same |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI16)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI32)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI64)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI8)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetISize)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU16)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU32)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU64)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU8)` | differs, stated |
-| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isSubset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetUSize)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI16)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI32)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI64)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetI8)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetISize)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU16)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU32)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU64)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetU8)` | differs, stated |
-| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isSuperset` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `boolean(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.BTreeSet.isSubset` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isSubset` | `boolean(BTreeSet<Short>)` | `boolean(BTreeSetI16)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isSubset` | `boolean(BTreeSet<Integer>)` | `boolean(BTreeSetI32)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isSubset` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetI64)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.isSubset` | `boolean(BTreeSet<Byte>)` | `boolean(BTreeSetI8)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.isSubset` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetISize)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.isSubset` | `boolean(BTreeSet<Character>)` | `boolean(BTreeSetU16)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.isSubset` | `boolean(BTreeSet<Integer>)` | `boolean(BTreeSetU32)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isSubset` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetU64)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isSubset` | `boolean(BTreeSet<Byte>)` | `boolean(BTreeSetU8)` | differs, stated |
+| `alloc::collections::BTreeSet::is_subset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isSubset` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.BTreeSet.isSuperset` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.isSuperset` | `boolean(BTreeSet<Short>)` | `boolean(BTreeSetI16)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.isSuperset` | `boolean(BTreeSet<Integer>)` | `boolean(BTreeSetI32)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.isSuperset` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetI64)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.isSuperset` | `boolean(BTreeSet<Byte>)` | `boolean(BTreeSetI8)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.isSuperset` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetISize)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.isSuperset` | `boolean(BTreeSet<Character>)` | `boolean(BTreeSetU16)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.isSuperset` | `boolean(BTreeSet<Integer>)` | `boolean(BTreeSetU32)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.isSuperset` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetU64)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.isSuperset` | `boolean(BTreeSet<Byte>)` | `boolean(BTreeSetU8)` | differs, stated |
+| `alloc::collections::BTreeSet::is_superset` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.isSuperset` | `boolean(BTreeSet<Long>)` | `boolean(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.BTreeSet.iter` | `BTreeSetIter<T>()` | `BTreeSetIter<T>()` | same |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.iter` | `BTreeSetIter<Short>()` | `BTreeSetIter<Short>()` | same |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.iter` | `BTreeSetIter<Integer>()` | `BTreeSetIter<Integer>()` | same |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.iter` | `BTreeSetIter<Long>()` | `BTreeSetIter<Long>()` | same |
@@ -17132,6 +17350,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.iter` | `BTreeSetIter<Long>()` | `BTreeSetIter<Long>()` | same |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.iter` | `BTreeSetIter<Byte>()` | `BTreeSetIter<Byte>()` | same |
 | `alloc::collections::BTreeSet::iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.iter` | `BTreeSetIter<Long>()` | `BTreeSetIter<Long>()` | same |
+| `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.BTreeSet.last` | `Option<T>()` | `Option<T>()` | same |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.last` | `Option<Short>()` | `Option<Short>()` | same |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.last` | `Option<Long>()` | `Option<Long>()` | same |
@@ -17142,6 +17361,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.last` | `Option<Long>()` | `Option<Long>()` | same |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.last` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `alloc::collections::BTreeSet::last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.BTreeSet.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.len` | `long()` | `long()` | same |
@@ -17152,6 +17372,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.len` | `long()` | `long()` | same |
 | `alloc::collections::BTreeSet::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.len` | `long()` | `long()` | same |
+| `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.BTreeSet.BTreeSet` | `new()` | `new()` | same |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.BTreeSetI16` | `new()` | `new()` | same |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.BTreeSetI32` | `new()` | `new()` | same |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.BTreeSetI64` | `new()` | `new()` | same |
@@ -17162,6 +17383,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.BTreeSetU64` | `new()` | `new()` | same |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.BTreeSetU8` | `new()` | `new()` | same |
 | `alloc::collections::BTreeSet::new` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.BTreeSetUSize` | `new()` | `new()` | same |
+| `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.BTreeSet.popFirst` | `Option<T>()` | `Option<T>()` | same |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.popFirst` | `Option<Short>()` | `Option<Short>()` | same |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.popFirst` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.popFirst` | `Option<Long>()` | `Option<Long>()` | same |
@@ -17172,6 +17394,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.popFirst` | `Option<Long>()` | `Option<Long>()` | same |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.popFirst` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `alloc::collections::BTreeSet::pop_first` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.popFirst` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::BTreeSet::pop_last` | `dev.rjc.rust.alloc.collections.BTreeSet.popLast` | `Option<T>()` | `Option<T>()` | same |
 | `alloc::collections::BTreeSet::pop_last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.popLast` | `Option<Short>()` | `Option<Short>()` | same |
 | `alloc::collections::BTreeSet::pop_last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.popLast` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `alloc::collections::BTreeSet::pop_last` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.popLast` | `Option<Long>()` | `Option<Long>()` | same |
@@ -17192,6 +17415,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::range` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.range` | `BTreeSetRange<Long>(R)` | `BTreeSetRange<Long>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
 | `alloc::collections::BTreeSet::range` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.range` | `BTreeSetRange<Byte>(R)` | `BTreeSetRange<Byte>(Tuple2<Bound<Byte>,Bound<Byte>>)` | differs, stated |
 | `alloc::collections::BTreeSet::range` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.range` | `BTreeSetRange<Long>(R)` | `BTreeSetRange<Long>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.BTreeSet.remove` | `boolean(Q)` | `boolean(T)` | differs, stated |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.remove` | `boolean(Q)` | `boolean(short)` | differs, stated |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.remove` | `boolean(Q)` | `boolean(int)` | differs, stated |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.remove` | `boolean(Q)` | `boolean(long)` | differs, stated |
@@ -17202,6 +17426,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.remove` | `boolean(Q)` | `boolean(long)` | differs, stated |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.remove` | `boolean(Q)` | `boolean(byte)` | differs, stated |
 | `alloc::collections::BTreeSet::remove` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.remove` | `boolean(Q)` | `boolean(long)` | differs, stated |
+| `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.BTreeSet.replace` | `Option<T>(T)` | `Option<T>(T)` | same |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.replace` | `Option<Short>(short)` | `Option<Short>(short)` | same |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.replace` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.replace` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -17212,6 +17437,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.replace` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.replace` | `Option<Byte>(byte)` | `Option<Byte>(byte)` | same |
 | `alloc::collections::BTreeSet::replace` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.replace` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.BTreeSet.retain` | `void(Predicate<T>)` | `void(Predicate<T>)` | same |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.retain` | `void(Predicate<Short>)` | `void(Predicate<Short>)` | same |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.retain` | `void(Predicate<Integer>)` | `void(Predicate<Integer>)` | same |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.retain` | `void(Predicate<Long>)` | `void(Predicate<Long>)` | same |
@@ -17222,6 +17448,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.retain` | `void(Predicate<Long>)` | `void(Predicate<Long>)` | same |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.retain` | `void(Predicate<Byte>)` | `void(Predicate<Byte>)` | same |
 | `alloc::collections::BTreeSet::retain` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.retain` | `void(Predicate<Long>)` | `void(Predicate<Long>)` | same |
+| `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.BTreeSet.splitOff` | `BTreeSet<T>(Q)` | `BTreeSet<T>(T)` | differs, stated |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.splitOff` | `BTreeSetI16(Q)` | `BTreeSetI16(short)` | differs, stated |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.splitOff` | `BTreeSetI32(Q)` | `BTreeSetI32(int)` | differs, stated |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.splitOff` | `BTreeSetI64(Q)` | `BTreeSetI64(long)` | differs, stated |
@@ -17232,16 +17459,18 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.splitOff` | `BTreeSetU64(Q)` | `BTreeSetU64(long)` | differs, stated |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.splitOff` | `BTreeSetU8(Q)` | `BTreeSetU8(byte)` | differs, stated |
 | `alloc::collections::BTreeSet::split_off` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.splitOff` | `BTreeSetUSize(Q)` | `BTreeSetUSize(long)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Short>(BTreeSetI16)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Integer>(BTreeSetI32)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Long>(BTreeSetI64)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Byte>(BTreeSetI8)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Long>(BTreeSetISize)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Character>(BTreeSetU16)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Integer>(BTreeSetU32)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Long>(BTreeSetU64)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Byte>(BTreeSetU8)` | differs, stated |
-| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.symmetricDifference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetSymmetricDifference<Long>(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.BTreeSet.symmetricDifference` | `BTreeSetSymmetricDifference<T>(BTreeSet<T>)` | `BTreeSetSymmetricDifference<T>(BTreeSet<T>)` | same |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.symmetricDifference` | `BTreeSetSymmetricDifference<Short>(BTreeSet<Short>)` | `BTreeSetSymmetricDifference<Short>(BTreeSetI16)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.symmetricDifference` | `BTreeSetSymmetricDifference<Integer>(BTreeSet<Integer>)` | `BTreeSetSymmetricDifference<Integer>(BTreeSetI32)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.symmetricDifference` | `BTreeSetSymmetricDifference<Long>(BTreeSet<Long>)` | `BTreeSetSymmetricDifference<Long>(BTreeSetI64)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.symmetricDifference` | `BTreeSetSymmetricDifference<Byte>(BTreeSet<Byte>)` | `BTreeSetSymmetricDifference<Byte>(BTreeSetI8)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.symmetricDifference` | `BTreeSetSymmetricDifference<Long>(BTreeSet<Long>)` | `BTreeSetSymmetricDifference<Long>(BTreeSetISize)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.symmetricDifference` | `BTreeSetSymmetricDifference<Character>(BTreeSet<Character>)` | `BTreeSetSymmetricDifference<Character>(BTreeSetU16)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.symmetricDifference` | `BTreeSetSymmetricDifference<Integer>(BTreeSet<Integer>)` | `BTreeSetSymmetricDifference<Integer>(BTreeSetU32)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.symmetricDifference` | `BTreeSetSymmetricDifference<Long>(BTreeSet<Long>)` | `BTreeSetSymmetricDifference<Long>(BTreeSetU64)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.symmetricDifference` | `BTreeSetSymmetricDifference<Byte>(BTreeSet<Byte>)` | `BTreeSetSymmetricDifference<Byte>(BTreeSetU8)` | differs, stated |
+| `alloc::collections::BTreeSet::symmetric_difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.symmetricDifference` | `BTreeSetSymmetricDifference<Long>(BTreeSet<Long>)` | `BTreeSetSymmetricDifference<Long>(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.BTreeSet.take` | `Option<T>(Q)` | `Option<T>(T)` | differs, stated |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.take` | `Option<Short>(Q)` | `Option<Short>(short)` | differs, stated |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.take` | `Option<Integer>(Q)` | `Option<Integer>(int)` | differs, stated |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.take` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
@@ -17252,16 +17481,17 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.take` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.take` | `Option<Byte>(Q)` | `Option<Byte>(byte)` | differs, stated |
 | `alloc::collections::BTreeSet::take` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.take` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Short>(BTreeSetI16)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Integer>(BTreeSetI32)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Long>(BTreeSetI64)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Byte>(BTreeSetI8)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Long>(BTreeSetISize)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Character>(BTreeSetU16)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Integer>(BTreeSetU32)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Long>(BTreeSetU64)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Byte>(BTreeSetU8)` | differs, stated |
-| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.union` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetUnion<Long>(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.BTreeSet.union` | `BTreeSetUnion<T>(BTreeSet<T>)` | `BTreeSetUnion<T>(BTreeSet<T>)` | same |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.union` | `BTreeSetUnion<Short>(BTreeSet<Short>)` | `BTreeSetUnion<Short>(BTreeSetI16)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.union` | `BTreeSetUnion<Integer>(BTreeSet<Integer>)` | `BTreeSetUnion<Integer>(BTreeSetI32)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.union` | `BTreeSetUnion<Long>(BTreeSet<Long>)` | `BTreeSetUnion<Long>(BTreeSetI64)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI8.union` | `BTreeSetUnion<Byte>(BTreeSet<Byte>)` | `BTreeSetUnion<Byte>(BTreeSetI8)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetISize.union` | `BTreeSetUnion<Long>(BTreeSet<Long>)` | `BTreeSetUnion<Long>(BTreeSetISize)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU16.union` | `BTreeSetUnion<Character>(BTreeSet<Character>)` | `BTreeSetUnion<Character>(BTreeSetU16)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU32.union` | `BTreeSetUnion<Integer>(BTreeSet<Integer>)` | `BTreeSetUnion<Integer>(BTreeSetU32)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU64.union` | `BTreeSetUnion<Long>(BTreeSet<Long>)` | `BTreeSetUnion<Long>(BTreeSetU64)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetU8.union` | `BTreeSetUnion<Byte>(BTreeSet<Byte>)` | `BTreeSetUnion<Byte>(BTreeSetU8)` | differs, stated |
+| `alloc::collections::BTreeSet::union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUSize.union` | `BTreeSetUnion<Long>(BTreeSet<Long>)` | `BTreeSetUnion<Long>(BTreeSetUSize)` | differs, stated |
 | `alloc::collections::BinaryHeap::append` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.append` | `void(BinaryHeapI16)` | `void(BinaryHeapI16)` | same |
 | `alloc::collections::BinaryHeap::append` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.append` | `void(BinaryHeapI32)` | `void(BinaryHeapI32)` | same |
 | `alloc::collections::BinaryHeap::append` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.append` | `void(BinaryHeapI64)` | `void(BinaryHeapI64)` | same |
@@ -18962,6 +19192,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::char::DecodeUtf16Error::unpaired_surrogate` | `dev.rjc.rust.core.char_.DecodeUtf16Error.unpairedSurrogate` | `char()` | `char()` | same |
 | `core::char::decode_utf16` | `dev.rjc.rust.primitive.Char.decodeUtf16` | `no rule: I::IntoIter: associated type` | `DecodeUtf16<I>(IntoIterator<Character,I>)` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.boxed.Box.clone` | `Box<ByteStr>()` | `Box<T>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.BTreeMap.clone` | `BTreeMap<K, V>()` | `BTreeMap<K,V>()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.BTreeSet.clone` | `BTreeSet<T>()` | `BTreeSet<T>()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.clone` | `BinaryHeapI16()` | `BinaryHeapI16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.clone` | `BinaryHeapI32()` | `BinaryHeapI32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.clone` | `BinaryHeapI64()` | `BinaryHeapI64()` | same |
@@ -19232,6 +19464,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U64.clone` | `long(long)` | `long(long)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | `byte(byte)` | `byte(byte)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | `long(long)` | `long(long)` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.HashMap.clone` | `HashMap<K, V, S>()` | `HashMap<K,V>()` | differs, stated |
+| `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.HashSet.clone` | `HashSet<T, S>()` | `HashSet<T>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.clone` | `HashMapI16()` | `HashMapI16<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.clone` | `HashMapI32()` | `HashMapI32<V>()` | differs, stated |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.clone` | `HashMapI64()` | `HashMapI64<V>()` | differs, stated |
@@ -19280,6 +19514,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.Instant.clone` | `Instant()` | `Instant()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTime.clone` | `SystemTime()` | `SystemTime()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.std.time.SystemTimeError.clone` | `SystemTimeError()` | `SystemTimeError()` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.BTreeMap.clamp` | `BTreeMap<K, V>(BTreeMap<K, V>, BTreeMap<K, V>)` | `BTreeMap<K,V>(BTreeMap<K,V>, BTreeMap<K,V>)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.BTreeSet.clamp` | `BTreeSet<T>(BTreeSet<T>, BTreeSet<T>)` | `BTreeSet<T>(BTreeSet<T>, BTreeSet<T>)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.clamp` | `BTreeSetI16(BTreeSetI16, BTreeSetI16)` | `BTreeSetI16(BTreeSetI16, BTreeSetI16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.clamp` | `BTreeSetI32(BTreeSetI32, BTreeSetI32)` | `BTreeSetI32(BTreeSetI32, BTreeSetI32)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.clamp` | `BTreeSetI64(BTreeSetI64, BTreeSetI64)` | `BTreeSetI64(BTreeSetI64, BTreeSetI64)` | same |
@@ -19391,6 +19627,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.std.time.Instant.clamp` | `Instant(Instant, Instant)` | `Instant(Instant, Instant)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.std.time.SystemTime.clamp` | `SystemTime(SystemTime, SystemTime)` | `SystemTime(SystemTime, SystemTime)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.boxed.Box.cmp` | `Ordering(Box<T>)` | `Ordering(Box<T>)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.BTreeMap.cmp` | `Ordering(BTreeMap<K, V>)` | `Ordering(BTreeMap<K,V>)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.BTreeSet.cmp` | `Ordering(BTreeSet<T>)` | `Ordering(BTreeSet<T>)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.cmp` | `Ordering(BTreeMapI16)` | `Ordering(BTreeMapI16<V>)` | differs, stated |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.cmp` | `Ordering(BTreeMapI32)` | `Ordering(BTreeMapI32<V>)` | differs, stated |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.cmp` | `Ordering(BTreeMapI64)` | `Ordering(BTreeMapI64<V>)` | differs, stated |
@@ -19518,6 +19756,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.path.PrefixComponent.cmp` | `Ordering(PrefixComponent)` | `Ordering(PrefixComponent)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.Instant.cmp` | `Ordering(Instant)` | `Ordering(Instant)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.std.time.SystemTime.cmp` | `Ordering(SystemTime)` | `Ordering(SystemTime)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.BTreeMap.max` | `BTreeMap<K, V>(BTreeMap<K, V>)` | `BTreeMap<K,V>(BTreeMap<K,V>)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.BTreeSet.max` | `BTreeSet<T>(BTreeSet<T>)` | `BTreeSet<T>(BTreeSet<T>)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.max` | `BTreeSetI16(BTreeSetI16)` | `BTreeSetI16(BTreeSetI16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.max` | `BTreeSetI32(BTreeSetI32)` | `BTreeSetI32(BTreeSetI32)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.max` | `BTreeSetI64(BTreeSetI64)` | `BTreeSetI64(BTreeSetI64)` | same |
@@ -19628,6 +19868,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::max` | `dev.rjc.rust.std.path.PrefixComponent.max` | `PrefixComponent(PrefixComponent)` | `PrefixComponent(PrefixComponent)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.std.time.Instant.max` | `Instant(Instant)` | `Instant(Instant)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.std.time.SystemTime.max` | `SystemTime(SystemTime)` | `SystemTime(SystemTime)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.BTreeMap.min` | `BTreeMap<K, V>(BTreeMap<K, V>)` | `BTreeMap<K,V>(BTreeMap<K,V>)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.BTreeSet.min` | `BTreeSet<T>(BTreeSet<T>)` | `BTreeSet<T>(BTreeSet<T>)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI16.min` | `BTreeSetI16(BTreeSetI16)` | `BTreeSetI16(BTreeSetI16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI32.min` | `BTreeSetI32(BTreeSetI32)` | `BTreeSetI32(BTreeSetI32)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetI64.min` | `BTreeSetI64(BTreeSetI64)` | `BTreeSetI64(BTreeSetI64)` | same |
@@ -19748,6 +19990,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ordering::then` | `dev.rjc.rust.core.cmp.Ordering.then` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ordering::then_with` | `dev.rjc.rust.core.cmp.Ordering.thenWith` | `Ordering(Supplier<Ordering>)` | `Ordering(Supplier<Ordering>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.boxed.Box.eq` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.BTreeMap.eq` | `boolean(BTreeMap<K, V>)` | `boolean(BTreeMap<K,V>)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.BTreeSet.eq` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.eq` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.eq` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.eq` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
@@ -19930,6 +20174,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.HashMap.eq` | `boolean(HashMap<K, V, S>)` | `boolean(HashMap<K,V>)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.HashSet.eq` | `boolean(HashSet<T, S>)` | `boolean(HashSet<T>)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.eq` | `boolean(HashMapI16)` | `boolean(HashMapI16<V>)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.eq` | `boolean(HashMapI32)` | `boolean(HashMapI32<V>)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.eq` | `boolean(HashMapI64)` | `boolean(HashMapI64<V>)` | differs, stated |
@@ -19978,6 +20224,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.Instant.eq` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.time.SystemTime.eq` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.boxed.Box.ne` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.BTreeMap.ne` | `boolean(BTreeMap<K, V>)` | `boolean(BTreeMap<K,V>)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.BTreeSet.ne` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.ne` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.ne` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.ne` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
@@ -20158,6 +20406,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceU64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceU8.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceUSize.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.HashMap.ne` | `boolean(HashMap<K, V, S>)` | `boolean(HashMap<K,V>)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.HashSet.ne` | `boolean(HashSet<T, S>)` | `boolean(HashSet<T>)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.ne` | `boolean(HashMapI16)` | `boolean(HashMapI16<V>)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.ne` | `boolean(HashMapI32)` | `boolean(HashMapI32<V>)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.ne` | `boolean(HashMapI64)` | `boolean(HashMapI64<V>)` | differs, stated |
@@ -20206,6 +20456,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.time.Instant.ne` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.time.SystemTime.ne` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.boxed.Box.ge` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.BTreeMap.ge` | `boolean(BTreeMap<K, V>)` | `boolean(BTreeMap<K,V>)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.BTreeSet.ge` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.ge` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.ge` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.ge` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
@@ -20340,6 +20592,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.time.Instant.ge` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.std.time.SystemTime.ge` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.boxed.Box.gt` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.BTreeMap.gt` | `boolean(BTreeMap<K, V>)` | `boolean(BTreeMap<K,V>)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.BTreeSet.gt` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.gt` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.gt` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.gt` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
@@ -20474,6 +20728,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.time.Instant.gt` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.std.time.SystemTime.gt` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.boxed.Box.le` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.BTreeMap.le` | `boolean(BTreeMap<K, V>)` | `boolean(BTreeMap<K,V>)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.BTreeSet.le` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.le` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.le` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.le` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
@@ -20608,6 +20864,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.time.Instant.le` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.std.time.SystemTime.le` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.boxed.Box.lt` | `boolean(Box<T>)` | `boolean(Box<T>)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.BTreeMap.lt` | `boolean(BTreeMap<K, V>)` | `boolean(BTreeMap<K,V>)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.BTreeSet.lt` | `boolean(BTreeSet<T>)` | `boolean(BTreeSet<T>)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.lt` | `boolean(BTreeMapI16)` | `boolean(BTreeMapI16<V>)` | differs, stated |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.lt` | `boolean(BTreeMapI32)` | `boolean(BTreeMapI32<V>)` | differs, stated |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.lt` | `boolean(BTreeMapI64)` | `boolean(BTreeMapI64<V>)` | differs, stated |
@@ -20742,6 +21000,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.time.Instant.lt` | `boolean(Instant)` | `boolean(Instant)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.std.time.SystemTime.lt` | `boolean(SystemTime)` | `boolean(SystemTime)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.boxed.Box.partialCmp` | `Option<Ordering>(Box<T>)` | `Option<Ordering>(Box<T>)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.BTreeMap.partialCmp` | `Option<Ordering>(BTreeMap<K, V>)` | `Option<Ordering>(BTreeMap<K,V>)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.BTreeSet.partialCmp` | `Option<Ordering>(BTreeSet<T>)` | `Option<Ordering>(BTreeSet<T>)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI16.partialCmp` | `Option<Ordering>(BTreeMapI16)` | `Option<Ordering>(BTreeMapI16<V>)` | differs, stated |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI32.partialCmp` | `Option<Ordering>(BTreeMapI32)` | `Option<Ordering>(BTreeMapI32<V>)` | differs, stated |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapI64.partialCmp` | `Option<Ordering>(BTreeMapI64)` | `Option<Ordering>(BTreeMapI64<V>)` | differs, stated |
@@ -21111,6 +21371,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.tryFromU128` | `Result<Long, TryFromIntError>(U128)` | `Result<Long,TryFromIntError>(U128)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.tryFromU32` | `Result<Long, TryFromIntError>(int)` | `Result<Long,TryFromIntError>(int)` | same |
 | `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.tryFromU64` | `Result<Long, TryFromIntError>(long)` | `Result<Long,TryFromIntError>(long)` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.BTreeMap.default_` | `BTreeMap<K, V>()` | `BTreeMap<K,V>()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.alloc.collections.BTreeSet.default_` | `BTreeSet<T>()` | `BTreeSet<T>()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.default_` | `BinaryHeapI16()` | `BinaryHeapI16()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.default_` | `BinaryHeapI32()` | `BinaryHeapI32()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.default_` | `BinaryHeapI64()` | `BinaryHeapI64()` | same |
@@ -21230,6 +21492,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | `long()` | `long()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | `byte()` | `byte()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | `long()` | `long()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.HashMap.default_` | `HashMap<K, V, S>()` | `HashMap<K,V>()` | differs, stated |
+| `core::default::Default::default` | `dev.rjc.rust.std.collections.HashSet.default_` | `HashSet<T, S>()` | `HashSet<T>()` | differs, stated |
 | `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.default_` | `HashMapI16()` | `HashMapI16<V>()` | differs, stated |
 | `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.default_` | `HashMapI32()` | `HashMapI32<V>()` | differs, stated |
 | `core::default::Default::default` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.default_` | `HashMapI64()` | `HashMapI64<V>()` | differs, stated |
@@ -21680,6 +21944,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.core.option.Option.fromIter` | `Option(IntoIterator<Option<A>, T>)` | `Option<V>(IntoIterator<Option<A>,S>, Function<?superGenericShunt<A,Tuple0>,?extendsV>)` | differs, stated |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.core.result.Result.fromIter` | `no rule: E: no Java class is tagged for this Rust type` | `Result<V,E>(IntoIterator<Result<A,E>,S>, Function<?superGenericShunt<A,E>,?extendsV>)` | differs, stated |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.std.path.PathBuf.fromIter` | `PathBuf(IntoIterator<A, T>)` | `PathBuf(IntoIterator<Path,S>)` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BTreeMap.intoIter` | `no rule: K: no Java class is tagged for this Rust type; V: no Java class is tagged for this Rust type; A: no Java class is tagged for this Rust type` | `BTreeMapIntoIter<K,V>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BTreeSet.intoIter` | `no rule: T: no Java class is tagged for this Rust type; A: no Java class is tagged for this Rust type` | `BTreeSetIntoIter<T>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI16.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Short>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Integer>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapI64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Long>()` | differs, stated |
@@ -21774,6 +22040,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.slice.SliceU64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU64()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.slice.SliceU8.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU8()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.slice.SliceUSize.intoIter` | `no rule: Self::IntoIter: associated type` | `IterUSize()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.HashMap.intoIter` | `no rule: K: no Java class is tagged for this Rust type; V: no Java class is tagged for this Rust type; A: no Java class is tagged for this Rust type` | `HashMapIntoIter<K,V>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.HashSet.intoIter` | `no rule: T: no Java class is tagged for this Rust type; A: no Java class is tagged for this Rust type` | `HashSetIntoIter<T>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.intoIter` | `no rule: V: no Java class is tagged for this Rust type; A: no Java class is tagged for this Rust type` | `HashMapIntoIter<Short,V>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.intoIter` | `no rule: V: no Java class is tagged for this Rust type; A: no Java class is tagged for this Rust type` | `HashMapIntoIter<Integer,V>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.intoIter` | `no rule: V: no Java class is tagged for this Rust type; A: no Java class is tagged for this Rust type` | `HashMapIntoIter<Long,V>()` | differs, stated |
@@ -27291,6 +27559,7 @@ the method or its class; an unstated difference fails the gate.
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceU64.windows` | `Windows<Long>(long)` | `Windows<SliceU64>(long)` | differs, stated |
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceU8.windows` | `Windows<Byte>(long)` | `Windows<SliceU8>(long)` | differs, stated |
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceUSize.windows` | `Windows<Long>(long)` | `Windows<SliceUSize>(long)` | differs, stated |
+| `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.HashMap.capacity` | `long()` | `long()` | same |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.capacity` | `long()` | `long()` | same |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.capacity` | `long()` | `long()` | same |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.capacity` | `long()` | `long()` | same |
@@ -27301,6 +27570,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.capacity` | `long()` | `long()` | same |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.capacity` | `long()` | `long()` | same |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.capacity` | `long()` | `long()` | same |
+| `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.HashMap.clear` | `void()` | `void()` | same |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.clear` | `void()` | `void()` | same |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.clear` | `void()` | `void()` | same |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.clear` | `void()` | `void()` | same |
@@ -27311,6 +27581,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.clear` | `void()` | `void()` | same |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.clear` | `void()` | `void()` | same |
 | `std::collections::HashMap::clear` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.clear` | `void()` | `void()` | same |
+| `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.HashMap.containsKey` | `boolean(Q)` | `boolean(K)` | differs, stated |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.containsKey` | `boolean(Q)` | `boolean(short)` | differs, stated |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.containsKey` | `boolean(Q)` | `boolean(int)` | differs, stated |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.containsKey` | `boolean(Q)` | `boolean(long)` | differs, stated |
@@ -27321,6 +27592,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.containsKey` | `boolean(Q)` | `boolean(long)` | differs, stated |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.containsKey` | `boolean(Q)` | `boolean(byte)` | differs, stated |
 | `std::collections::HashMap::contains_key` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.containsKey` | `boolean(Q)` | `boolean(long)` | differs, stated |
+| `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.HashMap.drain` | `HashMapDrain<K, V>()` | `HashMapDrain<K,V>()` | same |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.drain` | `HashMapDrain<Short, V>()` | `HashMapDrain<Short,V>()` | same |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.drain` | `HashMapDrain<Integer, V>()` | `HashMapDrain<Integer,V>()` | same |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.drain` | `HashMapDrain<Long, V>()` | `HashMapDrain<Long,V>()` | same |
@@ -27331,6 +27603,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.drain` | `HashMapDrain<Long, V>()` | `HashMapDrain<Long,V>()` | same |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.drain` | `HashMapDrain<Byte, V>()` | `HashMapDrain<Byte,V>()` | same |
 | `std::collections::HashMap::drain` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.drain` | `HashMapDrain<Long, V>()` | `HashMapDrain<Long,V>()` | same |
+| `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.HashMap.entry` | `HashMapEntry<K, V>(K)` | `HashMapEntry<K,V>(K)` | same |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.entry` | `HashMapEntry<Short, V>(short)` | `HashMapEntry<Short,V>(short)` | same |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.entry` | `HashMapEntry<Integer, V>(int)` | `HashMapEntry<Integer,V>(int)` | same |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.entry` | `HashMapEntry<Long, V>(long)` | `HashMapEntry<Long,V>(long)` | same |
@@ -27341,6 +27614,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.entry` | `HashMapEntry<Long, V>(long)` | `HashMapEntry<Long,V>(long)` | same |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.entry` | `HashMapEntry<Byte, V>(byte)` | `HashMapEntry<Byte,V>(byte)` | same |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.entry` | `HashMapEntry<Long, V>(long)` | `HashMapEntry<Long,V>(long)` | same |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMap.extractIf` | `HashMapExtractIf<K, V, BiPredicate<K, V>>(BiPredicate<K, V>)` | `HashMapExtractIf<K,V>(BiPredicate<K,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.extractIf` | `HashMapExtractIf<Short, V, BiPredicate<Short, V>>(BiPredicate<Short, V>)` | `HashMapExtractIf<Short,V>(BiPredicate<Short,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.extractIf` | `HashMapExtractIf<Integer, V, BiPredicate<Integer, V>>(BiPredicate<Integer, V>)` | `HashMapExtractIf<Integer,V>(BiPredicate<Integer,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.extractIf` | `HashMapExtractIf<Long, V, BiPredicate<Long, V>>(BiPredicate<Long, V>)` | `HashMapExtractIf<Long,V>(BiPredicate<Long,Place<V>>)` | differs, stated |
@@ -27351,6 +27625,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.extractIf` | `HashMapExtractIf<Long, V, BiPredicate<Long, V>>(BiPredicate<Long, V>)` | `HashMapExtractIf<Long,V>(BiPredicate<Long,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.extractIf` | `HashMapExtractIf<Byte, V, BiPredicate<Byte, V>>(BiPredicate<Byte, V>)` | `HashMapExtractIf<Byte,V>(BiPredicate<Byte,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.extractIf` | `HashMapExtractIf<Long, V, BiPredicate<Long, V>>(BiPredicate<Long, V>)` | `HashMapExtractIf<Long,V>(BiPredicate<Long,Place<V>>)` | differs, stated |
+| `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMap.get` | `Option<V>(Q)` | `Option<V>(K)` | differs, stated |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.get` | `Option<V>(Q)` | `Option<V>(short)` | differs, stated |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.get` | `Option<V>(Q)` | `Option<V>(int)` | differs, stated |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.get` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
@@ -27371,6 +27646,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](long...)` | differs, stated |
 | `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](byte...)` | differs, stated |
 | `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](long...)` | differs, stated |
+| `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.HashMap.getKeyValue` | `Option<Tuple2<K, V>>(Q)` | `Option<Tuple2<K,V>>(K)` | differs, stated |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.getKeyValue` | `Option<Tuple2<Short, V>>(Q)` | `Option<Tuple2<Short,V>>(short)` | differs, stated |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.getKeyValue` | `Option<Tuple2<Integer, V>>(Q)` | `Option<Tuple2<Integer,V>>(int)` | differs, stated |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.getKeyValue` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
@@ -27381,6 +27657,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.getKeyValue` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.getKeyValue` | `Option<Tuple2<Byte, V>>(Q)` | `Option<Tuple2<Byte,V>>(byte)` | differs, stated |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.getKeyValue` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
+| `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.HashMap.getMut` | `Option<V>(Q)` | `Option<Place<V>>(K)` | differs, stated |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.getMut` | `Option<V>(Q)` | `Option<Place<V>>(short)` | differs, stated |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.getMut` | `Option<V>(Q)` | `Option<Place<V>>(int)` | differs, stated |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.getMut` | `Option<V>(Q)` | `Option<Place<V>>(long)` | differs, stated |
@@ -27391,6 +27668,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.getMut` | `Option<V>(Q)` | `Option<Place<V>>(long)` | differs, stated |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.getMut` | `Option<V>(Q)` | `Option<Place<V>>(byte)` | differs, stated |
 | `std::collections::HashMap::get_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.getMut` | `Option<V>(Q)` | `Option<Place<V>>(long)` | differs, stated |
+| `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.HashMap.insert` | `Option<V>(K, V)` | `Option<V>(K, V)` | same |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.insert` | `Option<V>(short, V)` | `Option<V>(short, V)` | same |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.insert` | `Option<V>(int, V)` | `Option<V>(int, V)` | same |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.insert` | `Option<V>(long, V)` | `Option<V>(long, V)` | same |
@@ -27401,6 +27679,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.insert` | `Option<V>(long, V)` | `Option<V>(long, V)` | same |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.insert` | `Option<V>(byte, V)` | `Option<V>(byte, V)` | same |
 | `std::collections::HashMap::insert` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.insert` | `Option<V>(long, V)` | `Option<V>(long, V)` | same |
+| `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.HashMap.intoKeys` | `HashMapIntoKeys<K, V>()` | `HashMapIntoKeys<K,V>()` | same |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.intoKeys` | `HashMapIntoKeys<Short, V>()` | `HashMapIntoKeys<Short,V>()` | same |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.intoKeys` | `HashMapIntoKeys<Integer, V>()` | `HashMapIntoKeys<Integer,V>()` | same |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.intoKeys` | `HashMapIntoKeys<Long, V>()` | `HashMapIntoKeys<Long,V>()` | same |
@@ -27411,6 +27690,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.intoKeys` | `HashMapIntoKeys<Long, V>()` | `HashMapIntoKeys<Long,V>()` | same |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.intoKeys` | `HashMapIntoKeys<Byte, V>()` | `HashMapIntoKeys<Byte,V>()` | same |
 | `std::collections::HashMap::into_keys` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.intoKeys` | `HashMapIntoKeys<Long, V>()` | `HashMapIntoKeys<Long,V>()` | same |
+| `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.HashMap.intoValues` | `HashMapIntoValues<K, V>()` | `HashMapIntoValues<K,V>()` | same |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.intoValues` | `HashMapIntoValues<Short, V>()` | `HashMapIntoValues<Short,V>()` | same |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.intoValues` | `HashMapIntoValues<Integer, V>()` | `HashMapIntoValues<Integer,V>()` | same |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.intoValues` | `HashMapIntoValues<Long, V>()` | `HashMapIntoValues<Long,V>()` | same |
@@ -27421,6 +27701,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.intoValues` | `HashMapIntoValues<Long, V>()` | `HashMapIntoValues<Long,V>()` | same |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.intoValues` | `HashMapIntoValues<Byte, V>()` | `HashMapIntoValues<Byte,V>()` | same |
 | `std::collections::HashMap::into_values` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.intoValues` | `HashMapIntoValues<Long, V>()` | `HashMapIntoValues<Long,V>()` | same |
+| `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.HashMap.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.isEmpty` | `boolean()` | `boolean()` | same |
@@ -27431,6 +27712,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashMap::is_empty` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.isEmpty` | `boolean()` | `boolean()` | same |
+| `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.HashMap.iter` | `HashMapIter<K, V>()` | `HashMapIter<K,V>()` | same |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.iter` | `HashMapIter<Short, V>()` | `HashMapIter<Short,V>()` | same |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.iter` | `HashMapIter<Integer, V>()` | `HashMapIter<Integer,V>()` | same |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.iter` | `HashMapIter<Long, V>()` | `HashMapIter<Long,V>()` | same |
@@ -27441,6 +27723,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.iter` | `HashMapIter<Long, V>()` | `HashMapIter<Long,V>()` | same |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.iter` | `HashMapIter<Byte, V>()` | `HashMapIter<Byte,V>()` | same |
 | `std::collections::HashMap::iter` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.iter` | `HashMapIter<Long, V>()` | `HashMapIter<Long,V>()` | same |
+| `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.HashMap.iterMut` | `HashMapIterMut<K, V>()` | `HashMapIterMut<K,V>()` | same |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.iterMut` | `HashMapIterMut<Short, V>()` | `HashMapIterMut<Short,V>()` | same |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.iterMut` | `HashMapIterMut<Integer, V>()` | `HashMapIterMut<Integer,V>()` | same |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.iterMut` | `HashMapIterMut<Long, V>()` | `HashMapIterMut<Long,V>()` | same |
@@ -27451,6 +27734,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.iterMut` | `HashMapIterMut<Long, V>()` | `HashMapIterMut<Long,V>()` | same |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.iterMut` | `HashMapIterMut<Byte, V>()` | `HashMapIterMut<Byte,V>()` | same |
 | `std::collections::HashMap::iter_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.iterMut` | `HashMapIterMut<Long, V>()` | `HashMapIterMut<Long,V>()` | same |
+| `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.HashMap.keys` | `HashMapKeys<K, V>()` | `HashMapKeys<K,V>()` | same |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.keys` | `HashMapKeys<Short, V>()` | `HashMapKeys<Short,V>()` | same |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.keys` | `HashMapKeys<Integer, V>()` | `HashMapKeys<Integer,V>()` | same |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.keys` | `HashMapKeys<Long, V>()` | `HashMapKeys<Long,V>()` | same |
@@ -27461,6 +27745,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.keys` | `HashMapKeys<Long, V>()` | `HashMapKeys<Long,V>()` | same |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.keys` | `HashMapKeys<Byte, V>()` | `HashMapKeys<Byte,V>()` | same |
 | `std::collections::HashMap::keys` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.keys` | `HashMapKeys<Long, V>()` | `HashMapKeys<Long,V>()` | same |
+| `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.HashMap.len` | `long()` | `long()` | same |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.len` | `long()` | `long()` | same |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.len` | `long()` | `long()` | same |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.len` | `long()` | `long()` | same |
@@ -27471,6 +27756,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.len` | `long()` | `long()` | same |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.len` | `long()` | `long()` | same |
 | `std::collections::HashMap::len` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.len` | `long()` | `long()` | same |
+| `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.HashMap.HashMap` | `new()` | `new()` | same |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.HashMapI16` | `new()` | `new()` | same |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.HashMapI32` | `new()` | `new()` | same |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.HashMapI64` | `new()` | `new()` | same |
@@ -27481,6 +27767,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.HashMapU64` | `new()` | `new()` | same |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.HashMapU8` | `new()` | `new()` | same |
 | `std::collections::HashMap::new` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.HashMapUSize` | `new()` | `new()` | same |
+| `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.HashMap.remove` | `Option<V>(Q)` | `Option<V>(K)` | differs, stated |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.remove` | `Option<V>(Q)` | `Option<V>(short)` | differs, stated |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.remove` | `Option<V>(Q)` | `Option<V>(int)` | differs, stated |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.remove` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
@@ -27491,6 +27778,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.remove` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.remove` | `Option<V>(Q)` | `Option<V>(byte)` | differs, stated |
 | `std::collections::HashMap::remove` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.remove` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
+| `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.HashMap.removeEntry` | `Option<Tuple2<K, V>>(Q)` | `Option<Tuple2<K,V>>(K)` | differs, stated |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.removeEntry` | `Option<Tuple2<Short, V>>(Q)` | `Option<Tuple2<Short,V>>(short)` | differs, stated |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.removeEntry` | `Option<Tuple2<Integer, V>>(Q)` | `Option<Tuple2<Integer,V>>(int)` | differs, stated |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.removeEntry` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
@@ -27501,6 +27789,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.removeEntry` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.removeEntry` | `Option<Tuple2<Byte, V>>(Q)` | `Option<Tuple2<Byte,V>>(byte)` | differs, stated |
 | `std::collections::HashMap::remove_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.removeEntry` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |
+| `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.HashMap.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.reserve` | `void(long)` | `void(long)` | same |
@@ -27511,6 +27800,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.reserve` | `void(long)` | `void(long)` | same |
+| `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.HashMap.retain` | `void(BiPredicate<K, V>)` | `void(BiPredicate<K,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.retain` | `void(BiPredicate<Short, V>)` | `void(BiPredicate<Short,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.retain` | `void(BiPredicate<Integer, V>)` | `void(BiPredicate<Integer,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.retain` | `void(BiPredicate<Long, V>)` | `void(BiPredicate<Long,Place<V>>)` | differs, stated |
@@ -27521,6 +27811,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.retain` | `void(BiPredicate<Long, V>)` | `void(BiPredicate<Long,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.retain` | `void(BiPredicate<Byte, V>)` | `void(BiPredicate<Byte,Place<V>>)` | differs, stated |
 | `std::collections::HashMap::retain` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.retain` | `void(BiPredicate<Long, V>)` | `void(BiPredicate<Long,Place<V>>)` | differs, stated |
+| `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.HashMap.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.shrinkTo` | `void(long)` | `void(long)` | same |
@@ -27531,6 +27822,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashMap::shrink_to` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.shrinkTo` | `void(long)` | `void(long)` | same |
+| `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.HashMap.shrinkToFit` | `void()` | `void()` | same |
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.shrinkToFit` | `void()` | `void()` | same |
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.shrinkToFit` | `void()` | `void()` | same |
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.shrinkToFit` | `void()` | `void()` | same |
@@ -27551,6 +27843,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
 | `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
 | `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
+| `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.HashMap.values` | `HashMapValues<K, V>()` | `HashMapValues<K,V>()` | same |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.values` | `HashMapValues<Short, V>()` | `HashMapValues<Short,V>()` | same |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.values` | `HashMapValues<Integer, V>()` | `HashMapValues<Integer,V>()` | same |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.values` | `HashMapValues<Long, V>()` | `HashMapValues<Long,V>()` | same |
@@ -27561,6 +27854,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.values` | `HashMapValues<Long, V>()` | `HashMapValues<Long,V>()` | same |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.values` | `HashMapValues<Byte, V>()` | `HashMapValues<Byte,V>()` | same |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.values` | `HashMapValues<Long, V>()` | `HashMapValues<Long,V>()` | same |
+| `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.HashMap.valuesMut` | `HashMapValuesMut<K, V>()` | `HashMapValuesMut<K,V>()` | same |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.valuesMut` | `HashMapValuesMut<Short, V>()` | `HashMapValuesMut<Short,V>()` | same |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.valuesMut` | `HashMapValuesMut<Integer, V>()` | `HashMapValuesMut<Integer,V>()` | same |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.valuesMut` | `HashMapValuesMut<Long, V>()` | `HashMapValuesMut<Long,V>()` | same |
@@ -27571,16 +27865,18 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.valuesMut` | `HashMapValuesMut<Long, V>()` | `HashMapValuesMut<Long,V>()` | same |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.valuesMut` | `HashMapValuesMut<Byte, V>()` | `HashMapValuesMut<Byte,V>()` | same |
 | `std::collections::HashMap::values_mut` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.valuesMut` | `HashMapValuesMut<Long, V>()` | `HashMapValuesMut<Long,V>()` | same |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapI16<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapI32<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapI64<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapI8<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapISize<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapU16<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapU32<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapU64<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapU8<V>(long)` | differs, stated |
-| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.withCapacity` | `no rule: std::collections::HashMap: no Java class is tagged for this Rust type` | `HashMapUSize<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.HashMap.withCapacity` | `HashMap<K, V, RandomState>(long)` | `HashMap<K,V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.withCapacity` | `HashMap<Short, V, RandomState>(long)` | `HashMapI16<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.withCapacity` | `HashMap<Integer, V, RandomState>(long)` | `HashMapI32<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI64.withCapacity` | `HashMap<Long, V, RandomState>(long)` | `HashMapI64<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI8.withCapacity` | `HashMap<Byte, V, RandomState>(long)` | `HashMapI8<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapISize.withCapacity` | `HashMap<Long, V, RandomState>(long)` | `HashMapISize<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU16.withCapacity` | `HashMap<Character, V, RandomState>(long)` | `HashMapU16<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU32.withCapacity` | `HashMap<Integer, V, RandomState>(long)` | `HashMapU32<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU64.withCapacity` | `HashMap<Long, V, RandomState>(long)` | `HashMapU64<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapU8.withCapacity` | `HashMap<Byte, V, RandomState>(long)` | `HashMapU8<V>(long)` | differs, stated |
+| `std::collections::HashMap::with_capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapUSize.withCapacity` | `HashMap<Long, V, RandomState>(long)` | `HashMapUSize<V>(long)` | differs, stated |
+| `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.HashSet.capacity` | `long()` | `long()` | same |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.capacity` | `long()` | `long()` | same |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.capacity` | `long()` | `long()` | same |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.capacity` | `long()` | `long()` | same |
@@ -27591,6 +27887,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.capacity` | `long()` | `long()` | same |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.capacity` | `long()` | `long()` | same |
 | `std::collections::HashSet::capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.capacity` | `long()` | `long()` | same |
+| `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.HashSet.clear` | `void()` | `void()` | same |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.clear` | `void()` | `void()` | same |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.clear` | `void()` | `void()` | same |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.clear` | `void()` | `void()` | same |
@@ -27601,6 +27898,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.clear` | `void()` | `void()` | same |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.clear` | `void()` | `void()` | same |
 | `std::collections::HashSet::clear` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.clear` | `void()` | `void()` | same |
+| `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.HashSet.contains` | `boolean(Q)` | `boolean(T)` | differs, stated |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.contains` | `boolean(Q)` | `boolean(short)` | differs, stated |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.contains` | `boolean(Q)` | `boolean(int)` | differs, stated |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.contains` | `boolean(Q)` | `boolean(long)` | differs, stated |
@@ -27611,16 +27909,18 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.contains` | `boolean(Q)` | `boolean(long)` | differs, stated |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.contains` | `boolean(Q)` | `boolean(byte)` | differs, stated |
 | `std::collections::HashSet::contains` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.contains` | `boolean(Q)` | `boolean(long)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Short>(HashSetI16)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Integer>(HashSetI32)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Long>(HashSetI64)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Byte>(HashSetI8)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Long>(HashSetISize)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Character>(HashSetU16)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Integer>(HashSetU32)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Long>(HashSetU64)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Byte>(HashSetU8)` | differs, stated |
-| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.difference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetDifference<Long>(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.HashSet.difference` | `HashSetDifference<T, S>(HashSet<T, S>)` | `HashSetDifference<T>(HashSet<T>)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.difference` | `HashSetDifference<Short, S>(HashSet<Short, S>)` | `HashSetDifference<Short>(HashSetI16)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.difference` | `HashSetDifference<Integer, S>(HashSet<Integer, S>)` | `HashSetDifference<Integer>(HashSetI32)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.difference` | `HashSetDifference<Long, S>(HashSet<Long, S>)` | `HashSetDifference<Long>(HashSetI64)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.difference` | `HashSetDifference<Byte, S>(HashSet<Byte, S>)` | `HashSetDifference<Byte>(HashSetI8)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.difference` | `HashSetDifference<Long, S>(HashSet<Long, S>)` | `HashSetDifference<Long>(HashSetISize)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.difference` | `HashSetDifference<Character, S>(HashSet<Character, S>)` | `HashSetDifference<Character>(HashSetU16)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.difference` | `HashSetDifference<Integer, S>(HashSet<Integer, S>)` | `HashSetDifference<Integer>(HashSetU32)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.difference` | `HashSetDifference<Long, S>(HashSet<Long, S>)` | `HashSetDifference<Long>(HashSetU64)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.difference` | `HashSetDifference<Byte, S>(HashSet<Byte, S>)` | `HashSetDifference<Byte>(HashSetU8)` | differs, stated |
+| `std::collections::HashSet::difference` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.difference` | `HashSetDifference<Long, S>(HashSet<Long, S>)` | `HashSetDifference<Long>(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.HashSet.drain` | `HashSetDrain<T>()` | `HashSetDrain<T>()` | same |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.drain` | `HashSetDrain<Short>()` | `HashSetDrain<Short>()` | same |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.drain` | `HashSetDrain<Integer>()` | `HashSetDrain<Integer>()` | same |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.drain` | `HashSetDrain<Long>()` | `HashSetDrain<Long>()` | same |
@@ -27641,6 +27941,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.extractIf` | `HashSetExtractIf<Long, Predicate<Long>>(Predicate<Long>)` | `HashSetExtractIf<Long>(Predicate<Long>)` | differs, stated |
 | `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.extractIf` | `HashSetExtractIf<Byte, Predicate<Byte>>(Predicate<Byte>)` | `HashSetExtractIf<Byte>(Predicate<Byte>)` | differs, stated |
 | `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.extractIf` | `HashSetExtractIf<Long, Predicate<Long>>(Predicate<Long>)` | `HashSetExtractIf<Long>(Predicate<Long>)` | differs, stated |
+| `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.HashSet.get` | `Option<T>(Q)` | `Option<T>(T)` | differs, stated |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.get` | `Option<Short>(Q)` | `Option<Short>(short)` | differs, stated |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.get` | `Option<Integer>(Q)` | `Option<Integer>(int)` | differs, stated |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.get` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
@@ -27651,6 +27952,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.get` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.get` | `Option<Byte>(Q)` | `Option<Byte>(byte)` | differs, stated |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.get` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
+| `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.HashSet.insert` | `boolean(T)` | `boolean(T)` | same |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.insert` | `boolean(short)` | `boolean(short)` | same |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.insert` | `boolean(int)` | `boolean(int)` | same |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.insert` | `boolean(long)` | `boolean(long)` | same |
@@ -27661,26 +27963,29 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.insert` | `boolean(long)` | `boolean(long)` | same |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.insert` | `boolean(byte)` | `boolean(byte)` | same |
 | `std::collections::HashSet::insert` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.insert` | `boolean(long)` | `boolean(long)` | same |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Short>(HashSetI16)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Integer>(HashSetI32)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Long>(HashSetI64)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Byte>(HashSetI8)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Long>(HashSetISize)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Character>(HashSetU16)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Integer>(HashSetU32)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Long>(HashSetU64)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Byte>(HashSetU8)` | differs, stated |
-| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.intersection` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetIntersection<Long>(HashSetUSize)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI16)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI32)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI64)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI8)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetISize)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU16)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU32)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU64)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU8)` | differs, stated |
-| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isDisjoint` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.HashSet.intersection` | `HashSetIntersection<T, S>(HashSet<T, S>)` | `HashSetIntersection<T>(HashSet<T>)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.intersection` | `HashSetIntersection<Short, S>(HashSet<Short, S>)` | `HashSetIntersection<Short>(HashSetI16)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.intersection` | `HashSetIntersection<Integer, S>(HashSet<Integer, S>)` | `HashSetIntersection<Integer>(HashSetI32)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.intersection` | `HashSetIntersection<Long, S>(HashSet<Long, S>)` | `HashSetIntersection<Long>(HashSetI64)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.intersection` | `HashSetIntersection<Byte, S>(HashSet<Byte, S>)` | `HashSetIntersection<Byte>(HashSetI8)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.intersection` | `HashSetIntersection<Long, S>(HashSet<Long, S>)` | `HashSetIntersection<Long>(HashSetISize)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.intersection` | `HashSetIntersection<Character, S>(HashSet<Character, S>)` | `HashSetIntersection<Character>(HashSetU16)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.intersection` | `HashSetIntersection<Integer, S>(HashSet<Integer, S>)` | `HashSetIntersection<Integer>(HashSetU32)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.intersection` | `HashSetIntersection<Long, S>(HashSet<Long, S>)` | `HashSetIntersection<Long>(HashSetU64)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.intersection` | `HashSetIntersection<Byte, S>(HashSet<Byte, S>)` | `HashSetIntersection<Byte>(HashSetU8)` | differs, stated |
+| `std::collections::HashSet::intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.intersection` | `HashSetIntersection<Long, S>(HashSet<Long, S>)` | `HashSetIntersection<Long>(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.HashSet.isDisjoint` | `boolean(HashSet<T, S>)` | `boolean(HashSet<T>)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isDisjoint` | `boolean(HashSet<Short, S>)` | `boolean(HashSetI16)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isDisjoint` | `boolean(HashSet<Integer, S>)` | `boolean(HashSetI32)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isDisjoint` | `boolean(HashSet<Long, S>)` | `boolean(HashSetI64)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.isDisjoint` | `boolean(HashSet<Byte, S>)` | `boolean(HashSetI8)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.isDisjoint` | `boolean(HashSet<Long, S>)` | `boolean(HashSetISize)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.isDisjoint` | `boolean(HashSet<Character, S>)` | `boolean(HashSetU16)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.isDisjoint` | `boolean(HashSet<Integer, S>)` | `boolean(HashSetU32)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isDisjoint` | `boolean(HashSet<Long, S>)` | `boolean(HashSetU64)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isDisjoint` | `boolean(HashSet<Byte, S>)` | `boolean(HashSetU8)` | differs, stated |
+| `std::collections::HashSet::is_disjoint` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isDisjoint` | `boolean(HashSet<Long, S>)` | `boolean(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.HashSet.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isEmpty` | `boolean()` | `boolean()` | same |
@@ -27691,26 +27996,29 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isEmpty` | `boolean()` | `boolean()` | same |
 | `std::collections::HashSet::is_empty` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isEmpty` | `boolean()` | `boolean()` | same |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI16)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI32)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI64)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI8)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetISize)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU16)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU32)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU64)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU8)` | differs, stated |
-| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isSubset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetUSize)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI16)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI32)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI64)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetI8)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetISize)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU16)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU32)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU64)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetU8)` | differs, stated |
-| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isSuperset` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `boolean(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.HashSet.isSubset` | `boolean(HashSet<T, S>)` | `boolean(HashSet<T>)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isSubset` | `boolean(HashSet<Short, S>)` | `boolean(HashSetI16)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isSubset` | `boolean(HashSet<Integer, S>)` | `boolean(HashSetI32)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isSubset` | `boolean(HashSet<Long, S>)` | `boolean(HashSetI64)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.isSubset` | `boolean(HashSet<Byte, S>)` | `boolean(HashSetI8)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.isSubset` | `boolean(HashSet<Long, S>)` | `boolean(HashSetISize)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.isSubset` | `boolean(HashSet<Character, S>)` | `boolean(HashSetU16)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.isSubset` | `boolean(HashSet<Integer, S>)` | `boolean(HashSetU32)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isSubset` | `boolean(HashSet<Long, S>)` | `boolean(HashSetU64)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isSubset` | `boolean(HashSet<Byte, S>)` | `boolean(HashSetU8)` | differs, stated |
+| `std::collections::HashSet::is_subset` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isSubset` | `boolean(HashSet<Long, S>)` | `boolean(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.HashSet.isSuperset` | `boolean(HashSet<T, S>)` | `boolean(HashSet<T>)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.isSuperset` | `boolean(HashSet<Short, S>)` | `boolean(HashSetI16)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.isSuperset` | `boolean(HashSet<Integer, S>)` | `boolean(HashSetI32)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.isSuperset` | `boolean(HashSet<Long, S>)` | `boolean(HashSetI64)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.isSuperset` | `boolean(HashSet<Byte, S>)` | `boolean(HashSetI8)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.isSuperset` | `boolean(HashSet<Long, S>)` | `boolean(HashSetISize)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.isSuperset` | `boolean(HashSet<Character, S>)` | `boolean(HashSetU16)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.isSuperset` | `boolean(HashSet<Integer, S>)` | `boolean(HashSetU32)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.isSuperset` | `boolean(HashSet<Long, S>)` | `boolean(HashSetU64)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.isSuperset` | `boolean(HashSet<Byte, S>)` | `boolean(HashSetU8)` | differs, stated |
+| `std::collections::HashSet::is_superset` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.isSuperset` | `boolean(HashSet<Long, S>)` | `boolean(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.HashSet.iter` | `HashSetIter<T>()` | `HashSetIter<T>()` | same |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.iter` | `HashSetIter<Short>()` | `HashSetIter<Short>()` | same |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.iter` | `HashSetIter<Integer>()` | `HashSetIter<Integer>()` | same |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.iter` | `HashSetIter<Long>()` | `HashSetIter<Long>()` | same |
@@ -27721,6 +28029,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.iter` | `HashSetIter<Long>()` | `HashSetIter<Long>()` | same |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.iter` | `HashSetIter<Byte>()` | `HashSetIter<Byte>()` | same |
 | `std::collections::HashSet::iter` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.iter` | `HashSetIter<Long>()` | `HashSetIter<Long>()` | same |
+| `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.HashSet.len` | `long()` | `long()` | same |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.len` | `long()` | `long()` | same |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.len` | `long()` | `long()` | same |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.len` | `long()` | `long()` | same |
@@ -27731,6 +28040,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.len` | `long()` | `long()` | same |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.len` | `long()` | `long()` | same |
 | `std::collections::HashSet::len` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.len` | `long()` | `long()` | same |
+| `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.HashSet.HashSet` | `new()` | `new()` | same |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.HashSetI16` | `new()` | `new()` | same |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.HashSetI32` | `new()` | `new()` | same |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.HashSetI64` | `new()` | `new()` | same |
@@ -27741,6 +28051,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.HashSetU64` | `new()` | `new()` | same |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.HashSetU8` | `new()` | `new()` | same |
 | `std::collections::HashSet::new` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.HashSetUSize` | `new()` | `new()` | same |
+| `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.HashSet.remove` | `boolean(Q)` | `boolean(T)` | differs, stated |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.remove` | `boolean(Q)` | `boolean(short)` | differs, stated |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.remove` | `boolean(Q)` | `boolean(int)` | differs, stated |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.remove` | `boolean(Q)` | `boolean(long)` | differs, stated |
@@ -27751,6 +28062,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.remove` | `boolean(Q)` | `boolean(long)` | differs, stated |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.remove` | `boolean(Q)` | `boolean(byte)` | differs, stated |
 | `std::collections::HashSet::remove` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.remove` | `boolean(Q)` | `boolean(long)` | differs, stated |
+| `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.HashSet.replace` | `Option<T>(T)` | `Option<T>(T)` | same |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.replace` | `Option<Short>(short)` | `Option<Short>(short)` | same |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.replace` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.replace` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -27761,6 +28073,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.replace` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.replace` | `Option<Byte>(byte)` | `Option<Byte>(byte)` | same |
 | `std::collections::HashSet::replace` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.replace` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.HashSet.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.reserve` | `void(long)` | `void(long)` | same |
@@ -27771,6 +28084,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.reserve` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.reserve` | `void(long)` | `void(long)` | same |
+| `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.HashSet.retain` | `void(Predicate<T>)` | `void(Predicate<T>)` | same |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.retain` | `void(Predicate<Short>)` | `void(Predicate<Short>)` | same |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.retain` | `void(Predicate<Integer>)` | `void(Predicate<Integer>)` | same |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.retain` | `void(Predicate<Long>)` | `void(Predicate<Long>)` | same |
@@ -27781,6 +28095,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.retain` | `void(Predicate<Long>)` | `void(Predicate<Long>)` | same |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.retain` | `void(Predicate<Byte>)` | `void(Predicate<Byte>)` | same |
 | `std::collections::HashSet::retain` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.retain` | `void(Predicate<Long>)` | `void(Predicate<Long>)` | same |
+| `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.HashSet.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.shrinkTo` | `void(long)` | `void(long)` | same |
@@ -27791,6 +28106,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.shrinkTo` | `void(long)` | `void(long)` | same |
 | `std::collections::HashSet::shrink_to` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.shrinkTo` | `void(long)` | `void(long)` | same |
+| `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.HashSet.shrinkToFit` | `void()` | `void()` | same |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.shrinkToFit` | `void()` | `void()` | same |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.shrinkToFit` | `void()` | `void()` | same |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.shrinkToFit` | `void()` | `void()` | same |
@@ -27801,16 +28117,18 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.shrinkToFit` | `void()` | `void()` | same |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.shrinkToFit` | `void()` | `void()` | same |
 | `std::collections::HashSet::shrink_to_fit` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.shrinkToFit` | `void()` | `void()` | same |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Short>(HashSetI16)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Integer>(HashSetI32)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Long>(HashSetI64)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Byte>(HashSetI8)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Long>(HashSetISize)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Character>(HashSetU16)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Integer>(HashSetU32)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Long>(HashSetU64)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Byte>(HashSetU8)` | differs, stated |
-| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.symmetricDifference` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetSymmetricDifference<Long>(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.HashSet.symmetricDifference` | `HashSetSymmetricDifference<T, S>(HashSet<T, S>)` | `HashSetSymmetricDifference<T>(HashSet<T>)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.symmetricDifference` | `HashSetSymmetricDifference<Short, S>(HashSet<Short, S>)` | `HashSetSymmetricDifference<Short>(HashSetI16)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.symmetricDifference` | `HashSetSymmetricDifference<Integer, S>(HashSet<Integer, S>)` | `HashSetSymmetricDifference<Integer>(HashSetI32)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.symmetricDifference` | `HashSetSymmetricDifference<Long, S>(HashSet<Long, S>)` | `HashSetSymmetricDifference<Long>(HashSetI64)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.symmetricDifference` | `HashSetSymmetricDifference<Byte, S>(HashSet<Byte, S>)` | `HashSetSymmetricDifference<Byte>(HashSetI8)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.symmetricDifference` | `HashSetSymmetricDifference<Long, S>(HashSet<Long, S>)` | `HashSetSymmetricDifference<Long>(HashSetISize)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.symmetricDifference` | `HashSetSymmetricDifference<Character, S>(HashSet<Character, S>)` | `HashSetSymmetricDifference<Character>(HashSetU16)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.symmetricDifference` | `HashSetSymmetricDifference<Integer, S>(HashSet<Integer, S>)` | `HashSetSymmetricDifference<Integer>(HashSetU32)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.symmetricDifference` | `HashSetSymmetricDifference<Long, S>(HashSet<Long, S>)` | `HashSetSymmetricDifference<Long>(HashSetU64)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.symmetricDifference` | `HashSetSymmetricDifference<Byte, S>(HashSet<Byte, S>)` | `HashSetSymmetricDifference<Byte>(HashSetU8)` | differs, stated |
+| `std::collections::HashSet::symmetric_difference` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.symmetricDifference` | `HashSetSymmetricDifference<Long, S>(HashSet<Long, S>)` | `HashSetSymmetricDifference<Long>(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.HashSet.take` | `Option<T>(Q)` | `Option<T>(T)` | differs, stated |
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.take` | `Option<Short>(Q)` | `Option<Short>(short)` | differs, stated |
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.take` | `Option<Integer>(Q)` | `Option<Integer>(int)` | differs, stated |
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.take` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
@@ -27831,26 +28149,28 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
 | `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
 | `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.tryReserve` | `Result<Tuple0, TryReserveError>(long)` | `Result<Tuple0,TryReserveError>(long)` | same |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Short>(HashSetI16)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Integer>(HashSetI32)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Long>(HashSetI64)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Byte>(HashSetI8)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Long>(HashSetISize)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Character>(HashSetU16)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Integer>(HashSetU32)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Long>(HashSetU64)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Byte>(HashSetU8)` | differs, stated |
-| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.union` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUnion<Long>(HashSetUSize)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetI16(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetI32(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetI64(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetI8(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetISize(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU16(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU32(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU64(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetU8(long)` | differs, stated |
-| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.withCapacity` | `no rule: std::collections::HashSet: no Java class is tagged for this Rust type` | `HashSetUSize(long)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.HashSet.union` | `HashSetUnion<T, S>(HashSet<T, S>)` | `HashSetUnion<T>(HashSet<T>)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.union` | `HashSetUnion<Short, S>(HashSet<Short, S>)` | `HashSetUnion<Short>(HashSetI16)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.union` | `HashSetUnion<Integer, S>(HashSet<Integer, S>)` | `HashSetUnion<Integer>(HashSetI32)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.union` | `HashSetUnion<Long, S>(HashSet<Long, S>)` | `HashSetUnion<Long>(HashSetI64)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.union` | `HashSetUnion<Byte, S>(HashSet<Byte, S>)` | `HashSetUnion<Byte>(HashSetI8)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.union` | `HashSetUnion<Long, S>(HashSet<Long, S>)` | `HashSetUnion<Long>(HashSetISize)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.union` | `HashSetUnion<Character, S>(HashSet<Character, S>)` | `HashSetUnion<Character>(HashSetU16)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.union` | `HashSetUnion<Integer, S>(HashSet<Integer, S>)` | `HashSetUnion<Integer>(HashSetU32)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.union` | `HashSetUnion<Long, S>(HashSet<Long, S>)` | `HashSetUnion<Long>(HashSetU64)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.union` | `HashSetUnion<Byte, S>(HashSet<Byte, S>)` | `HashSetUnion<Byte>(HashSetU8)` | differs, stated |
+| `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.union` | `HashSetUnion<Long, S>(HashSet<Long, S>)` | `HashSetUnion<Long>(HashSetUSize)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.HashSet.withCapacity` | `HashSet<T, RandomState>(long)` | `HashSet<T>(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI16.withCapacity` | `HashSet<Short, RandomState>(long)` | `HashSetI16(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI32.withCapacity` | `HashSet<Integer, RandomState>(long)` | `HashSetI32(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI64.withCapacity` | `HashSet<Long, RandomState>(long)` | `HashSetI64(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetI8.withCapacity` | `HashSet<Byte, RandomState>(long)` | `HashSetI8(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetISize.withCapacity` | `HashSet<Long, RandomState>(long)` | `HashSetISize(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU16.withCapacity` | `HashSet<Character, RandomState>(long)` | `HashSetU16(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU32.withCapacity` | `HashSet<Integer, RandomState>(long)` | `HashSetU32(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU64.withCapacity` | `HashSet<Long, RandomState>(long)` | `HashSetU64(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetU8.withCapacity` | `HashSet<Byte, RandomState>(long)` | `HashSetU8(long)` | differs, stated |
+| `std::collections::HashSet::with_capacity` | `dev.rjc.rust.std.collections.hash_set.HashSetUSize.withCapacity` | `HashSet<Long, RandomState>(long)` | `HashSetUSize(long)` | differs, stated |
 | `std::collections::hash_map::Entry::and_modify` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.andModify` | `HashMapEntry<K, V>(Consumer<V>)` | `HashMapEntry<K,V>(Consumer<Place<V>>)` | differs, stated |
 | `std::collections::hash_map::Entry::insert_entry` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.insertEntry` | `HashMapOccupiedEntry<K, V>(V)` | `HashMapOccupiedEntry<K,V>(V)` | same |
 | `std::collections::hash_map::Entry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.key` | `K()` | `K()` | same |
@@ -29206,7 +29526,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1786 exactly and 3687 with notes; 14425 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1799 exactly and 3700 with notes; 14399 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -29232,7 +29552,7 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `int32x2_t` | 16 |
 | `float32x4_t` | 15 |
 | `__m512` | 14 |
-| `std::collections::HashSet` | 14 |
+| `NonNull` | 12 |
 
 ## Tags the snapshot does not contain
 

@@ -1,0 +1,23 @@
+std::collections::HashMap::insert	String	None Some(1) Some(2) 1 false
+std::collections::HashMap::capacity	String	0 3 14 28 3
+core::iter::IntoIterator::into_iter	HashMap tuples	[((0, "b"), 9), ((1, "a"), 8)]
+alloc::collections::BTreeMap::range	backwards	panic
+alloc::collections::BTreeMap::iter	Option keys	{None: 2, Some(-1): 3, Some(3): 1} [(Some(3), 1), (Some(-1), 3), (None, 2)]
+std::collections::HashMap::get_key_value	HashMap holds its key	true true 6
+std::collections::HashMap::remove_entry	String	Some(("a", 0)) Some(("b", 1)) None 1
+std::collections::HashMap::keys	String	["a", "b"] [0, 1]
+alloc::collections::BTreeMap::insert	UTF-8 order	["Z", "a", "z", "é", "｡", "😀"] {"Z": 2, "a": 5, "z": 0, "é": 1, "｡": 4, "😀": 3}
+alloc::collections::BTreeMap::entry	counting	{"x": 2, "y": 1}
+core::cmp::Ord::cmp	BTreeMap String	Less Greater true true
+core::clone::Clone::clone	BTreeMap of Rc	5 3 1
+std::collections::HashMap::entry	counting	[("x", 3), ("y", 1)]
+std::collections::HashMap::drain	String	2 0 3 3
+alloc::collections::BTreeMap::pop_first	String	Some(("a", 1)) Some(("c", 2)) Some(("a", 1)) Some(("c", 2)) {"b": 0}
+alloc::collections::BTreeMap::split_off	String	{"a": 0} 0 {"b": 1, "c": 2, "x": 0}
+core::iter::IntoIterator::into_iter	BTreeMap String	[("q", 0), ("p", 1)]
+alloc::collections::BTreeMap::get_key_value	BTreeMap holds its key	true true 6
+std::collections::HashMap::get_mut	String	[("b", 12)]
+core::cmp::PartialEq::eq	HashMap String	true false
+alloc::collections::BTreeMap::range	String	[("b", 1), ("c", 2)] [("d", 3), ("c", 2), ("b", 1)]
+alloc::collections::BTreeMap::remove_entry	String	Some(("a", 0)) Some(("b", 1)) None 1
+core::clone::Clone::clone	HashMap of Rc	5 3 1

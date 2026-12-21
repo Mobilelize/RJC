@@ -9,6 +9,7 @@ import dev.rjc.rust.core.iter.adapters.Map;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.std.collections.HashMap;
 import dev.rjc.rust.std.hash.RandomState;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;

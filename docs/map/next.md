@@ -10,7 +10,7 @@ Written by hand. The rounds I would do next, in order, with the map codes they c
 2c. [x] C17 Native maps of vectors and other owned values (D-2026-12-19-03). C18, `values` and `iter` over them: done (D-2026-12-19-04).
 2d. [~] Shared storage (owner, 2026-12-20): [plan](../SHARED-STORAGE-PLAN.md). Steps 1 (measurement, D-2026-12-20-01) and 2 (`SharedColumns`, D-2026-12-20-02) and 3 (`SharedStore`, `Id`, D-2026-12-20-03) and 4 (`@Columnar`, `each`, D-2026-12-20-04) and 5 (spark fountain, D-2026-12-20-05) are done, `destroyRows` (D-2026-12-20-06), methods on two objects (D-2026-12-20-07), growing (D-2026-12-20-08), keys in native code (D-2026-12-20-09) and a view of columns (D-2026-12-20-10). Nothing planned is left.
 3. [x] B04 s `as_deref`/`as_deref_mut` of Option and Result, on the JVM (D-2026-12-20-11; native form left) ([port-core-small](port-core-small.md)).
-4. [~] B03 m Java classes for the generic forms the reach list names: Pin (D-2026-12-20-12), MaybeUninit, Waker, Cow (D-2026-12-20-13) done; Backtrace, Args, generic HashSet/BTreeSet ([INDEX](INDEX.md#order-rules-that-unlock-most)).
+4. [~] B03 m Java classes for the generic forms the reach list names: Pin (D-2026-12-20-12), MaybeUninit, Waker, Cow (D-2026-12-20-13), generic HashSet/BTreeSet (D-2026-12-20-14), generic HashMap/BTreeMap (D-2026-12-21-01) done; Backtrace, Args ([INDEX](INDEX.md#order-rules-that-unlock-most)).
 5. [ ] F03..F06 m Run the CI workflow for Linux and macOS (needs the user's OK to push) ([platforms](platforms.md)).
 6. [ ] S10 m First benchmark family: collections native vs Java ([speed](speed.md)). Then S11 iterators, S12 text.
 7. [ ] C01 m Arrays of records and arrays as results ([compiler](compiler.md)).

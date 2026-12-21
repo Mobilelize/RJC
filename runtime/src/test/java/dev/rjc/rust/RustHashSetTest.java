@@ -34,6 +34,7 @@ import dev.rjc.rust.primitive.slice.SliceU32;
 import dev.rjc.rust.primitive.slice.SliceU64;
 import dev.rjc.rust.primitive.slice.SliceU8;
 import dev.rjc.rust.primitive.slice.SliceUSize;
+import dev.rjc.rust.std.collections.HashSet;
 import dev.rjc.rust.std.collections.hash_map.HashMapEntry;
 import dev.rjc.rust.std.collections.hash_map.HashMapOccupiedEntry;
 import dev.rjc.rust.std.collections.hash_set.HashSetI16;

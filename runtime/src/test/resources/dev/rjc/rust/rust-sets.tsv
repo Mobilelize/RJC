@@ -1,0 +1,23 @@
+std::collections::HashSet::insert	String	true false 1 true
+std::collections::HashSet::union	String	["a", "b", "c"] ["b"] ["a"] ["a", "c"]
+std::collections::HashSet::iter	tuples	[(1, "a"), (2, "a")]
+alloc::collections::BTreeSet::union	String	["a", "b", "c"] ["b"] ["a"] ["a", "c"]
+alloc::collections::BTreeSet::iter	tuples	[(1, "a"), (1, "b"), (2, "a")]
+core::clone::Clone::clone	HashSet of Rc	3 2 1
+std::collections::HashSet::take	String	Some("a") None true true
+std::collections::HashSet::is_subset	String	true true true false
+core::iter::IntoIterator::into_iter	HashSet String	["p", "q"]
+alloc::collections::BTreeSet::split_off	String	["a"] 0 ["b", "c", "x"]
+alloc::collections::BTreeSet::retain	String	["a", "c"] true
+core::clone::Clone::clone	BTreeSet of Rc	3 2 1
+std::collections::HashSet::replace	String	Some("a") None Some("b")
+std::collections::HashSet::retain	String	2 0 3
+alloc::collections::BTreeSet::insert	UTF-8 order	["Z", "a", "z", "é", "｡", "😀"]
+alloc::collections::BTreeSet::replace	String	Some("a") Some("a") false true
+core::cmp::Ord::cmp	BTreeSet String	Less Greater true true
+alloc::collections::BTreeSet::append	keeps its own	1 0 true true
+std::collections::HashSet::capacity	String	0 3 14 28 3
+core::cmp::PartialEq::eq	HashSet String	true false 2
+alloc::collections::BTreeSet::pop_first	String	Some("a") Some("c") Some("a") Some("c") ["b"]
+alloc::collections::BTreeSet::iter	Options	[None, Some(-1), Some(3)] [Some(3), Some(-1), None]
+core::iter::IntoIterator::into_iter	BTreeSet String	["q", "p"]

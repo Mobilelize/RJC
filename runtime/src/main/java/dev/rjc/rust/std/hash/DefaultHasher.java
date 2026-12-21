@@ -3,6 +3,7 @@ package dev.rjc.rust.std.hash;
 
 import dev.rjc.rust.core.hash.Hasher;
 import dev.rjc.rust.primitive.slice.SliceU8;
+import dev.rjc.rust.std.collections.HashMap;
 import dev.rjc.upstream.Rust;
 
 /**

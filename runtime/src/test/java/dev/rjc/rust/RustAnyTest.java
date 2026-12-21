@@ -157,6 +157,7 @@ import dev.rjc.rust.primitive.USize;
 import dev.rjc.rust.primitive.slice.SliceI32;
 import dev.rjc.rust.primitive.slice.SliceMutI16;
 import dev.rjc.rust.primitive.slice.SliceU8;
+import dev.rjc.rust.std.collections.HashMap;
 import dev.rjc.rust.std.collections.hash_set.HashSetI16;
 import dev.rjc.rust.std.collections.hash_set.HashSetI32;
 import dev.rjc.rust.std.collections.hash_set.HashSetI64;

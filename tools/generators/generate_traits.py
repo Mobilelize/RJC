@@ -221,7 +221,7 @@ def sum_text(text, java):
     return text
 
 
-MEMBER = r'@Rust\((value = "{item}"[^)]*)\)\n    (?:@Override )?(public|default) {result} {name}\((\w+(?:<\w+>)?) (\w+)\) \{{'
+MEMBER = r'@Rust\((value = "{item}"[^)]*)\)\n    (?:@Override )?(public|default) {result} {name}\((\w+(?:<\w+(?:, \w+)*>)?) (\w+)\) \{{'
 
 
 def derived(text, java, rows):

@@ -6,7 +6,7 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
 ## Where things stand
 
 - Branch `guarantees`, last commit `01a510f`: everything up to D-2026-12-20-04 is in it.
-- **Uncommitted:** the spark fountain, step 5 of the [shared storage plan](SHARED-STORAGE-PLAN.md), and elements read field by field (D-2026-12-20-05; example `sparks/Sparks`), and `SharedStore.destroyRows` (D-2026-12-20-06), methods on two objects and `pair` (D-2026-12-20-07; example `records/Balls`), stores that grow (D-2026-12-20-08), elements that refer to others (D-2026-12-20-09; example `records/Chasers`), `SharedColumnsView` (D-2026-12-20-10), `as_deref` (D-2026-12-20-11), `Pin` (D-2026-12-20-12), MaybeUninit, Waker, Cow (D-2026-12-20-13). The plan's steps are done; what is left is in [next.md](map/next.md).
+- **Uncommitted:** the spark fountain, step 5 of the [shared storage plan](SHARED-STORAGE-PLAN.md), and elements read field by field (D-2026-12-20-05; example `sparks/Sparks`), and `SharedStore.destroyRows` (D-2026-12-20-06), methods on two objects and `pair` (D-2026-12-20-07; example `records/Balls`), stores that grow (D-2026-12-20-08), elements that refer to others (D-2026-12-20-09; example `records/Chasers`), `SharedColumnsView` (D-2026-12-20-10), `as_deref` (D-2026-12-20-11), `Pin` (D-2026-12-20-12), MaybeUninit, Waker, Cow (D-2026-12-20-13), generic sets (D-2026-12-20-14), generic maps (D-2026-12-21-01). The plan's steps are done; what is left is in [next.md](map/next.md).
 - **Committed last:** adapters walked from the back (D-2026-12-19-01): `generate_iter.NEXT_BACK`, `runtime/support/Backward`, `generate_back.py`, example `iterators/BackForms`.
   Whole values copied, compared and ordered (D-2026-12-19-02): `generate_traits.py`, `generate_traits_cases.py`, `runtime/support/RustOrder`, example `values/Compared`;
   with two fixes: support classes missing from native JARs (`NativeJarPackager.withReferences`) and `java.lang.Record` on Java 8 and 11 (`ClassDowngrade.withoutRecord`).
@@ -14,7 +14,7 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
   Iterators that lend such values (D-2026-12-19-04): `RjcRead` in generate_iter.py, `NativeIr.RustValue.lentItem`.
   Clone of iterators, cycle, hashes (D-2026-12-19-05): `generate_traits.cloned_iterators`, `generate_hashing.py`, `runtime/support/hash`, example `values/Hashed`.
 - The work map is `docs/map/`: start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
-- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s; again on 2026-12-20, after D-2026-12-20-13: 622 tests, 0 failed. After it only documentation changed.
+- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s; again on 2026-12-20, after D-2026-12-21-01: 624 tests, 0 failed. After it only documentation changed.
   The socket case "zero and late" connects to 192.0.2.1; it failed on 2026-12-18 while a VPN (NordLynx) answered that address.
 - 12,700 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.

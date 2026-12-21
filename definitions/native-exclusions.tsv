@@ -6,6 +6,62 @@ alloc::boxed::Box::new_zeroed	Box	newZeroed	no native form yet
 alloc::boxed::Box::pin	Box	pin	no native form yet
 alloc::boxed::Box::write	Box	write	no native form yet
 alloc::boxed::Box<dyn Any, A>::downcast	Box	downcast	native code has no Object, whose type is known only when the program runs
+alloc::collections::BTreeMap::append	BTreeMap	append	no native form yet
+alloc::collections::BTreeMap::clear	BTreeMap	clear	no native form yet
+alloc::collections::BTreeMap::contains_key	BTreeMap	containsKey	no native form yet
+alloc::collections::BTreeMap::entry	BTreeMap	entry	no native form yet
+alloc::collections::BTreeMap::extract_if	BTreeMap	extractIf	no native form yet
+alloc::collections::BTreeMap::first_entry	BTreeMap	firstEntry	no native form yet
+alloc::collections::BTreeMap::first_key_value	BTreeMap	firstKeyValue	no native form yet
+alloc::collections::BTreeMap::get	BTreeMap	get	no native form yet
+alloc::collections::BTreeMap::get_key_value	BTreeMap	getKeyValue	no native form yet
+alloc::collections::BTreeMap::get_mut	BTreeMap	getMut	no native form yet
+alloc::collections::BTreeMap::insert	BTreeMap	insert	no native form yet
+alloc::collections::BTreeMap::into_keys	BTreeMap	intoKeys	no native form yet
+alloc::collections::BTreeMap::into_values	BTreeMap	intoValues	no native form yet
+alloc::collections::BTreeMap::is_empty	BTreeMap	isEmpty	no native form yet
+alloc::collections::BTreeMap::iter	BTreeMap	iter	no native form yet
+alloc::collections::BTreeMap::iter_mut	BTreeMap	iterMut	no native form yet
+alloc::collections::BTreeMap::keys	BTreeMap	keys	no native form yet
+alloc::collections::BTreeMap::last_entry	BTreeMap	lastEntry	no native form yet
+alloc::collections::BTreeMap::last_key_value	BTreeMap	lastKeyValue	no native form yet
+alloc::collections::BTreeMap::len	BTreeMap	len	no native form yet
+alloc::collections::BTreeMap::new	BTreeMap	<init>	no native form yet
+alloc::collections::BTreeMap::pop_first	BTreeMap	popFirst	no native form yet
+alloc::collections::BTreeMap::pop_last	BTreeMap	popLast	no native form yet
+alloc::collections::BTreeMap::range	BTreeMap	range	no native form yet
+alloc::collections::BTreeMap::range_mut	BTreeMap	rangeMut	no native form yet
+alloc::collections::BTreeMap::remove	BTreeMap	remove	no native form yet
+alloc::collections::BTreeMap::remove_entry	BTreeMap	removeEntry	no native form yet
+alloc::collections::BTreeMap::retain	BTreeMap	retain	no native form yet
+alloc::collections::BTreeMap::split_off	BTreeMap	splitOff	no native form yet
+alloc::collections::BTreeMap::values	BTreeMap	values	no native form yet
+alloc::collections::BTreeMap::values_mut	BTreeMap	valuesMut	no native form yet
+alloc::collections::BTreeSet::append	BTreeSet	append	no native form yet
+alloc::collections::BTreeSet::clear	BTreeSet	clear	no native form yet
+alloc::collections::BTreeSet::contains	BTreeSet	contains	no native form yet
+alloc::collections::BTreeSet::difference	BTreeSet	difference	no native form yet
+alloc::collections::BTreeSet::first	BTreeSet	first	no native form yet
+alloc::collections::BTreeSet::get	BTreeSet	get	no native form yet
+alloc::collections::BTreeSet::insert	BTreeSet	insert	no native form yet
+alloc::collections::BTreeSet::intersection	BTreeSet	intersection	no native form yet
+alloc::collections::BTreeSet::is_disjoint	BTreeSet	isDisjoint	no native form yet
+alloc::collections::BTreeSet::is_empty	BTreeSet	isEmpty	no native form yet
+alloc::collections::BTreeSet::is_subset	BTreeSet	isSubset	no native form yet
+alloc::collections::BTreeSet::is_superset	BTreeSet	isSuperset	no native form yet
+alloc::collections::BTreeSet::iter	BTreeSet	iter	no native form yet
+alloc::collections::BTreeSet::last	BTreeSet	last	no native form yet
+alloc::collections::BTreeSet::len	BTreeSet	len	no native form yet
+alloc::collections::BTreeSet::new	BTreeSet	<init>	no native form yet
+alloc::collections::BTreeSet::pop_first	BTreeSet	popFirst	no native form yet
+alloc::collections::BTreeSet::pop_last	BTreeSet	popLast	no native form yet
+alloc::collections::BTreeSet::remove	BTreeSet	remove	no native form yet
+alloc::collections::BTreeSet::replace	BTreeSet	replace	no native form yet
+alloc::collections::BTreeSet::retain	BTreeSet	retain	no native form yet
+alloc::collections::BTreeSet::split_off	BTreeSet	splitOff	no native form yet
+alloc::collections::BTreeSet::symmetric_difference	BTreeSet	symmetricDifference	no native form yet
+alloc::collections::BTreeSet::take	BTreeSet	take	no native form yet
+alloc::collections::BTreeSet::union	BTreeSet	union	no native form yet
 alloc::fmt::format	Fmt	format	no native form yet
 alloc::rc::Rc::new_uninit	Rc	newUninit	no native form yet
 alloc::rc::Rc::new_zeroed	Rc	newZeroed	no native form yet
@@ -16,6 +72,10 @@ alloc::sync::Arc::pin	Arc	pin	no native form yet
 alloc::task::Wake::wake	Wake	wake	no native form yet
 alloc::task::Wake::wake_by_ref	Wake	wakeByRef	no native form yet
 core::clone::Clone::clone	AccessError	clone	a thread-local value belongs to the JVM's thread
+core::clone::Clone::clone	BTreeMap	clone	no native form yet
+core::clone::Clone::clone	BTreeSet	clone	no native form yet
+core::clone::Clone::clone	HashMap	clone	no native form yet
+core::clone::Clone::clone	HashSet	clone	no native form yet
 core::clone::Clone::clone	Location	clone	it is read from the stack of the JVM
 core::clone::Clone::clone	MaybeUninit	clone	no native form yet
 core::clone::Clone::clone	RustThread	clone	native code starts no threads
@@ -24,16 +84,28 @@ core::clone::Clone::clone	Sender	clone	native code starts no threads, so nobody 
 core::clone::Clone::clone	SyncSender	clone	native code starts no threads, so nobody is at the other end of a channel
 core::clone::Clone::clone	ThreadId	clone	native code starts no threads
 core::clone::Clone::clone	Waker	clone	no native form yet
+core::cmp::Ord::clamp	BTreeMap	clamp	no native form yet
+core::cmp::Ord::clamp	BTreeSet	clamp	no native form yet
 core::cmp::Ord::clamp	Location	clamp	it is read from the stack of the JVM
 core::cmp::Ord::clamp	Pin	clamp	no native form yet
+core::cmp::Ord::cmp	BTreeMap	cmp	no native form yet
+core::cmp::Ord::cmp	BTreeSet	cmp	no native form yet
 core::cmp::Ord::cmp	Location	cmp	it is read from the stack of the JVM
 core::cmp::Ord::cmp	Pin	cmp	no native form yet
+core::cmp::Ord::max	BTreeMap	max	no native form yet
+core::cmp::Ord::max	BTreeSet	max	no native form yet
 core::cmp::Ord::max	Location	max	it is read from the stack of the JVM
 core::cmp::Ord::max	Pin	max	no native form yet
+core::cmp::Ord::min	BTreeMap	min	no native form yet
+core::cmp::Ord::min	BTreeSet	min	no native form yet
 core::cmp::Ord::min	Location	min	it is read from the stack of the JVM
 core::cmp::Ord::min	Pin	min	no native form yet
 core::cmp::PartialEq::eq	AccessError	eq	a thread-local value belongs to the JVM's thread
+core::cmp::PartialEq::eq	BTreeMap	eq	no native form yet
+core::cmp::PartialEq::eq	BTreeSet	eq	no native form yet
 core::cmp::PartialEq::eq	ExitCode	eq	the program that ends with the code is the JVM
+core::cmp::PartialEq::eq	HashMap	eq	no native form yet
+core::cmp::PartialEq::eq	HashSet	eq	no native form yet
 core::cmp::PartialEq::eq	Location	eq	it is read from the stack of the JVM
 core::cmp::PartialEq::eq	Pin	eq	no native form yet
 core::cmp::PartialEq::eq	RecvError	eq	native code starts no threads, so nobody is at the other end of a channel
@@ -44,7 +116,11 @@ core::cmp::PartialEq::eq	TryRecvError	eq	native code starts no threads, so nobod
 core::cmp::PartialEq::eq	TrySendError	eq	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::eq	WaitTimeoutResult	eq	native code starts no threads and shares no lock, so nothing could end a wait
 core::cmp::PartialEq::ne	AccessError	ne	a thread-local value belongs to the JVM's thread
+core::cmp::PartialEq::ne	BTreeMap	ne	no native form yet
+core::cmp::PartialEq::ne	BTreeSet	ne	no native form yet
 core::cmp::PartialEq::ne	ExitCode	ne	the program that ends with the code is the JVM
+core::cmp::PartialEq::ne	HashMap	ne	no native form yet
+core::cmp::PartialEq::ne	HashSet	ne	no native form yet
 core::cmp::PartialEq::ne	Location	ne	it is read from the stack of the JVM
 core::cmp::PartialEq::ne	RecvError	ne	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::ne	RecvTimeoutError	ne	native code starts no threads, so nobody is at the other end of a channel
@@ -53,14 +129,24 @@ core::cmp::PartialEq::ne	ThreadId	ne	native code starts no threads
 core::cmp::PartialEq::ne	TryRecvError	ne	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::ne	TrySendError	ne	native code starts no threads, so nobody is at the other end of a channel
 core::cmp::PartialEq::ne	WaitTimeoutResult	ne	native code starts no threads and shares no lock, so nothing could end a wait
+core::cmp::PartialOrd::ge	BTreeMap	ge	no native form yet
+core::cmp::PartialOrd::ge	BTreeSet	ge	no native form yet
 core::cmp::PartialOrd::ge	Location	ge	it is read from the stack of the JVM
 core::cmp::PartialOrd::ge	Pin	ge	no native form yet
+core::cmp::PartialOrd::gt	BTreeMap	gt	no native form yet
+core::cmp::PartialOrd::gt	BTreeSet	gt	no native form yet
 core::cmp::PartialOrd::gt	Location	gt	it is read from the stack of the JVM
 core::cmp::PartialOrd::gt	Pin	gt	no native form yet
+core::cmp::PartialOrd::le	BTreeMap	le	no native form yet
+core::cmp::PartialOrd::le	BTreeSet	le	no native form yet
 core::cmp::PartialOrd::le	Location	le	it is read from the stack of the JVM
 core::cmp::PartialOrd::le	Pin	le	no native form yet
+core::cmp::PartialOrd::lt	BTreeMap	lt	no native form yet
+core::cmp::PartialOrd::lt	BTreeSet	lt	no native form yet
 core::cmp::PartialOrd::lt	Location	lt	it is read from the stack of the JVM
 core::cmp::PartialOrd::lt	Pin	lt	no native form yet
+core::cmp::PartialOrd::partial_cmp	BTreeMap	partialCmp	no native form yet
+core::cmp::PartialOrd::partial_cmp	BTreeSet	partialCmp	no native form yet
 core::cmp::PartialOrd::partial_cmp	Location	partialCmp	it is read from the stack of the JVM
 core::cmp::PartialOrd::partial_cmp	Pin	partialCmp	no native form yet
 core::convert::From::from	ExitCode	from	the program that ends with the code is the JVM
@@ -68,7 +154,11 @@ core::convert::From::from	RecvTimeoutError	from	native code starts no threads, s
 core::convert::From::from	TryRecvError	from	native code starts no threads, so nobody is at the other end of a channel
 core::convert::From::from	TrySendError	from	native code starts no threads, so nobody is at the other end of a channel
 core::convert::From::from	Waker	from	no native form yet
+core::default::Default::default	BTreeMap	default_	no native form yet
+core::default::Default::default	BTreeSet	default_	no native form yet
 core::default::Default::default	ExitCode	default_	the program that ends with the code is the JVM
+core::default::Default::default	HashMap	default_	no native form yet
+core::default::Default::default	HashSet	default_	no native form yet
 core::error::Error::source	IoError	source	a Rust error has no Object form in native code; take the error out by its class with downcast
 core::fmt::Debug::fmt	Debug	debug	no native form yet
 core::fmt::Display::fmt	Display	display	no native form yet
@@ -91,6 +181,10 @@ core::hash::Hasher::write_u32	Hasher	writeU32	no native form yet
 core::hash::Hasher::write_u64	Hasher	writeU64	no native form yet
 core::hash::Hasher::write_u8	Hasher	writeU8	no native form yet
 core::hash::Hasher::write_usize	Hasher	writeUsize	no native form yet
+core::iter::IntoIterator::into_iter	BTreeMap	intoIter	no native form yet
+core::iter::IntoIterator::into_iter	BTreeSet	intoIter	no native form yet
+core::iter::IntoIterator::into_iter	HashMap	intoIter	no native form yet
+core::iter::IntoIterator::into_iter	HashSet	intoIter	no native form yet
 core::iter::IntoIterator::into_iter	IntoIterator	intoIter	the method of an interface; native code calls intoIter of the class it holds
 core::iter::IntoIterator::into_iter	Receiver	intoIter	native code starts no threads, so nobody is at the other end of a channel
 core::iter::Iterator::next	ReceiverIntoIter	next	native code starts no threads, so nobody is at the other end of a channel
@@ -125,6 +219,58 @@ core::task::Waker::noop	Waker	noop	no native form yet
 core::task::Waker::wake	Waker	wake	no native form yet
 core::task::Waker::wake_by_ref	Waker	wakeByRef	no native form yet
 core::task::Waker::will_wake	Waker	willWake	no native form yet
+std::collections::HashMap::capacity	HashMap	capacity	no native form yet
+std::collections::HashMap::clear	HashMap	clear	no native form yet
+std::collections::HashMap::contains_key	HashMap	containsKey	no native form yet
+std::collections::HashMap::drain	HashMap	drain	no native form yet
+std::collections::HashMap::entry	HashMap	entry	no native form yet
+std::collections::HashMap::extract_if	HashMap	extractIf	no native form yet
+std::collections::HashMap::get	HashMap	get	no native form yet
+std::collections::HashMap::get_key_value	HashMap	getKeyValue	no native form yet
+std::collections::HashMap::get_mut	HashMap	getMut	no native form yet
+std::collections::HashMap::insert	HashMap	insert	no native form yet
+std::collections::HashMap::into_keys	HashMap	intoKeys	no native form yet
+std::collections::HashMap::into_values	HashMap	intoValues	no native form yet
+std::collections::HashMap::is_empty	HashMap	isEmpty	no native form yet
+std::collections::HashMap::iter	HashMap	iter	no native form yet
+std::collections::HashMap::iter_mut	HashMap	iterMut	no native form yet
+std::collections::HashMap::keys	HashMap	keys	no native form yet
+std::collections::HashMap::len	HashMap	len	no native form yet
+std::collections::HashMap::new	HashMap	<init>	no native form yet
+std::collections::HashMap::remove	HashMap	remove	no native form yet
+std::collections::HashMap::remove_entry	HashMap	removeEntry	no native form yet
+std::collections::HashMap::reserve	HashMap	reserve	no native form yet
+std::collections::HashMap::retain	HashMap	retain	no native form yet
+std::collections::HashMap::shrink_to	HashMap	shrinkTo	no native form yet
+std::collections::HashMap::shrink_to_fit	HashMap	shrinkToFit	no native form yet
+std::collections::HashMap::values	HashMap	values	no native form yet
+std::collections::HashMap::values_mut	HashMap	valuesMut	no native form yet
+std::collections::HashMap::with_capacity	HashMap	withCapacity	no native form yet
+std::collections::HashSet::capacity	HashSet	capacity	no native form yet
+std::collections::HashSet::clear	HashSet	clear	no native form yet
+std::collections::HashSet::contains	HashSet	contains	no native form yet
+std::collections::HashSet::difference	HashSet	difference	no native form yet
+std::collections::HashSet::drain	HashSet	drain	no native form yet
+std::collections::HashSet::get	HashSet	get	no native form yet
+std::collections::HashSet::insert	HashSet	insert	no native form yet
+std::collections::HashSet::intersection	HashSet	intersection	no native form yet
+std::collections::HashSet::is_disjoint	HashSet	isDisjoint	no native form yet
+std::collections::HashSet::is_empty	HashSet	isEmpty	no native form yet
+std::collections::HashSet::is_subset	HashSet	isSubset	no native form yet
+std::collections::HashSet::is_superset	HashSet	isSuperset	no native form yet
+std::collections::HashSet::iter	HashSet	iter	no native form yet
+std::collections::HashSet::len	HashSet	len	no native form yet
+std::collections::HashSet::new	HashSet	<init>	no native form yet
+std::collections::HashSet::remove	HashSet	remove	no native form yet
+std::collections::HashSet::replace	HashSet	replace	no native form yet
+std::collections::HashSet::reserve	HashSet	reserve	no native form yet
+std::collections::HashSet::retain	HashSet	retain	no native form yet
+std::collections::HashSet::shrink_to	HashSet	shrinkTo	no native form yet
+std::collections::HashSet::shrink_to_fit	HashSet	shrinkToFit	no native form yet
+std::collections::HashSet::symmetric_difference	HashSet	symmetricDifference	no native form yet
+std::collections::HashSet::take	HashSet	take	no native form yet
+std::collections::HashSet::union	HashSet	union	no native form yet
+std::collections::HashSet::with_capacity	HashSet	withCapacity	no native form yet
 std::io::Chain::get_ref	IoChain	getRef	a pair of borrows of readers has no native form; intoInner gives both
 std::io::Error::get_mut	IoError	getMut	a Rust error has no Object form in native code; take the error out by its class with downcast
 std::io::Error::get_ref	IoError	getRef	a Rust error has no Object form in native code; take the error out by its class with downcast

@@ -333,6 +333,41 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-01 — Generic maps: `HashMap<K, V>` and `BTreeMap<K, V>` of any key
+
+- **`dev.rjc.rust.std.collections.HashMap<K, V>`, `dev.rjc.rust.alloc.collections.BTreeMap<K, V>`:** the functions of the maps with
+  primitive keys, entries and iterators included, for String, tuple, Option, record and other keys. The bodies are the rules of
+  those classes (`generate_hash.MAP_RULES`, `generate_btree.MAP_RULES`) with the key type K. Rules: `tools/generators/generate_maps.py`.
+- **Keys:** equality, hash and order as for the generic sets (D-2026-12-20-14). `get_key_value` and `remove_entry` give the key the map
+  holds, not the equal one asked with. `java.util.HashMap` has no way to look that key up, so in the HashMap these two take O(n),
+  where Rust's are a lookup; every other function has the usual cost.
+- **Defects found in the generic sets, fixed:** `clone` cloned each element twice, so an `Rc` was counted once too often; `BTreeSet.append`
+  mixed the two sets' elements when they were equal, where Rust keeps this set's. Neither had a test; both have one now.
+- **Tests:** 23 cases against rustc for the maps, and 3 more for the sets (23).
+- **Limits:** JVM only. As in the maps with primitive keys, `clear`, `retain`, `append` and replacing a value do not end the values
+  they drop, where Rust does (an `Rc` in them keeps its count); `Mem.drop` of the whole collection does. Not here: `try_reserve`
+  of the HashMap, other hashers, `get_disjoint_mut`.
+
+### D-2026-12-20-14 — Generic sets: `HashSet<T>` and `BTreeSet<T>` of any element
+
+- **Before:** only the sets of primitive elements had classes (`HashSetI32`, `BTreeSetU8`...); a set of Strings, tuples,
+  Options or records had none, and the translator had no class for the Rust types themselves.
+- **Now:** `dev.rjc.rust.std.collections.HashSet<T>` and `dev.rjc.rust.alloc.collections.BTreeSet<T>`, with the functions
+  of the primitive classes: insert, replace, contains, get, remove, take, retain, iter, drain (HashSet), the set operations
+  and their tests, capacity and reserve (HashSet), first/last/pop (BTreeSet), append, split_off, into_iter, clone, eq, cmp
+  (BTreeSet), default; they reuse the generic iterator classes and `SetWalk`. Rules: `tools/generators/generate_sets.py`.
+- **Semantics:** an element's equals and hashCode are its Eq and Hash (true of the library's values); a BTreeSet orders by
+  Rust's Ord (`RustItems.partialCompare`: a String by its UTF-8 bytes, None first, tuples by field), and refuses values
+  without a total order. The elements are keys of a map to themselves, so `get`, `replace` and `take` give the element
+  the set holds, as Rust. `Mem.drop` of a set ends each element; `clear`, `retain` and a refused `insert` do not, where Rust does.
+- **Capacity:** hashbrown's, for an entry of 4 bytes or more: matches Rust for every element a Java object stands for
+  here, not for bool, u8 or () (they have smaller entries; their sets are their own classes or none).
+- **Not here:** `try_reserve` (its error reports Rust's layout, which needs the element's size), `with_hasher` and the
+  other hashers, `extract_if` and `range` of the generic forms.
+- **Tests:** 20 cases against rustc with String, tuple and Option elements, including the UTF-8 order of é, U+FF61 and
+  an emoji, which UTF-16 order would get wrong.
+- **Limits:** JVM only.
+
 ### D-2026-12-20-13 — MaybeUninit, Waker and Context, and Cow by rule
 
 - **`dev.rjc.rust.core.mem.MaybeUninit<T>`:** `new`, `uninit`, `zeroed`, `write` (a Place over the value), `Clone`; with

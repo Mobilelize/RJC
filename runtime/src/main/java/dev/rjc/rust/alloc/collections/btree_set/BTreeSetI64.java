@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.collections.btree_set;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.collections.BTreeSet;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.ops.Bound;
