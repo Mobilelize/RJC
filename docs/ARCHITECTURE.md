@@ -333,6 +333,19 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-14 — A reserve of room for work that must happen
+
+- **`new Tasks(threads, waiting, reserved)`:** skippable work is refused when no more than `reserved` places are left ("no room for work that may be left
+  out: the rest is kept for work that must happen"); work that must happen may use all. `roomForSkippable()` next to `room()`. The old constructor
+  reserves nothing, as before.
+- **Measured** (`Frames`, full queue, 60 frames, three processes on a quiet machine): with `Tasks(1, 2, 1)` all 6 of 6 pieces of must-work were accepted in
+  every run; without a reserve 4 of 6, and in the earlier copy runs 6-9 of 12. The price is on the skippable side: more pictures not drawn (21 against 8-9)
+  and older ones (mean 2.55 frames against 1.80), because the thread does the must-work first. That is the intent.
+- **A first run was thrown away:** IntelliJ used 82% of the processor, and all ways were slower and far more uneven (p99 up to 125 ms).
+- **Not done:** the reserve keeps a place, not a turn. Must-work still waits behind a skippable task that runs, and in the queue behind those offered
+  before it. Must-work first in the queue is the next item (priorities in the plan's later list).
+- **Tests:** `TaskSkippableTest.skippableWorkLeavesTheReserveToWorkThatMustHappen`.
+
 ### D-2026-12-21-13 — The rule of D-2026-12-21-12, checked at the offer
 
 - **`tasks.live(memory)`** marks memory that the owner changes every turn (the sparks, a world). **`tasks.skippable()`**, and `after(...).skippable()`,

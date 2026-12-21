@@ -193,7 +193,15 @@ public final class Frames {
     }
 
     private static class WithTasks implements Way {
-        final Tasks tasks = new Tasks(1, 1);
+        final Tasks tasks;
+
+        WithTasks() {
+            this(new Tasks(1, 1));
+        }
+
+        WithTasks(Tasks tasks) {
+            this.tasks = tasks;
+        }
         Task<SharedArray<Integer>> drawing;
         /** The drawing that took longest from its offer to its end, to explain it. */
         Report slowest;
@@ -243,6 +251,8 @@ public final class Frames {
         final SharedColumns<Dot> dots;
 
         CopyTasks(int count) {
+            // One drawing may wait; the other place is kept for work that must happen.
+            super(new Tasks(1, 2, 1));
             dots = SharedColumns.of(Dot.class, count);
         }
 

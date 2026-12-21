@@ -78,6 +78,47 @@ class TaskSkippableTest {
         }
     }
 
+    @Test
+    void skippableWorkLeavesTheReserveToWorkThatMustHappen() {
+        assertThrows(IllegalArgumentException.class, () -> new Tasks(1, 2, 2));
+        assertThrows(IllegalArgumentException.class, () -> new Tasks(1, 2, -1));
+        try (var tasks = new Tasks(1, 3, 1); var a = SharedArray.of(int.class, 1); var b = SharedArray.of(int.class, 1);
+             var c = SharedArray.of(int.class, 1); var d = SharedArray.of(int.class, 1); var e = SharedArray.of(int.class, 1);
+             var f = SharedArray.of(int.class, 1)) {
+            var open = new CountDownLatch(1);
+            var started = new CountDownLatch(1);
+            // Runs, so it takes no room.
+            var blocks = tasks.offer(1, a, x -> {
+                started.countDown();
+                await(open);
+            });
+            await(started);
+            assertEquals(3, tasks.room());
+            assertEquals(2, tasks.roomForSkippable());
+            var first = tasks.skippable().offer(2, b, x -> {});
+            var second = tasks.skippable().offer(3, c, x -> {});
+            var third = tasks.skippable().offer(4, d, x -> {});
+            assertFalse(first.refused() || second.refused());
+            assertTrue(third.refused());
+            assertTrue(third.report().reason().contains("kept for work that must happen"), third.report().reason());
+            assertEquals(1, tasks.room());
+            assertEquals(0, tasks.roomForSkippable());
+            // The reserve takes work that must happen; after that, it too is refused.
+            var must = tasks.offer(5, e, x -> x.set(0, 5));
+            assertFalse(must.refused());
+            var tooMuch = tasks.offer(6, f, x -> {});
+            assertTrue(tooMuch.refused());
+            assertTrue(tooMuch.report().reason().startsWith("no room:"), tooMuch.report().reason());
+            open.countDown();
+            finish(blocks, first, second, must);
+            for (var task : new Task<?>[] {blocks, first, second, must}) task.take();
+            assertEquals(5, e.get(0));
+            assertEquals(2, tasks.totals().refused());
+            d.set(0, 1);
+            f.set(0, 1);
+        }
+    }
+
     /** The pattern of the sparks: the world moves every turn, the picture gets a copy and is left out while one is out. */
     @Test
     void theWorldMovesEveryTurnWhilePicturesAreLeftOut() {

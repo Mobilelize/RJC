@@ -67,6 +67,8 @@ public final class Tasks implements AutoCloseable {
     final Object lock = new Object();
     /** How many more tasks may wait. */
     private int room;
+    /** Room that only work which must happen may use: {@link #Tasks(int, int, int)}. */
+    private final int reserved;
     private boolean closed;
     // The totals, under the lock.
     private long offered, refused, done, failed, cancelled, waited, mostWaited, queued, mostQueued, ran, mostRan;
@@ -217,6 +219,13 @@ public final class Tasks implements AutoCloseable {
         }
     }
 
+    /** How many more {@link #skippable} tasks may wait now: the room without the reserve. A hint, as {@link #room}. */
+    public int roomForSkippable() {
+        synchronized (lock) {
+            return Math.max(0, room - reserved);
+        }
+    }
+
     /** The task that runs on this thread, or null. */
     static Task<?> running() {
         return RUNNING.get();
@@ -263,8 +272,20 @@ public final class Tasks implements AutoCloseable {
      * count.
      */
     public Tasks(int threads, int waiting) {
-        if (threads < 1 || waiting < 1) throw new IllegalArgumentException(threads + " threads and room for " + waiting + " tasks");
+        this(threads, waiting, 0);
+    }
+
+    /**
+     * The same, with room for {@code reserved} of the waiting tasks that {@link #skippable} work cannot use: work that must happen
+     * is then refused only when all the room is used by it, never because pictures and the like filled it. Skippable work is
+     * refused when no more than the reserve is left.
+     */
+    public Tasks(int threads, int waiting, int reserved) {
+        if (threads < 1 || waiting < 1 || reserved < 0 || reserved >= waiting) {
+            throw new IllegalArgumentException(threads + " threads, room for " + waiting + " tasks, " + reserved + " of it reserved");
+        }
         room = waiting;
+        this.reserved = reserved;
         this.threads = new ThreadPoolExecutor(threads, threads, 0, TimeUnit.SECONDS, ready, loop -> new Worker(this, loop));
         // Else the first offers would start them, on the thread that must not wait.
         this.threads.prestartAllCoreThreads();
@@ -386,8 +407,12 @@ public final class Tasks implements AutoCloseable {
             for (Task<?> earlier : before) {
                 if (earlier.state == Task.State.REFUSED) return refuse(task, "task " + earlier.version() + " before it was refused");
             }
-            task.lend(before, room > 0);
-            if (room == 0) return refuse(task, "no room: as many tasks wait as the Tasks allow");
+            boolean fits = room > (skippable ? reserved : 0);
+            task.lend(before, fits);
+            if (!fits) {
+                return refuse(task, room == 0 ? "no room: as many tasks wait as the Tasks allow"
+                        : "no room for work that may be left out: the rest is kept for work that must happen");
+            }
             room--;
             for (Task<?> earlier : before) {
                 if (earlier.later == null) {
