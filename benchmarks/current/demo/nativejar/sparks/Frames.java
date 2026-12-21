@@ -23,18 +23,20 @@ import java.util.concurrent.locks.LockSupport;
  * picture if there is one, moves the sparks and offers the next drawing if the last one is back, and shows the newest picture.
  * Four ways take turns in blocks of 20 frames, 60 frames a second: all on the frame's thread, with a plain executor, with
  * {@link Tasks}. {@code <frames of each way> <count...>}, then the same at 100,000 sparks with a slow drawing now and then, and with
- * other work that fills the one thread and its queue (two pieces of 60 ms in each block).
+ * other work that fills the one thread and its queue (two pieces of 60 ms in each block), and at 1,000,000 sparks with a view of half the
+ * width (ZOOM) and of a quarter at the side (CLOSE). The fifth way copies only the sparks in the view.
  */
 public final class Frames {
     private static final int WIDTH = 1000;
     private static final int HEIGHT = 600;
     private static final long FRAME = 16_666_667;
-    private static final String[] WAYS = {"here", "executor", "Tasks", "Tasks copy"};
+    private static final String[] WAYS = {"here", "executor", "Tasks", "Tasks copy", "Tasks seen"};
 
     private Frames() {}
 
     /** What can go wrong besides. */
-    enum Trouble { NONE, SLOW, FULL }
+    /** What can go wrong besides, or ZOOM: the view shows only the middle half of the world's width, as a game camera shows a part. */
+    enum Trouble { NONE, SLOW, FULL, ZOOM, CLOSE }
 
     private static void waitUntil(long time) {
         long left;
@@ -69,8 +71,16 @@ public final class Frames {
         int skipped, notDrawn, refused, loads;
         long shownSum;
 
+        /** The view: a square of the world from (left, bottom), size units wide. */
+        final float left, bottom, size;
+        long seen, seenOf;
+
         Scene(int count, Trouble trouble) {
             this.trouble = trouble;
+            // CLOSE: a quarter of the width, at the side of the fountain.
+            size = trouble == Trouble.ZOOM ? 10 : trouble == Trouble.CLOSE ? 5 : 20;
+            left = trouble == Trouble.ZOOM ? 5 : trouble == Trouble.CLOSE ? 12 : 0;
+            bottom = 0;
             sparks = SharedStore.columns(Spark.class, count);
             rows = SharedArray.of(int.class, count);
             while (sparks.size() < count) sparks.spawn(Fountain.spark(random));
@@ -86,13 +96,18 @@ public final class Frames {
 
         /** The work of a drawing on another thread, which now and then is slow when it should be. */
         void draw(SharedArray<Integer> pixels, long of) {
-            sparks.scan(all -> DrawKernels.draw(all, pixels, WIDTH, HEIGHT));
+            sparks.scan(all -> DrawKernels.drawView(all, pixels, WIDTH, HEIGHT, left, bottom, size));
             if (trouble == Trouble.SLOW && of % 10 == 0) spin(25_000_000);
         }
 
         /** The same of a copy, which the sparks do not wait for. */
+        void drawSeen(SharedColumns<Dot> dots, int count, SharedArray<Integer> pixels, long of) {
+            DrawKernels.drawDotsView(dots, count, pixels, WIDTH, HEIGHT, left, bottom, size);
+            if (trouble == Trouble.SLOW && of % 10 == 0) spin(25_000_000);
+        }
+
         void drawCopy(SharedColumns<Dot> dots, SharedArray<Integer> pixels, long of) {
-            DrawKernels.drawDots(dots, pixels, WIDTH, HEIGHT);
+            DrawKernels.drawDotsView(dots, dots.length(), pixels, WIDTH, HEIGHT, left, bottom, size);
             if (trouble == Trouble.SLOW && of % 10 == 0) spin(25_000_000);
         }
 
@@ -122,7 +137,7 @@ public final class Frames {
         @Override
         public void frame(Scene scene) {
             scene.step();
-            scene.sparks.scan(all -> DrawKernels.draw(all, scene.back, WIDTH, HEIGHT));
+            scene.sparks.scan(all -> DrawKernels.drawView(all, scene.back, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size));
             scene.swap(scene.frame);
         }
 
@@ -247,7 +262,7 @@ public final class Frames {
      * The sparks move every frame; a drawing gets a copy of what it needs of them (x, y, color), made on the frame's thread. When the
      * last drawing is still out, this frame is not drawn: a picture may be left out, a move may not.
      */
-    private static final class CopyTasks extends WithTasks {
+    private static class CopyTasks extends WithTasks {
         final SharedColumns<Dot> dots;
 
         CopyTasks(int count) {
@@ -267,12 +282,49 @@ public final class Frames {
             long of = scene.frame;
             // Lending the sparks to a skippable drawing would fail here: they are live.
             if (!tasks.isLive(scene.sparks)) tasks.live(scene.sparks);
-            scene.sparks.scan(all -> DrawKernels.copy(all, dots));
-            drawing = tasks.skippable().offer(of, scene.back, pixels -> scene.drawCopy(dots, pixels, of), dots);
+            drawing = offer(scene, of);
             if (drawing.refused()) {
                 drawing = null;
                 scene.refused++;
                 scene.notDrawn++;
+            }
+        }
+
+        Task<SharedArray<Integer>> offer(Scene scene, long of) {
+            scene.sparks.scan(all -> DrawKernels.copy(all, dots));
+            return tasks.skippable().offer(of, scene.back, pixels -> scene.drawCopy(dots, pixels, of), dots);
+        }
+    }
+
+    /** The same, but only the sparks in the view are copied. */
+    private static final class CopySeen extends CopyTasks {
+        CopySeen(int count) {
+            super(count);
+        }
+
+        @Override
+        Task<SharedArray<Integer>> offer(Scene scene, long of) {
+            int[] count = new int[1];
+            scene.sparks.scan(all -> count[0] = DrawKernels.copySeen(all, dots, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size));
+            int seen = count[0];
+            scene.seen += seen;
+            scene.seenOf += scene.sparks.size();
+            return tasks.skippable().offer(of, scene.back, pixels -> scene.drawSeen(dots, seen, pixels, of), dots);
+        }
+    }
+
+    /** Both copies give the same picture, pixel for pixel. */
+    private static void sameAsFull(Scene scene, CopySeen seen) {
+        try (var full = SharedArray.of(int.class, WIDTH * HEIGHT); var part = SharedArray.of(int.class, WIDTH * HEIGHT)) {
+            int[] count = new int[1];
+            scene.sparks.scan(all -> {
+                DrawKernels.copy(all, seen.dots);
+                DrawKernels.drawDotsView(seen.dots, seen.dots.length(), full, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
+                count[0] = DrawKernels.copySeen(all, seen.dots, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
+            });
+            DrawKernels.drawDotsView(seen.dots, count[0], part, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
+            for (int i = 0; i < WIDTH * HEIGHT; i++) {
+                if (!full.get(i).equals(part.get(i))) throw new AssertionError("the pictures differ at " + i);
             }
         }
     }
@@ -302,7 +354,8 @@ public final class Frames {
 
     private static void run(int count, int frames, Trouble trouble) {
         var scene = new Scene(count, trouble);
-        Way[] ways = {new Here(), new Executor(), new WithTasks(), new CopyTasks(count)};
+        Way[] ways = {new Here(), new Executor(), new WithTasks(), new CopyTasks(count), new CopySeen(count)};
+        sameAsFull(scene, (CopySeen) ways[4]);
         int n = ways.length;
         @SuppressWarnings("unchecked")
         SharedArray<Integer>[] loads = new SharedArray[] {SharedArray.of(int.class, 1), SharedArray.of(int.class, 1)};
@@ -329,8 +382,7 @@ public final class Frames {
             for (int i = 0; i < 20; i++) {
                 next = Math.max(next + FRAME, System.nanoTime() + FRAME / 2);
                 waitUntil(next);
-                ((WithTasks) ways[2]).tasks.runFinished();
-                ((WithTasks) ways[3]).tasks.runFinished();
+                for (int w = 2; w < n; w++) ((WithTasks) ways[w]).tasks.runFinished();
                 long t0 = System.nanoTime();
                 scene.frame++;
                 other(way, scene, loads, i);
@@ -367,15 +419,57 @@ public final class Frames {
             ((WithTasks) ways[kind]).tasks.close();
             ((WithTasks) ways[kind]).tasks.runFinished();
         }
+        System.out.printf(Locale.ROOT, "  in view: %.1f%% of the sparks%n", 100.0 * scene.seen / Math.max(1, scene.seenOf));
         ((CopyTasks) ways[3]).dots.close();
+        ((CopyTasks) ways[4]).dots.close();
         for (var load : loads) load.close();
         scene.close();
     }
 
+    /** The two copies alone, on this thread, 1,000,000 sparks: median microseconds of 100 each, for each view. */
+    private static void kernels() {
+        var scene = new Scene(1_000_000, Trouble.NONE);
+        // Spread over the screen, as in a frame.
+        for (int i = 0; i < 120; i++) scene.step();
+        try (var dots = SharedColumns.of(Dot.class, 1_000_000)) {
+            float[][] views = {{0, 20}, {5, 10}, {12, 5}};
+            for (int round = 0; round < 2; round++) {
+                for (float[] view : views) {
+                    long[] full = new long[100], seen = new long[100], flat = new long[100];
+                    int[] count = new int[1], flatCount = new int[1];
+                    for (int i = 0; i < 100; i++) {
+                        long t0 = System.nanoTime();
+                        scene.sparks.scan(all -> DrawKernels.copy(all, dots));
+                        long t1 = System.nanoTime();
+                        scene.sparks.scan(all -> count[0] = DrawKernels.copySeen(all, dots, WIDTH, HEIGHT, view[0], 0, view[1]));
+                        long t2 = System.nanoTime();
+                        scene.sparks.scan(all -> flatCount[0] = DrawKernels.copySeenFlat(all, dots, WIDTH, HEIGHT, view[0], 0, view[1]));
+                        long t3 = System.nanoTime();
+                        full[i] = t1 - t0;
+                        seen[i] = t2 - t1;
+                        flat[i] = t3 - t2;
+                    }
+                    if (count[0] != flatCount[0]) throw new AssertionError(count[0] + " in view, flat " + flatCount[0]);
+                    if (round == 1) {
+                        System.out.printf(Locale.ROOT, "view %.0f wide: copy all %.0f us, copy seen %.0f us, flat %.0f us, %d in view%n", view[1],
+                                at(full, 100, .5), at(seen, 100, .5), at(flat, 100, .5), count[0]);
+                    }
+                }
+            }
+        }
+        scene.close();
+    }
+
     public static void main(String[] args) {
+        if (args[0].equals("kernels")) {
+            kernels();
+            return;
+        }
         int frames = Integer.parseInt(args[0]);
         for (int i = 1; i < args.length; i++) run(Integer.parseInt(args[i]), frames, Trouble.NONE);
         run(100_000, frames, Trouble.SLOW);
         run(100_000, frames, Trouble.FULL);
+        run(1_000_000, frames, Trouble.ZOOM);
+        run(1_000_000, frames, Trouble.CLOSE);
     }
 }

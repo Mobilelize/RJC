@@ -45,6 +45,10 @@ bytes of a spark), made on the frame's thread; when the last drawing is still ou
 
 Raw output: `frames-copy-java25.txt`.
 
+**Only the sparks in view** (D-2026-12-21-16), negative: copying only the visible sparks took the frame 2-3 times as long as copying all of them, at 100%,
+85% and 13% in view; the kernels alone 1.8-6.9 ms against 0.8-1.2 at 1,000,000. Measured while another program used the processor; the ratio held in all
+runs. Raw output: `frames-seen-java25.txt`.
+
 **A reserve for must-work** (D-2026-12-21-14): the copying way with `Tasks(1, 2, 1)`. With the queue full, all 6 of 6 pieces of other work were accepted in
 three of three processes (lent way without reserve: 4 of 6); pictures not drawn 21 against 8-9, mean age 2.55 frames against 1.80. Frame time unchanged
 (512-526 µs). Raw output: `frames-reserve-java25.txt`.

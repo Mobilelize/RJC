@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-16 — Negative result: copying only the sparks in view costs the frame more
+
+The idea: the drawing needs only the sparks it shows, so copy only those. Measured, it is slower on the frame's thread in every case tried; the full copy stays.
+
+- **`Frames`** has a fifth way (`Tasks seen`, kernel `DrawKernels.copySeen`) and two views besides the whole world: half the width (ZOOM, 85% of the sparks
+  in view) and a quarter at the side (CLOSE, 13%). The copy of the visible sparks gives the same picture pixel for pixel (checked at the start of each run).
+  Frame time at 1,000,000 sparks: about 9-13 ms against 4-7 ms with the full copy, in all views; at 100,000, 1.1-1.5 against 0.8-0.9 ms.
+- **The kernels alone** (`Frames kernels`, 1,000,000 sparks spread over a second of steps, median of 100): copy of all 0.8-1.2 ms; copy of those in view
+  with an int test and a branch 4.3-6.9 ms; with a float test and no branch (`copySeenFlat`) 1.8-3.3 ms, for 100%, 88% and 20% in view. Even with no spark
+  in view, testing them took 1.7 ms against 0.7 for copying all.
+- **Why (hypothesis, not checked against hand-written Rust):** the full copy is a straight loop that is bound by memory; one that keeps only some of the
+  sparks writes at a place that depends on the sparks before, which stops vectorization, and needs a bounds check for each write. A test that is not
+  predictable (13-88% in view) adds wrong guesses of the branch.
+- **Where it does help:** the drawing on the other thread has less to do (3.4-3.9 ms against 5.8-6.3 at half the width). That thread was not the limit here.
+- **Measured on a busy machine** (IntelliJ used 23-96% of the processor in these runs): absolute times are too high, but the ways take turns in one process
+  and the ratio was the same in all five processes and both kernel runs. Raw output: `frames-seen-java25.txt`.
+- **Pending:** the same filter in hand-written Rust, to see whether RJC's code or the loop itself is the cost.
+
 ### D-2026-12-21-15 — Work that must happen goes first in the queue
 
 - **The queue of ready tasks** is a `PriorityBlockingQueue`: tasks that must happen before skippable ones, each kind in the order its tasks became ready
