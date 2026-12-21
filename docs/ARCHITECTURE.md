@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-09 — Values that come later; tasks that start tasks
+
+Step 4b of the [task graph plan](TASK-GRAPH-PLAN.md), after the owner's wish: the program goes on, and only the part that needs a value waits for it.
+
+- **`Later<T>`:** `tasks.compute(version, () -> value)` gives a place for the value at once. It can be a field of a record that is complete but for this part
+  (the owner's example: an entity whose id or look comes later). `Later.of(value)` is a place that is filled from the start.
+- **Nothing waits:** `ready()` and `get()` never wait. A task that needs the value is offered `after(later)`. In a task `get` fails without that order, also if the
+  value happens to be there, so that a program never works by chance. Other code asks `ready()` and does something else meanwhile.
+- **Only values that cannot change** leave a task: a final class whose instance fields are final and of such classes, here and in its superclasses, besides
+  boxes, String, BigInteger, BigDecimal, enums, `Id` and `Later`. So records of such parts pass, also when rewritten for Java 8; arrays, lists, interfaces
+  and classes that are not final are refused, and the task fails with the reason. This is a check of the classes by reflection, cached for each class.
+- **Tasks start tasks** that compute values; their lender is the thread that offered the first one. A task cannot lend memory: it would have to give it back first.
+- **`onFinished` and `runFinished()`:** work for the lender when a task or value is finished, which the lender runs at a moment of its choice, in the order the tasks
+  finished. So the main thread does not ask each task.
+- **Memory that a computation reads** comes back with the first look at the finished value on the lender's thread (`get`, or `onFinished`).
+- **Limits:** a value whose class is mutable cannot be passed, even if the program never changes it (no lists yet). A `Later` of a `Later` is not
+  flattened: the next step is a task after it. A value read inside a task must come from a task named in `after`, not one that comes after that.
+- **Speed:** a value task costs as much as one with memory (BENCHMARK-RESULTS).
+
 ### D-2026-12-21-08 — Tasks that read the same memory at once
 
 Step 4 of the [task graph plan](TASK-GRAPH-PLAN.md). `tasks.reading(a, b).offer(...)`, also after `after(...)`: the work gets `views`, and `views.of(a)` is what it reads.

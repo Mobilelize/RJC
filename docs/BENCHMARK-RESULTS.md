@@ -51,6 +51,9 @@ processes in microseconds. Offering both takes the main thread about 3.
 
 Two threads are 1.2 to 1.6 times as fast, not twice. Raw output: `task-readers-java25.txt` in the same folder.
 
+**A value task** (step 4b, D-2026-12-21-09): `compute` of a number, there and back, the median of three processes: 1.7 µs one after the other and 39.6 every 4 ms,
+as a task with memory (1.9 and 36.7 in the same runs). Raw output: `later-java25.txt` in the same folder.
+
 Raw output: `background-java25.txt` in [results](../benchmarks/results/2026-12-21/).
 
 ## Why the native VecDeque was slower than Rust's (2026-12-21)

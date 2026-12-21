@@ -1,6 +1,7 @@
 package demo.nativejar.sparks;
 
 import dev.rjc.runtime.bridge.SharedArray;
+import dev.rjc.runtime.task.Later;
 import dev.rjc.runtime.task.Tasks;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -121,13 +122,16 @@ public final class SparksApp {
     /** Two tasks read the sparks at once, and the next one moves them when both are done. */
     private static void readTogether(Fountain there, Fountain here) {
         try (var picture = SharedArray.of(int.class, 320 * 200); var expected = SharedArray.of(int.class, 320 * 200);
-             var above = SharedArray.of(int.class, 12); var tasks = new Tasks(2, 4)) {
+             var above = SharedArray.of(int.class, 12); var tasks = new Tasks(2, 8)) {
+            // At most five wait at once: the move of the frame before, and the four of this one.
             var moved = tasks.offer(0, there.sparks, sparks -> sparks.scan(all -> Sparks.step(all, TIME)));
             for (int frame = 0; frame < 20; frame++) {
                 var drawn = tasks.after(moved).reading(there.sparks).offer(frame, picture,
                         (pixels, views) -> Sparks.drawSeen(views.of(there.sparks).columns(), pixels, 320, 200));
                 var counted = tasks.after(moved).reading(there.sparks).offer(frame, above,
                         (counts, views) -> Sparks.count(views.of(there.sparks).columns(), counts));
+                // A value from what the count wrote; the picture does not wait for it.
+                Later<Integer> low = tasks.after(counted).reading(above).compute(frame, views -> views.of(above).get(0) + views.of(above).get(1));
                 moved = tasks.after(drawn, counted).offer(frame, there.sparks, sparks -> sparks.scan(all -> Sparks.step(all, TIME)));
                 here.sparks.scan(all -> Sparks.step(all, TIME));
                 here.sparks.scan(all -> Sparks.draw(all, expected, 320, 200));
@@ -136,9 +140,10 @@ public final class SparksApp {
                     int meters = (int) here.sparks.get(here.sparks.idAt(row)).y();
                     if (meters >= 0 && meters < counts.length) counts[meters]++;
                 }
-                while (!drawn.finished() || !counted.finished()) Thread.yield();
+                while (!drawn.finished() || !counted.finished() || !low.finished()) Thread.yield();
                 drawn.take();
                 counted.take();
+                if (low.get() != counts[0] + counts[1]) throw new AssertionError("low " + low.get());
                 for (int i = 0; i < expected.length(); i++) {
                     if (!expected.get(i).equals(picture.get(i))) throw new AssertionError("frame " + frame + ", pixel " + i);
                 }

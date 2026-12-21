@@ -224,6 +224,19 @@ var counted = tasks.after(moved).reading(sparks).offer(frame, above, (out, views
 var next = tasks.after(drawn, counted).offer(frame + 1, sparks, store -> store.scan(all -> Sparks.step(all, time)));
 ```
 
+A value can come later while everything else goes on. Its place exists at once, also in a record:
+
+```java
+record Entity(int number, String name, Later<Look> look) {}
+var entity = new Entity(7, "stone", tasks.compute(frame, () -> loadLook("stone")));
+if (entity.look().ready()) draw(entity.look().get()); else drawPlaceholder();      // never waits
+var shown = tasks.after(entity.look()).compute(frame, () -> describe(entity.look().get()));
+shown.onFinished(later -> label = later.get());                                  // runs in tasks.runFinished(), on this thread
+```
+
+Only values that cannot change are passed: records of numbers, strings, enums and such records. A task can start further tasks with `compute`.
+Handing work over costs microseconds, so it pays for work of about 50 µs and more, not for a counter or a field.
+
 Until `take`, only the task can use `picture` and `sparks`. It pays for work of about 50 microseconds and more. Close `tasks` before the memory it is lent.
 
 **Things that come and go.** A `SharedStore` gives each element an `Id` that stays good wherever the element moves:

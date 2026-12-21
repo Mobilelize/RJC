@@ -10,7 +10,7 @@ import java.util.List;
  */
 final class Readers {
     final Lendable memory;
-    final Thread lender = Thread.currentThread();
+    final Thread lender = Tasks.actingLender();
     /** The task that had the memory before, and wrote what these read; null if it came from the lender. */
     final Task<?> source;
     /** The tasks that were not taken yet. Guarded by the lock of the tasks. */

@@ -8,14 +8,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
+import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * One piece of work that {@link Tasks#offer} gave to another thread. Its lender, the thread that offered it, asks
  * {@link #finished} and then calls {@link #take} once; neither ever waits. {@code take} gives the lender everything back that it
  * lent, whether the work succeeded or not, but for what it lent on to a later task ({@link Tasks#after}): that one gives it back.
  */
-public final class Task<O extends Lendable> {
+public final class Task<O extends Lendable> implements Awaitable {
     /** What became of a task. */
     public enum State {
         /** There was no room for it, or for one it comes after. Nothing was lent. */
@@ -33,7 +35,8 @@ public final class Task<O extends Lendable> {
     /** Its place in the queue. */
     final Tasks.Entry entry = new Tasks.Entry(this);
     final Tasks tasks;
-    final Thread lender = Thread.currentThread();
+    /** The thread that offered it; for a task that a task offered, the lender of that one. */
+    final Thread lender = Tasks.actingLender();
     private final long version;
     private final O output;
     /** Everything lent, the output first. */
@@ -48,6 +51,10 @@ public final class Task<O extends Lendable> {
     int open;
     /** The tasks that wait for this one; null once it is finished. */
     List<Task<?>> later = new ArrayList<>(2);
+    /** The tasks it was offered after; null once it is finished. */
+    Task<?>[] before;
+    /** Work for the lender when it is finished: null once it is finished. */
+    List<Runnable> whenFinished;
     /** Why it will not run, or null. */
     String stopped;
     /** What the work threw, or that of the task before it that failed. */
@@ -86,6 +93,7 @@ public final class Task<O extends Lendable> {
     }
 
     /** Whether nothing more will happen to the task. Any thread may ask. */
+    @Override
     public boolean finished() {
         State now = state;
         return now != State.WAITING && now != State.RUNNING;
@@ -146,6 +154,15 @@ public final class Task<O extends Lendable> {
      * end. A task that was called off is finished at once, or, if it waits for others, when they are; {@link #take}
      * then gives the memory back.
      */
+    /**
+     * Names work for the lender, which runs it in {@link Tasks#runFinished} once the task is finished, in whatever way: the work
+     * calls {@link #take}. Then the lender need not ask each task.
+     */
+    public void onFinished(Consumer<? super Task<O>> work) {
+        Objects.requireNonNull(work, "work");
+        tasks.whenFinished(this, () -> work.accept(this));
+    }
+
     public boolean cancel() {
         requireLender();
         return tasks.cancel(this);
@@ -254,6 +271,17 @@ public final class Task<O extends Lendable> {
     static boolean named(Task<?> task, Task<?>[] before) {
         for (Task<?> earlier : before) if (earlier == task) return true;
         return false;
+    }
+
+    /** Whether it was offered after that task. Only while it runs. */
+    boolean comesAfter(Task<?> earlier) {
+        Task<?>[] named = before;
+        return named != null && named(earlier, named);
+    }
+
+    /** Whether it reads memory that comes back with take. */
+    boolean reads() {
+        return toRead.length > 0;
     }
 
     /** Whether the lender took this task, which then no longer matters for an order. */

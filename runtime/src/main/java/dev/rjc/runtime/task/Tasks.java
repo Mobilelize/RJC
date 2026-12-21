@@ -7,11 +7,14 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * A few threads that work beside the one that offers the work, for example the thread of a frame, which never waits for them.
@@ -55,6 +58,8 @@ import java.util.function.Consumer;
 public final class Tasks implements AutoCloseable {
     private static final Task<?>[] NONE = {};
     private static final Lendable[] NOTHING = {};
+    /** The task that runs on this thread. */
+    private static final ThreadLocal<Task<?>> RUNNING = new ThreadLocal<>();
 
     private final LinkedBlockingQueue<Runnable> ready = new LinkedBlockingQueue<>();
     private final ThreadPoolExecutor threads;
@@ -65,6 +70,35 @@ public final class Tasks implements AutoCloseable {
     private boolean closed;
     /** The memory that tasks read now, and that no later task writes yet. */
     final Map<Lendable, Readers> readers = new IdentityHashMap<>();
+    /** Work for lenders, for finished tasks, in the order they finished. */
+    private final ConcurrentLinkedQueue<Finished> finishedWork = new ConcurrentLinkedQueue<>();
+
+    private static final class Finished {
+        final Thread lender;
+        final Runnable work;
+
+        Finished(Thread lender, Runnable work) {
+            this.lender = lender;
+            this.work = work;
+        }
+    }
+
+    /** The output of a task that computes a value: nothing to lend. */
+    private static final class Unlent implements Lendable {
+        @Override
+        public void release() {}
+
+        @Override
+        public void claim() {}
+
+        @Override
+        public AutoCloseable view() {
+            return () -> {};
+        }
+
+        @Override
+        public void close() {}
+    }
 
     /** A task in the queue: Task itself has no public run. */
     static final class Entry implements Runnable {
@@ -108,6 +142,12 @@ public final class Tasks implements AutoCloseable {
             return offerAfter(before, NOTHING, version, output, writing(work), lent);
         }
 
+        /** {@link Tasks#compute} for work that comes after these, and may {@link Later#get} what they computed. */
+        public <T> Later<T> compute(long version, Supplier<? extends T> work) {
+            Objects.requireNonNull(work, "work");
+            return computeAfter(before, NOTHING, version, views -> work.get());
+        }
+
         /** {@link Tasks#reading} for a task that comes after these. */
         public Reading reading(Lendable... memory) {
             return new Reading(before, memory.clone());
@@ -132,6 +172,69 @@ public final class Tasks implements AutoCloseable {
         public <O extends Lendable> Task<O> offer(long version, O output, BiConsumer<? super O, Views> work, Lendable... lent) {
             return offerAfter(before, memory, version, output, work, lent);
         }
+
+        /** {@link Tasks#compute} for work that reads memory. The memory comes back with the first look at the finished value. */
+        public <T> Later<T> compute(long version, Function<Views, ? extends T> work) {
+            Objects.requireNonNull(work, "work");
+            return computeAfter(before, memory, version, work);
+        }
+    }
+
+    /**
+     * Offers work that computes a value: {@link Later}. Its place exists at once and can be passed on, for example in a record
+     * whose other parts are there already. Tasks may offer such work themselves, and so start more of it; the thread that offered
+     * the first one is the lender of all.
+     */
+    public <T> Later<T> compute(long version, Supplier<? extends T> work) {
+        Objects.requireNonNull(work, "work");
+        return computeAfter(NONE, NOTHING, version, views -> work.get());
+    }
+
+    private <T> Later<T> computeAfter(Task<?>[] before, Lendable[] reads, long version, Function<Views, ? extends T> work) {
+        var later = new Later<T>();
+        later.task = offerAfter(before, reads, version, new Unlent(), (nothing, views) -> later.set(work.apply(views)), NOTHING);
+        return later;
+    }
+
+    /** The task that runs on this thread, or null. */
+    static Task<?> running() {
+        return RUNNING.get();
+    }
+
+    /** The thread that lends what is offered here: this one, or for a task the lender of that task. */
+    static Thread actingLender() {
+        Task<?> task = RUNNING.get();
+        return task != null ? task.lender : Thread.currentThread();
+    }
+
+    /** Under the lock or not: adds work for when the task is finished, or for now if it is. */
+    void whenFinished(Task<?> task, Runnable work) {
+        if (actingLender() != task.lender) throw new IllegalStateException("only the thread that offered a task names work for its end");
+        synchronized (lock) {
+            if (task.whenFinished != null && !task.finished()) {
+                task.whenFinished.add(work);
+                return;
+            }
+        }
+        finishedWork.add(new Finished(task.lender, work));
+    }
+
+    /**
+     * Runs the work that {@code onFinished} named for tasks of this thread that are finished, in the order they finished, and
+     * gives back how many. Call it where the program has time for it, for example once each frame. It never waits. If work
+     * throws, the rest stays for the next call.
+     */
+    public int runFinished() {
+        Thread now = Thread.currentThread();
+        int ran = 0;
+        for (var each = finishedWork.iterator(); each.hasNext(); ) {
+            Finished finished = each.next();
+            if (finished.lender != now) continue;
+            each.remove();
+            ran++;
+            finished.work.run();
+        }
+        return ran;
     }
 
     /**
@@ -185,12 +288,17 @@ public final class Tasks implements AutoCloseable {
      * An order: what is offered to the result comes after all these tasks, which this thread has offered here. They may be
      * finished or taken already. Since a task can only come after tasks that exist, no order goes in a circle.
      */
-    public After after(Task<?>... before) {
-        for (Task<?> earlier : before) {
-            if (Objects.requireNonNull(earlier, "task").tasks != this) throw new IllegalArgumentException("a task of other Tasks");
-            earlier.requireLender();
+    public After after(Awaitable... before) {
+        var tasks = new ArrayList<Task<?>>(before.length);
+        for (Awaitable earlier : before) {
+            Task<?> task = Objects.requireNonNull(earlier, "task") instanceof Later ? ((Later<?>) earlier).task() : (Task<?>) earlier;
+            // A value that was there from the start comes after nothing.
+            if (task == null) continue;
+            if (task.tasks != this) throw new IllegalArgumentException("a task of other Tasks");
+            if (actingLender() != task.lender) throw new IllegalStateException("only the thread that offered a task orders others after it");
+            tasks.add(task);
         }
-        return new After(before.clone());
+        return new After(tasks.toArray(NONE));
     }
 
     private <O extends Lendable> Task<O> offerAfter(Task<?>[] before, Lendable[] reads, long version, O output,
@@ -200,20 +308,26 @@ public final class Tasks implements AutoCloseable {
         var all = new Lendable[lent.length + 1];
         all[0] = output;
         for (int index = 0; index < lent.length; index++) all[index + 1] = Objects.requireNonNull(lent[index], "lent");
-        if (Thread.currentThread() instanceof Worker) throw new IllegalStateException("a task cannot offer tasks");
-        for (Task<?> earlier : before) earlier.requireLender();
+        if (RUNNING.get() != null && (!(output instanceof Unlent) || lent.length > 0 || reads.length > 0)) {
+            throw new IllegalStateException("a task offers only work that computes a value: it cannot lend memory");
+        }
         var task = new Task<O>(this, version, output, work, all, reads);
+        task.before = before;
+        if (before.length == 0) task.before = NONE;
+        task.whenFinished = new ArrayList<>(0);
         synchronized (lock) {
             if (closed) throw new IllegalStateException("the tasks are closed");
             for (Task<?> earlier : before) {
                 if (earlier.state == Task.State.REFUSED) {
                     task.state = Task.State.REFUSED;
+                    task.whenFinished = null;
                     return task;
                 }
             }
             task.lend(before, room > 0);
             if (room == 0) {
                 task.state = Task.State.REFUSED;
+                task.whenFinished = null;
                 return task;
             }
             room--;
@@ -261,6 +375,9 @@ public final class Tasks implements AutoCloseable {
             Task<?> task = finished.remove();
             List<Task<?>> later = task.later;
             task.later = null;
+            task.before = null;
+            for (Runnable work : task.whenFinished) finishedWork.add(new Finished(task.lender, work));
+            task.whenFinished = null;
             for (Task<?> next : later) {
                 if (task.state != Task.State.DONE) stop(next, task);
                 if (--next.open == 0) go(next, finished);
@@ -275,7 +392,13 @@ public final class Tasks implements AutoCloseable {
             room++;
             task.state = Task.State.RUNNING;
         }
-        Throwable thrown = task.work();
+        RUNNING.set(task);
+        Throwable thrown;
+        try {
+            thrown = task.work();
+        } finally {
+            RUNNING.remove();
+        }
         synchronized (lock) {
             task.failure = thrown;
             task.state = thrown == null ? Task.State.DONE : Task.State.FAILED;

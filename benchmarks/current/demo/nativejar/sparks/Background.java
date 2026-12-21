@@ -3,6 +3,7 @@ package demo.nativejar.sparks;
 import dev.rjc.runtime.bridge.SharedArray;
 import dev.rjc.runtime.bridge.SharedColumns;
 import dev.rjc.runtime.bridge.SharedStore;
+import dev.rjc.runtime.task.Later;
 import dev.rjc.runtime.task.Task;
 import dev.rjc.runtime.task.Tasks;
 import java.util.Arrays;
@@ -100,6 +101,19 @@ public final class Background {
             }
         }
         array.close();
+        long[] value = new long[rounds];
+        try (var tasks = new Tasks(1, 8)) {
+            for (int i = -2000; i < rounds; i++) {
+                if (i >= 0 && pause > 0) waitUntil(System.nanoTime() + pause);
+                long t0 = System.nanoTime();
+                int number = i;
+                Later<Integer> later = tasks.compute(i, () -> number);
+                while (!later.ready()) Thread.onSpinWait();
+                later.get();
+                if (i >= 0) value[i] = System.nanoTime() - t0;
+            }
+        }
+        System.out.printf(Locale.ROOT, "value %s: there and back %.1f p99 %.1f us%n", name, micros(value, .5), micros(value, .99));
         System.out.printf(Locale.ROOT, "Tasks %s: hand over %.1f p99 %.1f, there and back %.1f p99 %.1f us%n", name,
                 micros(offer, .5), micros(offer, .99), micros(whole, .5), micros(whole, .99));
     }

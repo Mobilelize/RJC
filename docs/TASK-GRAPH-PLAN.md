@@ -1,7 +1,7 @@
 # Task graph: work beside the frame, in a known order
 
 Added 2026-12-21. Part 1 is the working plan. Parts 2 and 3 are the owner's two texts, unchanged but for the level of their
-headings. Where they differ, part 1 holds (D-2026-12-21-04 to -08). Steps 1 to 4 are done; other names are provisional.
+headings. Where they differ, part 1 holds (D-2026-12-21-04 to -09). Steps 1 to 4b are done; other names are provisional.
 
 # Part 1: working plan
 
@@ -32,8 +32,8 @@ as in ordinary programs with several threads. Not a goal: work that is certain t
 | What native code does | `@Guarantee` and its report ([GUARANTEES](GUARANTEES.md)): `NO_BLOCKING`, `NO_IO`, `NO_LOCKING`, `NO_ALLOCATION` and more |
 | A limit on native memory | `rjc.native.memoryBudgetBytes`, 64 MB unless set |
 
-Since steps 2 and 3 also a bounded queue that refuses, results with a version, order between tasks, and tasks that read the same
-memory at once. Missing: ordinary Java values as results, tasks that start tasks, a timeline.
+Since steps 2 and 3 also a bounded queue that refuses, results with a version, order between tasks, tasks that read the same
+memory at once, values that come later (`Later`), and tasks that start tasks. Missing: a timeline.
 
 ## Decisions where the two texts differ or leave it open
 
@@ -75,15 +75,27 @@ try (var tasks = new Tasks(2, 8)) {                                   // 2 threa
    thread waits inside one. A failure or cancellation reaches the tasks after it. Random graphs against a serial run.
 4. [x] **Access** (`Tasks.reading`, D-2026-12-21-08). Each task states the whole arrays or stores it reads and those it writes. Tasks that only read the same memory may run at once. A conflict without
    an order is refused when the task is offered: done in step 3 for memory that counts as written. The owner checks of shared memory stay as a second net.
-4b. [ ] **Any part of a program,** after the owner's wish. A task gives back an ordinary Java value, and the task after it gets that value. A task offers further tasks. The main
-   thread names work that it does itself when a result is there, at a moment it chooses (`tasks.runFinished()`), so it need not ask each task. Open: how a value
-   that could still be changed by its maker is refused; RJC checks shared memory today, not ordinary objects.
+4b. [x] **Any part of a program** (`Later`, `compute`, `onFinished`, D-2026-12-21-09), after the owner's wish. A value that comes later has a place at once, for example in a
+   record that is complete but for it. Only values that cannot change are passed. Tasks start tasks; the main thread runs what waits for their end when it chooses.
 5. [ ] **The sparks in the background,** with the last picture kept while a new one is made. The same kernel three ways: on the frame's thread, with a plain Java
    executor, with this library. Median, p95 and p99 of the frame, waiting time, age of the picture, bytes copied, memory; also with a slow worker and
    a full queue. If there is no repeatable gain over the frame's thread, or a clear loss against the plain executor, that is recorded and the library stays an experiment.
 6. [ ] **An explanation.** For each task what it waited for and why (input, order, access, thread), how long, how old its result was, why it was dropped.
 
 Each step ends with tests, numbers and a decision, as in the [shared storage plan](SHARED-STORAGE-PLAN.md).
+
+## When it pays
+
+Handing work to another thread costs the thread that offers it about 2 µs, and the work begins 1 to 40 µs later (40 after the worker slept). So:
+
+- **Worth it:** work of 50 µs and more whose result is not needed at once: loading or decoding a file, building a chunk or a mesh, finding a path, a reply from
+  the network, a drawing of many elements. Several such pieces at once, and pieces that wait only for some of the others.
+- **Not worth it:** a counter, an id from a table, a field that a constructor sets, a short calculation. Done at once they cost nanoseconds; as a task, microseconds.
+- **The owner's example of a client:** the window is made on the main thread, while textures, sounds and the world load as tasks. Drawing waits for the window; a
+  part waits only for the texture it shows, and is drawn without it (or with a placeholder) until `ready()`.
+
+Ideas of the owner (2026-12-21) that are not planned yet: that the compiler itself finds the part of a construction that waits and builds the rest first
+(it needs C22, summaries of helper calls); classes of the program whose objects are built in parts, as records are now built at once.
 
 ## Later, each only with a measurement or a real use
 
