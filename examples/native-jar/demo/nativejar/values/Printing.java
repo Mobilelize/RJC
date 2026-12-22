@@ -89,4 +89,11 @@ public final class Printing {
         RustString inner = Fmt.debug(Fmt.fromFn(f -> f.writeFmt("<{:?} {}>", Option.some(x), text)));
         return sum(all) * 7 + sum(inner) + vec.len();
     }
+
+    /** A width and a precision from values: Java integers, Rust's usize; below 0 or above 65535 it panics, as Rust does. */
+    public static long counted(double y, int width, long precision) {
+        RustString all = Fmt.format("{:.*}|{1:2$}|{1:>2$.0$}|{1:^2$?}|{1:.3$}", precision, y, width, (byte) 2);
+        RustString inner = Fmt.debug(Fmt.fromFn(f -> f.writeFmt("[{:>1$}]", "w", width)));
+        return sum(all) * 7 + sum(inner);
+    }
 }

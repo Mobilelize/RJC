@@ -397,6 +397,9 @@ public final class RustKernelEmitter {
             requireValidJava(diagnostics);
             var unit = units.getFirst();
             var trees = Trees.instance(task);
+            for (int index = 0; index < nativeUnits; index++) {
+                if (types.get(index).getImplementsClause().isEmpty() && types.get(index).getKind() == Tree.Kind.CLASS && !columnar(types.get(index))) requireConstants(units.get(index), types.get(index), trees);
+            }
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
                     new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
             var unitEdits = new ArrayList<List<SourceEdit>>();
@@ -701,6 +704,29 @@ public final class RustKernelEmitter {
         }
     }
 
+    /**
+     * {@code static final int N = 10;}: a constant of the class, which javac folds into every use (JLS 13.1), so native code has
+     * no static storage for it. Its form is checked here; after attribution, that javac computed its value ({@link #requireConstants}).
+     */
+    private static boolean constantField(Tree member) {
+        return member instanceof VariableTree field && field.getInitializer() != null
+                && field.getModifiers().getFlags().containsAll(Set.of(Modifier.STATIC, Modifier.FINAL))
+                && field.getModifiers().getAnnotations().isEmpty()
+                && (field.getType() instanceof com.sun.source.tree.PrimitiveTypeTree || field.getType().toString().equals("String")
+                        || field.getType().toString().equals("java.lang.String"));
+    }
+
+    /** Every static field of a native class has a compile-time constant value; any other would be shared state. */
+    private static void requireConstants(CompilationUnitTree unit, ClassTree type, Trees trees) {
+        for (var member : type.getMembers()) {
+            if (!(member instanceof VariableTree field) || !field.getModifiers().getFlags().contains(Modifier.STATIC)) continue;
+            if (!(trees.getElement(TreePaths.of(unit, field)) instanceof VariableElement variable) || variable.getConstantValue() == null) {
+                throw new UnsupportedJava(unit.getSourceFile().getName() + ": the static field " + field.getName() + " of a native class needs a value that"
+                        + " javac computes (a compile-time constant, JLS 15.29): native code has no static storage that it would change");
+            }
+        }
+    }
+
     private static ClassTree kernelType(CompilationUnitTree unit, boolean allowRecord, boolean primary) {
         if (unit.getTypeDecls().size() != 1 || !(unit.getTypeDecls().getFirst() instanceof ClassTree type)
                 || type.getExtendsClause() != null || !type.getTypeParameters().isEmpty()
@@ -727,7 +753,7 @@ public final class RustKernelEmitter {
                     + ": a native class implements nothing, or dev.rjc.runtime.NativeObject alone when it is the primary source");
         }
         if (type.getKind() == Tree.Kind.CLASS && type.getMembers().stream()
-                .allMatch(member -> member instanceof MethodTree || object && member instanceof VariableTree)) {
+                .allMatch(member -> member instanceof MethodTree || object && member instanceof VariableTree || !object && constantField(member))) {
             return type;
         }
         if (allowRecord && type.getKind() == Tree.Kind.RECORD && type.getMembers().stream()
@@ -1285,6 +1311,11 @@ public final class RustKernelEmitter {
                 return new Select(PrimitiveSemantics.convert(scalar(select.getCondition(), names, callees), Primitive.BOOL),
                         recordValue(select.getTrueExpression(), representation, names, callees),
                         recordValue(select.getFalseExpression(), representation, names, callees));
+            }
+            if (expression instanceof ArrayAccessTree access && freshArray(access.getExpression(), names, callees) instanceof Expr made
+                    && ((OwnedArray) made.type()).element().equals(representation.layout())) {
+                var index = PrimitiveSemantics.convert(scalar(access.getIndex(), names, callees), Primitive.I32);
+                return new StaticCall("__rjc_at", new Signature(representation.layout(), List.of(made.type(), Primitive.I32)), List.of(made, index), true, StaticCall.Moves.ALL);
             }
             var place = recordProjection(expression, names, callees);
             if (place != null && place.type().equals(representation.layout())
@@ -2781,11 +2812,20 @@ public final class RustKernelEmitter {
                     throw unsupported(comparison, "native operators require primitive operands; assign a Rust library result to a primitive first");
                 }
             }
+            if (expression instanceof ArrayAccessTree access && freshArray(access.getExpression(), names, callees) instanceof Expr made) {
+                // f(x)[i]: the array without a name is taken by the check of the index, after the index, as Java evaluates them.
+                var index = PrimitiveSemantics.convert(scalar(access.getIndex(), names, callees), Primitive.I32);
+                var element = ((OwnedArray) made.type()).element();
+                return new StaticCall("__rjc_at", new Signature(element, List.of(made.type(), Primitive.I32)), List.of(made, index), true, StaticCall.Moves.ALL);
+            }
             if (expression instanceof ArrayAccessTree access) {
                 return new Read(indexedPlace(access, names, callees));
             }
             if (expression instanceof MemberSelectTree select && select.getIdentifier().contentEquals("length")
                     && trees.getTypeMirror(TreePaths.of(unit, select.getExpression())).getKind() == TypeKind.ARRAY) {
+                if (freshArray(select.getExpression(), names, callees) instanceof Expr made) {
+                    return new StaticCall("__rjc_length", new Signature(Primitive.I32, List.of(made.type())), List.of(made), false, StaticCall.Moves.ALL);
+                }
                 return new ArrayLength(stableStorage(select.getExpression(), names));
             }
             if (expression instanceof LiteralTree literal) {
@@ -3040,6 +3080,17 @@ public final class RustKernelEmitter {
                 }
             }.scan(value, null);
             return found[0];
+        }
+
+        /**
+         * An array without a name that native code makes for one use, as f(x) in f(x)[0] or f(x).length: the call of a helper or
+         * of a Rust library function that returns an owned array. Null for a name, which the place of the array reads.
+         */
+        private Expr freshArray(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+            if (!(expression instanceof MethodInvocationTree) || !(typeOf(expression) instanceof ArrayType array)) return null;
+            var made = scalar(expression, names, callees);
+            return made.type() instanceof OwnedArray owned && (owned.element() instanceof Primitive || owned.element() instanceof ValueRecord) ? made : null;
         }
 
         private ArrayValue arrayOf(Tree use, Primitive element, int length, List<Expr> values) {
@@ -3587,6 +3638,12 @@ public final class RustKernelEmitter {
             // Only an owned value is moved in (Place.set, HashMap.insert): for the others the arguments are evaluated before the receiver is borrowed.
             var moves = intrinsic.moves == StaticCall.Moves.REST && arguments.stream().skip(1).noneMatch(argument -> argument.type() instanceof RustValue value && value.owned())
                     ? StaticCall.Moves.NONE : intrinsic.moves;
+            // sort_by_key, max_by_key and the others take a key that is Ord, which Rust's floats are not (rustc's E0277).
+            if (arguments.stream().anyMatch(argument -> argument instanceof Closure function && (function.result() == Primitive.F32 || function.result() == Primitive.F64))
+                    && ORD_BOUND.matcher(intrinsic.rustSource).find()) {
+                throw unsupported(call, "a float or double key has no order in Rust (f32 and f64 are not Ord): compare with the _by form and "
+                        + "F64.totalCmp, or make the key an integer");
+            }
             // The component of a tuple that another call made: the tuple is given by value.
             return new StaticCall(called, new Signature(result, parameters), arguments, intrinsic.fallible,
                     tupleAccessor(target) ? StaticCall.Moves.ALL : moves);
@@ -3674,6 +3731,9 @@ public final class RustKernelEmitter {
          * primitives only, which the primitive path lowers. An owned local is lent as &mut, not
          * read: it stays the caller's.
          */
+        /** A type parameter bound by Ord in the source of a library function; PartialOrd is not. */
+        private static final java.util.regex.Pattern ORD_BOUND = java.util.regex.Pattern.compile("[:+] ?Ord\\b");
+
         private Expr helperCall(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
                     || !rustNames.containsKey(target) || !target.getModifiers().contains(Modifier.STATIC) || target.isVarArgs()
@@ -3894,6 +3954,10 @@ public final class RustKernelEmitter {
 
         /** The value of a function's body as the result type the Rust function expects. */
         private Expr yielding(Tree function, Expr body, Type result) {
+            // Java lets a lambda that yields nothing be one call that has a value (v -> total.fetchAdd(v, ..)): the value is dropped.
+            if (result.equals(UNIT) && !body.type().equals(UNIT)) {
+                return new StaticCall("core::mem::drop", new Signature(UNIT, List.of(body.type())), List.of(body), false, StaticCall.Moves.ALL);
+            }
             if (result instanceof Primitive primitive && body.type() instanceof Primitive) body = PrimitiveSemantics.convert(body, primitive);
             if (!result.equals(body.type())) {
                 throw unsupported(function, "the function's value disagrees with the result type the Rust function expects");

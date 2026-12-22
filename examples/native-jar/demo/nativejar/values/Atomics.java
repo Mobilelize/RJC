@@ -1,5 +1,6 @@
 package demo.nativejar.values;
 
+import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.sync.atomic.AtomicBool;
@@ -45,6 +46,17 @@ public final class Atomics {
             flag.fetchAnd(index % 3 != 0, AtomicOrdering.SeqCst);
         }
         return hits.load(AtomicOrdering.Acquire) * 2 + (flag.load(AtomicOrdering.Relaxed) ? 1 : 0);
+    }
+
+    /** A lambda that yields nothing may be one call with a value, as in Java: the value is dropped. */
+    public static long summed(int count) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) values.push(index * 3 - 4);
+        AtomicI64 total = new AtomicI64(0);
+        values.asSlice().iter().forEach(v -> total.fetchAdd(v, AtomicOrdering.Relaxed));
+        VecI32 doubled = new VecI32();
+        values.asSlice().iter().forEach(v -> doubled.push(v * 2));
+        return total.load(AtomicOrdering.SeqCst) * 100 + doubled.len();
     }
 
     /** Rust has no release load: the call panics. */

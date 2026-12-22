@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Small compiler gaps closed (2026-12-21)
+
+Lambdas that drop a value, a heap's top taken and the heap read in one expression, widths from values in format texts, elements of unnamed arrays, constant static fields, and an RJC message for float keys of Ord functions. D-2026-12-21-20.
+
 ### Arrays made in native code (2026-12-21)
 
 Native code makes arrays of any length (a `Vec`, with Java's checks of the length and the memory), arrays of records (filled before they are read), and gives arrays back: a helper to its caller, a public method to Java (each primitive type). Example `arrays/MadeArrays`, `NativeSemanticCoverageTest#arraysOfAnyLengthAreFreshVecsThatHelpersGiveAway`. Limits in D-2026-12-21-19.

@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-74 leads from 69 decisions.
+75 leads from 70 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-21-20 (Limits polished: six small compiler gaps closed) Limits: `String.length()` has no native form (found on the way); `path(n)[i].at()` needs a local; a static field of a native object class or a record is as before.
 - [ ] L D-2026-12-21-19 (Arrays of any length, arrays of records, arrays as results) Limits: no arrays of arrays; no arrays as fields of native objects; arrays of records are not returned to Java; an array local is given its array where it is declared (`int[] a; a = new int[n];` is refused); `f(x)[0]` needs a local first (C02); the fill of `new P[n]` is the one loop form above, not two loops or a `while`; element writes of a `Vec` through a slice view are shared only.
 - [ ] L D-2026-12-21-17 (A waiting picture is withdrawn for a newer one) Limits: work named in `onFinished` for a withdrawn task runs too, and finds its memory already taken back. A small gain in this scene; it grows with the time a drawing waits for the thread.
 - [ ] L D-2026-12-21-11 (Each task explains itself) Limits: one task before it is named, the last to finish; not a whole chain. No timeline across tasks is kept; a program that wants one stores the reports. Times are of `System.nanoTime`.
@@ -35,7 +36,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] L D-2026-12-19-03 (Native maps hold values that Rust does not copy) Limits: `values` and `iter` of such a map were refused until D-2026-12-19-04. On what `get` lends, `map` and the other functions of Option are refused.
 - [ ] L D-2026-12-19-02 (Whole values are copied, compared and ordered) Limits: `max`, `min` and `clamp` are not on Rc, Arc, Box (one of the two values ends, which the JVM does not see), maps, Path, OsStr and CStr. RefCell has `ne` and no order functions. A native map of vectors was refused until D-2026-12-19-03. `hash` has no Java form: there is no Hasher.
 - [ ] L D-2026-12-19-01 (Adapters walked from the back) No form: Zip from the back (Rust first trims the longer side). Scan, TakeWhile, SkipWhile and MapWhile have none in Rust either.
-- [ ] L D-2026-12-17-08 (Format texts in native code, and records that print themselves) Also: a value of the program whose class has no Debug and is no record still prints by its toString, which Rust would refuse. + C12: width from a value could convert int to usize in the generated helper with a check that refuses negatives as the JVM does.
+- [ ] L D-2026-12-17-08 (Format texts in native code, and records that print themselves) Also: a value of the program whose class has no Debug and is no record still prints by its toString, which Rust would refuse.
 - [ ] L D-2026-12-17-07 (Printing as Rust does) Limits: a Java `char` is a u16 and an `int` is an i32, so a char or an unsigned number is named by `Fmt.ofChar` and `Fmt.unsigned`. An array given as the only value is Java's list of values: cast it to Object. With a width, `Display` of an error is always padded; Rust does it for some only. A writer that is full may have received a little less of a number or an escaped text, which Rust writes in pieces. In native code a `FmtFromFn` that uses a collection is printed where it is made: rustc refuses a local that holds it. A type alias `core::fmt::Result` is now known to the check of signatures.
 - [ ] L D-2026-12-17-06 (Values made when first read, and the strings of C) No form: pointers (`as_ptr`, `from_ptr`, `into_raw`, `from_raw`), the unchecked constructors, a `Box` of a `CStr`, `Default` of a lazy value (it needs `Default` of a Java type parameter), `into_inner` (unstable).
 - [ ] L D-2026-12-17-06 (Values made when first read, and the strings of C) Limits: `CStr.toStringLossy` has no `@Rust` tag, as the snapshot does not list it. A lazy value in a static field has no native form.

@@ -5,6 +5,11 @@ package demo.nativejar.arrays;
  * only when the code runs is a Vec, with Java's checks of a negative length; a helper's array moves to its caller.
  */
 public final class MadeArrays {
+    /** Constants of the class: javac folds them into each use, in native code as on the JVM. */
+    private static final int CORNERS = 4;
+    static final double HALF = 0.5;
+    private static final String SIDE = "corner";
+
     private MadeArrays() {}
 
     /** The squares below n, from a helper. */
@@ -24,7 +29,7 @@ public final class MadeArrays {
     /** A fixed array given back: it becomes a Vec of the caller. */
     public static int corners(int size) {
         int[] four = cornersOf(size);
-        return four[0] + 10 * four[1] + 100 * four[2] + 1000 * four[3] + four.length;
+        return four[0] + 10 * four[1] + 100 * four[2] + 1000 * four[3] + four.length * CORNERS;
     }
 
     private static int[] cornersOf(int size) {
@@ -43,7 +48,7 @@ public final class MadeArrays {
         double last = sums.length == 0 ? -1 : sums[sums.length - 1];
         boolean[] seen = new boolean[n + 1];
         seen[n] = true;
-        return last + (seen[n] ? 0.5 : 0);
+        return last + (seen[n] ? HALF : 0);
     }
 
     /** An array of records made by a helper, read, changed and passed on. */
@@ -67,6 +72,12 @@ public final class MadeArrays {
         double total = 0;
         for (Step step : steps) total += step.at() * step.weight();
         return total;
+    }
+
+    /** An element and the length of an array without a name, as Java reads them: the index is checked after it is evaluated. */
+    public static long unnamed(int n, int at) {
+        Step step = path(n)[at];
+        return squaresBelow(n)[at] * 1000 + cornersOf(n).length * 100 + path(n).length + step.at();
     }
 
     /** Arrays that Java receives: a new Java array of each primitive type, copied from the native one. */

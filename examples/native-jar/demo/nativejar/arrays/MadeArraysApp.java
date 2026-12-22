@@ -9,7 +9,8 @@ public final class MadeArraysApp {
             int count = n;
             System.out.println(n + " " + shown(() -> MadeArrays.squares(count)) + " " + shown(() -> MadeArrays.corners(count))
                     + " " + shown(() -> MadeArrays.running(count, 0.25)) + " " + shown(() -> MadeArrays.walk(count))
-                    + " " + shown(() -> MadeArrays.divided(count, 3)) + " " + shown(() -> MadeArrays.divided(count, 0)));
+                    + " " + shown(() -> MadeArrays.divided(count, 3)) + " " + shown(() -> MadeArrays.divided(count, 0))
+                    + " " + shown(() -> MadeArrays.unnamed(count, 0)) + " " + shown(() -> MadeArrays.unnamed(count, count - 1)) + " " + shown(() -> MadeArrays.unnamed(count, -1)));
             System.out.println("  " + shown(() -> java.util.Arrays.toString(MadeArrays.table(Math.min(count, 9)))) + " " + shown(() -> java.util.Arrays.toString(MadeArrays.longs(Math.min(count, 9))))
                     + " " + shown(() -> java.util.Arrays.toString(MadeArrays.halves(Math.min(count, 9)))) + " " + shown(() -> java.util.Arrays.toString(MadeArrays.thirds(count)))
                     + " " + shown(() -> java.util.Arrays.toString(MadeArrays.odd(Math.min(count, 9)))) + " " + shown(() -> java.util.Arrays.toString(MadeArrays.bytes(Math.min(count, 9))))

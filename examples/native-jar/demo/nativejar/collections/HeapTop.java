@@ -56,6 +56,8 @@ public final class HeapTop {
             top.set(-100);
             sum = sum * 1000 + BinaryHeapPeekMut.pop(top);
         }
+        // The top taken and the heap read in one expression: the PeekMut ends before the length is read.
+        if (!heap.isEmpty()) sum = sum * 1000 + (BinaryHeapPeekMut.pop(heap.peekMut().unwrap()) + heap.len());
         return heap.asSlice().iter().fold(sum * 31 + heap.len(), (total, value) -> total * 31 + value);
     }
 

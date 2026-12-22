@@ -108,6 +108,21 @@ final class RustRegionSource {
                 Ok(values)
             }
 
+            /** f(x)[i]: an element of an array that has no name, with Java's check of the index. */
+            #[allow(dead_code)]
+            #[inline(always)]
+            fn __rjc_at<T: Copy, A: AsRef<[T]>>(values: A, index: i32) -> Result<T, JavaFault> {
+                let values = values.as_ref();
+                values.get(index as usize).copied().ok_or(JavaFault::IndexOutOfBounds(index, values.len() as i32))
+            }
+
+            /** f(x).length. */
+            #[allow(dead_code)]
+            #[inline(always)]
+            fn __rjc_length<T, A: AsRef<[T]>>(values: A) -> i32 {
+                values.as_ref().len() as i32
+            }
+
             /** The check of SharedArray.pair, with its message. */
             #[allow(dead_code)]
             #[inline(always)]
@@ -1106,6 +1121,12 @@ final class RustRegionSource {
     private static String binary(Binary binary, Set<String> checkedCalls) {
         String left = expression(binary.left(), checkedCalls);
         String right = expression(binary.right(), checkedCalls);
+        // A left operand with ? is evaluated into a local first, as Java evaluates it first. In edition 2021 a temporary of ?
+        // lives to the end of the statement, and one that holds a borrow with a Drop (a PeekMut of a heap) would conflict
+        // with a use of the same collection in the right operand (E0502); the let ends it.
+        if (checkedCalls != null && ScalarRegion.mayFail(binary.left()) && ScalarRegion.mayFail(binary.right())) {
+            return "{ let left = " + left + "; " + binary(new Binary(binary.operator(), new Read(new Local("left", binary.left().type())), binary.right()), checkedCalls) + " }";
+        }
         var operator = binary.operator();
         if (operator.family == PrimitiveOperator.Family.SHIFT) {
             if (operator == PrimitiveOperator.UNSIGNED_RIGHT_SHIFT) {

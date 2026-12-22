@@ -333,6 +333,37 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-20 — Limits polished: six small compiler gaps closed
+
+Map items C02, C06, C08, C09, C10, C12 (the small ones of [compiler](map/compiler.md)):
+
+- **C08, a lambda that yields nothing may be one call with a value** (`forEach(v -> total.fetchAdd(v, ..))`), as Java allows: the
+  closure drops the value (`core::mem::drop`), in `RustKernelEmitter.yielding`. Example `values/Atomics.summed`.
+- **C10, a borrow that ends inside one expression** (`PeekMut.pop(heap.peekMut().unwrap()) + heap.len()`): rustc refused it (E0502)
+  because in edition 2021 the temporary of a `?` lives to the end of the statement, and that of `peek_mut` holds the heap's borrow and a
+  Drop. A binary operator whose two operands may fail now evaluates the left one into a `let` first (`RustRegionSource.binary`):
+  Java's order, and the temporaries end with the let. A first try that ended each generated block through a local was not enough (the
+  `?` of the outer call keeps one too) and was taken back. Example `collections/HeapTop.take`.
+- **C12, a width or precision from a value** (`{:1$}`, `{:>1$.2$}`, `{:.*}`) in `Fmt.format` and `writeFmt` in native code: the
+  generated function turns the Java integer into Rust's `usize` (`__rjc_count`, a trait for i8, i16, i32, i64). Rust panics with
+  "Formatting argument out of range" above `u16::MAX` (core/src/fmt/rt.rs `from_usize`, 1.94.1); a Java value below 0 has no usize and
+  panics the same way, now on the JVM too (`Template.count`, which threw `IllegalArgumentException` for both). A value that is no integer
+  stays the text's error on the JVM and rustc's in native code. `.*` takes the precision before the value, as Rust's grammar does.
+  Two rustc cases (both panic) in `generate_fmt_cases.py`; native cases for widths -1 to 65536 in `values/Printing.counted`.
+- **C02, an element or the length of an array without a name** (`f(x)[i]`, `f(x).length`, `P p = path(n)[i]`): prelude helpers
+  `__rjc_at` and `__rjc_length` take the fresh array by value; the index is evaluated after the array and then checked, as Java does.
+  Not yet: a component of such an element in one expression (`path(n)[i].at()`), which needs a local.
+- **C06, static fields of native classes** that are compile-time constants (`static final int N = 10;`, a String): javac folds each use
+  (JLS 13.1), so native code needs no static storage; the class may now declare them. After attribution any static field without a
+  value javac computed (`= Integer.parseInt("3")`, a non-final one) is refused with the reason. Mutable statics stay refused.
+- **C09, a float key of a function that needs Ord** (`sortByKey(x -> x * 0.5)`, `maxByKey`): refused with RJC's message (f32 and f64 are
+  not Ord; use the `_by` form with `totalCmp`) instead of rustc's E0277. Found from the `Ord` bound in the function's source;
+  `PartialOrd` bounds (`isSortedByKey`) still take floats. Native maps have integer keys by class, so no map type needed a check.
+- **Tests:** examples `Atomics`, `HeapTop`, `Printing`, `MadeArrays` against plain Java on every boundary; `NativeSemanticCoverageTest`
+  `#floatKeysOfOrderedFunctionsAreRefusedWithAReason`, `#staticFieldsOfNativeClassesAreConstants`; `RustFmtTest` with the new cases.
+- **Limits:** `String.length()` has no native form (found on the way); `path(n)[i].at()` needs a local; a static field of a native
+  object class or a record is as before.
+
 ### D-2026-12-21-19 — Arrays of any length, arrays of records, arrays as results
 
 Native code had arrays of primitives of a constant length (`[T; N]` on the stack), the one-array entry form, and arrays it received.
@@ -1591,7 +1622,7 @@ of the ranges, the sources that hold a function (`FromFn`, `OnceWith`, `RepeatWi
 - **Limits, all refused at build time:** two elements of such an array in two locals; two elements that are
   Options in one expression; a lambda inside a `flatMap` lambda that reads a vector of the method; a range
   argument that reads the length of the same vector in the call. A lambda for `forEach` whose body is a
-  call with a result needs a block.
+  call with a result needs a block. (Since D-2026-12-21-20 it does not.)
 
 No speed was measured.
 

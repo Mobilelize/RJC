@@ -18,17 +18,17 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 ## Open: Java constructs
 
 - [~] C01 m Arrays of records, two-dimensional arrays, arrays as results or object fields, arrays with non-constant length. Done (D-2026-12-21-19): any length, arrays of records, arrays as results of helpers and to Java (primitives). Left: arrays of arrays, arrays as object fields, arrays of records to Java.
-- [ ] C02 s `f(x)[0]` without a local first.
+- [x] C02 s `f(x)[0]` without a local first (D-2026-12-21-20; `f(x)[0].a()` still needs one).
 - [ ] C03 m A helper with an array and a library value, or two arrays (`arrayParameter` returns null).
 - [ ] C04 m Helper methods receive every collection as `&mut`: one collection cannot go twice to a helper that only reads it.
 - [ ] C05 m `==` on library values; record patterns; arrays of library values (X13).
-- [ ] C06 s Static fields of native classes (a local final constant works today).
+- [x] C06 s Static fields of native classes that are constants (D-2026-12-21-20); mutable statics stay refused.
 - [ ] C07 m Closures over `iterMut` items: filter, inspect, peek, max_by refused (the closure gets `&Item`).
-- [ ] C08 s `forEach(e -> a.fetchAdd(..))`: a call with a result in an expression lambda needs a block.
-- [ ] C09 s A float map key is refused by rustc E0277 without an RJC message.
-- [ ] C10 s `PeekMut.pop(heap.peekMut().unwrap()) + heap.len()` in one expression.
+- [x] C08 s `forEach(e -> a.fetchAdd(..))`: a call with a result in an expression lambda (D-2026-12-21-20).
+- [x] C09 s A float key of an Ord function now has an RJC message (D-2026-12-21-20).
+- [x] C10 s `PeekMut.pop(heap.peekMut().unwrap()) + heap.len()` in one expression (D-2026-12-21-20).
 - [ ] C11 m Splice allocates for removed elements even when they are not used.
-- [ ] C12 m A width or precision from a value in `Fmt.format` (`{:1$}`, `{:.*}`): Rust wants usize.
+- [x] C12 m A width or precision from a value in `Fmt.format` (`{:1$}`, `{:.*}`) (D-2026-12-21-20).
 - [ ] C13 l Interfaces and virtual calls between program classes in native code (static dispatch only today).
 - [ ] C14 l Generic program methods (monomorphized per use), beyond library generics.
 - [ ] C15 l Strings: a Java String is `&str` for a call; owned program strings are RustString only.

@@ -428,6 +428,29 @@ class NativeSemanticCoverageTest {
         assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { int[][] grid = new int[n][n]; return grid.length; } }"));
     }
 
+    /** A float key of a function that needs Ord is refused with RJC's message, not rustc's E0277; an integer key passes. */
+    @Test void floatKeysOfOrderedFunctionsAreRefusedWithAReason() throws Exception {
+        String head = "import dev.rjc.rust.alloc.vec.VecI32; class Keys { public static int run(int n) { VecI32 v = new VecI32(); v.push(n); v.push(-n); ";
+        Path file = Files.writeString(directory.resolve("Keys.java"), head + "v.asMutSlice().sortByKey(x -> x * 0.5); return v.asSlice().index(0); } }");
+        var refused = assertThrows(UnsupportedJava.class, () -> RustKernelEmitter.translate(file, true));
+        assertTrue(refused.getMessage().contains("not Ord"), refused.getMessage());
+        Files.writeString(file, head + "int top = v.asSlice().iter().maxByKey(x -> x * 0.5f).unwrapOr(0); return top; } }");
+        assertTrue(assertThrows(UnsupportedJava.class, () -> RustKernelEmitter.translate(file, true)).getMessage().contains("not Ord"));
+        Files.writeString(file, head + "v.asMutSlice().sortByKey(x -> -x); return v.asSlice().index(0); } }");
+        assertTrue(RustKernelEmitter.translate(file, true).rust().contains("sort_by_key"));
+    }
+
+    /** A static field of a native class is a constant that javac computes; any other would be state native code has nowhere to keep. */
+    @Test void staticFieldsOfNativeClassesAreConstants() throws Exception {
+        Path file = Files.writeString(directory.resolve("Statics.java"),
+                "class Statics { private static final int N = 2 * 5; static final String NAME = \"n\"; public static int run(int n) { return n * N; } }");
+        assertTrue(RustKernelEmitter.translate(file, true).rust().contains("10_i32"));
+        for (String field : List.of("private static final int N = Integer.parseInt(\"3\");", "private static int N = 3;", "private final int N = 3;")) {
+            Files.writeString(file, "class Statics { " + field + " public static int run(int n) { return n; } }");
+            assertThrows(UnsupportedJava.class, () -> RustKernelEmitter.translate(file, true), field);
+        }
+    }
+
     private String translateArrays(String source) throws Exception {
         Path file = Files.writeString(directory.resolve("Arrays.java"), source);
         return RustKernelEmitter.translate(file, true, List.of(directory.resolve("Pair.java"))).rust();

@@ -81,7 +81,7 @@ class RustFmtTest {
             }
         }
         assertEquals(FUNCTIONS, seen.size());
-        assertEquals(502, cases);
+        assertEquals(504, cases);
     }
 
     private static <T> Place<T> cell(T value) {
@@ -420,6 +420,8 @@ class RustFmtTest {
             case "alloc::fmt::format|<:1$>/<:.*>/ of 7, 2, 1.23456f64" -> guard(() -> { return f("{:1$}!{:.*}!", 7, 2, 1.23456); });
             case "alloc::fmt::format|<:>1$.2$>/ of 1.5f64, 8, 3" -> guard(() -> { return f("{:>1$.2$}!", 1.5, 8, 3); });
             case "alloc::fmt::format|<0:?> <0:>1$> of 'x', 3" -> guard(() -> { return f("{0:?} {0:>1$}", "x", 3); });
+            case "alloc::fmt::format|<:1$>/ of 7, 70000usize" -> guard(() -> { return f("{:1$}!", 7, 70000); });
+            case "alloc::fmt::format|<:.*>/ of 70000usize, 1.5f64" -> guard(() -> { return f("{:.*}!", 70000, 1.5); });
             case "alloc::fmt::format|<:> of 5" -> guard(() -> { return f("{:}", 5); });
             case "alloc::fmt::format|< > of 5" -> guard(() -> { return f("{ }", 5); });
             case "core::fmt::Debug::fmt|<:?> of vec![1i32, -2]" -> guard(() -> { return f("{:?}", SliceI32.of(1, -2).toVec()); });

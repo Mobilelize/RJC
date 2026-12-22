@@ -12,7 +12,7 @@ public final class AtomicsApp {
                 System.out.println(first + " " + step + " " + Atomics.integers(first, step, 5) + " " + Atomics.exchanges(first, step, 100));
             }
         }
-        for (int count = 0; count < 9; count++) System.out.println(Atomics.flags(true, count) + " " + Atomics.flags(false, count));
+        for (int count = 0; count < 9; count++) System.out.println(Atomics.flags(true, count) + " " + Atomics.flags(false, count) + " " + Atomics.summed(count));
         System.out.println(Atomics.refused(5, false));
         try {
             System.out.println(Atomics.refused(5, true));

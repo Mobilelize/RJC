@@ -95,11 +95,18 @@ public final class Template {
         return values[index];
     }
 
+    /**
+     * A width or precision from a value. Rust's is a usize and panics above u16::MAX (core/src/fmt/rt.rs, from_usize); a Java
+     * number below 0 has no usize and panics the same way, as native code does. A value that is no integer is the text's error.
+     */
     private int count(int index) {
-        if (!(value(index) instanceof Number number) || number.longValue() < 0 || number.longValue() > 65535) {
+        Object value = value(index);
+        if (!(value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long)) {
             throw wrong("argument " + index + " is no width or precision");
         }
-        return number.intValue();
+        long count = ((Number) value).longValue();
+        if (count < 0 || count > 65535) throw new dev.rjc.rust.Panic("Formatting argument out of range");
+        return (int) count;
     }
 
     private static Alignment alignment(int letter) {
