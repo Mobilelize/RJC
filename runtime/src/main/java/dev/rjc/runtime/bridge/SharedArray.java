@@ -791,6 +791,33 @@ public abstract class SharedArray<T> implements Lendable {
         Java8.keep(this);
     }
 
+    /**
+     * Copies {@code count} elements from {@code from} of an array of ints into {@code into}, after the checks of an access: for
+     * checks of the runtime that read many elements, one bulk copy instead of a boxed read each.
+     */
+    final void copyInts(int from, int[] into, int count) {
+        if (elementBytes != 4 || type != Integer.class) throw new IllegalStateException("not an array of ints");
+        if (count == 0) return;
+        int base = offset(from);
+        offset(from + count - 1);
+        Buffer source = memory.duplicate();
+        source.position(base);
+        ((ByteBuffer) source).order(ByteOrder.nativeOrder()).asIntBuffer().get(into, 0, count);
+        keep();
+    }
+
+    /** {@link #copyInts} for an array of longs. */
+    final void copyLongs(int from, long[] into, int count) {
+        if (elementBytes != 8 || type != Long.class) throw new IllegalStateException("not an array of longs");
+        if (count == 0) return;
+        int base = offset(from);
+        offset(from + count - 1);
+        Buffer source = memory.duplicate();
+        source.position(base);
+        ((ByteBuffer) source).order(ByteOrder.nativeOrder()).asLongBuffer().get(into, 0, count);
+        keep();
+    }
+
     /** For the elements of a view that ends: the reads that see this fail. */
     final void endReading() {
         closed = true;

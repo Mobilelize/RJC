@@ -1,0 +1,52 @@
+# SelectionKernelsApp <sparks> <passes>, FFM JAR, kernels of examples/.../sparks/SparkSelections.java; best of 500 frames after 500.
+# First form (one boxed read per row in the check), one process:
+10000 sparks, 1 passes,   1% (102) selected: scan 9.3 us, rows 11.3 us (check 1.6), bits 12.7 us
+10000 sparks, 1 passes,  10% (1005) selected: scan 12.1 us, rows 20.5 us (check 5.7), bits 17.0 us
+10000 sparks, 1 passes,  50% (5039) selected: scan 18.7 us, rows 55.1 us (check 27.7), bits 32.3 us
+10000 sparks, 1 passes, 100% (10000) selected: scan 21.1 us, rows 68.0 us (check 38.1), bits 30.8 us, range 19.1 us
+10000 sparks, 4 passes,   1% (102) selected: scan 35.1 us, rows 12.5 us (check 0.9), bits 13.7 us
+10000 sparks, 4 passes,  10% (1005) selected: scan 42.4 us, rows 30.4 us (check 5.0), bits 24.8 us
+10000 sparks, 4 passes,  50% (5039) selected: scan 45.9 us, rows 68.4 us (check 17.3), bits 63.6 us
+10000 sparks, 4 passes, 100% (10000) selected: scan 75.1 us, rows 121.3 us (check 34.3), bits 86.0 us, range 69.2 us
+100000 sparks, 1 passes,   1% (980) selected: scan 53.3 us, rows 57.9 us (check 5.8), bits 65.4 us
+100000 sparks, 1 passes,  10% (10040) selected: scan 137.9 us, rows 173.2 us (check 34.3), bits 150.9 us
+100000 sparks, 1 passes,  50% (50040) selected: scan 508.4 us, rows 713.1 us (check 178.4), bits 519.6 us
+100000 sparks, 1 passes, 100% (100000) selected: scan 191.9 us, rows 645.0 us (check 356.2), bits 282.6 us, range 172.7 us
+100000 sparks, 4 passes,   1% (980) selected: scan 212.3 us, rows 62.9 us (check 4.3), bits 76.5 us
+100000 sparks, 4 passes,  10% (10040) selected: scan 768.9 us, rows 250.6 us (check 37.6), bits 322.9 us
+100000 sparks, 4 passes,  50% (50040) selected: scan 2350.6 us, rows 1365.5 us (check 188.2), bits 949.6 us
+100000 sparks, 4 passes, 100% (100000) selected: scan 860.4 us, rows 1586.1 us (check 370.3), bits 1265.3 us, range 801.7 us
+# Kept form (bulk reads in batches of 1024), two processes:
+10000 sparks, 1 passes,   1% (102) selected: scan 8.5 us, rows 9.2 us (check 0.6), bits 10.2 us
+10000 sparks, 1 passes,  10% (1005) selected: scan 8.6 us, rows 10.3 us (check 1.3), bits 10.8 us
+10000 sparks, 1 passes,  50% (5039) selected: scan 18.8 us, rows 31.6 us (check 3.2), bits 31.9 us
+10000 sparks, 1 passes, 100% (10000) selected: scan 20.8 us, rows 33.6 us (check 4.5), bits 30.0 us, range 19.0 us
+10000 sparks, 4 passes,   1% (102) selected: scan 24.4 us, rows 9.8 us (check 0.7), bits 10.1 us
+10000 sparks, 4 passes,  10% (1005) selected: scan 37.5 us, rows 19.4 us (check 1.1), bits 21.8 us
+10000 sparks, 4 passes,  50% (5039) selected: scan 74.1 us, rows 79.5 us (check 3.0), bits 80.0 us
+10000 sparks, 4 passes, 100% (10000) selected: scan 82.9 us, rows 99.6 us (check 4.7), bits 96.0 us, range 77.7 us
+100000 sparks, 1 passes,   1% (980) selected: scan 85.4 us, rows 81.1 us (check 1.7), bits 94.0 us
+100000 sparks, 1 passes,  10% (10040) selected: scan 147.5 us, rows 158.1 us (check 4.9), bits 163.0 us
+100000 sparks, 1 passes,  50% (50040) selected: scan 489.0 us, rows 494.0 us (check 19.8), bits 510.1 us
+100000 sparks, 1 passes, 100% (100000) selected: scan 194.9 us, rows 303.2 us (check 38.7), bits 272.3 us, range 172.5 us
+100000 sparks, 4 passes,   1% (980) selected: scan 229.9 us, rows 64.1 us (check 1.4), bits 68.4 us
+100000 sparks, 4 passes,  10% (10040) selected: scan 488.4 us, rows 219.4 us (check 5.6), bits 219.0 us
+100000 sparks, 4 passes,  50% (50040) selected: scan 2007.4 us, rows 803.6 us (check 20.7), bits 795.2 us
+100000 sparks, 4 passes, 100% (100000) selected: scan 904.5 us, rows 1045.8 us (check 42.5), bits 903.4 us, range 748.5 us
+10000 sparks, 1 passes,   1% (102) selected: scan 9.3 us, rows 10.3 us (check 0.6), bits 11.4 us
+10000 sparks, 1 passes,  10% (1005) selected: scan 11.8 us, rows 13.4 us (check 1.3), bits 15.8 us
+10000 sparks, 1 passes,  50% (5039) selected: scan 13.0 us, rows 22.4 us (check 2.9), bits 22.3 us
+10000 sparks, 1 passes, 100% (10000) selected: scan 31.5 us, rows 50.2 us (check 4.9), bits 45.0 us, range 28.8 us
+10000 sparks, 4 passes,   1% (102) selected: scan 22.5 us, rows 7.9 us (check 0.5), bits 8.7 us
+10000 sparks, 4 passes,  10% (1005) selected: scan 39.7 us, rows 20.5 us (check 1.0), bits 21.7 us
+10000 sparks, 4 passes,  50% (5039) selected: scan 45.6 us, rows 56.7 us (check 2.4), bits 62.9 us
+10000 sparks, 4 passes, 100% (10000) selected: scan 77.3 us, rows 101.4 us (check 4.3), bits 88.2 us, range 70.9 us
+100000 sparks, 1 passes,   1% (980) selected: scan 80.0 us, rows 80.7 us (check 1.8), bits 93.4 us
+100000 sparks, 1 passes,  10% (10040) selected: scan 143.1 us, rows 152.0 us (check 5.2), bits 157.6 us
+100000 sparks, 1 passes,  50% (50040) selected: scan 458.1 us, rows 557.3 us (check 22.2), bits 491.7 us
+100000 sparks, 1 passes, 100% (100000) selected: scan 209.9 us, rows 347.2 us (check 39.9), bits 310.0 us, range 191.2 us
+100000 sparks, 4 passes,   1% (980) selected: scan 339.7 us, rows 75.3 us (check 1.7), bits 92.6 us
+100000 sparks, 4 passes,  10% (10040) selected: scan 533.2 us, rows 219.6 us (check 5.2), bits 242.2 us
+100000 sparks, 4 passes,  50% (50040) selected: scan 2286.9 us, rows 1003.8 us (check 21.9), bits 836.3 us
+100000 sparks, 4 passes, 100% (100000) selected: scan 838.3 us, rows 1006.4 us (check 41.5), bits 1018.7 us, range 758.4 us
+openjdk version "25.0.3" 2026-04-21 LTS

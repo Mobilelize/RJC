@@ -24,6 +24,12 @@ public final class SharedStoreView<T> implements AutoCloseable {
         elements = living.view();
     }
 
+    /** A copy of the element in a row, in either layout. */
+    T element(int row) {
+        requireOpen();
+        return elements.get(row);
+    }
+
     /** The store this view reads. */
     SharedStore<T, ?> store() {
         return store;

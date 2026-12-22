@@ -333,6 +333,40 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-09 — `Selection`: rows of a store for one shape
+
+Step 5 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md), part 3 section 2 (DuckDB's selection vectors). Use:
+[NATIVE-JAR-DISTRIBUTION](NATIVE-JAR-DISTRIBUTION.md).
+
+- **A runtime class, no new crossing type:**
+  - `Selection` (`dev.rjc.runtime.bridge`) holds a range, a row list or a bitset.
+  - A row list is a `SharedArray<Integer>`, which native code already writes for `destroyRows`. A bitset is a `SharedArray<Long>`.
+  - A native method takes `SharedView<Integer>` and a count, or a `SharedView<Long>`, as any view.
+  - The compiler is unchanged.
+- **Checked once, when made:**
+  - Rows must be in range and ascending, so there are no repeats and the order is the store's. No bit may be set after the last row.
+  - The check reads 1,024 elements at a time with a bulk buffer copy (`SharedArray.copyInts`/`copyLongs`), not one boxed read each.
+  - The given array is read through a view until `close`. Nothing can write it meanwhile, and its thread holds it again afterwards.
+  - Arrays the selection made itself are freed.
+- **Good for one shape:**
+  - The store counts additions and removals (`spawn`, `destroy`, `destroyRows` of at least one row). A selection keeps the count it was made at.
+  - Every use after that is refused with an `IllegalStateException`, as is any use once the store is closed.
+  - Changing elements (`set`, `update`, `pair`, scans) keeps it good. It lists rows; it does not ask again.
+  - It can be made and used while the store is viewed or lent to a scan, because no element comes or goes then.
+- **Not covered:**
+  - A `SharedView` obtained from `rows()` and kept past a removal is not closed by the store. Native code still checks every
+    index, so it reads wrong elements at worst, never memory that is not the store's.
+  - Selections are not handed to other threads.
+  - Not built: refining a selection by a second filter, and the plan's compact scratch batch (a gathered copy).
+- **Measured** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md#selections-2026-12-22)):
+  - With 4 passes over 1 to 50 percent of 100,000 sparks, 2 to 4 times faster than testing every spark.
+  - With one pass, no gain, because finding the rows is itself a scan. With everything selected it is slower, and a range is as fast as the scan.
+  - The first check, at 3.5 ns a row, took half the frame at 100,000 rows. Bulk reads brought it to 0.4 ns.
+- **Tests:**
+  - `SelectionTest`: the three kinds give the same rows and ids; rows and bits are refused when wrong; staleness after each
+    structural change but not after a change of values; use while viewed.
+  - The `SparkSelections` example on every JVM: same ids and the same picture from scan, rows and bits; a stale use refused.
+
 ### D-2026-12-22-08 — Chunk results: versions per chunk, reuse only of proven-pure work
 
 Step 4 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md), with the delayed-reader test of

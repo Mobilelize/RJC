@@ -1,5 +1,48 @@
 # Exploratory benchmark results
 
+## Selections (2026-12-22)
+
+[`SelectionKernelsApp`](../benchmarks/current/demo/bench/SelectionKernelsApp.java) with the kernels of the
+[`SparkSelections`](../examples/native-jar/demo/nativejar/sparks/SparkSelections.java) example: sparks at random places in a
+`SharedStore` of columns. A window holding 1 to 100 percent of them is drawn once or 4 times. The forms:
+- **scan:** tests every spark in each pass.
+- **rows** and **bits:** find the sparks once natively, make a `Selection` (which checks them on the JVM), and draw only those.
+- **range:** `Selection.all`, at 100 percent.
+
+µs per frame, building included, the best of 500 frames after 500 to warm up, two processes as a range. Every form gave the same
+sum each frame. Windows x86-64, Temurin 25.0.3, foreign-function boundary, rustc 1.94.1, hand-written loop (not JMH).
+[Raw output](../benchmarks/results/2026-12-22/selection-java.txt).
+
+| Sparks | Passes | Selected | Scan | Rows (check) | Bits | Range |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10,000 | 1 | 1% | 8.5-9.3 | 9.2-10.3 (0.6) | 10.2-11.4 | |
+| | | 10% | 8.6-11.8 | 10.3-13.4 (1.3) | 10.8-15.8 | |
+| | | 50% | 13.0-18.8 | 22.4-31.6 (2.9-3.2) | 22.3-31.9 | |
+| | | 100% | 20.8-31.5 | 33.6-50.2 (4.5-4.9) | 30.0-45.0 | 19.0-28.8 |
+| | 4 | 1% | 22.5-24.4 | 7.9-9.8 (0.5-0.7) | 8.7-10.1 | |
+| | | 10% | 37.5-39.7 | 19.4-20.5 (1.0-1.1) | 21.7-21.8 | |
+| | | 50% | 45.6-74.1 | 56.7-79.5 (2.4-3.0) | 62.9-80.0 | |
+| | | 100% | 77.3-82.9 | 99.6-101.4 (4.3-4.7) | 88.2-96.0 | 70.9-77.7 |
+| 100,000 | 1 | 1% | 80.0-85.4 | 80.7-81.1 (1.7-1.8) | 93.4-94.0 | |
+| | | 10% | 143.1-147.5 | 152.0-158.1 (4.9-5.2) | 157.6-163.0 | |
+| | | 50% | 458.1-489.0 | 494.0-557.3 (20-22) | 491.7-510.1 | |
+| | | 100% | 194.9-209.9 | 303.2-347.2 (39-40) | 272.3-310.0 | 172.5-191.2 |
+| | 4 | 1% | 229.9-339.7 | 64.1-75.3 (1.4-1.7) | 68.4-92.6 | |
+| | | 10% | 488.4-533.2 | 219.4-219.6 (5.2-5.6) | 219.0-242.2 | |
+| | | 50% | 2007-2287 | 804-1004 (21-22) | 795-836 | |
+| | | 100% | 838.3-904.5 | 1006-1046 (41-42) | 903-1019 | 748.5-758.4 |
+
+- **Several passes over few rows: a selection pays.** With 4 passes and 1 to 50 percent selected it is 2 to 4 times faster at
+  100,000 sparks; at 10,000, 50 percent is even.
+- **One pass: no gain.** Finding the rows is a scan, which the single pass would have done anyway; at 50 and 100 percent it is
+  slower. With everything selected, `Selection.all` (a range) is about as fast as the scan, slightly faster, and has no check.
+- **50 percent is the scan's worst case:** a random half makes the test in the loop unpredictable. Bits and rows have no test in
+  the drawing loop.
+- **Negative result, fixed:** the check first read each row through `SharedView.get`, at about 3.5 ns a row (356 µs of a 645 µs
+  frame at 100,000 rows). It now copies 1,024 rows at a time out of the buffer, at about 0.4 ns a row. Both runs are in the raw
+  output.
+- Not measured: the compact scratch batch of the plan (gathering the selected elements into a contiguous copy). It is not built.
+
 ## Chunk results (2026-12-22)
 
 [`ChunkKernelsApp`](../benchmarks/current/demo/bench/ChunkKernelsApp.java): a store of 100,000 `Particle`s in columns, the sum of

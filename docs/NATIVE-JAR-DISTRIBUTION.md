@@ -305,6 +305,28 @@ with equal elements does not take results from the old one. Measured: one change
 every chunk changed costs a few percent more than computing them all
 ([benchmark](BENCHMARK-RESULTS.md#chunk-results-2026-12-22)).
 
+**Some rows only.** A `Selection` holds rows of a store that a native method found once, for other native methods that need
+only those:
+
+```java
+int found = 0;
+try (var view = sparks.view()) {
+    found = Sparks.onScreen(view.columns(), left, right, rows);          // native: writes ascending rows into SharedArray<Integer>
+}
+try (var seen = Selection.rows(sparks, rows, found); var view = sparks.view()) {
+    Sparks.drawRows(view.columns(), seen.rows(), seen.count(), pixels);  // native: SharedView<Integer> rows, int count
+    Sparks.glowRows(view.columns(), seen.rows(), seen.count());
+}
+```
+
+`Selection.bits` takes a `SharedArray<Long>` with a bit for each row, `Selection.range` and `Selection.all` a range, and
+`Selection.matching` finds rows on the JVM. The rows are checked once, when the selection is made: in range and ascending, with no
+bit after the last row. The array is read through a view until `close`, so it is not changed meanwhile and serves the next frame.
+Adding or removing an element makes the selection stale, and every later use of it is refused. Changing elements does not:
+it lists rows, it does not ask again. Measured on 100,000 sparks drawn 4 times, a selection is 2 to 4 times faster than testing
+every spark when 1 to 50 percent are selected. Drawn once, or with everything selected, it is no faster or slower; use
+`Selection.all`, a range, then ([benchmark](BENCHMARK-RESULTS.md#selections-2026-12-22)).
+
 **Elements that refer to others.** An element keeps the key of another one in a `long` field, and a scan with two arguments finds it:
 
 ```java

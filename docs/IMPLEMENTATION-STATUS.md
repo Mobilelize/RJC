@@ -4,6 +4,12 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Selections (2026-12-22)
+
+`Selection` holds rows of a `SharedStore` (range, ascending rows in a `SharedArray<Integer>`, or bits in a `SharedArray<Long>`) for
+native methods that need only those. It is checked when made and refused after an element is added or removed. With 4 passes over
+1 to 50 percent of 100,000 sparks it is 2 to 4 times faster than a full scan; it is not faster with one pass. D-2026-12-22-09.
+
 ### Chunk results (2026-12-22)
 
 `SharedStore.trackChunks` keeps a version for each chunk of rows; `ChunkResults` computes a result per chunk again only where it

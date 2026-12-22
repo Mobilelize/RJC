@@ -77,6 +77,8 @@ public final class SharedStore<T, A> implements Lendable {
      * are read: a chunk written after a reading has a version that reading did not see, and a write costs no more than a store.
      */
     private long[] chunkVersions;
+    /** Raised when elements are added or removed: a {@link Selection} of rows is good for one shape. */
+    private long shape;
     private int chunkShift;
     private long epoch;
 
@@ -251,6 +253,16 @@ public final class SharedStore<T, A> implements Lendable {
         Arrays.fill(chunkVersions, row >>> chunkShift, chunkVersions.length, epoch);
     }
 
+    /** How many elements live, also while the store is viewed or lent: no element comes or goes then. */
+    int living() {
+        return size;
+    }
+
+    /** How often elements were added or removed: what a {@link Selection} was made for. */
+    long shape() {
+        return shape;
+    }
+
     /** The store's number: {@link #identity}. */
     long identity() {
         return identity;
@@ -282,6 +294,7 @@ public final class SharedStore<T, A> implements Lendable {
         int slot = slotOfRow[size];
         elements.set(size, value);
         changed(size);
+        shape++;
         place(slot, size++);
         return new Id<>(token, slot, generations[slot]);
     }
@@ -341,6 +354,7 @@ public final class SharedStore<T, A> implements Lendable {
         if (row != last) elements.set(row, elements.get(last));
         changed(row);
         changed(last);
+        shape++;
         size = last;
         int moved = slotOfRow[last];
         slotOfRow[row] = moved;
@@ -379,7 +393,10 @@ public final class SharedStore<T, A> implements Lendable {
             moves++;
         }
         elements.move(from, to, moves);
-        if (count > 0) changedFrom(to[0]);
+        if (count > 0) {
+            changedFrom(to[0]);
+            shape++;
+        }
         for (int index = 0; index < moves; index++) place(slotOfRow[to[index]], to[index]);
         for (int place = size - 1; place >= left; place--) end(place);
         size = left;

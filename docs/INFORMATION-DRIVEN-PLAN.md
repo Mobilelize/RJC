@@ -61,8 +61,9 @@ D-2026-12-22-04). Implemented so far: "Already there" and the ticked steps.
 4. [x] Incremental results on `SharedStore` (D-2026-12-22-08): `trackChunks` versions, `ChunkResults` reuses only the results
    of `PURE` methods the build proved; the delayed-reader and world-reload test passes. One changed chunk of 98: 2 µs against
    65 µs; a `set` is a few ns slower with versions.
-5. [ ] `Selection` over `SharedStore` (part 3, section 2): range, bitset and row list; refused after a structural change. Benchmark on
-   the spark demo at 1, 10, 50 and 100 percent selected, the cost of building the selection included, against a full scan.
+5. [x] `Selection` over `SharedStore` (D-2026-12-22-09): range, bitset and row list, checked when made, refused after an element is
+   added or removed. On the spark fixture with 4 passes it is 2 to 4 times faster than a full scan at 1 to 50 percent of 100,000;
+   with one pass, or with everything selected, it is not faster, and a range matches the scan. The compact scratch batch is not built.
 6. [ ] Profile-guided native build: one experiment on the spark demo; kept only if it measures faster.
 7. [ ] Grouping by key over a selection (part 3, section 4), with the grouping's own cost measured.
 8. [ ] The rest of parts 2 and 3 only with a finding from the report or a measurement.
