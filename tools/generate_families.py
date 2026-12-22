@@ -4646,31 +4646,12 @@ def run_all(rustc, programs):
 USE_CACHE = True
 
 
-WRAPPER_PRELUDE = """#![allow(dead_code, unused_parens)]
-#[derive(Clone, Copy, Debug)]
-pub enum JavaFault { Panic, OutOfMemory(i64), StringIndexOutOfBounds(i32, i32, bool), StringRangeOutOfBounds(i32, i32, i32, bool) }
-fn __rjc_catch<T>(body: impl FnOnce() -> T) -> Result<T, JavaFault> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(body))
-        .map_err(|payload| payload.downcast::<JavaFault>().map_or(JavaFault::Panic, |fault| *fault))
-}
-fn __rjc_reserve<T>(vector: &mut Vec<T>, additional: usize, exact: bool) -> Result<(), JavaFault> {
-    let result = if exact { vector.try_reserve_exact(additional) } else { vector.try_reserve(additional) };
-    result.map_err(|_| JavaFault::Panic)
-}
-fn __rjc_reserved<T>(length: usize, additional: usize, result: Result<(), std::collections::TryReserveError>) -> Result<(), JavaFault> {
-    result.map_err(|_| { let _ = (length, additional, std::mem::size_of::<T>()); JavaFault::Panic })
-}
-fn __rjc_range(range: (std::ops::Bound<usize>, std::ops::Bound<usize>), length: usize) -> Option<(usize, usize)> {
-    let end = match range.1 { std::ops::Bound::Included(end) => end.checked_add(1)?, std::ops::Bound::Excluded(end) => end, std::ops::Bound::Unbounded => length };
-    let start = match range.0 { std::ops::Bound::Included(start) => start, std::ops::Bound::Excluded(start) => start.checked_add(1)?, std::ops::Bound::Unbounded => 0 };
-    if start > end || end > length { None } else { Some((start, end)) }
-}
-fn __rjc_refuse(_: JavaFault) -> ! { panic!() }
-fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
-    let result = if exact { string.try_reserve_exact(additional) } else { string.try_reserve(additional) };
-    result.map_err(|_| JavaFault::Panic)
-}
-"""
+def wrapper_prelude():
+    """The prelude the compiler writes before the wrappers: its own prelude.rs (JavaFault, __rjc_catch, the reservations),
+    read from the compiler's resources, so that the check uses the same definitions and not a copy."""
+    text = (ROOT / "compiler/src/main/resources/dev/rjc/compiler/nativebridge/rust/prelude.rs").read_text(encoding="utf-8")
+    body = "".join(line for line in text.splitlines(keepends=True) if not line.startswith("//!"))
+    return "#![allow(dead_code, unused_parens)]\n" + body
 
 
 UNSIGNED_COLLECTION = re.compile(r"(?:Vec|VecDeque|LinkedList|BinaryHeap|BTreeMap|BTreeSet|HashMap|HashSet)(?:U8|U16|U32|U64|USize)\.java")
@@ -4702,7 +4683,7 @@ def order_unsigned_ends(files):
 
 def check_wrappers(rustc, rows):
     """The Rust functions native code calls must compile as written."""
-    text = WRAPPER_PRELUDE + "".join(row.source for row in rows if row.java_name != "<plain>")     # the same names as <state>
+    text = wrapper_prelude() + "".join(row.source for row in rows if row.java_name != "<plain>")     # the same names as <state>
     flags = ["--edition=2021", "--crate-type=lib", "--emit=metadata", "-D", "warnings"]
     key = cache_key(rustc, "check", flags, text)
     if USE_CACHE and cached(key) is not None:

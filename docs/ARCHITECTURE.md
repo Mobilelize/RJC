@@ -333,6 +333,79 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-05 — The optimization report: LLVM's loop vectorizer by Java loop
+
+Step 1 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md). `python tools/rjc_dev.py remarks Sparks Simulation` (Gradle
+`:compiler:rjcRemarks -PrjcExamples=...`), or `--remarks=<file>` / `-PrjcRemarks=<file>` when packaging, prints what LLVM's loop
+vectorizer did with each loop, by Java file and line:
+
+```text
+done    Simulation.java:25 (loop): vectorized loop (vectorization width: 4, interleaved count: 1) (Rust line 365)
+missed  Sparks.java:42 (loop): loop not vectorized: unsafe dependent memory operations in loop ... (Rust line 488)
+missed  Sparks.java:52 (loop): loop not vectorized: Cannot vectorize early exit loop (Rust line 543)
+```
+
+- **How:** one more rustc run of the first target's baseline library (not packaged), with line tables and LLVM's
+  `-pass-remarks`, `-pass-remarks-missed` and `-pass-remarks-analysis` for `loop-vectorize` through `-C llvm-args`
+  (`OptimizationRemarks.arguments`). Measured on rustc 1.94.1: `-C remark=...` alone prints only the code generator's notes, not the
+  loop vectorizer's; LLVM's YAML output (`-pass-remarks-output`) is refused by stable rustc and `-Z remark-dir` is nightly, so the text
+  remarks are parsed. Not run unless asked: the gate pays nothing.
+- **Mapping:** each `ScalarFlow.Loop` now carries the Java line it starts at (`JavaScalarControlFlow.lines`, given on every lowering
+  path), rendered as a `// rjc-loop N` comment before the loop; a remark's generated line maps to the innermost such loop (by its
+  indent) and to the method's `// rjc-origin`. The generated Rust gains only these comments.
+- **Limit:** a remark is placed at the instruction LLVM chose, often inside Rust library code that was inlined (the bounds check of
+  `SliceI32.index` in `core/src/slice/index.rs`, a `BinaryHeap` loop). Stable rustc prints only that innermost place, not the chain of
+  inlining, so such remarks are listed apart, "in Rust library code that was inlined (the Java place is not known)". A sum over a
+  slice that LLVM vectorized is reported that way (`OptimizationRemarksTest`). A remark says what one pass did, not what the final
+  machine code is.
+- **First findings:** in the spark demo 1 of 6 loops is vectorized; four are refused as "early exit" loops, because a Java exception
+  can leave them (a checked index or `set` whose `?` returns the fault), and the count by height is a histogram ("unsafe dependent
+  memory operations"), which no vectorizer can do as written. In `Simulation` 2 of 3 loops are vectorized. Early exits from Java's
+  checks are the common reason: step 3 of the plan (`@SameLength` and checks proven before the loop) is where to act. Not measured
+  yet whether vectorizing those loops would pay.
+- **Tests:** `OptimizationRemarksTest#remarksAreMappedToTheInnermostJavaLoop` (mapping, nesting by indent, library remarks, the bare
+  "loop not vectorized" left out where a reason is given) and `#aPackagedBuildReportsItsLoops` (a real build: the histogram at its
+  Java loop, the vectorized sum under library code).
+
+### D-2026-12-22-04 — The owner's optimization addendum joins the plan
+
+The owner's addendum (selections, aligned components, uniform values, constant columns, auto-tuning, and other projects' mechanisms)
+is part 3 of [INFORMATION-DRIVEN-PLAN](INFORMATION-DRIVEN-PLAN.md). Already there: aligned rows (`SharedStore`), selections written
+by hand (the spark demo), defaults chosen by measurement. Added steps after the optimization report: a general `Selection` over a
+store, one profile-guided build experiment, grouping by key. The spark demo is the first fixture. The rest waits for a finding.
+
+### D-2026-12-22-03 — The fixed Rust of the compiler in .rs files
+
+Rust that does not depend on the Java being compiled now lives in `.rs` files in the compiler's resources
+(`compiler/src/main/resources/dev/rjc/compiler/nativebridge/rust`), read by `RustSources.text`; Rust that depends on the input is still
+written by the compiler. Ten files: `prelude.rs` (JavaFault, checks of arrays and ids, guard, raise, reservations), `result.rs`
+(RjcResult and the encoding of faults), `text.rs` (String and array results, `rjc_text_take`), `view.rs`, `arrays.rs`,
+`clear_upper.rs`, `format_count.rs`, and the fixed JNI parts `jni_env.rs`, `jni_result.rs`, `jni_pin.rs`. Each starts with `//!` lines
+that say what it is and when it is appended; the loader leaves them out.
+
+- **One definition of the statuses.** The Rust used to receive the status numbers by `String.formatted`; it now names them
+  (`RJC_STATUS_OK`, ...), and `RustSources.statuses` writes the constants from the `STATUS_` fields of `NativeSignature`.
+- **The same output.** The generated Rust of all 71 native examples was written out before and after the move: equal byte for byte
+  except the status constants (a check that put the numbers back found 0 differences), then equal up to layout after rustfmt (trailing
+  commas, braces of match arms).
+- **One prelude for the generator.** `tools/generate_families.py` checked its wrappers against a shortened copy of the prelude
+  (`WRAPPER_PRELUDE`), which had to be changed by hand with each new fault (twice in D-2026-12-21-22 and D-2026-12-22-02). It now reads
+  `prelude.rs`; the wrappers compile against it with `-D warnings`.
+- **Checks:** `RustSourcesTest`: rustfmt `--check` over the files (`rustfmt.toml` beside them: 140 columns, small heuristics at max);
+  the helpers as the compiler writes them plus `helpers_test.rs` under `rustc --test` (11 Rust tests: index and length checks, new
+  arrays, ids, `__rjc_guard` with a panic, a raised fault and a refused allocation, every fault's status and value, the text and array
+  hand-over and its length limit, views, arrays of references, format counts); every `RJC_STATUS_` name used is defined.
+- **Clippy** over all ten files, the JNI parts included, with `-D warnings` (`RustSourcesTest#clippyFindsNothing`; skipped where the
+  toolchain has no clippy). It found two safety contracts written as plain comments instead of `# Safety` docs (`rjc_text_take`,
+  the unsafe trait `RjcCarrier`): now docs.
+- **An unsound helper made sound.** `__rjc_array_put<T: Copy>` copied the bytes of any `Copy` type; for a type with padding that reads
+  uninitialized bytes. The compiler only passed primitive arrays (`RustRegionSource.arrayResult`), so no program was affected, but the
+  helper relied on its caller. It now takes `T: RjcPrimitive`, an unsafe marker trait implemented for the nine primitive carriers only.
+- **Found on the way:** the doc of `__rjc_raise` said a fault unwinds to `__rjc_catch`, which stopped catching when catching was moved
+  to `__rjc_guard`; the JNI style comment counted bits from 1. Both corrected.
+- **Left:** the JNI parts are only compiled by the examples and linted, not unit-tested (they need a JVM).
+  Small fixed lines inside input-dependent code (an export's `#[no_mangle]` and safety comment, `n_built`, `rjc_cpu_level`) stay in Java.
+
 ### D-2026-12-22-02 — substring in native code
 
 `String.substring(begin)` and `substring(begin, end)` run in native code: a view of the receiver (`&str`, no copy), with indexes in

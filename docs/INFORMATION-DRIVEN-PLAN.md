@@ -1,7 +1,8 @@
 # Information-driven compiler: facts, reports and verified speed
 
-Added 2026-12-22. Part 1 is the working plan. Part 2 is the owner's text, unchanged (headings one level down). Where they differ,
-part 1 holds (D-2026-12-22-01). Implemented so far: "Already there" and the ticked steps.
+Added 2026-12-22. Part 1 is the working plan. Part 2 is the owner's text and part 3 the owner's addendum of the same day on
+optimizations from other projects, both unchanged (headings one level down). Where they differ, part 1 holds (D-2026-12-22-01,
+D-2026-12-22-04). Implemented so far: "Already there" and the ticked steps.
 
 # Part 1: working plan
 
@@ -15,6 +16,11 @@ part 1 holds (D-2026-12-22-01). Implemented so far: "Already there" and the tick
   skipped, a reserve for tasks that must run.
 - **Generations and versions (section 8):** `SharedStore` ids with generations ([shared storage](SHARED-STORAGE-PLAN.md)).
 - **Differential checks (section 9):** examples against plain Java on every boundary and Java 8 to 25; library values against rustc.
+- **Aligned rows (part 3, section 3):** every column of a `SharedStore` has the same row order; removal keeps them aligned, ids are
+  checked by generation. This is what EnTT's owning groups give.
+- **Selections by hand (part 3, section 2):** the spark demo copies only the sparks on screen and searches the burnt-out ones natively,
+  each written for its case.
+- **Measured defaults (part 3, section 7):** the critical-call limit of 64 and the threshold for `parallel` were chosen by measurement.
 - **One report by hand (section 5):** an LLVM remark ("write to a loop invariant address could not be vectorized") found a step 9 times
   too slow in the spark demo (D-2026-12-20-05).
 
@@ -30,22 +36,33 @@ part 1 holds (D-2026-12-22-01). Implemented so far: "Already there" and the tick
 5. **Incremental results are a runtime library on shared storage**, opt-in, with a version per chunk. A result is reused only when the
    effect check proves the function pure (no IO, no atomics, no unknown calls). Minecraft parts stay outside the core.
 6. **JVM code inside RJC's scope is marked `@Jvm`** (owner decision 2026-12-07), not chosen by the build.
-7. **Left until the report shows a need:** loop fusion across methods (LLVM fuses inside one native method; across JVM calls this is
+7. **From part 3:** a general `Selection` over a `SharedStore` (a range, a bitset or a list of rows, valid for one version of the
+   store) and grouping by key on top of it; the spark demo is the first fixture, not a new entity pipeline. Profile-guided builds
+   (`-Cprofile-generate`/`-Cprofile-use`, stable rustc) as one experiment. `@Uniform` mostly repeats what LLVM does inside one kernel
+   (hoisting, vectorizing) and is left. Constant and dictionary columns wait for a memory finding: each read from Java would need a
+   branch. mimalloc would need a vendored crate (RJC calls rustc without cargo); RoaringBitmap loses to a plain bitset at 10,000 rows;
+   egg, Souper, TVM and BOLT (Linux only) are research. Render passes and meshes stay outside the core.
+8. **Left until the report shows a need:** loop fusion across methods (LLVM fuses inside one native method; across JVM calls this is
    batching, which shared storage does), Perceus-style reuse (Rust moves already reuse), `@Shape`, a solver in the style of Alive2.
    RealtimeSanitizer needs nightly Rust: pending.
 
 ## Steps
 
-1. [ ] Optimization report: rustc remarks (`-C remark=...`, `-C debuginfo`) mapped to Java lines through the `rjc-origin` marks of
-   the generated Rust; `rjc_dev.py remarks <example>`. Done when the spark demo's old remark is found again by the tool on a copy of
-   the slow form, and an example with a vectorized loop says so.
+1. [x] Optimization report (D-2026-12-22-05): LLVM's loop vectorizer remarks (through `-C llvm-args`; `-C remark` alone does not
+   give them) mapped to Java loops by `// rjc-loop` marks; `rjc_dev.py remarks <example>`, `--remarks=<file>` when packaging. The
+   spark demo's old remark is not found again: the compiler no longer emits the slow form, and a copy of it was not kept. Left:
+   remarks placed in inlined library code have no Java place (stable rustc prints no inlining chain).
 2. [ ] Guarantees on optimized IR as a second stage; a property names the stage it was proven at. Negative tests: an allocation that
    stays, a helper that allocates, the boundary's own costs reported separately.
 3. [ ] `@SameLength` checked at the boundary, with a benchmark of the bounds checks it removes; negative tests for unequal lengths and
    for the same array passed twice.
 4. [ ] Incremental results on `SharedStore`: versions per chunk, reuse only of proven-pure functions; the delayed-reader and
    world-reload test of part 2 (section 8).
-5. [ ] The rest of part 2 only with a finding from the report or a measurement.
+5. [ ] `Selection` over `SharedStore` (part 3, section 2): range, bitset and row list; refused after a structural change. Benchmark on
+   the spark demo at 1, 10, 50 and 100 percent selected, the cost of building the selection included, against a full scan.
+6. [ ] Profile-guided native build: one experiment on the spark demo; kept only if it measures faster.
+7. [ ] Grouping by key over a selection (part 3, section 4), with the grouping's own cost measured.
+8. [ ] The rest of parts 2 and 3 only with a finding from the report or a measurement.
 
 # Part 2: the owner's plan
 
@@ -288,3 +305,226 @@ Start with the existing native array and record pipeline rather than designing a
 - Specific Minecraft improvements are demonstrated on end-to-end frame workloads, not extrapolated from microbenchmarks alone.
 
 **Design direction:** infer widely, verify conservatively, optimize where justified, and make performance contracts explicit and testable.
+
+# Part 3: the owner's addendum
+
+## RJC — GitHub Optimization Research Addendum
+
+**Date:** December 22, 2026  
+**Related design:** RJC Information-Driven Compiler Plan, Shared Storage Plan, and Task Graph Design.  
+**Status:** Research and proposed implementation, not confirmed RJC features or benchmark results.
+
+### 1. Objective
+
+Investigate optimization mechanisms from compilers, databases, game engines, and performance-oriented libraries that can improve RJC beyond native execution, ownership, and automatic parallelism.
+
+The central goal is to reduce the actual amount of work, memory traffic, and scheduling overhead before adding more threads. Use the existing typed IR, shared-store abstractions, compiler guarantees, and native runtime rather than creating incompatible new systems.
+
+Every proposed optimization must preserve Java behavior, data ownership, stable entity identity, and compatibility. Use conservative inference and checked contracts. Do not add per-entity bookkeeping or performance restrictions unless measurements justify the cost.
+
+### 2. DuckDB: selection vectors and logical compaction
+
+**Sources:** [DuckDB vector representations](https://github.com/duckdb/duckdb-web/blob/main/docs/current/internals/vector.md), [SIGMOD 2025 research repository](https://github.com/embryo-labs/Chunk-Compaction-in-Vectorized-Execution), [merged DuckDB pull request #14956](https://github.com/duckdb/duckdb/pull/14956).
+
+**Implemented mechanism:** Selection vectors describe which rows are relevant without copying the complete data. The merged DuckDB hash-join implementation consolidates fragmented output chunks by combining selection vectors and gathering payloads together.
+
+#### RJC application
+
+Suppose a world has 10,000 entities, but only 800 are visible in a particular render pass. Instead of repeatedly scanning 10,000 objects or copying their complete components, build a bounded selection of the 800 row indices and pass it to downstream kernels.
+
+Illustrative API (not finalized):
+
+```java
+Selection visible = entities.select(isVisible);
+visible.forEach(prepareRender);
+```
+
+Internally:
+
+```text
+Entity storage:     10,000 rows
+Visibility mask:   10,000 bits
+Selected rows:        800 indices
+Render preparation:   800 rows
+```
+
+Use the cheapest representation for the workload:
+
+- Dense contiguous range for nearly all rows.
+- Bitmask for set operations.
+- Compact index list when relatively few rows survive.
+- Contiguous scratch batch when repeated indirect loads cost more than gathering once.
+
+A second-stage filter can refine the existing selection. Combine underfilled batches when that reduces scheduling and vector overhead, while respecting frame deadlines. Do not wait indefinitely for a full batch.
+
+**Safety:** Selection indices are valid for their associated storage version or lease, not permanent entity IDs. Preserve observable row ordering where required. Validate selection lifetime and reject stale selections after structural changes. Avoid copying live Java objects or changing user-visible behavior.
+
+**Acceptance test:** Compare full scanning, stable compact selection, bitmask iteration, and compact scratch batches over 10k entities at multiple visibility ratios (1%, 10%, 50%, 100%). Include mask creation, downstream work, and native boundary costs in the measurements. Require identical selected IDs and outputs.
+
+**Priority:** Very high. This is directly relevant to our existing shared arrays and render-preparation pipeline.
+
+### 3. EnTT: aligned component storage
+
+**Source:** [EnTT entity documentation and full-owning groups](https://github.com/skypjack/entt/blob/main/docs/md/entity.md#full-owning-groups).
+
+**Implemented mechanism:** EnTT groups can arrange selected component pools in a shared row order. This lets a multi-component query iterate several packed arrays without resolving each component through a separate entity lookup. There are tradeoffs: pool rearrangement affects sorting, mutation cost, and ownership constraints.
+
+#### RJC application
+
+```text
+Row     Position     Velocity     Animation
+0       Entity A     Entity A     Entity A
+1       Entity B     Entity B     Entity B
+2       Entity C     Entity C     Entity C
+```
+
+An eligible movement kernel can load position and velocity using one row index rather than repeated entity ID resolution.
+
+```java
+// Illustrative compiler declaration.
+@CoLocated({Position.class, Velocity.class})
+class MovingEntityStore {}
+```
+
+Reuse existing common row layouts first. Do not physically reorder unrelated components just to improve one rare query. Group components based on proven task access patterns and measured frequency. If internal reordering is allowed, preserve stable generation-checked handles through an ID-to-row mapping and restrict structural changes to an exclusive publication phase.
+
+**Safety:** No relocation while a reader holds a view. Respect deterministic or observable iteration order. Do not expose movable storage addresses as durable identity. Structural changes must update all aligned columns and index maps atomically within the storage ownership protocol.
+
+**Acceptance test:** Compare direct aligned row access against independent component lookups, including insertion/removal cost. Verify stable entity handles, stable-order requirements, and snapshot leases across churn.
+
+**Priority:** Very high if the current SharedStore does not already provide aligned rows for the relevant components; otherwise reuse the existing mechanism.
+
+### 4. Intel ISPC: uniform values and coherent batches
+
+**Source:** [Intel ISPC repository](https://github.com/ispc/ispc).
+
+**Project-reported claim:** The README describes gains often at least 3x on four-lane SSE and 5–6x on eight-lane AVX for suitable programs. This is not a benchmark of RJC, Java, Minecraft, or every workload.
+
+**Implemented mechanism:** Single-program multiple-data compilation maps instances to hardware vector lanes. ISPC distinguishes values shared across a group from values varying by lane. It can exploit coherent control flow and avoid redundant per-lane calculations when safe.
+
+#### RJC application
+
+Group independent render work by immutable model, compatible animation mode, material, or other behavior when grouping reduces branch divergence and memory traffic.
+
+```text
+Mixed work:   A B A C B A C B
+Grouped work: A A A | B B B | C C
+```
+
+A verified uniform value can be computed once and broadcast across the batch instead of recomputed for every entity.
+
+Illustrative declarations:
+
+```java
+@BatchKernel
+void prepare(@Uniform RenderConfig config, @Varying EntityView entity) {
+    // Ordinary Java algorithm, lowered only when verified.
+}
+```
+
+Do not assume a batch is uniform from profiler observations. Prove uniformity from batch construction, frozen configuration, or a validated partition invariant. SIMD transformations must respect floating-point behavior, exceptions, and inter-element dependencies. Reordering is allowed only when effect analysis proves order independence, or when results can be restored to the required order.
+
+**Acceptance test:** Compare mixed and grouped modes with different distributions and batch sizes; include grouping overhead and stable result reconstruction. Inspect generated native code and exact outputs.
+
+**Priority:** High for entity render preparation and fused native kernels.
+
+### 5. DuckDB: constant and dictionary vectors
+
+**Source:** [DuckDB vector documentation](https://github.com/duckdb/duckdb-web/blob/main/docs/current/internals/vector.md).
+
+**Implemented mechanism:** Different logical vector representations avoid materializing redundant values. Constant vectors contain a value shared by the logical rows; dictionary vectors retain a child vector and a selection mapping.
+
+#### RJC application
+
+A store of 10,000 entities may have the same default scale or model configuration. Instead of storing 10,000 identical values, a column may be represented as a single constant. Immutable shared configurations can use a dictionary of values with compact per-row IDs.
+
+```text
+Flat:        [1.0, 1.0, 1.0, 1.0, ...]
+Constant:    value=1.0, length=10000
+Dictionary: values=[defaultModel, alternateModel], indices=[0, 0, 1, ...]
+```
+
+When a mutable row changes, transition safely to another representation, such as a dense column or bounded sparse overrides plus a default. Dispatch per batch/layout, not per element where possible. Preserve equality, identity and update semantics. A shared immutable value is not permission to merge distinguishable mutable Java objects.
+
+**Acceptance test:** Compare memory, reads and mutations for constant, mostly-default, and high-variation columns. Benchmark materialization cost and verify snapshot compatibility.
+
+**Priority:** Medium-high for suitable fields; avoid adding representation complexity to every column automatically.
+
+### 6. Other verified project mechanisms
+
+| Project | Implemented mechanism | Proposed RJC use |
+|---|---|---|
+| [RoaringBitmap](https://github.com/RoaringBitmap/RoaringBitmap) | Compressed sets with efficient set operations | Combine component presence, visibility, and dirty-state filters. Compare against ordinary bitsets: compression is not necessarily faster for small or dense universes. |
+| [mimalloc](https://github.com/microsoft/mimalloc) | Fine-grained free lists and separate handling of local versus concurrent frees | Improve temporal allocation locality and reduce allocator contention. Study techniques before changing the runtime allocator; use native ownership and bounded scratch storage first. |
+| [Graal/Truffle](https://github.com/oracle/graal/blob/master/truffle/docs/PartialEvaluation.md) | Partial evaluation of stable interpreter state, with runtime specialization and invalidation | Adapt proven static specialization for known configuration values. Generate direct kernels without unnecessary branches when assumptions are verified at build time or an explicit boundary. Do not copy Truffle's speculative runtime behavior wholesale. |
+| [meshoptimizer](https://github.com/zeux/meshoptimizer) | Vertex/index reordering, cache/fetch optimization, meshlet generation and other rendering optimizations | Optimize immutable meshes during asset processing or asynchronous preparation. Preserve geometry attributes, transparency ordering, primitive IDs and other observable rendering semantics. |
+| [LLVM BOLT](https://github.com/llvm/llvm-project/blob/main/bolt/docs/OptimizingClang.md) | Profile-driven code layout optimization after linking | Improve instruction-cache and branch locality in sufficiently large native binaries. Requires supported binary formats, profiling and toolchain integration; evaluate on Linux first if applicable. |
+| [Apache TVM MetaSchedule](https://github.com/apache/tvm/blob/main/docs/deep_dive/tensor_ir/tutorials/meta_schedule.py) | Search-based schedule generation, measurement, cost modeling and a tuning database | Developer-time automatic tuning of verified native kernels. Cache results per target and code fingerprint. |
+| [egg](https://github.com/egraphs-good/egg) | E-graphs and equality saturation | Explore multiple provably equivalent expressions, then select a low-cost form. Restrict initial use to supported pure integer operations and bound analysis time/memory. |
+| [Souper](https://github.com/google/souper) | Solver-assisted discovery of missed LLVM integer transformations | Research inspiration for finding reusable optimization rules. Archived repository, not recommended as a runtime dependency; validate all rules against RJC's exact Java semantics. |
+
+#### Claims and evidence
+
+- **ISPC:** The reported 3x+ SSE and 5–6x AVX gains are upstream's claims for suitable workloads, not a promised speedup for RJC.
+- **BOLT:** The project's Clang-7 tutorial documents an end-to-end build reduction from 202.72 seconds to 180.11 seconds on a 48-core Haswell system after applying BOLT to a PGO+LTO compiler. Instruction-cache misses per thousand instructions dropped from around 22 to 15 while instruction counts were approximately unchanged. This is a concrete example of improving code placement rather than changing the algorithm; it does not establish a Minecraft speedup.
+- **DuckDB:** Logical compaction is confirmed merged through pull request #14956 on November 25, 2024. The PR covers hash joins; adaptation to render selections is an RJC proposal.
+- **EnTT, meshoptimizer, mimalloc, RoaringBitmap, TVM, egg and Graal:** Their repositories document the relevant techniques. No numerical RJC performance claim is made for any of them.
+- **Souper:** Study its solver strategy and limitations. The archived project documents known undefined-behavior-model issues in its [instruction reference](https://github.com/google/souper/blob/main/docs/InstRef.md); its transformations are not automatically trustworthy for RJC.
+
+No benchmark has been run against the current RJC implementation for this addendum. Claims must be established through our own tests.
+
+### 7. Developer-time RJC auto-tuning
+
+The information-driven compiler plan allows RJC to understand which optimizations are legal. Auto-tuning would determine which *legal* option actually performs best.
+
+```text
+Java source
+    ↓
+Typed IR + checked facts/effects
+    ↓
+Generate legal candidate kernels
+    ↓
+Verify semantics / run differential tests
+    ↓
+Benchmark representative workloads
+    ↓
+Choose target-specific strategy
+    ↓
+Publish verified native artifact + tuning record
+```
+
+Candidate choices:
+
+- Batch size and tile size.
+- Fused versus separate loops.
+- Flat, selected, or aligned storage access.
+- Scalar versus SIMD.
+- Serial versus parallel.
+- Scratch reuse and eligible layout alternatives.
+
+Use a bounded optimization search, fixed reproducible configurations, cached results and representative workloads. Compiler or solver timeout must not cause unsafe code or unbounded build time. Record the CPU target, compiler/toolchain version, input shape distributions, code hash, correctness results, p95/p99 timings, memory and code-size cost. Retest when inputs, contracts, target, or implementation changes.
+
+Prefer an optimized artifact chosen at developer build time or a validated platform-selection boundary, rather than searching for a faster strategy inside the frame loop. Performance observations inform the choice; the legal transformation requires independent semantic evidence. Differential tests supplement proof, not replace it.
+
+### 8. Suggested order of implementation
+
+1. **Selection representation and stable compaction.** Add range/bitmap/index variants on top of existing shared storage, with versioned lease and exact-result tests.
+2. **Aligned row access and fused kernels.** Reuse existing alignment if already available; compare direct iteration against stable ID lookups.
+3. **Uniform and coherent-batch analysis.** Add verified grouping, constant broadcasting, and scalar/SIMD cost measurements.
+4. **Representation-aware columns.** Start with immutable or frozen default-heavy fields; benchmark mutation economics.
+5. **Offline kernel auto-tuning.** Introduce a small candidate runner and reproducible database, expanding only after correctness and cost tests.
+6. **Targeted secondary experiments.** Compare bitmaps, allocator strategies, mesh optimization and PGO/BOLT only where profiles show the relevant bottleneck. Explore solver-based peephole optimization after the fact and guarantee system is mature.
+
+#### First benchmark fixture
+
+Run a native fused entity preparation pipeline with 10,000 records, variable visibility ratios and animation/model distributions. Compare:
+
+- Existing serial baseline with exact output.
+- Dense SIMD and fused kernel.
+- Stable selection vectors over shared columns.
+- Coherent batch grouping.
+- Multiple worker partitions only where justified.
+
+Record the complete cost including data acquisition, selection creation, grouping, scheduling, native wrappers, allocations, publication and cleanup, not just the inner math. Use repeatable checksums and stable entity IDs; measure tail latency and memory, not merely throughput. Verify no frame wait, no unbounded allocation, and no stale publication when work crosses a world unload or resource reload.
+
+**Decision:** Prioritize eliminating redundant work and memory traffic before introducing additional threads or compiler complexity. These are complementary mechanisms, not reasons to rewrite the existing RJC architecture.

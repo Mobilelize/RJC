@@ -231,6 +231,18 @@ def run_quick(args):
     return subprocess.run([gradle, ":runtime:test", "-q", *selected], cwd=ROOT).returncode
 
 
+def run_remarks(args):
+    """The optimization report of native examples: Gradle's rjcRemarks packages each for the host and prints what LLVM's
+    loop vectorizer did with each Java loop (OptimizationRemarks). The reports stay in compiler/build/rjc-remarks."""
+    import subprocess
+    import sys
+    gradle = str(ROOT / ("gradlew.bat" if sys.platform == "win32" else "gradlew"))
+    command = [gradle, ":compiler:rjcRemarks", "-q", "--console=plain", "-PrjcExamples=" + ",".join(args.examples)]
+    if args.rustc:
+        command.append("-PrjcRustc=" + args.rustc)
+    return subprocess.run(command, cwd=ROOT).returncode
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="emit structured results")
@@ -255,7 +267,13 @@ def main():
         "quick", help="the inner loop of a port: regenerate the families (cached rustc) and run only the named test classes")
     quick.add_argument("tests", nargs="*", help="runtime test classes, for example RustOptionTest; none runs only the generator")
     quick.add_argument("--rustc", default="rustc", help="the rustc that computes the expected values")
+    remarks = commands.add_parser(
+        "remarks", help="the optimization report of native examples: LLVM's loop vectorizer remarks mapped to Java loops")
+    remarks.add_argument("examples", nargs="+", help="example names, for example Sparks Simulation")
+    remarks.add_argument("--rustc", default="", help="the rustc to build with (default: the stable toolchain)")
     args = parser.parse_args()
+    if args.command == "remarks":
+        return run_remarks(args)
     if args.command == "ports":
         return rust_ports.run(args)
     if args.command == "inventory":

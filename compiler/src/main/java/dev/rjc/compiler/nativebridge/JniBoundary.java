@@ -126,120 +126,12 @@ final class JniBoundary {
     /** The Rust source appended to the library: one JNI function per exported function. */
     static String rust(String packageName, String binding, List<RustKernelEmitter.Binding> bindings) {
         var exports = exports(bindings);
-        var code = new StringBuilder("""
-
-                // JNI boundary. Each function below is what a `native` method of the binding class calls;
-                // it calls the exported function of the same name and turns a fault into a Java exception.
-                #[allow(dead_code)]
-                type RjcJniEnv = *mut *const [*const core::ffi::c_void; 229];
-
-                // How this JVM words a bad array index, a negative array size and a bad String index (JvmFaults.style
-                // of the runtime): bit 1 for the index alone, bit 2 for no message, bits 2-3 and 4-5 for the form of a
-                // String index in Latin-1 text and in other text, bits 6-7 and 8-9 for the form of a bad range of substring with two
-                // arguments and with one. The binding class says it once.
-                #[allow(dead_code)]
-                static RJC_JNI_STYLE: core::sync::atomic::AtomicI64 = core::sync::atomic::AtomicI64::new(0);
-                """);
+        var code = new StringBuilder("\n" + RustSources.text("jni_env"));
         if (exports.stream().anyMatch(Export::checked)) {
-            code.append("""
-
-                    // Safety: env is the JNI environment the JVM passed to the native method that is running.
-                    // Entries 6 and 14 of its table are FindClass and ThrowNew (JNI specification).
-                    unsafe fn __rjc_jni_throw(env: RjcJniEnv, class: &str, message: Option<String>) {
-                        let find: unsafe extern "system" fn(RjcJniEnv, *const core::ffi::c_char) -> *mut core::ffi::c_void =
-                            unsafe { core::mem::transmute((**env)[6]) };
-                        let throw: unsafe extern "system" fn(RjcJniEnv, *mut core::ffi::c_void, *const core::ffi::c_char) -> i32 =
-                            unsafe { core::mem::transmute((**env)[14]) };
-                        let class = std::ffi::CString::new(class).unwrap_or_default();
-                        // Without a message the exception has none, as when the JVM gives none.
-                        let message = message.map(|text| std::ffi::CString::new(text).unwrap_or_default());
-                        // When the class is not found, the JVM has already made NoClassDefFoundError pending.
-                        let found = unsafe { find(env, class.as_ptr()) };
-                        if !found.is_null() {
-                            unsafe { throw(env, found, message.as_ref().map_or(core::ptr::null(), |text| text.as_ptr())) };
-                        }
-                    }
-
-                    // The exception class and message match what this JVM produces for the same Java operation.
-                    unsafe fn __rjc_jni_result(env: RjcJniEnv, result: RjcResult) -> i64 {
-                        if result.status == %d {
-                            return result.value;
-                        }
-                        let style = RJC_JNI_STYLE.load(core::sync::atomic::Ordering::Relaxed);
-                        let (class, message) = match result.status {
-                            %d => ("java/lang/ArithmeticException", Some(String::from("/ by zero"))),
-                            %d => ("java/lang/ArrayIndexOutOfBoundsException", Some(if style & 1 != 0 {
-                                (result.value as i32).to_string()
-                            } else {
-                                format!("Index {} out of bounds for length {}", result.value as i32, ((result.value as u64) >> 32) as i32)
-                            })),
-                            %d => ("java/lang/NegativeArraySizeException", if style & 2 != 0 { None } else { Some(result.value.to_string()) }),
-                            %d => ("java/lang/OutOfMemoryError", Some(if result.value < 0 {
-                                String::from("RJC native allocation failed")
-                            } else {
-                                format!("RJC native allocation failed for {} bytes", result.value)
-                            })),
-                            %d => ("java/lang/ArithmeticException", Some(String::from(match result.value {
-                                0 => "integer overflow",
-                                1 => "long overflow",
-                                2 => "Overflow to represent absolute value of Integer.MIN_VALUE",
-                                _ => "Overflow to represent absolute value of Long.MIN_VALUE",
-                            }))),
-                            %d => ("dev/rjc/rust/Panic", Some(String::from("a Rust library function panicked in native code"))),
-                            %d => ("java/lang/StringIndexOutOfBoundsException", Some({
-                                // The forms of JvmFaults.STRING_FORMS, in its order.
-                                let (index, length) = (result.value as i32, ((result.value as u64) >> 32) as i32 & i32::MAX);
-                                let shift = if result.value < 0 { 2 } else { 4 };
-                                match (style >> shift) & 3 {
-                                    1 => format!("String index out of range: {index}"),
-                                    2 => format!("index {index},length {length}"),
-                                    3 => format!("index {index}, length {length}"),
-                                    _ => format!("Index {index} out of bounds for length {length}"),
-                                }
-                            })),
-                            // The one status with more in it (NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS).
-                            status if status & 0xff == %d && status & 0xffff_fe00 == 0 => ("java/lang/StringIndexOutOfBoundsException", Some({
-                                let (begin, end, length) = (result.value as i32, (result.value >> 32) as i32, (status >> 32) as i32);
-                                let tail = status & 0x100 != 0;
-                                // The forms of JvmFaults.RANGE_FORMS, in its order.
-                                match (style >> if tail { 8 } else { 6 }) & 3 {
-                                    1 => format!("String index out of range: {}", if begin < 0 { begin } else if end > length { end } else { end - begin }),
-                                    2 => format!("begin {begin}, end {end}, length {length}"),
-                                    _ => format!("Range [{begin}, {end}) out of bounds for length {length}"),
-                                }
-                            })),
-                            other => ("java/lang/IllegalStateException", Some(format!("unknown RJC native result status {other}"))),
-                        };
-                        unsafe { __rjc_jni_throw(env, class, message) };
-                        0
-                    }
-                    """.formatted(NativeSignature.STATUS_OK, NativeSignature.STATUS_DIVIDE_BY_ZERO,
-                    NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE,
-                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_OVERFLOW, NativeSignature.STATUS_PANIC,
-                    NativeSignature.STATUS_STRING_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS));
+            code.append("\n" + RustSources.text("jni_result"));
         }
         if (exports.stream().anyMatch(Export::hasSlices)) {
-            code.append("""
-
-                    // The elements of a Java array of primitives, in place, until __rjc_jni_unpin. Between the two
-                    // the thread makes no other JNI call and does not block (JNI specification, entries 222 and
-                    // 223: GetPrimitiveArrayCritical, ReleasePrimitiveArrayCritical). Null when the JVM cannot
-                    // give them; an exception is then pending.
-                    // Safety: env as above; array is a live reference to an array of primitives.
-                    unsafe fn __rjc_jni_pin(env: RjcJniEnv, array: *mut core::ffi::c_void) -> *mut core::ffi::c_void {
-                        let get: unsafe extern "system" fn(RjcJniEnv, *mut core::ffi::c_void, *mut u8) -> *mut core::ffi::c_void =
-                            unsafe { core::mem::transmute((**env)[222]) };
-                        unsafe { get(env, array, core::ptr::null_mut()) }
-                    }
-
-                    // Safety: elements is what __rjc_jni_pin returned for this array. keep is false for an array
-                    // that was only read (mode JNI_ABORT).
-                    unsafe fn __rjc_jni_unpin(env: RjcJniEnv, array: *mut core::ffi::c_void, elements: *mut core::ffi::c_void, keep: bool) {
-                        let release: unsafe extern "system" fn(RjcJniEnv, *mut core::ffi::c_void, *mut core::ffi::c_void, i32) =
-                            unsafe { core::mem::transmute((**env)[223]) };
-                        unsafe { release(env, array, elements, if keep { 0 } else { 2 }) };
-                    }
-                    """);
+            code.append("\n" + RustSources.text("jni_pin"));
         }
         String owner = "Java_" + mangle(packageName.isEmpty() ? binding : packageName + "." + binding) + "_";
         for (var export : exports) {

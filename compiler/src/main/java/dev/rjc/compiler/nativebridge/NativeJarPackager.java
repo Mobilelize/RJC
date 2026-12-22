@@ -40,7 +40,7 @@ public final class NativeJarPackager {
             System.exit(2);
         }
         if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [jvm-source.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--remarks=report.txt] [jvm-source.java...]");
             System.exit(2);
         }
         try {
@@ -50,6 +50,7 @@ public final class NativeJarPackager {
                     : Arrays.stream(args[4].split(",", -1)).map(String::strip).map(NativeTarget::parse).distinct().toList();
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
+            Path remarks = null;
             String boundary = FFM;
             var config = ScopeConfig.standard();
             int release = JniBoundary.RELEASE;
@@ -57,6 +58,10 @@ public final class NativeJarPackager {
                 String arg = args[index];
                 if (arg.startsWith("--java-release=")) {
                     release = Integer.parseInt(arg.substring("--java-release=".length()));
+                    continue;
+                }
+                if (arg.startsWith("--remarks=")) {
+                    remarks = Path.of(arg.substring("--remarks=".length()));
                     continue;
                 }
                 if (arg.startsWith("--boundary=")) {
@@ -76,7 +81,7 @@ public final class NativeJarPackager {
                 }
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
-                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, config);
+                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, config, remarks);
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -127,6 +132,13 @@ public final class NativeJarPackager {
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
                       ScopeConfig config) throws IOException, InterruptedException {
+        return build(source, output, rustc, targets, main, installRust, helpers, additional, boundary, release, config, null);
+    }
+
+    /** remarks: where to write the optimization report (OptimizationRemarks) of the first target, or null for none. */
+    static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
+                      ScopeConfig config, Path remarks) throws IOException, InterruptedException {
         if (!boundary.equals(FFM) && !JniBoundary.RELEASES.contains(release)) {
             throw new IllegalArgumentException("unsupported Java release " + release + " for the JNI boundary: use one of "
                     + JniBoundary.RELEASES);
@@ -211,6 +223,7 @@ public final class NativeJarPackager {
                 builds.add(new LibraryBuild(target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, advancedCommand, advanced));
             }
             checkAndLink(check, builds, rustc, rust, checked, rustcVersion);
+            if (remarks != null && libraries.isEmpty()) remarks(work, rustc, command, library, rust, remarks);
             libraries.put(target.resource(), library);
             digests.put(target.resource(), sha256(library));
             if (target.advancedResource() != null) {
@@ -1243,6 +1256,22 @@ public final class NativeJarPackager {
             store(cached, bytes.toByteArray());
         }
         return new Compiled(new String(code, StandardCharsets.UTF_8), printed);
+    }
+
+    /**
+     * One more build of the first target's baseline library with LLVM's remarks (OptimizationRemarks), written to report.
+     * The library it makes is not packaged.
+     */
+    private static void remarks(Path work, String rustc, List<String> command, Path library, Path rust, Path report)
+            throws IOException, InterruptedException {
+        var arguments = new ArrayList<>(command);
+        arguments.set(arguments.indexOf(library.toString()), work.resolve("remarks-" + library.getFileName()).toString());
+        arguments.addAll(OptimizationRemarks.arguments());
+        String printed = rustCommand(work, "rustc-remarks", rustc, arguments.toArray(String[]::new));
+        String text = OptimizationRemarks.render(OptimizationRemarks.read(Files.readString(rust), rust, printed));
+        Path parent = report.toAbsolutePath().getParent();
+        if (parent != null) Files.createDirectories(parent);
+        System.out.println("RJC optimization report: " + Files.writeString(report, text).toAbsolutePath());
     }
 
     private static String rustCommand(Path logs, String name, String executable, String... arguments)

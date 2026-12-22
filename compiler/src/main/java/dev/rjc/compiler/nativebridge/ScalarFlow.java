@@ -65,8 +65,13 @@ final class ScalarFlow {
             invariant = "Repeats its body until a break names its unique label or the body returns",
             checks = {
             "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
-    record Loop(int label, List<Statement> body) implements Statement {
+    record Loop(int label, List<Statement> body, int line) implements Statement {
         Loop { body = List.copyOf(body); }
+
+        /** A loop without a Java line: line 0. */
+        Loop(int label, List<Statement> body) {
+            this(label, body, 0);
+        }
     }
 
     /**

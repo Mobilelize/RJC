@@ -11,6 +11,20 @@ tasks.register('emitRustKernel', JavaExec) {
     }
 }
 
+tasks.register('rjcRemarks', JavaExec) {
+    group = 'verification'
+    description = 'Prints the optimization report (LLVM loop vectorizer remarks mapped to Java loops) of the native examples -PrjcExamples names.'
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.nativebridge.RemarksReport'
+    workingDir rootProject.projectDir
+    systemProperty 'rjc.projectRoot', rootProject.projectDir.absolutePath
+    systemProperty 'rjc.rustc', providers.gradleProperty('rjcRustc').getOrElse('')
+    doFirst {
+        args providers.gradleProperty('rjcExamples').get(), layout.buildDirectory.dir('rjc-remarks').get().asFile.absolutePath
+    }
+}
+
 tasks.register('packageNativeJar', JavaExec) {
     group = 'build'
     description = 'Packages a selected Java class and native helpers with generated bindings and target libraries.'
@@ -41,6 +55,9 @@ tasks.register('packageNativeJar', JavaExec) {
         // The lowest Java version of a jni or both JAR: 8, 11, 17 or 21 (default).
         def javaRelease = providers.gradleProperty('rjcJavaRelease')
         if (javaRelease.present) args '--java-release=' + javaRelease.get()
+        // The optimization report of the first target: LLVM's loop vectorizer remarks mapped to Java loops, written to this file.
+        def remarks = providers.gradleProperty('rjcRemarks')
+        if (remarks.present) args '--remarks=' + rootProject.file(remarks.get()).absolutePath
         if (providers.gradleProperty('rjcNativeMethods').present) {
             throw new GradleException('rjcNativeMethods was removed: methods are native unless marked @dev.rjc.runtime.Jvm')
         }

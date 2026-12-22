@@ -15,6 +15,10 @@
   `NativeLibraryMappings` and the hand-written `RjcIntVector` are deleted
   (2026-12-07). General public API extraction for
   third-party crates and Cargo dependency mappings remain pending.
+- **Optimization report (2026-12-22).** `python tools/rjc_dev.py remarks <Example>...` packages each
+  native example for the host with one more rustc run that prints LLVM's loop vectorizer remarks, and
+  shows them by Java loop (`OptimizationRemarks`, D-2026-12-22-05). Reports stay in
+  `compiler/build/rjc-remarks`.
 - **Porting loop (2026-12-10).** `python tools/rjc_dev.py quick <TestClass>...`
   regenerates the families and runs only the named runtime test classes
   (about 10 s when one family changed). `generate_families.py` keeps each

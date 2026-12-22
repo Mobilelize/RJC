@@ -1791,7 +1791,7 @@ public final class RustKernelEmitter {
                             && invocation.getMethodSelect().toString().equals("super"))).toList();
             var body = new JavaScalarControlFlow(names, this::element,
                     (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                    result, this::localType, "").lower(statements);
+                    result, this::localType, "").lines(this::line).lower(statements);
             return new Kernel(this, method, symbol, exported, null, body);
         }
 
@@ -1914,6 +1914,11 @@ public final class RustKernelEmitter {
                     .anyMatch(argument -> !asciiIdentifier(argument) || argument.startsWith("__rjc"))) {
                 throw unsupported(method, "native-JAR parameter names must be ASCII and outside the generated binding namespace");
             }
+        }
+
+        /** The line of the source at which a tree starts. */
+        int line(Tree tree) {
+            return (int) unit.getLineMap().getLineNumber(trees.getSourcePositions().getStartPosition(unit, tree));
         }
 
         void emitMethod(StringBuilder generated, Kernel kernel, Set<String> checked, boolean packaged, List<Binding> bindings) {
@@ -2262,7 +2267,7 @@ public final class RustKernelEmitter {
             } else {
                 body = new JavaScalarControlFlow(names, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                        resultType, this::localType, "").lower(method.getBody());
+                        resultType, this::localType, "").lines(this::line).lower(method.getBody());
             }
             return new Kernel(this, method, symbol, exported, null, body);
         }
@@ -2293,7 +2298,7 @@ public final class RustKernelEmitter {
             }
             var graph = new JavaScalarControlFlow(orderedInputs(length, size, storage, values), this::element,
                     (expression, names) -> scalar(expression, names, calls.get(symbol)), this::unsupported,
-                    Primitive.I32, this::localType).lower(statements.subList(1, statements.size()));
+                    Primitive.I32, this::localType).lines(this::line).lower(statements.subList(1, statements.size()));
             return new Kernel(this, method, symbol, true, null, graph);
         }
 
@@ -3879,7 +3884,7 @@ public final class RustKernelEmitter {
                 // a Rust closure reads the method's locals by name.
                 return new Closure(locals, new JavaScalarControlFlow(scope, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported, result,
-                        this::localType, "lambda" + names.size() + "_").lower(block));
+                        this::localType, "lambda" + names.size() + "_").lines(this::line).lower(block));
             }
             return new Closure(locals, yielding(lambda, scalar((ExpressionTree) lambda.getBody(), scope, callees), result));
         }

@@ -4,6 +4,14 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Optimization report (2026-12-22)
+
+`rjc_dev.py remarks <Example>` and `--remarks=<file>` show what LLVM's loop vectorizer did with each Java loop; remarks inside inlined library code are listed without a Java place. The owner's optimization addendum is part 3 of the information-driven plan (D-2026-12-22-04). D-2026-12-22-05.
+
+### Fixed Rust in .rs files (2026-12-22)
+
+The helpers, the result encoding and the fixed JNI parts are `.rs` resources (`RustSources`), formatted by rustfmt and tested by `rustc --test`; status numbers come from `NativeSignature` by name; the family generator checks against the real prelude. D-2026-12-22-03.
+
 ### String.substring in native code (2026-12-22)
 
 A view of the text in UTF-16 units; a bad range throws this JVM's own message (three forms by version); a cut inside a surrogate pair panics. The owner's information-driven compiler plan joined the project (D-2026-12-22-01). D-2026-12-22-02.

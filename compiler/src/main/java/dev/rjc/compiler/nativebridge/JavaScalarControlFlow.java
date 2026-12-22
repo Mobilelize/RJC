@@ -75,6 +75,18 @@ final class JavaScalarControlFlow {
     private int labels;
     /** Labels of scopes no break names (a Java block, a statement's temporary): negative, apart from break targets. */
     private int blockLabels;
+    /** The Java line of a tree, for the loops (the optimization report maps rustc's remarks with it); null: no lines. */
+    private java.util.function.ToIntFunction<Tree> lines;
+
+    /** Gives each loop the Java line it starts at. */
+    JavaScalarControlFlow lines(java.util.function.ToIntFunction<Tree> lines) {
+        this.lines = lines;
+        return this;
+    }
+
+    private int line(Tree tree) {
+        return lines == null ? 0 : lines.applyAsInt(tree);
+    }
 
     JavaScalarControlFlow(Map<Element, Local> parameters, Function<Tree, Element> element,
                           BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar,
@@ -186,10 +198,10 @@ final class JavaScalarControlFlow {
                 if (label != null) throw diagnostic.apply(statement, "unsupported primitive control-flow statement");
                 statement(labeled.getStatement(), labeled.getLabel(), output);
             }
-            case WhileLoopTree repeat -> loop(label, List.of(), repeat.getCondition(), repeat.getStatement(), List.of(), false, output);
-            case DoWhileLoopTree repeat -> loop(label, List.of(), repeat.getCondition(), repeat.getStatement(), List.of(), true, output);
+            case WhileLoopTree repeat -> loop(label, List.of(), repeat.getCondition(), repeat.getStatement(), List.of(), false, output, line(repeat));
+            case DoWhileLoopTree repeat -> loop(label, List.of(), repeat.getCondition(), repeat.getStatement(), List.of(), true, output, line(repeat));
             case ForLoopTree repeat -> loop(label, repeat.getInitializer(), repeat.getCondition(), repeat.getStatement(),
-                    repeat.getUpdate(), false, output);
+                    repeat.getUpdate(), false, output, line(repeat));
             case EnhancedForLoopTree repeat -> each(label, repeat, output);
             default -> {
                 if (label == null) {
@@ -370,7 +382,7 @@ final class JavaScalarControlFlow {
 
     /** Evaluation order: initializers, then per iteration the test, the body and the updates. A post-test loop runs the body first. */
     private void loop(Name label, List<? extends StatementTree> initializers, ExpressionTree condition, StatementTree body,
-                      List<? extends StatementTree> updates, boolean postTest, List<Statement> output) {
+                      List<? extends StatementTree> updates, boolean postTest, List<Statement> output, int line) {
         for (var initializer : initializers) statement(initializer, null, output);
         var target = new Target(label, labels++, labels++, true);
         var iteration = new ArrayList<Statement>();
@@ -382,7 +394,7 @@ final class JavaScalarControlFlow {
         else iteration.addAll(statements);
         for (var update : updates) statement(update, null, iteration);
         if (postTest) test(condition, target.exit, iteration);
-        output.add(new Loop(target.exit, iteration));
+        output.add(new Loop(target.exit, iteration, line));
     }
 
     /**
@@ -421,7 +433,7 @@ final class JavaScalarControlFlow {
         if (target.continued) iteration.add(new Scope(target.next, statements));
         else iteration.addAll(statements);
         iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
-        output.add(new Loop(target.exit, iteration));
+        output.add(new Loop(target.exit, iteration, line(repeat)));
     }
 
     /**
@@ -437,7 +449,7 @@ final class JavaScalarControlFlow {
                 List.of(), List.of(new Break(target.exit))));
         onCopies(array, List.of(index), work, target, iteration);
         iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
-        output.add(new Loop(target.exit, iteration));
+        output.add(new Loop(target.exit, iteration, line(call)));
     }
 
     /** {@code array.pair(i, j, (a, b) -> ...)}, as the method in Java: both indexes, the check that they differ, two copies, the body, both put back. */
