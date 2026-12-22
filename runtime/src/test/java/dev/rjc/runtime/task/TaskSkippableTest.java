@@ -143,6 +143,94 @@ class TaskSkippableTest {
         }
     }
 
+    /** Runs the check while one task holds the only thread; the thread is let go also when the check fails. */
+    private static void whileBusy(Tasks tasks, SharedArray<Integer> memory, java.util.function.Consumer<Task<SharedArray<Integer>>> check) {
+        var open = new CountDownLatch(1);
+        var started = new CountDownLatch(1);
+        var busy = tasks.offer(0, memory, x -> {
+            started.countDown();
+            await(open);
+        });
+        await(started);
+        try {
+            check.accept(busy);
+        } finally {
+            open.countDown();
+        }
+    }
+
+    @Test
+    void aWaitingPictureIsWithdrawnForANewerOne() {
+        try (var tasks = new Tasks(1, 4); var a = SharedArray.of(int.class, 1); var picture = SharedArray.of(int.class, 1);
+             var copy = SharedArray.of(int.class, 1)) {
+            var newer = new java.util.ArrayList<Task<SharedArray<Integer>>>();
+            var busy = new java.util.ArrayList<Task<SharedArray<Integer>>>();
+            whileBusy(tasks, a, other -> {
+                busy.add(other);
+                assertThrows(IllegalStateException.class, other::withdraw);
+                copy.set(0, 1);
+                var old = tasks.skippable().offer(1, picture, p -> p.set(0, copy.get(0)), copy);
+                assertEquals(3, tasks.room());
+                assertTrue(old.withdraw());
+                assertEquals(Task.State.CANCELLED, old.state());
+                assertEquals("withdrawn for a newer one", old.report().reason());
+                assertFalse(old.withdraw());
+                assertEquals(4, tasks.room());
+                // Everything is back at once: the newer copy is written, and the same memory lent again.
+                copy.set(0, 2);
+                picture.set(0, 0);
+                newer.add(tasks.skippable().offer(2, picture, p -> p.set(0, copy.get(0)), copy));
+            });
+            finish(busy.get(0), newer.get(0));
+            assertFalse(newer.get(0).withdraw());
+            busy.get(0).take();
+            newer.get(0).take();
+            assertEquals(2, picture.get(0));
+            assertEquals(1, tasks.totals().cancelled());
+        }
+    }
+
+    @Test
+    void aPictureThatOthersWaitForStays() {
+        try (var tasks = new Tasks(1, 4); var a = SharedArray.of(int.class, 1); var picture = SharedArray.of(int.class, 1);
+             var b = SharedArray.of(int.class, 1)) {
+            var all = new java.util.ArrayList<Task<SharedArray<Integer>>>();
+            whileBusy(tasks, a, other -> {
+                var old = tasks.skippable().offer(1, picture, p -> p.set(0, 1));
+                var after = tasks.after(old).skippable().offer(2, b, x -> x.set(0, 2));
+                // One comes after it, and the other waits for it.
+                assertFalse(old.withdraw());
+                assertFalse(after.withdraw());
+                all.add(other);
+                all.add(old);
+                all.add(after);
+            });
+            finish(all.toArray(new Awaitable[0]));
+            for (var task : all) task.take();
+            assertEquals(1, picture.get(0));
+            assertEquals(2, b.get(0));
+        }
+    }
+
+    @Test
+    void aPictureThatRunsIsNotWithdrawn() {
+        try (var tasks = new Tasks(1, 4); var picture = SharedArray.of(int.class, 1)) {
+            var open = new CountDownLatch(1);
+            var started = new CountDownLatch(1);
+            var runs = tasks.skippable().offer(1, picture, p -> {
+                started.countDown();
+                await(open);
+                p.set(0, 1);
+            });
+            await(started);
+            assertFalse(runs.withdraw());
+            open.countDown();
+            finish(runs);
+            runs.take();
+            assertEquals(1, picture.get(0));
+        }
+    }
+
     /** The pattern of the sparks: the world moves every turn, the picture gets a copy and is left out while one is out. */
     @Test
     void theWorldMovesEveryTurnWhilePicturesAreLeftOut() {

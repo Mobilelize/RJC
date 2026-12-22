@@ -15,3 +15,5 @@ core::intrinsics	-	compiler intrinsics: unstable or unsafe almost all; outside.
 core::simd	?	portable SIMD is unstable in Rust 1.94; wait for stabilization, compare with the Java Vector API (speed).
 std::os	?	OS-specific extension traits (windows, unix): only some targets; needs platforms F03..F06 first.
 D-2026-12-17-08	+	C12: width from a value could convert int to usize in the generated helper with a check that refuses negatives as the JVM does.
+std::env::args	!	no JVM form (D-2026-12-21-18): Rust gives the JVM's command line, which Java does not tell (Windows: ProcessHandle has no arguments; sun.java.command loses quotes). Take main's args.
+std::env::args_os	!	no JVM form, as std::env::args (D-2026-12-21-18).

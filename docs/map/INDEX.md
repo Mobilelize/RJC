@@ -17,9 +17,9 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 
 ## Totals
 
-- Rust 1.94.1 functions: 19898. Done 3602, open 753, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
-- Stable on every target: 4196. With a Java signature today: 3472; of those native-ready 3144, done 3027.
-- Trait methods per type: 6913 done, 1830 none on purpose, 1944 open ([traits](traits.md)).
+- Rust 1.94.1 functions: 19898. Done 3607, open 748, unsafe 1139, unstable 2237, deprecated 63, no packaged target 4827, only some targets 7277.
+- Stable on every target: 4196. With a Java signature today: 3476; of those native-ready 3148, done 3032.
+- Trait methods per type: 6918 done, 1830 none on purpose, 1939 open ([traits](traits.md)).
 
 ## Order: rules that unlock most
 
@@ -28,8 +28,8 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 - [ ] B04 associated types (the implementor fixes them): blocks 101, unlocks 90 + associated types: as_deref of Option/Result needs Deref targets (String to str, Vec to slice); one rule in rust_signature.
 - [ ] B06 methods of the primitive type pointer: blocks 78, unlocks 76
 - [ ] B05 methods of the primitive type slice: blocks 131, unlocks 70 + methods of slice: rows the slice generator does not reach yet; check generate_slice NOT_NATIVE first.
-- [ ] B03 a Java class for a Rust type: blocks 67, unlocks 62 + a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
 - [ ] B07 slices and arrays of non-primitives: blocks 92, unlocks 59
+- [ ] B03 a Java class for a Rust type: blocks 63, unlocks 58 + a Java class for a Rust type: list in ports --reach (Pin, HashSet, BTreeSet, MaybeUninit, Waker, Cow...). One class often unlocks several rows.
 - [ ] B08 const generic parameters: blocks 37, unlocks 32
 - [ ] B09 &mut to a primitive: blocks 24, unlocks 21
 - [ ] B10 trait objects (dyn): blocks 18, unlocks 18
@@ -159,9 +159,9 @@ Start here: [next](next.md) (ordered picks), [tricks](tricks.md) (shortcuts and 
 - [~] `primitive`: 1663 done, 66 open, 131 unsafe — [port-primitive.md](port-primitive.md)
 - [-] `std::alloc`: 0 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [-] `std::ascii`: 0 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
-- [ ] `std::backtrace`: 0 done, 4 open, 0 unsafe — [port-std-small.md](port-std-small.md)
+- [x] `std::backtrace`: 4 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [~] `std::collections`: 77 done, 3 open, 1 unsafe — [port-std-small.md](port-std-small.md)
-- [~] `std::env`: 9 done, 4 open, 2 unsafe — [port-std-small.md](port-std-small.md)
+- [~] `std::env`: 10 done, 3 open, 2 unsafe — [port-std-small.md](port-std-small.md)
 - [-] `std::error`: 0 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)
 - [~] `std::ffi`: 28 done, 3 open, 2 unsafe — [port-std-small.md](port-std-small.md)
 - [x] `std::fs`: 68 done, 0 open, 0 unsafe — [port-std-small.md](port-std-small.md)

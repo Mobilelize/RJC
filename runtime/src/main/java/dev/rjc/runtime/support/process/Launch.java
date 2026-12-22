@@ -152,6 +152,20 @@ public final class Launch {
         }
     }
 
+    /** The program this JVM runs as, {@code java} with its whole path, if the JVM tells it: Java 9 and later, where the system does. */
+    public static java.util.Optional<String> program() {
+        try {
+            Class<?> handle = Class.forName("java.lang.ProcessHandle");
+            Object info = handle.getMethod("info").invoke(handle.getMethod("current").invoke(null));
+            @SuppressWarnings("unchecked")
+            // Asked through the public interface: the class of info is not public.
+            var command = (java.util.Optional<String>) Class.forName("java.lang.ProcessHandle$Info").getMethod("command").invoke(info);
+            return command;
+        } catch (ReflectiveOperationException | RuntimeException old) {
+            return java.util.Optional.empty();       // Java 8
+        }
+    }
+
     /** {@code kill}: no error if the child has ended already. */
     public void kill() {
         process.destroyForcibly();

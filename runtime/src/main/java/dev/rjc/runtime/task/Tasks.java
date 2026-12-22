@@ -546,6 +546,18 @@ public final class Tasks implements AutoCloseable {
         }
     }
 
+    /** Under the lock: cancels a task that waits in the queue and nothing else, at once. */
+    boolean withdraw(Task<?> task) {
+        synchronized (lock) {
+            if (task.state != Task.State.WAITING || task.open != 0 || !task.later.isEmpty()) return false;
+            // Not in the queue any more: a thread has it, and begins it.
+            if (!ready.remove(task.entry)) return false;
+            task.stopped = "withdrawn for a newer one";
+            goNow(task);
+            return true;
+        }
+    }
+
     boolean cancel(Task<?> task) {
         synchronized (lock) {
             if (task.state != Task.State.WAITING) return false;

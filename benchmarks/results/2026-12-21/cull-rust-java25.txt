@@ -1,0 +1,26 @@
+# Copy all against copy of the sparks in view, 1,000,000 sparks, median of 100: hand-written Rust (benchmarks/current/demo/bench/cull.rs, rustc 1.94.1 -O -C overflow-checks=on), baseline and x86-64-v3, then RJC's kernels (Frames kernels). Load before: 14%
+## Rust cull
+view 20 wide: copy all 1337 us, copy seen 4658 us, flat 3614 us, iterator 4184 us, 1000000 in view
+view 10 wide: copy all 1235 us, copy seen 2864 us, flat 1472 us, iterator 2331 us, 886103 in view
+view 5 wide: copy all 1295 us, copy seen 4358 us, flat 1473 us, iterator 5215 us, 201203 in view
+## Rust cull3
+view 20 wide: copy all 631 us, copy seen 2634 us, flat 2726 us, iterator 2034 us, 1000000 in view
+view 10 wide: copy all 624 us, copy seen 3438 us, flat 2058 us, iterator 2868 us, 886103 in view
+view 5 wide: copy all 684 us, copy seen 3920 us, flat 3090 us, iterator 4890 us, 201203 in view
+## Rust cull
+view 20 wide: copy all 602 us, copy seen 1854 us, flat 2079 us, iterator 1197 us, 1000000 in view
+view 10 wide: copy all 632 us, copy seen 2825 us, flat 1404 us, iterator 2292 us, 886103 in view
+view 5 wide: copy all 659 us, copy seen 4343 us, flat 1390 us, iterator 5179 us, 201203 in view
+## Rust cull3
+view 20 wide: copy all 567 us, copy seen 2124 us, flat 1982 us, iterator 1512 us, 1000000 in view
+view 10 wide: copy all 580 us, copy seen 3009 us, flat 1735 us, iterator 2605 us, 886103 in view
+view 5 wide: copy all 661 us, copy seen 3946 us, flat 1914 us, iterator 4929 us, 201203 in view
+## RJC
+view 20 wide: copy all 543 us, copy seen 1670 us, flat 1091 us, 1000000 in view
+view 10 wide: copy all 648 us, copy seen 3052 us, flat 1191 us, 885160 in view
+view 5 wide: copy all 605 us, copy seen 4064 us, flat 1123 us, 201951 in view
+## RJC
+view 20 wide: copy all 543 us, copy seen 1780 us, flat 1157 us, 1000000 in view
+view 10 wide: copy all 552 us, copy seen 3035 us, flat 1165 us, 885160 in view
+view 5 wide: copy all 624 us, copy seen 4166 us, flat 1175 us, 201951 in view
+# load after: 5%

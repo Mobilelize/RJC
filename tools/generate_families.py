@@ -4863,7 +4863,8 @@ def main():
         import generate_sets
         import generate_maps
         import generate_state
-        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back, generate_traits_cases, generate_clone_cases, generate_hashing, generate_pin, generate_uninit, generate_waker, generate_sets, generate_maps, generate_state)]
+        import generate_backtrace
+        later = [module.Generated(items) for module in (generate_path, generate_stream, generate_fs, generate_env, generate_socket, generate_process, generate_lazy, generate_cstring, generate_fmt, generate_order, generate_back, generate_traits_cases, generate_clone_cases, generate_hashing, generate_pin, generate_uninit, generate_waker, generate_sets, generate_maps, generate_state, generate_backtrace)]
         texts = generate_text_iter.Generated(items, generate_slice, UNICODE_TABLES, UNICODE_MAPS)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]

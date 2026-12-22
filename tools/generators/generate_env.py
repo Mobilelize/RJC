@@ -2,8 +2,9 @@
 
 Source, rust-src 1.94.1: std/src/env.rs, std/src/sys/env_consts.rs and std/src/sys/pal/{windows,unix}/os.rs.
 
-The arguments and the path of the program are those of the JVM, which Java does not tell in full, and the current directory of a
-Java program never changes: those functions are `missing` with their reasons. set_var and remove_var are unsafe in Rust.
+The arguments are those of the JVM, which Java does not tell in full (on Windows not at all), and the current directory of a Java
+program never changes: those functions have no form, for the reasons in the class comment. current_exe is the JVM's program, which
+Java 9 and later tell. set_var and remove_var are unsafe in Rust.
 
 Called by tools/generate_families.py; it has no command line of its own.
 """
@@ -55,6 +56,9 @@ def members():
         return Result.ok(joined);""", (["a0: I"], f"core::result::Result<{OS}, std::env::JoinPathsError>", "std::env::join_paths(a0)"), generics=["T: AsRef<std::ffi::OsStr>", "I: IntoIterator<Item = T>"],
         adapted="an item is a Path, PathBuf, OsStr, OsString, RustString or String, which are AsRef<OsStr> in Rust", moves=True)
     add("current_dir", "static Result<PathBuf, IoError> currentDir()", "return Result.ok(PathBuf.from(AbsolutePath.currentDirectory()));", ([], result(PB), "std::env::current_dir()"))
+    add("current_exe", "static Result<PathBuf, IoError> currentExe()", """var program = Launch.program();
+        return program.isPresent() ? Result.ok(PathBuf.from(program.get())) : Result.err(new IoError(ErrorKind.Unsupported, "the JVM does not tell which program it runs"));""",
+        ([], result(PB), "std::env::current_exe()"), adapted="the program is the JVM's, java with its path; Java 8 does not tell it, and then it is an error")
     add("home_dir", "static Option<PathBuf> homeDir()", """var own = varOs(WINDOWS ? "USERPROFILE" : "HOME");
         String home = own.isSome() && !own.unwrap().asOsStr().isEmpty() ? own.unwrap().asOsStr().text() : System.getProperty("user.home");
         return home == null || home.isEmpty() ? Option.none() : Option.some(PathBuf.from(home));""", ([], f"Option<{PB}>", "std::env::home_dir()"))
@@ -118,14 +122,16 @@ public final class {java} implements Iterator<{kind}, {java}> {{
 import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.AbsolutePath;
 import dev.rjc.runtime.support.OsText;
+import dev.rjc.runtime.support.process.Launch;
 import dev.rjc.upstream.Rust;
 
 /**
  * The functions and constants of Rust's module {{@code std::env}}. The environment is as it was when the JVM started, and so is the
  * current directory, as Java has them.
  *
- * <p>{{@code args}} and {{@code current_exe}} have no form: a method does not know what its program was started with; take the
- * arguments from {{@code main}}. {{@code set_current_dir}} has none because Java's files would not follow it, and
+ * <p>{{@code args}} and {{@code args_os}} have no form: Rust's are the JVM's command line, which Java does not tell (on Windows
+ * {{@code ProcessHandle}} gives no arguments, and {{@code sun.java.command}} loses quotes); take the arguments from {{@code main}}.
+ * {{@code current_exe}} is the JVM's program, {{@code java}}. {{@code set_current_dir}} has none because Java's files would not follow it, and
  * {{@code set_var}} and {{@code remove_var}} are unsafe in Rust.
  */
 public final class Env {{
@@ -257,6 +263,10 @@ def cases():
         "var os = Env.varsOs(); while (os.next().isSome()) o++; return n + \" \" + (m == o);")
     for name, rust, java in (("current_dir", "env::current_dir().unwrap()", "Env.currentDir().unwrap()"), ("home_dir", "env::home_dir().unwrap()", "Env.homeDir().unwrap()"), ("temp_dir", "env::temp_dir()", "Env.tempDir()")):
         add(name, "a directory", f"let d = {rust}; format!(\"{{}} {{}}\", d.is_absolute(), d.is_dir())", f"var d = {java}.asPath(); return d.isAbsolute() + \" \" + d.isDir();")
+    # Rust's is this test's program, the JVM's java: both a file that ends in .exe. Java 8 does not tell it (an error, said in the class).
+    add("current_exe", "Windows a program", "let p = env::current_exe().unwrap(); format!(\"{} {} {}\", p.is_absolute(), p.is_file(), p.display().to_string().ends_with(\".exe\"))",
+        "var r = Env.currentExe(); if (r.isErr() && System.getProperty(\"java.specification.version\").equals(\"1.8\")) return r.unwrapErr().kind() == ErrorKind.Unsupported ? \"true true true\" : \"not unsupported\"; "
+        "var p = r.unwrap().asPath(); return p.isAbsolute() + \" \" + p.isFile() + \" \" + p.toString().endsWith(\".exe\");")
     add("temp_dir", "Windows the end", "env::temp_dir().display().to_string().ends_with('\\\\').to_string()", "return String.valueOf(Env.tempDir().toString().endsWith(\"\\\\\"));")
     add("var_os", "Windows constants", "use env::consts::*; [FAMILY, OS, DLL_PREFIX, DLL_SUFFIX, DLL_EXTENSION, EXE_SUFFIX, EXE_EXTENSION].join(\" \")", "return String.join(\" \", Env.FAMILY, Env.OS, Env.DLL_PREFIX, Env.DLL_SUFFIX, Env.DLL_EXTENSION, Env.EXE_SUFFIX, Env.EXE_EXTENSION);")
     return found

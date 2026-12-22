@@ -101,8 +101,8 @@ Ideas of the owner (2026-12-21) that are not planned yet: that the compiler itse
 
 - Ranges of rows in place of whole stores, once a range can be held while nothing moves elements.
 - Done: work marked as one that may be left out (`skippable`, `live`, D-2026-12-21-13). A reserve of room that skippable work cannot use (D-2026-12-21-14).
-  Must-work first in the queue (D-2026-12-21-15). A copy of only what is visible: slower on the frame (D-2026-12-21-16); pending a comparison with hand-written Rust.
-- Replacing a waiting task by a newer one of the same kind, and stopping a running one between parts. Never for work that must happen.
+  Must-work first in the queue (D-2026-12-21-15). A copy of only what is visible: slower on the frame, as in hand-written Rust (D-2026-12-21-16).
+- Done for waiting skippable work: `withdraw` (D-2026-12-21-17). Open: replacing a waiting task by a newer one of the same kind, and stopping a running one between parts. Never for work that must happen.
 - Effects inferred by the compiler (after C22), then annotations, then a check of the graph when the program is built.
 - Separate limits for work the owner thread does with results, such as uploads: time, number, bytes.
 - Combining small tasks, taking work from other threads' queues, priorities.

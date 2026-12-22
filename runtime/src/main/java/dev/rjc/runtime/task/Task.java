@@ -169,11 +169,6 @@ public final class Task<O extends Lendable> implements Awaitable {
     }
 
     /**
-     * Calls the task off, and with it those that come after it. Gives back false if it is too late: then the task runs to its
-     * end. A task that was called off is finished at once, or, if it waits for others, when they are; {@link #take}
-     * then gives the memory back.
-     */
-    /**
      * Names work for the lender, which runs it in {@link Tasks#runFinished} once the task is finished, in whatever way: the work
      * calls {@link #take}. Then the lender need not ask each task.
      */
@@ -182,9 +177,32 @@ public final class Task<O extends Lendable> implements Awaitable {
         tasks.whenFinished(this, () -> work.accept(this));
     }
 
+    /**
+     * Calls the task off, and with it those that come after it. Gives back false if it is too late: then the task runs to its
+     * end. A task that was called off is finished at once, or, if it waits for others, when they are; {@link #take}
+     * then gives the memory back.
+     */
     public boolean cancel() {
         requireLender();
         return tasks.cancel(this);
+    }
+
+    /**
+     * Takes back {@link Tasks#skippable} work that waits for a thread, so that a newer one can be offered with the same memory: a
+     * picture of this frame in place of one of the last. The task is cancelled ("withdrawn for a newer one") and everything lent
+     * is back at once. Gives back false, and nothing changes, if a thread began it, it ended, it waits for tasks before it, or
+     * others come after it. Work that must happen is never withdrawn: it fails.
+     */
+    public boolean withdraw() {
+        requireLender();
+        if (!skippable) throw new IllegalStateException("only work that may be left out is withdrawn: work that must happen runs");
+        if (!tasks.withdraw(this)) return false;
+        try {
+            take();
+        } catch (CancellationException withdrawn) {
+            // As it should be: the memory is back.
+        }
+        return true;
     }
 
     void requireLender() {

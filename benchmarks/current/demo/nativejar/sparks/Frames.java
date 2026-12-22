@@ -24,13 +24,14 @@ import java.util.concurrent.locks.LockSupport;
  * Four ways take turns in blocks of 20 frames, 60 frames a second: all on the frame's thread, with a plain executor, with
  * {@link Tasks}. {@code <frames of each way> <count...>}, then the same at 100,000 sparks with a slow drawing now and then, and with
  * other work that fills the one thread and its queue (two pieces of 60 ms in each block), and at 1,000,000 sparks with a view of half the
- * width (ZOOM) and of a quarter at the side (CLOSE). The fifth way copies only the sparks in the view.
+ * width (ZOOM) and of a quarter at the side (CLOSE), with {@code views <frames>}: there the fifth way copies only the sparks in the
+ * view; else it is {@link Newest}, which withdraws a waiting drawing for one of the newest frame.
  */
 public final class Frames {
     private static final int WIDTH = 1000;
     private static final int HEIGHT = 600;
     private static final long FRAME = 16_666_667;
-    private static final String[] WAYS = {"here", "executor", "Tasks", "Tasks copy", "Tasks seen"};
+    private static final String[] WAYS = {"here", "executor", "Tasks", "Tasks copy", "Tasks newest"};
 
     private Frames() {}
 
@@ -68,7 +69,8 @@ public final class Frames {
         long frame;
         /** The frame whose sparks the front picture shows. */
         long shown;
-        int skipped, notDrawn, refused, loads;
+        int skipped, notDrawn, refused, loads, withdrawn;
+        long withdrawnAll;
         long shownSum;
 
         /** The view: a square of the world from (left, bottom), size units wide. */
@@ -296,6 +298,40 @@ public final class Frames {
         }
     }
 
+    /**
+     * As the copy, but a drawing that still waits for the thread is withdrawn, and one of this frame offered in its place: when the
+     * thread is free it draws the newest sparks. One that runs stays.
+     */
+    private static final class Newest extends CopyTasks {
+        Newest(int count) {
+            super(count);
+        }
+
+        @Override
+        public void frame(Scene scene) {
+            collect(scene);
+            scene.step();
+            if (drawing != null) {
+                if (!drawing.withdraw()) {
+                    scene.notDrawn++;
+                    return;
+                }
+                // The older picture is left out, this one takes its place.
+                drawing = null;
+                scene.withdrawn++;
+                scene.withdrawnAll++;
+                scene.notDrawn++;
+            }
+            if (!tasks.isLive(scene.sparks)) tasks.live(scene.sparks);
+            drawing = offer(scene, scene.frame);
+            if (drawing.refused()) {
+                drawing = null;
+                scene.refused++;
+                scene.notDrawn++;
+            }
+        }
+    }
+
     /** The same, but only the sparks in the view are copied. */
     private static final class CopySeen extends CopyTasks {
         CopySeen(int count) {
@@ -314,15 +350,15 @@ public final class Frames {
     }
 
     /** Both copies give the same picture, pixel for pixel. */
-    private static void sameAsFull(Scene scene, CopySeen seen) {
+    private static void sameAsFull(Scene scene, SharedColumns<Dot> dots) {
         try (var full = SharedArray.of(int.class, WIDTH * HEIGHT); var part = SharedArray.of(int.class, WIDTH * HEIGHT)) {
             int[] count = new int[1];
             scene.sparks.scan(all -> {
-                DrawKernels.copy(all, seen.dots);
-                DrawKernels.drawDotsView(seen.dots, seen.dots.length(), full, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
-                count[0] = DrawKernels.copySeen(all, seen.dots, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
+                DrawKernels.copy(all, dots);
+                DrawKernels.drawDotsView(dots, dots.length(), full, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
+                count[0] = DrawKernels.copySeen(all, dots, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
             });
-            DrawKernels.drawDotsView(seen.dots, count[0], part, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
+            DrawKernels.drawDotsView(dots, count[0], part, WIDTH, HEIGHT, scene.left, scene.bottom, scene.size);
             for (int i = 0; i < WIDTH * HEIGHT; i++) {
                 if (!full.get(i).equals(part.get(i))) throw new AssertionError("the pictures differ at " + i);
             }
@@ -354,8 +390,14 @@ public final class Frames {
 
     private static void run(int count, int frames, Trouble trouble) {
         var scene = new Scene(count, trouble);
-        Way[] ways = {new Here(), new Executor(), new WithTasks(), new CopyTasks(count), new CopySeen(count)};
-        sameAsFull(scene, (CopySeen) ways[4]);
+        boolean views = trouble == Trouble.ZOOM || trouble == Trouble.CLOSE;
+        // The fifth way: only the visible sparks (D-2026-12-21-16) for the views, else the newest picture.
+        Way[] ways = {new Here(), new Executor(), new WithTasks(), new CopyTasks(count), views ? new CopySeen(count) : new Newest(count)};
+        String[] names = WAYS.clone();
+        if (views) names[4] = "Tasks seen";
+        try (var check = SharedColumns.of(Dot.class, count)) {
+            sameAsFull(scene, check);
+        }
         int n = ways.length;
         @SuppressWarnings("unchecked")
         SharedArray<Integer>[] loads = new SharedArray[] {SharedArray.of(int.class, 1), SharedArray.of(int.class, 1)};
@@ -406,12 +448,12 @@ public final class Frames {
                 most = Math.max(most, one);
             }
             System.out.printf(Locale.ROOT, "%s %d %s: frame %.1f p95 %.1f p99 %.1f max %.1f us | picture age mean %.2f max %d frames | moves skipped %d, pictures not drawn %d, refused %d, other work accepted %d%n",
-                    trouble.name().toLowerCase(Locale.ROOT), count, WAYS[kind], at(busy[kind], frames, .5), at(busy[kind], frames, .95),
+                    trouble.name().toLowerCase(Locale.ROOT), count, names[kind], at(busy[kind], frames, .5), at(busy[kind], frames, .95),
                     at(busy[kind], frames, .99), at(busy[kind], frames, 1), (double) sum / frames, most, skipped[kind], notDrawn[kind], refused[kind], accepted[kind]);
         }
         for (int kind = 2; kind < n; kind++) {
             var withTasks = (WithTasks) ways[kind];
-            System.out.println("  " + WAYS[kind] + " " + withTasks.tasks.totals());
+            System.out.println("  " + names[kind] + " " + withTasks.tasks.totals());
             System.out.println("  slowest drawing: " + withTasks.slowest);
         }
         ((Executor) ways[1]).threads.shutdown();
@@ -419,7 +461,8 @@ public final class Frames {
             ((WithTasks) ways[kind]).tasks.close();
             ((WithTasks) ways[kind]).tasks.runFinished();
         }
-        System.out.printf(Locale.ROOT, "  in view: %.1f%% of the sparks%n", 100.0 * scene.seen / Math.max(1, scene.seenOf));
+        if (views) System.out.printf(Locale.ROOT, "  in view: %.1f%% of the sparks%n", 100.0 * scene.seen / Math.max(1, scene.seenOf));
+        else System.out.println("  newest: withdrawn " + scene.withdrawnAll);
         ((CopyTasks) ways[3]).dots.close();
         ((CopyTasks) ways[4]).dots.close();
         for (var load : loads) load.close();
@@ -465,11 +508,16 @@ public final class Frames {
             kernels();
             return;
         }
-        int frames = Integer.parseInt(args[0]);
+        // "views <frames>": only the two views, with the copy of the visible sparks as the fifth way.
+        boolean views = args[0].equals("views");
+        int frames = Integer.parseInt(args[views ? 1 : 0]);
+        if (views) {
+            run(1_000_000, frames, Trouble.ZOOM);
+            run(1_000_000, frames, Trouble.CLOSE);
+            return;
+        }
         for (int i = 1; i < args.length; i++) run(Integer.parseInt(args[i]), frames, Trouble.NONE);
         run(100_000, frames, Trouble.SLOW);
         run(100_000, frames, Trouble.FULL);
-        run(1_000_000, frames, Trouble.ZOOM);
-        run(1_000_000, frames, Trouble.CLOSE);
     }
 }

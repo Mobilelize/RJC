@@ -41,5 +41,6 @@ std::env::vars	has PATH	1 true
 std::env::current_dir	a directory	true true
 std::env::home_dir	a directory	true true
 std::env::temp_dir	a directory	true true
+std::env::current_exe	Windows a program	true true true
 std::env::temp_dir	Windows the end	true
 std::env::var_os	Windows constants	windows windows  .dll dll .exe exe

@@ -2,7 +2,7 @@
 
 # Trait methods per type
 
-1944 pairs of a type and a trait method that native code could call but Java has no method for yet. 1830 have none on purpose.
+1939 pairs of a type and a trait method that native code could call but Java has no method for yet. 1830 have none on purpose.
 
 Marks: see [INDEX](INDEX.md#marks).
 
@@ -14,7 +14,7 @@ Marks: see [INDEX](INDEX.md#marks).
 
 Per trait, `ALL` means the type lacks every method listed on the trait line.
 
-## `core::fmt::Debug` — 397 in 397 types ? Fmt.debug prints every library value through runtime/support/fmt/Shown without a per-class method; decide whether per-class debug methods are worth writing.
+## `core::fmt::Debug` — 395 in 395 types ? Fmt.debug prints every library value through runtime/support/fmt/Shown without a per-class method; decide whether per-class debug methods are worth writing.
 
 Methods: fmt
 
@@ -271,8 +271,6 @@ Methods: fmt
 - [ ] `i8` 1: fmt
 - [ ] `isize` 1: fmt
 - [ ] `std::alloc::System` 1: fmt
-- [ ] `std::backtrace::Backtrace` 1: fmt
-- [ ] `std::backtrace::BacktraceStatus` 1: fmt
 - [ ] `std::collections::HashMap` 1: fmt
 - [ ] `std::collections::HashSet` 1: fmt
 - [ ] `std::collections::hash_map::Drain` 1: fmt
@@ -456,7 +454,7 @@ Methods: ge gt le lt partial_cmp
 - [ ] `std::path::Path` 5: ALL
 - [ ] `std::path::PathBuf` 5: ALL
 
-## `core::cmp::PartialEq` — 98 in 49 types
+## `core::cmp::PartialEq` — 96 in 48 types
 
 Methods: eq ne
 
@@ -501,7 +499,6 @@ Methods: eq ne
 - [ ] `core::task::Poll` 2: eq ne
 - [ ] `core::task::RawWaker` 2: eq ne
 - [ ] `core::task::RawWakerVTable` 2: eq ne
-- [ ] `std::backtrace::BacktraceStatus` 2: eq ne
 - [ ] `std::ffi::OsStr` 2: eq ne
 - [ ] `std::ffi::OsString` 2: eq ne
 - [ ] `std::io::Cursor` 2: eq ne
@@ -510,7 +507,7 @@ Methods: eq ne
 - [ ] `std::path::Path` 2: eq ne
 - [ ] `std::path::PathBuf` 2: eq ne
 
-## `core::fmt::Display` — 97 in 97 types
+## `core::fmt::Display` — 96 in 96 types
 
 Methods: fmt
 
@@ -580,7 +577,6 @@ Methods: fmt
 - [ ] `i64` 1: fmt
 - [ ] `i8` 1: fmt
 - [ ] `isize` 1: fmt
-- [ ] `std::backtrace::Backtrace` 1: fmt
 - [ ] `std::env::JoinPathsError` 1: fmt
 - [ ] `std::env::VarError` 1: fmt
 - [ ] `std::ffi::os_str::Display` 1: fmt

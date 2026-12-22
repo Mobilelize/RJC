@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 6332 | provided | has a Java counterpart (@Rust) |
+| 6347 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3892 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7200 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7195 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 1470 | open | stable, safe, on every target, no Java counterpart yet |
+| 1460 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -266,6 +266,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `i8` | 112 of 118 | 112 of 142 |
 | `isize` | 112 of 118 | 112 of 142 |
 | `slice` | 110 of 131 | 110 of 161 |
+| `std::backtrace::Backtrace` | 4 of 4 | 4 of 5 |
+| `std::backtrace::BacktraceStatus` | 3 of 3 | 3 of 3 |
 | `std::collections::HashMap` | 31 of 33 | 31 of 38 |
 | `std::collections::HashSet` | 29 of 30 | 29 of 37 |
 | `std::collections::hash_map::Drain` | 0 of 0 | 0 of 0 |
@@ -3925,6 +3927,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I64.eq` | part: i64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I8.eq` | part: i8 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.ISize.eq` | part: isize |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.backtrace.BacktraceStatus.eq` | part: std::backtrace::BacktraceStatus |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.HashMap.eq` | part: std::collections::HashMap; adapted: Rust compares with any type whose entries compare; here with the same type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.HashSet.eq` | part: std::collections::HashSet; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.env.VarError.eq` | part: std::env::VarError |
@@ -4158,6 +4161,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I64.ne` | part: i64 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I8.ne` | part: i8 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.ISize.ne` | part: isize |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.backtrace.BacktraceStatus.ne` | part: std::backtrace::BacktraceStatus |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.HashMap.ne` | part: std::collections::HashMap; adapted: Rust compares with any type whose entries compare; here with the same type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.HashSet.ne` | part: std::collections::HashSet; adapted: Rust compares with any type whose elements compare; here with the same type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.env.VarError.ne` | part: std::env::VarError |
@@ -5275,6 +5279,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::fmt::Alignment::Right` | `dev.rjc.rust.core.fmt.Alignment.Right` |  |
 | `core::fmt::Debug` | `dev.rjc.rust.core.fmt.Debug` |  |
 | `core::fmt::Debug::fmt` | `dev.rjc.rust.core.fmt.Debug.debug` | part: core::fmt::Debug; adapted: Rust calls the method fmt, as that of the other formatting traits |
+| `core::fmt::Debug::fmt` | `dev.rjc.rust.std.backtrace.Backtrace.debug` | part: std::backtrace::Backtrace; adapted: the frames are those of the Java stack |
+| `core::fmt::Debug::fmt` | `dev.rjc.rust.std.backtrace.BacktraceStatus.debug` | part: std::backtrace::BacktraceStatus |
 | `core::fmt::DebugList` | `dev.rjc.rust.core.fmt.DebugList` |  |
 | `core::fmt::DebugList::entries` | `dev.rjc.rust.core.fmt.DebugList.entries` | part: core::fmt::DebugList |
 | `core::fmt::DebugList::entry` | `dev.rjc.rust.core.fmt.DebugList.entry` | part: core::fmt::DebugList; adapted: &dyn Debug is any object: one that implements Debug, a value of the library or of Java |
@@ -5302,6 +5308,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::fmt::DebugTuple::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugTuple.finishNonExhaustive` | part: core::fmt::DebugTuple |
 | `core::fmt::Display` | `dev.rjc.rust.core.fmt.Display` |  |
 | `core::fmt::Display::fmt` | `dev.rjc.rust.core.fmt.Display.display` | part: core::fmt::Display; adapted: Rust calls the method fmt, as that of the other formatting traits |
+| `core::fmt::Display::fmt` | `dev.rjc.rust.std.backtrace.Backtrace.display` | part: std::backtrace::Backtrace; adapted: the frames are those of the Java stack |
 | `core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
 | `core::fmt::Formatter` | `dev.rjc.rust.core.fmt.Formatter` |  |
 | `core::fmt::Formatter::align` | `dev.rjc.rust.core.fmt.Formatter.align` | part: core::fmt::Formatter |
@@ -10076,6 +10083,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::Eq for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::cmp::Eq for core::pin::Pin<Ptr>` | `dev.rjc.rust.core.pin.Pin` |  |
 | `impl core::cmp::Eq for core::task::Poll<T>` | `dev.rjc.rust.core.task.Poll` | adapted: payloads are non-null Java references |
+| `impl core::cmp::Eq for std::backtrace::BacktraceStatus` | `dev.rjc.rust.std.backtrace.BacktraceStatus` |  |
 | `impl core::cmp::Eq for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMap` |  |
 | `impl core::cmp::Eq for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSet` |  |
 | `impl core::cmp::Eq for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
@@ -10374,6 +10382,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for i64` | `dev.rjc.rust.primitive.I64` |  |
 | `impl core::cmp::PartialEq for i8` | `dev.rjc.rust.primitive.I8` |  |
 | `impl core::cmp::PartialEq for isize` | `dev.rjc.rust.primitive.ISize` |  |
+| `impl core::cmp::PartialEq for std::backtrace::BacktraceStatus` | `dev.rjc.rust.std.backtrace.BacktraceStatus` |  |
 | `impl core::cmp::PartialEq for std::collections::HashMap<K, V, S, A>` | `dev.rjc.rust.std.collections.HashMap` |  |
 | `impl core::cmp::PartialEq for std::collections::HashSet<T, S, A>` | `dev.rjc.rust.std.collections.HashSet` |  |
 | `impl core::cmp::PartialEq for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
@@ -10953,6 +10962,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Debug for core::fmt::Error` | `dev.rjc.rust.core.fmt.FmtError` |  |
 | `impl core::fmt::Debug for core::fmt::FromFn<F>` | `dev.rjc.rust.core.fmt.FmtFromFn` |  |
 | `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `impl core::fmt::Debug for std::backtrace::Backtrace` | `dev.rjc.rust.std.backtrace.Backtrace` |  |
+| `impl core::fmt::Debug for std::backtrace::BacktraceStatus` | `dev.rjc.rust.std.backtrace.BacktraceStatus` |  |
 | `impl core::fmt::Debug for std::io::ErrorKind` | `dev.rjc.rust.std.io.ErrorKind` |  |
 | `impl core::fmt::Debug for std::process::Child` | `dev.rjc.rust.std.process.Child` |  |
 | `impl core::fmt::Debug for std::process::ChildStderr` | `dev.rjc.rust.std.process.ChildStderr` |  |
@@ -10987,6 +10998,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::fmt::Display for core::panic::Location<'_>` | `dev.rjc.rust.core.panic.Location` |  |
 | `impl core::fmt::Display for core::pin::Pin<Ptr>` | `dev.rjc.rust.core.pin.Pin` |  |
 | `impl core::fmt::Display for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `impl core::fmt::Display for std::backtrace::Backtrace` | `dev.rjc.rust.std.backtrace.Backtrace` |  |
 | `impl core::fmt::Display for std::env::JoinPathsError` | `dev.rjc.rust.std.env.JoinPathsError` |  |
 | `impl core::fmt::Display for std::env::VarError` | `dev.rjc.rust.std.env.VarError` |  |
 | `impl core::fmt::Display for std::fs::TryLockError` | `dev.rjc.rust.std.fs.FileTryLockError` |  |
@@ -14597,6 +14609,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceMutU64.windows` | part: &mut [u64]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceMutU8.windows` | part: &mut [u8]; adapted: the iterator is generic over the view class it yields, not the element type |
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceMutUSize.windows` | part: &mut [usize]; adapted: the iterator is generic over the view class it yields, not the element type |
+| `std::backtrace::Backtrace` | `dev.rjc.rust.std.backtrace.Backtrace` |  |
+| `std::backtrace::Backtrace::capture` | `dev.rjc.rust.std.backtrace.Backtrace.capture` | adapted: the frames are those of the Java stack |
+| `std::backtrace::Backtrace::disabled` | `dev.rjc.rust.std.backtrace.Backtrace.disabled` |  |
+| `std::backtrace::Backtrace::force_capture` | `dev.rjc.rust.std.backtrace.Backtrace.forceCapture` | adapted: the frames are those of the Java stack |
+| `std::backtrace::Backtrace::status` | `dev.rjc.rust.std.backtrace.Backtrace.status` |  |
+| `std::backtrace::BacktraceStatus` | `dev.rjc.rust.std.backtrace.BacktraceStatus` |  |
+| `std::backtrace::BacktraceStatus::Captured` | `dev.rjc.rust.std.backtrace.BacktraceStatus.Captured` |  |
+| `std::backtrace::BacktraceStatus::Disabled` | `dev.rjc.rust.std.backtrace.BacktraceStatus.Disabled` |  |
+| `std::backtrace::BacktraceStatus::Unsupported` | `dev.rjc.rust.std.backtrace.BacktraceStatus.Unsupported` |  |
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.HashMap` |  |
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.hash_map.HashMapI16` | part: HashMap<i16> |
 | `std::collections::HashMap` | `dev.rjc.rust.std.collections.hash_map.HashMapI32` | part: HashMap<i32> |
@@ -15366,6 +15387,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::env::consts::FAMILY` | `dev.rjc.rust.std.env.Env.FAMILY` |  |
 | `std::env::consts::OS` | `dev.rjc.rust.std.env.Env.OS` |  |
 | `std::env::current_dir` | `dev.rjc.rust.std.env.Env.currentDir` |  |
+| `std::env::current_exe` | `dev.rjc.rust.std.env.Env.currentExe` | adapted: the program is the JVM's, java with its path; Java 8 does not tell it, and then it is an error |
 | `std::env::home_dir` | `dev.rjc.rust.std.env.Env.homeDir` |  |
 | `std::env::join_paths` | `dev.rjc.rust.std.env.Env.joinPaths` | adapted: an item is a Path, PathBuf, OsStr, OsString, RustString or String, which are AsRef<OsStr> in Rust |
 | `std::env::split_paths` | `dev.rjc.rust.std.env.Env.splitPaths` | adapted: Rust takes every type that is AsRef<OsStr>: a String or an OsStr here |
@@ -20254,6 +20276,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU64.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceU8.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.slice.SliceUSize.eq` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.backtrace.BacktraceStatus.eq` | `boolean(BacktraceStatus)` | `boolean(BacktraceStatus)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.HashMap.eq` | `boolean(HashMap<K, V, S>)` | `boolean(HashMap<K,V>)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.HashSet.eq` | `boolean(HashSet<T, S>)` | `boolean(HashSet<T>)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.eq` | `boolean(HashMapI16)` | `boolean(HashMapI16<V>)` | differs, stated |
@@ -20486,6 +20509,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceU64.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU64)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceU8.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceU8)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.slice.SliceUSize.ne` | `no rule: slice of U: only slices of primitives have a rule` | `boolean(SliceUSize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.backtrace.BacktraceStatus.ne` | `boolean(BacktraceStatus)` | `boolean(BacktraceStatus)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.HashMap.ne` | `boolean(HashMap<K, V, S>)` | `boolean(HashMap<K,V>)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.HashSet.ne` | `boolean(HashSet<T, S>)` | `boolean(HashSet<T>)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.ne` | `boolean(HashMapI16)` | `boolean(HashMapI16<V>)` | differs, stated |
@@ -21607,6 +21631,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::ffi::CStr::to_bytes_with_nul` | `dev.rjc.rust.core.ffi.CStr.toBytesWithNul` | `SliceU8()` | `SliceU8()` | same |
 | `core::ffi::CStr::to_str` | `dev.rjc.rust.core.ffi.CStr.toStr` | `Result<String, Utf8Error>()` | `Result<String,Utf8Error>()` | same |
 | `core::fmt::Debug::fmt` | `dev.rjc.rust.core.fmt.Debug.debug` | `Result<Tuple0, FmtError>(Formatter)` | `Result<Tuple0,FmtError>(Formatter)` | same |
+| `core::fmt::Debug::fmt` | `dev.rjc.rust.std.backtrace.Backtrace.debug` | `Result<Tuple0, FmtError>(Formatter)` | `Result<Tuple0,FmtError>(Formatter)` | same |
+| `core::fmt::Debug::fmt` | `dev.rjc.rust.std.backtrace.BacktraceStatus.debug` | `Result<Tuple0, FmtError>(Formatter)` | `Result<Tuple0,FmtError>(Formatter)` | same |
 | `core::fmt::DebugList::entries` | `dev.rjc.rust.core.fmt.DebugList.entries` | `DebugList(IntoIterator<D, I>)` | `DebugList(IntoIterator<D,I>)` | same |
 | `core::fmt::DebugList::entry` | `dev.rjc.rust.core.fmt.DebugList.entry` | `no rule: dyn fmt::Debug: trait object` | `DebugList(Object)` | differs, stated |
 | `core::fmt::DebugList::finish` | `dev.rjc.rust.core.fmt.DebugList.finish` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
@@ -21628,6 +21654,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::fmt::DebugTuple::finish` | `dev.rjc.rust.core.fmt.DebugTuple.finish` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
 | `core::fmt::DebugTuple::finish_non_exhaustive` | `dev.rjc.rust.core.fmt.DebugTuple.finishNonExhaustive` | `Result<Tuple0, FmtError>()` | `Result<Tuple0,FmtError>()` | same |
 | `core::fmt::Display::fmt` | `dev.rjc.rust.core.fmt.Display.display` | `Result<Tuple0, FmtError>(Formatter)` | `Result<Tuple0,FmtError>(Formatter)` | same |
+| `core::fmt::Display::fmt` | `dev.rjc.rust.std.backtrace.Backtrace.display` | `Result<Tuple0, FmtError>(Formatter)` | `Result<Tuple0,FmtError>(Formatter)` | same |
 | `core::fmt::Formatter::align` | `dev.rjc.rust.core.fmt.Formatter.align` | `Option<Alignment>()` | `Option<Alignment>()` | same |
 | `core::fmt::Formatter::alternate` | `dev.rjc.rust.core.fmt.Formatter.alternate` | `boolean()` | `boolean()` | same |
 | `core::fmt::Formatter::debug_list` | `dev.rjc.rust.core.fmt.Formatter.debugList` | `DebugList()` | `DebugList()` | same |
@@ -27639,6 +27666,10 @@ the method or its class; an unstated difference fails the gate.
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceU64.windows` | `Windows<Long>(long)` | `Windows<SliceU64>(long)` | differs, stated |
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceU8.windows` | `Windows<Byte>(long)` | `Windows<SliceU8>(long)` | differs, stated |
 | `slice::windows` | `dev.rjc.rust.primitive.slice.SliceUSize.windows` | `Windows<Long>(long)` | `Windows<SliceUSize>(long)` | differs, stated |
+| `std::backtrace::Backtrace::capture` | `dev.rjc.rust.std.backtrace.Backtrace.capture` | `Backtrace()` | `Backtrace()` | same |
+| `std::backtrace::Backtrace::disabled` | `dev.rjc.rust.std.backtrace.Backtrace.disabled` | `Backtrace()` | `Backtrace()` | same |
+| `std::backtrace::Backtrace::force_capture` | `dev.rjc.rust.std.backtrace.Backtrace.forceCapture` | `Backtrace()` | `Backtrace()` | same |
+| `std::backtrace::Backtrace::status` | `dev.rjc.rust.std.backtrace.Backtrace.status` | `BacktraceStatus()` | `BacktraceStatus()` | same |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.HashMap.capacity` | `long()` | `long()` | same |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI16.capacity` | `long()` | `long()` | same |
 | `std::collections::HashMap::capacity` | `dev.rjc.rust.std.collections.hash_map.HashMapI32.capacity` | `long()` | `long()` | same |
@@ -28349,6 +28380,7 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::hash_map::VacantEntry::into_key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `std::collections::hash_map::VacantEntry::key` | `dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry.key` | `K()` | `K()` | same |
 | `std::env::current_dir` | `dev.rjc.rust.std.env.Env.currentDir` | `Result<PathBuf, IoError>()` | `Result<PathBuf,IoError>()` | same |
+| `std::env::current_exe` | `dev.rjc.rust.std.env.Env.currentExe` | `Result<PathBuf, IoError>()` | `Result<PathBuf,IoError>()` | same |
 | `std::env::home_dir` | `dev.rjc.rust.std.env.Env.homeDir` | `Option<PathBuf>()` | `Option<PathBuf>()` | same |
 | `std::env::join_paths` | `dev.rjc.rust.std.env.Env.joinPaths` | `Result<OsString, JoinPathsError>(IntoIterator<T, I>)` | `Result<OsString,JoinPathsError>(IntoIterator<T,S>)` | differs, stated |
 | `std::env::split_paths` | `dev.rjc.rust.std.env.Env.splitPaths` | `SplitPaths(T)` | `SplitPaths(String)` | differs, stated |
@@ -29686,7 +29718,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1799 exactly and 3700 with notes; 14399 have no translation yet.
+Of 19898 function rows, the rules in `tools/rust_signature.py` translate 1803 exactly and 3700 with notes; 14395 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

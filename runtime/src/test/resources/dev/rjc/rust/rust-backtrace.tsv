@@ -1,0 +1,5 @@
+std::backtrace::Backtrace::disabled	its texts	disabled backtrace <disabled> Disabled
+core::cmp::PartialEq::eq	statuses	true false true
+std::backtrace::Backtrace::force_capture	frames	Captured true
+std::backtrace::Backtrace::capture	as the environment asks	true
+std::backtrace::Backtrace::status	of each	Disabled Captured

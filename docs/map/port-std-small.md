@@ -26,16 +26,16 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## std::backtrace
 
-0 done, 4 open, 0 unsafe (need proof), 1 unstable, 0 deprecated.
+4 done, 0 open, 0 unsafe (need proof), 1 unstable, 0 deprecated.
 
-- B03 a Java class for a Rust type: 4 open here
 
-### `std::backtrace::Backtrace` — 0 done, 4 open, 0 unsafe
+### `std::backtrace::Backtrace` — 4 done, 0 open, 0 unsafe
 
-- [ ] C m B03 `capture() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
-- [ ] C m B03 `disabled() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
-- [ ] C m B03 P02 `force_capture() -> Backtrace` — Backtrace: no Java class is tagged for this Rust type
-- [ ] C m B03 `status(&self) -> BacktraceStatus` — BacktraceStatus: no Java class is tagged for this Rust type
+- [x] 4: capture disabled force_capture status
+- [~] J `capture` JVM only: no native form yet
+- [~] J `disabled` JVM only: no native form yet
+- [~] J `force_capture` JVM only: no native form yet
+- [~] J `status` JVM only: no native form yet
 - [-] unst 1: frames
 
 ## std::collections
@@ -86,19 +86,18 @@ Marks: see [INDEX](INDEX.md#marks).
 
 ## std::env
 
-9 done, 4 open, 2 unsafe (need proof), 0 unstable, 0 deprecated.
+10 done, 3 open, 2 unsafe (need proof), 0 unstable, 0 deprecated.
 
-- G generator rule only: 2 open here
 - B03 a Java class for a Rust type: 2 open here
 - B01 unsafe functions: verified safety conditions: 2 open here
+- G generator rule only: 1 open here
 
-### `std::env` — 9 done, 4 open, 2 unsafe
+### `std::env` — 10 done, 3 open, 2 unsafe
 
-- [x] 9: current_dir home_dir join_paths split_paths temp_dir var var_os vars vars_os
-- [ ] G s P02 `current_exe() -> std::io::Result<crate::path::PathBuf>` — port: env
+- [x] 10: current_dir current_exe home_dir join_paths split_paths temp_dir var var_os vars vars_os
 - [ ] G s P02 `set_current_dir(path: P) -> std::io::Result<()>` — port, generic bound: AsRef
-- [ ] C m B03 `args() -> Args` — Args: no Java class is tagged for this Rust type
-- [ ] C m B03 `args_os() -> ArgsOs` — ArgsOs: no Java class is tagged for this Rust type
+- [ ] C m B03 `args() -> Args` — Args: no Java class is tagged for this Rust type ! no JVM form (D-2026-12-21-18): Rust gives the JVM's command line, which Java does not tell (Windows: ProcessHandle has no arguments; sun.java.command loses quotes). Take main's args.
+- [ ] C m B03 `args_os() -> ArgsOs` — ArgsOs: no Java class is tagged for this Rust type ! no JVM form, as std::env::args (D-2026-12-21-18).
 - [?] U l B01 2: remove_var set_var
 
 ## std::error

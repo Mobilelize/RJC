@@ -4,22 +4,26 @@ package dev.rjc.rust.std.env;
 import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.core.slice.Windows;
 import dev.rjc.rust.std.ffi.OsStr;
 import dev.rjc.rust.std.ffi.OsString;
+import dev.rjc.rust.std.io.ErrorKind;
 import dev.rjc.rust.std.io.IoError;
 import dev.rjc.rust.std.path.PathBuf;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.AbsolutePath;
 import dev.rjc.runtime.support.OsText;
+import dev.rjc.runtime.support.process.Launch;
 import dev.rjc.upstream.Rust;
 
 /**
  * The functions and constants of Rust's module {@code std::env}. The environment is as it was when the JVM started, and so is the
  * current directory, as Java has them.
  *
- * <p>{@code args} and {@code current_exe} have no form: a method does not know what its program was started with; take the
- * arguments from {@code main}. {@code set_current_dir} has none because Java's files would not follow it, and
+ * <p>{@code args} and {@code args_os} have no form: Rust's are the JVM's command line, which Java does not tell (on Windows
+ * {@code ProcessHandle} gives no arguments, and {@code sun.java.command} loses quotes); take the arguments from {@code main}.
+ * {@code current_exe} is the JVM's program, {@code java}. {@code set_current_dir} has none because Java's files would not follow it, and
  * {@code set_var} and {@code remove_var} are unsafe in Rust.
  */
 public final class Env {
@@ -154,6 +158,16 @@ public final class Env {
     @Rust(value = "std::env::current_dir")
     public static Result<PathBuf, IoError> currentDir() {
         return Result.ok(PathBuf.from(AbsolutePath.currentDirectory()));
+    }
+
+    /**
+     * {@code std::env::current_exe}.
+     * <p>the program is the JVM's, java with its path; Java 8 does not tell it, and then it is an error.
+     */
+    @Rust(value = "std::env::current_exe", adapted = "the program is the JVM's, java with its path; Java 8 does not tell it, and then it is an error")
+    public static Result<PathBuf, IoError> currentExe() {
+        var program = Launch.program();
+        return program.isPresent() ? Result.ok(PathBuf.from(program.get())) : Result.err(new IoError(ErrorKind.Unsupported, "the JVM does not tell which program it runs"));
     }
 
     /**

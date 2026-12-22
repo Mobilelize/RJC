@@ -6,6 +6,7 @@ import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.std.env.Env;
 import dev.rjc.rust.std.env.SplitPaths;
 import dev.rjc.rust.std.env.VarError;
+import dev.rjc.rust.std.io.ErrorKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.rjc.rust.core.option.Option;
@@ -24,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * in Rust's Debug form. Generated from a case table (tools/generators/generate_cases.py).
  */
 class RustEnvTest {
-    static final int FUNCTIONS = 8;
+    static final int FUNCTIONS = 9;
 
     @Test void everyCaseAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -44,7 +45,7 @@ class RustEnvTest {
             }
         }
         assertEquals(FUNCTIONS, seen.size());
-        assertEquals(45, cases);
+        assertEquals(46, cases);
     }
 
     private static <T> Place<T> cell(T value) {
@@ -124,6 +125,7 @@ class RustEnvTest {
             case "std::env::current_dir|a directory" -> guard(() -> { var d = Env.currentDir().unwrap().asPath(); return d.isAbsolute() + " " + d.isDir(); });
             case "std::env::home_dir|a directory" -> guard(() -> { var d = Env.homeDir().unwrap().asPath(); return d.isAbsolute() + " " + d.isDir(); });
             case "std::env::temp_dir|a directory" -> guard(() -> { var d = Env.tempDir().asPath(); return d.isAbsolute() + " " + d.isDir(); });
+            case "std::env::current_exe|Windows a program" -> guard(() -> { var r = Env.currentExe(); if (r.isErr() && System.getProperty("java.specification.version").equals("1.8")) return r.unwrapErr().kind() == ErrorKind.Unsupported ? "true true true" : "not unsupported"; var p = r.unwrap().asPath(); return p.isAbsolute() + " " + p.isFile() + " " + p.toString().endsWith(".exe"); });
             case "std::env::temp_dir|Windows the end" -> guard(() -> { return String.valueOf(Env.tempDir().toString().endsWith("\\")); });
             case "std::env::var_os|Windows constants" -> guard(() -> { return String.join(" ", Env.FAMILY, Env.OS, Env.DLL_PREFIX, Env.DLL_SUFFIX, Env.DLL_EXTENSION, Env.EXE_SUFFIX, Env.EXE_EXTENSION); });
             default -> throw new AssertionError("no generated case for " + key);

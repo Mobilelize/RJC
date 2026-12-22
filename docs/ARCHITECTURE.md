@@ -333,6 +333,37 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-18 — `Backtrace`, `current_exe`; `args` stays without a JVM form
+
+- **`dev.rjc.rust.std.backtrace.Backtrace`, `BacktraceStatus`** (`tools/generators/generate_backtrace.py`): `capture`, `force_capture`, `disabled`,
+  `status`, Debug and Display; `eq`/`ne` and Debug of the status. `capture` follows Rust's rule (std/src/backtrace.rs 253): `RUST_LIB_BACKTRACE`, else
+  `RUST_BACKTRACE`, set and not `"0"`, read once for the process. A captured one holds the frames of the Java stack from the caller of the capture on, as
+  Rust's starts after its own frame; Display prints them in Rust's short layout (`   0: Class.method` / `             at File.java:3`), Debug as Rust's
+  list of `{ fn: .., file: .., line: .. }`. The texts of a disabled one are Rust's. Rust leaves the text of frames to the platform, so a JVM's frames are a
+  form of it, not a copy. `Unsupported` never happens on the JVM; `frames` is unstable. JVM only (no native form yet, in native-exclusions).
+- **`Env.currentExe`:** the JVM's program (`java` with its path), which Rust's `current_exe` in this process also is. Java 9 and later tell it
+  (`ProcessHandle.Info.command`, asked through the interface: the class of the info is not public, a first try failed on that); Java 8 does not, and
+  then it is an `io::Error` of kind `Unsupported`, which Rust's type allows. Helper `Launch.program`.
+- **`args`, `args_os`: no JVM form, now written down** (map note and the class comment of `Env`). Rust's are the command line of the process, which is
+  the JVM's. Java does not tell it: on Windows `ProcessHandle.Info.arguments` and `commandLine` are empty (tried on Java 25), and
+  `sun.java.command` joins the arguments with spaces, so `"a b" c` and `a b c` look the same. A Java program takes `main`'s arguments.
+- **Tests:** 5 cases against rustc for Backtrace (also on Java 8, 11 and 17), one for `current_exe` (on Java 8 it checks the error kind).
+
+### D-2026-12-21-17 — A waiting picture is withdrawn for a newer one
+
+- **`task.withdraw()`**, for skippable work only (must-work fails: it runs): a task that waits in the queue for a thread is cancelled ("withdrawn for a newer
+  one") and everything lent is back at once, so the lender writes a newer copy and offers it with the same memory. False, and nothing changes, if a thread has
+  it, it ended, it waits for tasks before it, or others come after it. One step under the lock: a thread cannot begin it in between.
+- **Measured** (`Frames`, fifth way `Tasks newest`, 120 frames, three processes, quiet machine): with the queue full of other work, 18 pictures a run were
+  withdrawn, and the mean age of the shown picture fell from 2.55 to 2.40 frames, the same in all three runs. The oldest stayed 8 frames: then the drawing
+  was refused (the reserve), not waiting, so there was nothing to withdraw. With a slow drawing nothing was withdrawn: it runs. Frame time unchanged.
+- **Limits:** work named in `onFinished` for a withdrawn task runs too, and finds its memory already taken back. A small gain in this scene; it grows with the
+  time a drawing waits for the thread.
+- **Fixed:** the comment of `cancel` stood above `onFinished` since step 4b. **Tests:** `TaskSkippableTest` (three cases); two of them hung once when a check
+  failed before their latch was opened, so the latch is now opened in `finally` (`whileBusy`).
+- **`Frames`:** the copy of only the visible sparks runs with `views <frames>` now; the default fifth way is `Tasks newest`. Raw output:
+  `frames-newest-java25.txt`.
+
 ### D-2026-12-21-16 — Negative result: copying only the sparks in view costs the frame more
 
 The idea: the drawing needs only the sparks it shows, so copy only those. Measured, it is slower on the frame's thread in every case tried; the full copy stays.
@@ -343,13 +374,18 @@ The idea: the drawing needs only the sparks it shows, so copy only those. Measur
 - **The kernels alone** (`Frames kernels`, 1,000,000 sparks spread over a second of steps, median of 100): copy of all 0.8-1.2 ms; copy of those in view
   with an int test and a branch 4.3-6.9 ms; with a float test and no branch (`copySeenFlat`) 1.8-3.3 ms, for 100%, 88% and 20% in view. Even with no spark
   in view, testing them took 1.7 ms against 0.7 for copying all.
-- **Why (hypothesis, not checked against hand-written Rust):** the full copy is a straight loop that is bound by memory; one that keeps only some of the
+- **Why (hypothesis):** the full copy is a straight loop that is bound by memory; one that keeps only some of the
   sparks writes at a place that depends on the sparks before, which stops vectorization, and needs a bounds check for each write. A test that is not
   predictable (13-88% in view) adds wrong guesses of the branch.
 - **Where it does help:** the drawing on the other thread has less to do (3.4-3.9 ms against 5.8-6.3 at half the width). That thread was not the limit here.
 - **Measured on a busy machine** (IntelliJ used 23-96% of the processor in these runs): absolute times are too high, but the ways take turns in one process
   and the ratio was the same in all five processes and both kernel runs. Raw output: `frames-seen-java25.txt`.
-- **Pending:** the same filter in hand-written Rust, to see whether RJC's code or the loop itself is the cost.
+- **Checked against hand-written Rust** (`benchmarks/current/demo/bench/cull.rs`, RJC's rustc flags, quiet machine; `cull-rust-java25.txt`): Rust copies
+  all in 0.57-0.68 ms and the filters take 1.2-5.2 ms, also written as an iterator with `filter` and no index (1.2-5.2 ms). RJC's kernels in the same
+  minutes: 0.54-0.65, 1.7-4.2 with a branch, 1.09-1.19 without. So the loop itself is the cost, not RJC's code; RJC's branch-free kernel was as fast as the
+  best Rust one or faster. Inside a frame the filter does not pay for this scene.
+- **Noise seen:** one Rust run took twice as long for all four kernels (the x86-64-v3 build at first, then the baseline build); the next runs did not. A
+  state of the machine, not of the build. The Java numbers of the first runs (busy machine) were about 1.5-2 times the quiet ones.
 
 ### D-2026-12-21-15 — Work that must happen goes first in the queue
 

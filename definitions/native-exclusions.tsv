@@ -103,6 +103,7 @@ core::cmp::Ord::min	Pin	min	no native form yet
 core::cmp::PartialEq::eq	AccessError	eq	a thread-local value belongs to the JVM's thread
 core::cmp::PartialEq::eq	BTreeMap	eq	no native form yet
 core::cmp::PartialEq::eq	BTreeSet	eq	no native form yet
+core::cmp::PartialEq::eq	BacktraceStatus	eq	no native form yet
 core::cmp::PartialEq::eq	ExitCode	eq	the program that ends with the code is the JVM
 core::cmp::PartialEq::eq	HashMap	eq	no native form yet
 core::cmp::PartialEq::eq	HashSet	eq	no native form yet
@@ -118,6 +119,7 @@ core::cmp::PartialEq::eq	WaitTimeoutResult	eq	native code starts no threads and 
 core::cmp::PartialEq::ne	AccessError	ne	a thread-local value belongs to the JVM's thread
 core::cmp::PartialEq::ne	BTreeMap	ne	no native form yet
 core::cmp::PartialEq::ne	BTreeSet	ne	no native form yet
+core::cmp::PartialEq::ne	BacktraceStatus	ne	no native form yet
 core::cmp::PartialEq::ne	ExitCode	ne	the program that ends with the code is the JVM
 core::cmp::PartialEq::ne	HashMap	ne	no native form yet
 core::cmp::PartialEq::ne	HashSet	ne	no native form yet
@@ -160,7 +162,10 @@ core::default::Default::default	ExitCode	default_	the program that ends with the
 core::default::Default::default	HashMap	default_	no native form yet
 core::default::Default::default	HashSet	default_	no native form yet
 core::error::Error::source	IoError	source	a Rust error has no Object form in native code; take the error out by its class with downcast
+core::fmt::Debug::fmt	Backtrace	debug	no native form yet
+core::fmt::Debug::fmt	BacktraceStatus	debug	no native form yet
 core::fmt::Debug::fmt	Debug	debug	no native form yet
+core::fmt::Display::fmt	Backtrace	display	no native form yet
 core::fmt::Display::fmt	Display	display	no native form yet
 core::fmt::Formatter::write_fmt	Formatter	writeFmt	no native form yet
 core::fmt::Write::write_char	FmtWrite	writeChar	no native form yet
@@ -219,6 +224,11 @@ core::task::Waker::noop	Waker	noop	no native form yet
 core::task::Waker::wake	Waker	wake	no native form yet
 core::task::Waker::wake_by_ref	Waker	wakeByRef	no native form yet
 core::task::Waker::will_wake	Waker	willWake	no native form yet
+std::backtrace::Backtrace::capture	Backtrace	capture	no native form yet
+std::backtrace::Backtrace::disabled	Backtrace	disabled	no native form yet
+std::backtrace::Backtrace::force_capture	Backtrace	forceCapture	no native form yet
+std::backtrace::Backtrace::status	Backtrace	status	no native form yet
+std::backtrace::BacktraceStatus::Disabled	BacktraceStatus	Rust	no native form yet
 std::collections::HashMap::capacity	HashMap	capacity	no native form yet
 std::collections::HashMap::clear	HashMap	clear	no native form yet
 std::collections::HashMap::contains_key	HashMap	containsKey	no native form yet

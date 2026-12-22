@@ -45,9 +45,14 @@ bytes of a spark), made on the frame's thread; when the last drawing is still ou
 
 Raw output: `frames-copy-java25.txt`.
 
+**The newest picture** (D-2026-12-21-17): withdrawing a waiting drawing for one of the newest frame lowered the mean age of the shown picture from 2.55 to
+2.40 frames with the queue full (18 withdrawn a run, three of three processes); the oldest stayed 8. No change with a slow drawing, which runs. Raw output:
+`frames-newest-java25.txt`.
+
 **Only the sparks in view** (D-2026-12-21-16), negative: copying only the visible sparks took the frame 2-3 times as long as copying all of them, at 100%,
 85% and 13% in view; the kernels alone 1.8-6.9 ms against 0.8-1.2 at 1,000,000. Measured while another program used the processor; the ratio held in all
-runs. Raw output: `frames-seen-java25.txt`.
+runs. Raw output: `frames-seen-java25.txt`. Hand-written Rust on a quiet machine is the same: copy of all 0.57-0.68 ms, filters 1.2-5.2 ms;
+RJC 0.54-0.65 and 1.09-4.2 (`cull-rust-java25.txt`, source `benchmarks/current/demo/bench/cull.rs`).
 
 **A reserve for must-work** (D-2026-12-21-14): the copying way with `Tasks(1, 2, 1)`. With the queue full, all 6 of 6 pieces of other work were accepted in
 three of three processes (lent way without reserve: 4 of 6); pictures not drawn 21 against 8-9, mean age 2.55 frames against 1.80. Frame time unchanged
