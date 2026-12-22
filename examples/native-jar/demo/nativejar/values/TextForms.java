@@ -108,4 +108,14 @@ public final class TextForms {
     public static long index(String text, long from) {
         return Str.len(Str.index(text, new Tuple2<>(Bound.included(from), Bound.unbounded())));
     }
+
+    /** Java's own String methods in native code: lengths, indexes and the order in UTF-16 units, and Java's hash. */
+    public static long javaString(String text, String other) {
+        long result = text.length() * 1000L + other.length();
+        result = result * 7 + (text.isEmpty() ? 1 : 0) + (text.startsWith(other) ? 2 : 0) + (text.endsWith(other) ? 4 : 0);
+        result = result * 1009 + text.indexOf(other) + 1;
+        result = result * 31 + Integer.signum(text.compareTo(other)) + 1;
+        result = result * 1013 + Math.abs(text.compareTo(other) % 1000);
+        return result * 31 + text.hashCode() + "😀é".length() + "abc".hashCode();
+    }
 }

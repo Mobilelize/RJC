@@ -333,6 +333,23 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-21 — Methods of Java's String in native code
+
+Java's own `String` is a borrowed `&str` in native code (valid UTF-8). Seven of its methods now have Rust forms, as rows of the
+compiler's table (`JAVA_STRING` in `tools/generate_families.py`), with Java's results:
+
+- `length`, `indexOf(String)` and `compareTo(String)` count UTF-16 units, as Java does: `"😀é".length()` is 3. `compareTo` gives Java's
+  number (the difference of the first differing units, else of the lengths), not only its sign.
+- `hashCode` is Java's (`31 * h + unit` over the UTF-16 units, wrapping), so a hash computed natively equals the JVM's.
+- `isEmpty`, `startsWith(String)`, `endsWith(String)`: the same on UTF-8 as on UTF-16 for a valid text.
+- None of them can fail. `length` and `indexOf` walk the text (O(n)) where Java reads a stored length; a hot loop that asks often
+  should keep the value in a local. Not measured.
+- **Tests:** `values/TextForms.javaString` over every pair of the example's texts (empty, ASCII, accents, 😀, CJK, Greek), against
+  plain Java on every boundary.
+- **Limits:** `charAt` and `substring` are left: Java throws `StringIndexOutOfBoundsException`, which native code has no fault for
+  yet (its index fault is the array's). `equals(Object)`, `contains(CharSequence)` and the other methods that take an Object or a
+  CharSequence have no native argument type.
+
 ### D-2026-12-21-20 — Limits polished: six small compiler gaps closed
 
 Map items C02, C06, C08, C09, C10, C12 (the small ones of [compiler](map/compiler.md)):
@@ -361,7 +378,7 @@ Map items C02, C06, C08, C09, C10, C12 (the small ones of [compiler](map/compile
   `PartialOrd` bounds (`isSortedByKey`) still take floats. Native maps have integer keys by class, so no map type needed a check.
 - **Tests:** examples `Atomics`, `HeapTop`, `Printing`, `MadeArrays` against plain Java on every boundary; `NativeSemanticCoverageTest`
   `#floatKeysOfOrderedFunctionsAreRefusedWithAReason`, `#staticFieldsOfNativeClassesAreConstants`; `RustFmtTest` with the new cases.
-- **Limits:** `String.length()` has no native form (found on the way); `path(n)[i].at()` needs a local; a static field of a native
+- **Limits:** `String.length()` had no native form (found on the way; done in D-2026-12-21-21); `path(n)[i].at()` needs a local; a static field of a native
   object class or a record is as before.
 
 ### D-2026-12-21-19 — Arrays of any length, arrays of records, arrays as results

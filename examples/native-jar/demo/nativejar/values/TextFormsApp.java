@@ -10,6 +10,8 @@ public final class TextFormsApp {
             System.out.println(TextForms.settings(text) + " " + TextForms.words(text, 3) + " " + TextForms.chars(text) + " " + TextForms.counted(text)
                     + " " + TextForms.patterns(text, ',') + " " + TextForms.patterns(text, 0xE9));
             System.out.println(escaped(TextForms.changed(text, "a", "é!")) + " " + escaped(TextForms.changed(text, "", "-")));
+            for (String other : texts) System.out.print(TextForms.javaString(text, other) + " ");
+            System.out.println(TextForms.javaString(text, "b😀") + " " + TextForms.javaString(text, "aa"));
             for (long at = 0; at < 6; at++) {
                 System.out.println(escaped(TextForms.cut(text, at, 8)) + " " + index(text, at));
             }

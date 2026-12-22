@@ -15,7 +15,7 @@ Written by hand. The rounds I would do next, in order, with the map codes they c
 5. [ ] F03..F06 m Run the CI workflow for Linux and macOS (needs the user's OK to push) ([platforms](platforms.md)).
 6. [~] S10 m First benchmark family: collections native vs Java, done 2026-12-21 ([speed](speed.md)). Next S18, what it showed (hasher and VecDeque done; left: small blocks, boxed keys); then S11 iterators, S12 text.
 7. [x] C01 m Arrays of records and arrays as results (D-2026-12-21-19) ([compiler](compiler.md)). Left in C01: arrays of arrays, arrays as object fields.
-8. [~] L  m A polish round over [limits](limits.md): C02, C06, C08, C09, C10, C12 done (D-2026-12-21-20). Next: the decision limits in [limits](limits.md), cheapest first.
+8. [~] L  m A polish round over [limits](limits.md): C02, C06, C08, C09, C10, C12 done (D-2026-12-21-20); String methods (D-2026-12-21-21). Next: the decision limits in [limits](limits.md), cheapest first.
 9. [ ] B02 l Raw pointers: decide the Java form (an opaque handle) with the user, then the as_ptr/from_raw pairs.
 10. [ ] B01 l Unsafe functions: only where Rust offers no safe form and a proof is practical.
 

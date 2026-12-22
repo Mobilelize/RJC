@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Java's String in native code (2026-12-21)
+
+`length`, `isEmpty`, `startsWith`, `endsWith`, `indexOf`, `compareTo`, `hashCode` of `java.lang.String` run natively with Java's results (UTF-16 counts, Java's hash). D-2026-12-21-21.
+
 ### Small compiler gaps closed (2026-12-21)
 
 Lambdas that drop a value, a heap's top taken and the heap read in one expression, widths from values in format texts, elements of unnamed arrays, constant static fields, and an RJC message for float keys of Ord functions. D-2026-12-21-20.

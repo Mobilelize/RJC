@@ -3811,6 +3811,31 @@ public record Tuple{length}<{', '.join(letters)}>({components}) {{}}
 """
 
 
+# Java's own String in native code is a borrowed str (valid UTF-8). These methods of java.lang.String keep Java's results: lengths,
+# indexes and the order count UTF-16 units, as Java does; the hash is Java's over those units. They cannot fail.
+JAVA_STRING = (
+    ("length", 0, "i32", "a0.chars().map(char::len_utf16).sum::<usize>() as i32"),
+    ("isEmpty", 0, "bool", "a0.is_empty()"),
+    ("startsWith", 1, "bool", "a0.starts_with(a1)"),
+    ("endsWith", 1, "bool", "a0.ends_with(a1)"),
+    ("indexOf", 1, "i32", "match a0.find(a1) { Some(at) => a0[..at].chars().map(char::len_utf16).sum::<usize>() as i32, None => -1 }"),
+    ("compareTo", 1, "i32", "{ let (mut x, mut y) = (a0.encode_utf16(), a1.encode_utf16()); loop { match (x.next(), y.next()) { "
+                            "(Some(p), Some(q)) if p != q => break i32::from(p) - i32::from(q), (Some(_), Some(_)) => continue, "
+                            "(Some(_), None) => break 1 + x.count() as i32, (None, Some(_)) => break -1 - y.count() as i32, (None, None) => break 0 } } }"),
+    ("hashCode", 0, "i32", "a0.encode_utf16().fold(0_i32, |hash, unit| hash.wrapping_mul(31).wrapping_add(i32::from(unit)))"),
+)
+
+
+def java_string_rows():
+    """Rows of java.lang.String's methods (JAVA_STRING): the receiver and a String argument are &str."""
+    rows = []
+    for name, count, result, body in JAVA_STRING:
+        rust = "__rjc_string_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+        parameters = ["a0: &str"] + [f"a{index + 1}: &str" for index in range(count)]
+        rows.append(Row("java.lang.String", name, count, True, False, rust, wrapper(rust, [], parameters, result, body, False)))
+    return rows
+
+
 def extra_rows(items):
     """Table rows for what is not a Rust function: enum constants, variant constructors, tuple components."""
     rows = []
@@ -3827,6 +3852,7 @@ def extra_rows(items):
                         wrapper(rust, [], [f"a0: {identifier}"], "i32",
                                 f"match a0 {{ {arms}#[allow(unreachable_patterns)] _ => -1 }}", False)))
     rows.append(Row("dev.rjc.rust.Tuple0", "UNIT", -1, False, False, "__rjc_tuple0_unit", wrapper("__rjc_tuple0_unit", [], [], "()", "()", False)))
+    rows.extend(java_string_rows())
     # bool::then and Ordering::then_with call their closure only when Rust does.
     rows.append(Row("dev.rjc.rust.Bool", "then", 2, False, True, "__rjc_bool_then",
                     wrapper("__rjc_bool_then", ["T"], ["a0: bool", "a1: impl FnOnce() -> T"], "Option<T>", "a0.then(a1)", True)))
