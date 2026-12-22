@@ -102,6 +102,24 @@ validated and cannot relax the policy.
 See [Java–RJC interoperability](JAVA-NATIVE-INTEROP.md) for the boundary
 contracts and the staged design.
 
+### Profile-guided builds
+
+rustc can build the library with a profile of real runs: LLVM then lays out branches, inlines and unrolls by what happened. Three
+steps, with `llvm-profdata` from `rustup component add llvm-tools`:
+
+```text
+gradlew :compiler:packageNativeJar ... -PrjcProfileGenerate=build/profiles     # a training JAR
+java -jar build/rjc/App.jar <typical work>                                     # writes build/profiles/*.profraw
+llvm-profdata merge -o app.profdata build/profiles/*.profraw
+gradlew :compiler:packageNativeJar ... -PrjcProfileUse=app.profdata            # the JAR to ship
+```
+
+The packager options are `--profile-generate=<folder>` and `--profile-use=<file>`. The training JAR is for training only: its
+library counts and writes files. Guarantees are checked on the code without counters, as for any build; an optimized-stage
+guarantee is checked on the code built with the profile. A profile from older source is used where it still fits, and the
+result is the same either way, only the speed differs. Measured on the spark demo: 4 to 11 percent faster
+([benchmark](BENCHMARK-RESULTS.md#profile-guided-build-2026-12-22)).
+
 ### Slices of one length
 
 `@SameLength` names slice parameters that have the same number of elements:

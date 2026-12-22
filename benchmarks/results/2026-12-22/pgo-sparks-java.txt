@@ -1,0 +1,90 @@
+# python benchmarks/current/pgo_sparks.py <rustc 1.94.1> build/pgo 8 (packager options -PrjcProfileGenerate / -PrjcProfileUse)
+# 2 profiles; training: [[], ['bench', 'store', '1', '10000', '100000']]; measured: [['bench', 'store', '1', '10000', '100000', '1000000'], ['bench', 'store', '8', '100000', '1000000']]; same check output: replaced 11241, sum 60256.065294805914, lit 3938, colors -5510462667903334417
+plain  store 1 10000 15.5 us, replaced 0.65%
+plain  store 1 100000 174.9 us, replaced 0.64%
+plain  store 1 1000000 2531.6 us, replaced 0.56%
+plain  store 8 100000 127.1 us, replaced 0.64%
+plain  store 8 1000000 2706.0 us, replaced 0.56%
+guided store 1 10000 8.2 us, replaced 0.65%
+guided store 1 100000 83.7 us, replaced 0.64%
+guided store 1 1000000 1770.7 us, replaced 0.56%
+guided store 8 100000 94.9 us, replaced 0.64%
+guided store 8 1000000 1164.5 us, replaced 0.56%
+guided store 1 10000 7.6 us, replaced 0.65%
+guided store 1 100000 81.5 us, replaced 0.64%
+guided store 1 1000000 1651.5 us, replaced 0.56%
+guided store 8 100000 103.8 us, replaced 0.64%
+guided store 8 1000000 1194.3 us, replaced 0.56%
+plain  store 1 10000 8.4 us, replaced 0.65%
+plain  store 1 100000 83.9 us, replaced 0.64%
+plain  store 1 1000000 1878.6 us, replaced 0.56%
+plain  store 8 100000 109.4 us, replaced 0.64%
+plain  store 8 1000000 1387.5 us, replaced 0.56%
+plain  store 1 10000 8.0 us, replaced 0.65%
+plain  store 1 100000 82.9 us, replaced 0.64%
+plain  store 1 1000000 1733.3 us, replaced 0.56%
+plain  store 8 100000 112.6 us, replaced 0.64%
+plain  store 8 1000000 1367.3 us, replaced 0.56%
+guided store 1 10000 7.8 us, replaced 0.65%
+guided store 1 100000 76.6 us, replaced 0.64%
+guided store 1 1000000 1480.2 us, replaced 0.56%
+guided store 8 100000 101.9 us, replaced 0.64%
+guided store 8 1000000 1204.2 us, replaced 0.56%
+guided store 1 10000 8.0 us, replaced 0.65%
+guided store 1 100000 81.3 us, replaced 0.64%
+guided store 1 1000000 1511.9 us, replaced 0.56%
+guided store 8 100000 103.9 us, replaced 0.64%
+guided store 8 1000000 1282.2 us, replaced 0.56%
+plain  store 1 10000 8.9 us, replaced 0.65%
+plain  store 1 100000 85.3 us, replaced 0.64%
+plain  store 1 1000000 1877.0 us, replaced 0.56%
+plain  store 8 100000 110.2 us, replaced 0.64%
+plain  store 8 1000000 1256.0 us, replaced 0.56%
+plain  store 1 10000 8.5 us, replaced 0.65%
+plain  store 1 100000 85.4 us, replaced 0.64%
+plain  store 1 1000000 1504.0 us, replaced 0.56%
+plain  store 8 100000 110.7 us, replaced 0.64%
+plain  store 8 1000000 1449.4 us, replaced 0.56%
+guided store 1 10000 7.7 us, replaced 0.65%
+guided store 1 100000 81.6 us, replaced 0.64%
+guided store 1 1000000 1548.1 us, replaced 0.56%
+guided store 8 100000 102.8 us, replaced 0.64%
+guided store 8 1000000 1159.8 us, replaced 0.56%
+guided store 1 10000 7.4 us, replaced 0.65%
+guided store 1 100000 85.2 us, replaced 0.64%
+guided store 1 1000000 1370.5 us, replaced 0.56%
+guided store 8 100000 106.0 us, replaced 0.64%
+guided store 8 1000000 1335.3 us, replaced 0.56%
+plain  store 1 10000 8.0 us, replaced 0.65%
+plain  store 1 100000 86.2 us, replaced 0.64%
+plain  store 1 1000000 1415.7 us, replaced 0.56%
+plain  store 8 100000 116.5 us, replaced 0.64%
+plain  store 8 1000000 1442.0 us, replaced 0.56%
+plain  store 1 10000 8.1 us, replaced 0.65%
+plain  store 1 100000 89.7 us, replaced 0.64%
+plain  store 1 1000000 1676.9 us, replaced 0.56%
+plain  store 8 100000 109.3 us, replaced 0.64%
+plain  store 8 1000000 1426.9 us, replaced 0.56%
+guided store 1 10000 7.5 us, replaced 0.65%
+guided store 1 100000 76.0 us, replaced 0.64%
+guided store 1 1000000 1515.3 us, replaced 0.56%
+guided store 8 100000 103.0 us, replaced 0.64%
+guided store 8 1000000 1274.5 us, replaced 0.56%
+guided store 1 10000 7.3 us, replaced 0.65%
+guided store 1 100000 85.0 us, replaced 0.64%
+guided store 1 1000000 1548.4 us, replaced 0.56%
+guided store 8 100000 98.5 us, replaced 0.64%
+guided store 8 1000000 1232.3 us, replaced 0.56%
+plain  store 1 10000 8.3 us, replaced 0.65%
+plain  store 1 100000 82.4 us, replaced 0.64%
+plain  store 1 1000000 1690.0 us, replaced 0.56%
+plain  store 8 100000 110.5 us, replaced 0.64%
+plain  store 8 1000000 1343.0 us, replaced 0.56%
+# 1 threads, 10000 sparks: guided faster in 8 of 8 rounds, median ratio 0.91, ratios 0.53 0.90 0.97 0.90 0.91 0.93 0.93 0.88
+# 1 threads, 100000 sparks: guided faster in 7 of 8 rounds, median ratio 0.96, ratios 0.48 0.97 0.92 0.95 0.96 0.99 0.85 1.03
+# 1 threads, 1000000 sparks: guided faster in 7 of 8 rounds, median ratio 0.90, ratios 0.70 0.88 0.85 0.81 1.03 0.97 0.90 0.92
+# 8 threads, 100000 sparks: guided faster in 8 of 8 rounds, median ratio 0.93, ratios 0.75 0.95 0.90 0.94 0.93 0.91 0.94 0.89
+# 8 threads, 1000000 sparks: guided faster in 7 of 8 rounds, median ratio 0.89, ratios 0.43 0.86 0.88 1.02 0.80 0.93 0.89 0.92
+
+# Earlier: libraries built by hand from the same kernels.rs, 8 more rounds
+openjdk version "25.0.3" 2026-04-21 LTS

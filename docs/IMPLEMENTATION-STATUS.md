@@ -4,6 +4,12 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Profile-guided builds (2026-12-22)
+
+The packager builds a training JAR (`--profile-generate`) whose runs write profiles, and a JAR with the merged profile
+(`--profile-use`). Guarantees are checked as without; the library cache keys a profile by its contents. The spark demo is 4 to 11
+percent faster at the median with a profile. D-2026-12-22-10.
+
 ### Selections (2026-12-22)
 
 `Selection` holds rows of a `SharedStore` (range, ascending rows in a `SharedArray<Integer>`, or bits in a `SharedArray<Long>`) for

@@ -1,5 +1,29 @@
 # Exploratory benchmark results
 
+## Profile-guided build (2026-12-22)
+
+[`pgo_sparks.py`](../benchmarks/current/pgo_sparks.py) packages the spark demo three ways: as usual, as a training JAR
+(`-PrjcProfileGenerate`), and with the merged profile (`-PrjcProfileUse`). The training was the demo's check and `bench store 1`
+at 10,000 and 100,000 sparks. Then the usual and the guided JAR ran `SparksApp bench store` in turns, one process each, 8 rounds,
+opposite order every other round. µs for one whole step (move, find, remove, add); the best and the median of 8 processes. Both
+JARs gave the same check output. Windows x86-64, Temurin 25.0.3, foreign-function boundary, the x86-64-v3 library, rustc 1.94.1.
+[Raw output](../benchmarks/results/2026-12-22/pgo-sparks-java.txt).
+
+| Sparks | Threads | Usual: best / median | Guided: best / median | Guided faster in | Median of the paired ratios |
+|---:|---:|---:|---:|---:|---:|
+| 10,000 | 1 | 8.0 / 8.4 | 7.3 / 7.7 | 8 of 8 | 0.91 |
+| 100,000 | 1 | 82.4 / 85.4 | 76.0 / 81.6 | 7 of 8 | 0.96 |
+| 1,000,000 | 1 | 1,416 / 1,733 | 1,371 / 1,548 | 7 of 8 | 0.90 |
+| 100,000 | 8 | 109.3 / 110.7 | 94.9 / 103.0 | 8 of 8 | 0.93 |
+| 1,000,000 | 8 | 1,256 / 1,427 | 1,160 / 1,232 | 7 of 8 | 0.89 |
+
+- **Faster, kept:** 4 to 11 percent at the median, in 37 of 40 pairs. The first pair of each size (0.43 to 0.75) came right after
+  the builds and is an outlier; without it the ratios are 0.80 to 1.03. An earlier run with libraries built by hand from the same
+  source gave 5 to 9 percent (raw output).
+- Not shown: which loop gained. The demo's search for burnt-out sparks is the most branchy part; that is a guess.
+- The baseline library (no x86-64-v3) was built with a profile of the v3 library and was not measured here; rustc reported no
+  mismatch.
+
 ## Selections (2026-12-22)
 
 [`SelectionKernelsApp`](../benchmarks/current/demo/bench/SelectionKernelsApp.java) with the kernels of the

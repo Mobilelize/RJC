@@ -333,6 +333,30 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-10 — Profile-guided builds: kept, opt-in
+
+Step 6 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md): one experiment, kept only if faster. Use:
+[NATIVE-JAR-DISTRIBUTION](NATIVE-JAR-DISTRIBUTION.md).
+
+- **Mechanism:** rustc's own `-C profile-generate=<folder>` and `-C profile-use=<file>`, on stable. Profiles are merged by
+  `llvm-profdata` of the same toolchain (`rustup component add llvm-tools`); RJC does not merge them itself.
+- **Packager:** `--profile-generate` and `--profile-use`, not both. Gradle `-PrjcProfileGenerate`, `-PrjcProfileUse`; a missing
+  profile is refused before rustc runs.
+- **Only the libraries:** the flags are added when a library is linked, not to the code that guarantees examine. So an
+  instrumented library's counters, which write files, are not judged as the program's IO; the training JAR is for training
+  only, and that is the rule, not a check. An optimized-stage guarantee examines the optimized code with the same profile, so
+  what is checked is what ships. The optimization report (`--remarks`) is of the build without a profile.
+- **Cache:** the library cache key has the profile's SHA-256, not its path, so a new profile in the same file builds anew. An
+  instrumented build is keyed by the folder it writes to, which is compiled into it.
+- **Semantics:** a profile changes layout, inlining and unrolling, not what the code does. The demo's check output is the same
+  with and without, and the test runs both.
+- **Measured** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md#profile-guided-build-2026-12-22)): spark demo, 4 to 11 percent faster at
+  the median, faster in 37 of 40 paired processes; an earlier run with libraries built by hand, 5 to 9 percent. Kept as an
+  option, not the default: it needs a training run that represents the program, and the default build has none.
+- **Tests:** `ProfileGuidedBuildTest`: a training JAR writes a profile; merged (when `llvm-profdata` is installed), the guided JAR
+  gives the same output, with an optimized-stage `NO_IO`/`NO_ALLOCATION` guarantee; both options together and a missing profile
+  are refused; a profile's key follows its contents.
+
 ### D-2026-12-22-09 — `Selection`: rows of a store for one shape
 
 Step 5 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md), part 3 section 2 (DuckDB's selection vectors). Use:

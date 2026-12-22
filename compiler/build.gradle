@@ -58,6 +58,11 @@ tasks.register('packageNativeJar', JavaExec) {
         // The optimization report of the first target: LLVM's loop vectorizer remarks mapped to Java loops, written to this file.
         def remarks = providers.gradleProperty('rjcRemarks')
         if (remarks.present) args '--remarks=' + rootProject.file(remarks.get()).absolutePath
+        // A profile-guided build: an instrumented JAR whose runs write profiles to this folder, or a JAR built with the merged profile.
+        def profileGenerate = providers.gradleProperty('rjcProfileGenerate')
+        if (profileGenerate.present) args '--profile-generate=' + rootProject.file(profileGenerate.get()).absolutePath
+        def profileUse = providers.gradleProperty('rjcProfileUse')
+        if (profileUse.present) args '--profile-use=' + rootProject.file(profileUse.get()).absolutePath
         if (providers.gradleProperty('rjcNativeMethods').present) {
             throw new GradleException('rjcNativeMethods was removed: methods are native unless marked @dev.rjc.runtime.Jvm')
         }

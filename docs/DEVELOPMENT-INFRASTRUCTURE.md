@@ -19,6 +19,9 @@
   native example for the host with one more rustc run that prints LLVM's loop vectorizer remarks, and
   shows them by Java loop (`OptimizationRemarks`, D-2026-12-22-05). Reports stay in
   `compiler/build/rjc-remarks`.
+- **Profile-guided build (2026-12-22).** `python benchmarks/current/pgo_sparks.py <rustc> build/pgo` packages the spark demo
+  usual, for training and with the merged profile, and times them in turns (D-2026-12-22-10). It needs `llvm-profdata`:
+  `rustup component add llvm-tools --toolchain stable` (installed on the development machine 2026-12-22).
 - **Porting loop (2026-12-10).** `python tools/rjc_dev.py quick <TestClass>...`
   regenerates the families and runs only the named runtime test classes
   (about 10 s when one family changed). `generate_families.py` keeps each

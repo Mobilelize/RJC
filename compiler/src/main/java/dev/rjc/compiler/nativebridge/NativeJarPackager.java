@@ -40,7 +40,7 @@ public final class NativeJarPackager {
             System.exit(2);
         }
         if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--remarks=report.txt] [jvm-source.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--remarks=report.txt] [--profile-generate=dir|--profile-use=file.profdata] [jvm-source.java...]");
             System.exit(2);
         }
         try {
@@ -51,6 +51,8 @@ public final class NativeJarPackager {
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
             Path remarks = null;
+            Path profileGenerate = null;
+            Path profileUse = null;
             String boundary = FFM;
             var config = ScopeConfig.standard();
             int release = JniBoundary.RELEASE;
@@ -62,6 +64,14 @@ public final class NativeJarPackager {
                 }
                 if (arg.startsWith("--remarks=")) {
                     remarks = Path.of(arg.substring("--remarks=".length()));
+                    continue;
+                }
+                if (arg.startsWith("--profile-generate=")) {
+                    profileGenerate = Path.of(arg.substring("--profile-generate=".length()));
+                    continue;
+                }
+                if (arg.startsWith("--profile-use=")) {
+                    profileUse = Path.of(arg.substring("--profile-use=".length()));
                     continue;
                 }
                 if (arg.startsWith("--boundary=")) {
@@ -81,7 +91,8 @@ public final class NativeJarPackager {
                 }
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
-                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, config, remarks);
+                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, config, remarks,
+                    Profile.of(profileGenerate, profileUse));
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -139,6 +150,40 @@ public final class NativeJarPackager {
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
                       ScopeConfig config, Path remarks) throws IOException, InterruptedException {
+        return build(source, output, rustc, targets, main, installRust, helpers, additional, boundary, release, config, remarks, Profile.NONE);
+    }
+
+    /**
+     * A profile-guided build (rustc's -Cprofile-generate and -Cprofile-use): the libraries are instrumented, for a training
+     * run that writes profiles, or built with a merged profile. Only the libraries: the code that guarantees examine is the
+     * same as without, except the optimized code of an optimized-stage guarantee, which is built with the same profile.
+     */
+    record Profile(Path generate, Path use, String useDigest) {
+        static final Profile NONE = new Profile(null, null, null);
+
+        static Profile of(Path generate, Path use) throws IOException {
+            if (generate != null && use != null) throw new IllegalArgumentException("--profile-generate and --profile-use together");
+            if (generate != null) return new Profile(generate.toAbsolutePath(), null, null);
+            if (use == null) return NONE;
+            if (!Files.isRegularFile(use)) throw new IllegalArgumentException("no profile at " + use + ": merge one with llvm-profdata merge");
+            return new Profile(null, use.toAbsolutePath(), sha256(use));
+        }
+
+        /** For the library. */
+        List<String> arguments() {
+            if (generate != null) return List.of("-C", "profile-generate=" + generate);
+            return use != null ? List.of("-C", "profile-use=" + use) : List.of();
+        }
+
+        /** For the library cache: a profile by its contents, an instrumented build by the folder it writes to. */
+        List<String> key() {
+            return use != null ? List.of("-C", "profile-use-sha256=" + useDigest) : arguments();
+        }
+    }
+
+    static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
+                      ScopeConfig config, Path remarks, Profile profile) throws IOException, InterruptedException {
         if (!boundary.equals(FFM) && !JniBoundary.RELEASES.contains(release)) {
             throw new IllegalArgumentException("unsupported Java release " + release + " for the JNI boundary: use one of "
                     + JniBoundary.RELEASES);
@@ -211,7 +256,7 @@ public final class NativeJarPackager {
             }
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
-            var builds = new ArrayList<>(List.of(new LibraryBuild(target.triple(), targetDir, command, library)));
+            var builds = new ArrayList<>(List.of(new LibraryBuild(target.triple(), targetDir, command, library, profile)));
             // The JIT uses what the processor has; the baseline library uses SSE2 only. A second
             // library for x86-64-v3 is loaded where the processor has those features (measured:
             // docs/BENCHMARK-RESULTS.md). On the JNI boundary that library registers its functions
@@ -222,7 +267,7 @@ public final class NativeJarPackager {
                 var advancedCommand = new ArrayList<>(command);
                 advancedCommand.set(advancedCommand.indexOf(library.toString()), advanced.toString());
                 advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
-                builds.add(new LibraryBuild(target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, advancedCommand, advanced));
+                builds.add(new LibraryBuild(target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, advancedCommand, advanced, profile));
             }
             checkAndLink(check, builds, rustc, librarySource, checked, rustcVersion);
             if (remarks != null && libraries.isEmpty()) remarks(work, rustc, command, library, librarySource, remarks);
@@ -1047,16 +1092,20 @@ public final class NativeJarPackager {
      * rustc already made from the same source, the same arguments and the same compiler is copied
      * from there instead; the key is the SHA-256 of all three. Off unless the property is set.
      */
-    private static void link(Path logs, String rustc, List<String> command, Path library, Path rust, String rustcVersion)
+    private static void link(Path logs, String rustc, List<String> command, Profile profile, Path library, Path rust, String rustcVersion)
             throws IOException, InterruptedException {
-        Path cached = cached(rustcVersion, rust, rust, library, command, library.getFileName().toString());
+        var key = new ArrayList<>(command);
+        key.addAll(profile.key());
+        Path cached = cached(rustcVersion, rust, rust, library, key, library.getFileName().toString());
         if (cached != null && Files.isRegularFile(cached)) {
             Files.copy(cached, library);
             used(cached);
             System.out.println("RJC library cache: reused " + cached.getFileName());
             return;
         }
-        rustCommand(logs, "link", rustc, command.toArray(String[]::new));
+        var arguments = new ArrayList<>(command);
+        arguments.addAll(profile.arguments());
+        rustCommand(logs, "link", rustc, arguments.toArray(String[]::new));
         if (cached != null) store(cached, Files.readAllBytes(library));
     }
 
@@ -1095,7 +1144,7 @@ public final class NativeJarPackager {
     }
 
     /** One library of a target: the baseline one, or the one for newer processors. */
-    private record LibraryBuild(String name, Path directory, List<String> command, Path library) {}
+    private record LibraryBuild(String name, Path directory, List<String> command, Path library, Profile profile) {}
 
     /**
      * Links the libraries of one target at the same time. The code is examined before, when the
@@ -1128,7 +1177,7 @@ public final class NativeJarPackager {
         var links = new ArrayList<java.util.concurrent.FutureTask<Void>>();
         for (var build : builds) {
             links.add(started("rjc-link " + build.name(), () -> {
-                link(build.directory(), rustc, build.command(), build.library(), rust, rustcVersion);
+                link(build.directory(), rustc, build.command(), build.profile(), build.library(), rust, rustcVersion);
                 return null;
             }));
         }
@@ -1243,7 +1292,13 @@ public final class NativeJarPackager {
         arguments.addAll(optimized ? List.of("--emit=llvm-ir", "-C", "codegen-units=1")
                 : List.of("--emit=llvm-ir", "-C", "no-prepopulate-passes", "-C", "codegen-units=1"));
         arguments.addAll(List.of(more));
-        Path cached = cached(rustcVersion, checked, checked, output, arguments, name + ".ll.gz");
+        // The optimized code that a guarantee examines is that of the library, with its profile.
+        var key = new ArrayList<>(arguments);
+        if (optimized && build.profile().use() != null) {
+            arguments.addAll(build.profile().arguments());
+            key.addAll(build.profile().key());
+        }
+        Path cached = cached(rustcVersion, checked, checked, output, key, name + ".ll.gz");
         if (cached != null && Files.isRegularFile(cached)) {
             try (var input = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(Files.newInputStream(cached), 1 << 16))) {
                 byte[] printed = input.readNBytes(input.readInt());
