@@ -170,12 +170,14 @@ public final class NativeJarPackager {
         var toolchain = RustToolchain.require(rustcVersion);
         System.out.println("RJC Rust toolchain: " + toolchain.release() + " (" + toolchain.commit() + ")");
         var everywhere = GuaranteeCheck.Requirement.of(config.guarantees(), Set.of(), dev.rjc.runtime.Guarantee.Mode.STRICT);
-        var check = new GuaranteeCheck(translation.methods().stream().map(method -> new GuaranteeCheck.Method(method.name(),
-                method.location(), method.root(), method.export(), method.callees(), method.fault(),
-                method.requirement().and(everywhere))).toList(), "rustc " + toolchain.release() + " (" + toolchain.commit() + ")",
+        var check = new GuaranteeCheck(translation.methods().stream().map(method ->
+                method.withRequirement(method.requirement().and(everywhere))).toList(), "rustc " + toolchain.release() + " (" + toolchain.commit() + ")",
                 // JNI has no call without a thread transition.
                 config.infersCriticalCalls() && !boundary.equals(JNI));
         Path checked = check.needed() ? Files.writeString(work.resolve("guarantees.rs"), check.source(whole)) : null;
+        // A property proven on optimized code holds for the library only if the library is that code: the same source, in
+        // one unit, as GuaranteeCheck examined it.
+        Path librarySource = check.optimized() ? checked : rust;
         var libraries = new LinkedHashMap<String, Path>();
         var digests = new LinkedHashMap<String, String>();
         for (NativeTarget target : targets) {
@@ -192,7 +194,7 @@ public final class NativeJarPackager {
             }
             Path library = targetDir.resolve(target.libraryName());
             var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=cdylib", "--crate-name=rjc_kernel",
-                    "-O", "--target", target.triple(), "-o", library.toString(), rust.toString()));
+                    "-O", "--target", target.triple(), "-o", library.toString(), librarySource.toString()));
             // A Rust panic is caught at the library call and reported as a fault; that needs unwinding.
             command.addAll(List.of("-C", "panic=unwind"));
             // Integer overflow in Rust's own operators (I32.add, an iterator's sum) panics in every
@@ -200,7 +202,7 @@ public final class NativeJarPackager {
             command.addAll(List.of("-C", "overflow-checks=on"));
             // Rust's own choice is 16 parts at once. One makes some loops faster and the build of a large source
             // longer (docs/BENCHMARK-RESULTS.md).
-            String units = System.getenv("RJC_CODEGEN_UNITS");
+            String units = check.optimized() ? "1" : System.getenv("RJC_CODEGEN_UNITS");
             if (units != null && !units.isBlank()) {
                 if (!units.strip().matches("[1-9][0-9]{0,2}")) {
                     throw new IllegalArgumentException("RJC_CODEGEN_UNITS is a number from 1 to 999, not " + units);
@@ -222,8 +224,8 @@ public final class NativeJarPackager {
                 advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
                 builds.add(new LibraryBuild(target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, advancedCommand, advanced));
             }
-            checkAndLink(check, builds, rustc, rust, checked, rustcVersion);
-            if (remarks != null && libraries.isEmpty()) remarks(work, rustc, command, library, rust, remarks);
+            checkAndLink(check, builds, rustc, librarySource, checked, rustcVersion);
+            if (remarks != null && libraries.isEmpty()) remarks(work, rustc, command, library, librarySource, remarks);
             libraries.put(target.resource(), library);
             digests.put(target.resource(), sha256(library));
             if (target.advancedResource() != null) {
@@ -1101,7 +1103,7 @@ public final class NativeJarPackager {
         var codes = new ArrayList<java.util.concurrent.FutureTask<Compiled>>();
         if (checked != null) {
             for (var build : builds) {
-                codes.add(started("rjc-code " + build.name(), () -> llvmIr(build, "guarantees", rustc, rust, checked, rustcVersion)));
+                codes.add(started("rjc-code " + build.name(), () -> llvmIr(build, "guarantees", rustc, rust, checked, rustcVersion, false)));
             }
         }
         if (checked != null && check.required()) {
@@ -1216,23 +1218,24 @@ public final class NativeJarPackager {
     private static void examine(GuaranteeCheck check, LibraryBuild build, Compiled compiled, String rustc, Path rust, Path checked,
                                 String rustcVersion) throws IOException, InterruptedException {
         check.examine(build.name(), compiled.code(), () -> {
-            var loops = llvmIr(build, "loops", rustc, rust, checked, rustcVersion, "-C", "passes=" + CompiledEffects.LOOP_PASSES);
+            var loops = llvmIr(build, "loops", rustc, rust, checked, rustcVersion, false, "-C", "passes=" + CompiledEffects.LOOP_PASSES);
             return CompiledEffects.read(loops.code(), loops.printed());
-        });
+        }, () -> CompiledEffects.read(llvmIr(build, "optimized", rustc, rust, checked, rustcVersion, true).code()));
     }
 
     /**
      * What rustc makes of the checked source with the arguments of the library, before LLVM
-     * optimizes it: the arguments that choose the target and its features decide which library code
+     * optimizes it, or with optimized after: the arguments that choose the target and its features decide which library code
      * is used. It is kept in the library cache too, compressed, under the same kind of key.
      */
     private static Compiled llvmIr(LibraryBuild build, String name, String rustc, Path rust, Path checked, String rustcVersion,
-                                   String... more) throws IOException, InterruptedException {
+                                   boolean optimized, String... more) throws IOException, InterruptedException {
         Path output = build.directory().resolve(name + ".ll");
         var arguments = new ArrayList<>(build.command());
         arguments.replaceAll(argument -> argument.equals(build.library().toString()) ? output.toString()
                 : argument.equals(rust.toString()) ? checked.toString() : argument);
-        arguments.addAll(List.of("--emit=llvm-ir", "-C", "no-prepopulate-passes", "-C", "codegen-units=1"));
+        arguments.addAll(optimized ? List.of("--emit=llvm-ir", "-C", "codegen-units=1")
+                : List.of("--emit=llvm-ir", "-C", "no-prepopulate-passes", "-C", "codegen-units=1"));
         arguments.addAll(List.of(more));
         Path cached = cached(rustcVersion, checked, checked, output, arguments, name + ".ll.gz");
         if (cached != null && Files.isRegularFile(cached)) {

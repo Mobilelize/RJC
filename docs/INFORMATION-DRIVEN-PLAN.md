@@ -52,8 +52,9 @@ D-2026-12-22-04). Implemented so far: "Already there" and the ticked steps.
    give them) mapped to Java loops by `// rjc-loop` marks; `rjc_dev.py remarks <example>`, `--remarks=<file>` when packaging. The
    spark demo's old remark is not found again: the compiler no longer emits the slow form, and a copy of it was not kept. Left:
    remarks placed in inlined library code have no Java place (stable rustc prints no inlining chain).
-2. [ ] Guarantees on optimized IR as a second stage; a property names the stage it was proven at. Negative tests: an allocation that
-   stays, a helper that allocates, the boundary's own costs reported separately.
+2. [x] Guarantees on optimized IR as a second stage (D-2026-12-22-06): `@Guarantee(stage = OPTIMIZED)`, the library built from the
+   examined code; each property names its stage; negative tests for allocations that stay and a helper that allocates; the boundary
+   listed apart. Found: the result depends on the whole library (kept in a JAR for both boundaries, removed in an FFM-only one).
 3. [ ] `@SameLength` checked at the boundary, with a benchmark of the bounds checks it removes; negative tests for unequal lengths and
    for the same array passed twice.
 4. [ ] Incremental results on `SharedStore`: versions per chunk, reuse only of proven-pure functions; the delayed-reader and

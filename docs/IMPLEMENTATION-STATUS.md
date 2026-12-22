@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Guarantees on optimized code (2026-12-22)
+
+`@Guarantee(stage = Guarantee.Stage.OPTIMIZED)` proves properties on the optimized LLVM IR, and the library is built from exactly that code; the report gives each property's stage and the boundary apart. D-2026-12-22-06.
+
 ### Optimization report (2026-12-22)
 
 `rjc_dev.py remarks <Example>` and `--remarks=<file>` show what LLVM's loop vectorizer did with each Java loop; remarks inside inlined library code are listed without a Java place. The owner's optimization addendum is part 3 of the information-driven plan (D-2026-12-22-04). D-2026-12-22-05.

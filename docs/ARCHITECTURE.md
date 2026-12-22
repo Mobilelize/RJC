@@ -333,6 +333,32 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-06 — Guarantees on optimized code, a second stage
+
+Step 2 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md). `@Guarantee(stage = Guarantee.Stage.OPTIMIZED)` proves the
+properties on the LLVM IR as optimized for the library (`--emit=llvm-ir` with the library's arguments, without
+`-C no-prepopulate-passes`); `SOURCE`, the code before optimization, stays the default ([GUARANTEES](GUARANTEES.md)).
+
+- **Sound for the shipped code:** a proof on optimized IR holds for the library only if the library is that IR. With such a
+  requirement the library is built from the checked source (`GuaranteeCheck.source`) with `-C codegen-units=1`, so rustc runs the
+  same pipeline on the same module; each method with the stage is `#[inline(never)]` (an `#[inline]` on it is dropped), so the
+  exported function calls the examined body and does not get a copy optimized again with the crossing. Other methods inline as
+  before. rustc does not run LTO across crates for a `cdylib` by default, and machine code generation adds no allocation.
+- **Stage per property:** `Requirement.optimized` holds the properties every annotation requiring them asks on optimized code, so an
+  outer `SOURCE` is not relaxed by an inner `OPTIMIZED`. `NO_EXCEPTIONS` keeps the faults the emitter writes (a fallible operation
+  returns its fault as a value, not as a call that optimization would show); `NO_UNBOUNDED_LOOPS` keeps its loop analysis. The
+  report (format 2) gives `"stage"` per property. A method LLVM merged or removed has no body to examine: not proven.
+- **The boundary apart:** `"boundary"` lists what the exported function reaches besides the method's own function, before
+  optimization (`CompiledEffects.reach(name, stops)`): the panic guard frees its payload. No property covers it, as before.
+- **Measured (rustc 1.94.1):** `VecI32.withCapacity(4)` with two pushes is removed; a push onto an empty vector (the growth is a
+  call), `resize(x, ...)`, `new int[x & 7]` and a helper that allocates stay; reading an element back keeps it. A negative result:
+  the same method in the `Guarantees` example is removed in an FFM-only JAR and kept in one for both boundaries, where LLVM infers
+  `cold` for it and optimizes it for size. The outcome depends on the whole module, which is why each library is checked and why the
+  example only warns. No case was found yet where the stage lets real code (beyond these examples) pass: not claimed.
+- **Cost:** only builds with the stage pay one more rustc run per library and build in one unit; the gate's other builds are
+  unchanged. Tests: `GuaranteeTest` (removed allocation proven only on optimized code; three that stay; a helper named on the path;
+  outer source stage not relaxed; the boundary listed), and the `Guarantees` example on every JVM.
+
 ### D-2026-12-22-05 — The optimization report: LLVM's loop vectorizer by Java loop
 
 Step 1 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md). `python tools/rjc_dev.py remarks Sparks Simulation` (Gradle

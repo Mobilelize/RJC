@@ -13,8 +13,9 @@ import java.lang.annotation.Target;
  * <p>A {@code package-info.java} beside a native source is read for this. Its guarantee is for the
  * native methods of that package, not for the package's JVM code or for packages below it.
  *
- * <p>The proof covers the body of the native method as rustc compiles it, before optimization. It
- * does not cover the crossing from the JVM: argument conversion, and the copy of a long array.
+ * <p>The proof covers the body of the native method as rustc compiles it, before optimization, or with
+ * {@link Stage#OPTIMIZED} as LLVM optimized it for the library. It does not cover the crossing from the
+ * JVM: argument conversion, and the copy of a long array; the report lists those apart.
  * A method that runs on the JVM ({@link Jvm}) cannot carry a guarantee.
  */
 @Retention(RetentionPolicy.CLASS)
@@ -27,6 +28,8 @@ public @interface Guarantee {
     Profile[] profile() default {};
 
     Mode mode() default Mode.STRICT;
+    /** The code the properties are proven on. */
+    Stage stage() default Stage.SOURCE;
 
     /**
      * A property holds when no path of the code has the operation. A path that ends in an exception
@@ -73,6 +76,23 @@ public @interface Guarantee {
         REALTIME,
         /** No allocation, recursion, wait or indirect call. */
         HOT_PATH
+    }
+
+    /** The code a property is proven on. An inner annotation cannot relax an outer one: SOURCE is the stricter. */
+    enum Stage {
+        /**
+         * The code rustc makes before LLVM optimizes it: every operation of the source is there, also
+         * one that optimization would remove. The default.
+         */
+        SOURCE,
+        /**
+         * The code LLVM optimized, which is the code the library is built from: an allocation that LLVM
+         * removes no longer counts. The library is then built in one unit, and each native method is a
+         * function of its own that the exported function calls. A checked operation that the source
+         * makes fallible still counts for {@link Property#NO_EXCEPTIONS}, and loops are counted as for
+         * SOURCE. What holds may change with the compiler or the target: each library is checked.
+         */
+        OPTIMIZED
     }
 
     /** What a property that is violated or not proven does. */

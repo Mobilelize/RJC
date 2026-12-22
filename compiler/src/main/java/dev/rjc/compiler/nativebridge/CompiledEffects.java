@@ -409,8 +409,18 @@ final class CompiledEffects {
 
     /** Everything the function can reach, or null when the module has no such function. */
     Reach reach(String name) {
+        return reach(name, Set.of());
+    }
+
+    /** What the function can reach without entering the functions named stops (Rust paths, as for {@link #reach(String)}). */
+    Reach reach(String name, Set<String> stops) {
         var root = find(name);
         if (root == null) return null;
+        var stopped = new HashSet<String>();
+        for (String stop : stops) {
+            var function = find(stop);
+            if (function != null) stopped.add(function.symbol);
+        }
         var paths = new EnumMap<Effect, List<String>>(Effect.class);
         var routes = new HashMap<String, List<String>>(Map.of(root.symbol, List.of()));
         var pending = new ArrayDeque<>(List.of(root));
@@ -423,6 +433,7 @@ final class CompiledEffects {
                     continue;
                 }
                 var callee = functions.get(site.target());
+                if (callee != null && stopped.contains(callee.symbol)) continue;
                 if (callee == null) {
                     paths.putIfAbsent(Effect.UNKNOWN, extended(route, site.target()));
                 } else if (raises(callee)) {
@@ -438,7 +449,7 @@ final class CompiledEffects {
                 }
             }
         }
-        var cycle = cycle(List.of(root.symbol), this::callees);
+        var cycle = cycle(List.of(root.symbol), symbol -> callees(symbol).stream().filter(callee -> !stopped.contains(callee)).toList());
         if (cycle != null) {
             var route = new ArrayList<>(routes.get(cycle.getFirst()));
             if (route.isEmpty()) route.add(root.name);

@@ -240,19 +240,21 @@ public final class RustKernelEmitter {
                 var properties = new HashSet<dev.rjc.runtime.Guarantee.Property>();
                 var profiles = new HashSet<dev.rjc.runtime.Guarantee.Profile>();
                 var mode = dev.rjc.runtime.Guarantee.Mode.STRICT;
+                var stage = dev.rjc.runtime.Guarantee.Stage.SOURCE;
                 for (var entry : mirror.getElementValues().entrySet()) {
                     var value = entry.getValue().getValue();
                     switch (entry.getKey().getSimpleName().toString()) {
                         case "value" -> constants(value).forEach(name -> properties.add(dev.rjc.runtime.Guarantee.Property.valueOf(name)));
                         case "profile" -> constants(value).forEach(name -> profiles.add(dev.rjc.runtime.Guarantee.Profile.valueOf(name)));
                         case "mode" -> mode = dev.rjc.runtime.Guarantee.Mode.valueOf(((VariableElement) value).getSimpleName().toString());
+                        case "stage" -> stage = dev.rjc.runtime.Guarantee.Stage.valueOf(((VariableElement) value).getSimpleName().toString());
                         default -> throw new InvalidIr("unknown element of @Guarantee: " + entry.getKey());
                     }
                 }
                 if (properties.isEmpty() && profiles.isEmpty() && mode != dev.rjc.runtime.Guarantee.Mode.INFER) {
                     throw new UnsupportedJava("@Guarantee on " + current + " names no property and no profile");
                 }
-                result = result.and(GuaranteeCheck.Requirement.of(properties, profiles, mode));
+                result = result.and(GuaranteeCheck.Requirement.of(properties, profiles, mode, stage));
             }
         }
         return result;
@@ -1994,7 +1996,7 @@ public final class RustKernelEmitter {
             long start = trees.getSourcePositions().getStartPosition(unit, kernel.method());
             return new GuaranteeCheck.Method(name, unit.getSourceFile().getName() + ":" + unit.getLineMap().getLineNumber(start),
                     root, primitives ? exported(text, rustName) : null, callees.stream().map(rustNames::get).distinct().toList(),
-                    fault(text), requirement(symbol));
+                    fault(text), requirement(symbol), kernel.entry() && text.contains("extern \"C\" fn ") ? exported(text, rustName) : null);
         }
 
         /** The name of the extern function in the text of one method. */

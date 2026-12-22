@@ -4,6 +4,7 @@ import dev.rjc.compiler.nativebridge.CompiledEffects.Effect;
 import dev.rjc.runtime.Guarantee.Mode;
 import dev.rjc.runtime.Guarantee.Profile;
 import dev.rjc.runtime.Guarantee.Property;
+import dev.rjc.runtime.Guarantee.Stage;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -18,12 +19,20 @@ import java.util.Set;
  * functions ({@link CompiledEffects}) and the faults that the emitter writes into them.
  */
 final class GuaranteeCheck {
-    /** What a declaration requires. A property required twice has the stricter mode. */
-    record Requirement(Map<Property, Mode> properties, boolean critical, boolean infer) {
+    /**
+     * What a declaration requires. A property required twice has the stricter mode and the stricter stage: optimized holds
+     * the properties that every annotation requiring them asks to prove on optimized code ({@link Stage#OPTIMIZED}).
+     */
+    record Requirement(Map<Property, Mode> properties, boolean critical, boolean infer, Set<Property> optimized) {
         static final Requirement NONE = new Requirement(Map.of(), false, false);
 
         Requirement {
             properties = Map.copyOf(properties);
+            optimized = Set.copyOf(optimized);
+        }
+
+        Requirement(Map<Property, Mode> properties, boolean critical, boolean infer) {
+            this(properties, critical, infer, Set.of());
         }
 
         boolean empty() { return properties.isEmpty() && !infer; }
@@ -32,25 +41,44 @@ final class GuaranteeCheck {
             var merged = new EnumMap<Property, Mode>(Property.class);
             merged.putAll(properties);
             other.properties.forEach((property, mode) -> merged.merge(property, mode, (a, b) -> a == Mode.STRICT ? a : b));
-            return new Requirement(merged, critical || other.critical, infer || other.infer);
+            var stage = new HashSet<Property>();
+            for (var property : merged.keySet()) {
+                if ((!properties.containsKey(property) || optimized.contains(property))
+                        && (!other.properties.containsKey(property) || other.optimized.contains(property))) stage.add(property);
+            }
+            return new Requirement(merged, critical || other.critical, infer || other.infer, stage);
         }
 
         static Requirement of(Set<Property> properties, Set<Profile> profiles, Mode mode) {
+            return of(properties, profiles, mode, Stage.SOURCE);
+        }
+
+        static Requirement of(Set<Property> properties, Set<Profile> profiles, Mode mode, Stage stage) {
             var all = new EnumMap<Property, Mode>(Property.class);
             for (var property : properties) all.put(property, mode);
             for (var profile : profiles) for (var property : GuaranteeCheck.properties(profile)) all.put(property, mode);
             return mode == Mode.INFER ? new Requirement(Map.of(), false, true)
-                    : new Requirement(all, profiles.contains(Profile.NATIVE_CRITICAL), false);
+                    : new Requirement(all, profiles.contains(Profile.NATIVE_CRITICAL), false,
+                            stage == Stage.OPTIMIZED ? all.keySet() : Set.of());
         }
     }
 
     /**
      * A native method. The root is the Rust function with its body; the export is the function the
-     * JVM calls, when it takes only primitives and cannot fail, else null. The fault names an
+     * JVM calls, when it takes only primitives and cannot fail, else null; the entry is the function
+     * the JVM calls in any case, or null for a method that only native code calls. The fault names an
      * operation written into the body that returns a Java exception, or is null.
      */
     record Method(String name, String location, String root, String export, List<String> callees, String fault,
-                  Requirement requirement) {}
+                  Requirement requirement, String entry) {
+        Method(String name, String location, String root, String export, List<String> callees, String fault, Requirement requirement) {
+            this(name, location, root, export, callees, fault, requirement, null);
+        }
+
+        Method withRequirement(Requirement other) {
+            return new Method(name, location, root, export, callees, fault, other, entry);
+        }
+    }
 
     enum Status { PROVEN, VIOLATED, UNKNOWN }
 
@@ -105,6 +133,11 @@ final class GuaranteeCheck {
         return methods.stream().anyMatch(method -> !method.requirement().empty());
     }
 
+    /** Whether a property is to be proven on optimized code: the library is then built from {@link #source}, in one unit. */
+    boolean optimized() {
+        return methods.stream().anyMatch(method -> !method.requirement().optimized().isEmpty());
+    }
+
     boolean needed() {
         return required() || methods.stream().anyMatch(this::candidate);
     }
@@ -141,15 +174,45 @@ final class GuaranteeCheck {
      * that no export calls. A fault of a lambda stays a call of its own, so that it is recognized.
      */
     String source(String rust) {
-        var text = new StringBuilder(rust.replace("fn __rjc_raise<T>(", "#[inline(never)]\nfn __rjc_raise<T>("));
+        String code = rust.replace("fn __rjc_raise<T>(", "#[inline(never)]\nfn __rjc_raise<T>(");
+        if (optimized()) code = apart(code);
+        var text = new StringBuilder(code);
         text.append("\n#[no_mangle]\npub fn __rjc_guarantee_roots() -> Vec<usize> {\n    vec![");
         for (var method : methods) text.append(method.root()).append(" as *const () as usize, ");
         return text.append("]\n}\n").toString();
     }
 
+    /**
+     * Each native method with a property on optimized code a function of its own: optimized code is examined by function,
+     * and the exported function the JVM calls must run the body that was examined, not a copy inlined into it and
+     * optimized again with the crossing. A call from another native method then stays a call.
+     */
+    private String apart(String rust) {
+        var lines = new ArrayList<>(List.of(rust.split("\n", -1)));
+        for (var method : methods) {
+            // Only methods with a property on optimized code: the others stay free to be inlined.
+            if (method.requirement().optimized().isEmpty() || method.root().equals(method.entry())) continue;
+            var definition = java.util.regex.Pattern.compile("^\\s*(pub(\\([^)]*\\))? )?(unsafe )?fn " + java.util.regex.Pattern.quote(method.root()) + "[(<]");
+            for (int index = 0; index < lines.size(); index++) {
+                if (!definition.matcher(lines.get(index)).find()) continue;
+                int first = index;
+                while (first > 0 && lines.get(first - 1).strip().startsWith("#[")) {
+                    first--;
+                    if (lines.get(first).strip().matches("#\\[inline(\\(always\\))?\\]")) {
+                        lines.remove(first);
+                        index--;
+                    }
+                }
+                lines.add(index, "#[inline(never)]");
+                break;
+            }
+        }
+        return String.join("\n", lines);
+    }
+
     private static final String CRATE = "rjc_kernel::";
 
-    /** Runs rustc with {@link CompiledEffects#LOOP_PASSES}. */
+    /** Runs rustc with {@link CompiledEffects#LOOP_PASSES}, or for the optimized code. */
     interface LoopAnalysis {
         CompiledEffects run() throws IOException, InterruptedException;
     }
@@ -164,10 +227,33 @@ final class GuaranteeCheck {
         return reached;
     }
 
-    /** Examines one library. Throws when a strict property is not proven. */
+    /**
+     * The optimized code of the methods that ask for it. A function LLVM merged with an identical one, or removed, has no
+     * body of its own here: it is not proven.
+     */
+    private Map<String, CompiledEffects.Reach> optimizedReach(CompiledEffects module) {
+        var reached = new LinkedHashMap<String, CompiledEffects.Reach>();
+        for (var method : methods) {
+            var reach = module.reach(CRATE + method.root());
+            reached.put(method.root(), reach != null ? reach : new CompiledEffects.Reach(Map.of(CompiledEffects.Effect.UNKNOWN,
+                    List.of(method.name() + " has no function of its own in the optimized code")), CompiledEffects.UNBOUNDED));
+        }
+        return reached;
+    }
+
+    /** Examines one library before optimization alone. */
     void examine(String library, String llvmIr, LoopAnalysis loops) throws IOException, InterruptedException {
+        examine(library, llvmIr, loops, null);
+    }
+
+    /**
+     * Examines one library. Throws when a strict property is not proven. optimizedCode gives the optimized code of the
+     * library when a property is to be proven on it ({@link #optimized()}).
+     */
+    void examine(String library, String llvmIr, LoopAnalysis loops, LoopAnalysis optimizedCode) throws IOException, InterruptedException {
         var module = CompiledEffects.read(llvmIr);
         var reached = reached(module);
+        var optimizedReached = optimized() ? optimizedReach(optimizedCode.run()) : reached;
         // The loops are counted only when a requirement on them meets one.
         boolean counting = methods.stream().anyMatch(method -> reached.get(method.root()).paths().containsKey(Effect.LOOP)
                 && (method.requirement().infer() || method.requirement().properties().containsKey(Property.NO_UNBOUNDED_LOOPS)
@@ -191,13 +277,13 @@ final class GuaranteeCheck {
             var results = new EnumMap<Property, Finding>(Property.class);
             for (var property : Property.values()) {
                 if (requirement.infer() || requirement.properties().containsKey(property)) {
-                    results.put(property, decide(method, property, property == Property.NO_UNBOUNDED_LOOPS ? looped : reached,
-                            new HashSet<>()));
+                    results.put(property, decide(method, property, property == Property.NO_UNBOUNDED_LOOPS ? looped
+                            : requirement.optimized().contains(property) ? optimizedReached : reached, new HashSet<>()));
                 }
             }
             String critical = requirement.critical() ? critical(method, module, counted, CRITICAL_INSTRUCTIONS) : null;
             if (critical != null) notCritical.add(method.root());
-            record(library, method, results, requirement, critical, looped.get(method.root()).instructions());
+            record(library, method, results, requirement, critical, looped.get(method.root()).instructions(), boundary(module, method));
             requirement.properties().forEach((property, mode) -> {
                 var finding = results.get(property);
                 if (finding.status() == Status.PROVEN) return;
@@ -255,6 +341,17 @@ final class GuaranteeCheck {
         return new Finding(status, cause == null ? List.of() : effects.get(cause).stream().map(GuaranteeCheck::shown).toList());
     }
 
+    /**
+     * What the exported function does besides calling the method, before optimization: converting the arguments, copying
+     * arrays, catching a panic. No property covers it; the report lists it apart. Null for a method the JVM does not call,
+     * or whose body is written inside its export.
+     */
+    private static Map<CompiledEffects.Effect, List<String>> boundary(CompiledEffects module, Method method) {
+        if (method.entry() == null || method.entry().equals(method.root())) return null;
+        var reach = module.reach(CRATE + method.entry(), Set.of(CRATE + method.root()));
+        return reach == null ? null : reach.paths();
+    }
+
     /** A Java name for a compiled method, else the Rust path. */
     private static String shown(String rust) {
         return rust.startsWith(CRATE) ? rust.substring(CRATE.length()) : rust;
@@ -289,7 +386,7 @@ final class GuaranteeCheck {
     }
 
     private void record(String library, Method method, Map<Property, Finding> results, Requirement requirement,
-                        String critical, long instructions) {
+                        String critical, long instructions, Map<CompiledEffects.Effect, List<String>> boundary) {
         report.append(report.isEmpty() ? "" : ",\n").append("    {\"method\": ").append(quoted(method.name()))
                 .append(", \"library\": ").append(quoted(library));
         if (instructions != CompiledEffects.UNBOUNDED) report.append(", \"maxInstructions\": ").append(instructions);
@@ -299,7 +396,8 @@ final class GuaranteeCheck {
         String separator = "";
         for (var result : results.entrySet()) {
             report.append(separator).append('"').append(result.getKey()).append("\": {\"status\": \"")
-                    .append(result.getValue().status()).append('"');
+                    .append(result.getValue().status()).append("\", \"stage\": \"").append(result.getKey() == Property.NO_UNBOUNDED_LOOPS ? "loops"
+                            : requirement.optimized().contains(result.getKey()) ? "optimized" : "source").append('"');
             if (!result.getValue().path().isEmpty()) {
                 report.append(", \"path\": [").append(String.join(", ", result.getValue().path().stream().map(GuaranteeCheck::quoted).toList()))
                         .append(']');
@@ -307,13 +405,27 @@ final class GuaranteeCheck {
             report.append('}');
             separator = ", ";
         }
-        report.append("}}");
+        report.append('}');
+        if (boundary != null) {
+            report.append(", \"boundary\": {");
+            separator = "";
+            for (var effect : boundary.entrySet()) {
+                report.append(separator).append('"').append(effect.getKey()).append("\": [")
+                        .append(String.join(", ", effect.getValue().stream().map(GuaranteeCheck::shown).map(GuaranteeCheck::quoted).toList()))
+                        .append(']');
+                separator = ", ";
+            }
+            report.append('}');
+        }
+        report.append('}');
     }
 
     /** The findings, for the JAR. */
     String report() {
-        return "{\n  \"format\": 1,\n  \"compiler\": " + quoted(compiler) + ",\n  \"stage\": \"LLVM IR before optimization\",\n"
+        return "{\n  \"format\": 2,\n  \"compiler\": " + quoted(compiler) + ",\n  \"stage\": \"LLVM IR before optimization\",\n"
+                + "  \"optimized\": \"LLVM IR as optimized for the library, which is built from it in one unit\",\n"
                 + "  \"loops\": \"counted by LLVM's scalar evolution after inlining\",\n"
+                + "  \"boundary\": \"what the exported function does besides the method, before optimization; no property covers it\",\n"
                 + "  \"assumes\": \"functions without a body that are on RJC's list (allocator, memory, mathematics) do what their name says\",\n"
                 + "  \"methods\": [\n" + report + "\n  ],\n"
                 + "  \"inferredCalls\": [\n" + calls + "\n  ]\n}\n";

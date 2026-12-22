@@ -100,7 +100,69 @@ class GuaranteeTest {
             "int n = 0; for (int i = 0; i < x; i++) { if (i == 77) break; n += i; } return n;"})
     void provesLoopsWhoseStepsAreKnownWhenTheyStart(String body) throws Exception {
         String report = entry(build("@Guarantee(NO_UNBOUNDED_LOOPS)", body, STANDARD), "META-INF/rjc/guarantees.json");
-        assertTrue(report.contains("\"NO_UNBOUNDED_LOOPS\": {\"status\": \"PROVEN\"}"), report);
+        assertTrue(report.contains("\"NO_UNBOUNDED_LOOPS\": {\"status\": \"PROVEN\", \"stage\": \"loops\"}"), report);
+    }
+
+    private static final String OPTIMIZED = "@Guarantee(value = NO_ALLOCATION, stage = Guarantee.Stage.OPTIMIZED)";
+
+    /** A vector that never leaves the method and never grows: LLVM removes its allocation, which only the optimized stage sees. */
+    @Test
+    void anAllocationThatLlvmRemovesIsAbsentOnlyFromOptimizedCode() throws Exception {
+        String body = "VecI32 v = VecI32.withCapacity(4); v.push(x); v.push(x); return v.len();";
+        var failure = assertThrows(UnsupportedJava.class, () -> build("@Guarantee(NO_ALLOCATION)", body, STANDARD));
+        assertTrue(failure.getMessage().contains("NO_ALLOCATION is violated for Kernel.run"), failure::getMessage);
+        String report = entry(build(OPTIMIZED, body, STANDARD), "META-INF/rjc/guarantees.json");
+        assertTrue(report.contains("\"NO_ALLOCATION\": {\"status\": \"PROVEN\", \"stage\": \"optimized\"}"), report);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            // Allocations that stay: their size is an argument.
+            "VecI32 v = new VecI32(); v.resize(x, 1); return v.len();",
+            "int[] a = new int[x & 7]; return a.length;",
+            // A push onto an empty vector: the growth is a call LLVM keeps.
+            "VecI32 v = new VecI32(); v.push(x); return v.len();"})
+    void anAllocationThatStaysIsRefusedOnOptimizedCode(String body) {
+        var failure = assertThrows(UnsupportedJava.class, () -> build(OPTIMIZED, body, STANDARD));
+        assertTrue(failure.getMessage().contains("NO_ALLOCATION is violated for Kernel.run"), failure::getMessage);
+    }
+
+    /** A helper that allocates is named on the path, also in optimized code. */
+    @Test
+    void aHelperThatAllocatesIsNamedOnOptimizedCode() {
+        var failure = assertThrows(UnsupportedJava.class, () -> build(OPTIMIZED, "return grow(x);", STANDARD));
+        assertTrue(failure.getMessage().contains("NO_ALLOCATION is violated for Kernel.run\n  Kernel.run\n    -> Kernel.grow\n"),
+                failure::getMessage);
+    }
+
+    /** An outer annotation on source code is not relaxed by an inner one on optimized code. */
+    @Test
+    void anInnerOptimizedStageDoesNotRelaxAnOuterSourceStage() {
+        String body = "VecI32 v = VecI32.withCapacity(4); v.push(x); v.push(x); return v.len();";
+        var failure = assertThrows(UnsupportedJava.class, () -> build(BODIES.formatted(OPTIMIZED, body)
+                .replace("public final class Kernel {", "@Guarantee(NO_ALLOCATION)\npublic final class Kernel {"), List.of(), STANDARD));
+        assertTrue(failure.getMessage().contains("NO_ALLOCATION is violated for Kernel.run"), failure::getMessage);
+    }
+
+    /** What the crossing does is listed apart from the properties, which it does not touch. */
+    @Test
+    void theBoundaryIsReportedApart() throws Exception {
+        String report = entry(build("""
+                package demo;
+                import dev.rjc.runtime.Guarantee;
+                import dev.rjc.rust.primitive.slice.SliceI32;
+                public final class Kernel {
+                    @Guarantee(value = Guarantee.Property.NO_ALLOCATION, stage = Guarantee.Stage.OPTIMIZED)
+                    public static long sum(SliceI32 values) {
+                        long n = 0;
+                        for (int i = 0; i < values.len(); i++) n += values.index(i);
+                        return n;
+                    }
+                }
+                """, List.of(), STANDARD), "META-INF/rjc/guarantees.json");
+        assertTrue(report.contains("\"NO_ALLOCATION\": {\"status\": \"PROVEN\", \"stage\": \"optimized\"}"), report);
+        // A panic is caught at the crossing, and its payload freed there.
+        assertTrue(report.contains("\"boundary\": {\"FREE\": [\"__rjc_guard\""), report);
     }
 
     @ParameterizedTest
@@ -148,7 +210,7 @@ class GuaranteeTest {
                 """);
         String report = entry(build("package demo;\npublic final class Kernel { public static int run(int x) { return x; } }\n",
                 List.of(app), STANDARD), "META-INF/rjc/guarantees.json");
-        assertTrue(report.contains("\"NO_ALLOCATION\": {\"status\": \"PROVEN\"}"), report);
+        assertTrue(report.contains("\"NO_ALLOCATION\": {\"status\": \"PROVEN\", \"stage\": \"source\"}"), report);
     }
 
     @Test

@@ -52,6 +52,45 @@ proven fails a strict requirement.
 | `NO_INDIRECT_CALLS` | a call through a pointer |
 | `NO_UNBOUNDED_LOOPS` | a loop whose number of steps is not known when it starts, or a call cycle |
 
+### Optimized code
+
+`stage = Guarantee.Stage.OPTIMIZED` proves the properties on the code LLVM optimized instead:
+an allocation that LLVM removes then no longer counts.
+
+```java
+@Guarantee(value = {NO_ALLOCATION, NO_FREE}, stage = Guarantee.Stage.OPTIMIZED)
+public static long run(int x) {
+    VecI32 v = VecI32.withCapacity(4);   // removed by LLVM: never grows, never read back
+    v.push(x);
+    v.push(x);
+    return v.len();
+}
+```
+
+- **The library is the code that was examined.** With such a requirement the library is built
+  from the checked source in one unit (`-C codegen-units=1`), and each method with the stage is
+  `#[inline(never)]`: the exported function calls the body that was examined, not a copy inlined
+  into it and optimized again. Other methods are inlined as before.
+- **Per library.** The baseline and the `x86-64-v3` library are each examined; what holds may
+  change with the compiler, the target and the rest of the library.
+- **Source stays for the rest.** A checked operation that the source makes fallible still counts
+  for `NO_EXCEPTIONS`; loops are counted as for the source stage. An outer annotation on source
+  code is not relaxed by an inner one on optimized code. `rjc.toml` requirements are on source code.
+- **Each property names its stage** in the report: `"stage": "source"`, `"optimized"` or `"loops"`.
+
+Measured with rustc 1.94.1 (`GuaranteeTest`): `withCapacity(4)` and two pushes are removed; a
+push onto an empty vector, `resize(x, ...)`, `new int[x & 7]` and a helper that allocates stay
+(the helper is named on the path). Reading an element back keeps the allocation. The same method
+in the `Guarantees` example is removed in a JAR for the foreign-function API alone, but kept in
+one for both boundaries, where LLVM marks the function cold: the result depends on the whole
+library, so the example only warns.
+
+### The boundary
+
+What the exported function does besides calling the method is listed apart, as `"boundary"`,
+before optimization: catching a panic at `__rjc_guard` frees its payload, a text argument is
+converted, a long array is copied. No property covers it.
+
 ### Loops
 
 When a requirement on loops meets one, rustc runs once more with the passes of
@@ -88,8 +127,9 @@ require = ["NO_IO", "NO_LOCKING"]
 A build without a guarantee runs the analysis only for methods that may become
 critical calls (below).
 
-The findings are in the JAR as `META-INF/rjc/guarantees.json`, with the compiler,
-the library and the path of each finding.
+The findings are in the JAR as `META-INF/rjc/guarantees.json` (format 2), with the
+compiler, the library, the path and the stage of each finding, and the boundary of each
+method.
 
 ## What a proof does not cover
 
@@ -98,7 +138,8 @@ the library and the path of each finding.
 - A path that ends in an exception, except for `NO_EXCEPTIONS`. Making the
   exception allocates. Require both properties to exclude that.
 - Feasibility. An operation on a path that can never run still refuses the
-  property, as does an allocation that LLVM would later remove.
+  property, as does an allocation that LLVM would later remove, unless the property is
+  on optimized code.
 - Methods that run on the JVM. `@Guarantee` on one or on its class is an error.
 
 Some library code is known only by name, because the standard library ships it
@@ -153,7 +194,7 @@ a build did not change measurably: 2.1 to 2.2 s for a small class either way.
 | 2 Basic verification | Done for native code: allocation, recursion, locking, blocking, input and output. Reflection cannot occur in native code. |
 | 3 Advanced analysis | Open: escape and alias facts, resource limits (`maxAllocations`, ...). Loop bounds are done; `maxInstructions` is reported, not yet required. |
 | 4 Use of proofs | Critical calls done, also inferred. Open: LLVM metadata, parallel execution. |
-| 5 Advanced verification | Open: the `GENERATED` stage (optimized code), contracts for external code, transformed classes, a cache of findings. |
+| 5 Advanced verification | `OPTIMIZED` stage done (D-2026-12-22-06). Open: contracts for external code, transformed classes, a cache of findings. |
 
 Names of the brief that RJC already enforces for all native code, so that no
 annotation is needed: `NATIVE_ONLY`, `NO_FALLBACK`, `NO_CALLBACKS`,

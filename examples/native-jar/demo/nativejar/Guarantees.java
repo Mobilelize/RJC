@@ -56,6 +56,21 @@ public final class Guarantees {
         return values.index(to);
     }
 
+    /**
+     * The vector never leaves the method, never grows and is not read back: LLVM can remove its allocation, which before
+     * optimization is there. The library is built from the optimized code that is examined. Whether LLVM removes it depends
+     * on the whole library (rustc 1.94.1): in a JAR for the foreign-function API alone it does; in one for both boundaries
+     * LLVM marks this function cold and keeps it. Reading an element back keeps it too. So the example only warns; the
+     * report in the JAR says what held in each library.
+     */
+    @Guarantee(value = {NO_ALLOCATION, NO_FREE}, stage = Guarantee.Stage.OPTIMIZED, mode = Guarantee.Mode.WARN)
+    public static long pair(int a, int b) {
+        VecI32 values = VecI32.withCapacity(4);
+        values.push(a);
+        values.push(b);
+        return values.len() + (a > b ? 1 : 0);
+    }
+
     /** Examined, not required: the report in the JAR says what holds. */
     @Guarantee(mode = Guarantee.Mode.INFER)
     public static long collected(int count) {

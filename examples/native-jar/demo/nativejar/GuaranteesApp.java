@@ -14,7 +14,8 @@ public final class GuaranteesApp {
         for (int a : values) {
             for (int b : values) System.out.print(Guarantees.mix(a, b) + " ");
             System.out.println(Guarantees.blend(a, 1.5, 0.25f) + " " + Guarantees.blend(Double.NaN, a, 1f) + " " + Guarantees.collected(a & 63)
-                    + " " + Guarantees.scramble(a) + " " + Guarantees.triangle(a & 63) + " " + Guarantees.triangle(-1));
+                    + " " + Guarantees.scramble(a) + " " + Guarantees.triangle(a & 63) + " " + Guarantees.triangle(-1)
+                    + " " + Guarantees.pair(a, a ^ 5));
         }
         System.out.println(Guarantees.total(SliceI32.of(values)) + " " + Guarantees.total(SliceI32.of()));
         System.out.println(Guarantees.exchange(SliceMutI32.of(values), 0, 5));
