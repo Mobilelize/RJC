@@ -327,6 +327,7 @@ class NativeExecutionTest {
             if (example.source().equals(RUST_SLICES)) {
                 checks.add(() -> assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "overlap"))
                         .contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument")));
+                checks.add(() -> assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "unequal")).contains("dev.rjc.rust.Panic")));
             }
             if (example.source().equals(PARTICLES)) {
                 checks.add(() -> assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "closed"))
@@ -400,6 +401,11 @@ class NativeExecutionTest {
                     example.main(), "overlap")).strip()));
             checks.add(() -> assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
                     "overlap")).contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument")));
+            // Slices of different lengths for @SameLength: not checked on the JVM, refused where the native method starts.
+            checks.add(() -> assertEquals("14", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "unequal")).strip()));
+            checks.add(() -> assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "unequal")).contains("dev.rjc.rust.Panic")));
         }
         // Without a native memory budget an allocating kernel fails. It does not run the authored Java body.
         for (var starved : List.of(

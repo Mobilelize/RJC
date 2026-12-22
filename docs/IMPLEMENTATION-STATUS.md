@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### `@SameLength` (2026-12-22)
+
+`@SameLength` compares slice lengths where the native method starts, for every caller; a mismatch is a `dev.rjc.rust.Panic`. The bounds checks of the other slices are gone from the IR, but no speed gain was measured. D-2026-12-22-07.
+
 ### Guarantees on optimized code (2026-12-22)
 
 `@Guarantee(stage = Guarantee.Stage.OPTIMIZED)` proves properties on the optimized LLVM IR, and the library is built from exactly that code; the report gives each property's stage and the boundary apart. D-2026-12-22-06.

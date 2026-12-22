@@ -333,6 +333,31 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-07 — `@SameLength`: one comparison where the method starts
+
+Step 3 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md). `@SameLength({"a", "b"})` on a static native method
+names slice parameters (`SliceI32`, `SliceMutF64`, ...) of one length ([NATIVE-JAR-DISTRIBUTION](NATIVE-JAR-DISTRIBUTION.md)).
+
+- **Where it is checked:** in the Rust function itself, as its first statements (`RustKernelEmitter.sameLengths`, put in by
+  `withPrologue` as `@Columnar`'s lengths are): `if b.len() != a.len() { __rjc_same_length(...) }`. Every caller passes it, the JVM
+  on both boundaries and other native methods, so it is one definition and nothing is assumed: no `unsafe`, no
+  `unreachable_unchecked`. The comparison is the fact LLVM uses to remove the other slices' bounds checks.
+- **Outcome of a broken contract:** `__rjc_same_length` (prelude.rs, cold) panics, as Rust's `assert_eq!` does, and the guard of
+  the export turns it into `dev.rjc.rust.Panic` (its message is the fixed one of every panic). On the JVM the annotation does
+  nothing: plain Java has no such check, and the example's unequal case gives a number there and fails natively. A check in the
+  Java bindings with an `IllegalArgumentException` was not chosen: it would be a second definition, in two generators, and native
+  callers would pass around it.
+- **The same array twice:** two read-only slices may overlap and do (tested); a writable one is still refused by the existing
+  overlap rule before native code runs.
+- **Refused at build time:** fewer than two names, a name twice, a name that is not a slice parameter (also a `String`, which
+  crosses as bytes), a method of a native object, and a method that only returns an expression (compiled without statements).
+- **Measured, a negative result:** no faster on a dot product and an element-wise add of up to 4,000 `int`s, although the IR has no
+  bounds check left: LLVM already versions the checked loops on the lengths and vectorizes them. An `int` counter keeps the check
+  on the first slice (it could wrap). Recorded in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md#samelength-2026-12-22); the report of
+  step 1 showed which loops were vectorized. Kept, because it costs one comparison and states the contract, but no speed is claimed.
+- **Tests:** `SameLengthTest` (the comparison written, five refusals), `helpers_test.rs` (the panic), the `RustSlices` example on
+  every JVM (equal lengths, the same array twice, unequal lengths refused natively on both boundaries and not on the JVM).
+
 ### D-2026-12-22-06 — Guarantees on optimized code, a second stage
 
 Step 2 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md). `@Guarantee(stage = Guarantee.Stage.OPTIMIZED)` proves the

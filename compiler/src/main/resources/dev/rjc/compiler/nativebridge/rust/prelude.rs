@@ -200,3 +200,12 @@ fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> 
         _ => JavaFault::Panic,
     })
 }
+
+/// Two parameters that `@SameLength` names have different lengths: the caller broke the contract, and the method fails
+/// where it starts, as Rust's `assert_eq!` would. Cold and apart, so that the comparison is all a caller keeps.
+#[allow(dead_code)]
+#[cold]
+#[inline(never)]
+fn __rjc_same_length(names: &str, first: usize, other: usize) -> ! {
+    panic!("@SameLength({names}): {first} and {other} elements")
+}

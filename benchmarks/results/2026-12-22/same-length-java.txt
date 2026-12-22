@@ -1,0 +1,12 @@
+dot 100: @SameLength 0.271 checked 0.271 java 0.149 @SameLength-int 0.294 ns/element
+dot 1000: @SameLength 0.102 checked 0.121 java 0.110 @SameLength-int 0.127 ns/element
+dot 4000: @SameLength 0.122 checked 0.119 java 0.108 @SameLength-int 0.123 ns/element
+add 100: @SameLength 0.377 checked 0.384 java 0.137 ns/element
+add 1000: @SameLength 0.102 checked 0.088 java 0.056 ns/element
+add 4000: @SameLength 0.136 checked 0.136 java 0.132 ns/element
+dot 100: @SameLength 0.292 checked 0.284 java 0.200 @SameLength-int 0.298 ns/element
+dot 1000: @SameLength 0.121 checked 0.121 java 0.111 @SameLength-int 0.126 ns/element
+dot 4000: @SameLength 0.119 checked 0.119 java 0.090 @SameLength-int 0.123 ns/element
+add 100: @SameLength 0.396 checked 0.392 java 0.129 ns/element
+add 1000: @SameLength 0.102 checked 0.093 java 0.080 ns/element
+add 4000: @SameLength 0.133 checked 0.135 java 0.130 ns/element

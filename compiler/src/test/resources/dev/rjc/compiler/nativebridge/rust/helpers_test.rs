@@ -114,3 +114,9 @@ mod tests {
         __rjc_clear_upper();
     }
 }
+
+#[test]
+#[should_panic(expected = "@SameLength(a, b): 3 and 4 elements")]
+fn different_lengths_panic_where_the_method_starts() {
+    __rjc_same_length("a, b", 3, 4);
+}

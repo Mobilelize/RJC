@@ -1,5 +1,6 @@
 package demo.nativejar.slices;
 
+import dev.rjc.runtime.SameLength;
 import dev.rjc.rust.primitive.slice.SliceF64;
 import dev.rjc.rust.primitive.slice.SliceI32;
 import dev.rjc.rust.primitive.slice.SliceI64;
@@ -52,5 +53,16 @@ public final class RustSlices {
     /** Rust panics when the index is outside the slice. */
     public static long at(SliceF64 values, long index) {
         return (long) values.index(index);
+    }
+
+    /**
+     * The slices have one length, which native code compares once where the method starts: the loop then has no bounds
+     * check. Different lengths fail natively with dev.rjc.rust.Panic, as Rust's assert_eq!; on the JVM nothing is checked.
+     */
+    @SameLength({"weights", "values"})
+    public static long weighted(SliceI32 weights, SliceI32 values) {
+        long sum = 0;
+        for (long i = 0; i < weights.len(); i++) sum += (long) weights.index(i) * values.index(i);
+        return sum;
     }
 }

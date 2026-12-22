@@ -1,5 +1,45 @@
 # Exploratory benchmark results
 
+## `@SameLength` (2026-12-22)
+
+[`SameLengthKernels`](../benchmarks/current/demo/bench/SameLengthKernels.java): the same loops with and without
+`@SameLength`, a dot product of two `SliceI32` and `out[i] = a[i] + b[i]`, with `long` counters; `dotInt` has an `int`
+counter. ns per element, the best of 20 rounds after 10 to warm up, the forms timed in turns; two processes, both shown as a
+range. Windows x86-64, Temurin 25.0.3, foreign-function boundary, x86-64-v3 library, rustc 1.94.1, hand-written loop (not JMH).
+Arrays of up to 4,096 elements are lent, so no copy is timed.
+
+| Work | Elements | `@SameLength` | Checked | Java `int[]` | `@SameLength`, `int` counter |
+|---|---:|---:|---:|---:|---:|
+| dot | 100 | 0.27-0.29 | 0.27-0.28 | 0.15-0.20 | 0.29-0.30 |
+| | 1,000 | 0.10-0.12 | 0.12 | 0.11 | 0.13 |
+| | 4,000 | 0.12 | 0.12 | 0.09-0.11 | 0.12 |
+| add | 100 | 0.38-0.40 | 0.38-0.39 | 0.13-0.14 | |
+| | 1,000 | 0.10 | 0.09 | 0.06-0.08 | |
+| | 4,000 | 0.13-0.14 | 0.11-0.14 | 0.13 | |
+
+- **Negative result: no gain.** The optimized IR confirms that `@SameLength` removes every bounds check of `dot` and `add`
+  (0 left, against 2 and 4 checked). The checked forms are vectorized anyway: LLVM tests the lengths before the loop and keeps
+  a scalar loop with the checks for the other case. So the time is the same within noise.
+- **The `int` counter:** `a.len()` is a `long`; an `int` counter could wrap, so the check on the first slice stays
+  (2 left) and on the SSE2 baseline the loop is not vectorized (`rjc_dev.py remarks`). On x86-64-v3 it is, with the same time.
+- On the SSE2 baseline LLVM judged vectorizing `dot` not worth it in both forms (64-bit multiply); `add` with `@SameLength`
+  was vectorized there, and checked was too (by the same length test).
+- Where a gain may remain, not measured: loops LLVM cannot version, such as an index that is not the counter, and smaller code.
+- At 100 elements the call costs more than the loop: native is 2 to 3 times Java.
+
+Reproduce, from the repository root (Git Bash):
+
+```
+R="$(rustup which --toolchain stable rustc)"
+./gradlew --offline :compiler:packageNativeJar -PrjcRustc="$R" \
+  -PrjcNativeSource=benchmarks/current/demo/bench/SameLengthKernels.java \
+  -PrjcNativeMain=demo.bench.SameLengthKernelsApp \
+  -PrjcJvmSources=benchmarks/current/demo/bench/SameLengthKernelsApp.java -PrjcRemarks=build/same-length-remarks.txt
+for c in dot add; do for n in 100 1000 4000; do java --enable-native-access=ALL-UNNAMED -jar build/rjc/SameLengthKernels.jar $c $n; done; done
+```
+
+Raw output: `same-length-java.txt` in [results](../benchmarks/results/2026-12-22/).
+
 ## A frame that never waits (2026-12-21)
 
 Step 5 of the [task graph plan](TASK-GRAPH-PLAN.md) ([`Frames`](../benchmarks/current/demo/nativejar/sparks/Frames.java)). Each frame takes a finished picture if there is one,

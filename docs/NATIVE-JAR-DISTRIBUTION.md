@@ -102,6 +102,28 @@ validated and cannot relax the policy.
 See [Java–RJC interoperability](JAVA-NATIVE-INTEROP.md) for the boundary
 contracts and the staged design.
 
+### Slices of one length
+
+`@SameLength` names slice parameters that have the same number of elements:
+
+```java
+@SameLength({"weights", "values"})
+public static long weighted(SliceI32 weights, SliceI32 values) {
+    long sum = 0;
+    for (long i = 0; i < weights.len(); i++) sum += (long) weights.index(i) * values.index(i);
+    return sum;
+}
+```
+
+The native function compares the lengths once where it starts, for every caller: the JVM on
+either boundary and other native methods. Different lengths fail there with `dev.rjc.rust.Panic`,
+as Rust's `assert_eq!` does. After the comparison LLVM removes the bounds checks of the other
+slices. On the JVM the annotation does nothing. The same array may be passed twice, under the
+rule that a slice native code writes overlaps no other. Use a `long` counter, as the length is:
+with an `int` counter the check on the first slice stays, because the counter could wrap.
+Measured: no faster on the loops tried, because LLVM already tests the lengths before a loop
+and vectorizes it ([benchmark](BENCHMARK-RESULTS.md#samelength-2026-12-22)).
+
 ### Native record layouts
 
 `Arithmetic.pointValue` lowers a local record to a Rust struct.

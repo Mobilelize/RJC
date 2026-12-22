@@ -55,8 +55,9 @@ D-2026-12-22-04). Implemented so far: "Already there" and the ticked steps.
 2. [x] Guarantees on optimized IR as a second stage (D-2026-12-22-06): `@Guarantee(stage = OPTIMIZED)`, the library built from the
    examined code; each property names its stage; negative tests for allocations that stay and a helper that allocates; the boundary
    listed apart. Found: the result depends on the whole library (kept in a JAR for both boundaries, removed in an FFM-only one).
-3. [ ] `@SameLength` checked at the boundary, with a benchmark of the bounds checks it removes; negative tests for unequal lengths and
-   for the same array passed twice.
+3. [x] `@SameLength` (D-2026-12-22-07): checked where the native method starts, for every caller; unequal lengths fail with a
+   panic, the same array twice is tested. Benchmark: the bounds checks are gone from the IR, but no gain, because LLVM already
+   versions such loops on the lengths (negative result).
 4. [ ] Incremental results on `SharedStore`: versions per chunk, reuse only of proven-pure functions; the delayed-reader and
    world-reload test of part 2 (section 8).
 5. [ ] `Selection` over `SharedStore` (part 3, section 2): range, bitset and row list; refused after a structural change. Benchmark on

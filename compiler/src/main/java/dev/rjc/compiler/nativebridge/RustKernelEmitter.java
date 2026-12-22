@@ -222,6 +222,7 @@ public final class RustKernelEmitter {
     static final String NATIVE_ONLY = "dev.rjc.runtime.NativeOnly";
     static final String GUARANTEE = "dev.rjc.runtime.Guarantee";
     static final String COLUMNAR = "dev.rjc.runtime.Columnar";
+    static final String SAME_LENGTH = "dev.rjc.runtime.SameLength";
     /** The nested types of the annotation, whose constants a source may import statically. */
     private static final Set<String> GUARANTEE_TYPES = Set.of(GUARANTEE, GUARANTEE + ".Property", GUARANTEE + ".Profile",
             GUARANTEE + ".Mode");
@@ -776,7 +777,7 @@ public final class RustKernelEmitter {
     /** Execution policy annotations are the only annotations a native declaration may carry. */
     private static boolean policyAnnotationsOnly(com.sun.source.tree.ModifiersTree modifiers) {
         return modifiers.getAnnotations().stream().map(annotation -> annotation.getAnnotationType().toString())
-                .allMatch(name -> Set.of("Jvm", "NativeOnly", "Guarantee", JVM, NATIVE_ONLY, GUARANTEE).contains(name));
+                .allMatch(name -> Set.of("Jvm", "NativeOnly", "Guarantee", "SameLength", JVM, NATIVE_ONLY, GUARANTEE, SAME_LENGTH).contains(name));
     }
 
     /** javac adds the implicit super() call to an empty constructor body. */
@@ -793,7 +794,7 @@ public final class RustKernelEmitter {
         String name = imported.getQualifiedIdentifier().toString();
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
         if (imported.isStatic() && JavaLibrary.covers(name.substring(0, name.lastIndexOf('.')))) return true;
-        return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, COLUMNAR, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, SHARED_COLUMNS_VIEW, SHARED_IDS, "dev.rjc.runtime.NativeObject").contains(name)
+        return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, COLUMNAR, SAME_LENGTH, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, SHARED_COLUMNS_VIEW, SHARED_IDS, "dev.rjc.runtime.NativeObject").contains(name)
                 || RustIntrinsic.OWNERS.contains(name) || RustIntrinsic.TYPES.containsKey(name));
     }
 
@@ -1118,6 +1119,52 @@ public final class RustKernelEmitter {
                 code.append("    let Some(").append(column.name()).append(") = ").append(column.name()).append(((Slice) column.type()).mutable() ? ".get_mut(.." : ".get(..")
                         .append(columns.getFirst().name()).append(".len()) else { return Err(JavaFault::IndexOutOfBounds(0, 0)) };\n");
             }
+        }
+
+        /**
+         * The comparison {@code @SameLength} asks for, at the start of the function, so that every caller passes it: from the
+         * JVM and from other native methods. After it LLVM knows that an index below the first length is below the others.
+         */
+        private String sameLengths(MethodTree method, ExecutableElement symbol, List<Local> parameters) {
+            var names = sameLength(symbol);
+            if (names.isEmpty()) return "";
+            if (names.size() < 2 || new HashSet<>(names).size() != names.size()) {
+                throw unsupported(method, "@SameLength names at least two different parameters");
+            }
+            var slices = new ArrayList<String>();
+            for (String name : names) {
+                int index = -1;
+                for (int at = 0; at < symbol.getParameters().size(); at++) {
+                    if (symbol.getParameters().get(at).getSimpleName().contentEquals(name)) index = at;
+                }
+                final String rust = "arg" + index;
+                var parameter = parameters.stream().filter(local -> local.name().equals(rust)).findFirst().orElse(null);
+                var slice = parameter == null ? null : RustRegionSource.SliceParameter.of(parameter.type());
+                if (index < 0 || slice == null || slice.text()) {
+                    throw unsupported(method, "@SameLength names " + name + ", which is not a slice parameter of " + symbol.getSimpleName()
+                            + " (such as SliceI32 or SliceMutF64)");
+                }
+                slices.add(rust);
+            }
+            var code = new StringBuilder();
+            String shown = String.join(", ", names).replace("\\", "\\\\").replace("\"", "\\\"");
+            for (String other : slices.subList(1, slices.size())) {
+                code.append("    if ").append(other).append(".len() != ").append(slices.getFirst()).append(".len() {\n        __rjc_same_length(\"")
+                        .append(shown).append("\", ").append(slices.getFirst()).append(".len(), ").append(other).append(".len());\n    }\n");
+            }
+            return code.toString();
+        }
+
+        /** The parameter names of {@code @SameLength} on the method, or none. */
+        private static List<String> sameLength(ExecutableElement symbol) {
+            for (var mirror : symbol.getAnnotationMirrors()) {
+                if (!((TypeElement) mirror.getAnnotationType().asElement()).getQualifiedName().contentEquals(SAME_LENGTH)) continue;
+                for (var entry : mirror.getElementValues().entrySet()) {
+                    return ((List<?>) entry.getValue().getValue()).stream()
+                            .map(item -> (String) ((javax.lang.model.element.AnnotationValue) item).getValue()).toList();
+                }
+            }
+            return List.of();
         }
 
         /** Puts the statements at the start of the body of a generated function. */
@@ -1932,6 +1979,7 @@ public final class RustKernelEmitter {
             String rustName = rustNames.get(symbol);
             boolean fallible = checked.contains(rustName);
             if (ofObject(symbol)) {
+                if (!sameLength(symbol).isEmpty()) throw unsupported(method, "@SameLength is for static methods");
                 emitObjectMethod(generated, kernel, checked, fallible, packaged, bindings);
                 return;
             }
@@ -1957,10 +2005,14 @@ public final class RustKernelEmitter {
                         .map(param -> param.name() + ": " + RustRegionSource.type(param.type())).collect(Collectors.joining(", "));
                 String result = RustRegionSource.type(region.signature().result());
                 String declaration = (compact ? "#[no_mangle]\npub extern \"C\" " : "") + declaration(rustName, params, result, fallible);
+                String lengths = sameLengths(method, symbol, region.parameters());
+                if (!lengths.isEmpty() && !(region instanceof ScalarFlow.Graph)) {
+                    throw unsupported(method, "@SameLength needs a body of statements, such as a loop: a method that only returns one expression is compiled another way");
+                }
                 generated.append(switch (region) {
                     case ScalarRegion simple -> RustRegionSource.scalar(declaration, simple, checked, fallible);
                     case ScalarFlow.Graph flow -> withPrologue(RustRegionSource.flow(declaration, flow, checked, fallible), declaration,
-                            columnLengths(symbol, fallible));
+                            lengths + columnLengths(symbol, fallible));
                 });
                 if (sliceEntry) {
                     generated.append(sliceBridge(method.getName().toString(), rustName));
