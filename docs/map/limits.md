@@ -3,11 +3,12 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-76 leads from 71 decisions.
+77 leads from 72 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-21-21 (Methods of Java's String in native code) Limits: `charAt` and `substring` are left: Java throws `StringIndexOutOfBoundsException`, which native code has no fault for yet (its index fault is the array's). `equals(Object)`, `contains(CharSequence)` and the other methods that take an Object or a CharSequence have no native argument type.
+- [ ] L D-2026-12-21-22 (A native String index fault: charAt) Limits: `substring` was left (done in D-2026-12-22-02): its messages differ again on every version (Java 8 reports one bound, 11 and 17 "begin 3, end 2, length 2", 21 "Range [3, 2) out of bounds for length 2"), and a cut inside a surrogate pair has no `&str`. A JVM whose message is none of the four forms gets the Java 21 form.
+- [ ] L D-2026-12-21-21 (Methods of Java's String in native code) Limits: `charAt` and `substring` were left: Java throws `StringIndexOutOfBoundsException`, which native code had no fault for (`charAt` since D-2026-12-21-22, `substring` since D-2026-12-22-02). `equals(Object)`, `contains(CharSequence)` and the other methods that take an Object or a CharSequence have no native argument type.
 - [ ] L D-2026-12-21-20 (Limits polished: six small compiler gaps closed) Limits: `String.length()` had no native form (found on the way; done in D-2026-12-21-21); `path(n)[i].at()` needs a local; a static field of a native object class or a record is as before.
 - [ ] L D-2026-12-21-19 (Arrays of any length, arrays of records, arrays as results) Limits: no arrays of arrays; no arrays as fields of native objects; arrays of records are not returned to Java; an array local is given its array where it is declared (`int[] a; a = new int[n];` is refused); `f(x)[0]` needs a local first (C02); the fill of `new P[n]` is the one loop form above, not two loops or a `while`; element writes of a `Vec` through a slice view are shared only.
 - [ ] L D-2026-12-21-17 (A waiting picture is withdrawn for a newer one) Limits: work named in `onFinished` for a withdrawn task runs too, and finds its memory already taken back. A small gain in this scene; it grows with the time a drawing waits for the thread.

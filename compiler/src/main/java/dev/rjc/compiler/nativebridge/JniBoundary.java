@@ -133,8 +133,10 @@ final class JniBoundary {
                 #[allow(dead_code)]
                 type RjcJniEnv = *mut *const [*const core::ffi::c_void; 229];
 
-                // How this JVM words a bad array index and a negative array size (JvmFaults.style of the
-                // runtime): bit 1 for the index alone, bit 2 for no message. The binding class says it once.
+                // How this JVM words a bad array index, a negative array size and a bad String index (JvmFaults.style
+                // of the runtime): bit 1 for the index alone, bit 2 for no message, bits 2-3 and 4-5 for the form of a
+                // String index in Latin-1 text and in other text, bits 6-7 and 8-9 for the form of a bad range of substring with two
+                // arguments and with one. The binding class says it once.
                 #[allow(dead_code)]
                 static RJC_JNI_STYLE: core::sync::atomic::AtomicI64 = core::sync::atomic::AtomicI64::new(0);
                 """);
@@ -184,6 +186,28 @@ final class JniBoundary {
                                 _ => "Overflow to represent absolute value of Long.MIN_VALUE",
                             }))),
                             %d => ("dev/rjc/rust/Panic", Some(String::from("a Rust library function panicked in native code"))),
+                            %d => ("java/lang/StringIndexOutOfBoundsException", Some({
+                                // The forms of JvmFaults.STRING_FORMS, in its order.
+                                let (index, length) = (result.value as i32, ((result.value as u64) >> 32) as i32 & i32::MAX);
+                                let shift = if result.value < 0 { 2 } else { 4 };
+                                match (style >> shift) & 3 {
+                                    1 => format!("String index out of range: {index}"),
+                                    2 => format!("index {index},length {length}"),
+                                    3 => format!("index {index}, length {length}"),
+                                    _ => format!("Index {index} out of bounds for length {length}"),
+                                }
+                            })),
+                            // The one status with more in it (NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS).
+                            status if status & 0xff == %d && status & 0xffff_fe00 == 0 => ("java/lang/StringIndexOutOfBoundsException", Some({
+                                let (begin, end, length) = (result.value as i32, (result.value >> 32) as i32, (status >> 32) as i32);
+                                let tail = status & 0x100 != 0;
+                                // The forms of JvmFaults.RANGE_FORMS, in its order.
+                                match (style >> if tail { 8 } else { 6 }) & 3 {
+                                    1 => format!("String index out of range: {}", if begin < 0 { begin } else if end > length { end } else { end - begin }),
+                                    2 => format!("begin {begin}, end {end}, length {length}"),
+                                    _ => format!("Range [{begin}, {end}) out of bounds for length {length}"),
+                                }
+                            })),
                             other => ("java/lang/IllegalStateException", Some(format!("unknown RJC native result status {other}"))),
                         };
                         unsafe { __rjc_jni_throw(env, class, message) };
@@ -191,7 +215,8 @@ final class JniBoundary {
                     }
                     """.formatted(NativeSignature.STATUS_OK, NativeSignature.STATUS_DIVIDE_BY_ZERO,
                     NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE,
-                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_OVERFLOW, NativeSignature.STATUS_PANIC));
+                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_OVERFLOW, NativeSignature.STATUS_PANIC,
+                    NativeSignature.STATUS_STRING_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS));
         }
         if (exports.stream().anyMatch(Export::hasSlices)) {
             code.append("""

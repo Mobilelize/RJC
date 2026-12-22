@@ -3812,7 +3812,8 @@ public record Tuple{length}<{', '.join(letters)}>({components}) {{}}
 
 
 # Java's own String in native code is a borrowed str (valid UTF-8). These methods of java.lang.String keep Java's results: lengths,
-# indexes and the order count UTF-16 units, as Java does; the hash is Java's over those units. They cannot fail.
+# indexes and the order count UTF-16 units, as Java does; the hash is Java's over those units. Only charAt can fail:
+# with Java's StringIndexOutOfBoundsException, as a JavaFault (ASCII up to the index is read directly).
 JAVA_STRING = (
     ("length", 0, "i32", "a0.chars().map(char::len_utf16).sum::<usize>() as i32"),
     ("isEmpty", 0, "bool", "a0.is_empty()"),
@@ -3823,16 +3824,47 @@ JAVA_STRING = (
                             "(Some(p), Some(q)) if p != q => break i32::from(p) - i32::from(q), (Some(_), Some(_)) => continue, "
                             "(Some(_), None) => break 1 + x.count() as i32, (None, Some(_)) => break -1 - y.count() as i32, (None, None) => break 0 } } }"),
     ("hashCode", 0, "i32", "a0.encode_utf16().fold(0_i32, |hash, unit| hash.wrapping_mul(31).wrapping_add(i32::from(unit)))"),
+    ("charAt", ["a1: i32"], "Result<u16, JavaFault>",
+     "if a1 >= 0 { let bytes = a0.as_bytes(); let at = a1 as usize; "
+     "if at < bytes.len() && bytes[..=at].is_ascii() { return Ok(u16::from(bytes[at])); } "
+     "if let Some(unit) = a0.encode_utf16().nth(at) { return Ok(unit); } } "
+     "Err(JavaFault::StringIndexOutOfBounds(a1, a0.encode_utf16().count() as i32, a0.chars().all(|c| u32::from(c) < 256)))"),
+    # substring returns a view of the receiver. Java checks the range first (StringIndexOutOfBoundsException, a JavaFault with the
+    # length); a cut inside a surrogate pair is a Java string with a lone surrogate, which no str holds: a panic.
+    ("substring", ["a1: i32", "a2: i32"], "Result<&'a str, JavaFault>",
+     "let fault = |length: usize| JavaFault::StringRangeOutOfBounds(a1, a2, length as i32, false); "
+     "if a1 < 0 || a1 > a2 { return Err(fault(a0.encode_utf16().count())); } "
+     "if a1 == a2 { let length = a0.encode_utf16().count(); return if a2 as usize > length { Err(fault(length)) } else { Ok(\"\") }; } "
+     "let (begin, end, bytes) = (a1 as usize, a2 as usize, a0.as_bytes()); "
+     "if end <= bytes.len() && bytes[..end].is_ascii() { return Ok(&a0[begin..end]); } "
+     "let (mut units, mut start, mut stop) = (0_usize, None, None); "
+     "for (at, c) in a0.char_indices() { if units == begin { start = Some(at); } if units == end { stop = Some(at); break; } units += c.len_utf16(); } "
+     "if stop.is_none() { if units == begin { start = Some(a0.len()); } if units == end { stop = Some(a0.len()); } } "
+     "match (start, stop) { (Some(from), Some(to)) => Ok(&a0[from..to]), "
+     "(_, None) if end > units => Err(fault(units)), _ => Err(JavaFault::Panic) }"),
+    ("substring", ["a1: i32"], "Result<&'a str, JavaFault>",
+     "if a1 >= 0 { let (begin, bytes) = (a1 as usize, a0.as_bytes()); "
+     "if begin <= bytes.len() && bytes[..begin].is_ascii() { return Ok(&a0[begin..]); } "
+     "let mut units = 0_usize; "
+     "for (at, c) in a0.char_indices() { if units == begin { return Ok(&a0[at..]); } if units > begin { return Err(JavaFault::Panic); } units += c.len_utf16(); } "
+     "if units == begin { return Ok(\"\"); } if units > begin { return Err(JavaFault::Panic); } } "
+     "let length = a0.encode_utf16().count() as i32; "
+     "Err(JavaFault::StringRangeOutOfBounds(a1, length, length, true))", "__rjc_string_substring_from"),
 )
 
 
 def java_string_rows():
-    """Rows of java.lang.String's methods (JAVA_STRING): the receiver and a String argument are &str."""
+    """Rows of java.lang.String's methods (JAVA_STRING): the receiver and a String argument are &str; other parameters are
+    listed. A result `Result<T, JavaFault>` is a fault the body returns itself, not a caught panic."""
     rows = []
-    for name, count, result, body in JAVA_STRING:
-        rust = "__rjc_string_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
-        parameters = ["a0: &str"] + [f"a{index + 1}: &str" for index in range(count)]
-        rows.append(Row("java.lang.String", name, count, True, False, rust, wrapper(rust, [], parameters, result, body, False)))
+    for name, given, result, body, *named in JAVA_STRING:
+        rust = named[0] if named else "__rjc_string_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+        # A result that borrows the receiver names its lifetime.
+        borrowed = "'a" in result
+        parameters = ["a0: &'a str" if borrowed else "a0: &str"] + (given if isinstance(given, list) else [f"a{index + 1}: &str" for index in range(given)])
+        fallible = result.startswith("Result<")
+        rows.append(Row("java.lang.String", name, len(parameters) - 1, True, fallible, rust,
+                        wrapper(rust, ["'a"] if borrowed else [], parameters, result, body, False)))
     return rows
 
 
@@ -4616,7 +4648,7 @@ USE_CACHE = True
 
 WRAPPER_PRELUDE = """#![allow(dead_code, unused_parens)]
 #[derive(Clone, Copy, Debug)]
-pub enum JavaFault { Panic, OutOfMemory(i64) }
+pub enum JavaFault { Panic, OutOfMemory(i64), StringIndexOutOfBounds(i32, i32, bool), StringRangeOutOfBounds(i32, i32, i32, bool) }
 fn __rjc_catch<T>(body: impl FnOnce() -> T) -> Result<T, JavaFault> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(body))
         .map_err(|payload| payload.downcast::<JavaFault>().map_or(JavaFault::Panic, |fault| *fault))

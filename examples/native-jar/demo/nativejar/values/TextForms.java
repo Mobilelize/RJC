@@ -118,4 +118,14 @@ public final class TextForms {
         result = result * 1013 + Math.abs(text.compareTo(other) % 1000);
         return result * 31 + text.hashCode() + "😀é".length() + "abc".hashCode();
     }
+
+    /** The UTF-16 unit at an index, as Java's charAt: a bad index throws StringIndexOutOfBoundsException. */
+    public static int unitAt(String text, int index) {
+        return text.charAt(index);
+    }
+
+    /** Java's substring in UTF-16 units, as a view of the text; a bad range throws StringIndexOutOfBoundsException. */
+    public static String cutJava(String text, int begin, int end) {
+        return end == Integer.MIN_VALUE ? text.substring(begin) : text.substring(begin, end);
+    }
 }

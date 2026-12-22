@@ -67,6 +67,10 @@ final class RustRegionSource {
                 DivideByZero,
                 IndexOutOfBounds(i32, i32),
                 NegativeArraySize(i32),
+                // A bad index of a java.lang.String, its length in UTF-16 units, and whether all its characters are Latin-1.
+                StringIndexOutOfBounds(i32, i32, bool),
+                // A bad range of String.substring: begin, end, the length in UTF-16 units, and whether the call had one argument.
+                StringRangeOutOfBounds(i32, i32, i32, bool),
                 OutOfMemory(i64),
                 Overflow(i64),
                 Panic,
@@ -271,12 +275,22 @@ final class RustRegionSource {
                         JavaFault::OutOfMemory(bytes) => RjcResult { value: bytes, status: %d },
                         JavaFault::Overflow(kind) => RjcResult { value: kind, status: %d },
                         JavaFault::Panic => RjcResult { value: 0, status: %d },
+                        JavaFault::StringIndexOutOfBounds(index, length, latin) => RjcResult {
+                            value: (i64::from(latin) << 63) | (i64::from(length as u32) << 32) | i64::from(index as u32),
+                            status: %d,
+                        },
+                        // The one status with more in it: the length and the number of arguments (NativeSignature).
+                        JavaFault::StringRangeOutOfBounds(begin, end, length, tail) => RjcResult {
+                            value: (i64::from(end as u32) << 32) | i64::from(begin as u32),
+                            status: (i64::from(length as u32) << 32) | (i64::from(tail) << 8) | %d,
+                        },
                     }
                 }
             }
             """.formatted(NativeSignature.STATUS_OK, NativeSignature.STATUS_DIVIDE_BY_ZERO,
                     NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE,
-                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_OVERFLOW, NativeSignature.STATUS_PANIC);
+                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_OVERFLOW, NativeSignature.STATUS_PANIC,
+                    NativeSignature.STATUS_STRING_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS);
 
     static String scalarExport(NativeSignature abi, String method, String target, Signature signature) {
         int arity = signature.parameters().size();

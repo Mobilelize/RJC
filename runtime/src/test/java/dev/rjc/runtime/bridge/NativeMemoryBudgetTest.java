@@ -64,6 +64,42 @@ class NativeMemoryBudgetTest {
         assertEquals(0, NativeMemoryBudget.snapshot().inUseBytes());
     }
 
+    /** A String index fault carries the index, the length and whether the text is Latin-1; this JVM's own charAt says the rest. */
+    @Test void aStringIndexFaultIsWhatThisJvmsCharAtThrows() {
+        for (String text : new String[] {"ab", "a\u00e9", "a\u0100", "\ud83d\ude00"}) {
+            boolean latin = text.chars().allMatch(unit -> unit < 256);
+            for (int index : new int[] {-1, 2, Integer.MAX_VALUE, Integer.MIN_VALUE}) {
+                long value = (latin ? Long.MIN_VALUE : 0) | (long) text.length() << 32 | (index & 0xffff_ffffL);
+                var fault = PackagedNative.fault(NativeSignature.STATUS_STRING_INDEX_OUT_OF_BOUNDS, value);
+                var own = assertThrows(StringIndexOutOfBoundsException.class, () -> text.charAt(index));
+                assertEquals(own.getMessage(), fault.getMessage(), text + " " + index);
+                assertEquals(StringIndexOutOfBoundsException.class, fault.getClass());
+            }
+        }
+    }
+
+    /** A substring range fault keeps the length and the number of arguments in the status; this JVM's own substring says the rest. */
+    @Test void aStringRangeFaultIsWhatThisJvmsSubstringThrows() {
+        int[] bounds = {Integer.MIN_VALUE, -1, 0, 2, 3, 5, Integer.MAX_VALUE};
+        for (String text : new String[] {"abcd", "a\u0100c"}) {
+            for (int begin : bounds) {
+                for (int end : bounds) {
+                    for (boolean tail : new boolean[] {false, true}) {
+                        int last = tail ? text.length() : end;
+                        if (begin >= 0 && begin <= last && last <= text.length()) continue;
+                        long status = (long) text.length() << 32 | (tail ? 0x100 : 0) | NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS;
+                        var fault = PackagedNative.fault(status, (long) last << 32 | (begin & 0xffff_ffffL));
+                        var own = assertThrows(StringIndexOutOfBoundsException.class, () -> {
+                            if (tail) text.substring(begin);
+                            else text.substring(begin, end);
+                        });
+                        assertEquals(own.getMessage(), fault.getMessage(), text + " " + begin + " " + end + " " + tail);
+                    }
+                }
+            }
+        }
+    }
+
     private static java.lang.foreign.MemorySegment report(java.lang.foreign.SegmentAllocator allocator, int size) {
         var result = allocator.allocate(NativeSignature.RESULT_LAYOUT);
         long[] encoded = switch (size) {

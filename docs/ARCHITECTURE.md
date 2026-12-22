@@ -333,6 +333,61 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-02 — substring in native code
+
+`String.substring(begin)` and `substring(begin, end)` run in native code: a view of the receiver (`&str`, no copy), with indexes in
+UTF-16 units, and a bad range throws what this JVM's own `substring` throws.
+
+- **The message has three forms** (measured on Java 8u432, 11.0.33, 17.0.13, 21.0.4, 25.0.3; the same for Latin-1 and other text):
+  one number on Java 8 ("String index out of range: -1": the begin when negative, else the end when past the length, else
+  end - begin), "begin 3, end 2, length 4" on 11 and 17, "Range [3, 2) out of bounds for length 4" on 21 and 25. On Java 11 the one
+  argument form still gives the single number. `JvmFaults` finds the form of each call once by calling it.
+- **A fault with three numbers.** Begin, end and length do not fit the 64-bit value of the result, so status 8
+  (`STATUS_STRING_RANGE_OUT_OF_BOUNDS`) is the one status with more in it: its high 32 bits hold the length and bit 8 the number
+  of arguments; the value holds begin and end. `PackagedNative.fault` and the JNI result match it by its low bits; every other status is
+  still one number. ABI version 3 already covers it (no release between D-2026-12-21-22 and this).
+- **Java's order:** the range is checked before anything else, so a bad range of a text with 😀 is the exception, not a panic. An empty
+  range is `""` even between the halves of a pair, as in Java. ASCII up to the end is cut directly; other text is walked once.
+- **A cut inside a surrogate pair** gives Java a string with a lone surrogate, which no `str` holds (`NativeText` already refuses
+  such strings at the boundary). Native code panics there (`dev.rjc.rust.Panic`). This is a difference from Java, recorded here.
+- **Tests:** `values/TextForms.cutJava` for 14 × 14 begin/end pairs and the one-argument form over each text of the example, against plain
+  Java on FFM, JNI and Java 8, 11, 17; the app prints `split` where Java's result has a lone surrogate and where native code panics, so
+  the test checks that both happen at the same places. `NativeMemoryBudgetTest#aStringRangeFaultIsWhatThisJvmsSubstringThrows`
+  compares decoded faults with this JVM's own `substring`.
+- **Found by the gate:** the socket case `connect_timeout` "zero and late" recorded whether a 30 ms connect to 192.0.2.1:80 fails.
+  That address (RFC 5737, documentation only) answered on this machine's network on 2026-12-22, so the case no longer records it.
+
+### D-2026-12-22-01 — The owner's information-driven compiler plan joins the project
+
+The owner's plan (facts, guarantees, optimization reports, reuse, incremental results) is
+[INFORMATION-DRIVEN-PLAN](INFORMATION-DRIVEN-PLAN.md), with a working plan in front of it. Most of its sections already have a form in
+RJC (guarantees on LLVM IR, rustc's borrow checking, the task graph, store generations, differential tests). Decided: no general fact
+engine first; the optimization report (rustc remarks mapped to Java lines) is step 1, then guarantees on optimized code as a second
+stage, `@SameLength`, and incremental results on shared storage. The rest waits for a finding or a measurement.
+
+### D-2026-12-21-22 — A native String index fault: charAt
+
+`String.charAt` runs in native code and a bad index throws what this JVM's own `charAt` throws: `StringIndexOutOfBoundsException`
+with this JVM's message.
+
+- **The message has four forms** (measured on Corretto 8u432, Microsoft 11.0.33, Temurin 17.0.13 and 21.0.4, with and without
+  `-XX:-CompactStrings`): "String index out of range: 5" on Java 8, and on 11 and 17 for a text the JVM stores as Latin-1;
+  "index 5,length 2" on 11 and "index 5, length 2" on 17 for other text; "Index 5 out of bounds for length 2" on 21. So the form depends
+  on the version and on the text. `JvmFaults` finds the form of a Latin-1 text and of another text once, by calling `charAt` (as it
+  already did for the array forms), not by reading the version; with compact strings off both probes give the wide form.
+- **A new fault**: `JavaFault::StringIndexOutOfBounds(index, length, latin)` with status 7 (`STATUS_STRING_INDEX_OUT_OF_BOUNDS`); the
+  value holds the index, the length in UTF-16 units and the Latin-1 flag in bit 63. FFM turns it into the exception in
+  `PackagedNative.fault`, JNI in `__rjc_jni_result` from the style bits 2 to 5 the binding sets. ABI version 3.
+- **The Rust form** (a row of `JAVA_STRING`): the unit at a UTF-16 index; when the text up to the index is ASCII it reads the byte
+  (`is_ascii` over the prefix), else walks `encode_utf16`. The length and the Latin-1 flag are computed only on the fault path. O(index),
+  where Java reads an array: not measured.
+- **Tests:** `values/TextForms.unitAt` for 13 indexes (negative, inside, at and past the end, the int extremes) over texts with accents,
+  😀 and CJK, against plain Java on FFM, JNI and Java 8, 11, 17; `NativeMemoryBudgetTest#aStringIndexFaultIsWhatThisJvmsCharAtThrows`
+  compares the decoded fault with this JVM's own `charAt` for Latin-1, accented, wide and surrogate texts.
+- **Limits:** `substring` was left (done in D-2026-12-22-02): its messages differ again on every version (Java 8 reports one bound, 11 and 17 "begin 3, end 2,
+  length 2", 21 "Range [3, 2) out of bounds for length 2"), and a cut inside a surrogate pair has no `&str`. A JVM whose message is none
+  of the four forms gets the Java 21 form.
+
 ### D-2026-12-21-21 — Methods of Java's String in native code
 
 Java's own `String` is a borrowed `&str` in native code (valid UTF-8). Seven of its methods now have Rust forms, as rows of the
@@ -346,8 +401,8 @@ compiler's table (`JAVA_STRING` in `tools/generate_families.py`), with Java's re
   should keep the value in a local. Not measured.
 - **Tests:** `values/TextForms.javaString` over every pair of the example's texts (empty, ASCII, accents, 😀, CJK, Greek), against
   plain Java on every boundary.
-- **Limits:** `charAt` and `substring` are left: Java throws `StringIndexOutOfBoundsException`, which native code has no fault for
-  yet (its index fault is the array's). `equals(Object)`, `contains(CharSequence)` and the other methods that take an Object or a
+- **Limits:** `charAt` and `substring` were left: Java throws `StringIndexOutOfBoundsException`, which native code had no fault for
+  (`charAt` since D-2026-12-21-22, `substring` since D-2026-12-22-02). `equals(Object)`, `contains(CharSequence)` and the other methods that take an Object or a
   CharSequence have no native argument type.
 
 ### D-2026-12-21-20 — Limits polished: six small compiler gaps closed

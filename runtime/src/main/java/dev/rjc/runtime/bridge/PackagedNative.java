@@ -186,6 +186,12 @@ public final class PackagedNative {
         if (status == NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS) {
             return JvmFaults.index((int) value, (int) (value >>> 32));
         }
+        if (status == NativeSignature.STATUS_STRING_INDEX_OUT_OF_BOUNDS) {
+            return JvmFaults.stringIndex((int) value, (int) (value >>> 32) & Integer.MAX_VALUE, value < 0);
+        }
+        if ((status & 0xff) == NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS && (status & 0xffff_fe00L) == 0) {
+            return JvmFaults.stringRange((int) value, (int) (value >>> 32), (int) (status >>> 32), (status & 0x100) != 0);
+        }
         return new IllegalStateException("unknown RJC native result status " + status);
     }
 

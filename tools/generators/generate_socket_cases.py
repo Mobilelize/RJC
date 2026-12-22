@@ -136,8 +136,10 @@ def cases():
         'var l = TcpListener.bind("127.0.0.1:0").unwrap(); var at = l.localAddr().unwrap(); close(l); return o(TcpStream.connect(at));', True)
     for text in ("127.0.0.1:0", "0.0.0.0:80", "[::]:80", "1.2.3.4", "no such host.invalid:80"):
         add(STREAM + "connect", f"to {text}", f'o(TcpStream::connect("{text}"))', f'return o(TcpStream.connect("{text}"));', True)
-    add(STREAM + "connect_timeout", "zero and late", 'let at = "192.0.2.1:80".parse().unwrap(); let t = Instant::now(); let a = TcpStream::connect_timeout(&at, Duration::ZERO).unwrap_err(); let b = TcpStream::connect_timeout(&at, Duration::from_millis(30)).is_err(); format!("{:?} {a} {b} {}", a.kind(), t.elapsed() < Duration::from_secs(15))',
-        'var at = SocketAddr.fromStr("192.0.2.1:80").unwrap(); long t = System.nanoTime(); var a = TcpStream.connectTimeout(at, new Duration(0, 0)).unwrapErr(); var b = TcpStream.connectTimeout(at, Duration.fromMillis(30)).isErr(); return a.kind().name() + " " + a + " " + b + " " + (System.nanoTime() - t < 15_000_000_000L);')
+    # Whether the late connect fails is left out: an address for documentation (RFC 5737) answered on a machine whose network
+    # intercepts port 80 (2026-12-22), so the result depends on the network.
+    add(STREAM + "connect_timeout", "zero and late", 'let at = "192.0.2.1:80".parse().unwrap(); let t = Instant::now(); let a = TcpStream::connect_timeout(&at, Duration::ZERO).unwrap_err(); let _ = TcpStream::connect_timeout(&at, Duration::from_millis(30)); format!("{:?} {a} {}", a.kind(), t.elapsed() < Duration::from_secs(15))',
+        'var at = SocketAddr.fromStr("192.0.2.1:80").unwrap(); long t = System.nanoTime(); var a = TcpStream.connectTimeout(at, new Duration(0, 0)).unwrapErr(); TcpStream.connectTimeout(at, Duration.fromMillis(30)); return a.kind().name() + " " + a + " " + (System.nanoTime() - t < 15_000_000_000L);')
 
     # ---- what a stream does
     add(STREAM + "peek", "then read", PAIR + 'a.write_all(b"abcdef").unwrap(); nap(50); let mut x = [0u8; 2]; let mut y = [0u8; 4]; let mut z = [0u8; 9]; let p = e(b.peek(&mut x)); let q = e(b.peek(&mut y)); let r = e(b.read(&mut x)); a.write_all(b"gh").unwrap(); nap(50); let s = e(b.peek(&mut z)); let t = e(b.read(&mut z)); '

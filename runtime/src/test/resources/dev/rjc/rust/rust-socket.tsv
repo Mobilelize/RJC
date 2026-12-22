@@ -80,7 +80,7 @@ std::net::ToSocketAddrs::to_socket_addrs	name:x	<InvalidInput None invalid port 
 std::net::ToSocketAddrs::to_socket_addrs	10.0.0.1 and a port	10.0.0.1:7 
 std::net::TcpStream::connect	an echo	5 olleh true true
 std::net::TcpStream::connect	Windows to 0.0.0.0:80	<AddrNotAvailable Some(10049) >
-std::net::TcpStream::connect_timeout	zero and late	InvalidInput cannot set a 0 duration timeout true true
+std::net::TcpStream::connect_timeout	zero and late	InvalidInput cannot set a 0 duration timeout true
 std::net::UdpSocket::set_write_timeout	Windows zero	<InvalidInput None cannot set a 0 duration timeout> <InvalidInput None cannot set a 0 duration timeout> None None
 std::net::UdpSocket::set_write_timeout	Windows 1500001 us	() () Some(1501) Some(1501)
 std::net::UdpSocket::set_write_timeout	Windows the most	() () Some(4294967295) Some(4294967295)

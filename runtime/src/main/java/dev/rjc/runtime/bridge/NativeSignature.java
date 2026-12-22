@@ -29,7 +29,7 @@ public enum NativeSignature {
      * Version of the contract between generated bindings, this runtime and the generated library:
      * export names, signatures, the result structure and the status codes. Change it with any of them.
      */
-    public static final long ABI_VERSION = 2;
+    public static final long ABI_VERSION = 3;
     public static final String ABI_VERSION_EXPORT = "rjc_abi_version";
     /** Optional export of a baseline library: the processor level of the machine it runs on. */
     public static final String CPU_LEVEL_EXPORT = "rjc_cpu_level";
@@ -41,6 +41,16 @@ public enum NativeSignature {
     public static final long STATUS_PANIC = 5;
     /** An exact operation overflowed. The value says which: 0 int, 1 long, 2 and 3 the absolute value of their minimum. */
     public static final long STATUS_OVERFLOW = 6;
+    /**
+     * A bad index into a java.lang.String. Value: the index in the low 32 bits, the length in UTF-16 units in bits 32 to 62,
+     * and in bit 63 whether every character of the text is Latin-1 (the JVM's message may depend on it).
+     */
+    public static final long STATUS_STRING_INDEX_OUT_OF_BOUNDS = 7;
+    /**
+     * A bad range of {@code String.substring}. The only status with more in it: its low 8 bits are 8, bit 8 says the call had one
+     * argument, and the high 32 bits hold the length in UTF-16 units. Value: the begin in the low 32 bits, the end in the high 32.
+     */
+    public static final long STATUS_STRING_RANGE_OUT_OF_BOUNDS = 8;
     public static final MemoryLayout RESULT_LAYOUT = MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
     // Each carrier uses two JVM slots. A checked downcall can also use two native address
     // carriers for the callee and the return buffer.

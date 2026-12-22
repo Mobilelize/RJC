@@ -4,6 +4,14 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### String.substring in native code (2026-12-22)
+
+A view of the text in UTF-16 units; a bad range throws this JVM's own message (three forms by version); a cut inside a surrogate pair panics. The owner's information-driven compiler plan joined the project (D-2026-12-22-01). D-2026-12-22-02.
+
+### String.charAt in native code (2026-12-21)
+
+A bad index throws this JVM's own `StringIndexOutOfBoundsException` message (four forms by version and text). New fault status 7, ABI version 3. D-2026-12-21-22.
+
 ### Java's String in native code (2026-12-21)
 
 `length`, `isEmpty`, `startsWith`, `endsWith`, `indexOf`, `compareTo`, `hashCode` of `java.lang.String` run natively with Java's results (UTF-16 counts, Java's hash). D-2026-12-21-21.
