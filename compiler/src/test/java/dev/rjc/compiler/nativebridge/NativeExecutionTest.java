@@ -33,6 +33,7 @@ class NativeExecutionTest {
     private static final String RUST_INTEGERS = "values/RustIntegers.java";
     private static final String RUST_SLICES = "slices/RustSlices.java";
     private static final String PARTICLES = "Particles.java";
+    private static final String CHUNK_SUMS = "records/ChunkSums.java";
 
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
         @Override public String toString() { return source; }
@@ -133,6 +134,8 @@ class NativeExecutionTest {
                         List.of("records/Motion.java", "records/Position.java"), List.of("records/MotionsApp.java"), true),
                 new Example("records/StoreBodies.java", "demo.nativejar.records.StoreBodiesApp",
                         List.of("records/Body.java", "records/Position.java"), List.of("records/StoreBodiesApp.java"), true),
+                new Example(CHUNK_SUMS, "demo.nativejar.records.ChunkSumsApp",
+                        List.of("records/Body.java", "records/Position.java"), List.of("records/ChunkSumsApp.java"), true),
                 new Example("records/ColumnBodies.java", "demo.nativejar.records.ColumnBodiesApp",
                         List.of("records/Body.java", "records/Position.java", "records/Mixed.java", "records/ColumnWorld.java"), List.of("records/ColumnBodiesApp.java"), true),
                 new Example("arrays/MadeArrays.java", "demo.nativejar.arrays.MadeArraysApp",
@@ -406,6 +409,17 @@ class NativeExecutionTest {
                     example.main(), "unequal")).strip()));
             checks.add(() -> assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
                     "unequal")).contains("dev.rjc.rust.Panic")));
+        }
+        if (example.source().equals(CHUNK_SUMS)) {
+            // 10 chunks of 64 rows, 5 refreshes: natively an unchanged chunk keeps its sum (10 + 0 + 1 + 2 + 10); on the JVM the
+            // work is not proven pure, and every chunk is computed every time.
+            checks.add(() -> assertTrue(run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "reuse")).contains("reuses true computed 23")));
+            if (!java21.isBlank()) {
+                checks.add(() -> assertTrue(run(directory, 0, List.of(java21, "-jar", jar.toString(), "reuse")).contains("reuses true computed 23")));
+            }
+            checks.add(() -> assertTrue(run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "reuse")).contains("reuses false computed 50")));
         }
         // Without a native memory budget an allocating kernel fails. It does not run the authored Java body.
         for (var starved : List.of(

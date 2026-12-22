@@ -24,6 +24,11 @@ public final class SharedStoreView<T> implements AutoCloseable {
         elements = living.view();
     }
 
+    /** The store this view reads. */
+    SharedStore<T, ?> store() {
+        return store;
+    }
+
     /** How many elements live. */
     public int size() {
         requireOpen();

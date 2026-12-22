@@ -42,6 +42,9 @@ import java.util.function.IntFunction;
  *
  * <p>An element refers to another one by a {@link #key}, a {@code long} field. A scan with two arguments finds such
  * elements, also in native code: {@link SharedIds}.
+ *
+ * <p>{@link #trackChunks} keeps a version for each chunk of rows, which every change of a row in it raises:
+ * {@link ChunkResults} computes again only for the chunks that changed.
  */
 public final class SharedStore<T, A> implements Lendable {
     private static final int NONE = -1;
@@ -66,6 +69,16 @@ public final class SharedStore<T, A> implements Lendable {
     private int size;
     /** How many slots are living or free. */
     private int usable;
+    /** A number no other store of this JVM has: results of a store that was replaced, even by an equal one, are not taken. */
+    private final long identity = STORES.incrementAndGet();
+    private static final java.util.concurrent.atomic.AtomicLong STORES = new java.util.concurrent.atomic.AtomicLong();
+    /**
+     * The version of each chunk of rows; null until trackChunks. A write stores the epoch, which moves on whenever the versions
+     * are read: a chunk written after a reading has a version that reading did not see, and a write costs no more than a store.
+     */
+    private long[] chunkVersions;
+    private int chunkShift;
+    private long epoch;
 
     SharedStore(SharedArray<T> elements, Function<SharedArray<T>, A> handedOut, int firstGeneration) {
         this(elements, handedOut, firstGeneration, null, elements.length());
@@ -186,6 +199,12 @@ public final class SharedStore<T, A> implements Lendable {
         generations = uses;
         slotOfRow = slots;
         usable += added;
+        if (chunkVersions != null) {
+            // The new chunks have no element yet; a version that was never given out.
+            int known = chunkVersions.length;
+            chunkVersions = Arrays.copyOf(chunkVersions, chunks(room));
+            Arrays.fill(chunkVersions, known, chunkVersions.length, ++epoch);
+        }
         elements = target;
         latest = target;
         old.close();
@@ -197,6 +216,64 @@ public final class SharedStore<T, A> implements Lendable {
         }
     }
 
+    /**
+     * Keeps a version for each chunk of this many rows (a power of two), which every change of one of its rows raises: a
+     * set, update, pair, spawn or destroy, and a scan, which may write all. A view reads, and changes none. It costs 8 bytes a
+     * chunk and a store of the number at each change. Asked twice, the size must be the same.
+     */
+    public void trackChunks(int rowsPerChunk) {
+        elements.requireHeld();
+        if (rowsPerChunk <= 0 || Integer.bitCount(rowsPerChunk) != 1) {
+            throw new IllegalArgumentException("chunks of " + rowsPerChunk + " rows: a power of two");
+        }
+        int shift = Integer.numberOfTrailingZeros(rowsPerChunk);
+        if (chunkVersions != null) {
+            if (shift != chunkShift) throw new IllegalStateException("the store keeps chunks of " + (1 << chunkShift) + " rows");
+            return;
+        }
+        chunkShift = shift;
+        chunkVersions = new long[chunks(slotOfRow.length)];
+        Arrays.fill(chunkVersions, ++epoch);
+    }
+
+    private int chunks(int rows) {
+        return (int) (((long) rows + (1 << chunkShift) - 1) >>> chunkShift);
+    }
+
+    /** The row changed. */
+    private void changed(int row) {
+        if (chunkVersions != null) chunkVersions[row >>> chunkShift] = epoch;
+    }
+
+    /** Every row from this one to the end changed. */
+    private void changedFrom(int row) {
+        if (chunkVersions == null) return;
+        Arrays.fill(chunkVersions, row >>> chunkShift, chunkVersions.length, epoch);
+    }
+
+    /** The store's number: {@link #identity}. */
+    long identity() {
+        return identity;
+    }
+
+    /** The rows of a chunk: a power of two, or 0 if the store keeps no versions. */
+    int rowsPerChunk() {
+        return chunkVersions == null ? 0 : 1 << chunkShift;
+    }
+
+    /** The versions of the chunks that hold the living elements. For a thread that holds the store or reads it in a view. */
+    long[] versions() {
+        if (chunkVersions == null) throw new IllegalStateException("the store keeps no chunk versions: trackChunks");
+        var seen = Arrays.copyOf(chunkVersions, size == 0 ? 0 : chunks(size));
+        epoch++;
+        return seen;
+    }
+
+    /** Whether the store is closed, for results that would be put into it. */
+    boolean closed() {
+        return latest.isClosed();
+    }
+
     /** Adds an element. If the store is full, it grows, or throws an IllegalStateException if it may not. */
     public Id<T> spawn(T value) {
         elements.requireHeld();
@@ -204,6 +281,7 @@ public final class SharedStore<T, A> implements Lendable {
         if (size == usable) grow(1);
         int slot = slotOfRow[size];
         elements.set(size, value);
+        changed(size);
         place(slot, size++);
         return new Id<>(token, slot, generations[slot]);
     }
@@ -221,7 +299,9 @@ public final class SharedStore<T, A> implements Lendable {
 
     /** Replaces the element, which keeps its id. Throws a NoSuchElementException if it was destroyed. */
     public void set(Id<T> id, T value) {
-        elements.set(living(id), value);
+        int row = living(id);
+        elements.set(row, value);
+        changed(row);
     }
 
     /** Gives a copy of the element to the work and puts it back: {@code store.update(id, m -> m.advance(dt))}. */
@@ -250,6 +330,8 @@ public final class SharedStore<T, A> implements Lendable {
         other = living(second);
         elements.set(row, one);
         elements.set(other, two);
+        changed(row);
+        changed(other);
     }
 
     /** Ends the element. Its id finds nothing from now on. Throws a NoSuchElementException if it was destroyed before. */
@@ -257,6 +339,8 @@ public final class SharedStore<T, A> implements Lendable {
         int row = living(id);
         int last = size - 1;
         if (row != last) elements.set(row, elements.get(last));
+        changed(row);
+        changed(last);
         size = last;
         int moved = slotOfRow[last];
         slotOfRow[row] = moved;
@@ -295,6 +379,7 @@ public final class SharedStore<T, A> implements Lendable {
             moves++;
         }
         elements.move(from, to, moves);
+        if (count > 0) changedFrom(to[0]);
         for (int index = 0; index < moves; index++) place(slotOfRow[to[index]], to[index]);
         for (int place = size - 1; place >= left; place--) end(place);
         size = left;
@@ -404,6 +489,8 @@ public final class SharedStore<T, A> implements Lendable {
         var keys = withIds ? keyTable.front(size) : null;
         var ids = withIds ? new SharedIds<T>(slotTable.view(), keys.view()) : null;
         var living = elements.front(size);
+        // The work may write every living element, also when it fails part of the way.
+        changedFrom(0);
         Throwable failure = null;
         try {
             work.accept(living, ids);

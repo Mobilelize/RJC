@@ -1,5 +1,30 @@
 # Exploratory benchmark results
 
+## Chunk results (2026-12-22)
+
+[`ChunkKernelsApp`](../benchmarks/current/demo/bench/ChunkKernelsApp.java): a store of 100,000 `Particle`s in columns, the sum of
+`x` per chunk by a native `PURE` method (proven, so results are reused), after single elements in different chunks were set.
+µs per refresh against computing every chunk through one view; ns per `set` without and with `trackChunks`. The best of 500 rounds
+after 500 to warm up, two processes for each of two forms of the versions, all shown as a range. Windows x86-64, Temurin 25.0.3,
+foreign-function boundary, rustc 1.94.1, hand-written loop (not JMH). [Raw output](../benchmarks/results/2026-12-22/chunk-results-java.txt).
+
+| Rows | Rows per chunk | Chunks changed | Refresh | All chunks | `set` plain | `set` with versions |
+|---:|---:|---:|---:|---:|---:|---:|
+| 100,000 | 1,024 | 0 of 98 | 1.2-1.5 | 64.7-68.0 | 4.8-15.6 | 8.9-17.3 |
+| | | 1 | 2.0-2.2 | 64.5-67.7 | 4.7-15.9 | 9.5-17.3 |
+| | | 10 | 7.5-8.1 | 64.3-64.7 | 3.0-16.5 | 6.4-19.4 |
+| | | 98 (all) | 65.7-68.3 | 64.3-65.5 | 4.5-16.1 | 9.2-18.7 |
+| | 256 | 10 of 391 | 4.6-6.8 | 64.9-76.4 | 4.6-16.3 | 9.4-15.3 |
+| 10,000 | 1,024 | 1 of 10 | 0.9-1.4 | 6.7-10.0 | 9.0-14.0 | 10.1-15.6 |
+
+- Reuse pays when few chunks change: one of 98 is about 30 times faster than all. With all changed it is 1 to 5 percent
+  slower (versions are compared and copied).
+- A refresh costs about 1.3 µs with nothing changed. The first runs, of 30 rounds, gave 17 µs: `compute` was still interpreted.
+- A `set` costs about 4 to 5 ns more with versions in the quiet runs, but the plain `set` itself varies between 4.5 and 16 ns
+  between rounds, and the two loops ran in a fixed order, so this is not separated from the order. Versions from a counter
+  raised by each write and from an epoch that moves only when versions are read measured the same; the epoch is kept, as it is
+  simpler.
+
 ## `@SameLength` (2026-12-22)
 
 [`SameLengthKernels`](../benchmarks/current/demo/bench/SameLengthKernels.java): the same loops with and without

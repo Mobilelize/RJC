@@ -333,6 +333,39 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-08 — Chunk results: versions per chunk, reuse only of proven-pure work
+
+Step 4 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md), with the delayed-reader test of
+[part 2, section 8](SHARED-STORAGE-PLAN.md). Use: [NATIVE-JAR-DISTRIBUTION](NATIVE-JAR-DISTRIBUTION.md).
+
+- **Versions:** opt-in, `SharedStore.trackChunks(rowsPerChunk)`, a power of two, the same if asked again. One `long` per chunk.
+  Every path that writes rows stores the store's epoch in the chunk of the row: `set` (and `update`), `pair`, `spawn`, `destroy`
+  (the row and the last row moved into it), `destroyRows` (from the first row moved), `grow` (new chunks) and a scan (everything,
+  also in parallel). Reading the versions moves the epoch on, so a chunk written afterwards has a version not seen before; a write
+  costs one store, no count. A view writes nothing.
+- **Reuse only of proven work:** `ChunkResults.columns`/`rows` take a `ChunkWork`, a serializable functional interface. A method
+  reference names its static method in its `SerializedLambda`; the result is reused only if the class's loader has
+  `META-INF/rjc/pure/<class>` with the method's name and descriptor. The packager writes that file only for methods with
+  `@Guarantee(profile = PURE)` that every library proved (`GuaranteeCheck.pureMethods`); the emitter refuses a `PURE` method that
+  is not static, has an argument native code could write (`SliceMut*`, `SharedArray`, objects) or a result that is not primitive.
+  Anything else computes every chunk at every refresh: on the JVM no proof exists, and the results are the same.
+- **Not covered:** a JAR could carry a hand-made list; it is code of the same application, as its classes are, and the list is
+  only a performance statement. A `PURE` method's result depends only on the rows it reads, the bounds and its arguments, so a
+  result is never reused for different bounds: a chunk with another number of rows has a new version, because growing or shrinking
+  the living rows writes it.
+- **Results from other threads:** `compute(view)` reads through a view on any thread and gives a `Pending`; `commit` on the owner
+  thread takes it only for the same store (a number no other store of the JVM has), still open, with the versions unchanged.
+  Tasks may hand a `Pending` to other threads (`Values` checks its results). Nothing waits.
+- **The acceptance test of part 2:** a reader parked on world 1; the next state published in the other slot; an optional third
+  refused with only the reserve left; world 1 can be neither written nor closed while read; a world loaded again with the same
+  elements has the same versions; the late results go into neither world (`ChunkResultsTest`).
+- **Measured** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md#chunk-results-2026-12-22)): one changed chunk of 98, 2 µs against 65 µs;
+  all changed, a few percent slower; a refresh with nothing changed, 1.3 µs. `set` is 4 to 5 ns slower with versions in quiet runs,
+  within the noise of plain `set`; a counter and an epoch measured the same, the simpler epoch is kept.
+- **Tests:** `ChunkResultsTest` (each write path, reuse of changed chunks only, unproven work, a refused late commit, the
+  acceptance test), `GuaranteeTest` (the listed descriptor; writable argument and unproven effect refused), the `ChunkSums` example
+  on every JVM (equal output; natively 23 chunks computed in 5 refreshes, on the JVM 50).
+
 ### D-2026-12-22-07 — `@SameLength`: one comparison where the method starts
 
 Step 3 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md). `@SameLength({"a", "b"})` on a static native method

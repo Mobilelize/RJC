@@ -284,6 +284,27 @@ That store never has more than 10,000 elements. `SharedStore.columns(Body.class,
 grows up to a million; `reserve(n)` makes the room ahead. Old and new memory exist together while it grows, and both count against
 `rjc.native.memoryBudgetBytes`.
 
+**Results that are computed again only where something changed.** `trackChunks` gives every chunk of rows a version, which
+each write raises; `ChunkResults` keeps one result for each chunk:
+
+```java
+bodies.trackChunks(1024);                                           // a power of two
+var sums = ChunkResults.columns(bodies, Physics::sumX);
+double total = 0;
+for (double part : sums.refresh()) total += part;                   // next time only changed chunks run
+
+@Guarantee(profile = Guarantee.Profile.PURE)                        // in the native source
+public static double sumX(SharedColumnsView<Body> bodies, int from, int to) { ... }
+```
+
+A result is reused only when the build proved the work `PURE`: no input or output, atomic, lock or wait, and arguments native
+code can only read. The JAR then lists the method in `META-INF/rjc/pure/<class>`. A lambda, a method on the JVM or a plain JVM run
+computes every chunk every time, with the same results (`sums.reuses()` says which). `compute(view)` works from a task's view;
+`commit` takes its results only if no chunk it read changed since and the store is the same one, still open: a world loaded again
+with equal elements does not take results from the old one. Measured: one changed chunk of 98 takes 2 µs instead of 65 µs;
+every chunk changed costs a few percent more than computing them all
+([benchmark](BENCHMARK-RESULTS.md#chunk-results-2026-12-22)).
+
 **Elements that refer to others.** An element keeps the key of another one in a `long` field, and a scan with two arguments finds it:
 
 ```java

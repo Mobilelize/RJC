@@ -58,8 +58,9 @@ D-2026-12-22-04). Implemented so far: "Already there" and the ticked steps.
 3. [x] `@SameLength` (D-2026-12-22-07): checked where the native method starts, for every caller; unequal lengths fail with a
    panic, the same array twice is tested. Benchmark: the bounds checks are gone from the IR, but no gain, because LLVM already
    versions such loops on the lengths (negative result).
-4. [ ] Incremental results on `SharedStore`: versions per chunk, reuse only of proven-pure functions; the delayed-reader and
-   world-reload test of part 2 (section 8).
+4. [x] Incremental results on `SharedStore` (D-2026-12-22-08): `trackChunks` versions, `ChunkResults` reuses only the results
+   of `PURE` methods the build proved; the delayed-reader and world-reload test passes. One changed chunk of 98: 2 µs against
+   65 µs; a `set` is a few ns slower with versions.
 5. [ ] `Selection` over `SharedStore` (part 3, section 2): range, bitset and row list; refused after a structural change. Benchmark on
    the spark demo at 1, 10, 50 and 100 percent selected, the cost of building the selection included, against a full scan.
 6. [ ] Profile-guided native build: one experiment on the spark demo; kept only if it measures faster.

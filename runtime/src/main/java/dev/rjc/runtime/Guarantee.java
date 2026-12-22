@@ -75,7 +75,14 @@ public @interface Guarantee {
         /** No allocation, free, recursion, lock, wait, input or output, and no unbounded loop. Not a deadline. */
         REALTIME,
         /** No allocation, recursion, wait or indirect call. */
-        HOT_PATH
+        HOT_PATH,
+        /**
+         * A result that depends only on the arguments: no input or output (also no clock and no random numbers), no
+         * atomic operation, lock or wait, and only read-only arguments (primitives, {@code SharedView},
+         * {@code SharedColumnsView}, read-only slices) with a primitive result. Proven, it lets
+         * {@code ChunkResults} reuse the results of chunks that did not change.
+         */
+        PURE
     }
 
     /** The code a property is proven on. An inner annotation cannot relax an outer one: SOURCE is the stricter. */

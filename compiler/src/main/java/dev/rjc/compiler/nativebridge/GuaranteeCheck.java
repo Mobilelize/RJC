@@ -23,7 +23,7 @@ final class GuaranteeCheck {
      * What a declaration requires. A property required twice has the stricter mode and the stricter stage: optimized holds
      * the properties that every annotation requiring them asks to prove on optimized code ({@link Stage#OPTIMIZED}).
      */
-    record Requirement(Map<Property, Mode> properties, boolean critical, boolean infer, Set<Property> optimized) {
+    record Requirement(Map<Property, Mode> properties, boolean critical, boolean infer, Set<Property> optimized, boolean pure) {
         static final Requirement NONE = new Requirement(Map.of(), false, false);
 
         Requirement {
@@ -32,7 +32,7 @@ final class GuaranteeCheck {
         }
 
         Requirement(Map<Property, Mode> properties, boolean critical, boolean infer) {
-            this(properties, critical, infer, Set.of());
+            this(properties, critical, infer, Set.of(), false);
         }
 
         boolean empty() { return properties.isEmpty() && !infer; }
@@ -46,7 +46,7 @@ final class GuaranteeCheck {
                 if ((!properties.containsKey(property) || optimized.contains(property))
                         && (!other.properties.containsKey(property) || other.optimized.contains(property))) stage.add(property);
             }
-            return new Requirement(merged, critical || other.critical, infer || other.infer, stage);
+            return new Requirement(merged, critical || other.critical, infer || other.infer, stage, pure || other.pure);
         }
 
         static Requirement of(Set<Property> properties, Set<Profile> profiles, Mode mode) {
@@ -59,7 +59,7 @@ final class GuaranteeCheck {
             for (var profile : profiles) for (var property : GuaranteeCheck.properties(profile)) all.put(property, mode);
             return mode == Mode.INFER ? new Requirement(Map.of(), false, true)
                     : new Requirement(all, profiles.contains(Profile.NATIVE_CRITICAL), false,
-                            stage == Stage.OPTIMIZED ? all.keySet() : Set.of());
+                            stage == Stage.OPTIMIZED ? all.keySet() : Set.of(), profiles.contains(Profile.PURE));
         }
     }
 
@@ -70,13 +70,13 @@ final class GuaranteeCheck {
      * operation written into the body that returns a Java exception, or is null.
      */
     record Method(String name, String location, String root, String export, List<String> callees, String fault,
-                  Requirement requirement, String entry) {
+                  Requirement requirement, String entry, String javaMethod) {
         Method(String name, String location, String root, String export, List<String> callees, String fault, Requirement requirement) {
-            this(name, location, root, export, callees, fault, requirement, null);
+            this(name, location, root, export, callees, fault, requirement, null, null);
         }
 
         Method withRequirement(Requirement other) {
-            return new Method(name, location, root, export, callees, fault, other, entry);
+            return new Method(name, location, root, export, callees, fault, other, entry, javaMethod);
         }
     }
 
@@ -108,10 +108,16 @@ final class GuaranteeCheck {
             case REALTIME -> Set.of(Property.NO_ALLOCATION, Property.NO_FREE, Property.NO_RECURSION, Property.NO_LOCKING,
                     Property.NO_BLOCKING, Property.NO_IO, Property.NO_UNBOUNDED_LOOPS);
             case HOT_PATH -> Set.of(Property.NO_ALLOCATION, Property.NO_RECURSION, Property.NO_BLOCKING, Property.NO_INDIRECT_CALLS);
+            case PURE -> PURE;
         };
     }
 
+    /** What {@link Profile#PURE} requires of the compiled code; the arguments are checked by the emitter. */
+    static final Set<Property> PURE = Set.of(Property.NO_IO, Property.NO_ATOMICS, Property.NO_LOCKING, Property.NO_BLOCKING);
+
     private final List<Method> methods;
+    /** Methods asking for PURE that some library did not prove so. */
+    private final Set<String> notPure = new HashSet<>();
     private final Map<String, Method> byRoot = new LinkedHashMap<>();
     private final StringBuilder report = new StringBuilder();
     private final Set<String> notCritical = new HashSet<>();
@@ -284,6 +290,9 @@ final class GuaranteeCheck {
             String critical = requirement.critical() ? critical(method, module, counted, CRITICAL_INSTRUCTIONS) : null;
             if (critical != null) notCritical.add(method.root());
             record(library, method, results, requirement, critical, looped.get(method.root()).instructions(), boundary(module, method));
+            if (requirement.pure() && PURE.stream().anyMatch(property -> results.get(property).status() != Status.PROVEN)) {
+                notPure.add(method.root());
+            }
             requirement.properties().forEach((property, mode) -> {
                 var finding = results.get(property);
                 if (finding.status() == Status.PROVEN) return;
@@ -371,6 +380,21 @@ final class GuaranteeCheck {
         if (instructions <= limit) return null;
         return "it may run " + (instructions == CompiledEffects.UNBOUNDED ? "any number of" : instructions)
                 + " instructions; the limit is " + limit;
+    }
+
+    /**
+     * The methods that asked for {@link Profile#PURE} and are proven so in every library examined: for each binary class name the
+     * method names with their JVM descriptors, as {@code ChunkResults} finds them in {@code META-INF/rjc/pure/<class>}.
+     */
+    Map<String, List<String>> pureMethods() {
+        var result = new java.util.TreeMap<String, List<String>>();
+        for (var method : methods) {
+            if (!method.requirement().pure() || notPure.contains(method.root()) || method.javaMethod() == null) continue;
+            int split = method.javaMethod().indexOf('#');
+            result.computeIfAbsent(method.javaMethod().substring(0, split), ignored -> new ArrayList<>()).add(method.javaMethod().substring(split + 1));
+        }
+        result.values().forEach(java.util.Collections::sort);
+        return result;
     }
 
     /** Exported methods proven critical in every library that was examined. */

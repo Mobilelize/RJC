@@ -4,6 +4,13 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Chunk results (2026-12-22)
+
+`SharedStore.trackChunks` keeps a version for each chunk of rows; `ChunkResults` computes a result per chunk again only where it
+changed, and only for work the build proved `PURE` (listed in `META-INF/rjc/pure/`); else it computes everything, with the same
+results. Results computed by a task are refused for a chunk that changed, a closed store and a store loaded anew. One changed chunk
+of 98: 2 µs against 65 µs. D-2026-12-22-08.
+
 ### `@SameLength` (2026-12-22)
 
 `@SameLength` compares slice lengths where the native method starts, for every caller; a mismatch is a `dev.rjc.rust.Panic`. The bounds checks of the other slices are gone from the IR, but no speed gain was measured. D-2026-12-22-07.

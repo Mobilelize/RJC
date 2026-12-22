@@ -290,6 +290,12 @@ public final class NativeJarPackager {
             Path report = classes.resolve("META-INF").resolve("rjc").resolve("guarantees.json");
             Files.createDirectories(report.getParent());
             Files.writeString(report, check.report());
+            // The methods proven PURE in every library, for ChunkResults: one file for each class, a line for each method.
+            for (var pure : check.pureMethods().entrySet()) {
+                Path listed = classes.resolve("META-INF").resolve("rjc").resolve("pure").resolve(pure.getKey());
+                Files.createDirectories(listed.getParent());
+                Files.writeString(listed, String.join("\n", pure.getValue()) + "\n");
+            }
         }
         Path nativeJar = work.resolve("application.jar");
         var sourceDigests = new StringBuilder(sourceDigest(translation.java()));
@@ -767,7 +773,7 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.bridge.SharedColumns.class, dev.rjc.runtime.bridge.SharedColumnsView.class,
                 dev.rjc.runtime.bridge.Lendable.class, dev.rjc.runtime.task.Tasks.class, dev.rjc.runtime.task.Task.class,
                 dev.rjc.runtime.task.Views.class, dev.rjc.runtime.task.Later.class, dev.rjc.runtime.task.Awaitable.class, dev.rjc.runtime.task.Report.class, dev.rjc.runtime.task.Totals.class, dev.rjc.runtime.bridge.SharedStoreView.class,
-                dev.rjc.runtime.bridge.SharedStore.class, dev.rjc.runtime.bridge.SharedIds.class, dev.rjc.runtime.bridge.Id.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class, dev.rjc.runtime.Columnar.class, dev.rjc.runtime.SameLength.class,
+                dev.rjc.runtime.bridge.SharedStore.class, dev.rjc.runtime.bridge.ChunkResults.class, dev.rjc.runtime.bridge.SharedIds.class, dev.rjc.runtime.bridge.Id.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class, dev.rjc.runtime.Columnar.class, dev.rjc.runtime.SameLength.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,

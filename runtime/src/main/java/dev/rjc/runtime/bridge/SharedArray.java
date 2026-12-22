@@ -758,6 +758,11 @@ public abstract class SharedArray<T> implements Lendable {
         }
     }
 
+    /** Whether the memory was given up. */
+    final boolean isClosed() {
+        return closed;
+    }
+
     /** The byte offset of an element, after the checks every access makes. */
     protected final int offset(int index) {
         if (closed || Thread.currentThread() != owner && !readable) throw unusable();

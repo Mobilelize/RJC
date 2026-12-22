@@ -2048,7 +2048,52 @@ public final class RustKernelEmitter {
             long start = trees.getSourcePositions().getStartPosition(unit, kernel.method());
             return new GuaranteeCheck.Method(name, unit.getSourceFile().getName() + ":" + unit.getLineMap().getLineNumber(start),
                     root, primitives ? exported(text, rustName) : null, callees.stream().map(rustNames::get).distinct().toList(),
-                    fault(text), requirement(symbol), kernel.entry() && text.contains("extern \"C\" fn ") ? exported(text, rustName) : null);
+                    fault(text), requirement(symbol), kernel.entry() && text.contains("extern \"C\" fn ") ? exported(text, rustName) : null,
+                    requirement(symbol).pure() ? pureMethod(kernel.method(), symbol) : null);
+        }
+
+        /**
+         * The class and JVM descriptor of a method that asks for PURE, after checking that it can only read: a static method
+         * of primitives, read-only shared memory and read-only slices that returns a primitive.
+         */
+        private String pureMethod(MethodTree method, ExecutableElement symbol) {
+            if (!symbol.getModifiers().contains(Modifier.STATIC)) throw unsupported(method, "PURE is for static methods");
+            var descriptor = new StringBuilder("(");
+            for (var parameter : symbol.getParameters()) {
+                var mirror = parameter.asType();
+                String type = mirror instanceof DeclaredType declared
+                        ? ((TypeElement) declared.asElement()).getQualifiedName().toString() : "";
+                boolean slice = type.startsWith("dev.rjc.rust.primitive.slice.Slice") && !type.startsWith("dev.rjc.rust.primitive.slice.SliceMut");
+                if (!mirror.getKind().isPrimitive() && !Set.of(SHARED_VIEW, SHARED_COLUMNS_VIEW, "java.lang.String").contains(type) && !slice) {
+                    throw unsupported(method, "PURE needs arguments that native code can only read (primitives, SharedView, "
+                            + "SharedColumnsView, read-only slices): " + parameter.getSimpleName() + " is " + mirror);
+                }
+                descriptor.append(jvmType(mirror));
+            }
+            if (!symbol.getReturnType().getKind().isPrimitive()) throw unsupported(method, "PURE needs a primitive result");
+            return binaryName((TypeElement) symbol.getEnclosingElement()) + "#" + symbol.getSimpleName() + descriptor + ")"
+                    + jvmType(symbol.getReturnType());
+        }
+
+        private static String binaryName(TypeElement type) {
+            if (type.getEnclosingElement() instanceof TypeElement outer) return binaryName(outer) + "$" + type.getSimpleName();
+            return type.getQualifiedName().toString();
+        }
+
+        private static String jvmType(TypeMirror mirror) {
+            return switch (mirror.getKind()) {
+                case BOOLEAN -> "Z";
+                case BYTE -> "B";
+                case SHORT -> "S";
+                case CHAR -> "C";
+                case INT -> "I";
+                case LONG -> "J";
+                case FLOAT -> "F";
+                case DOUBLE -> "D";
+                case VOID -> "V";
+                case ARRAY -> "[" + jvmType(((ArrayType) mirror).getComponentType());
+                default -> "L" + binaryName((TypeElement) ((DeclaredType) mirror).asElement()).replace('.', '/') + ";";
+            };
         }
 
         /** The name of the extern function in the text of one method. */

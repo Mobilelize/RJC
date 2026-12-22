@@ -165,6 +165,43 @@ class GuaranteeTest {
         assertTrue(report.contains("\"boundary\": {\"FREE\": [\"__rjc_guard\""), report);
     }
 
+    /** A proven PURE method is listed in the JAR for ChunkResults, by class and JVM descriptor. */
+    @Test
+    void aProvenPureMethodIsListedForChunkResults() throws Exception {
+        Path jar = build("""
+                package demo;
+                import dev.rjc.runtime.Guarantee;
+                import dev.rjc.runtime.bridge.SharedView;
+                public final class Kernel {
+                    @Guarantee(profile = Guarantee.Profile.PURE)
+                    public static long sum(SharedView<Long> rows, int from, int to) {
+                        long sum = 0;
+                        for (int row = from; row < to; row++) sum += rows.get(row);
+                        return sum;
+                    }
+                    public static long other(int x) { return x; }
+                }
+                """, List.of(), STANDARD);
+        assertEquals("sum(Ldev/rjc/runtime/bridge/SharedView;II)J\n", entry(jar, "META-INF/rjc/pure/demo.Kernel"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            dev.rjc.rust.primitive.slice.SliceMutI32 values | return values.len();                                                      | PURE needs arguments that native code can only read
+            int x                                           | var map = new dev.rjc.rust.std.collections.hash_map.HashMapI32<Long>(); map.insert(x, 1L); return map.len(); | NO_IO is not proven
+            """)
+    void refusesWhatIsNotPure(String parameters, String body, String expected) {
+        var failure = assertThrows(UnsupportedJava.class, () -> build("""
+                package demo;
+                import dev.rjc.runtime.Guarantee;
+                public final class Kernel {
+                    @Guarantee(profile = Guarantee.Profile.PURE)
+                    public static long run(%s) { %s }
+                }
+                """.formatted(parameters, body), List.of(), STANDARD));
+        assertTrue(failure.getMessage().contains(expected), failure::getMessage);
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
             REALTIME | NO_ALLOCATION is violated         | return step(x);

@@ -111,7 +111,12 @@ Proven means that the loop ends after a known number of steps, not that it is sh
 Walking a tree, a hash table or a linked list is refused, and so are some iterators
 such as `chunks`: their end depends on data, not on a counter.
 
-Profiles: `NATIVE_CRITICAL`, `REALTIME`, `HOT_PATH` (see `Guarantee.Profile`).
+Profiles: `NATIVE_CRITICAL`, `REALTIME`, `HOT_PATH` and `PURE` (see `Guarantee.Profile`). `PURE` is
+`NO_IO`, `NO_ATOMICS`, `NO_LOCKING` and `NO_BLOCKING`, on a static method whose arguments native code
+can only read (primitives, `SharedView`, `SharedColumnsView`, read-only slices) and whose result is a
+primitive. Proven in every library, the method is listed in `META-INF/rjc/pure/<class>` for
+`ChunkResults`, which reuses its results. It does not cover global state through a `static` field of
+native code, which the strict native subset does not compile.
 Modes: `STRICT` (default), `WARN`, and `INFER`, which examines everything and
 requires nothing. Annotations on a method, class and package add up; an inner one
 cannot relax an outer one. A `package-info.java` beside a native source is read
