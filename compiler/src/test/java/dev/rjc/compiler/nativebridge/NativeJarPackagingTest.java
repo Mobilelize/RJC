@@ -364,11 +364,13 @@ class NativeJarPackagingTest {
         var refused = new java.util.LinkedHashMap<String, String>();
         refused.put("int[] a = {1, 2}; int[] b = a; b[0] = x; return a[0];", "an array has one local");
         refused.put("int[] a = {1, 2}; int[] b = x > 0 ? a : new int[2]; return b[0];", "an array has one local");
-        refused.put("int[] a = new int[x + 1]; return a.length;", "compile-time constant");
-        refused.put("int[] a = new int[-1]; return a.length;", "compile-time constant");
-        refused.put("int[] a = new int[1025]; return a.length;", "at most 4096 bytes");
         refused.put("int[] a = {1}; int s = 0; for (int v : a) { a = new int[] {2}; s += v; } return s;", "does not assign another array");
         refused.put("int[][] a = new int[2][2]; return a.length;", "native locals require");
+        // A length known when the code runs, a negative one and one too long for the stack: a Vec with Java's checks (D-2026-12-21-19).
+        for (String made : List.of("int[] a = new int[x + 1]; return a.length;", "int[] a = new int[-1]; return a.length;", "int[] a = new int[1025]; return a.length;")) {
+            Files.writeString(source, head + made + " } }");
+            assertTrue(RustKernelEmitter.translate(source, true).rust().contains("__rjc_new_array("), made);
+        }
         for (var entry : refused.entrySet()) {
             Files.writeString(source, head + entry.getKey() + " } }");
             var failure = assertThrows(UnsupportedJava.class, () -> RustKernelEmitter.translate(source, true), entry.getKey());
@@ -685,7 +687,7 @@ class NativeJarPackagingTest {
                 .replace("for (int i = 0; i < size; i++) points[i] = new Point(i, i * 2);", ""));
         var nullSlots = assertThrows(IllegalArgumentException.class,
                 () -> RustKernelEmitter.translate(entry, true, List.of(helper, point)));
-        assertTrue(nullSlots.getMessage().contains("complete fill"));
+        assertTrue(nullSlots.getMessage().contains("starts with null elements"), nullSlots.getMessage());
     }
 
     @Test void rejectsRecordIdentityAndAuthoredRecordBehavior() throws Exception {

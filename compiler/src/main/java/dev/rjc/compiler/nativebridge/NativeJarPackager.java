@@ -364,7 +364,7 @@ public final class NativeJarPackager {
      * lent. A view counts its readers, so it is returned only if it was lent, whatever else failed.
      */
     private static String entry(RustKernelEmitter.Binding method, String call) {
-        boolean returns = method.scalar() == null || method.scalar().result() instanceof Primitive || RustRegionSource.textResult(method.scalar());
+        boolean returns = method.scalar() == null || method.scalar().result() instanceof Primitive || RustRegionSource.handedResult(method.scalar());
         var views = method.arguments().stream().filter(argument -> argument.startsWith(READ)).toList();
         for (int index = 0; index < views.size(); index++) {
             int at = call.indexOf(views.get(index));
@@ -392,8 +392,8 @@ public final class NativeJarPackager {
         code.append("final class ").append(name).append(" {\n")
                 .append("  private static final java.lang.foreign.SymbolLookup LIB = ").append(runtime)
                 .append(".open(").append(name).append(".class);\n");
-        if (translation.bindings().stream().anyMatch(method -> method.scalar() != null && RustRegionSource.textResult(method.scalar()))) {
-            code.append(FFM_TEXT);
+        if (translation.bindings().stream().anyMatch(method -> method.scalar() != null && RustRegionSource.handedResult(method.scalar()))) {
+            code.append(FFM_TEXT).append(FFM_ARRAYS);
         }
         for (var method : translation.bindings()) {
             boolean scalar = method.signature() == NativeSignature.SCALAR || method.signature() == NativeSignature.CHECKED_SCALAR;
@@ -414,8 +414,7 @@ public final class NativeJarPackager {
             if (scalar || direct) code.append(", ").append(method.arguments().size());
             code.append(");\n");
             String result = switch (method.signature()) {
-                case SCALAR, CHECKED_SCALAR -> RustRegionSource.textResult(method.scalar()) ? "java.lang.String"
-                        : method.scalar().result() instanceof Primitive primitive ? primitive.javaType : "void";
+                case SCALAR, CHECKED_SCALAR -> RustRegionSource.javaResult(method.scalar());
                 default -> "int";
             };
             code.append("  static ").append(result).append(" call_").append(method.name());
@@ -535,10 +534,10 @@ public final class NativeJarPackager {
         }
         boolean checked = method.signature() == NativeSignature.CHECKED_SCALAR;
         var result = method.scalar().result() instanceof Primitive primitive ? primitive : null;
-        boolean text = RustRegionSource.textResult(method.scalar());
+        boolean text = RustRegionSource.handedResult(method.scalar());
         // A method of a native object has the address of the object before its own parameters.
         int leading = parameters.size() - method.arguments().size();
-        code.append("  static ").append(text ? "java.lang.String" : result == null ? "void" : result.javaType).append(" call_").append(name).append("(")
+        code.append("  static ").append(RustRegionSource.javaResult(method.scalar())).append(" call_").append(name).append("(")
                 .append(IntStream.range(0, parameters.size()).mapToObj(i -> slices.containsKey(i) && slices.get(i).text()
                                 ? "java.lang.String text" + i : method.javaTypes().get(i) + " arg" + i)
                         .collect(Collectors.joining(", "))).append(") {\n");
@@ -634,7 +633,7 @@ public final class NativeJarPackager {
         } else {
             code.append("    try {\n      long bits = (long) ").append(invoke).append("(").append(carriers).append(");\n");
         }
-        boolean returns = method.scalar().result() instanceof Primitive || RustRegionSource.textResult(method.scalar());
+        boolean returns = method.scalar().result() instanceof Primitive || RustRegionSource.handedResult(method.scalar());
         code.append(returns ? "      return " + resultFromBits(method.scalar()) + ";\n" : "")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
                 .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC scalar downcall failed\", failure); }\n")
@@ -643,8 +642,29 @@ public final class NativeJarPackager {
 
     /** The Java value of a result: a primitive from its bits, or a String whose UTF-8 has bits bytes. */
     static String resultFromBits(NativeIr.Signature signature) {
+        if (RustRegionSource.arrayResult(signature) != null) return "__rjc_array_" + RustRegionSource.arrayResult(signature).javaType + "(bits)";
         return RustRegionSource.textResult(signature) ? "__rjc_text(bits)" : fromBits((Primitive) signature.result());
     }
+
+    /**
+     * For a binding class with an array result: a new Java array of the count that the export returned, into
+     * which rjc_text_take copies the waiting bytes; a boolean[] through bytes, which a segment of it cannot be.
+     */
+    static final String FFM_ARRAYS = java.util.stream.Stream.of(Primitive.values()).map(element -> element == Primitive.BOOL ? """
+              static boolean[] __rjc_array_boolean(long count) throws java.lang.Throwable {
+                byte[] bytes = new byte[java.lang.Math.toIntExact(count)];
+                if ((long) handle___rjc_text.invokeExact(java.lang.foreign.MemorySegment.ofArray(bytes), count) != count) throw new java.lang.IllegalStateException("RJC native array was not waiting");
+                boolean[] values = new boolean[bytes.length];
+                for (int index = 0; index < values.length; index++) values[index] = bytes[index] != 0;
+                return values;
+              }
+            """ : """
+              static %1$s[] __rjc_array_%1$s(long count) throws java.lang.Throwable {
+                %1$s[] values = new %1$s[java.lang.Math.toIntExact(count)];
+                if ((long) handle___rjc_text.invokeExact(java.lang.foreign.MemorySegment.ofArray(values), count * %2$d) != count * %2$d) throw new java.lang.IllegalStateException("RJC native array was not waiting");
+                return values;
+              }
+            """.formatted(element.javaType, element.bytes)).collect(Collectors.joining());
 
     /**
      * For a binding class with a String result: takes the UTF-8 that the export left, by a critical

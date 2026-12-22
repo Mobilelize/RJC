@@ -108,7 +108,7 @@ final class JniBoundary {
     private static final String TEXT = "__rjc_text";
 
     private static boolean hasText(List<RustKernelEmitter.Binding> bindings) {
-        return bindings.stream().anyMatch(method -> method.scalar() != null && RustRegionSource.textResult(method.scalar()));
+        return bindings.stream().anyMatch(method -> method.scalar() != null && RustRegionSource.handedResult(method.scalar()));
     }
 
     /** The JNI name of a class or method name: `_` is the separator, so it is escaped. */
@@ -412,6 +412,23 @@ final class JniBoundary {
                     .append(".borrows(bytes.length) ? 1L : 0L, bytes, 0L, bytes.length);\n")
                     .append("    if (copied != length) throw new java.lang.IllegalStateException(\"RJC native string was not waiting\");\n")
                     .append("    return new java.lang.String(bytes, java.nio.charset.StandardCharsets.UTF_8);\n  }\n");
+            // An array result: its bytes in the machine's order, read into the new array.
+            for (var element : Primitive.values()) {
+                String type = element.javaType;
+                code.append("  static ").append(type).append("[] __rjc_array_").append(type).append("(long count) {\n")
+                        .append("    byte[] bytes = new byte[java.lang.Math.toIntExact(count * ").append(element.bytes).append(")];\n")
+                        .append("    if (n_").append(TEXT).append("(").append(rules).append(".borrows(bytes.length) ? 1L : 0L, bytes, 0L, bytes.length) != bytes.length)")
+                        .append(" throw new java.lang.IllegalStateException(\"RJC native array was not waiting\");\n")
+                        .append("    ").append(type).append("[] values = new ").append(type).append("[java.lang.Math.toIntExact(count)];\n");
+                switch (element) {
+                    case BOOL -> code.append("    for (int index = 0; index < values.length; index++) values[index] = bytes[index] != 0;\n");
+                    case I8 -> code.append("    java.lang.System.arraycopy(bytes, 0, values, 0, values.length);\n");
+                    default -> code.append("    java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.nativeOrder()).as")
+                            .append(switch (element) { case I16 -> "Short"; case U16 -> "Char"; case I32 -> "Int"; case I64 -> "Long"; case F32 -> "Float"; default -> "Double"; })
+                            .append("Buffer().get(values);\n");
+                }
+                code.append("    return values;\n  }\n");
+            }
         }
         for (var method : translation.bindings()) {
             if (method.signature() == NativeSignature.TWO_INTS) {
@@ -441,8 +458,8 @@ final class JniBoundary {
             var parameters = method.scalar().parameters();
             var result = method.scalar().result() instanceof Primitive primitive ? primitive : null;
             boolean constructor = method.role().equals("new");
-            boolean text = RustRegionSource.textResult(method.scalar());
-            String returned = constructor ? "long" : text ? "java.lang.String" : result == null ? "void" : result.javaType;
+            boolean text = RustRegionSource.handedResult(method.scalar());
+            String returned = constructor ? "long" : RustRegionSource.javaResult(method.scalar());
             String finish = constructor ? "return bits; " : text || result != null
                     ? "return " + NativeJarPackager.resultFromBits(method.scalar()) + "; " : "";
             if (RustRegionSource.hasSlices(method.scalar())) {

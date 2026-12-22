@@ -129,6 +129,15 @@ final class JavaScalarControlFlow {
                 // A second name for a shared array: see the declaration statement.
                 if (RustKernelEmitter.sharedArray(symbol.asType())) return null;
                 var type = localType.apply(symbol.asType());
+                // An array local has the form of the array it is given: [T; N] for a constant length, a Vec for
+                // another or for one a helper made. The initializer sees the locals declared before it, as in Java.
+                if (type instanceof OwnedArray && declaration.getInitializer() != null) {
+                    try {
+                        if (expression(declaration.getInitializer()).type() instanceof OwnedArray made) type = made;
+                    } catch (IllegalArgumentException refused) {
+                        // The declaration statement reports it.
+                    }
+                }
                 if (type == null || !declaration.getModifiers().getAnnotations().isEmpty()) {
                     throw diagnostic.apply(declaration,
                             "scalar control-flow locals require unannotated primitive or Rust library value types");
@@ -324,6 +333,17 @@ final class JavaScalarControlFlow {
             value = local == null || !local.type().equals(resultType) ? expression(expression)
                     : new StaticCall("core::convert::identity", new Signature(resultType, List.of(resultType)), List.of(new Read(local)),
                             false, StaticCall.Moves.ALL);
+        } else if (resultType instanceof OwnedArray result) {
+            // An array the method made goes to the caller; one it received stays its owner's, as in returned values.
+            var local = expression instanceof IdentifierTree ? names.get(element.apply(expression)) : null;
+            if (local != null && !(local.type() instanceof OwnedArray)) {
+                throw diagnostic.apply(expression, "a native method returns an array that it made, not one that it received");
+            }
+            value = local != null ? new Read(local) : expression(expression);
+            // [T; N] is copied into the Vec of the result.
+            if (value.type() instanceof OwnedArray made && made.fixed() && made.element().equals(result.element())) {
+                value = new StaticCall("Vec::from", new Signature(result, List.of(made)), List.of(value), false, StaticCall.Moves.ALL);
+            }
         } else {
             value = expression(expression);
         }
@@ -597,8 +617,8 @@ final class JavaScalarControlFlow {
         if (expression instanceof ArrayAccessTree access) {
             var array = names.get(element.apply(access.getExpression()));
             if (!(access.getExpression() instanceof IdentifierTree) || array == null
-                    || !(array.type() instanceof OwnedArray owned) || !(owned.element() instanceof Primitive)) {
-                throw diagnostic.apply(expression, "array assignment requires fresh owned primitive storage");
+                    || !(array.type() instanceof OwnedArray owned) || !(owned.element() instanceof Primitive || owned.element() instanceof ValueRecord)) {
+                throw diagnostic.apply(expression, "array assignment requires fresh owned storage of primitives or records");
             }
             return new Place(array).project(new Index(PrimitiveSemantics.convert(expression(access.getIndex()), Primitive.I32)));
         }
@@ -612,7 +632,7 @@ final class JavaScalarControlFlow {
         }
         if (!(expression instanceof IdentifierTree || thisField(expression)) || local == null
                 || !(local.type() instanceof Primitive || local.type() instanceof RustValue || local.type() instanceof ValueRecord
-                        || local.type() instanceof OwnedArray array && array.fixed())) {
+                        || local.type() instanceof OwnedArray)) {
             throw diagnostic.apply(expression, "assignment target must be a primitive or Rust value local or an owned array element");
         }
         return new Place(local);
@@ -635,6 +655,8 @@ final class JavaScalarControlFlow {
     }
 
     private Statement store(Place place, Local previous, Expr value) {
+        // A record element of an owned array is replaced whole.
+        if (place.writableElement() && place.type() instanceof ValueRecord) return new WriteElement(place, previous, value);
         if (place.type() instanceof RustValue || place.type() instanceof ValueRecord || place.type() instanceof OwnedArray) {
             if (!place.type().equals(value.type())) throw new InvalidIr("a value store requires the same type");
             return new Store(place.base(), value);

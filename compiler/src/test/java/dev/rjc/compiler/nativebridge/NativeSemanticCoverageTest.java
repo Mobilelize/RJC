@@ -275,7 +275,7 @@ class NativeSemanticCoverageTest {
 
         Files.writeString(file, java.replace("return values[index] + values.length;", "values[index]++; return values[index];"));
         var write = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
-        assertTrue(write.getMessage().contains("array assignment requires fresh owned primitive storage"));
+        assertTrue(write.getMessage().contains("array assignment requires fresh owned storage of primitives or records"));
     }
 
     @Test void checksBorrowedRecordIndexBeforeProjectingNestedPrimitiveFields() throws Exception {
@@ -356,6 +356,81 @@ class NativeSemanticCoverageTest {
         var lent = new Read(new Local("input", new Slice(Primitive.I8, true)));
         assertEquals("u8", new Borrow(lent, new RustValue("&[u8]", "&[]")).viewed());
         assertThrows(IllegalArgumentException.class, () -> new Borrow(lent, view));
+    }
+
+    /**
+     * An array of a length known when the code runs is a Vec made with Java's checks; a helper gives the array it made to its
+     * caller; an array of records is filled before it is read. An array never gets a second name.
+     */
+    @Test void arraysOfAnyLengthAreFreshVecsThatHelpersGiveAway() throws Exception {
+        var vec = new OwnedArray(Primitive.I32);
+        var local = new Local("values", vec);
+        // A fresh Vec may be stored; another array's local may not, which would name one array twice.
+        new ScalarFlow.Store(local, new StaticCall("__rjc_new_array", new Signature(vec, List.of(Primitive.I32, Primitive.I32)),
+                List.of(new Constant(4), new Constant(0)), true));
+        assertThrows(IllegalArgumentException.class, () -> new ScalarFlow.Store(local, new Read(new Local("other", vec))));
+        var pair = new ValueRecord("Pair", List.of(Primitive.I32, Primitive.I32));
+        var records = new Place(new Local("pairs", new OwnedArray(pair))).project(new Index(new Constant(0)));
+        assertTrue(records.writableElement());
+        assertEquals(pair, new Read(records).type());
+
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        String rust = translateArrays("""
+                class Arrays {
+                    private static long[] squares(int n) {
+                        long[] all = new long[n];
+                        for (int i = 0; i < n; i++) all[i] = (long) i * i;
+                        return all;
+                    }
+                    private static int[] four(int x) {
+                        int[] all = {x, x, x, x};
+                        return all;
+                    }
+                    private static Pair[] pairs(int n) {
+                        Pair[] all = new Pair[n];
+                        for (int i = 0; i < all.length; i++) all[i] = new Pair(i, -i);
+                        return all;
+                    }
+                    public static long run(int n) {
+                        long[] all = squares(n);
+                        int[] four = four(n);
+                        Pair[] pairs = pairs(n);
+                        Pair[] two = new Pair[] {new Pair(1, 2), new Pair(3, 4)};
+                        pairs[0] = two[1];
+                        return all.length + four[3] + pairs[0].a() + two.length;
+                    }
+                    public static int[] table(int n) {
+                        int[] all = new int[n];
+                        return all;
+                    }
+                }
+                """);
+        assertTrue(rust.contains("fn rjc_squares(arg0: i32) -> Result<Vec<i64>, JavaFault>"), rust);
+        assertTrue(rust.contains("__rjc_new_array(arg0, 0_i64)?"), rust);
+        assertTrue(rust.contains("return Vec::from(local0);"), rust);
+        assertTrue(rust.contains("vec!(RjcRecord0 {"), rust);
+        assertTrue(rust.contains("__rjc_array_put("), rust);
+
+        // Java's elements of new Pair[n] are null until written: every one is written in the next statement, by a value that
+        // does not read the array, or the method is refused.
+        for (String body : List.of(
+                "Pair[] all = new Pair[n]; int s = all.length; for (int i = 0; i < n; i++) all[i] = new Pair(i, 1); return s;",
+                "Pair[] all = new Pair[n]; for (int i = 0; i < n; i++) all[i] = new Pair(i, all[0].a()); return all.length;",
+                "Pair[] all = new Pair[n]; for (int i = 0; i < n - 1; i++) all[i] = new Pair(i, 1); return all[n - 1].a();",
+                "Pair[] all = new Pair[n]; for (int i = 0; i < n; i++) all[i] = new Pair(i, n++); return all.length;",
+                "Pair[] all; all = new Pair[n]; return all.length;")) {
+            var refused = assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + body + " } }"));
+            assertTrue(refused.getMessage().contains("starts with null elements") || refused.getMessage().contains("array of records"), refused.getMessage());
+        }
+        // A method gives back the array it made, not the caller's; arrays of arrays have no native form yet.
+        assertThrows(UnsupportedJava.class, () -> translateArrays(
+                "class Arrays { private static int[] keep(int[] given) { return given; } public static int run(int n) { int[] a = new int[n]; return keep(a).length; } }"));
+        assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { int[][] grid = new int[n][n]; return grid.length; } }"));
+    }
+
+    private String translateArrays(String source) throws Exception {
+        Path file = Files.writeString(directory.resolve("Arrays.java"), source);
+        return RustKernelEmitter.translate(file, true, List.of(directory.resolve("Pair.java"))).rust();
     }
 
     @Test void irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry() throws Exception {

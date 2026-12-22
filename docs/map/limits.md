@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-73 leads from 68 decisions.
+74 leads from 69 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-21-19 (Arrays of any length, arrays of records, arrays as results) Limits: no arrays of arrays; no arrays as fields of native objects; arrays of records are not returned to Java; an array local is given its array where it is declared (`int[] a; a = new int[n];` is refused); `f(x)[0]` needs a local first (C02); the fill of `new P[n]` is the one loop form above, not two loops or a `while`; element writes of a `Vec` through a slice view are shared only.
 - [ ] L D-2026-12-21-17 (A waiting picture is withdrawn for a newer one) Limits: work named in `onFinished` for a withdrawn task runs too, and finds its memory already taken back. A small gain in this scene; it grows with the time a drawing waits for the thread.
 - [ ] L D-2026-12-21-11 (Each task explains itself) Limits: one task before it is named, the last to finish; not a whole chain. No timeline across tasks is kept; a program that wants one stores the reports. Times are of `System.nanoTime`.
 - [ ] L D-2026-12-21-09 (Values that come later; tasks that start tasks) Limits: a value whose class is mutable cannot be passed, even if the program never changes it (no lists yet). A `Later` of a `Later` is not flattened: the next step is a task after it. A value read inside a task must come from a task named in `after`, not one that comes after that.

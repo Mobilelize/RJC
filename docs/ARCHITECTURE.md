@@ -333,6 +333,37 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-21-19 — Arrays of any length, arrays of records, arrays as results
+
+Native code had arrays of primitives of a constant length (`[T; N]` on the stack), the one-array entry form, and arrays it received.
+Now (map C01, compiler `RustKernelEmitter.arrayValue`/`recordArray`, `JavaScalarControlFlow.returned`):
+
+- **A length known when the code runs** (`new long[n]` anywhere, or a constant over 4 KiB) is a `Vec`, made by the prelude's
+  `__rjc_new_array(size, zero)`: Java's checks in Java's order, a negative length (`NegativeArraySizeException`) and then the memory
+  (`try_reserve_exact`, `OutOfMemoryError` where Rust's `vec!` would abort), every element zero. An array local takes the form of the
+  array it is given: `[T; N]` or `Vec<T>`; it is declared without a value, and javac and rustc both check it is assigned before use.
+- **Arrays of records** are `Vec`s of the record's struct. `new P[] {a, b}` is `vec!(a, b)`. `new P[n]` has null elements in Java, and a
+  native record is never null: it is accepted only as `P[] all = new P[n];` followed at once by `for (int i = 0; i < n; i++) all[i] = v;`
+  (bound `n`, a local or parameter, or `all.length`), where `v` does not name the array and assigns nothing. Every element is then written
+  before any can be read, so the zeros it starts with are never seen; a fault in `v` leaves the native call (native code has no `catch`),
+  so no code sees the array half filled. Any other form is refused with that rule in the message. Elements are read whole (`P p = all[i]`,
+  `for (P p : all)`), read by component and replaced whole; they are lent to helpers as `&[P]` as before.
+- **A helper returns an array it made**: its result is a `Vec<T>` that moves to the caller's local, which is its only name; a `[T; N]` is
+  copied into one (`Vec::from`). Returning an array the method received is refused: Java would give the caller's array back, a second
+  name. Arrays of primitives and of records.
+- **Java receives an array** (`public static int[] f(...)`, every primitive type): the export leaves the bytes of the `Vec` in the
+  thread's slot that a String result uses and returns the count; the binding makes the Java array and `rjc_text_take` copies into it,
+  through a heap segment on FFM (a critical call), through a `byte[]` and a buffer view on JNI. `boolean[]` goes through bytes on both.
+  One copy more than needed on the native side (the `Vec` to the slot's bytes); not measured yet.
+- **Memory budget:** these `Vec`s are not counted against `rjc.native.memoryBudgetBytes`, as the library's `VecI32` and the other
+  collections are not; only the one-array entry form reserves its array there before the call.
+- **Tests:** example `arrays/MadeArrays` (native against plain Java, FFM, JNI and Java 8, 11, 17: lengths -1 to 100,000, faults in a fill,
+  each primitive result type), `NativeSemanticCoverageTest#arraysOfAnyLengthAreFreshVecsThatHelpersGiveAway` (the IR rule that a Vec is
+  stored only fresh, the Rust written, five refused fills, a returned parameter, an array of arrays).
+- **Limits:** no arrays of arrays; no arrays as fields of native objects; arrays of records are not returned to Java; an array local is
+  given its array where it is declared (`int[] a; a = new int[n];` is refused); `f(x)[0]` needs a local first (C02); the fill of
+  `new P[n]` is the one loop form above, not two loops or a `while`; element writes of a `Vec` through a slice view are shared only.
+
 ### D-2026-12-21-18 — `Backtrace`, `current_exe`; `args` stays without a JVM form
 
 - **`dev.rjc.rust.std.backtrace.Backtrace`, `BacktraceStatus`** (`tools/generators/generate_backtrace.py`): `capture`, `force_capture`, `disabled`,

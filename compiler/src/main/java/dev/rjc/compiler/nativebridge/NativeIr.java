@@ -238,10 +238,12 @@ final class NativeIr {
     }
     /**
      * An array that native code owns: {@code Vec<T>}, or {@code [T; N]} when fixed. A fixed array is a
-     * small Java array whose length is known where it is made ({@code new int[4]}, {@code {1, 2}}, the
-     * result of {@code toBeBytes}); the Java type does not name N, so rustc infers it ({@code [T; _]}).
-     * A Java array variable is a reference and {@code [T; N]} is Copy in Rust, so the frontend never
-     * reads a whole array: it reads elements, the length, or a borrow.
+     * small Java array of primitives whose length is known where it is made ({@code new int[4]},
+     * {@code {1, 2}}, the result of {@code toBeBytes}); the Java type does not name N, so rustc infers it
+     * ({@code [T; _]}). Any other is a Vec: a length known when the code runs, an array of records, an
+     * array a helper returns. A Java array variable is a reference, so an array has one local: the
+     * frontend reads its elements, its length or a borrow, and reads it whole only to give it away in a
+     * return, where the local ends.
      */
     record OwnedArray(Type element, boolean fixed) implements Type {
         /** The limit of an inline record: these bytes are on the stack of the calling Java thread. */
@@ -380,9 +382,10 @@ final class NativeIr {
                     && projections.size() == 1 && projections.getFirst() instanceof Index;
         }
 
-        /** An element that can be replaced: a primitive of an owned array, or any value of a writable slice. */
+        /** An element that can be replaced: a primitive or a record of an owned array, or any value of a writable slice. */
         boolean writableElement() {
-            return ownedPrimitiveElement() || base.type() instanceof Slice slice && slice.mutable()
+            return ownedPrimitiveElement() || (base.type() instanceof OwnedArray array && array.element() instanceof ValueRecord
+                            || base.type() instanceof Slice slice && slice.mutable())
                     && projections.size() == 1 && projections.getFirst() instanceof Index;
         }
 
@@ -390,7 +393,7 @@ final class NativeIr {
         boolean indexedRead() {
             return (base.type() instanceof OwnedArray || base.type() instanceof Slice slice && slice.stableStorage())
                     && !projections.isEmpty() && projections.getFirst() instanceof Index
-                    && (type() instanceof Primitive || base.type() instanceof Slice);
+                    && (type() instanceof Primitive || base.type() instanceof Slice || type() instanceof ValueRecord);
         }
 
         private static Type projectedType(Local base, List<Projection> path) {

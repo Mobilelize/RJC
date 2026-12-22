@@ -17,15 +17,17 @@ final class ScalarFlow {
     sealed interface Statement permits Store, WriteElement, If, Loop, Scope, Break, Return {}
 
     @IrOperation(kind = "statement",
-            invariant = "Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local",
+            invariant = "Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local; "
+                    + "a Vec only when it is fresh, so that an array never gets a second name",
             checks = {
-            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
+            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects",
+            "NativeSemanticCoverageTest#arraysOfAnyLengthAreFreshVecsThatHelpersGiveAway"})
     record Store(Local destination, Expr value) implements Statement {
         Store {
             if (!destination.type().equals(value.type())
                     || !(destination.type() instanceof Primitive || destination.type() instanceof RustValue
                             || destination.type() instanceof ValueRecord
-                            || destination.type() instanceof OwnedArray array && array.fixed())) {
+                            || destination.type() instanceof OwnedArray array && (array.fixed() || !(value instanceof NativeIr.Read)))) {
                 throw new InvalidIr("scalar store requires a matching primitive, record or Rust value local");
             }
         }

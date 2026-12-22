@@ -13,11 +13,11 @@ import static dev.rjc.compiler.nativebridge.NativeIr.*;
 final class RustRegionSource {
     private RustRegionSource() {}
 
-    /** The slot of a String result and its take export; appended when a method returns a String. */
+    /** The slot of a String or array result and its take export; appended when a method returns one. */
     static final String TEXT = """
-            // The UTF-8 of the String a native method returned, until the binding takes it. The export
-            // returns the length; the binding then calls rjc_text_take on the same thread, before any
-            // other native method of the library can run there.
+            // The UTF-8 of the String a native method returned, or the bytes of its array, until the
+            // binding takes them. The export returns the length; the binding then calls rjc_text_take
+            // on the same thread, before any other native method of the library can run there.
             thread_local! {
                 static __RJC_TEXT: core::cell::RefCell<Vec<u8>> = const { core::cell::RefCell::new(Vec::new()) };
             }
@@ -27,6 +27,16 @@ final class RustRegionSource {
                 let length = text.len() as i64;
                 __RJC_TEXT.with(|slot| *slot.borrow_mut() = text.into_bytes());
                 length
+            }
+
+            /** The elements of an array result, as their bytes in the machine's order; returns how many there are. */
+            #[allow(dead_code)]
+            fn __rjc_array_put<T: Copy>(values: Vec<T>) -> i64 {
+                let count = values.len() as i64;
+                // Safety: T is a Java primitive (an integer, a float or a bool): every byte of it is initialized.
+                let bytes = unsafe { core::slice::from_raw_parts(values.as_ptr().cast::<u8>(), core::mem::size_of_val(values.as_slice())) };
+                __RJC_TEXT.with(|slot| *slot.borrow_mut() = bytes.to_vec());
+                count
             }
 
             /**
@@ -77,6 +87,25 @@ final class RustRegionSource {
             #[inline(always)]
             fn __rjc_ids_key(keys: &[i64], row: i32) -> Result<i64, JavaFault> {
                 keys.get(row as usize).copied().ok_or(JavaFault::IndexOutOfBounds(row, keys.len() as i32))
+            }
+
+            /**
+             * new T[size] with a length known only when it runs: Java's checks, a negative length first,
+             * then the memory, which Rust's vec! would abort on. Every element is zero; the elements of
+             * an array of records are all written before any is read (the frontend proves it).
+             */
+            #[allow(dead_code)]
+            fn __rjc_new_array<T: Clone>(size: i32, zero: T) -> Result<Vec<T>, JavaFault> {
+                if size < 0 {
+                    return Err(JavaFault::NegativeArraySize(size));
+                }
+                let count = size as usize;
+                let mut values = Vec::<T>::new();
+                if values.try_reserve_exact(count).is_err() {
+                    return Err(JavaFault::OutOfMemory((count as i64).checked_mul(std::mem::size_of::<T>() as i64).unwrap_or(-1)));
+                }
+                values.resize(count, zero);
+                Ok(values)
             }
 
             /** The check of SharedArray.pair, with its message. */
@@ -419,12 +448,30 @@ final class RustRegionSource {
         return signature.result().equals(TEXT_RESULT);
     }
 
+    /** The element of a result that is an array of primitives which Java receives, else null. */
+    static Primitive arrayResult(Signature signature) {
+        return signature.result() instanceof OwnedArray array && !array.fixed() && array.element() instanceof Primitive element ? element : null;
+    }
+
+    /** A result whose value waits in the thread's slot: a String or an array. */
+    static boolean handedResult(Signature signature) {
+        return textResult(signature) || arrayResult(signature) != null;
+    }
+
+    /** The Java type of what a native method returns to Java. */
+    static String javaResult(Signature signature) {
+        if (textResult(signature)) return "java.lang.String";
+        if (arrayResult(signature) != null) return arrayResult(signature).javaType + "[]";
+        return signature.result() instanceof Primitive primitive ? primitive.javaType : "void";
+    }
+
     /**
      * The value an export returns for a result: its bits, or for a String the length of its UTF-8,
      * whose bytes wait in the thread's slot until the binding takes them (rjc_text_take).
      */
     private static String resultBits(Signature signature, String value) {
         if (textResult(signature)) return "__rjc_text_put(" + value + ")";
+        if (arrayResult(signature) != null) return "__rjc_array_put(" + value + ")";
         return signature.result() instanceof Primitive primitive ? toBits(primitive, value) : "{ let () = " + value + "; 0 }";
     }
 
@@ -654,7 +701,7 @@ final class RustRegionSource {
             passed.add("slice" + index);
         }
         String call = target + "(" + String.join(", ", passed) + ")";
-        boolean unit = !(signature.result() instanceof Primitive) && !textResult(signature);
+        boolean unit = !(signature.result() instanceof Primitive) && !handedResult(signature);
         boolean checked = abi == NativeSignature.CHECKED_SCALAR;
         String body = checked ? """
                     match __rjc_guard(|| %s) {
@@ -1146,11 +1193,12 @@ final class RustRegionSource {
 
     private static void declare(StringBuilder code, List<Local> locals, Set<Local> assigned, String indent) {
         for (var local : locals) {
-            code.append(indent).append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned() || fixedArray(local.type())
+            code.append(indent).append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned() || local.type() instanceof OwnedArray
                             ? "let mut " : "let ").append(local.name())
                     .append(": ").append(ELEMENT.matcher(type(local.type())).replaceAll("$1_"));
             // A type with a part rustc infers has no value to start with: rustc checks it is assigned before use.
-            if (!(local.type() instanceof RustValue value && value.inferred()) && !fixedArray(local.type())) code.append(" = ").append(initial(local.type()));
+            // An array starts without a value as well: javac and rustc both check that it is assigned before use.
+            if (!(local.type() instanceof RustValue value && value.inferred()) && !(local.type() instanceof OwnedArray)) code.append(" = ").append(initial(local.type()));
             code.append(";\n");
         }
     }
