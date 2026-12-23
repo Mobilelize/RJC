@@ -128,6 +128,8 @@ class NativeExecutionTest {
                         List.of("sparks/Spark.java"), List.of("sparks/SparksApp.java", "sparks/Fountain.java"), true),
                 new Example("sparks/SparkSelections.java", "demo.nativejar.sparks.SparkSelectionsApp",
                         List.of("sparks/Spark.java"), List.of("sparks/SparkSelectionsApp.java"), true),
+                new Example("records/MoteGroups.java", "demo.nativejar.records.MoteGroupsApp",
+                        List.of("records/Mote.java"), List.of("records/MoteGroupsApp.java"), true),
                 new Example("records/Chasers.java", "demo.nativejar.records.ChasersApp",
                         List.of("records/Chaser.java", "records/Chase.java", "records/Seen.java"), List.of("records/ChasersApp.java"), true),
                 new Example("records/Balls.java", "demo.nativejar.records.BallsApp",

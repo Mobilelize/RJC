@@ -345,6 +345,13 @@ it lists rows, it does not ask again. Measured on 100,000 sparks drawn 4 times, 
 every spark when 1 to 50 percent are selected. Drawn once, or with everything selected, it is no faster or slower; use
 `Selection.all`, a range, then ([benchmark](BENCHMARK-RESULTS.md#selections-2026-12-22)).
 
+**Rows in groups by a key.** `Groups.byKey(selection, keys, keyCount)` puts the selected rows in groups by a key that a native
+method wrote for each row (`SharedArray<Integer>`, from 0 up to `keyCount`). A native method then gets `groups.rows()` and
+`groups.starts()` and does the work of one key for all its rows. Rows ascend within a group, so results by row keep the store's
+order. Like a selection, the groups go stale when an element is added or removed. Measured: not faster than a branch on the key in
+each element, in any case tried, so use it where the work of a key needs something once per group, not to save branches
+([benchmark](BENCHMARK-RESULTS.md#groups-by-key-2026-12-22)).
+
 **Elements that refer to others.** An element keeps the key of another one in a `long` field, and a scan with two arguments finds it:
 
 ```java

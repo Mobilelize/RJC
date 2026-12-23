@@ -1,0 +1,39 @@
+# GroupKernelsApp <motes> <random|runs> [heavy], FFM JAR, kernels of examples/.../records/MoteGroups.java; best of 500 frames after 500.
+# light, two processes (1M did not fit the default 64 MiB budget):
+10000 motes, random kinds: mixed 5.3 us, grouped each frame 129.0 us (grouping 38.2), groups kept 18.4 us
+10000 motes, runs of kinds: mixed 4.2 us, grouped each frame 104.2 us (grouping 27.6), groups kept 17.0 us
+100000 motes, random kinds: mixed 44.1 us, grouped each frame 505.8 us (grouping 237.1), groups kept 241.3 us
+100000 motes, runs of kinds: mixed 45.6 us, grouped each frame 441.2 us (grouping 188.8), groups kept 146.7 us
+10000 motes, random kinds: mixed 5.2 us, grouped each frame 129.1 us (grouping 38.5), groups kept 21.5 us
+10000 motes, runs of kinds: mixed 3.7 us, grouped each frame 115.1 us (grouping 30.7), groups kept 15.8 us
+100000 motes, random kinds: mixed 45.4 us, grouped each frame 495.6 us (grouping 245.0), groups kept 176.0 us
+100000 motes, runs of kinds: mixed 42.4 us, grouped each frame 393.6 us (grouping 160.5), groups kept 157.8 us
+# heavy, one process:
+heavy, 10000 motes, random kinds: mixed 201.9 us, grouped each frame 373.5 us (grouping 41.5), groups kept 237.5 us
+heavy, 10000 motes, runs of kinds: mixed 189.6 us, grouped each frame 360.8 us (grouping 39.7), groups kept 227.2 us
+heavy, 100000 motes, random kinds: mixed 2020.4 us, grouped each frame 2940.7 us (grouping 242.8), groups kept 2449.9 us
+heavy, 100000 motes, runs of kinds: mixed 2033.7 us, grouped each frame 2905.2 us (grouping 231.5), groups kept 2559.5 us
+# 1M with -Drjc.native.memoryBudgetBytes=268435456, and light again:
+light, 1000000 motes, random kinds: mixed 837.3 us, grouped each frame 6682.1 us (grouping 3086.1), groups kept 3421.1 us
+light, 1000000 motes, runs of kinds: mixed 835.8 us, grouped each frame 4674.2 us (grouping 2466.1), groups kept 1930.6 us
+heavy, 1000000 motes, random kinds: mixed 19880.0 us, grouped each frame 26749.1 us (grouping 2642.9), groups kept 23724.3 us
+light, 10000 motes, random kinds: mixed 5.7 us, grouped each frame 121.5 us (grouping 40.2), groups kept 23.3 us
+light, 100000 motes, random kinds: mixed 46.1 us, grouped each frame 583.2 us (grouping 229.1), groups kept 162.0 us
+# Optimization report (rjc_dev.py remarks MoteGroups):
+RJC optimization report (LLVM loop-vectorize; what one pass did, not proof of the final code)
+missed  MoteGroups.java:29 (loop): loop not vectorized: Cannot vectorize early exit loop (Rust line 401)
+missed  MoteGroups.java:36 (method): loop not vectorized: cannot prove it is safe to reorder floating-point operations (Rust line 470)
+note    MoteGroups.java:36 (method): the cost-model indicates that interleaving is not beneficial (Rust line 449)
+done    MoteGroups.java:36 (method): vectorized loop (vectorization width: 4, interleaved count: 1) (Rust line 449)
+missed  MoteGroups.java:63 (loop): loop not vectorized: call instruction cannot be vectorized (Rust line 499)
+missed  MoteGroups.java:63 (loop): loop not vectorized: instruction cannot be vectorized (Rust line 491)
+missed  MoteGroups.java:73 (loop): loop not vectorized: call instruction cannot be vectorized (Rust line 552)
+missed  MoteGroups.java:84 (loop): loop not vectorized: value that could not be identified as reduction is used outside the loop (Rust line 594)
+missed  MoteGroups.java:91 (loop): loop not vectorized: cannot prove it is safe to reorder floating-point operations (Rust line 621)
+missed  MoteGroups.java:91 (loop): loop not vectorized (Rust line 615)
+In Rust library code that was inlined (the Java place is not known):
+done    Rust library core/src/slice/index.rs:219: vectorized loop (vectorization width: 4, interleaved count: 2)
+missed  Rust library core/src/slice/index.rs:219: loop not vectorized: Cannot vectorize early exit loop with writes to memory
+missed  Rust library core/src/slice/index.rs:219: loop not vectorized: instruction cannot be vectorized
+missed  Rust library core/src/slice/index.rs:221: loop not vectorized: cannot identify array bounds
+openjdk version "25.0.3" 2026-04-21 LTS

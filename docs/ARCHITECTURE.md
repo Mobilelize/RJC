@@ -333,6 +333,38 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-11 — `Groups`: rows by key, measured slower than branching
+
+Step 7 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md), part 3 section 4 (ISPC's uniform values and coherent
+batches). Use: [NATIVE-JAR-DISTRIBUTION](NATIVE-JAR-DISTRIBUTION.md).
+
+- **What:**
+  - `Groups.byKey(selection, keys, keyCount)` (`dev.rjc.runtime.bridge`) reads the keys once, one per living row, written by a
+    native method into a `SharedArray<Integer>`.
+  - It checks that each is below `keyCount`, and sorts the selected rows by key with a stable counting sort on the JVM.
+  - It gives two new shared arrays as views: rows group after group, and `keyCount + 1` starts.
+- **Rules:**
+  - Rows ascend within a group, so results written by row are in the store's order whatever the grouping; nothing has to be
+    restored.
+  - Stale with the selection's shape: every use after an element is added or removed is refused.
+  - `close` frees the arrays.
+  - Native methods take the views as any `SharedView<Integer>`; the compiler is unchanged.
+- **Bulk access:** `SharedArray.putInts` writes the grouped rows in one copy, `copyInts` reads the keys (the same mechanism as
+  `Selection`'s check).
+- **Not done:** the `@Uniform`/`@BatchKernel` annotations of the plan's illustration; the grouping on native code; reuse of the
+  arrays from frame to frame without new ones.
+- **Measured, a negative result** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md#groups-by-key-2026-12-22)):
+  - The mote fixture with light and heavy work that differs by kind, random kinds and runs, 10,000 to 1,000,000 motes.
+  - A branch per element in row order was faster every time: 3 to 5 times with light work, 1.2 times with heavy.
+  - The optimization report shows the mixed loop vectorized after the branches became selects, and the grouped loop not
+    vectorized, because it reads rows through an index with a bounds check.
+  - The grouping costs 2.3 to 4 ns a row.
+  - So no speed is claimed and nothing groups by itself. `Groups` is kept for work that needs something once per key, which
+    was not measured.
+- **Tests:**
+  - `GroupsTest`: groups and their order from a range, rows and bits; refused keys, sizes and stale groups.
+  - The `MoteGroups` example on every JVM: the same positions bit for bit, mixed and grouped.
+
 ### D-2026-12-22-10 — Profile-guided builds: kept, opt-in
 
 Step 6 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md): one experiment, kept only if faster. Use:

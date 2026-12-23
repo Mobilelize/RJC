@@ -66,7 +66,9 @@ D-2026-12-22-04). Implemented so far: "Already there" and the ticked steps.
    with one pass, or with everything selected, it is not faster, and a range matches the scan. The compact scratch batch is not built.
 6. [x] Profile-guided native build (D-2026-12-22-10): on the spark demo 4 to 11 percent faster at the median, in 37 of 40
    pairs, so kept as the packager options `--profile-generate`/`--profile-use` (`-PrjcProfileGenerate`/`-PrjcProfileUse`).
-7. [ ] Grouping by key over a selection (part 3, section 4), with the grouping's own cost measured.
+7. [x] Grouping by key over a selection (D-2026-12-22-11): `Groups.byKey`, stable, checked, stale with its selection. Negative
+   result: slower than a branch per element in every case measured (LLVM vectorizes the branchy loop; the grouped loop goes through
+   an index); the grouping costs 2.3 to 4 ns a row.
 8. [ ] The rest of parts 2 and 3 only with a finding from the report or a measurement.
 
 # Part 2: the owner's plan

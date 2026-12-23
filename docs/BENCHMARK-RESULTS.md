@@ -1,5 +1,42 @@
 # Exploratory benchmark results
 
+## Groups by key (2026-12-22)
+
+[`GroupKernelsApp`](../benchmarks/current/demo/bench/GroupKernelsApp.java) with the kernels of the
+[`MoteGroups`](../examples/native-jar/demo/nativejar/records/MoteGroups.java) example: motes of 4 kinds in a `SharedStore` of
+columns, the kinds at random or in runs of 1,024. In the light work each kind moves differently in a few operations; in the heavy
+work kind k takes 2 + 3k such steps. The forms:
+- **mixed:** every mote in row order, with a branch on its kind.
+- **grouped:** `Groups.byKey` over `Selection.all`, then one native call that loops group by group with the kind fixed. Either the
+  grouping is made each frame (the native method that writes the keys included) or the groups are kept from frame to frame.
+
+µs per frame, the best of 500 after 500 to warm up, the forms in turns. All forms ended with the same positions, bit for bit.
+Windows x86-64, Temurin 25.0.3, foreign-function boundary, x86-64-v3 library, rustc 1.94.1, hand-written loop (not JMH).
+[Raw output](../benchmarks/results/2026-12-22/groups-java.txt).
+
+| Work | Motes | Kinds | Mixed | Grouped each frame (grouping) | Groups kept |
+|---|---:|---|---:|---:|---:|
+| light | 10,000 | random | 5.2-5.7 | 121-129 (38-40) | 18-23 |
+| | | runs | 3.7-4.2 | 104-115 (28-31) | 16-17 |
+| | 100,000 | random | 44-46 | 496-583 (229-245) | 162-241 |
+| | | runs | 42-46 | 394-441 (161-189) | 147-158 |
+| | 1,000,000 | random | 837 | 6,682 (3,086) | 3,421 |
+| | | runs | 836 | 4,674 (2,466) | 1,931 |
+| heavy | 10,000 | random | 202 | 374 (42) | 238 |
+| | | runs | 190 | 361 (40) | 227 |
+| | 100,000 | random | 2,020 | 2,941 (243) | 2,450 |
+| | | runs | 2,034 | 2,905 (232) | 2,560 |
+| | 1,000,000 | random | 19,880 | 26,749 (2,643) | 23,724 |
+
+- **Negative result: grouping is slower in every case.** Mixed is 3 to 5 times as fast as kept groups with light work, and 1.2 times
+  with heavy work. The optimization report shows why: LLVM turns the branches of the mixed loop into selects and vectorizes it
+  (width 4), while the grouped loop reads each row through an index (with a bounds check, "early exit") and is not vectorized.
+  Random kinds cost mixed hardly more than runs, so there were few branch misses to save.
+- **The grouping itself** costs 2.3 to 4 ns a row (the key-writing native method, a counting sort on the JVM and two new shared
+  arrays); not split further.
+- Not measured: work whose cost per group is high once and low per row (a model or material bound once per group), which is what
+  grouping is for in a renderer. 1,000,000 motes needed `-Drjc.native.memoryBudgetBytes` above 64 MiB for three stores.
+
 ## Profile-guided build (2026-12-22)
 
 [`pgo_sparks.py`](../benchmarks/current/pgo_sparks.py) packages the spark demo three ways: as usual, as a training JAR

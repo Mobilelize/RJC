@@ -175,6 +175,11 @@ public final class Selection<T> implements AutoCloseable {
         if (store.shape() != shape) throw new IllegalStateException("the selection is stale: elements were added or removed since");
     }
 
+    /** The store, for groups made from the selection. */
+    SharedStore<T, ?> store() {
+        return store;
+    }
+
     /** Whether it can be used: not closed, and no element was added or removed since it was made. */
     public boolean isCurrent() {
         return !closed && !store.closed() && store.shape() == shape;

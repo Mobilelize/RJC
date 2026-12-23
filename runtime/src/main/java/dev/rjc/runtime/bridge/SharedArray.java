@@ -796,13 +796,31 @@ public abstract class SharedArray<T> implements Lendable {
      * checks of the runtime that read many elements, one bulk copy instead of a boxed read each.
      */
     final void copyInts(int from, int[] into, int count) {
+        copyInts(from, into, 0, count);
+    }
+
+    /** {@link #copyInts} into {@code into} from {@code at}. */
+    final void copyInts(int from, int[] into, int at, int count) {
         if (elementBytes != 4 || type != Integer.class) throw new IllegalStateException("not an array of ints");
         if (count == 0) return;
         int base = offset(from);
         offset(from + count - 1);
         Buffer source = memory.duplicate();
         source.position(base);
-        ((ByteBuffer) source).order(ByteOrder.nativeOrder()).asIntBuffer().get(into, 0, count);
+        ((ByteBuffer) source).order(ByteOrder.nativeOrder()).asIntBuffer().get(into, at, count);
+        keep();
+    }
+
+    /** Writes {@code count} ints from {@code from} of the source, after the checks of a write: the bulk form of set. */
+    final void putInts(int from, int[] source, int at, int count) {
+        if (elementBytes != 4 || type != Integer.class) throw new IllegalStateException("not an array of ints");
+        if (count == 0) return;
+        if (Thread.currentThread() != owner) throw unusable();
+        int base = offset(from);
+        offset(from + count - 1);
+        Buffer target = memory.duplicate();
+        target.position(base);
+        ((ByteBuffer) target).order(ByteOrder.nativeOrder()).asIntBuffer().put(source, at, count);
         keep();
     }
 

@@ -4,6 +4,12 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Groups by key (2026-12-22)
+
+`Groups.byKey` puts the rows of a `Selection` in groups by native-written keys, ascending within each group, for native methods
+that do the work of a key once. Measured slower than a branch per element in every case on the mote fixture: LLVM vectorizes the
+branchy loop, and the grouped one goes through an index. Kept as a mechanism, no speed claim. D-2026-12-22-11.
+
 ### Profile-guided builds (2026-12-22)
 
 The packager builds a training JAR (`--profile-generate`) whose runs write profiles, and a JAR with the merged profile
