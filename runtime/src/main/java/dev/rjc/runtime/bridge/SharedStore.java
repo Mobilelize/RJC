@@ -358,6 +358,59 @@ public final class SharedStore<T, A> implements Lendable {
     }
 
     /**
+     * Replaces the elements in the first count of these rows, which are in ascending order, by new ones that {@code made}
+     * gives for each row. As {@link #destroy} of each and a {@link #spawn} of the new one, except that the new element takes
+     * the row of the old one, so no other element moves: for a world where as many come as go, much less memory to write
+     * than {@link #destroyRows} and spawning. An old id finds nothing afterwards; {@link #idAt} gives the new ones.
+     *
+     * <p>{@code made} runs for every row before anything changes, and may not spawn or destroy elements of this store. If it
+     * throws, if it did, or if a row is wrong, this throws and nothing is replaced. If generations of a slot are used up and
+     * the store is full, it grows as for a spawn, or throws an IllegalStateException if it may not.
+     */
+    public void replaceRows(SharedArray<Integer> rows, int count, IntFunction<? extends T> made) {
+        elements.requireHeld();
+        Objects.requireNonNull(made, "made");
+        if (count < 0 || count > rows.length()) throw new IllegalArgumentException(count + " of " + rows.length() + " rows");
+        int[] at = new int[count];
+        rows.copyInts(0, at, count);
+        for (int index = 0, before = -1; index < count; index++) {
+            int row = at[index];
+            if (row < 0 || row >= size) throw JvmFaults.index(row, size);
+            if (row <= before) throw new IllegalArgumentException("row " + row + " after row " + before + ": the rows must ascend");
+            before = row;
+        }
+        long shapeBefore = shape;
+        @SuppressWarnings("unchecked")
+        T[] values = (T[]) new Object[count];
+        for (int index = 0; index < count; index++) values[index] = Objects.requireNonNull(made.apply(at[index]), "element");
+        if (shape != shapeBefore) throw new IllegalStateException("made spawned or destroyed elements of the store it fills");
+        // A slot whose generations are used up retires; its row then needs a free slot.
+        int retiring = 0;
+        for (int index = 0; index < count; index++) if (generation(slotOfRow[at[index]]) == -1) retiring++;
+        if (retiring > usable - size) grow(retiring);
+        for (int index = 0; index < count; index++) {
+            int row = at[index];
+            int slot = slotOfRow[row];
+            int generation = generation(slot);
+            if (generation != -1) {
+                slotInfo[slot] = info(generation + 1, row);
+            } else {
+                // The last free slot takes the row; this one goes behind the free ones for good, as in end.
+                usable--;
+                int fresh = slotOfRow[usable];
+                slotOfRow[usable] = slot;
+                slotInfo[slot] = info(generation, NONE);
+                if (slotTable != null) slotTable.set(slot, 0L);
+                slotOfRow[row] = slot = fresh;
+            }
+            elements.set(row, values[index]);
+            changed(row);
+            place(slot, row);
+        }
+        if (count > 0) shape++;
+    }
+
+    /**
      * Ends the elements in the first count of these rows, which are in ascending order, as a native method that
      * looks for them writes them down. The result is that of {@link #destroy} for each, from the last row to the
      * first, in much less time for many elements. If a row is wrong, this throws and ends none.

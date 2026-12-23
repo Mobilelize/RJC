@@ -333,6 +333,29 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-15 — `SharedStore.replaceRows`: a new element in the row of an old one
+
+D-2026-12-22-14 found `destroyRows` memory-bound: it moves an element from the end into each gap, six columns each, and the
+spawns then write the new ones at the end. A world where as many come as go needs neither move.
+
+- **API:** `replaceRows(SharedArray<Integer> rows, int count, IntFunction<? extends T> made)`.
+  - Rows ascend, as for `destroyRows`.
+  - For each row: the element ends (its id finds nothing), and `made.apply(row)` becomes the element of that row, with a new id
+    (`idAt(row)`).
+  - Equal to `destroy` and `spawn` in what ids find; only the rows differ: the new element is not at the end.
+- **All or nothing:**
+  - Rows are checked, then `made` runs for every row, then the store changes.
+  - A wrong row, an exception from `made`, a null, or a `made` that spawned or destroyed (the shape counter moved) throws, and
+    nothing is replaced.
+  - A slot whose generations are used up retires as in `end`, and the last free slot takes the row. If too few are free, the
+    store grows first, as for a spawn, or throws `IllegalStateException` if it may not.
+- **Shape:** counts as a change for `Selection` and `Groups`; chunk versions change per row.
+- **Measured** ("Replacing in place" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): removing and adding 1.15 to 1.25 times as fast
+  at 10,000 to 1,000,000 sparks (median 427 → 360 µs at 1,000,000). The rest is writing the six columns at each row.
+- **The demo** (`Fountain.step`) uses it, and its plain-Java check (`SparksApp.Plain`) replaces in place too, so both still agree.
+- **Tests:** `SharedStoreTest.replacingRowsIsDestroyingAndSpawningInPlace` (against the ids and elements before, generations used
+  up, growth and a full store), `aFailedReplacementChangesNothing`, and `replaceRows` among the changes of `keysFindWhatIdsFind`.
+
 ### D-2026-12-22-14 — The fountain at 1,000,000 sparks: one slot table, no fused pass
 
 After D-2026-12-22-13, removing (`destroyRows`, about 300 µs) and moving (600 to 700 µs) were the long parts of a step at

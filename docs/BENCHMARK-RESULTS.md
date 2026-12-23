@@ -433,6 +433,9 @@ class that does the same work. Microseconds for each step, the range of two proc
 | 100,000 | 375-388 | 303-316 | 69-71 | 98-100 |
 | 1,000,000 | 13,200-14,000 | 4,600-4,670 | 1,250-1,450 | 1,200-1,240 |
 
+This table is from before D-2026-12-22-15: both forms then removed the sparks that went out and added new ones at the end. Since
+then both put each new spark into the row of one that went out.
+
 The parts of a step of the store on one thread, one process ([`Phase`](../benchmarks/current/demo/nativejar/sparks/Phase.java);
 `-Dsingle=true` removes one by one):
 
@@ -519,6 +522,24 @@ arrays of 1,000,000: the move writes six columns at each gap, about 6 ns per lin
   twice as slow; a count per block before its mask, 1.2 times as slow (SearchApp, `mask32`, `countMask64`).
 
 Raw output: `spark-step-1m-java.txt` in [results](../benchmarks/results/2026-12-22/).
+
+### Replacing in place: `replaceRows` (2026-12-22)
+
+`SharedStore.replaceRows(rows, count, made)` puts each new spark into the row of one that went out, instead of `destroyRows` (which
+moves sparks from the end into the gaps) and a `spawn` for each new one. `Phase`, one thread, five processes of each form in turns;
+µs for removing and adding together:
+
+| Sparks | `destroyRows` and `spawn` | `replaceRows` |
+|---:|---:|---:|
+| 10,000 | 1.8-1.9, median 1.9 | 1.6-1.7, median 1.6 |
+| 100,000 | 20.7-22.1, median 21.6 | 16.8-17.7 (one 42.6), median 17.3 |
+| 1,000,000 | 394-458, median 427 | 343-401, median 360 |
+
+- 1.15 to 1.25 times as fast. What is left is writing six columns at each row that changes, about 64 ns a spark at 1,000,000 with
+  making the spark (`Random`): random access into 24 MB, as for the move of `destroyRows`.
+- The whole step through `SparksApp bench` varied up to 1.6 times between processes in this session and is not used for a claim.
+
+Raw output: `spark-replace-java.txt` in [results](../benchmarks/results/2026-12-22/).
 
 ## Methods of columnar classes (2026-12-20)
 

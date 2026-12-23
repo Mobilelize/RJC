@@ -31,8 +31,8 @@ final class Fountain implements AutoCloseable {
         else sparks.parallel(threads, part -> Sparks.step(part, time));
         int[] out = new int[1];
         sparks.scan(all -> out[0] = Sparks.out(all, rows));
-        sparks.destroyRows(rows, out[0]);
-        for (int i = 0; i < out[0]; i++) sparks.spawn(spark(random));
+        // Each new spark takes the row of one that went out: no other spark moves (D-2026-12-22-15).
+        sparks.replaceRows(rows, out[0], row -> spark(random));
         return out[0];
     }
 

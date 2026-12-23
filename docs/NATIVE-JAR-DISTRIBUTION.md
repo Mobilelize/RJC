@@ -379,7 +379,9 @@ Keep a key in elements of the store it came from: another store may find an elem
 Native code gets all living elements side by side. During a scan the store refuses `get`, `spawn` and `destroy`; do these
 before or after it. `parallel(8, ...)` scans on several threads, and `idAt(row)` tells whose row a native method found. The
 order of the rows changes when an element is destroyed. To end many, let a native method write their rows, in ascending order,
-into a `SharedArray<Integer>` and call `destroyRows(rows, count)`.
+into a `SharedArray<Integer>` and call `destroyRows(rows, count)`. When a new element comes for each that goes, as in a fountain,
+`replaceRows(rows, count, row -> made)` puts each new one into the row of an old one: no other element moves, and the old ids find
+nothing afterwards.
 
 **All of it together:** the [spark fountain](../examples/native-jar/demo/nativejar/sparks/). Build and watch it:
 

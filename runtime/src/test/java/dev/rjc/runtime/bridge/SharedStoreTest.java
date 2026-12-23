@@ -234,7 +234,7 @@ class SharedStoreTest {
             try (var store = new SharedStore<Thing, SharedArray<Thing>>(SharedArray.of(Thing.class, 1), all -> all, firstGeneration,
                     length -> SharedArray.of(Thing.class, length), 40); var rows = SharedArray.of(int.class, 40)) {
                 for (int step = 0; step < 2000; step++) {
-                    int action = random.nextInt(8);
+                    int action = random.nextInt(9);
                     if (action < 5) {
                         try {
                             ids.add(store.spawn(new Thing(step, step)));
@@ -247,6 +247,16 @@ class SharedStoreTest {
                         int count = 0;
                         for (int row = 0; row < store.size(); row++) if (random.nextBoolean()) rows.set(count++, row);
                         store.destroyRows(rows, count);
+                    } else if (action == 8) {
+                        int count = 0;
+                        for (int row = 0; row < store.size(); row++) if (random.nextBoolean()) rows.set(count++, row);
+                        int made = step;
+                        try {
+                            store.replaceRows(rows, count, row -> new Thing(made, row));
+                        } catch (IllegalStateException full) {
+                            assertEquals(store.capacity(), store.size());
+                        }
+                        for (int row = 0; row < store.size(); row++) ids.add(store.idAt(row));
                     }
                     // Not before some changes were made without the tables.
                     if (step < 50) continue;
@@ -447,6 +457,87 @@ class SharedStoreTest {
             for (int index = 0; index < 3; index++) rows.set(index, index);
             store.destroyRows(rows, 3);
             assertEquals(0, store.size());
+        }
+    }
+
+    /** Replacing rows is destroying each element and spawning the new one into its row; also while slots are used up. */
+    @Test
+    void replacingRowsIsDestroyingAndSpawningInPlace() {
+        for (int firstGeneration : new int[] {1, -4}) {
+            var random = new Random(1618);
+            var dead = new ArrayList<Id<Thing>>();
+            try (var store = new SharedStore<Thing, SharedArray<Thing>>(SharedArray.of(Thing.class, 8), all -> all, firstGeneration,
+                    length -> SharedArray.of(Thing.class, length), 64); var rows = SharedArray.of(int.class, 64)) {
+                for (int step = 0; step < 3000; step++) {
+                    while (store.size() < 40 && random.nextInt(8) != 0) store.spawn(new Thing(step, -1));
+                    var before = new ArrayList<Id<Thing>>();
+                    var things = new ArrayList<Thing>();
+                    for (int row = 0; row < store.size(); row++) {
+                        before.add(store.idAt(row));
+                        things.add(store.get(store.idAt(row)));
+                    }
+                    int count = 0;
+                    for (int row = 0; row < store.size(); row++) if (random.nextInt(4) == 0) rows.set(count++, row);
+                    int made = step;
+                    try {
+                        store.replaceRows(rows, count, row -> new Thing(made, row));
+                    } catch (IllegalStateException full) {
+                        // Generations used up and no room to grow: nothing changed.
+                        assertEquals(before.size(), store.size());
+                        for (int row = 0; row < store.size(); row++) assertEquals(before.get(row), store.idAt(row));
+                        continue;
+                    }
+                    assertEquals(before.size(), store.size());
+                    var replaced = new boolean[store.size()];
+                    for (int index = 0; index < count; index++) replaced[rows.get(index)] = true;
+                    for (int row = 0; row < store.size(); row++) {
+                        var id = store.idAt(row);
+                        if (replaced[row]) {
+                            assertFalse(store.contains(before.get(row)));
+                            assertNotEquals(before.get(row), id);
+                            assertEquals(new Thing(step, row), store.get(id));
+                            dead.add(before.get(row));
+                        } else {
+                            assertEquals(before.get(row), id);
+                            assertEquals(things.get(row), store.get(id));
+                        }
+                    }
+                    if (step % 50 == 0) for (var id : dead) assertFalse(store.contains(id));
+                    if (step % 3 == 0 && store.size() > 0) store.destroy(store.idAt(random.nextInt(store.size())));
+                }
+                if (firstGeneration == 1) assertEquals(64, store.capacity());
+            }
+        }
+    }
+
+    @Test
+    void aFailedReplacementChangesNothing() {
+        try (var store = SharedStore.rows(Thing.class, 4); var rows = SharedArray.of(int.class, 4)) {
+            var ids = new ArrayList<Id<Thing>>();
+            for (int index = 0; index < 3; index++) ids.add(store.spawn(new Thing(index, index)));
+            for (int[] wrong : new int[][] {{0, 0}, {1, 0}, {0, 3}, {-1, 0}}) {
+                for (int index = 0; index < 2; index++) rows.set(index, wrong[index]);
+                assertThrows(RuntimeException.class, () -> store.replaceRows(rows, 2, row -> new Thing(9, row)));
+            }
+            rows.set(0, 0);
+            rows.set(1, 2);
+            assertThrows(IllegalArgumentException.class, () -> store.replaceRows(rows, 5, row -> new Thing(9, row)));
+            assertThrows(NullPointerException.class, () -> store.replaceRows(rows, 2, row -> row == 2 ? null : new Thing(9, row)));
+            assertThrows(ArithmeticException.class, () -> store.replaceRows(rows, 2, row -> new Thing(9, 1 / (row - 2))));
+            assertThrows(IllegalStateException.class, () -> store.replaceRows(rows, 2, row -> {
+                if (row == 0) store.destroy(ids.get(1));
+                return new Thing(9, row);
+            }));
+            store.scan(all -> assertThrows(IllegalStateException.class, () -> store.replaceRows(rows, 0, row -> null)));
+            // Only the destroy inside the last made happened.
+            assertTrue(store.contains(ids.get(0)));
+            assertFalse(store.contains(ids.get(1)));
+            assertTrue(store.contains(ids.get(2)));
+            assertEquals(2, store.size());
+            store.replaceRows(rows, 1, row -> new Thing(7, row));
+            assertFalse(store.contains(ids.get(0)));
+            assertEquals(new Thing(7, 0), store.get(store.idAt(0)));
+            assertEquals(2, store.size());
         }
     }
 }

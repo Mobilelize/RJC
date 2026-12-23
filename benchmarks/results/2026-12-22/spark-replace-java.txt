@@ -1,0 +1,61 @@
+# SharedStore.replaceRows against destroyRows + spawn. Phase (one thread), 5 processes each, interleaved; -Dreplace=true: 'destroy' is replaceRows and 'spawn' 0.
+# rustc 1.94.1, x86_64-pc-windows-msvc, FFM, Java 22; AMD Ryzen 9 7940HS.
+replace=false threads 1, 10000: step 1.6 out 2.6 destroy 0.7 spawn 1.2 us, 65 replaced
+replace=false threads 1, 100000: step 17.2 out 25.6 destroy 9.6 spawn 12.0 us, 642 replaced
+replace=false threads 1, 1000000: step 647.5 out 263.9 destroy 330.3 spawn 109.2 us, 5607 replaced
+replace=true threads 1, 10000: step 1.6 out 2.6 destroy 1.6 spawn 0.0 us, 65 replaced
+replace=true threads 1, 100000: step 18.1 out 27.0 destroy 17.1 spawn 0.0 us, 642 replaced
+replace=true threads 1, 1000000: step 690.7 out 295.8 destroy 359.5 spawn 0.0 us, 5607 replaced
+replace=false threads 1, 10000: step 1.5 out 2.6 destroy 0.7 spawn 1.2 us, 65 replaced
+replace=false threads 1, 100000: step 17.1 out 25.3 destroy 9.3 spawn 12.1 us, 642 replaced
+replace=false threads 1, 1000000: step 662.0 out 280.6 destroy 292.0 spawn 109.1 us, 5607 replaced
+replace=true threads 1, 10000: step 1.6 out 2.7 destroy 1.6 spawn 0.0 us, 65 replaced
+replace=true threads 1, 100000: step 16.7 out 25.9 destroy 16.8 spawn 0.0 us, 642 replaced
+replace=true threads 1, 1000000: step 598.4 out 272.8 destroy 346.4 spawn 0.1 us, 5607 replaced
+replace=false threads 1, 10000: step 1.5 out 2.5 destroy 0.6 spawn 1.2 us, 65 replaced
+replace=false threads 1, 100000: step 16.6 out 25.7 destroy 8.6 spawn 12.1 us, 642 replaced
+replace=false threads 1, 1000000: step 683.5 out 279.5 destroy 327.2 spawn 100.2 us, 5607 replaced
+replace=true threads 1, 10000: step 1.7 out 2.8 destroy 1.7 spawn 0.0 us, 65 replaced
+replace=true threads 1, 100000: step 18.0 out 25.4 destroy 42.6 spawn 0.0 us, 642 replaced
+replace=true threads 1, 1000000: step 650.2 out 287.9 destroy 342.4 spawn 0.2 us, 5607 replaced
+replace=false threads 1, 10000: step 1.6 out 2.6 destroy 0.7 spawn 1.2 us, 65 replaced
+replace=false threads 1, 100000: step 18.3 out 26.2 destroy 9.9 spawn 12.2 us, 642 replaced
+replace=false threads 1, 1000000: step 733.2 out 279.5 destroy 293.5 spawn 100.7 us, 5607 replaced
+replace=true threads 1, 10000: step 1.6 out 2.6 destroy 1.6 spawn 0.0 us, 65 replaced
+replace=true threads 1, 100000: step 18.3 out 26.7 destroy 17.7 spawn 0.0 us, 642 replaced
+replace=true threads 1, 1000000: step 744.6 out 288.8 destroy 400.7 spawn 0.1 us, 5607 replaced
+replace=false threads 1, 10000: step 1.6 out 2.6 destroy 0.7 spawn 1.2 us, 65 replaced
+replace=false threads 1, 100000: step 17.9 out 25.9 destroy 9.7 spawn 12.2 us, 642 replaced
+replace=false threads 1, 1000000: step 700.8 out 287.4 destroy 334.9 spawn 122.7 us, 5607 replaced
+replace=true threads 1, 10000: step 1.6 out 2.6 destroy 1.7 spawn 0.0 us, 65 replaced
+replace=true threads 1, 100000: step 17.7 out 25.4 destroy 17.3 spawn 0.0 us, 642 replaced
+replace=true threads 1, 1000000: step 637.1 out 262.2 destroy 392.9 spawn 0.1 us, 5607 replaced
+
+# SparksApp bench (whole step, us), 3 rounds: objects and store with replacing in place, and the jar before it (destroyRows + spawn). Varies up to 1.6x between processes: not used for claims.
+objects 1 10000 59.3 us, replaced 0.65%
+objects 1 100000 1479.3 us, replaced 0.64%
+objects 1 1000000 22666.0 us, replaced 0.56%
+store 1 10000 9.1 us, replaced 0.65%
+store 1 100000 97.5 us, replaced 0.64%
+store 1 1000000 1698.3 us, replaced 0.56%
+before-replace store 1 10000 10.0 us, replaced 0.65%
+before-replace store 1 100000 102.8 us, replaced 0.64%
+before-replace store 1 1000000 1960.6 us, replaced 0.56%
+objects 1 10000 44.2 us, replaced 0.65%
+objects 1 100000 801.7 us, replaced 0.64%
+objects 1 1000000 21014.8 us, replaced 0.56%
+store 1 10000 9.0 us, replaced 0.65%
+store 1 100000 97.1 us, replaced 0.64%
+store 1 1000000 1506.2 us, replaced 0.56%
+before-replace store 1 10000 9.8 us, replaced 0.65%
+before-replace store 1 100000 104.8 us, replaced 0.64%
+before-replace store 1 1000000 1952.6 us, replaced 0.56%
+objects 1 10000 45.9 us, replaced 0.65%
+objects 1 100000 833.0 us, replaced 0.64%
+objects 1 1000000 21117.5 us, replaced 0.56%
+store 1 10000 5.8 us, replaced 0.65%
+store 1 100000 57.9 us, replaced 0.64%
+store 1 1000000 1283.0 us, replaced 0.56%
+before-replace store 1 10000 6.2 us, replaced 0.65%
+before-replace store 1 100000 68.4 us, replaced 0.64%
+before-replace store 1 1000000 1535.6 us, replaced 0.56%

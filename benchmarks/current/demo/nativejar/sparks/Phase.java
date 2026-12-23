@@ -1,10 +1,10 @@
 package demo.nativejar.sparks;
 import dev.rjc.runtime.bridge.*;
 import java.util.Random;
-/** The parts of one step of the fountain: {@code <threads> <count...>}. */
+/** The parts of one step of the fountain: {@code <threads> <count...>}. With -Dreplace=true, "destroy" is replaceRows and "spawn" is 0. */
 public final class Phase {
     public static void main(String[] a) {
-        int threads = Integer.parseInt(a[0]); boolean single = Boolean.getBoolean("single");
+        int threads = Integer.parseInt(a[0]); boolean single = Boolean.getBoolean("single"); boolean replace = Boolean.getBoolean("replace");
         for (int k = 1; k < a.length; k++) {
             int count = Integer.parseInt(a[k]);
             var s = SharedStore.columns(Spark.class, count); var rows = SharedArray.of(int.class, count); var r = new Random(42); float t = 1 / 60f;
@@ -18,9 +18,10 @@ public final class Phase {
                     long t1 = System.nanoTime();
                     s.scan(all -> out[0] = Sparks.out(all, rows));
                     long t2 = System.nanoTime();
-                    if (single) for (int j = out[0] - 1; j >= 0; j--) s.destroy(s.idAt(rows.get(j))); else s.destroyRows(rows, out[0]);
+                    if (replace) s.replaceRows(rows, out[0], row -> Fountain.spark(r));
+                    else if (single) for (int j = out[0] - 1; j >= 0; j--) s.destroy(s.idAt(rows.get(j))); else s.destroyRows(rows, out[0]);
                     long t3 = System.nanoTime();
-                    for (int j = 0; j < out[0]; j++) s.spawn(Fountain.spark(r));
+                    if (!replace) for (int j = 0; j < out[0]; j++) s.spawn(Fountain.spark(r));
                     long t4 = System.nanoTime(); n += out[0];
                     sum[0] += t1 - t0; sum[1] += t2 - t1; sum[2] += t3 - t2; sum[3] += t4 - t3;
                 }

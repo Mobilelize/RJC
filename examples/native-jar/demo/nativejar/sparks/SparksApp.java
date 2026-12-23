@@ -39,14 +39,13 @@ public final class SparksApp {
                     for (int i = (int) ((long) count * part / threads); i < end; i++) sparks.get(i).step(time);
                 });
             }
+            // A new spark takes the place of each one that went out, in order, as SharedStore.replaceRows does.
             int out = 0;
-            for (int i = count - 1; i >= 0; i--) {
+            for (int i = 0; i < count; i++) {
                 if (!sparks.get(i).out()) continue;
-                sparks.set(i, sparks.get(sparks.size() - 1));
-                sparks.remove(sparks.size() - 1);
+                sparks.set(i, Fountain.spark(random));
                 out++;
             }
-            for (int i = 0; i < out; i++) sparks.add(Fountain.spark(random));
             return out;
         }
     }

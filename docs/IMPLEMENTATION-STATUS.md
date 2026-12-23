@@ -4,6 +4,12 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### `SharedStore.replaceRows` (2026-12-22)
+
+Puts a new element into the row of each listed one: the old ids end, nothing else moves. 1.15 to 1.25 times as fast as
+`destroyRows` and `spawn` for the fountain, which now uses it. `made` runs for every row first; a wrong row, a failing `made`, or
+a `made` that spawns or destroys changes nothing. Slots whose generations are used up retire as in `destroy`. D-2026-12-22-15.
+
 ### The fountain at 1,000,000 sparks (2026-12-22)
 
 `SharedStore` keeps a slot's generation and row in one `long`: adding is 1.3 to 1.5 times as fast, finding an id reads one line
