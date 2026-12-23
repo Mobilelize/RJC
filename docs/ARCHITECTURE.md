@@ -333,6 +333,30 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-16 — Sparks in 16 bits: faster beyond the cache only; casts of floats to ints are scalar
+
+The move at 1,000,000 sparks is memory-bound (D-2026-12-22-14). Fewer bytes per spark were the next way.
+
+- **Measured** ("Sparks in 16 bits" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): `SmallSpark` holds the five numbers as
+  `short` in units of 1/1024 (14 bytes against 24). Its move is 1.4 times as fast at 1,000,000 sparks and 1.3 to 2.5 times as slow
+  up to 500,000, where the conversions cost more than the bytes saved. Its results stay within 0.4 percent of the floats.
+- **Not adopted:** the demo keeps floats. As with the fused pass (D-2026-12-22-14), it pays only when the store exceeds the L3
+  cache. `SmallSpark` stays as the measurement and as a pattern for a program whose sparks are that many.
+- **Finding:**
+  - The first `SmallSpark` rounded with `Math.round` and with `(int) (v + 0.5f)`; its move took 25 and 15 times as long as floats.
+  - Java's narrowing of a float to an `int` saturates (NaN to 0, out of range to the limit). The generated Rust is `as i32`, which
+    is LLVM's `fptosi.sat`. LLVM vectorizes the loop, but the x86 back end turns each vector `fptosi.sat` into one scalar
+    conversion per lane (85 `cvttss2si` in the move).
+  - Every kernel that casts floats to ints in a loop pays this, for instance pixel coordinates in `Sparks.draw`.
+- **Forms tried** in Rust, x86-64-v3 (raw file):
+  - **Scalar code:** `as i32`; a clamp and then `as i32`; `as i64` and then a clamp; through `f64`; `trunc` and selects.
+  - **Vector code:** only a clamp to the range of `i32`, NaN to 0, and `to_int_unchecked`. Its result equals Java's, since the
+    clamped value is always in range, but the call is `unsafe`. AGENTS.md allows `unsafe` only where Rust offers no safe form and a
+    proof is practical. Both hold, but this is the first `unsafe` in the lowering of an arithmetic operation, so it waits for the
+    owner.
+- **In the source meanwhile:** `SmallSpark` rounds with `Float.floatToRawIntBits(v * 1024 + 1.5 * 2^23) - 0x4B400000`, exact for
+  values below 2^22. It needs no conversion and is vector code.
+
 ### D-2026-12-22-15 — `SharedStore.replaceRows`: a new element in the row of an old one
 
 D-2026-12-22-14 found `destroyRows` memory-bound: it moves an element from the end into each gap, six columns each, and the

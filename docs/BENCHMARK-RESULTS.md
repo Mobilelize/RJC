@@ -541,6 +541,35 @@ moves sparks from the end into the gaps) and a `spawn` for each new one. `Phase`
 
 Raw output: `spark-replace-java.txt` in [results](../benchmarks/results/2026-12-22/).
 
+### Sparks in 16 bits (2026-12-22)
+
+[`SmallSpark`](../benchmarks/current/demo/nativejar/sparks/SmallSpark.java): the fields of `Spark` as `short` in fixed point,
+1/1024 of a unit (14 bytes a spark instead of 24); the same methods with floats in and out.
+[`SmallApp`](../benchmarks/current/demo/nativejar/sparks/SmallApp.java) runs the fountain (move, search, `replaceRows`) with
+either, one store per process, alternating. µs:
+
+| Sparks | Move, floats | Move, 16 bits | Search, floats | Search, 16 bits |
+|---:|---:|---:|---:|---:|
+| 10,000 | 2.2-2.6 | 5.7-6.5 | 3.4-3.9 | 2.9-3.8 |
+| 100,000 | 23.2-32.2 | 55.6-65.8 | 32.7-39.8 | 27.6-35.7 |
+| 300,000 | 88.7-98.6 | 167-195 | 99.8-110 | 85.9-107 |
+| 500,000 | 210-255 | 283-327 | 174-201 | 145-184 |
+| 1,000,000 | 821-930 | 576-654 | 374-455 | 284-353 |
+
+- **Pays only beyond the cache:** at 1,000,000 sparks the move is about 1.4 times as fast (half the bytes); up to 500,000 it is
+  1.3 to 2.5 times as slow, since every field is converted twice. The search is a little faster at every size. The demo keeps
+  floats.
+- **Results:** within 0.4 percent of the float fountain (sparks that went out, mean position), from rounding to 1/1024.
+- **Finding, the cast:** the first forms rounded with `Math.round` and with `(int) (v + 0.5f)`. The move took 25 and 15 times as
+  long as with floats. Java's cast of a float to an int saturates; the generated `as i32` is LLVM's `fptosi.sat`, which the x86
+  back end turns into one scalar conversion per lane even inside a vectorized loop (85 `cvttss2si` in the function). The form
+  kept rounds with `Float.floatToRawIntBits(v * 1024 + 1.5 * 2^23) - 0x4B400000`, which is exact below 2^22 and has no
+  conversion.
+- Of seven Rust forms of Java's cast tried, only a clamp followed by `to_int_unchecked` gives vector code: an `unsafe` call,
+  safe after the clamp. Not used yet (D-2026-12-22-16).
+
+Raw output: `spark-16bit-java.txt` in [results](../benchmarks/results/2026-12-22/).
+
 ## Methods of columnar classes (2026-12-20)
 
 [`ThingApp`](../benchmarks/current/demo/bench/ThingApp.java): `all.each(t -> t.move(time))` in native code on a `@Columnar` class of 16

@@ -1,0 +1,88 @@
+# SmallApp: Spark (floats, 24 bytes) against SmallSpark (16-bit fixed point at 1/1024, 14 bytes). One store per process; move and search us, best of 8 rounds after 4.
+# rustc 1.94.1, x86_64-pc-windows-msvc, FFM, Java 22; AMD Ryzen 9 7940HS (L3 16 MB).
+# 1) rounding with Math.round:
+float 10000: move 3.1 search 5.0 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 30.9 search 49.7 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 963.8 search 574.0 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 72.9 search 4.2 us, 1554810 replaced, position sum per spark 12.0614
+short 100000: move 765.6 search 43.6 us, 2302992 replaced, position sum per spark 12.0660
+short 1000000: move 6886.3 search 359.8 us, 2010521 replaced, position sum per spark 12.1710
+float 10000: move 2.7 search 4.4 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 28.8 search 41.8 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 757.9 search 424.2 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 66.5 search 3.7 us, 1554810 replaced, position sum per spark 12.0614
+short 100000: move 676.2 search 37.3 us, 2302992 replaced, position sum per spark 12.0660
+short 1000000: move 6764.3 search 375.5 us, 2010521 replaced, position sum per spark 12.1710
+float 10000: move 2.7 search 4.3 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 27.8 search 40.7 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 737.3 search 398.6 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 65.5 search 3.7 us, 1554810 replaced, position sum per spark 12.0614
+short 100000: move 664.2 search 36.4 us, 2302992 replaced, position sum per spark 12.0660
+short 1000000: move 6768.6 search 373.9 us, 2010521 replaced, position sum per spark 12.1710
+# 2) rounding by adding +-0.5 and casting to int:
+float 10000: move 1.7 search 2.7 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 17.4 search 25.4 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 674.9 search 276.1 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 39.3 search 2.4 us, 1554810 replaced, position sum per spark 12.0614
+short 100000: move 401.5 search 24.0 us, 2302992 replaced, position sum per spark 12.0660
+short 1000000: move 3953.1 search 274.1 us, 2010521 replaced, position sum per spark 12.1710
+float 10000: move 1.6 search 2.6 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 17.5 search 26.3 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 633.7 search 269.8 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 39.4 search 2.4 us, 1554810 replaced, position sum per spark 12.0614
+short 100000: move 395.6 search 23.5 us, 2302992 replaced, position sum per spark 12.0660
+short 1000000: move 4006.8 search 264.8 us, 2010521 replaced, position sum per spark 12.1710
+float 10000: move 1.6 search 2.6 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 18.1 search 25.4 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 653.6 search 273.9 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 38.9 search 2.4 us, 1554810 replaced, position sum per spark 12.0614
+short 100000: move 393.7 search 23.0 us, 2302992 replaced, position sum per spark 12.0660
+short 1000000: move 3998.4 search 278.1 us, 2010521 replaced, position sum per spark 12.1710
+# asm of the move (x86-64-v3) for 2): the vector conversion fptosi.sat became scalar cvttss2si, 85 in the function.
+# 3) rounding by floatToRawIntBits(v * 1024 + 1.5*2^23) - 0x4B400000 (kept): no scalar conversion left.
+float 10000: move 2.2 search 3.4 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 23.2 search 32.7 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 796.8 search 358.7 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 5.7 search 2.9 us, 1554810 replaced, position sum per spark 12.0604
+short 100000: move 55.6 search 27.6 us, 2302992 replaced, position sum per spark 12.0651
+short 1000000: move 571.6 search 276.4 us, 2010521 replaced, position sum per spark 12.1701
+float 10000: move 2.2 search 3.4 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 24.9 search 34.1 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 1115.2 search 474.2 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 6.5 search 3.8 us, 1554810 replaced, position sum per spark 12.0604
+short 100000: move 65.8 search 35.7 us, 2302992 replaced, position sum per spark 12.0651
+short 1000000: move 635.1 search 352.0 us, 2010521 replaced, position sum per spark 12.1701
+float 10000: move 2.6 search 3.9 us, 1560609 replaced, position sum per spark 12.0380
+float 100000: move 32.2 search 39.8 us, 2311719 replaced, position sum per spark 12.0656
+float 1000000: move 1341.0 search 565.5 us, 2018504 replaced, position sum per spark 12.1631
+short 10000: move 6.4 search 3.6 us, 1554810 replaced, position sum per spark 12.0604
+short 100000: move 60.2 search 31.9 us, 2302992 replaced, position sum per spark 12.0651
+short 1000000: move 674.4 search 382.2 us, 2010521 replaced, position sum per spark 12.1701
+# 3) again at large sizes, alternating, 4 rounds:
+float 300000: move 98.6 search 109.7 us, 2244142 replaced, position sum per spark 12.0620
+float 500000: move 222.7 search 193.1 us, 2175633 replaced, position sum per spark 12.0488
+float 1000000: move 893.7 search 429.5 us, 2018504 replaced, position sum per spark 12.1631
+short 300000: move 170.0 search 88.6 us, 2235494 replaced, position sum per spark 12.0609
+short 500000: move 318.5 search 179.8 us, 2166991 replaced, position sum per spark 12.0477
+short 1000000: move 618.0 search 323.6 us, 2010521 replaced, position sum per spark 12.1701
+float 300000: move 95.7 search 106.3 us, 2244142 replaced, position sum per spark 12.0620
+float 500000: move 254.6 search 200.5 us, 2175633 replaced, position sum per spark 12.0488
+float 1000000: move 929.7 search 454.5 us, 2018504 replaced, position sum per spark 12.1631
+short 300000: move 182.9 search 99.8 us, 2235494 replaced, position sum per spark 12.0609
+short 500000: move 295.0 search 155.1 us, 2166991 replaced, position sum per spark 12.0477
+short 1000000: move 647.6 search 352.8 us, 2010521 replaced, position sum per spark 12.1701
+float 300000: move 90.0 search 104.5 us, 2244142 replaced, position sum per spark 12.0620
+float 500000: move 209.9 search 174.3 us, 2175633 replaced, position sum per spark 12.0488
+float 1000000: move 820.9 search 373.5 us, 2018504 replaced, position sum per spark 12.1631
+short 300000: move 194.5 search 106.5 us, 2235494 replaced, position sum per spark 12.0609
+short 500000: move 327.3 search 183.9 us, 2166991 replaced, position sum per spark 12.0477
+short 1000000: move 653.6 search 331.8 us, 2010521 replaced, position sum per spark 12.1701
+float 300000: move 88.7 search 99.8 us, 2244142 replaced, position sum per spark 12.0620
+float 500000: move 227.7 search 195.7 us, 2175633 replaced, position sum per spark 12.0488
+float 1000000: move 846.4 search 374.3 us, 2018504 replaced, position sum per spark 12.1631
+short 300000: move 167.2 search 85.9 us, 2235494 replaced, position sum per spark 12.0609
+short 500000: move 282.8 search 145.2 us, 2166991 replaced, position sum per spark 12.0477
+short 1000000: move 575.6 search 283.9 us, 2010521 replaced, position sum per spark 12.1701
+
+# Rust forms of Java's (int) cast of a float, x86-64-v3, count of conversions in the function (scalar / vector):
+# as i32 41/0; clamp then as i32 9/0; clamp then to_int_unchecked 1/5 (only vector form, unsafe); as i64 then clamp 9/0; via f64 9/0; trunc and selects 9/0; as i32 as i16 41/0

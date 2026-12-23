@@ -4,6 +4,13 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Sparks in 16 bits; casts of floats to ints (2026-12-22)
+
+A spark in 16-bit fixed point moves 1.4 times as fast at 1,000,000 sparks and 1.3 to 2.5 times as slow up to 500,000; the demo
+keeps floats. On the way: a Java cast of a float to an `int` (also `Math.round`) is saturating, and LLVM makes scalar code of it
+inside a vectorized loop on x86, 15 to 25 times slower here. Only an `unsafe` form after a clamp is vector code; not used yet.
+D-2026-12-22-16.
+
 ### `SharedStore.replaceRows` (2026-12-22)
 
 Puts a new element into the row of each listed one: the old ids end, nothing else moves. 1.15 to 1.25 times as fast as
