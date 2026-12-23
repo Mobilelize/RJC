@@ -570,6 +570,25 @@ either, one store per process, alternating. µs:
 
 Raw output: `spark-16bit-java.txt` in [results](../benchmarks/results/2026-12-22/).
 
+### Casts of floats to integers in vector code (2026-12-22)
+
+D-2026-12-22-17 lowers Java's cast of a float or double to an integer (and `Math.round`) with a clamp and `to_int_unchecked`
+instead of Rust's saturating `as`. The same source built with the old and the new lowering, alternating, three processes each; µs:
+
+| Kernel | Sparks | Old (`as`) | New | For comparison |
+|---|---:|---:|---:|---:|
+| `SmallSpark` move, rounding by `(int) (v ± 0.5f)` (vectorized) | 10,000 | 37.0-40.4 | 8.8-9.3 | 4.5-4.7 by `floatToRawIntBits` |
+| | 100,000 | 382-400 | 85.3-87.3 | 41.4-46.4 |
+| | 1,000,000 | 3,883-4,076 | 840-932 | 438-446 |
+| `DrawKernels.draw` (a scatter, scalar code) | 10,000 | 34.9-36.2 | 34.5-35.9 | |
+| | 100,000 | 170-183 | 171-181 | |
+| | 1,000,000 | 1,546-1,604 | 1,556-1,677 | |
+
+- 4.3 to 4.6 times as fast where the loop is vectorized; the same where it is not. Results and checksums are identical.
+- The form without a conversion (`floatToRawIntBits`) stays twice as fast: it does less work than Java's cast requires.
+
+Raw output: `float-casts-java.txt` in [results](../benchmarks/results/2026-12-22/).
+
 ## Methods of columnar classes (2026-12-20)
 
 [`ThingApp`](../benchmarks/current/demo/bench/ThingApp.java): `all.each(t -> t.move(time))` in native code on a `@Columnar` class of 16

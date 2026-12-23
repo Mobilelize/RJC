@@ -63,6 +63,7 @@ class NativeExecutionTest {
                 new Example(RUST_SLICES, "demo.nativejar.slices.RustSlicesApp", List.of(),
                         List.of("slices/RustSlicesApp.java"), false),
                 new Example("values/SharedNumbers.java", "demo.nativejar.values.SharedNumbersApp", List.of(), List.of("values/SharedNumbersApp.java"), true),
+                new Example("values/FloatCasts.java", "demo.nativejar.values.FloatCastsApp", List.of(), List.of("values/FloatCastsApp.java"), true),
                 new Example("records/SharedWorld.java", "demo.nativejar.records.SharedWorldApp",
                         List.of("records/World.java", "records/Settings.java", "records/Body.java", "records/Position.java"), List.of("records/SharedWorldApp.java"), true),
                 new Example("records/SharedReading.java", "demo.nativejar.records.SharedReadingApp", List.of("records/Scene.java", "records/Position.java"),

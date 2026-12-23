@@ -22,6 +22,24 @@ import java.util.Map;
  * approximate rows.
  */
 final class JavaLibrary {
+    /** The row with $INT{e} and $LONG{e} written out; e may hold braces in pairs. */
+    private static String narrowings(String line) {
+        for (var target : new Primitive[] {Primitive.I32, Primitive.I64}) {
+            String marker = target == Primitive.I32 ? "$INT{" : "$LONG{";
+            for (int at = line.indexOf(marker); at >= 0; at = line.indexOf(marker)) {
+                int end = at + marker.length();
+                for (int depth = 1; depth > 0; end++) {
+                    if (line.charAt(end) == '{') depth++;
+                    else if (line.charAt(end) == '}') depth--;
+                }
+                String inner = line.substring(at + marker.length(), end - 1);
+                Primitive source = line.contains("(double)") ? Primitive.F64 : Primitive.F32;
+                line = line.substring(0, at) + RustRegionSource.floatToInteger("(" + inner + ")", source, target) + line.substring(end);
+            }
+        }
+        return line;
+    }
+
     record Method(String owner, String name, List<Primitive> parameters, Primitive result, boolean fallible, boolean approximate,
                   String rustName, String rustSource) {
         String key() { return JavaLibrary.key(owner, name, parameters); }
@@ -31,7 +49,8 @@ final class JavaLibrary {
      * {@code owners.name(parameters)result; ... = expression}. Every declaration before the sign
      * has the expression, with {@code $T} for the Rust type of the first parameter. The parameters
      * are a, b and c. {@code =?} starts an expression of type Result with a JavaFault, {@code =~}
-     * an approximate one.
+     * an approximate one. {@code $INT{e}} and {@code $LONG{e}} narrow the float e of the first parameter's type as Java's cast
+     * does, in the form of {@link RustRegionSource#floatToInteger}.
      */
     private static final String TABLE = """
             Math,StrictMath.abs(int)int; Math,StrictMath.abs(long)long = a.wrapping_abs()
@@ -47,8 +66,8 @@ final class JavaLibrary {
             Math,StrictMath.floor(double)double = a.floor()
             Math,StrictMath.ceil(double)double = a.ceil()
             Math,StrictMath.rint(double)double = a.round_ties_even()
-            Math,StrictMath.round(float)int = { let floor = a.floor(); (if a - floor >= 0.5 { floor + 1.0 } else { floor }) as i32 }
-            Math,StrictMath.round(double)long = { let floor = a.floor(); (if a - floor >= 0.5 { floor + 1.0 } else { floor }) as i64 }
+            Math,StrictMath.round(float)int = { let floor = a.floor(); $INT{if a - floor >= 0.5 { floor + 1.0 } else { floor }} }
+            Math,StrictMath.round(double)long = { let floor = a.floor(); $LONG{if a - floor >= 0.5 { floor + 1.0 } else { floor }} }
             Math,StrictMath.fma(float,float,float)float; Math,StrictMath.fma(double,double,double)double = a.mul_add(b, c)
             Math,StrictMath.signum(float)float; Math,StrictMath.signum(double)double = if a == 0.0 || a.is_nan() { a } else { a.signum() }
             Math.copySign(float,float)float; Math.copySign(double,double)double = a.copysign(b)
@@ -175,6 +194,7 @@ final class JavaLibrary {
     private static Map<String, Method> parse() {
         var methods = new LinkedHashMap<String, Method>();
         for (String line : TABLE.split("\n")) {
+            line = narrowings(line);
             if (line.isBlank()) continue;
             int sign = line.indexOf(" =");
             char kind = line.charAt(sign + 2);

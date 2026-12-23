@@ -333,6 +333,34 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-17 — Casts of floats to integers through `to_int_unchecked`
+
+D-2026-12-22-16 found Java's cast of a float to an integer scalar inside vectorized loops on x86 (LLVM's `fptosi.sat`). Only one
+Rust form tried was vector code, and it is `unsafe`; the owner agreed to it (2026-12-22).
+
+- **Lowering:**
+  - `RustRegionSource.floatToInteger` is the one definition:
+    `if a.is_nan() { 0 } else if a >= 2^(n-1) { MAX } else { unsafe { a.max(-2^(n-1)).to_int_unchecked() } }`, for `i32` and
+    `i64` from `f32` and `f64`.
+  - `cast` uses it for every float-to-integer cast. `byte`, `short` and `char` go through `int` first (JLS 5.1.3).
+  - `JavaLibrary`'s `Math.round` rows use it through `$INT{...}` and `$LONG{...}`, so every entry point has the same rule.
+- **Proof** (in the comment):
+  - `to_int_unchecked` needs a value that is not NaN, not infinite, and whose whole part fits.
+  - The branches remove NaN and every value from 2^(n-1) up. `max` raises the rest to at least -2^(n-1), which both float
+    types hold exactly.
+  - So the value lies in [-2^(n-1), 2^(n-1)), and its whole part fits.
+- **Checked:**
+  - Before the change, a Rust program compared the four forms with `as` on 200,024 `f32` and 400,037 `f64` values (edges and
+    random bits): none differed.
+  - Example `values/FloatCasts` compares every cast and `Math.round` with the JVM: about 50 edges and 20,000 random values, one
+    at a time and in a loop over shared arrays. `JavaLibraryTest` passes with the new rows.
+- **Measured** ("Casts of floats to integers in vector code" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)):
+  - In a vectorized loop (the 16-bit spark rounding by a cast), 4.3 to 4.6 times as fast.
+  - In scalar code (`DrawKernels.draw`), unchanged.
+  - Same results and checksums.
+- **Safety record:** NATIVE-SAFETY names this as the generated code's second `unsafe` operation, besides the raw slice.
+  `NativeSemanticCoverageTest` now expects this form and that every `unsafe` in its output is this cast's (it expected none).
+
 ### D-2026-12-22-16 — Sparks in 16 bits: faster beyond the cache only; casts of floats to ints are scalar
 
 The move at 1,000,000 sparks is memory-bound (D-2026-12-22-14). Fewer bytes per spark were the next way.

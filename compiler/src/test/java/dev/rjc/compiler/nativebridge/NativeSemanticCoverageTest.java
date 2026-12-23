@@ -55,8 +55,10 @@ class NativeSemanticCoverageTest {
         assertTrue(rust.contains("fn rjc_div(arg0: i64, arg1: u16) -> Result<i64, JavaFault>"));
         assertTrue(rust.contains("if rhs == 0 { return Err(JavaFault::DivideByZero); }"));
         assertTrue(rust.contains("if arg2 { rjc_div(arg0, arg1)? }"));
-        assertTrue(rust.contains("(arg0 as i32 as i8)"));
-        assertFalse(rust.contains("unsafe"));
+        // Through int, as Java narrows (JLS 5.1.3), in the vector form of D-2026-12-22-17.
+        assertTrue(rust.contains("(" + RustRegionSource.floatToInteger("arg0", Primitive.F64, Primitive.I32) + " as i8)"));
+        // Its to_int_unchecked is the only unsafe operation here.
+        assertEquals(rust.split("unsafe", -1).length - 1, rust.split("unsafe \\{ rjc_float", -1).length - 1);
     }
 
     @Test void composesPrimitiveRecordLayoutWithArrayPlacement() throws Exception {

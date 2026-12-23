@@ -842,8 +842,31 @@ final class RustRegionSource {
         String value = expression(cast.operand(), checkedCalls);
         var source = PrimitiveSemantics.primitive(cast.operand());
         if (cast.type() == source) return value;
-        if (source.family == Primitive.Family.FLOAT && cast.type().promotionRank == 0) value += " as i32";
+        if (source.family == Primitive.Family.FLOAT && cast.type().family != Primitive.Family.FLOAT && cast.type() != Primitive.BOOL) {
+            // Java narrows to int first, then to the smaller type (JLS 5.1.3).
+            String whole = floatToInteger(value, source, cast.type() == Primitive.I64 ? Primitive.I64 : Primitive.I32);
+            return cast.type() == Primitive.I32 || cast.type() == Primitive.I64 ? whole : "(" + whole + " as " + cast.type().rustType + ")";
+        }
         return "(" + value + " as " + cast.type().rustType + ")";
+    }
+
+    /**
+     * Java's narrowing of a float or double to an int or long (JLS 5.1.3): NaN gives 0, a value beyond the range its limit,
+     * any other one its whole part. Rust's {@code as} has the same results, but LLVM turns its saturating conversion into one
+     * scalar instruction per lane on x86, even in a vectorized loop: 15 to 25 times slower there (D-2026-12-22-16, -17). This
+     * form gives the same results and stays vector code.
+     *
+     * <p>Safety of {@code to_int_unchecked}: it is defined when the value is not NaN, not infinite, and its whole part fits
+     * the target. NaN and every value at or above 2^(bits-1) have left by the branches before. Then {@code max} with
+     * -2^(bits-1), which the float types hold exactly, raises -infinity and anything lower to that limit. The value is then
+     * at least -2^(bits-1) and below 2^(bits-1), so its whole part fits. {@code FloatCastTest} compares it with {@code as} at
+     * the edges and on random bits.
+     */
+    static String floatToInteger(String value, Primitive source, Primitive target) {
+        String limit = target == Primitive.I64 ? "9223372036854775808.0" : "2147483648.0";
+        String max = target == Primitive.I64 ? "i64::MAX" : "i32::MAX";
+        return "{ let rjc_float: " + source.rustType + " = " + value + "; if rjc_float.is_nan() { 0 } else if rjc_float >= " + limit
+                + " { " + max + " } else { unsafe { rjc_float.max(-" + limit + ").to_int_unchecked::<" + target.rustType + ">() } } }";
     }
 
     static String scalar(String declaration, ScalarRegion region, Set<String> checkedCalls, boolean checked) {

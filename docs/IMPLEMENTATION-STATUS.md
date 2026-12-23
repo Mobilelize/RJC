@@ -4,6 +4,12 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Casts of floats to integers as vector code (2026-12-22)
+
+Java's casts of `float` and `double` to `byte`, `short`, `char`, `int` and `long`, and `Math.round`, lower to a clamp and
+`to_int_unchecked` (owner's OK for the `unsafe`, 2026-12-22): the same results as Rust's `as`, but LLVM keeps them vector code on
+x86. 4.3 to 4.6 times as fast in a vectorized loop, unchanged in scalar code. Example `values/FloatCasts`. D-2026-12-22-17.
+
 ### Sparks in 16 bits; casts of floats to ints (2026-12-22)
 
 A spark in 16-bit fixed point moves 1.4 times as fast at 1,000,000 sparks and 1.3 to 2.5 times as slow up to 500,000; the demo

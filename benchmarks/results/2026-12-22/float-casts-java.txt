@@ -1,0 +1,50 @@
+# Java casts of floats to integers: generated 'as' (old, saturating fptosi.sat) against the clamp and to_int_unchecked form (new, D-2026-12-22-17).
+# rustc 1.94.1, x86_64-pc-windows-msvc, FFM, Java 22; AMD Ryzen 9 7940HS. Old builds: the same compiler with cast() put back to 'as' for the build only.
+# 1) SmallApp short: SmallSpark rounding with (short)(int)(v*1024 +- 0.5) built old and new; bits-new: the kept floatToRawIntBits rounding. 'move' us; last column: position sum per spark.
+cast-old short 10000: move 37.8 search 2.3 us, 1554810 replaced, position sum per spark 12.0614
+cast-old short 100000: move 384.3 search 22.3 us, 2302992 replaced, position sum per spark 12.0660
+cast-old short 1000000: move 3882.8 search 235.1 us, 2010521 replaced, position sum per spark 12.1710
+cast-new short 10000: move 8.8 search 2.2 us, 1554810 replaced, position sum per spark 12.0614
+cast-new short 100000: move 85.3 search 21.6 us, 2302992 replaced, position sum per spark 12.0660
+cast-new short 1000000: move 839.9 search 202.5 us, 2010521 replaced, position sum per spark 12.1710
+bits-new short 10000: move 4.5 search 2.3 us, 1554810 replaced, position sum per spark 12.0604
+bits-new short 100000: move 41.4 search 20.7 us, 2302992 replaced, position sum per spark 12.0651
+bits-new short 1000000: move 446.3 search 212.8 us, 2010521 replaced, position sum per spark 12.1701
+cast-old short 10000: move 37.0 search 2.2 us, 1554810 replaced, position sum per spark 12.0614
+cast-old short 100000: move 381.6 search 22.0 us, 2302992 replaced, position sum per spark 12.0660
+cast-old short 1000000: move 3894.9 search 211.8 us, 2010521 replaced, position sum per spark 12.1710
+cast-new short 10000: move 9.3 search 2.4 us, 1554810 replaced, position sum per spark 12.0614
+cast-new short 100000: move 87.0 search 21.7 us, 2302992 replaced, position sum per spark 12.0660
+cast-new short 1000000: move 932.0 search 224.3 us, 2010521 replaced, position sum per spark 12.1710
+bits-new short 10000: move 4.7 search 2.4 us, 1554810 replaced, position sum per spark 12.0604
+bits-new short 100000: move 46.4 search 23.4 us, 2302992 replaced, position sum per spark 12.0651
+bits-new short 1000000: move 437.9 search 220.7 us, 2010521 replaced, position sum per spark 12.1701
+cast-old short 10000: move 40.4 search 2.5 us, 1554810 replaced, position sum per spark 12.0614
+cast-old short 100000: move 400.0 search 23.7 us, 2302992 replaced, position sum per spark 12.0660
+cast-old short 1000000: move 4076.1 search 271.2 us, 2010521 replaced, position sum per spark 12.1710
+cast-new short 10000: move 9.3 search 2.4 us, 1554810 replaced, position sum per spark 12.0614
+cast-new short 100000: move 87.3 search 21.5 us, 2302992 replaced, position sum per spark 12.0660
+cast-new short 1000000: move 895.7 search 219.7 us, 2010521 replaced, position sum per spark 12.1710
+bits-new short 10000: move 4.7 search 2.4 us, 1554810 replaced, position sum per spark 12.0604
+bits-new short 100000: move 43.5 search 21.8 us, 2302992 replaced, position sum per spark 12.0651
+bits-new short 1000000: move 443.5 search 222.5 us, 2010521 replaced, position sum per spark 12.1701
+# 2) DrawApp: DrawKernels.draw (scatter, scalar code), us per drawing and checksum:
+draw-old draw 10000: 36.2 us, checksum 22872739751
+draw-old draw 100000: 171.5 us, checksum 144855132068
+draw-old draw 1000000: 1545.9 us, checksum 215749242365
+draw-new draw 10000: 34.5 us, checksum 22872739751
+draw-new draw 100000: 174.8 us, checksum 144855132068
+draw-new draw 1000000: 1677.2 us, checksum 215749242365
+draw-old draw 10000: 35.3 us, checksum 22872739751
+draw-old draw 100000: 182.7 us, checksum 144855132068
+draw-old draw 1000000: 1604.1 us, checksum 215749242365
+draw-new draw 10000: 35.9 us, checksum 22872739751
+draw-new draw 100000: 181.4 us, checksum 144855132068
+draw-new draw 1000000: 1563.1 us, checksum 215749242365
+draw-old draw 10000: 34.9 us, checksum 22872739751
+draw-old draw 100000: 169.6 us, checksum 144855132068
+draw-old draw 1000000: 1573.6 us, checksum 215749242365
+draw-new draw 10000: 34.9 us, checksum 22872739751
+draw-new draw 100000: 170.8 us, checksum 144855132068
+draw-new draw 1000000: 1556.4 us, checksum 215749242365
+# 3) Rust check (scratch, not in the repository): the four forms against 'as' on 200,024 f32 and 400,037 f64 values (edges and random bits): 0 differ.

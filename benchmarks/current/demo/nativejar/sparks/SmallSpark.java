@@ -28,8 +28,8 @@ public final class SmallSpark {
     private static final int ROUNDER_BITS = 0x4B400000;
 
     /**
-     * To the nearest unit, halves to even, for |value| below 4096 units. Neither Math.round nor a cast to int: their saturating
-     * conversion is scalar code on x86 even in a vectorized loop and made the move 15 to 25 times slower (D-2026-12-22-16).
+     * To the nearest unit, halves to even, for |value| below 4096 units, with no conversion. A cast to int was scalar code on
+     * x86 even in a vectorized loop (D-2026-12-22-16); since D-2026-12-22-17 it is vector code, but still twice as slow as this.
      */
     private static short fixed(float value) {
         return (short) (Float.floatToRawIntBits(value * UNIT + ROUNDER) - ROUNDER_BITS);
