@@ -333,6 +333,41 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-12 — Step 8: the report over every example; nothing more without a finding
+
+Step 8 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md): the rest of parts 2 and 3 only with a finding.
+
+- **Fixed:**
+  - `rjc_dev.py remarks` over all 74 examples first ended with an `InvalidPathException`.
+  - rustc also prints `remark: remark: a.rs:0:0: b.rs:1648:0: message`, with the prefix twice and a chain of places before the
+    message.
+  - The greedy pattern took the prefix into the path. `OptimizationRemarks` now strips the prefixes and reads the chain.
+  - A place in the generated source wins (it maps to Java); else the last place with a line.
+  - The path is matched up to the first `:line:column: `, so `C:` stays in it, and file names are cut from text, not `Path.of`.
+  - `OptimizationRemarksTest.doubledPrefixesAndChainsOfPlaces`.
+- **The report over every example** ([counts](../benchmarks/results/2026-12-22/remarks-all-examples.txt)):
+  - 570 remarks at Java places (19 vectorized, 535 not) and 1,344 in inlined library code.
+  - Most examples cover APIs, not speed. Their loops call into collections, allocate, or end on data.
+  - In the kernel examples (Sparks, Particles, Simulation, Motions, SharedBodies, ColumnBodies, MadeArrays, SharedNumbers,
+    Chasers, RecordResults), the misses fall into five groups:
+    - **Floating-point sums:** Java's order of operations may not change.
+    - **Real dependences:** histograms, an element that changes from one pass to the next.
+    - **Writes through a computed index:** pixels, scatter.
+    - **Lists written as found:** the burnt-out search; known, D-2026-12-20.
+    - **Records in rows:** read and written whole ("unsafe dependent memory operations"); the columns layout is for that
+      (D-2026-12-20-01, measured in "Methods of columnar classes").
+  - None is a form the compiler emits badly where another form would be equally correct.
+- **Against the items left:**
+  - Steps 1 to 7 and this report give no finding for any of them, so none is started:
+    - constant or dictionary columns (no memory finding);
+    - mimalloc (no allocation-bound kernel measured);
+    - loop fusion across methods, Perceus-style reuse, `@Shape`;
+    - a solver in the style of Alive2; egg, Souper, TVM, BOLT.
+  - `@Uniform` is confirmed as left: step 7 measured LLVM vectorizing the branch on a kind in one kernel.
+  - RealtimeSanitizer still needs nightly Rust.
+- **Rule from now on:** step 8 stays open. A new kernel gets `rjc_dev.py remarks`; a remark that points at RJC's emitted form,
+  or a measurement, starts the matching item.
+
 ### D-2026-12-22-11 — `Groups`: rows by key, measured slower than branching
 
 Step 7 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md), part 3 section 4 (ISPC's uniform values and coherent

@@ -4,6 +4,13 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Report over all examples (2026-12-22)
+
+The optimization report ran over all 74 native examples (the parser now reads rustc's doubled `remark:` prefixes and chains of
+places, which had ended it with an exception). The loops that were not vectorized have reasons in the algorithm or in Java's
+rules, or are rows of records, which the columns layout is for. No item of parts 2 and 3 of the information-driven plan has a
+finding yet. D-2026-12-22-12.
+
 ### Groups by key (2026-12-22)
 
 `Groups.byKey` puts the rows of a `Selection` in groups by native-written keys, ascending within each group, for native methods

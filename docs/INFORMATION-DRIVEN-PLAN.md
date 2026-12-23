@@ -69,7 +69,10 @@ D-2026-12-22-04). Implemented so far: "Already there" and the ticked steps.
 7. [x] Grouping by key over a selection (D-2026-12-22-11): `Groups.byKey`, stable, checked, stale with its selection. Negative
    result: slower than a branch per element in every case measured (LLVM vectorizes the branchy loop; the grouped loop goes through
    an index); the grouping costs 2.3 to 4 ns a row.
-8. [ ] The rest of parts 2 and 3 only with a finding from the report or a measurement.
+8. [ ] The rest of parts 2 and 3 only with a finding from the report or a measurement. First survey (D-2026-12-22-12): the report
+   over all 74 examples ([counts](../benchmarks/results/2026-12-22/remarks-all-examples.txt)) and the measurements of steps 1
+   to 7 give no finding for any item left; the report's parser was fixed on the way. Stays open: run the report on each new
+   kernel.
 
 # Part 2: the owner's plan
 

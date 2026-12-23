@@ -55,6 +55,27 @@ class OptimizationRemarksTest {
         assertTrue(text.contains("In Rust library code that was inlined"), text);
     }
 
+    /**
+     * Forms rustc also prints: the prefix twice, and a chain of places before the message, which once ended the report with an
+     * InvalidPathException (D-2026-12-22-12). A place in the generated source wins; else the last place with a line.
+     */
+    @Test void doubledPrefixesAndChainsOfPlaces() {
+        String rust = String.join("\n", "// rjc-origin C:\\src\\Kernel.java:3", "fn rjc_run() {", "    // rjc-loop 5", "    'l0: loop {}", "}", "");
+        String lib = "C:\\r\\lib/rustlib/src/rust\\library\\core\\src\\num\\";
+        String printed = String.join("\n",
+                "remark: remark: " + lib + "int_macros.rs:0:0: loop not vectorized: value that could not be identified as reduction is used outside the loop",
+                "remark: remark: " + lib + "int_macros.rs:0:0: " + lib + "uint_macros.rs:1648:0: loop not vectorized: could not determine number of loop iterations",
+                "remark: " + lib + "uint_macros.rs:12:0: C:\\work\\kernels.rs:4:0: loop not vectorized: Cannot vectorize early exit loop",
+                "remark: C:\\work\\kernels.rs:4:0: a message with a:1:2: inside");
+        var remarks = OptimizationRemarks.read(rust, Path.of("C:\\work\\kernels.rs"), printed);
+        assertEquals(4, remarks.size(), remarks.toString());
+        assertEquals("core/src/num/int_macros.rs:0", remarks.get(0).library());
+        assertEquals("core/src/num/uint_macros.rs:1648", remarks.get(1).library());
+        assertEquals("loop not vectorized: could not determine number of loop iterations", remarks.get(1).message());
+        assertEquals("Kernel.java:5 (loop)", remarks.get(2).where());
+        assertEquals("a message with a:1:2: inside", remarks.get(3).message());
+    }
+
     /** A real build: a histogram that LLVM cannot vectorize, found at its Java loop, and a sum that it vectorizes. */
     @Test void aPackagedBuildReportsItsLoops() throws Exception {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");

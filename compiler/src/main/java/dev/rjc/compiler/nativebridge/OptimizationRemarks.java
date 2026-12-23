@@ -46,7 +46,12 @@ final class OptimizationRemarks {
         }
     }
 
-    private static final Pattern REMARK = Pattern.compile("^remark: (.*):(\\d+):\\d+: (.*)$");
+    /**
+     * One place of a remark: rustc prints {@code remark: path:line:column: message}, and sometimes the prefix twice and a chain of
+     * places before the message ({@code remark: remark: a.rs:0:0: b.rs:1648:0: message}). The path is matched up to the first
+     * {@code :line:column: }, so a drive letter such as {@code C:} stays in it.
+     */
+    private static final Pattern PLACE = Pattern.compile("^(.+?):(\\d+):\\d+: (.*)$");
     private static final Pattern ORIGIN = Pattern.compile("^// rjc-origin (.*):(\\d+)$");
     private static final Pattern LOOP = Pattern.compile("^(\\s*)// rjc-loop (\\d+)$");
 
@@ -78,13 +83,30 @@ final class OptimizationRemarks {
         String file = rustFile.getFileName().toString();
         var remarks = new ArrayList<Remark>();
         for (String line : printed.split("\\R")) {
-            Matcher found = REMARK.matcher(line.strip());
-            if (!found.matches()) continue;
-            String path = found.group(1), message = found.group(3);
-            int at = Integer.parseInt(found.group(2));
+            String rest = line.strip();
+            if (!rest.startsWith("remark: ")) continue;
+            while (rest.startsWith("remark: ")) rest = rest.substring("remark: ".length());
+            // The places of the chain: one in the generated source maps to Java; else the last that has a line.
+            String path = null;
+            int at = 0;
+            boolean ours = false;
+            for (Matcher found = PLACE.matcher(rest); found.matches(); found = PLACE.matcher(rest)) {
+                String place = found.group(1);
+                if (!place.endsWith(".rs")) break;
+                int number = Integer.parseInt(found.group(2));
+                boolean generated = fileName(place).equals(file);
+                if (!ours && (generated || number > 0 || path == null)) {
+                    path = place;
+                    at = number;
+                    ours = generated;
+                }
+                rest = found.group(3);
+            }
+            if (path == null) continue;
+            String message = rest;
             Kind kind = message.startsWith("vectorized loop") ? Kind.DONE : message.startsWith("loop not vectorized") ? Kind.MISSED : Kind.NOTE;
             Remark remark;
-            if (Path.of(path).getFileName().toString().equals(file) && at < origins.length) {
+            if (ours && at < origins.length) {
                 remark = new Remark(kind, message, origins[at], methods[at], loops[at], at, null);
             } else {
                 String library = path.replace('\\', '/');
@@ -97,6 +119,11 @@ final class OptimizationRemarks {
         remarks.removeIf(remark -> remark.message().equals("loop not vectorized") && remarks.stream().anyMatch(other -> other != remark
                 && other.kind() == Kind.MISSED && other.where().equals(remark.where()) && other.rustLine() == remark.rustLine()));
         return List.copyOf(remarks);
+    }
+
+    /** The last part of a path, of either separator: a remark's path is not always one of this system. */
+    private static String fileName(String path) {
+        return path.substring(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
     }
 
     /** The report as text: the remarks in Java code by file and line first, then those in Rust library code. */

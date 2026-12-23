@@ -7,3 +7,7 @@ build/
 /research/upstream/
 benchmarks/rust/target/
 __pycache__/
+
+# Audit reports of the reading assistant; the brief is kept.
+/audits/*
+!/audits/BRIEF.md

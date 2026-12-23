@@ -1,0 +1,43 @@
+# Optimization report (rjc_dev.py remarks / :compiler:rjcRemarks) over the 74 native examples of NativeExecutionTest, rustc 1.94.1,
+# x86_64-pc-windows-msvc baseline library. Counts of remarks; 'missed' by reason.
+Java done: 19
+Java missed: 535
+Java note: 16
+library done: 109
+library missed: 1176
+library note: 59
+
+# Java loops and methods, missed:
+ 149 in 46 examples: loop not vectorized: value that could not be identified as reduction is used outside the loop
+ 126 in 36 examples: loop not vectorized: Cannot vectorize early exit loop with more than one early exit
+ 115 in 35 examples: loop not vectorized: instruction cannot be vectorized
+  38 in 20 examples: loop not vectorized: could not determine number of loop iterations
+  20 in 10 examples: loop not vectorized: Loop contains an unsupported terminator
+  18 in  8 examples: loop not vectorized: Cannot vectorize early exit loop
+  12 in 10 examples: loop not vectorized: cannot prove it is safe to reorder floating-point operations
+  10 in  9 examples: loop not vectorized: unsafe dependent memory operations in loop. Use #pragma clang loop distribute(enable) to allow loop distribution to attempt to isolate the offending operations into a separate loop
+   9 in  8 examples: loop not vectorized
+   8 in  6 examples: loop not vectorized: Cannot vectorize uncountable loop
+   7 in  5 examples: loop not vectorized: Cannot vectorize early exit loop with reductions or recurrences
+   6 in  5 examples: loop not vectorized: Incorrect number of successors from early exiting block
+   5 in  4 examples: loop not vectorized: call instruction cannot be vectorized
+   2 in  2 examples: loop not vectorized: Control flow cannot be substituted for a select
+   2 in  2 examples: loop not vectorized: instruction return type cannot be vectorized
+   2 in  2 examples: loop not vectorized: Loop contains an unsupported switch
+   2 in  1 examples: loop not vectorized: cannot identify array bounds
+   1 in  1 examples: loop not vectorized: Cannot vectorize potentially faulting early exit loop
+   1 in  1 examples: loop not vectorized: value that could not be identified as reduction is used outside the looploop not vectorized: Cannot vectorize early exit loop
+   1 in  1 examples: loop not vectorized: Value cannot be used outside the loop
+   1 in  1 examples: loop not vectorized: loop control flow is not understood by vectorizer
+
+# Inlined Rust library code, missed (top 10):
+ 294: loop not vectorized: value that could not be identified as reduction is used outside the loop
+ 157: loop not vectorized: could not determine number of loop iterations
+ 120: loop not vectorized: Cannot vectorize early exit loop with more than one early exit
+  78: loop not vectorized: Cannot vectorize uncountable loop
+  71: loop not vectorized: Cannot vectorize early exit loop
+  65: loop not vectorized: instruction cannot be vectorized
+  52: loop not vectorized: Control flow cannot be substituted for a select
+  49: loop not vectorized
+  42: loop not vectorized: Loop contains an unsupported terminator
+  39: loop not vectorized: call instruction cannot be vectorized
