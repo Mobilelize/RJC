@@ -333,6 +333,29 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-14 — The fountain at 1,000,000 sparks: one slot table, no fused pass
+
+After D-2026-12-22-13, removing (`destroyRows`, about 300 µs) and moving (600 to 700 µs) were the long parts of a step at
+1,000,000 sparks. Measured ("The fountain at 1,000,000 sparks" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)):
+
+- **`destroyRows`:**
+  - By parts, the column move is half, then ending slots, exchanging them, finding the sources.
+  - Every part is random access into arrays of 1,000,000. The move writes six columns at each gap, about 6 ns a line: the
+    memory's pace.
+- **Changed:**
+  - `SharedStore` keeps each slot's generation and row in one `long[] slotInfo`, not two `int[]`.
+  - Ending a slot, adding, `find` and `idOf` each read one line instead of two.
+  - `destroyRows` reads its rows with `copyInts`, not a boxed `get` each.
+  - Adding is 1.3 to 1.5 times as fast (median 158 → 106 µs for 5,600 sparks at 1,000,000). Removing is unchanged within the
+    noise, since the move dominates.
+- **Not changed:**
+  - **The move** reads and writes 40 MB a step, about 60 GB/s: memory-bound. LLVM already leaves out the column it does not change.
+  - **A pass that moves and searches each block:** 15 to 25 percent faster at 1,000,000 sparks, slower up to 500,000. Blocks of
+    64 are up to 75 percent slower; blocks of 4,096, 5 to 15 percent. The point where it pays is the processor's L3 size, so
+    the demo keeps two scans. `FuseKernels` stays as the measurement.
+  - **The search's mask:** 32-bit masks, and a count before each mask, were slower.
+- **Tests:** the store's tests (`SharedStoreTest`, `SelectionTest`, `GroupsTest`, `ChunkResultsTest`, ids) pass unchanged.
+
 ### D-2026-12-22-13 — The burnt-out spark search by masks of 64
 
 Since the fountain was measured (D-2026-12-20-05), the search for the sparks that went out was the longest part of a step up to
@@ -408,10 +431,10 @@ batches). Use: [NATIVE-JAR-DISTRIBUTION](NATIVE-JAR-DISTRIBUTION.md).
   arrays from frame to frame without new ones.
 - **Measured, a negative result** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md#groups-by-key-2026-12-22)):
   - The mote fixture with light and heavy work that differs by kind, random kinds and runs, 10,000 to 1,000,000 motes.
-  - A branch per element in row order was faster every time: 3 to 5 times with light work, 1.2 times with heavy.
+  - A branch per element in row order was faster every time: 2.3 to 5.5 times with light work, 1.2 to 1.3 times with heavy.
   - The optimization report shows the mixed loop vectorized after the branches became selects, and the grouped loop not
     vectorized, because it reads rows through an index with a bounds check.
-  - The grouping costs 2.3 to 4 ns a row.
+  - The grouping costs 1.6 to 4 ns a row.
   - So no speed is claimed and nothing groups by itself. `Groups` is kept for work that needs something once per key, which
     was not measured.
 - **Tests:**
@@ -436,7 +459,7 @@ Step 6 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md): one experim
 - **Semantics:** a profile changes layout, inlining and unrolling, not what the code does. The demo's check output is the same
   with and without, and the test runs both.
 - **Measured** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md#profile-guided-build-2026-12-22)): spark demo, 4 to 11 percent faster at
-  the median, faster in 37 of 40 paired processes; an earlier run with libraries built by hand, 5 to 9 percent. Kept as an
+  the median, faster in 37 of 40 paired processes; an earlier run with libraries built by hand, 5 to 9 percent (output not saved). Kept as an
   option, not the default: it needs a training run that represents the program, and the default build has none.
 - **Tests:** `ProfileGuidedBuildTest`: a training JAR writes a profile; merged (when `llvm-profdata` is installed), the guided JAR
   gives the same output, with an optimized-stage `NO_IO`/`NO_ALLOCATION` guarantee; both options together and a missing profile

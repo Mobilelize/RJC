@@ -15,8 +15,9 @@ The primitive family includes arithmetic and conversions, comparisons,
 bitwise and boolean operations, plus selected primitive-local assignments,
 branches and loops. General scalar signatures use 64-bit carriers, including
 raw bits for floating-point values. Fallible arithmetic adds a status to the
-return layout. RJC uses the authored Java body for the exceptional path and
-keeps the compact ABI for total two-`int` kernels. Scalar exports accept up
+return layout. A fault comes back as a `JavaFault` in that status, and the
+binding throws the Java exception from it; the Java body is not run again
+(D-2026-12-07, typed faults). Total two-`int` kernels keep the compact ABI. Scalar exports accept up
 to 125 parameters because the checked FFM adapter also needs slots for the
 callee address and aggregate return buffer.
 
@@ -68,9 +69,10 @@ java -Xverify:all -jar build/rjc/Arithmetic.jar
 List multiple helper files with commas. Only public methods
 of the primary class get a JVM binding. Helper classes are packaged with their
 native method bodies replaced by a throwing stub; `@Jvm` methods keep their bodies.
-Helpers participating in the native slice must come from plain classes without
-fields, static initializers, or inheritance, or enrolled top-level records
-with int or fresh enrolled record components and default members.
+Helpers participating in the native slice are plain classes without fields,
+static initializers, or inheritance, enrolled top-level records, or classes
+that implement `NativeObject`, with the same rules as in the primary source
+(D-2026-12-08; see **Classes** below).
 
 ### Mix JVM and native methods in one source
 
@@ -147,8 +149,8 @@ and vectorizes it ([benchmark](BENCHMARK-RESULTS.md#samelength-2026-12-22)).
 `Arithmetic.pointValue` lowers a local record to a Rust struct.
 `Arithmetic.recordBatch` lowers a fully filled `Point[]` to a contiguous
 Rust vector. The compiler verifies that the records are constructed before
-any read and used only through default accessors. Record array length is
-capped by a four MiB payload, which is 524,288 elements for this two-int type.
+any read and used only through default accessors. The array's payload
+counts against the admission budget below.
 `Arithmetic.nestedRecordBatch` additionally fills each slot with a fresh
 `TaggedPoint` containing a fresh `Point`. Nested fields stay within the
 region and use the same construction and projection as local records.
@@ -173,7 +175,8 @@ a custom linker, set `RJC_LINKER_<UPPERCASE_TRIPLE_WITH_UNDERSCORES>`.
 `RJC_CODEGEN_UNITS=1` compiles a library as one part: longer builds, some loops faster and some slower; measure it.
 Provisioning and Gradle offline mode are mutually exclusive.
 
-The JAR needs JDK 22 or newer. It embeds the generated bindings and runtime
+A JAR with the FFM boundary needs JDK 22 or newer; with the JNI boundary, or both, it
+also runs on Java 8, 11, 17 and 21 (see [Platform matrix](#platform-matrix)). It embeds the generated bindings and runtime
 helpers, so end users do not need Rust, Gradle, or RJC. For an executable JAR
 the manifest opts the unnamed module into restricted native access. When
 loading it as a classpath dependency, the launcher's native-access configuration
@@ -473,8 +476,9 @@ shorts), comes back in one register and costs about as much as returning a numbe
 A record can be chosen with `?:`: `return a <= b ? new Pair(a, b) : new Pair(b, a);`, also for a
 local, an argument or `bodies.set(i, slow ? stopped : body)`. Only the chosen side runs, as in Java.
 
-As in Rust, one array cannot be passed twice to one call, and an object cannot be passed to its own
-method: the call throws `IllegalArgumentException`.
+As in Rust, an array that the call may write cannot also be passed as another argument, and an object
+cannot be passed to its own method: the call throws `IllegalArgumentException`. Two arguments that are
+only read may be the same array.
 
 **Whole records.** A native method also takes a record, like a struct in Rust. The record may hold
 numbers, other records and shared arrays; its source is a native helper like the element's:

@@ -58,9 +58,11 @@ public final class SharedStore<T, A> implements Lendable {
     private final IntFunction<SharedArray<T>> larger;
     private final int most;
     private final int firstGeneration;
-    /** The row of a slot's element, or NONE. */
-    private int[] rowOfSlot;
-    private int[] generations;
+    /**
+     * For each slot its generation in the upper 32 bits and the row of its element, or NONE, in the lower: both in one place, so
+     * that finding an id's row and ending an element each read one line of memory, not two (D-2026-12-22-14).
+     */
+    private long[] slotInfo;
     /** First the slots of the living elements in the order of their rows, then the free slots, then those that are used up. */
     private int[] slotOfRow;
     /** The tables of {@link SharedIds} for native code, kept up to date; null until a scan asks for them. */
@@ -95,14 +97,10 @@ public final class SharedStore<T, A> implements Lendable {
         this.most = most;
         this.firstGeneration = firstGeneration;
         int capacity = elements.length();
-        rowOfSlot = new int[capacity];
-        generations = new int[capacity];
+        slotInfo = new long[capacity];
         slotOfRow = new int[capacity];
-        for (int slot = 0; slot < capacity; slot++) {
-            rowOfSlot[slot] = NONE;
-            generations[slot] = firstGeneration;
-            slotOfRow[slot] = slot;
-        }
+        Arrays.fill(slotInfo, info(firstGeneration, NONE));
+        for (int slot = 0; slot < capacity; slot++) slotOfRow[slot] = slot;
         usable = capacity;
     }
 
@@ -167,8 +165,7 @@ public final class SharedStore<T, A> implements Lendable {
         // As Rust's Vec: at least twice the room, so that many single additions copy each element about once.
         int room = (int) Math.min(most, Math.max(needed, Math.max(4, 2L * before)));
         var target = larger.apply(room);
-        int[] rows;
-        int[] uses;
+        long[] infos;
         int[] slots;
         SharedArray<Long> moreSlots = null;
         SharedArray<Long> moreKeys = null;
@@ -179,8 +176,7 @@ public final class SharedStore<T, A> implements Lendable {
                 slotTable.copyTo(moreSlots, before);
                 keyTable.copyTo(moreKeys, size);
             }
-            rows = Arrays.copyOf(rowOfSlot, room);
-            uses = Arrays.copyOf(generations, room);
+            infos = Arrays.copyOf(slotInfo, room);
             slots = new int[room];
             elements.copyTo(target, size);
         } catch (RuntimeException | Error failure) {
@@ -189,16 +185,14 @@ public final class SharedStore<T, A> implements Lendable {
             if (moreKeys != null) moreKeys.close();
             throw failure;
         }
-        Arrays.fill(rows, before, room, NONE);
-        Arrays.fill(uses, before, room, firstGeneration);
+        Arrays.fill(infos, before, room, info(firstGeneration, NONE));
         // The new slots are free ones: they go before those that are used up.
         int added = room - before;
         System.arraycopy(slotOfRow, 0, slots, 0, usable);
         for (int index = 0; index < added; index++) slots[usable + index] = before + index;
         System.arraycopy(slotOfRow, usable, slots, usable + added, before - usable);
         var old = elements;
-        rowOfSlot = rows;
-        generations = uses;
+        slotInfo = infos;
         slotOfRow = slots;
         usable += added;
         if (chunkVersions != null) {
@@ -296,7 +290,7 @@ public final class SharedStore<T, A> implements Lendable {
         changed(size);
         shape++;
         place(slot, size++);
-        return new Id<>(token, slot, generations[slot]);
+        return new Id<>(token, slot, generation(slot));
     }
 
     /** Whether the element still lives. An id of another store is an error, not an absent element. */
@@ -372,13 +366,14 @@ public final class SharedStore<T, A> implements Lendable {
         elements.requireHeld();
         if (count < 0 || count > rows.length()) throw new IllegalArgumentException(count + " of " + rows.length() + " rows");
         int[] to = new int[count];
+        rows.copyInts(0, to, count);
         for (int index = 0, before = -1; index < count; index++) {
-            int row = rows.get(index);
+            int row = to[index];
             if (row < 0 || row >= size) throw JvmFaults.index(row, size);
             if (row <= before) throw new IllegalArgumentException("row " + row + " after row " + before + ": the rows must ascend");
-            to[index] = before = row;
+            before = row;
         }
-        // Exchange the slots as single calls would. rowOfSlot still has the rows from before.
+        // Exchange the slots as single calls would. slotInfo still has the rows from before.
         for (int index = count - 1, last = size - 1; index >= 0; index--, last--) {
             int slot = slotOfRow[to[index]];
             slotOfRow[to[index]] = slotOfRow[last];
@@ -389,7 +384,7 @@ public final class SharedStore<T, A> implements Lendable {
         int[] from = new int[count];
         // Gaps before the new end get elements from behind it, so no element moves twice.
         while (moves < count && to[moves] < left) {
-            from[moves] = rowOfSlot[slotOfRow[to[moves]]];
+            from[moves] = (int) slotInfo[slotOfRow[to[moves]]];
             moves++;
         }
         elements.move(from, to, moves);
@@ -403,7 +398,7 @@ public final class SharedStore<T, A> implements Lendable {
     }
 
     private void place(int slot, int row) {
-        rowOfSlot[slot] = row;
+        slotInfo[slot] = slotInfo[slot] & ~0xFFFF_FFFFL | row & 0xFFFF_FFFFL;
         if (slotTable != null) {
             long key = key(slot);
             slotTable.set(slot, key >>> 32 << 32 | row + 1);
@@ -412,17 +407,18 @@ public final class SharedStore<T, A> implements Lendable {
     }
 
     private long key(int slot) {
-        return (long) generations[slot] << 32 | slot;
+        return (long) generation(slot) << 32 | slot;
     }
 
     /** The slot at this place behind the living ones has lost its element. */
     private void end(int place) {
         int slot = slotOfRow[place];
-        rowOfSlot[slot] = NONE;
+        int generation = generation(slot);
         if (slotTable != null) slotTable.set(slot, 0L);
-        if (generations[slot] != -1) {
-            generations[slot]++;
+        if (generation != -1) {
+            slotInfo[slot] = info(generation + 1, NONE);
         } else {
+            slotInfo[slot] = info(generation, NONE);
             // The number of uses is exhausted: the slot goes behind the free ones for good.
             usable--;
             slotOfRow[place] = slotOfRow[usable];
@@ -435,7 +431,7 @@ public final class SharedStore<T, A> implements Lendable {
         elements.requireHeld();
         if (row < 0 || row >= size) throw JvmFaults.index(row, size);
         int slot = slotOfRow[row];
-        return new Id<>(token, slot, generations[slot]);
+        return new Id<>(token, slot, generation(slot));
     }
 
     /**
@@ -453,7 +449,7 @@ public final class SharedStore<T, A> implements Lendable {
         elements.requireHeld();
         int slot = (int) key;
         int generation = (int) (key >>> 32);
-        if (slot < 0 || slot >= generations.length || generations[slot] != generation || rowOfSlot[slot] == NONE) return null;
+        if (slot < 0 || slot >= slotInfo.length || generation(slot) != generation || (int) slotInfo[slot] == NONE) return null;
         return new Id<>(token, slot, generation);
     }
 
@@ -600,6 +596,15 @@ public final class SharedStore<T, A> implements Lendable {
     int find(Id<T> id) {
         Objects.requireNonNull(id, "id");
         if (id.store != token) throw new IllegalArgumentException(id + " is of another shared store");
-        return generations[id.slot] == id.generation ? rowOfSlot[id.slot] : NONE;
+        long info = slotInfo[id.slot];
+        return (int) (info >>> 32) == id.generation ? (int) info : NONE;
+    }
+
+    private int generation(int slot) {
+        return (int) (slotInfo[slot] >>> 32);
+    }
+
+    private static long info(int generation, int row) {
+        return (long) generation << 32 | row & 0xFFFF_FFFFL;
     }
 }

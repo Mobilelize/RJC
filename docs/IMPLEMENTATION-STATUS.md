@@ -4,6 +4,12 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### The fountain at 1,000,000 sparks (2026-12-22)
+
+`SharedStore` keeps a slot's generation and row in one `long`: adding is 1.3 to 1.5 times as fast, finding an id reads one line
+of memory. Removing (`destroyRows`) is unchanged: its column move is memory-bound. Moving and searching in one pass is 15 to 25
+percent faster only when the store exceeds the L3 cache and slower below, so the demo keeps two scans. D-2026-12-22-14.
+
 ### The burnt-out spark search (2026-12-22)
 
 `Sparks.out` turns each block of 64 sparks into a bit mask in a loop LLVM vectorizes, then visits only the set bits: 1.8 times as

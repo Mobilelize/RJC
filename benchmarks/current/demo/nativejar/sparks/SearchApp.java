@@ -23,9 +23,10 @@ public final class SearchApp {
     }
 
     public static void main(String[] args) {
-        String[] names = {"plain", "branchless", "blocks16", "blocks64", "blocks256", "mask64"};
+        String[] names = {"plain", "branchless", "blocks16", "blocks64", "blocks256", "mask64", "mask32", "countMask64"};
         Search[] forms = {SearchKernels::plain, SearchKernels::branchless, SearchKernels::blocks16, SearchKernels::blocks64,
-                SearchKernels::blocks256, SearchKernels::mask64};
+                SearchKernels::blocks256, SearchKernels::mask64,
+                SearchKernels::mask32, SearchKernels::countMask64};
         for (String argument : args) {
             int count = Integer.parseInt(argument);
             try (var sparks = SharedStore.columns(Spark.class, count); SharedArray<Integer> rows = SharedArray.of(int.class, count);

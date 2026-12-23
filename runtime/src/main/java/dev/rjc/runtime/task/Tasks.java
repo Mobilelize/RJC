@@ -39,7 +39,7 @@ import java.util.function.Supplier;
  * with such an order, so two tasks never use the same memory at once or in an order that nobody stated:
  *
  * <pre>{@code
- * var moved = tasks.offer(frame, sparks, all -> all.scan(Sparks::step));
+ * var moved = tasks.offer(frame, sparks, all -> all.scan(columns -> Sparks.step(columns, time)));
  * var drawn = tasks.after(moved).offer(frame, picture, pixels -> ..., sparks);
  * }</pre>
  *
@@ -48,7 +48,7 @@ import java.util.function.Supplier;
  * <pre>{@code
  * var lit = tasks.after(moved).reading(sparks).offer(frame, light, (out, views) -> Light.add(views.of(sparks).columns(), out));
  * var drawn = tasks.after(moved).reading(sparks).offer(frame, picture, (out, views) -> Sparks.show(views.of(sparks).columns(), out));
- * var next = tasks.after(lit, drawn).offer(frame + 1, sparks, all -> all.scan(Sparks::step));
+ * var next = tasks.after(lit, drawn).offer(frame + 1, sparks, all -> all.scan(columns -> Sparks.step(columns, time)));
  * }</pre>
  *
  * <p>Handing a task over costs its lender 10 to 30 microseconds, so work of less than about 50 is better done at once.

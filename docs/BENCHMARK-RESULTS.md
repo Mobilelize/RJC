@@ -28,11 +28,11 @@ Windows x86-64, Temurin 25.0.3, foreign-function boundary, x86-64-v3 library, ru
 | | | runs | 2,034 | 2,905 (232) | 2,560 |
 | | 1,000,000 | random | 19,880 | 26,749 (2,643) | 23,724 |
 
-- **Negative result: grouping is slower in every case.** Mixed is 3 to 5 times as fast as kept groups with light work, and 1.2 times
-  with heavy work. The optimization report shows why: LLVM turns the branches of the mixed loop into selects and vectorizes it
+- **Negative result: grouping is slower in every case.** Mixed is 2.3 to 5.5 times as fast as kept groups with light work, and 1.2 to
+  1.3 times with heavy work. The optimization report shows why: LLVM turns the branches of the mixed loop into selects and vectorizes it
   (width 4), while the grouped loop reads each row through an index (with a bounds check, "early exit") and is not vectorized.
   Random kinds cost mixed hardly more than runs, so there were few branch misses to save.
-- **The grouping itself** costs 2.3 to 4 ns a row (the key-writing native method, a counting sort on the JVM and two new shared
+- **The grouping itself** costs 1.6 to 4 ns a row (the key-writing native method, a counting sort on the JVM and two new shared
   arrays); not split further.
 - Not measured: work whose cost per group is high once and low per row (a model or material bound once per group), which is what
   grouping is for in a renderer. 1,000,000 motes needed `-Drjc.native.memoryBudgetBytes` above 64 MiB for three stores.
@@ -42,7 +42,8 @@ Windows x86-64, Temurin 25.0.3, foreign-function boundary, x86-64-v3 library, ru
 [`pgo_sparks.py`](../benchmarks/current/pgo_sparks.py) packages the spark demo three ways: as usual, as a training JAR
 (`-PrjcProfileGenerate`), and with the merged profile (`-PrjcProfileUse`). The training was the demo's check and `bench store 1`
 at 10,000 and 100,000 sparks. Then the usual and the guided JAR ran `SparksApp bench store` in turns, one process each, 8 rounds,
-opposite order every other round. µs for one whole step (move, find, remove, add); the best and the median of 8 processes. Both
+opposite order every other round. µs for one whole step (move, find, remove, add); the best and the median of 8 processes (of an
+even count, the upper middle value, as the script computes it). Both
 JARs gave the same check output. Windows x86-64, Temurin 25.0.3, foreign-function boundary, the x86-64-v3 library, rustc 1.94.1.
 [Raw output](../benchmarks/results/2026-12-22/pgo-sparks-java.txt).
 
@@ -56,7 +57,7 @@ JARs gave the same check output. Windows x86-64, Temurin 25.0.3, foreign-functio
 
 - **Faster, kept:** 4 to 11 percent at the median, in 37 of 40 pairs. The first pair of each size (0.43 to 0.75) came right after
   the builds and is an outlier; without it the ratios are 0.80 to 1.03. An earlier run with libraries built by hand from the same
-  source gave 5 to 9 percent (raw output).
+  source gave 5 to 9 percent; its output was not saved (the raw file has only its heading).
 - Not shown: which loop gained. The demo's search for burnt-out sparks is the most branchy part; that is a guess.
 - The baseline library (no x86-64-v3) was built with a profile of the v3 library and was not measured here; rustc reported no
   mismatch.
@@ -116,7 +117,7 @@ foreign-function boundary, rustc 1.94.1, hand-written loop (not JMH). [Raw outpu
 |---:|---:|---:|---:|---:|---:|---:|
 | 100,000 | 1,024 | 0 of 98 | 1.2-1.5 | 64.7-68.0 | 4.8-15.6 | 8.9-17.3 |
 | | | 1 | 2.0-2.2 | 64.5-67.7 | 4.7-15.9 | 9.5-17.3 |
-| | | 10 | 7.5-8.1 | 64.3-64.7 | 3.0-16.5 | 6.4-19.4 |
+| | | 10 | 7.5-8.1 | 64.3-64.7 | 3.0-16.5 | 6.4-17.5 |
 | | | 98 (all) | 65.7-68.3 | 64.3-65.5 | 4.5-16.1 | 9.2-18.7 |
 | | 256 | 10 of 391 | 4.6-6.8 | 64.9-76.4 | 4.6-16.3 | 9.4-15.3 |
 | 10,000 | 1,024 | 1 of 10 | 0.9-1.4 | 6.7-10.0 | 9.0-14.0 | 10.1-15.6 |
@@ -180,8 +181,8 @@ Microseconds the frame's thread is busy, the median of three processes, 120 fram
 |---|---:|---:|---:|---:|---:|---:|
 | 10,000 sparks | 438 | 367 | 368 | 661 | 524 | 524 |
 | 100,000 | 752 | 489 | 495 | 1,112 | 699 | 742 |
-| 1,000,000 | 3,870 | 1,886 | 1,878 | 6,274 | 3,446 | 3,177 |
-| 100,000, every 10th drawing 25 ms late | 694 | 466 | 462 | 1,049 | 723 | 730 |
+| 1,000,000 | 3,870 | 1,886 | 1,878 | 6,274 | 3,445 | 3,176 |
+| 100,000, every 10th drawing 25 ms late | 694 | 466 | 462 | 1,049 | 723 | 731 |
 | 100,000, other work fills thread and queue | 714 | 457 | 481 | 1,086 | 766 | 710 |
 
 - **Gain over the frame's thread, every time:** a third less at 100,000 sparks, half at 1,000,000. The picture is one frame old.
@@ -478,6 +479,47 @@ sparks, in turns in one process; each must write the same rows. µs per search w
 
 Raw output: `spark-search-java.txt` in [results](../benchmarks/results/2026-12-22/).
 
+### The fountain at 1,000,000 sparks: remove, add, move (2026-12-22)
+
+AMD Ryzen 9 7940HS (L2 8 MB, L3 16 MB); 1,000,000 sparks are 24 MB of columns. D-2026-12-22-14.
+
+**`destroyRows` by parts** (counters put in for one run, then removed; shares of its time): the column move 48%, ending the
+removed slots 19%, exchanging slots 12%, finding the sources 10%, placing 7%, checking the rows 5%. Each part is random access into
+arrays of 1,000,000: the move writes six columns at each gap, about 6 ns per line, which is the memory's pace.
+
+**One `long` per slot** for generation and row (they were two `int` arrays) and the rows read in bulk, `Phase`, µs:
+
+| Sparks | Remove: before | after | Add: before | after |
+|---:|---:|---:|---:|---:|
+| 10,000 | 0.7 | 0.7 | 1.6-1.8 | 1.3 |
+| 100,000 | 9.2-11.7 | 9.5-10.4 | 14.3-15.5 | 11.3-11.8 |
+| 1,000,000, 10 processes each | 295-441, median 319 | 283-448, median 318 | 118-206, median 158 | 97-120, median 106 |
+
+- Adding is 1.3 to 1.5 times as fast: the slot's generation and row are one line of memory, not two. Removing did not change: the
+  column move is most of it.
+
+**The move and the search in one pass** ([`FuseKernels`](../benchmarks/current/demo/nativejar/sparks/FuseKernels.java),
+[`FuseApp`](../benchmarks/current/demo/nativejar/sparks/FuseApp.java)): each block of sparks is moved, then searched by masks of
+64 while it is still in the cache. µs for move and search together, each form alone in its process, one store:
+
+| Sparks | Apart (two scans) | One pass, blocks of 64 | One pass, blocks of 4,096 |
+|---:|---:|---:|---:|
+| 10,000 | 4.1-4.3 | 7.2-7.6 | 4.4-4.6 |
+| 100,000 | 41.0-45.7 | 73.1-76.0 | 46.7-48.9 |
+| 200,000 | 88.3-94.7 | 150-157 | 98.5-106 |
+| 300,000 | 143-164 | 224-240 | 169-176 |
+| 500,000 | 316-356 | 396-410 | 326-409 |
+| 1,000,000 | 997-1,053 | 751-872 | 864-919 |
+
+- **Pays only beyond the cache:** at 1,000,000 sparks (more than L3) one pass is 15 to 25 percent faster; up to 500,000 it is
+  slower, blocks of 64 by up to 75 percent. The point depends on the processor's cache, so the demo keeps the two scans.
+- **The move is at the memory's pace:** LLVM reads and writes 5 of the 6 columns (`color` is neither read nor written, checked in
+  the IR), 40 MB a step, in about 650 µs: some 60 GB/s.
+- **The search is bound by computing,** about 0.26 ns a spark in the cache and out of it. Masks of 32 bits (eight lanes) were
+  twice as slow; a count per block before its mask, 1.2 times as slow (SearchApp, `mask32`, `countMask64`).
+
+Raw output: `spark-step-1m-java.txt` in [results](../benchmarks/results/2026-12-22/).
+
 ## Methods of columnar classes (2026-12-20)
 
 [`ThingApp`](../benchmarks/current/demo/bench/ThingApp.java): `all.each(t -> t.move(time))` in native code on a `@Columnar` class of 16
@@ -486,12 +528,14 @@ processes, machine as below. Shuffled: the objects lie in memory in another orde
 
 | Method | Elements | Java objects | Shuffled | `each`, columns | Records, columns |
 |---|---:|---:|---:|---:|---:|
-| `one`: x | 10,000 | 0.62-0.63 | 0.57-0.58 | 0.10-0.11 | 0.10 |
-| | 1,000,000 | 3.8-4.1 | 9.0-9.6 | 0.06-0.09 | 0.06-0.08 |
-| `move`: x, y, z | 10,000 | 1.2-1.4 | 1.6-1.7 | 0.22 | 0.21-0.22 |
-| | 1,000,000 | 3.5-3.6 | 14.9-15.0 | 0.49 | 0.48-0.50 |
-| `bounce`: x, and a branch | 10,000 | 0.70-0.79 | 0.65-0.70 | 0.10-0.11 | not measured |
-| | 1,000,000 | 3.5-3.6 | 9.1-9.2 | 0.06-0.07 | not measured |
+| `one`: x | 10,000 | 0.62-0.66 | 0.57-0.59 | 0.11 | 0.11 |
+| | 1,000,000 | 3.8-4.2 | 8.8-9.3 | 0.06 | 0.06 |
+| `move`: x, y, z | 10,000 | 1.2-1.4 | 1.6 | 0.21-0.22 | 0.22-0.24 |
+| | 1,000,000 | 3.5 | 15.2-15.6 | 0.49-0.50 | 0.48-0.49 |
+| `bounce`: x, and a branch | 10,000 | 0.71-0.78 | 0.66 | 0.10-0.11 | not measured |
+| | 1,000,000 | 3.5 | 9.1-9.2 | 0.06-0.07 | not measured |
+
+The table was corrected on 2026-12-22 from the raw file: an audit found that several of its earlier ranges matched no run in it.
 
 - The first form took 5.8 to 6.2 ns for `one` and `move`, slower than Java objects: D-2026-12-20-04 has the cause.
 - Methods that use most of the fields, or a few elements by index, were not measured here; for records, rows are better there.

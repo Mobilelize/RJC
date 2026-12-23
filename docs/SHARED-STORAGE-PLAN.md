@@ -44,7 +44,8 @@ holds (D-2026-12-20-01). Implemented so far: "Already there" and the ticked step
    Operations on a pair of elements followed in D-2026-12-20-07. A read-only view of columns for many threads followed in D-2026-12-20-10.
 5. [x] Particle demo with parallel scans (D-2026-12-20-05): `examples/native-jar/demo/nativejar/sparks`.
 
-Later, each only with a measurement: dirty tracking, hot and cold fields, loop fusion, blocked layouts. A spatial
+Later, each only with a measurement: dirty tracking (per chunk done, D-2026-12-22-08; per row open), hot and cold fields,
+loop fusion (measured for the fountain, D-2026-12-22-14), blocked layouts. A spatial
 grid is a library on top, not compiler work.
 
 # Part 2: the owner's plan

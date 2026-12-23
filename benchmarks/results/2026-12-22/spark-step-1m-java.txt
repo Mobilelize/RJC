@@ -1,0 +1,112 @@
+# The fountain at 1M sparks: destroyRows, spawn, move, search. rustc 1.94.1, x86_64-pc-windows-msvc, FFM, Java 22; AMD Ryzen 9 7940HS (L2 8 MB, L3 16 MB).
+
+# destroyRows by parts (temporary counters in SharedStore, one Phase run at 1M, ns summed over all steps incl. warm-up):
+# [check rows, exchange slots, find sources, move columns, place, end] = [6864100, 18057200, 14641500, 70348200, 9959200, 27597600]
+
+# Phase, old SharedStore (new) against one long per slot for generation and row plus bulk read of rows (slots), 3 runs each:
+new threads 1, 10000: step 1.6 out 2.6 destroy 0.7 spawn 1.6 us, 65 replaced
+new threads 1, 100000: step 24.5 out 27.5 destroy 11.7 spawn 15.5 us, 642 replaced
+new threads 1, 1000000: step 739.3 out 292.1 destroy 326.1 spawn 155.2 us, 5607 replaced
+slots threads 1, 10000: step 1.6 out 2.7 destroy 0.7 spawn 1.3 us, 65 replaced
+slots threads 1, 100000: step 18.5 out 26.2 destroy 10.4 spawn 11.6 us, 642 replaced
+slots threads 1, 1000000: step 712.7 out 293.9 destroy 346.0 spawn 110.6 us, 5607 replaced
+new threads 1, 10000: step 1.6 out 2.6 destroy 0.7 spawn 1.6 us, 65 replaced
+new threads 1, 100000: step 18.0 out 26.0 destroy 9.6 spawn 14.7 us, 642 replaced
+new threads 1, 1000000: step 719.1 out 276.7 destroy 323.6 spawn 146.1 us, 5607 replaced
+slots threads 1, 10000: step 1.6 out 2.6 destroy 0.7 spawn 1.3 us, 65 replaced
+slots threads 1, 100000: step 17.8 out 26.6 destroy 9.8 spawn 11.8 us, 642 replaced
+slots threads 1, 1000000: step 711.1 out 288.2 destroy 261.6 spawn 100.0 us, 5607 replaced
+new threads 1, 10000: step 1.6 out 2.6 destroy 0.7 spawn 1.8 us, 65 replaced
+new threads 1, 100000: step 16.8 out 25.7 destroy 9.2 spawn 14.3 us, 642 replaced
+new threads 1, 1000000: step 742.1 out 282.2 destroy 324.2 spawn 135.9 us, 5607 replaced
+slots threads 1, 10000: step 1.5 out 2.6 destroy 0.7 spawn 1.3 us, 65 replaced
+slots threads 1, 100000: step 17.6 out 25.9 destroy 9.5 spawn 11.3 us, 642 replaced
+slots threads 1, 1000000: step 718.7 out 289.4 destroy 307.0 spawn 96.1 us, 5607 replaced
+
+# Phase at 1M only (two counts of 1M per process), 5 runs each:
+new threads 1, 1000000: step 747.1 out 285.2 destroy 316.7 spawn 166.5 us, 5607 replaced
+new threads 1, 1000000: step 689.9 out 293.0 destroy 344.4 spawn 170.1 us, 5607 replaced
+slots threads 1, 1000000: step 697.5 out 296.8 destroy 304.0 spawn 101.3 us, 5607 replaced
+slots threads 1, 1000000: step 738.0 out 297.0 destroy 332.2 spawn 96.9 us, 5607 replaced
+new threads 1, 1000000: step 806.4 out 310.8 destroy 342.9 spawn 161.1 us, 5607 replaced
+new threads 1, 1000000: step 1043.7 out 450.1 destroy 440.8 spawn 205.9 us, 5607 replaced
+slots threads 1, 1000000: step 889.9 out 379.1 destroy 448.4 spawn 118.8 us, 5607 replaced
+slots threads 1, 1000000: step 739.5 out 284.1 destroy 321.8 spawn 114.6 us, 5607 replaced
+new threads 1, 1000000: step 758.7 out 297.5 destroy 301.5 spawn 187.8 us, 5607 replaced
+new threads 1, 1000000: step 734.4 out 322.6 destroy 313.6 spawn 118.2 us, 5607 replaced
+slots threads 1, 1000000: step 780.8 out 313.7 destroy 338.4 spawn 103.2 us, 5607 replaced
+slots threads 1, 1000000: step 738.2 out 302.5 destroy 305.6 spawn 109.6 us, 5607 replaced
+new threads 1, 1000000: step 756.4 out 316.8 destroy 321.9 spawn 190.2 us, 5607 replaced
+new threads 1, 1000000: step 752.8 out 287.8 destroy 294.9 spawn 125.6 us, 5607 replaced
+slots threads 1, 1000000: step 779.3 out 314.7 destroy 368.9 spawn 119.7 us, 5607 replaced
+slots threads 1, 1000000: step 706.0 out 298.0 destroy 282.5 spawn 102.0 us, 5607 replaced
+new threads 1, 1000000: step 791.3 out 317.1 destroy 300.5 spawn 153.8 us, 5607 replaced
+new threads 1, 1000000: step 807.1 out 290.2 destroy 333.5 spawn 143.3 us, 5607 replaced
+slots threads 1, 1000000: step 717.8 out 273.2 destroy 330.6 spawn 103.5 us, 5607 replaced
+slots threads 1, 1000000: step 767.0 out 290.1 destroy 303.3 spawn 108.1 us, 5607 replaced
+
+# FuseApp: move and search apart (two scans) against one pass (stepOut: blocks of 64; stepOutLarge: blocks of 4096). us.
+# Three stores in one process, in turns:
+10000 sparks: apart 4.1 stepOut 7.4 stepOutLarge 4.7 us
+100000 sparks: apart 50.4 stepOut 76.3 stepOutLarge 54.8 us
+1000000 sparks: apart 1401.5 stepOut 1034.5 stepOutLarge 1228.8 us
+10000 sparks: apart 4.2 stepOut 7.4 stepOutLarge 4.6 us
+100000 sparks: apart 49.4 stepOut 75.0 stepOutLarge 54.0 us
+1000000 sparks: apart 1319.3 stepOut 980.1 stepOutLarge 1171.7 us
+# Each form alone, one store per process, 3 runs:
+10000 sparks: apart 4.1 us
+100000 sparks: apart 45.7 us
+1000000 sparks: apart 1052.6 us
+10000 sparks: stepOut 7.2 us
+100000 sparks: stepOut 76.0 us
+1000000 sparks: stepOut 856.5 us
+10000 sparks: stepOutLarge 4.4 us
+100000 sparks: stepOutLarge 46.7 us
+1000000 sparks: stepOutLarge 864.5 us
+10000 sparks: apart 4.2 us
+100000 sparks: apart 41.9 us
+1000000 sparks: apart 996.5 us
+10000 sparks: stepOut 7.3 us
+100000 sparks: stepOut 73.1 us
+1000000 sparks: stepOut 751.0 us
+10000 sparks: stepOutLarge 4.5 us
+100000 sparks: stepOutLarge 47.8 us
+1000000 sparks: stepOutLarge 889.4 us
+10000 sparks: apart 4.3 us
+100000 sparks: apart 41.0 us
+1000000 sparks: apart 1025.3 us
+10000 sparks: stepOut 7.6 us
+100000 sparks: stepOut 73.6 us
+1000000 sparks: stepOut 871.7 us
+10000 sparks: stepOutLarge 4.6 us
+100000 sparks: stepOutLarge 48.9 us
+1000000 sparks: stepOutLarge 919.0 us
+# Each form alone, mid sizes, 2 runs:
+200000 sparks: apart 94.7 us
+300000 sparks: apart 143.2 us
+500000 sparks: apart 315.7 us
+200000 sparks: stepOut 156.8 us
+300000 sparks: stepOut 239.5 us
+500000 sparks: stepOut 409.8 us
+200000 sparks: stepOutLarge 106.3 us
+300000 sparks: stepOutLarge 175.7 us
+500000 sparks: stepOutLarge 326.1 us
+200000 sparks: apart 88.3 us
+300000 sparks: apart 163.9 us
+500000 sparks: apart 355.5 us
+200000 sparks: stepOut 150.0 us
+300000 sparks: stepOut 223.8 us
+500000 sparks: stepOut 395.9 us
+200000 sparks: stepOutLarge 98.5 us
+300000 sparks: stepOutLarge 168.8 us
+500000 sparks: stepOutLarge 408.6 us
+
+# The move's vector loop (LLVM IR of __rjc_step_checked_scalar): 5 vector loads, 5 vector stores: color is neither read nor written.
+
+# SearchApp with mask32 and countMask64 added, 2 runs:
+10000 sparks, 0.65% out: plain 4.71 branchless 5.36 blocks16 6.32 blocks64 4.61 blocks256 5.52 mask64 2.71 mask32 5.24 countMask64 3.25 us
+100000 sparks, 0.64% out: plain 47.69 branchless 54.29 blocks16 64.68 blocks64 46.03 blocks256 55.54 mask64 26.87 mask32 53.08 countMask64 32.45 us
+1000000 sparks, 0.56% out: plain 452.75 branchless 538.66 blocks16 620.15 blocks64 411.84 blocks256 486.89 mask64 252.13 mask32 515.91 countMask64 294.06 us
+10000 sparks, 0.65% out: plain 4.54 branchless 5.17 blocks16 6.09 blocks64 4.43 blocks256 5.43 mask64 2.63 mask32 5.04 countMask64 3.19 us
+100000 sparks, 0.64% out: plain 46.91 branchless 52.61 blocks16 62.59 blocks64 46.05 blocks256 54.17 mask64 26.04 mask32 51.74 countMask64 32.53 us
+1000000 sparks, 0.56% out: plain 463.44 branchless 545.51 blocks16 605.22 blocks64 422.62 blocks256 560.30 mask64 263.60 mask32 541.16 countMask64 293.51 us

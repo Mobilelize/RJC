@@ -5,7 +5,8 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
 
 ## Where things stand
 
-- Branch `guarantees`, last commit `01a510f`: everything up to D-2026-12-20-04 is in it.
+- Branch `guarantees`, last commit `a9482e9`: everything up to D-2026-12-22-13 is in it. The list below of what was
+  uncommitted is from 2026-12-21 and is kept for its pointers.
 - **Uncommitted:** the spark fountain, step 5 of the [shared storage plan](SHARED-STORAGE-PLAN.md), and elements read field by field (D-2026-12-20-05; example `sparks/Sparks`), and `SharedStore.destroyRows` (D-2026-12-20-06), methods on two objects and `pair` (D-2026-12-20-07; example `records/Balls`), stores that grow (D-2026-12-20-08), elements that refer to others (D-2026-12-20-09; example `records/Chasers`), `SharedColumnsView` (D-2026-12-20-10), `as_deref` (D-2026-12-20-11), `Pin` (D-2026-12-20-12), MaybeUninit, Waker, Cow (D-2026-12-20-13), generic sets (D-2026-12-20-14), generic maps (D-2026-12-21-01). The plan's steps are done; what is left is in [next.md](map/next.md).
 - **Committed last:** adapters walked from the back (D-2026-12-19-01): `generate_iter.NEXT_BACK`, `runtime/support/Backward`, `generate_back.py`, example `iterators/BackForms`.
   Whole values copied, compared and ordered (D-2026-12-19-02): `generate_traits.py`, `generate_traits_cases.py`, `runtime/support/RustOrder`, example `values/Compared`;
@@ -14,7 +15,7 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
   Iterators that lend such values (D-2026-12-19-04): `RjcRead` in generate_iter.py, `NativeIr.RustValue.lentItem`.
   Clone of iterators, cycle, hashes (D-2026-12-19-05): `generate_traits.cloned_iterators`, `generate_hashing.py`, `runtime/support/hash`, example `values/Hashed`.
 - The work map is `docs/map/`: start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
-- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s; again on 2026-12-22, after D-2026-12-22-13: 727 tests, 0 failed, 2m 59s.
+- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s; again on 2026-12-22, after D-2026-12-22-14: 727 tests, 0 failed, 5m 26s (runtime changed, all examples rebuilt).
   The socket case "zero and late" connects to 192.0.2.1; it failed on 2026-12-18 while a VPN (NordLynx) answered that address.
 - 12,744 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.
@@ -32,7 +33,7 @@ their reason.
 |---|---|---|
 | Reason recorded on the class (51) | `unwrap_or_default`, `or_default`, `cloned`, `collect`, `partition`, `cycle`, `unzip`, `hasher`, `into_vec`, `element_offset` and others | Mostly `Default`, `Clone` or `FromIterator` of a Java type parameter; for `Str` a `&mut str` |
 | A Java class for a Rust type (7) | `with_hasher`, `into_boxed_str`, `into_boxed_slice` and others | New classes, or a recorded reason |
-| Associated types (4) | `as_deref`, `as_deref_mut` of `Option` and `Result` | `Deref`: String to str, Vec to slice |
+| Associated types (4) | `as_deref`, `as_deref_mut` of `Option` and `Result` natively (JVM forms done, D-2026-12-20-11) | `Deref`: String to str, Vec to slice |
 | Other (8 entries) | `as_slice` of `Option` and `Drain`, `&mut str`, `Pin` receivers, `into_flattened` | Mixed |
 
 A function can wait for more than one rule, so the groups overlap.
@@ -71,7 +72,7 @@ A new module of rules is named once, in the list `later` in `generate_families.m
 
 ## Left for the polish round
 
-The limits are listed in D-2026-12-16-07, -08 and -09. The main ones: `String.length` has no native form; some refusals are rustc's message without one from RJC; the
+The limits are listed in D-2026-12-16-07, -08 and -09. The main ones (`String.length` has a native form since D-2026-12-21-21): some refusals are rustc's message without one from RJC; the
 JVM body of `selectNthUnstable` sorts the whole slice; `extend` and `fromIter` abort the process when memory
 runs out, as Rust does.
 
