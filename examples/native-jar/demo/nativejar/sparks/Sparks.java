@@ -12,12 +12,20 @@ public final class Sparks {
         all.each(spark -> spark.step(time));
     }
 
-    /** Writes the rows of the sparks that went out, in order, and gives back how many. */
+    /**
+     * Writes the rows of the sparks that went out, in order, and gives back how many. Few go out in a step, so each block of
+     * 64 sparks is first turned into a mask, a loop without writes that LLVM vectorizes; then only the set bits are visited.
+     * 1.8 times as fast as testing each spark and writing its row (docs/BENCHMARK-RESULTS.md).
+     */
     public static int out(SharedColumns<Spark> all, SharedArray<Integer> rows) {
         int found = 0;
-        for (int i = 0; i < all.length(); i++) {
-            if (all.get(i).out()) {
-                rows.set(found, i);
+        int n = all.length();
+        for (int start = 0; start < n; start += 64) {
+            int end = Math.min(n, start + 64);
+            long mask = 0;
+            for (int i = start; i < end; i++) mask |= (all.get(i).out() ? 1L : 0L) << (i - start);
+            for (; mask != 0; mask &= mask - 1) {
+                rows.set(found, start + Long.numberOfTrailingZeros(mask));
                 found++;
             }
         }

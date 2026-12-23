@@ -4,6 +4,12 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### The burnt-out spark search (2026-12-22)
+
+`Sparks.out` turns each block of 64 sparks into a bit mask in a loop LLVM vectorizes, then visits only the set bits: 1.8 times as
+fast as testing each spark and writing its row (25.6 against 46.6 µs at 100,000 sparks). Writing without a branch and counting
+per block were slower or equal. A form in the Java source; the compiler does not do this itself. D-2026-12-22-13.
+
 ### Report over all examples (2026-12-22)
 
 The optimization report ran over all 74 native examples (the parser now reads rustc's doubled `remark:` prefixes and chains of

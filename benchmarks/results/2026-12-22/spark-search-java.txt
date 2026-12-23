@@ -1,0 +1,67 @@
+# SearchApp (benchmarks/current/demo/nativejar/sparks): forms of the burnt-out spark search, us per search incl. the scan, best of 8 rounds after 4,
+# forms interleaved in one process; rustc 1.94.1, x86_64-pc-windows-msvc, FFM. Two builds of the same jar (first with 5 forms, then 6).
+10000 sparks, 0.65% out: plain 8.37 branchless 8.34 blocks16 9.67 blocks64 6.72 blocks256 8.35 us
+100000 sparks, 0.64% out: plain 89.72 branchless 88.47 blocks16 102.10 blocks64 70.55 blocks256 88.98 us
+1000000 sparks, 0.56% out: plain 864.40 branchless 817.64 blocks16 950.35 blocks64 631.31 blocks256 804.75 us
+10000 sparks, 0.65% out: plain 7.88 branchless 8.02 blocks16 9.18 blocks64 6.64 blocks256 7.96 us
+100000 sparks, 0.64% out: plain 87.42 branchless 88.35 blocks16 98.49 blocks64 68.96 blocks256 84.90 us
+1000000 sparks, 0.56% out: plain 866.90 branchless 823.34 blocks16 963.83 blocks64 658.69 blocks256 833.65 us
+10000 sparks, 0.65% out: plain 4.92 branchless 5.61 blocks16 6.52 blocks64 4.77 blocks256 5.80 mask64 2.78 us
+100000 sparks, 0.64% out: plain 48.58 branchless 55.87 blocks16 64.50 blocks64 47.48 blocks256 57.23 mask64 27.01 us
+1000000 sparks, 0.56% out: plain 470.73 branchless 557.72 blocks16 620.60 blocks64 422.17 blocks256 512.03 mask64 259.57 us
+10000 sparks, 0.65% out: plain 4.84 branchless 5.51 blocks16 6.44 blocks64 4.67 blocks256 5.72 mask64 2.74 us
+100000 sparks, 0.64% out: plain 48.67 branchless 55.10 blocks16 64.19 blocks64 47.13 blocks256 57.18 mask64 26.98 us
+1000000 sparks, 0.56% out: plain 489.82 branchless 566.18 blocks16 642.95 blocks64 429.38 blocks256 533.07 mask64 284.96 us
+
+# Phase (parts of one fountain step, us), Sparks.out before (HEAD) and after (mask of 64), one thread, two runs each:
+old threads 1, 10000: step 1.6 out 4.7 destroy 0.7 spawn 1.5 us, 65 replaced
+old threads 1, 100000: step 19.2 out 46.7 destroy 11.3 spawn 15.5 us, 642 replaced
+old threads 1, 1000000: step 690.7 out 469.7 destroy 352.7 spawn 212.4 us, 5607 replaced
+new threads 1, 10000: step 1.7 out 2.8 destroy 0.8 spawn 1.7 us, 65 replaced
+new threads 1, 100000: step 18.4 out 25.8 destroy 10.8 spawn 15.1 us, 642 replaced
+new threads 1, 1000000: step 702.3 out 280.0 destroy 277.9 spawn 132.3 us, 5607 replaced
+old threads 1, 10000: step 1.6 out 4.7 destroy 0.7 spawn 1.5 us, 65 replaced
+old threads 1, 100000: step 19.3 out 46.5 destroy 9.7 spawn 15.2 us, 642 replaced
+old threads 1, 1000000: step 624.0 out 454.5 destroy 335.1 spawn 241.3 us, 5607 replaced
+new threads 1, 10000: step 1.6 out 2.7 destroy 0.7 spawn 1.6 us, 65 replaced
+new threads 1, 100000: step 17.2 out 25.4 destroy 9.3 spawn 14.6 us, 642 replaced
+new threads 1, 1000000: step 775.2 out 283.4 destroy 310.8 spawn 150.3 us, 5607 replaced
+
+# SparksApp bench store 1 (whole step, us), before/after interleaved, 4 rounds: too noisy to compare (ranges overlap)
+before store 1 10000 8.7 us, replaced 0.65%
+before store 1 100000 98.3 us, replaced 0.64%
+before store 1 1000000 1863.4 us, replaced 0.56%
+after store 1 10000 6.5 us, replaced 0.65%
+after store 1 100000 137.9 us, replaced 0.64%
+after store 1 1000000 2203.1 us, replaced 0.56%
+before store 1 10000 13.4 us, replaced 0.65%
+before store 1 100000 164.9 us, replaced 0.64%
+before store 1 1000000 2601.8 us, replaced 0.56%
+after store 1 10000 10.6 us, replaced 0.65%
+after store 1 100000 128.5 us, replaced 0.64%
+after store 1 1000000 2032.6 us, replaced 0.56%
+before store 1 10000 14.0 us, replaced 0.65%
+before store 1 100000 94.3 us, replaced 0.64%
+before store 1 1000000 1997.2 us, replaced 0.56%
+after store 1 10000 6.3 us, replaced 0.65%
+after store 1 100000 71.9 us, replaced 0.64%
+after store 1 1000000 1618.2 us, replaced 0.56%
+before store 1 10000 8.7 us, replaced 0.65%
+before store 1 100000 105.9 us, replaced 0.64%
+before store 1 1000000 1711.4 us, replaced 0.56%
+after store 1 10000 6.4 us, replaced 0.65%
+after store 1 100000 69.0 us, replaced 0.64%
+after store 1 1000000 1693.2 us, replaced 0.56%
+
+# Optimization report of SearchKernels: the mask loop (line 57) and the block count loop are vectorized; plain and branchless are not:
+RJC optimization report (LLVM loop-vectorize; what one pass did, not proof of the final code)
+note    SearchKernels.java:11 (loop): the cost-model indicates that interleaving is not beneficial (Rust line 322)
+done    SearchKernels.java:11 (loop): vectorized loop (vectorization width: 4, interleaved count: 1) (Rust line 322)
+missed  SearchKernels.java:17 (loop): loop not vectorized: value that could not be identified as reduction is used outside the loop (Rust line 375)
+missed  SearchKernels.java:17 (loop): loop not vectorized: Cannot vectorize early exit loop (Rust line 375)
+missed  SearchKernels.java:30 (loop): loop not vectorized: value that could not be identified as reduction is used outside the loop (Rust line 426)
+missed  SearchKernels.java:30 (loop): loop not vectorized: Cannot vectorize early exit loop (Rust line 426)
+done    SearchKernels.java:57 (loop): vectorized loop (vectorization width: 2, interleaved count: 2) (Rust line 561)
+done    SearchKernels.java:72 (loop): vectorized loop (vectorization width: 4, interleaved count: 2) (Rust line 637)
+missed  SearchKernels.java:74 (loop): loop not vectorized: value that could not be identified as reduction is used outside the loop (Rust line 653)
+missed  SearchKernels.java:74 (loop): loop not vectorized: Cannot vectorize early exit loop (Rust line 653)

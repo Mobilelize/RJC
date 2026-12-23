@@ -444,8 +444,39 @@ The parts of a step of the store on one thread, one process ([`Phase`](../benchm
 - **Negative results:** 8 threads make the move slower up to 100,000 sparks, and at 1,000,000 the whole step is hardly faster with them.
   The move alone varied there: 1.2 and 1.8 times as fast with 8 threads in two runs.
 - The search for the sparks that went out writes a list, which LLVM does not vectorize. Up to 100,000 sparks it is the longest part.
+  Since D-2026-12-22-13 it is 1.8 times as fast; see below.
 
 Raw output: `sparks-java25.txt` in [results](../benchmarks/results/2026-12-20/).
+
+### The search for burnt-out sparks, by masks (2026-12-22)
+
+[`SearchApp`](../benchmarks/current/demo/nativejar/sparks/SearchApp.java) runs the fountain as the demo does and, after each step,
+lets every form of the search ([`SearchKernels`](../benchmarks/current/demo/nativejar/sparks/SearchKernels.java)) find the same
+sparks, in turns in one process; each must write the same rows. µs per search with its scan, the range of two runs of one build:
+
+| Sparks | Out | Each spark (demo) | Without a branch | Count per 16, then search | per 64 | per 256 | Mask of 64 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10,000 | 0.65% | 4.84-4.92 | 5.51-5.61 | 6.44-6.52 | 4.67-4.77 | 5.72-5.80 | 2.74-2.78 |
+| 100,000 | 0.64% | 48.6-48.7 | 55.1-55.9 | 64.2-64.5 | 47.1-47.5 | 57.2-57.2 | 27.0-27.0 |
+| 1,000,000 | 0.56% | 471-490 | 558-566 | 621-643 | 422-429 | 512-533 | 260-285 |
+
+- **Mask of 64:** each block of 64 sparks becomes a `long` with one bit per spark that went out, in a loop without writes that LLVM
+  vectorizes (optimization report: width 2, interleaved 2). Then only the set bits are visited, with `numberOfTrailingZeros`.
+- **Negative results:** without a branch (the row is written every time) is slower. Counting per block, then searching only blocks
+  with one, is vectorized too (width 4) but reads every spark twice: about as fast per 64, slower per 16 and per 256.
+- An earlier build of the same benchmark gave about 1.7 times these numbers for every form; the order of the forms was the same.
+- `Sparks.out` in the demo now uses the mask. `Phase`, the parts of one step, old against new search (two runs each):
+
+| Sparks | Find, before | Find, after | Other parts |
+|---:|---:|---:|---|
+| 10,000 | 4.7 | 2.7-2.8 | the same |
+| 100,000 | 46.5-46.7 | 25.4-25.8 | the same |
+| 1,000,000 | 455-470 | 280-283 | move and remove vary by 20% between runs in both |
+
+- The whole step through `SparksApp bench store` varies too much between runs to show the difference: the ranges of before and
+  after overlap. The demo's checked output is the same.
+
+Raw output: `spark-search-java.txt` in [results](../benchmarks/results/2026-12-22/).
 
 ## Methods of columnar classes (2026-12-20)
 

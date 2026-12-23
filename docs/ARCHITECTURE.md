@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-22-13 — The burnt-out spark search by masks of 64
+
+Since the fountain was measured (D-2026-12-20-05), the search for the sparks that went out was the longest part of a step up to
+100,000 sparks. The optimization report says why: the loop writes a list, and a loop with such a write is not vectorized
+("value that could not be identified as reduction is used outside the loop").
+
+- **Measured** ([`SearchApp`](../benchmarks/current/demo/nativejar/sparks/SearchApp.java), forms interleaved in one process, each
+  checked to write the same rows; "The search for burnt-out sparks" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)):
+  - **Mask of 64:** a `long` per block, one bit per spark that went out, built in a loop without writes; LLVM vectorizes it. Then
+    the set bits are visited with `Long.numberOfTrailingZeros`. 1.8 times as fast: 27.0 against 48.6 µs at 100,000 sparks.
+  - **Without a branch** (write the row every time, count by the test): slower, 55 µs.
+  - **Count per block, then search only blocks with one:** vectorized, but reads every spark twice. Equal per 64, slower per 16
+    and per 256.
+- **Chosen:** `Sparks.out` uses the mask. In `Phase` the search went from 46.6 to 25.6 µs at 100,000 sparks; the other parts
+  did not change. The whole step varies too much between runs to show it. The demo's output is unchanged.
+- **Not done:** the compiler does not rewrite a search loop into this form by itself. That would be a pattern ("filter into a
+  list") to recognize; it waits for a second kernel that needs it (step 8's rule). The form is ordinary Java and works on the JVM.
+
 ### D-2026-12-22-12 — Step 8: the report over every example; nothing more without a finding
 
 Step 8 of the [information-driven plan](INFORMATION-DRIVEN-PLAN.md): the rest of parts 2 and 3 only with a finding.
