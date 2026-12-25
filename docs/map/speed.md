@@ -26,7 +26,7 @@ Written by hand. What has been measured, and which claims still wait for a measu
 - [x] S13 m Cells, Rc, Arc, locks, atomics vs Java equivalents. Done 2026-12-24 (D-2026-12-24-06). Left: cells and locks of primitive values, which box on the JVM.
 - [x] S14 m Files, streams, sockets: native code vs JVM I/O (expect the system call to dominate). Done 2026-12-25 (D-2026-12-25-01).
 - [x] S15 l Whole programs: a realistic workload mixing JVM and native code (the end goal: Rust speed from Java). Done 2026-12-25 (D-2026-12-25-05): warm a third of Java's time; starting costs 130 ms.
-- [ ] S16 m Startup cost of a native JAR (extraction, SHA-256, loading); `-Drjc.native.profileStartup=true` gives the phases.
+- [x] S16 m Startup cost of a native JAR (extraction, SHA-256, loading); `-Drjc.native.profileStartup=true` gives the phases. Done 2026-12-25 (D-2026-12-25-06): 213 to 166 ms on Java 25, 248 to 147 on Java 21.
 - [ ] S17 m Equivalent handwritten Rust beside each RJC kernel, to see what the translation loses.
 
 ## How

@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-06 — The start of a native JAR
+
+S16: "The start of a native JAR" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md).
+
+- **Defect found:** on Windows every run on JNI left its library in the temporary directory, as a loaded library cannot be deleted. This computer had 146,949 such directories, about 16 GiB.
+- **Kept library (Windows):** `rjc-kept-<SHA-256>` in the temporary directory holds one copy for each library, used by every run. Its digest is checked on every start; it is written under another name and moved
+  into place. A damaged one is replaced, and where that fails the run makes a private copy.
+- **Only where safe:** the temporary directory must lie in the user's own `LOCALAPPDATA`; a known name in a directory that others can write would let them prepare the library. Only the first use in a JVM:
+  JNI refuses one file in two class loaders, and each needs its own static data. `-Drjc.native.keepLibrary=false` turns it off. Other systems delete the private copy and stay as they were.
+- **Private directory:** made without `SecureRandom`. The name can be guessed, but creating it fails if it exists; `rwx------` on POSIX, as before.
+- **Linker:** with more than one processor, a daemon thread makes the first downcall handles while the library is extracted. It uses classes of the JDK only.
+- **Not done:** loading the x86-64-v3 library first, so that the baseline one is not needed. With kept libraries the second one costs 0 to 5 ms, within the spread. SHA-256 stays, though its provider costs 11 ms.
+- **Limit:** each new build of a library leaves one directory more, until the temporary directory is cleaned.
+
 ### D-2026-12-25-05 — A native object gives text and arrays to Java; a whole program measured
 
 S15: "A whole program" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md). Writing it showed what such a program needs.

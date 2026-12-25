@@ -1,5 +1,23 @@
 # Exploratory benchmark results
 
+## The start of a native JAR (2026-12-25)
+
+The program of the next section with 1,000 orders, from the start of the process to its end, ms, the median:
+
+| | Before | After | Plain Java |
+|---|---:|---:|---:|
+| Java 25 in Program Files | 213 | 166 | 85 |
+| Java 21 in the user folder | 248 | 147 | 117 |
+| Java 25 in the user folder (another table) | 295 | 144 | |
+
+- **What it was:** a new copy of a library takes 27 to 48 ms to load when `java.exe` is outside Program Files, 2 ms inside, and 1 ms when the file was loaded before; two libraries, so twice.
+  It fits a virus scanner that trusts some programs; not proven. The name of a temporary directory (`SecureRandom`) took 24 ms, the JVM's first downcall handle 27 to 30 ms.
+- **What is left:** about 80 ms on Java 25, 30 ms on Java 21. On Java 25 most of it seems to be the foreign-function linker, which Java 21 does not use.
+- **A class archive of the JVM** takes another 23 ms off on Java 25 (147 to 124; plain Java 77 to 70). The user makes it: [Starting faster](NATIVE-JAR-DISTRIBUTION.md#starting-faster).
+- Times vary by 10 to 20 ms from table to table; compare within one. Windows only: Linux and macOS not measured.
+
+Raw output: `start.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## A whole program (2026-12-25)
 
 [`OrdersApp`](../benchmarks/current/demo/bench/OrdersApp.java): a Java program with settings and a price rule of its own, and a native object ([`Orders`](../benchmarks/current/demo/bench/Orders.java)) that

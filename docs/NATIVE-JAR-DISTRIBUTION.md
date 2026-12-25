@@ -590,8 +590,12 @@ The six-target combined binary remains to be verified by CI.
 
 The loader selects a target from the JVM's OS and architecture and opens the
 JAR from the generated class's local code source. In that JAR it verifies
-the library against its SHA-256 manifest entry before loading a copy in a
-fresh temporary directory. Digests check integrity within a trusted JAR.
+the library against its SHA-256 manifest entry before loading a copy of it.
+On Windows that copy stays in the temporary directory as `rjc-kept-<SHA-256>`
+for the next run, which checks it again; `-Drjc.native.keepLibrary=false`
+turns this off. It is used only where the temporary directory lies in the
+user's `LOCALAPPDATA`. Otherwise the copy is in a fresh directory for one run.
+Digests check integrity within a trusted JAR.
 A generated static binding caches the FFM lookup and downcall handles.
 On normal JVM shutdown, a hook closes the shared FFM arena to unload the
 library before deleting the temporary file and directory. Abrupt process
@@ -611,6 +615,16 @@ This checkpoint selects one entry class and an explicit list of native helper
 sources. Package/module policies, floating point,
 `Math.sqrt`, and a published Gradle plugin remain later work. The existing
 explicit array/native-region experiment remains available.
+
+### Starting faster
+
+The JVM can keep its own classes in an archive (Java 13 and later). Make it once, and again after each
+change of the JAR or the JVM:
+
+```
+java -XX:ArchiveClassesAtExit=app.jsa -jar app.jar
+java -XX:SharedArchiveFile=app.jsa -jar app.jar
+```
 
 Use `java -Drjc.native.profileStartup=true -jar build/rjc/Arithmetic.jar` to
 report loader and binding phase durations to standard error. The extraction

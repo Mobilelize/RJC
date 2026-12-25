@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### A native JAR starts faster and leaves nothing new behind (2026-12-25)
+
+Windows keeps one checked copy of each library instead of one for each run. A short program starts 50 to 150 ms earlier. D-2026-12-25-06.
+
 ### A whole program measured; native objects return text and arrays (2026-12-25)
 
 Warm, a program with a native object takes a third of Java's time, close to Rust. As a short process it loses 130 ms to starting. D-2026-12-25-05.

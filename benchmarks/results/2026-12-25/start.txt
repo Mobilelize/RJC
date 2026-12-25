@@ -1,0 +1,29 @@
+# Whole processes, Orders with 1,000 orders, ms, median and range. before: 6e6dd51; after: kept library, linker on a second thread, no SecureRandom.
+# final comparison, 15 runs in turn (Java 25 from Program Files, Java 21 from the user folder)
+before 25        213 ms   202..281   quartiles 209..223
+before 21        248 ms   227..261   quartiles 237..256
+after 25         166 ms   138..213   quartiles 157..182
+after 21         147 ms   143..164   quartiles 146..157
+java 25           85 ms   74..103   quartiles 82..93
+java 21          117 ms   96..138   quartiles 112..127
+# by place of java.exe, 9 runs in turn; "one library": -Drjc.native.cpuLevel=baseline
+before  25 Program Files  both           222 ms  191..270
+after   25 Program Files  both           149 ms  143..191
+before  25 Program Files  one library    201 ms  192..562
+after   25 Program Files  one library    146 ms  137..189
+before  25 user folder    both           295 ms  270..317
+after   25 user folder    both           144 ms  139..205
+before  25 user folder    one library    240 ms  225..299
+after   25 user folder    one library    146 ms  130..171
+before  21 user folder    both           236 ms  228..259
+after   21 user folder    both           141 ms  126..148
+before  21 user folder    one library    205 ms  185..247
+after   21 user folder    one library    140 ms  122..212
+# JVM class archive (-XX:ArchiveClassesAtExit, then -XX:SharedArchiveFile), Java 25, 12 runs
+native             147 ms  139..160
+native archive     124 ms  116..135
+java                77 ms  69..90
+java archive        70 ms  64..75
+# steps in a fresh JVM (Java 25), us, median of 7: createTempDirectory 35525, createDirectory 946, SHA-256 provider after it 29, without it 11475,
+# hash 3808..6115, inflate 1312, write 1099, load 3232, Linker 5685, first downcall handle 26789, regular expression 2431
+# System.load of a new copy, us: java.exe in Program Files 1300..3800, elsewhere (8, 11, 17, 21, 22, 25, 26) 27000..48000; of a kept file, elsewhere 866..1685

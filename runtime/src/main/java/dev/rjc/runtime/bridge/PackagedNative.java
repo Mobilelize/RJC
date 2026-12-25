@@ -21,6 +21,7 @@ public final class PackagedNative {
      */
     public static SymbolLookup open(Class<?> binding) {
         long stamp = startProfile();
+        if (Runtime.getRuntime().availableProcessors() > 1) new LinkerStart().start();
         String os = System.getProperty("os.name", "");
         String arch = System.getProperty("os.arch", "");
         var platform = NativeTarget.detect(os, arch);
@@ -52,6 +53,29 @@ public final class PackagedNative {
             throw new IllegalStateException("could not extract " + target.resource(), failure);
         } catch (IllegalArgumentException failure) {
             throw new IllegalStateException("could not load " + target.resource() + " for " + os + "/" + arch, failure);
+        }
+    }
+
+    /**
+     * Makes the first downcall handles on another thread while this one extracts the library: the JVM takes about
+     * 30 ms to start its linker. It uses classes of the JDK only, so it never waits for the binding class that the
+     * loading thread initializes. A failure is left to the binding, which meets it again and reports it.
+     */
+    private static final class LinkerStart extends Thread {
+        LinkerStart() {
+            super("rjc-native-linker");
+            setDaemon(true);
+        }
+
+        @Override public void run() {
+            try {
+                var linker = java.lang.foreign.Linker.nativeLinker();
+                var words = java.lang.foreign.MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
+                linker.downcallHandle(java.lang.foreign.FunctionDescriptor.of(ValueLayout.JAVA_LONG));
+                linker.downcallHandle(java.lang.foreign.FunctionDescriptor.of(words, ValueLayout.JAVA_LONG));
+            } catch (Throwable reportedByTheBinding) {
+                // See above.
+            }
         }
     }
 

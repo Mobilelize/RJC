@@ -54,6 +54,64 @@ class PackagedNativeLoadTest {
         assertTrue(message.contains("could not load " + HOST.resource()), message);
     }
 
+    /** On Windows a library stays from run to run; its bytes are checked each time, and one JVM uses the file once. */
+    @Test void aKeptLibraryIsCheckedAndReused() throws Exception {
+        String local = System.getenv("LOCALAPPDATA");
+        Path parent = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize();
+        org.junit.jupiter.api.Assumptions.assumeTrue(java.io.File.separatorChar == '\\' && local != null && parent.startsWith(Path.of(local)));
+        byte[] library = ("kept " + java.util.UUID.randomUUID()).getBytes();
+        String digest = sha256(library);
+        Path jar = jar("kept.jar", library, digest);
+        Path directory = parent.resolve("rjc-kept-" + digest);
+        Path kept = directory.resolve(HOST.libraryName());
+        String used = "rjc.native.inUse." + digest;
+        try {
+            org.junit.jupiter.api.Assertions.assertEquals(kept, extract(jar));
+            org.junit.jupiter.api.Assertions.assertArrayEquals(library, Files.readAllBytes(kept));
+            var time = Files.getLastModifiedTime(kept);
+            // The same JVM again: a private copy.
+            Path second = extract(jar);
+            assertFalse(second.startsWith(directory), second::toString);
+            org.junit.jupiter.api.Assertions.assertArrayEquals(library, Files.readAllBytes(second));
+            NativeLibraryFile.delete(second);
+            assertFalse(Files.exists(second.getParent()));
+            // As in the next process: the file as it is, and deleting it does nothing.
+            System.clearProperty(used);
+            org.junit.jupiter.api.Assertions.assertEquals(kept, extract(jar));
+            org.junit.jupiter.api.Assertions.assertEquals(time, Files.getLastModifiedTime(kept));
+            NativeLibraryFile.delete(kept);
+            assertTrue(Files.exists(kept));
+            // Damaged: made again.
+            System.clearProperty(used);
+            Files.write(kept, "damaged".getBytes());
+            org.junit.jupiter.api.Assertions.assertEquals(kept, extract(jar));
+            org.junit.jupiter.api.Assertions.assertArrayEquals(library, Files.readAllBytes(kept));
+            // Something that cannot be replaced is in its place: a private copy.
+            System.clearProperty(used);
+            Files.delete(kept);
+            Files.createDirectory(kept);
+            Files.write(kept.resolve("inside"), new byte[1]);
+            Path other = extract(jar);
+            assertFalse(other.startsWith(directory), other::toString);
+            NativeLibraryFile.delete(other);
+            Files.delete(kept.resolve("inside"));
+            Files.delete(kept);
+            try (var left = Files.list(directory)) {
+                org.junit.jupiter.api.Assertions.assertEquals(0, left.count(), "no unfinished file stays");
+            }
+        } finally {
+            System.clearProperty(used);
+            Files.deleteIfExists(kept);
+            Files.deleteIfExists(directory);
+        }
+    }
+
+    private static Path extract(Path file) throws Exception {
+        try (var jar = new java.util.jar.JarFile(file.toFile())) {
+            return NativeLibraryFile.extract(jar, jar.getManifest(), HOST, HOST.resource());
+        }
+    }
+
     @Test void anUnsupportedPlatformFails() throws Exception {
         Path jar = jar("platform.jar", null, null);
         String os = System.getProperty("os.name");

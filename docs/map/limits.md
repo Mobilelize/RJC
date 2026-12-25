@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-82 leads from 77 decisions.
+83 leads from 78 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-25-06 (The start of a native JAR) Limit: each new build of a library leaves one directory more, until the temporary directory is cleaned.
 - [ ] L D-2026-12-25-04 (Hash maps and sets of integers have primitive keys on the JVM) Also: `HashMap<K, V>` looks once in `get` and `insert`; it keeps `java.util.HashMap`.
 - [ ] L D-2026-12-24-06 (Guards the JIT can remove, and atomic counts of `Arc` on the JVM) Limit: 2^31 - 1 handles of each kind; one more is a Panic. Rust ends the process at its own, larger limit.
 - [ ] L D-2026-12-24-03 (The same rule for lending on Java 8 to 21) Limits: the copy's buffer is still made for each call on JNI. The rule for other threads (D-2026-12-24-02) now holds for long arrays here too.
