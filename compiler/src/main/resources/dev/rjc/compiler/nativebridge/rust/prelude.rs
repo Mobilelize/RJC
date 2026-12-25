@@ -96,6 +96,51 @@ fn __rjc_at<T: Copy, A: AsRef<[T]>>(values: A, index: i32) -> Result<T, JavaFaul
     values.get(index as usize).copied().ok_or(JavaFault::IndexOutOfBounds(index, values.len() as i32))
 }
 
+/** The element of an array of library values, lent; Java's check of the index. */
+#[allow(dead_code)]
+#[inline(always)]
+fn __rjc_item<T>(values: &mut [T], index: i32) -> Result<&mut T, JavaFault> {
+    let length = values.len() as i32;
+    values.get_mut(index as usize).ok_or(JavaFault::IndexOutOfBounds(index, length))
+}
+
+/** values[index] = value for an array of library values: the one that was there is dropped. */
+#[allow(dead_code)]
+#[inline(always)]
+fn __rjc_put_item<T>(values: &mut [T], index: i32, value: T) -> Result<(), JavaFault> {
+    *__rjc_item(values, index)? = value;
+    Ok(())
+}
+
+/** new T[size] of library values. The compiler has checked that the next statement writes every element. */
+#[allow(dead_code)]
+fn __rjc_new_items<T: Default>(size: i32) -> Result<Vec<T>, JavaFault> {
+    if size < 0 {
+        return Err(JavaFault::NegativeArraySize(size));
+    }
+    let count = size as usize;
+    let mut values = Vec::<T>::new();
+    if values.try_reserve_exact(count).is_err() {
+        return Err(JavaFault::OutOfMemory((count as i64).checked_mul(std::mem::size_of::<T>() as i64).unwrap_or(-1)));
+    }
+    values.resize_with(count, T::default);
+    Ok(values)
+}
+
+/** The length of an array of library values. */
+#[allow(dead_code)]
+#[inline(always)]
+fn __rjc_items_length<T>(values: &[T]) -> i32 {
+    values.len() as i32
+}
+
+/** == on the constants of a library enum, of which Java has one object each. */
+#[allow(dead_code)]
+#[inline(always)]
+fn __rjc_same<T: PartialEq>(left: T, right: T) -> bool {
+    left == right
+}
+
 /** f(x).length. */
 #[allow(dead_code)]
 #[inline(always)]

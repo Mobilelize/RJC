@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Record patterns, library enums, arrays of library values (2026-12-25)
+
+`instanceof` with record patterns, `==` on library enums and local arrays such as `VecI32[]` compile to native code. Examples `arrays/Patterns` and `arrays/Shelves`. The limits are in D-2026-12-25-14.
+
 ### Arrays at the edges (2026-12-25)
 
 Private methods of native objects take and return arrays, an array variable may get its array after its declaration, and Java receives arrays of records and of arrays. Example `arrays/Handed`. The limits are in D-2026-12-25-13.

@@ -33,6 +33,8 @@ class NativeExecutionTest {
     private static final String RUST_INTEGERS = "values/RustIntegers.java";
     private static final String RUST_SLICES = "slices/RustSlices.java";
     private static final String PARTICLES = "Particles.java";
+    /** Its source needs Java 21, so it has no plain classes for an older JVM: the output of the plain run here is expected there. */
+    private static final String PATTERNS = "arrays/Patterns.java";
     private static final String CHUNK_SUMS = "records/ChunkSums.java";
 
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
@@ -150,6 +152,10 @@ class NativeExecutionTest {
                         List.of("arrays/Step.java", "arrays/Waves.java"), List.of("arrays/GridsApp.java"), false),
                 new Example("arrays/Lent.java", "demo.nativejar.arrays.LentApp",
                         List.of("arrays/Step.java"), List.of("arrays/LentApp.java"), false),
+                new Example("arrays/Shelves.java", "demo.nativejar.arrays.ShelvesApp",
+                        List.of(), List.of("arrays/ShelvesApp.java"), false),
+                new Example(PATTERNS, "demo.nativejar.arrays.PatternsApp",
+                        List.of("arrays/Step.java", "arrays/Mark.java"), List.of("arrays/PatternsApp.java"), false),
                 new Example("arrays/Handed.java", "demo.nativejar.arrays.HandedApp",
                         List.of("arrays/Step.java", "arrays/Mark.java", "arrays/Maze.java"), List.of("arrays/HandedApp.java"), false),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),
@@ -249,7 +255,8 @@ class NativeExecutionTest {
                     "-d", plain17.toString(), source.toString()));
             helpers.forEach(path -> javac17.add(path.toString()));
             application.forEach(path -> javac17.add(path.toString()));
-            compile(javac17);
+            boolean newer = example.source().equals(PATTERNS);
+            if (!newer) compile(javac17);
             for (int version : List.of(8, 11, 17)) {
                 checks.add(() -> {
                     String java = System.getProperty("rjc.java" + version, "");
@@ -259,13 +266,13 @@ class NativeExecutionTest {
                     }
                     assertTrue(Files.isRegularFile(Path.of(java)), "a Java " + version + " launcher is required for the JNI boundary: " + java);
                     Path plainThere = plain17;
-                    if (version < 17) {
+                    if (version < 17 && !newer) {
                         plainThere = Files.createDirectory(directory.resolve("plain" + version));
                         copyClasses(plain17, plainThere);
                         NativeJarPackager.downgrade(version, List.of(plainThere));
                     }
                     String classPath = plainThere + PATH_SEPARATOR + runtimeFor(version, runtime);
-                    String expectedThere = run(directory, 0, List.of(java, "-Xverify:all", "-cp", classPath, example.main()));
+                    String expectedThere = newer ? expected : run(directory, 0, List.of(java, "-Xverify:all", "-cp", classPath, example.main()));
                     assertFalse(expectedThere.isBlank());
                     String nativeThere = run(directory, 0, List.of(java, "-Xverify:all", "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
                     assertTrue(nativeThere.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")),
@@ -679,6 +686,24 @@ class NativeExecutionTest {
                 view.set(0, x);
                 return own[0];""");
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
+    @org.junit.jupiter.api.Test
+    void aReplacedElementUsedByItsOldNameFailsTheBuild(@TempDir Path directory) {
+        // Java's name still has the old vector; native code has dropped it.
+        var replaced = iteratorBuildFailure(directory, """
+                VecI32[] all = {new VecI32(), new VecI32()};
+                VecI32 old = all[0];
+                all[0] = new VecI32();
+                old.push(x);
+                return all.length;""");
+        assertTrue(replaced.getMessage().contains("E0499"), replaced::getMessage);
+        var given = iteratorBuildFailure(directory, """
+                VecI32 named = new VecI32();
+                VecI32[] all = {named};
+                named.push(x);
+                return all.length;""");
+        assertTrue(given.getMessage().contains("E0382"), given::getMessage);
     }
 
     /** Java gives the array a second name; in native code the first one ends, so a use of both is rustc's error. */

@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-86 leads from 81 decisions.
+87 leads from 82 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-25-14 (Record patterns, == on library enums, arrays of library values) Limits: no pattern in the condition of a loop or in a lambda without a block; `equals` of records and library values has no native form; an array of library values has one local, made where it is declared: it is no field, parameter or result, and not cloned; elements need a first value (`new()` or `default()`), so arrays of iterators or native objects are written out.
 - [ ] L D-2026-12-25-13 (Arrays at the edges: object methods, late assignment, arrays of records and of arrays to Java) Limits: the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls still take arrays as slices (`SliceI32`) or shared arrays, not as `int[]`.
 - [ ] L D-2026-12-25-12 (Helpers take what they use: several arrays, arrays they write, one collection twice) Limits: `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up.
 - [ ] L D-2026-12-25-11 (Arrays as fields of native objects, and arrays of arrays) Limits: `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods. (Array results and late assignment: D-2026-12-25-13.)

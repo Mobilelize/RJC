@@ -133,7 +133,7 @@ class NativeJarPackagingTest {
         cases.put("public static boolean same(int x, int y) { return dev.rjc.rust.primitive.I32.checkedAdd(x, y).unwrap() == dev.rjc.rust.primitive.I32.checkedSub(x, y).unwrap(); }",
                 "native operators require primitive operands");
         cases.put("public static int nulled(int x, int y) { return dev.rjc.rust.primitive.I32.checkedAdd(x, y) == null ? 0 : 1; }",
-                "native operators require primitive operands");
+                "a value in native code is never null");
         cases.put("public static int boxed(int x, int y) { Integer sum = dev.rjc.rust.primitive.I32.checkedAdd(x, y).unwrap(); if (sum > 0) { return sum; } return 0; }",
                 "locals require unannotated primitive or Rust library value types");
         cases.put("public static dev.rjc.rust.core.cmp.Ordering exported(int x, int y) { return dev.rjc.rust.primitive.I32.cmp(x, y); }",

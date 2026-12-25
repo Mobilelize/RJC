@@ -56,12 +56,32 @@ final class RustRegionSource {
 
     /** Element {@code index} of a local that holds an array of Rust values: the reference, or the Option of one. */
     static Expr arrayElement(Local array, Type element, Expr index) {
+        // An array of library values that native code made (itemArray): the value is lent, as one that a helper receives is.
+        if (itemArray(array.type())) {
+            var item = element instanceof RustValue value && value.owned() ? itemLent(value) : element;
+            return new StaticCall("__rjc_item", new Signature(item, List.of(array.type(), Primitive.I32)), List.of(new Read(array), index), true);
+        }
         boolean place = element instanceof RustValue value && value.access() == RustValue.Access.REBORROW;
         return new StaticCall(place ? ARRAY_PLACE : ARRAY_VALUE, new Signature(element, List.of(array.type(), Primitive.I32)),
                 List.of(new Read(array), index), true);
     }
 
+    /** The form of an array of library values that native code makes: a Vec, also for a constant length. */
+    static RustValue items(RustValue element) {
+        return new RustValue("Vec<" + element.rust() + ">", "Vec::new()", RustValue.Access.OWNED);
+    }
+
+    /** Whether a local that holds a Java array has the form of {@link #items}, not that of an array a library function made. */
+    static boolean itemArray(Type type) {
+        return type instanceof RustValue value && value.owned() && !value.array();
+    }
+
+    static RustValue itemLent(RustValue element) {
+        return new RustValue("&mut " + element.rust(), RustValue.ASSIGNED, RustValue.Access.REBORROW);
+    }
+
     static Expr arrayLength(Local array) {
+        if (itemArray(array.type())) return new StaticCall("__rjc_items_length", new Signature(Primitive.I32, List.of(array.type())), List.of(new Read(array)));
         return new StaticCall(ARRAY_LENGTH, new Signature(Primitive.I32, List.of(array.type())), List.of(new Read(array)));
     }
 

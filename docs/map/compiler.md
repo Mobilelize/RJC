@@ -5,7 +5,7 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 
 ## Done (short)
 
-- [x] Primitives, operators, Java's overflow and division rules; loops, branches, switch, exceptions as Java faults.
+- [x] Primitives, operators, Java's overflow and division rules; loops, branches, exceptions as Java faults.
 - [x] Records as structs (inline up to 4096 bytes, nested), small records in one register, records as results.
 - [x] Native objects (`NativeObject`) with fields, constructors, methods; handles closed by the JVM.
 - [x] Shared arrays (`SharedArray`), slices of Java arrays, small fixed arrays `[T; N]`.
@@ -21,7 +21,8 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 - [x] C02 s `f(x)[0]` without a local first (D-2026-12-21-20; `f(x)[0].a()` still needs one).
 - [x] C03 m A helper with an array and a library value, or several arrays, also written (D-2026-12-25-12).
 - [x] C04 m A helper that only reads a collection takes `&T`: one collection can go to it twice (D-2026-12-25-12).
-- [ ] C05 m `==` on library values; record patterns; arrays of library values (X13).
+- [x] C05 m `==` on library enums; record patterns; arrays of library values (X13): D-2026-12-25-14.
+- [ ] C34 m `switch`, statement and expression, with record patterns: native code refuses every switch.
 - [x] C06 s Static fields of native classes that are constants (D-2026-12-21-20); mutable statics stay refused.
 - [ ] C07 m Closures over `iterMut` items: filter, inspect, peek, max_by refused (the closure gets `&Item`).
 - [x] C08 s `forEach(e -> a.fetchAdd(..))`: a call with a result in an expression lambda (D-2026-12-21-20).

@@ -406,7 +406,7 @@ public final class RustKernelEmitter {
                 if (types.get(index).getImplementsClause().isEmpty() && types.get(index).getKind() == Tree.Kind.CLASS && !columnar(types.get(index))) requireConstants(units.get(index), types.get(index), trees);
             }
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
-                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
+                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new HashSet<>());
             var unitEdits = new ArrayList<List<SourceEdit>>();
             // Every object class is known before the fields of any are read: a field may hold another object.
             for (int index = 0; index < nativeUnits; index++) {
@@ -904,12 +904,13 @@ public final class RustKernelEmitter {
         }
     }
 
+    /** matched: the instanceof expressions whose pattern variables have their values (JavaScalarControlFlow.match). */
     private record Lowering(Trees trees, CompilationUnitTree unit, Map<Element, List<ExecutableElement>> calls,
                             Map<Element, String> rustNames, Map<Element, NativeRecord> records,
                             Map<Element, ObjectClass> objects, Map<Element, SharedLayout> layouts, Map<Element, Bundle> bundles,
-                            Map<Element, ColumnLayout> columnLayouts) {
+                            Map<Element, ColumnLayout> columnLayouts, Set<Tree> matched) {
         Lowering in(CompilationUnitTree source) {
-            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts);
+            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched);
         }
 
         /**
@@ -1916,7 +1917,7 @@ public final class RustKernelEmitter {
                             && invocation.getMethodSelect().toString().equals("super"))).toList();
             var body = new JavaScalarControlFlow(names, this::element,
                     (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                    result, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).lower(statements);
+                    result, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched).lower(statements);
             return new Kernel(this, method, symbol, exported, null, body);
         }
 
@@ -2279,6 +2280,7 @@ public final class RustKernelEmitter {
         /** {@code T[] name = new T[length]}, where the length is a parameter: the array of an owned-array entry. */
         private boolean sizedBy(VariableTree local, Element length) {
             return local.getInitializer() instanceof NewArrayTree creation && creation.getDimensions().size() == 1
+                    && !(valueType(element(local).asType()) instanceof RustValue)
                     && !(((ArrayType) element(local).asType()).getComponentType() instanceof ArrayType)
                     && reference(creation.getDimensions().getFirst(), length);
         }
@@ -2377,6 +2379,51 @@ public final class RustKernelEmitter {
             var parts = new ArrayList<String>();
             for (var component : record(type).components()) parts.add(decodedElement(component.asType(), offset));
             return record(type).made(type.toString()) + String.join(", ", parts) + ")";
+        }
+
+        /** An array of library values, with each value given or made by the loop that must follow; null when the elements are no such values. */
+        private Expr itemArray(NewArrayTree creation, ArrayType type, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (!(valueType(type.getComponentType()) instanceof RustValue element) || !element.owned() || element.rust().contains("&")) return null;
+            var form = RustRegionSource.items(element);
+            if (creation.getInitializers() == null) {
+                if (creation.getDimensions().size() != 1) return null;
+                requireFilled(creation);
+                if (!element.initial().endsWith("::new()") && !element.initial().endsWith("::default()")) {
+                    throw unsupported(creation, "native code has no first value for these elements: write them out, new T[] {a, b}");
+                }
+                return new StaticCall("__rjc_new_items", new Signature(form, List.of(Primitive.I32)),
+                        List.of(PrimitiveSemantics.convert(scalar(creation.getDimensions().getFirst(), names, callees), Primitive.I32)), true);
+            }
+            var values = new ArrayList<Expr>();
+            for (var value : creation.getInitializers()) {
+                var local = ownedLocal(value, names);
+                if (local != null && RustRegionSource.member(local)) throw unsupported(value, "a value that a field holds stays with its object");
+                var given = local != null ? new Read(local) : scalar(value, names, callees);
+                if (!element.equals(given.type())) {
+                    throw unsupported(value, "an array of library values takes values that this method made: one that it received has one owner in native code");
+                }
+                values.add(given);
+            }
+            return new StaticCall("vec!", new Signature(form, values.stream().map(Expr::type).toList()), values, false, StaticCall.Moves.ALL);
+        }
+
+        /** Whether a body needs the lowering by statements: for a record pattern, or an array of library values. */
+        private boolean statementsOnly(BlockTree body) {
+            boolean[] found = {false};
+            new com.sun.source.util.TreeScanner<Void, Void>() {
+                @Override public Void visitInstanceOf(com.sun.source.tree.InstanceOfTree test, Void ignored) {
+                    found[0] = true;
+                    return null;
+                }
+
+                @Override public Void visitNewArray(NewArrayTree creation, Void ignored) {
+                    if (creation.getType() != null || creation.getInitializers() != null) {
+                        found[0] |= typeOf(creation) instanceof ArrayType type && valueType(type) instanceof RustValue items && !items.rust().contains("&");
+                    }
+                    return super.visitNewArray(creation, ignored);
+                }
+            }.scan(body, null);
+            return found[0];
         }
 
         /** The element of an array: a value, or for an array of arrays the row, a Vec. Null for another type. */
@@ -2481,7 +2528,7 @@ public final class RustKernelEmitter {
             ScalarBody body;
             boolean owned = resultType != RustRegionSource.TEXT_RESULT && resultType instanceof RustValue given && given.owned()     // a value given away: the other lowering moves it
                     || resultType instanceof OwnedArray;
-            if (!owned && statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
+            if (!owned && !statementsOnly(method.getBody()) && statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
                     .allMatch(statement -> statement instanceof VariableTree local && local.getInitializer() != null
                             && !(element(local).asType() instanceof ArrayType && !(local.getInitializer() instanceof NewArrayTree || local.getInitializer() instanceof MethodInvocationTree)))) {
                 var locals = lowerLocals(statements, names, callees);
@@ -2496,7 +2543,7 @@ public final class RustKernelEmitter {
             } else {
                 body = new JavaScalarControlFlow(names, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                        resultType, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).lower(method.getBody());
+                        resultType, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched).lower(method.getBody());
             }
             return new Kernel(this, method, symbol, exported, null, body);
         }
@@ -2527,7 +2574,7 @@ public final class RustKernelEmitter {
             }
             var graph = new JavaScalarControlFlow(orderedInputs(length, size, storage, values), this::element,
                     (expression, names) -> scalar(expression, names, calls.get(symbol)), this::unsupported,
-                    Primitive.I32, this::localType).lines(this::line).writers(this::writesArray).replacing(this::replacesField).lower(statements.subList(1, statements.size()));
+                    Primitive.I32, this::localType).lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched).lower(statements.subList(1, statements.size()));
             return new Kernel(this, method, symbol, true, null, graph);
         }
 
@@ -2836,9 +2883,9 @@ public final class RustKernelEmitter {
             boolean ownMethod = expression instanceof MethodInvocationTree own && element(own) instanceof ExecutableElement given && rustNames.containsKey(given) && ofObject(given);
             if (!ownMethod && typeOf(expression) instanceof ArrayType array) {
                 if (!(valueType(array) instanceof RustValue)) return arrayValue(expression, array, names, callees);
-                var made = rustLibrary(expression, names, callees);
+                var made = expression instanceof NewArrayTree creation ? itemArray(creation, array, names, callees) : rustLibrary(expression, names, callees);
                 if (made != null) return made;
-                throw unsupported(expression, "an array of Places or slices has one local in native code: read its elements, but do not copy the reference");
+                throw unsupported(expression, "an array of library values, Places or slices has one local in native code: read its elements, but do not copy the reference");
             }
             // An element or the length of an array of references (getDisjointMut).
             if (expression instanceof ArrayAccessTree access && referenceArray(access.getExpression(), names) instanceof Local array) {
@@ -3049,6 +3096,10 @@ public final class RustKernelEmitter {
             if (representation != null) return recordValue(expression, representation, names, callees);
             var primitive = primitiveOf(expression);
             if (primitive == null) throw unsupported(expression, "native expression requires a primitive type without boxing");
+            if (expression instanceof com.sun.source.tree.InstanceOfTree test) {
+                if (matched.contains(test)) return new Constant(Primitive.BOOL, true);
+                throw unsupported(test, "instanceof on a record is used in native code in an if, a return, an assignment or a declaration, not in a loop's condition or a lambda");
+            }
             if (expression instanceof BinaryTree comparison) {
                 var left = typeOf(comparison.getLeftOperand());
                 var right = typeOf(comparison.getRightOperand());
@@ -3056,6 +3107,20 @@ public final class RustKernelEmitter {
                 // boxes compares references, and + on a String concatenates: neither is a value operation.
                 boolean references = !left.getKind().isPrimitive() && !right.getKind().isPrimitive()
                         && Set.of(Tree.Kind.EQUAL_TO, Tree.Kind.NOT_EQUAL_TO).contains(comparison.getKind());
+                if (references && !(valueType(left) instanceof Primitive) && !(valueType(right) instanceof Primitive)) {
+                    boolean equal = comparison.getKind() == Tree.Kind.EQUAL_TO;
+                    if (left instanceof DeclaredType one && one.asElement().getKind() == ElementKind.ENUM && right instanceof DeclaredType other
+                            && other.asElement().equals(one.asElement()) && valueType(left) instanceof RustValue constants && constants.access() == RustValue.Access.COPY) {
+                        var same = new StaticCall("__rjc_same", new Signature(Primitive.BOOL, List.of(constants, constants)),
+                                List.of(scalar(comparison.getLeftOperand(), names, callees), scalar(comparison.getRightOperand(), names, callees)));
+                        return equal ? same : new Unary(PrimitiveOperator.NOT, same);
+                    }
+                    if (left.getKind() == TypeKind.NULL || right.getKind() == TypeKind.NULL) {
+                        throw unsupported(comparison, "a value in native code is never null: remove the comparison, or use an Option");
+                    }
+                    throw unsupported(comparison, "== on objects asks in Java whether they are one object, which native values cannot answer: "
+                            + "compare what they hold (the fields of a record, eq or cmp of a library value)");
+                }
                 if (references || valueType(left) instanceof Primitive == false || valueType(right) instanceof Primitive == false) {
                     throw unsupported(comparison, "native operators require primitive operands; assign a Rust library result to a primitive first");
                 }
@@ -3297,7 +3362,7 @@ public final class RustKernelEmitter {
          * index is written once. A fault in the value leaves the native call: no code sees the array half filled.
          */
         private void requireFilled(NewArrayTree creation) {
-            final String needed = "an array of records or of arrays starts with null elements in Java, which native code does not have: "
+            final String needed = "an array of records, arrays or library values starts with null elements in Java, which native code does not have: "
                     + "declare it as P[] all = new P[n]; and write every element in the next statement, "
                     + "for (int i = 0; i < n; i++) all[i] = ...; with a value that does not read the array";
             // P[] all = new P[n]; or all = new P[n]; for a local variable.
@@ -3323,6 +3388,7 @@ public final class RustKernelEmitter {
                     || !reference(bound.getLeftOperand(), element(counter))
                     || !(bound.getRightOperand() instanceof MemberSelectTree length && length.getIdentifier().contentEquals("length")
                             && reference(length.getExpression(), array)
+                        || dimension instanceof LiteralTree count && bound.getRightOperand() instanceof LiteralTree end && count.getValue().equals(end.getValue())
                         || fixedLength && reference(bound.getRightOperand(), element(dimension)))
                     || loop.getUpdate().size() != 1 || !increment(loop.getUpdate().getFirst().getExpression(), element(counter), true)
                     || !(body instanceof ExpressionStatementTree statement) || !(statement.getExpression() instanceof AssignmentTree write)
@@ -3415,7 +3481,7 @@ public final class RustKernelEmitter {
         /** The local that holds an array of Rust values, when the expression names one; else null. */
         private Local referenceArray(ExpressionTree expression, Map<Element, Local> names) {
             var local = ownedLocal(expression, names);
-            return local != null && ((RustValue) local.type()).array() ? local : null;
+            return local != null && (((RustValue) local.type()).array() || typeOf(expression) instanceof ArrayType) ? local : null;
         }
 
         /**
@@ -4093,7 +4159,9 @@ public final class RustKernelEmitter {
                 boolean shared = expected instanceof RustValue reference && reference.sharedOf(value.type());
                 boolean matches = expected != null && (expected.equals(value.type()) || shared
                         || expected instanceof RustValue borrowed && borrowed.access() == RustValue.Access.REBORROW
-                                && value.type() instanceof RustValue held && ("&mut " + held.rust()).equals(borrowed.rust()));
+                                && value.type() instanceof RustValue held && (("&mut " + held.rust()).equals(borrowed.rust())
+                                        // An element of an array of library values is lent already.
+                                        || held.access() == RustValue.Access.REBORROW && held.rust().equals(borrowed.rust())));
                 if (!matches) throw unsupported(argument, "the argument must have the helper's parameter type");
                 arguments.add(value);
                 parameters.add(shared ? expected : value.type());
@@ -4193,7 +4261,7 @@ public final class RustKernelEmitter {
                 // a Rust closure reads the method's locals by name.
                 return new Closure(locals, new JavaScalarControlFlow(scope, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported, result,
-                        this::localType, "lambda" + names.size() + "_").lines(this::line).writers(this::writesArray).replacing(this::replacesField).lower(block));
+                        this::localType, "lambda" + names.size() + "_").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched).lower(block));
             }
             return new Closure(locals, yielding(lambda, scalar((ExpressionTree) lambda.getBody(), scope, callees), result));
         }

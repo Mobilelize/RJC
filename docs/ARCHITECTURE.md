@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-14 — Record patterns, == on library enums, arrays of library values
+
+C05, by what each means in Java and what native code can keep of it.
+
+- **`==`** asks in Java whether two names mean one object. Native values have no identity, so it is refused for records and library values, with the advice to compare what they hold. The constants of a library enum (`Ordering`, `ErrorKind`, ...) are one object each in Java, so there `==` is Rust's `==` on the value (`__rjc_same`). `== null` is refused: a native value is never null. Two boxes keep their refusal.
+- **`r instanceof P(int a, var b)`**, nested, `_` and `P p` too: a native record is never null and its class is known, so the test is true and only the variables need values. `JavaScalarControlFlow.match` reads them before the statement. That is Java's order when the record is what the statement evaluates first; for another place in the statement the record must be a local variable that the statement does not assign. A field is refused there, because a method called before may replace it.
+- **`VecI32[]`** is `Vec<Vec<i32>>`, a value that native code owns. `all[i]` and `for (VecI32 v : all)` lend the element as a helper's parameter is lent (`&mut Vec<i32>`), `all[i] = v` moves the value in and drops the old one, and `new VecI32[n]` follows the fill rule of D-2026-12-21-19, which now also takes a literal length. rustc refuses the use of an element by a name from before it was replaced (E0499), and of a value by its own name after it went into the array (E0382); Java allows both.
+- **Checked:** examples `arrays/Patterns` and `arrays/Shelves` against plain Java. The source of `Patterns` needs Java 21, but its bodies are Rust: the same JAR gives the output of the plain run on Java 8, 11 and 17. `NativeSemanticCoverageTest#patternsConstantsAndArraysOfLibraryValues`, `NativeExecutionTest#aReplacedElementUsedByItsOldNameFailsTheBuild`. No speed was measured.
+- **Limits:** no pattern in the condition of a loop or in a lambda without a block; `equals` of records and library values has no native form; an array of library values has one local, made where it is declared: it is no field, parameter or result, and not cloned; elements need a first value (`new()` or `default()`), so arrays of iterators or native objects are written out.
+- **Found:** native code has no `switch` at all, statement or expression, although docs/map listed it as done. Corrected there as C34.
+
 ### D-2026-12-25-13 — Arrays at the edges: object methods, late assignment, arrays of records and of arrays to Java
 
 What D-2026-12-25-11 and -12 left open in C01.

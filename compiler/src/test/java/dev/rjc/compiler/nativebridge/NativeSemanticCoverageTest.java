@@ -616,10 +616,57 @@ class NativeSemanticCoverageTest {
         }
     }
 
+    /** Record patterns, == on library enums, and arrays of library values; what has no native form names the way out. */
+    @Test void patternsConstantsAndArraysOfLibraryValues() throws Exception {
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        String imports = "import dev.rjc.rust.alloc.vec.VecI32; import dev.rjc.rust.core.cmp.Ordering; import dev.rjc.rust.core.option.Option; ";
+        String rust = translateArrays(imports + """
+                class Arrays {
+                    public static int parts(int n) { Pair p = new Pair(n, 2); return n > 3 && p instanceof Pair(int a, var b) && b > 1 ? a : 0; }
+                    public static int same(int n) { Ordering o = Ordering.Less; return o != Ordering.Equal ? 1 : 0; }
+                    public static int lists(int n) {
+                        VecI32 v = new VecI32();
+                        VecI32[] all = {v, new VecI32()};
+                        VecI32 one = all[n];
+                        one.push(4);
+                        all[1] = new VecI32();
+                        VecI32[] more = new VecI32[3];
+                        for (int i = 0; i < 3; i++) more[i] = new VecI32();
+                        return all.length + more.length;
+                    }
+                }
+                """);
+        for (String expected : List.of("= local0.field0;", "(!__rjc_same(local0, __rjc_ordering_equal()))", ": Vec<Vec<i32>> = Vec::new();",
+                ": &mut Vec<i32>;", "= vec!(local0, __rjc_veci32_new()?);", "__rjc_put_item(&mut local1, ", "__rjc_new_items(3_i32)?")) {
+            assertTrue(rust.contains(expected), expected + "\n" + rust);
+        }
+        var refused = new java.util.LinkedHashMap<String, String>();
+        refused.put("VecI32 v = new VecI32(); return v == v ? 1 : 0;", "whether they are one object");
+        refused.put("Option<Integer> x = Option.some(n); return x == Option.some(n) ? 1 : 0;", "whether they are one object");
+        refused.put("Pair p = new Pair(n, 1); Pair q = p; return p == q ? 1 : 0;", "whether they are one object");
+        refused.put("VecI32 v = new VecI32(); return v == null ? 1 : 0;", "never null");
+        // The operand would be evaluated though n <= 3, or before the assignment that changes it.
+        refused.put("if (n > 3 && new Pair(n / 0, 1) instanceof Pair(int a, int b)) return a; return 1;", "a local variable of its own");
+        refused.put("Pair p = new Pair(n, 2); while (p instanceof Pair(int a, int b) && a < 9) p = new Pair(a + 1, b); return 1;", "not in a loop's condition");
+        refused.put("VecI32[] all = new VecI32[n]; return all.length;", "starts with null elements");
+        refused.put("VecI32[] all = {new VecI32()}; VecI32[] b = all; return b.length;", "has one local in native code");
+        refused.put("VecI32[] all = {new VecI32()}; all[0] = all[0]; return 1;", "has one owner in native code");
+        for (var test : refused.entrySet()) {
+            var failure = assertThrows(UnsupportedJava.class, () -> translateArrays(imports + "class Arrays { public static int run(int n) { " + test.getKey() + " } }"), test.getKey());
+            assertTrue(failure.getMessage().contains(test.getValue()), test.getKey() + "\n" + failure.getMessage());
+        }
+        // next() replaces the field before Java reads it for the pattern.
+        String fields = "private Pair at; private int n;", made = "public Holder(int n) { at = new Pair(n, 1); }";
+        String next = " private int next() { at = new Pair(n + 1, 2); return 1; }";
+        var early = assertThrows(UnsupportedJava.class, () -> translateHolder(fields, made, "public int go() { if (next() > 0 && at instanceof Pair(int a, int b)) return a; return 0; }" + next));
+        assertTrue(early.getMessage().contains("a local variable of its own"), early.getMessage());
+    }
+
     private String translateHolder(String fields, String constructor, String methods) throws Exception {
         Path file = Files.writeString(directory.resolve("Holder.java"), "public final class Holder implements dev.rjc.runtime.NativeObject { "
                 + fields + " " + constructor + " " + methods + " }");
-        return RustKernelEmitter.translate(file, true).rust();
+        Path pair = directory.resolve("Pair.java");
+        return RustKernelEmitter.translate(file, true, Files.exists(pair) ? List.of(pair) : List.of()).rust();
     }
 
     /** A float key of a function that needs Ord is refused with RJC's message, not rustc's E0277; an integer key passes. */
