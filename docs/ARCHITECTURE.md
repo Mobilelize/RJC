@@ -333,13 +333,27 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-24-03 — The same rule for lending on Java 8 to 21
+
+On the JNI boundary a lent array is pinned (`GetPrimitiveArrayCritical`), which keeps a collection from starting; threads that allocate stand
+still until the call returns. Measured on Java 21 and 8, the picture is that of D-2026-12-24-02, and the copy costs more, because each call
+makes a new buffer.
+
+- **One rule:** `NativeSlices.Meter` is now `dev.rjc.runtime.support.LendMeter`, which both boundaries use.
+- **Times:** JNI copies inside the native call, so the library reads the clock: the second bit of `lend` asks for it, and `n_time` gives the
+  time of the copying and of the call, kept for each thread. Short arrays ask for nothing.
+- **Hardened, on both boundaries:** a copy can wait for a collection itself, and one such copy would have excused long loans. A slow copy counts
+  by half now, and a loan excused by the copy is at most 20 times `lendMicros` long (2 ms).
+- **Checked:** `LongSlices` on Java 8, 11, 17 and 21, and on 21 with both extremes of `lendMicros`; `LendMeterTest`.
+- **Limits:** the copy's buffer is still made for each call on JNI. The rule for other threads (D-2026-12-24-02) now holds for long arrays here too.
+
 ### D-2026-12-24-02 — Long arrays are lent where the call is expected to be short
 
 D-2026-12-08-05 lends arrays of at most 4,096 elements and copies longer ones, because a garbage collection waits for a call that was lent
 an array. The number of elements stood for the time. Measured now ("Lending long arrays" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): the copy
 doubled the time of short methods or worse, and holds up a collection itself; for slow methods the limit is right.
 
-- **Rule** (foreign-function boundary, Java 22 and later): the binding of each method with slices has a `NativeSlices.Meter` with the time for each
+- **Rule** (foreign-function boundary, Java 22 and later): the binding of each method with slices has a meter (`LendMeter`) with the time for each
   element of its last calls. An array above 4,096 elements is lent if the call is expected to take at most 100 µs, or no longer than
   the last copy took. Else it is copied.
 - **Careful side:** the first long call always copies. A slow call counts at once, a fast one by half. No loan is longer than twice the
@@ -353,8 +367,7 @@ doubled the time of short methods or worse, and holds up a collection itself; fo
 - **Same results** lent or copied, also what is written before a fault (example `slices/LongSlices`, also run with both extremes of
   `lendMicros`; `LendMeterTest`). The unchecked condition of D-2026-12-08-05 now reaches long arrays: no other Java thread may write an
   array while native code has it. Before, a long array was copied and such a race gave old or mixed values.
-- **Java 21 and older (JNI):** unchanged. A lent array there keeps G1 from starting a collection (`GCLocker`), and the copy is made inside
-  the native call, so the call's time cannot be read without it. Left for a round of its own.
+- **Java 21 and older (JNI):** done in D-2026-12-24-03.
 
 ### D-2026-12-24-01 — `max`, `min` and `count` of native chains as vector code
 
@@ -5666,7 +5679,7 @@ How the array crosses (`NativeJarPackager.sliceBinding`,
 - **Longer: copied** to native memory that the thread keeps (up to
   16 MiB; above that, memory for one call), by an ordinary downcall,
   and copied back when native code may write it, also after a fault.
-- (Since D-2026-12-24-02 longer arrays are lent too where the call is expected to be short, on Java 22 and later.)
+- (Since D-2026-12-24-02 longer arrays are lent too where the call is expected to be short.)
 - `-Drjc.native.borrowLimitElements=N` changes the limit; `0` copies
   every array.
 

@@ -19,7 +19,7 @@ Written by hand. What has been measured, and which claims still wait for a measu
 - [~] S18 m What S10 showed: a hasher faster than SipHash for native maps (done, `FastState`, D-2026-12-21-02); left: a faster allocator for small blocks;
   the boxed key of the JVM maps. The VecDeque's gap to Rust is explained (D-2026-12-21-03): closed with `RJC_CODEGEN_UNITS=1`, open by default.
 - [x] S11 m Iterator chains in native code vs Java streams and loops (2026-12-24, D-2026-12-24-01).
-- [~] S19 m What S11 showed: the copy past 4,096 elements (done for Java 22 and later, D-2026-12-24-02; left: JNI on Java 21 and older); chains on the JVM are 6 to 200 times as slow as loops.
+- [~] S19 m What S11 showed: the copy past 4,096 elements (done, D-2026-12-24-02 and -03); left: chains on the JVM are 6 to 200 times as slow as loops.
 - [ ] S12 m Strings and text (`str` functions, `format!`) vs Java String and String.format.
 - [ ] S13 m Cells, Rc, Arc, locks, atomics vs Java equivalents.
 - [ ] S14 m Files, streams, sockets: native code vs JVM I/O (expect the system call to dominate).

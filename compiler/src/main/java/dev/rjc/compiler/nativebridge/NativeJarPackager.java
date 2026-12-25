@@ -497,8 +497,7 @@ public final class NativeJarPackager {
             }
         }
         if (meters > 0) {
-            String slices = dev.rjc.runtime.bridge.NativeSlices.class.getCanonicalName();
-            code.append("  private static final ").append(slices).append(".Meter[] METERS = ").append(slices).append(".meters(").append(meters).append(");\n");
+            code.append(meters(meters));
         }
         return code.append("}\n").toString();
     }
@@ -670,6 +669,12 @@ public final class NativeJarPackager {
                 .append("  }\n");
     }
 
+    /** The meters of a binding class: METERS[n] says whether long arrays are lent to its n-th method with slices. */
+    static String meters(int count) {
+        String meter = dev.rjc.runtime.support.LendMeter.class.getCanonicalName();
+        return "  private static final " + meter + "[] METERS = " + meter + ".meters(" + count + ");\n";
+    }
+
     /** For a String argument (a text slice): the line that makes its UTF-8 bytes, named as the other slices are. */
     static String textArgument(RustRegionSource.SliceParameter slice, int index, String name) {
         return slice.text() ? "    var arg" + index + " = " + dev.rjc.runtime.bridge.NativeText.class.getCanonicalName()
@@ -833,7 +838,7 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,
-                dev.rjc.runtime.support.OsText.class, dev.rjc.runtime.support.PathParts.class, dev.rjc.runtime.support.AbsolutePath.class, dev.rjc.runtime.support.Streams.class,
+                dev.rjc.runtime.support.LendMeter.class, dev.rjc.runtime.support.OsText.class, dev.rjc.runtime.support.PathParts.class, dev.rjc.runtime.support.AbsolutePath.class, dev.rjc.runtime.support.Streams.class,
                 dev.rjc.runtime.support.PipeBuffer.class, dev.rjc.runtime.support.DiskErrors.class, dev.rjc.runtime.support.OpenFile.class, dev.rjc.runtime.support.Disk.class,
                 dev.rjc.runtime.support.net.NetAddress.class, dev.rjc.runtime.support.net.OpenSocket.class,
                 dev.rjc.runtime.support.process.ChildEnd.class, dev.rjc.runtime.support.process.Launch.class, dev.rjc.runtime.support.process.Shown.class,

@@ -13,7 +13,7 @@ public final class SliceRules {
     private static final long BORROW_LIMIT = Math.max(0, Long.getLong("rjc.native.borrowLimitElements", 4096L));
 
     /**
-     * On the foreign-function boundary a longer array is lent too where the method is expected to end within this time (NativeSlices.Meter).
+     * A longer array is lent too where the method is expected to end within this time (LendMeter).
      * A program that sets the limit above gets that limit and nothing more.
      */
     public static final long LEND_NANOS = Long.getLong("rjc.native.borrowLimitElements") != null ? 0

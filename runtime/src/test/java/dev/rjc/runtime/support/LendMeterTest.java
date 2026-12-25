@@ -1,4 +1,4 @@
-package dev.rjc.runtime.bridge;
+package dev.rjc.runtime.support;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class LendMeterTest {
     @Test
     void theFirstLongCallCopiesAndShortCallsAreLentAfterIt() {
-        var meter = new NativeSlices.Meter(100_000);
+        var meter = new LendMeter(100_000);
         assertFalse(meter.lends(10_000));
         meter.took(10_000, 1_000);
         assertTrue(meter.lends(10_000));
@@ -17,7 +17,7 @@ class LendMeterTest {
 
     @Test
     void aCallExpectedPastTheBudgetIsNotLent() {
-        var meter = new NativeSlices.Meter(100_000);
+        var meter = new LendMeter(100_000);
         meter.took(100_000, 90_000);
         assertTrue(meter.lends(100_000));
         assertFalse(meter.lends(120_000));
@@ -25,7 +25,7 @@ class LendMeterTest {
 
     @Test
     void noLoanGoesFarBeyondTheLongestMeasuredCall() {
-        var meter = new NativeSlices.Meter(100_000);
+        var meter = new LendMeter(100_000);
         meter.took(10_000, 10);
         assertTrue(meter.lends(20_000));
         assertFalse(meter.lends(20_001));
@@ -33,7 +33,7 @@ class LendMeterTest {
 
     @Test
     void aSlowCallCountsAtOnceAndAFastOneByHalf() {
-        var meter = new NativeSlices.Meter(100_000);
+        var meter = new LendMeter(100_000);
         meter.took(100_000, 10_000);
         meter.took(100_000, 350_000);
         assertFalse(meter.lends(100_000));
@@ -45,7 +45,7 @@ class LendMeterTest {
 
     @Test
     void aCallNoLongerThanTheCopyIsLentPastTheBudget() {
-        var meter = new NativeSlices.Meter(100_000);
+        var meter = new LendMeter(100_000);
         meter.copied(4_000_000, 1_500_000);
         meter.took(4_000_000, 1_000_000);
         assertTrue(meter.lends(4_000_000));
@@ -54,8 +54,21 @@ class LendMeterTest {
     }
 
     @Test
+    void aSlowCopyExcusesNoLongCall() {
+        LendMeter meter = new LendMeter(100_000);
+        meter.copied(4_000_000, 9_000_000);
+        meter.took(4_000_000, 8_000_000);
+        assertFalse(meter.lends(4_000_000));
+        meter = new LendMeter(100_000);
+        meter.copied(1_000_000, 200_000);
+        meter.copied(1_000_000, 1_000_000);
+        meter.took(1_000_000, 700_000);
+        assertFalse(meter.lends(1_000_000));
+    }
+
+    @Test
     void aBudgetOfZeroLendsNothing() {
-        var meter = new NativeSlices.Meter(0);
+        var meter = new LendMeter(0);
         meter.copied(10_000, 5_000);
         meter.took(10_000, 10);
         assertFalse(meter.lends(10_000));

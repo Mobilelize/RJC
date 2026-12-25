@@ -18,3 +18,19 @@ unsafe fn __rjc_jni_unpin(env: RjcJniEnv, array: *mut core::ffi::c_void, element
         unsafe { core::mem::transmute((**env)[223]) };
     unsafe { release(env, array, elements, if keep { 0 } else { 2 }) };
 }
+
+// What the last timed call of this thread took, in nanoseconds: copying its arrays, and the function itself. LendMeter reads both.
+thread_local! {
+    static RJC_JNI_TIMES: core::cell::Cell<[i64; 2]> = const { core::cell::Cell::new([0; 2]) };
+}
+
+fn __rjc_jni_time(timed: Option<std::time::Instant>, which: usize) {
+    if let Some(from) = timed {
+        let nanos = from.elapsed().as_nanos() as i64;
+        RJC_JNI_TIMES.with(|times| {
+            let mut now = times.get();
+            now[which] = nanos;
+            times.set(now);
+        });
+    }
+}

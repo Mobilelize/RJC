@@ -22,9 +22,28 @@ long a collection waits before it can start. One process each of 2 seconds, Java
 - **The copy holds up a collection too:** for the cheap method the wait is no longer when lent, and shorter from 65,536 on.
 - The waits vary much between runs (the heavy rows run the same code before and now); only large differences mean anything.
 - The chains of the next section by default now, at 10,000: squares 0.058 ns (0.110 before), `max` 0.034 (0.086), zip 0.080 (0.190).
-- Not measured: Java 21 and older (their boundary keeps the fixed limit), other collectors than G1.
+- Not measured: other collectors than G1 here (Java 8 below uses its parallel one).
 
-Raw output: `lending-java25.txt` in [results](../benchmarks/results/2026-12-24/).
+**Java 21 and 8 (JNI).** There a lent array keeps the collection itself from starting, and threads that allocate stand still. The stall is what
+those threads saw, the collection included (allocations over 50 µs). One process each of 1.5 seconds, µs:
+
+| Java | Method | Elements | Call: before | Now | Stall, p99: before | Now |
+|---|---|---:|---:|---:|---:|---:|
+| 21 | Cheap | 65,536 | 9.2 | 3.9 | 1,952 | 1,454 |
+| | | 1,048,576 | 1,793 | 168 | 1,964 | 2,105 |
+| | | 4,194,304 | 6,170 | 1,388 | 11,559 | 2,071 |
+| | Heavy | 1,048,576 | 10,420 | 9,979 | 1,808 | 2,845 |
+| | | 4,194,304 | 41,353 | 43,993 | 2,698 | 2,278 |
+| 8 | Cheap | 65,536 | 9.9 | 3.9 | 4,990 | 3,123 |
+| | | 1,048,576 | 2,440 | 114 | 2,666 | 2,232 |
+| | | 4,194,304 | 7,044 | 1,455 | 4,688 | 3,543 |
+| | Heavy | 1,048,576 | 10,329 | 10,026 | 10,044 | 3,191 |
+| | | 4,194,304 | 37,547 | 38,408 | 2,937 | 3,365 |
+
+- Lending every array would be wrong here too: heavy calls of 4,194,304 then gave stalls of 31 ms (21) and 39 ms (8), p99.
+- Longest stalls of 10 to 40 ms came up with both rules; one process each does not say which has more. No allocation ran out of memory.
+
+Raw output: `lending-java25.txt` and `lending-jni.txt` in [results](../benchmarks/results/2026-12-24/).
 
 ## Iterator chains (2026-12-24)
 

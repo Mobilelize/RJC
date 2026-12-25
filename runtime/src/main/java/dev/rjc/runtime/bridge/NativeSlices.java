@@ -26,51 +26,6 @@ public final class NativeSlices {
         return SliceRules.borrows(elements);
     }
 
-    /**
-     * One for each native method with slices: whether its long arrays are lent (D-2026-12-24-02). An array, as a field for each
-     * would grow the initializer of a binding class with thousands of methods past the 64 KB that Java allows.
-     */
-    public static Meter[] meters(int count) {
-        var meters = new Meter[count];
-        for (int index = 0; index < count; index++) meters[index] = new Meter(SliceRules.LEND_NANOS);
-        return meters;
-    }
-
-    /**
-     * What a method took for each element, so that a long array is lent only where the call is expected to be short: a garbage
-     * collection waits for a call that was lent an array. It waits for the copying of one too, so a call that takes no longer
-     * than the copy is lent its array whatever the budget says. The first long call copies and is measured. The fields are read and
-     * written by several threads without order; a lost value only makes a copy or a loan more, never another result.
-     */
-    public static final class Meter {
-        private final long budget;
-        /** Nanoseconds for each element: a slower call counts at once, a faster one by half. */
-        private float rate = Float.POSITIVE_INFINITY;
-        /** Nanoseconds for each element that the last copy took. */
-        private float copying;
-        /** The most elements of a measured call. A method can take more than twice as long for twice as many, so no loan goes far beyond it. */
-        private long largest;
-
-        Meter(long budget) {
-            this.budget = budget;
-        }
-
-        public boolean lends(long elements) {
-            return budget > 0 && elements <= 2 * largest && (rate * elements <= budget || rate <= copying);
-        }
-
-        public void copied(long elements, long nanos) {
-            copying = (float) nanos / elements;
-        }
-
-        public void took(long elements, long nanos) {
-            float now = (float) nanos / elements;
-            float before = rate;
-            rate = now >= before || before == Float.POSITIVE_INFINITY ? now : (before + now) / 2;
-            if (elements > largest) largest = elements;
-        }
-    }
-
     public static void exclusive(Object first, int firstOffset, int firstLength, Object second, int secondOffset, int secondLength) {
         SliceRules.exclusive(first, firstOffset, firstLength, second, secondOffset, secondLength);
     }

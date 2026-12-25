@@ -329,6 +329,11 @@ class NativeExecutionTest {
                     assertEquals(expected.lines().toList(), held.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
                 });
             }
+            if (example.source().equals("slices/LongSlices.java")) {
+                for (String micros : List.of("1000000", "0")) {
+                    checks.add(() -> assertEquals(expected, run(directory, 0, List.of(java21, "-Drjc.native.lendMicros=" + micros, "-jar", jni.toString()))));
+                }
+            }
             if (example.source().equals(RUST_SLICES) || example.source().equals(PARTICLES)) {
                 // Arrays copied instead of lent.
                 checks.add(() -> assertEquals(expected, run(directory, 0, List.of(java21, "-Drjc.native.borrowLimitElements=0", "-jar", jni.toString()))));

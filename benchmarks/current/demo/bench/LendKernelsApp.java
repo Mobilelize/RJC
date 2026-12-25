@@ -6,11 +6,13 @@ import java.util.function.LongSupplier;
 
 /**
  * {@code cheap|heavy <count> <allocating threads> <milliseconds>}: calls LendKernels again and again while other threads make garbage.
- * Prints the median ns of a call and the result; -Xlog:safepoint has the waits. "-" for the threads' work means none.
+ * Prints the median ns of a call and the result, then how long an allocation of those threads stood still where it took over
+ * 50 us: how many, median, p99 and longest, in ns, the collection itself included. -Xlog:safepoint has the waits for a safepoint.
  */
 public final class LendKernelsApp {
     private static volatile boolean done;
     private static volatile Object kept;
+    private static final java.util.concurrent.ConcurrentLinkedQueue<Long> STALLS = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
     private LendKernelsApp() {}
 
@@ -26,7 +28,17 @@ public final class LendKernelsApp {
         Thread[] others = new Thread[Integer.parseInt(args[2])];
         for (int index = 0; index < others.length; index++) {
             others[index] = new Thread(() -> {
-                while (!done) kept = new byte[2048];
+                long before = System.nanoTime();
+                while (!done) {
+                    try {
+                        kept = new byte[2048];
+                    } catch (OutOfMemoryError failure) {
+                        System.out.println("out of memory");
+                    }
+                    long now = System.nanoTime();
+                    if (now - before > 50_000) STALLS.add(now - before);
+                    before = now;
+                }
             });
             others[index].setDaemon(true);
             others[index].start();
@@ -45,5 +57,10 @@ public final class LendKernelsApp {
         int kept = Math.min(calls, times.length);
         Arrays.sort(times, 0, kept);
         System.out.println("call " + times[kept / 2] + " " + result);
+        long[] stalls = STALLS.stream().mapToLong(Long::longValue).sorted().toArray();
+        if (stalls.length > 0) {
+            System.out.println("stall " + stalls.length + " " + stalls[stalls.length / 2] + " " + stalls[(int) (stalls.length * 0.99)]
+                    + " " + stalls[stalls.length - 1]);
+        }
     }
 }

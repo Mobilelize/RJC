@@ -172,6 +172,19 @@ final class JniBoundary {
                     0
                 }
                 """.formatted(built, styled));
+        boolean slices = exports.stream().anyMatch(Export::hasSlices);
+        String time = owner + mangle("n_time");
+        if (slices) {
+            code.append("""
+
+                    // Safety: called by the JVM as the native method `n_time`, with 0 or 1.
+                    #[no_mangle]
+                    #[allow(unused_variables)]
+                    pub unsafe extern "system" fn %s(env: RjcJniEnv, class: *mut core::ffi::c_void, which: i64) -> i64 {
+                        RJC_JNI_TIMES.with(|times| times.get())[(which & 1) as usize]
+                    }
+                    """.formatted(time));
+        }
         var table = new StringBuilder();
         for (var export : exports) {
             table.append("        RjcJniMethod { name: ").append(bytes("n_" + export.method())).append(", signature: ")
@@ -182,6 +195,10 @@ final class JniBoundary {
                 .append(", function: ").append(built).append(" as *const core::ffi::c_void },\n")
                 .append("        RjcJniMethod { name: ").append(bytes("n_style")).append(", signature: ").append(bytes("(J)J"))
                 .append(", function: ").append(styled).append(" as *const core::ffi::c_void },\n");
+        if (slices) {
+            table.append("        RjcJniMethod { name: ").append(bytes("n_time")).append(", signature: ").append(bytes("(J)J"))
+                    .append(", function: ").append(time).append(" as *const core::ffi::c_void },\n");
+        }
         code.append("""
 
                 // Only the library built for x86-64-v3 has this function. The JVM has bound the native methods of
@@ -232,7 +249,8 @@ final class JniBoundary {
     /**
      * The JNI function of an exported function with slice parameters. With lend the Java arrays
      * are used in place for the whole call; otherwise each is copied to native memory first and a
-     * writable one is copied back, so that the arrays are held only while they are copied.
+     * writable one is copied back, so that the arrays are held only while they are copied. The
+     * second bit of lend asks for the times of the copying and of the call, which n_time gives.
      */
     private static String sliceFunction(String name, Export export) {
         var parameters = new StringBuilder();
@@ -286,11 +304,12 @@ final class JniBoundary {
                 + "#[no_mangle]\n#[allow(unused_variables, unused_mut, unused_unsafe, clippy::unnecessary_cast)]\npub unsafe extern \"system\" fn " + name
                 + "(env: RjcJniEnv, class: *mut core::ffi::c_void, lend: i64" + parameters + ") -> i64 {\n    unsafe {\n"
                 + prepare
-                + "        if lend == 0 {\n" + copyIn + "        } else {\n" + pinAll
+                + "        let clock = || if lend & 2 != 0 { Some(std::time::Instant::now()) } else { None };\n        let lend = lend & 1;\n"
+                + "        if lend == 0 {\n            let from = clock();\n" + copyIn + "            __rjc_jni_time(from, 0);\n        } else {\n" + pinAll
                 + "            if " + String.join(" || ", failed) + " {\n" + unpinned.replace("            if", "                if")
                         .replaceAll(", (true|false)\\); }", ", false); }")
                 + "                return 0;\n            }\n        }\n"
-                + "        let result = " + export.symbol() + "(" + String.join(", ", passed) + ");\n"
+                + "        let from = clock();\n        let result = " + export.symbol() + "(" + String.join(", ", passed) + ");\n        __rjc_jni_time(from, 1);\n"
                 // Nothing of JNI is called while arrays are held: the fault becomes an exception after.
                 + "        if lend == 0 {\n" + copyOut + "        } else {\n" + unpinned + "        }\n"
                 + "        " + (export.checked() ? "__rjc_jni_result(env, result)" : "result") + "\n    }\n}\n";
@@ -347,6 +366,7 @@ final class JniBoundary {
                 code.append("    return values;\n  }\n");
             }
         }
+        int meters = 0;
         for (var method : translation.bindings()) {
             if (method.signature() == NativeSignature.TWO_INTS) {
                 code.append("  private static native int n_").append(method.name()).append("(int a0, int a1);\n")
@@ -382,6 +402,7 @@ final class JniBoundary {
             if (RustRegionSource.hasSlices(method.scalar())) {
                 // A method of a native object has the address of the object before its own parameters.
                 int leading = parameters.size() - method.arguments().size();
+                String meter = "METERS[" + meters++ + "]";
                 var natives = new ArrayList<String>(List.of("long lend"));
                 var declared = new ArrayList<String>();
                 var passed = new ArrayList<String>();
@@ -420,8 +441,13 @@ final class JniBoundary {
                 code.append("  private static native long n_").append(method.name()).append("(").append(String.join(", ", natives)).append(");\n")
                         .append("  static ").append(returned).append(" call_").append(method.name()).append("(")
                         .append(String.join(", ", declared)).append(") {\n").append(checks)
-                        .append("    long bits = n_").append(method.name()).append("(").append(String.join(" && ", lengths))
-                        .append(" ? 1L : 0L, ").append(String.join(", ", passed)).append(");\n    ").append(finish).append("\n  }\n");
+                        .append("    long bits;\n    if (").append(String.join(" && ", lengths)).append(") bits = n_").append(method.name())
+                        .append("(1L, ").append(String.join(", ", passed)).append(");\n    else {\n      long elements = ")
+                        .append(slices.keySet().stream().map(index -> "(long) arg" + index + ".length").collect(Collectors.joining(" + ")))
+                        .append(";\n      boolean lend = ").append(meter).append(".lends(elements);\n      bits = n_").append(method.name())
+                        .append("(lend ? 3L : 2L, ").append(String.join(", ", passed)).append(");\n      if (!lend) ").append(meter)
+                        .append(".copied(elements, n_time(0L));\n      ").append(meter).append(".took(elements, n_time(1L));\n    }\n    ")
+                        .append(finish).append("\n  }\n");
                 continue;
             }
             boolean receiver = method.role().equals("method");
@@ -448,6 +474,9 @@ final class JniBoundary {
                         .append("  static void call_").append(close).append("(long handle) { n_").append(close).append("(handle); }\n");
             }
         }
+        // The library registers n_time where any of its functions takes an array, also an int[] or the bytes of a result.
+        if (exports(translation.bindings()).stream().anyMatch(Export::hasSlices)) code.append("  private static native long n_time(long a0);\n");
+        if (meters > 0) code.append(NativeJarPackager.meters(meters));
         return code.append("}\n").toString();
     }
 }
