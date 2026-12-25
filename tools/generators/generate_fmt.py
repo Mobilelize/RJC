@@ -246,11 +246,16 @@ import dev.rjc.runtime.Option;
  * <p>{UNSTABLE}
  */
 public final class FormattingOptions {{
+    /** Every value written makes options and copies them: without these, None was most of what formatting allocates (D-2026-12-25-03). */
+    private static final Option<Sign> NO_SIGN = Option.none();
+    private static final Option<Alignment> NO_ALIGNMENT = Option.none();
+    private static final Option<DebugAsHex> NO_DEBUGASHEX = Option.none();
     private boolean signAwareZeroPad, alternate;
-    private int fill = ' ', width = -1, precision = -1;        // -1: none
-    private Option<Sign> sign = Option.none();
-    private Option<Alignment> align = Option.none();
-    private Option<DebugAsHex> debugAsHex = Option.none();
+    private int fill = ' ';
+    int width = -1, precision = -1;                             // -1: none; Formatter reads them
+    private Option<Sign> sign = NO_SIGN;
+    private Option<Alignment> align = NO_ALIGNMENT;
+    private Option<DebugAsHex> debugAsHex = NO_DEBUGASHEX;
 
     public FormattingOptions() {{}}
 
@@ -266,8 +271,16 @@ SETTERS
     }}
 
     @Override public FormattingOptions clone() {{
-        return new FormattingOptions().signAwareZeroPad(signAwareZeroPad).alternate(alternate).fill(fill).width(getWidth()).precision(getPrecision())
-                .sign(sign).align(align).debugAsHex(debugAsHex);
+        FormattingOptions copy = new FormattingOptions();
+        copy.signAwareZeroPad = signAwareZeroPad;
+        copy.alternate = alternate;
+        copy.fill = fill;
+        copy.width = width;
+        copy.precision = precision;
+        copy.sign = sign;
+        copy.align = align;
+        copy.debugAsHex = debugAsHex;
+        return copy;
     }}
 
     private java.util.List<Object> all() {{
@@ -346,8 +359,8 @@ def classes(items):
     public Formatter(FmtWrite write, FormattingOptions options) {{
         buf = write;
         this.options = options.clone();
-        width = options.getWidth().unwrapOr(-1);
-        precision = options.getPrecision().unwrapOr(-1);
+        width = options.width;
+        precision = options.precision;
     }}
 
     /**

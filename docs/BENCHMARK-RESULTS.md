@@ -1,5 +1,29 @@
 # Exploratory benchmark results
 
+## One shared `None`: not kept (2026-12-25)
+
+RJC on the JVM. `Option.none()` made a new `None` each time; the trial gave the same one always. ns for each number, the median of three processes in turn, equal results.
+
+| Work | Java 25, new each time | Java 25, shared | Java 21, new each time | Java 21, shared |
+|---|---:|---:|---:|---:|
+| `count` after a filter, 10,000 | 2.43 | 2.94 | 2.06 | 3.20 |
+| `count`, 1,000,000 | 2.65 | 3.03 | 2.22 | 2.61 |
+| `evens`, 10,000 | 8.12 | 9.46 | 6.82 | 7.69 |
+| `chained`, 100 | 17.1 | 16.7 | 16.4 | 19.4 |
+| `format`, 1,000 characters | 12.6 | 12.1 | 15.3 | 14.5 |
+
+- **Negative result:** iterators that end in a plain loop got slower, most others stayed the same, formatting gained 3 to 5% (11% for a short text on Java 21). Probably HotSpot removes a `Some` that meets
+  a new `None` and not one that meets a constant; the compiled code was not read. A shared `None` allocates less and is still slower.
+- **Kept instead (D-2026-12-25-03):** formatting itself no longer makes them. `None` was 79% of what `format` allocated.
+
+| `format`, ns for each character | Java 25 before | after | Java 21 before | after |
+|---|---:|---:|---:|---:|
+| 30 characters | 9.26 | 8.13 | 24.2 | 15.1 |
+| 1,000 characters | 12.7 | 11.5 | 15.3 | 13.3 |
+| 100,000 characters | 12.8 | 11.9 | 15.5 | 14.4 |
+
+Raw output: `shared-none.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## Small blocks (2026-12-25)
 
 The kernels of collections, text, cells and files as native JARs on Java 25, with the heap of Windows and with RJC's lists of freed blocks (`small_blocks.rs`, D-2026-12-25-02). ns for each unit, the

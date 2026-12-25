@@ -22,7 +22,7 @@ Written by hand. What has been measured, and which claims still wait for a measu
 - [~] S19 m What S11 showed: the copy past 4,096 elements (done, D-2026-12-24-02 and -03); left: chains on the JVM are 6 to 200 times as slow as loops.
 - [x] S12 m Strings and text (`str` functions, `format!`) vs Java String and String.format. Done 2026-12-24 (D-2026-12-24-04).
 - [x] S20 m What S12 showed: the JVM bodies of `Str` are 5 to 15 times as slow as Java's String functions, splitting and parsing above all. Done 2026-12-24 (D-2026-12-24-05).
-- [ ] S21 s One shared `None` for `Option.none()`: a third of the allocation of `format`; measure `IteratorKernels` on the JVM before and after.
+- [x] S21 s One shared `None` for `Option.none()`: a third of the allocation of `format`; measure `IteratorKernels` on the JVM before and after. Tried and not kept: `count` 14 to 56% slower. Formatting avoids `None` itself (D-2026-12-25-03).
 - [x] S13 m Cells, Rc, Arc, locks, atomics vs Java equivalents. Done 2026-12-24 (D-2026-12-24-06). Left: cells and locks of primitive values, which box on the JVM.
 - [x] S14 m Files, streams, sockets: native code vs JVM I/O (expect the system call to dominate). Done 2026-12-25 (D-2026-12-25-01).
 - [ ] S15 l Whole programs: a realistic workload mixing JVM and native code (the end goal: Rust speed from Java).

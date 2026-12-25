@@ -333,6 +333,13 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-03 — `Option.none()` stays a new object; formatting makes none
+
+S21 asked for one shared `None`. Tried through the generator and measured ("One shared `None`" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): `count` 14 to 56% slower on Java 21 and 25, formatting 3 to 5% faster. Not kept.
+
+- **Do not try it again** for all of `Option` without a new measurement of `IteratorKernels`: less allocation is not the aim, and the new `None` of a loop is mostly removed by the JIT.
+- **Kept:** `FormattingOptions` has one `None` for each of its three optional fields and copies its fields directly; `Formatter` reads width and precision as numbers. `FormattingOptionsTest` checks the copy.
+
 ### D-2026-12-25-02 — Freed small blocks wait for the next allocation, on Windows
 
 S10, S12 and S14 each found the heap of Windows: 25 ns or more for a block that the program uses for 2.

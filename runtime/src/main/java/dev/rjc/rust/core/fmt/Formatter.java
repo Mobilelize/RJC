@@ -28,8 +28,8 @@ public final class Formatter implements FmtWrite {
     public Formatter(FmtWrite write, FormattingOptions options) {
         buf = write;
         this.options = options.clone();
-        width = options.getWidth().unwrapOr(-1);
-        precision = options.getPrecision().unwrapOr(-1);
+        width = options.width;
+        precision = options.precision;
     }
 
     /**

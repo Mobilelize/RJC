@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Formatting on the JVM without `None` objects (2026-12-25)
+
+`format` takes 7 to 12% less time on Java 25 and 7 to 38% less on Java 21. One shared `None` for all of `Option` was tried and made iterators slower. D-2026-12-25-03.
+
 ### Faster small blocks of native memory on Windows (2026-12-25)
 
 Each thread keeps the small blocks it freed: linked lists 4 to 6 times as fast, short texts and vectors 1.5 to 2.4, `lines()` 1.75. D-2026-12-25-02.
