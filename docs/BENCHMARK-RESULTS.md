@@ -1,5 +1,29 @@
 # Exploratory benchmark results
 
+## Small blocks (2026-12-25)
+
+The kernels of collections, text, cells and files as native JARs on Java 25, with the heap of Windows and with RJC's lists of freed blocks (`small_blocks.rs`, D-2026-12-25-02). ns for each unit, the
+median of three processes in turn, equal results.
+
+| Work | Windows' heap | Small blocks | |
+|---|---:|---:|---:|
+| `LinkedList`, 1,000,000 numbers | 26.6 | 4.6 | 5.8x |
+| `Vec` of 100 numbers, made and dropped | 2.91 | 1.26 | 2.3x |
+| `VecDeque`, 100 numbers | 3.41 | 2.04 | 1.7x |
+| build a text of 30 characters | 5.95 | 2.51 | 2.4x |
+| upper case, 30 characters | 4.89 | 2.71 | 1.8x |
+| format numbers, 1,000 characters | 6.49 | 4.30 | 1.5x |
+| read a line, `lines()` | 60.2 | 34.4 | 1.75x |
+
+- **All others are unchanged** (within what differs between processes): long texts and vectors, maps, cells, locks, atomics.
+- `lines()` against Java's `BufferedReader`, three processes: Java 25 26 to 28 ns, native 69 to 71 before and 34 to 37 now; Java 21 22 to 24, native 49 to 54 before and 27 to 28 now. **Still slower than Java**, by 1.2 to 1.3 times.
+- `BinaryHeap` with 10,000 numbers takes 19 or 23 ns from process to process, in both forms; six more processes of each showed no difference.
+- Four threads at once: `LinkedList` 28.3 to 7.4 ns for each number of one thread; one thread 27.3 to 6.7.
+- **Negative result:** the same allocator inside the library was up to 3 ns faster for each block, but LLVM no longer removed a `Box` nobody needs, and the allocation lost the name that guarantees look for.
+- Not measured: Linux and macOS, which keep the system allocator.
+
+Raw output: `small-blocks.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## Files and sockets (2026-12-25)
 
 [`IoKernels`](../benchmarks/current/demo/bench/IoKernels.java): a file of 50,000 lines (976 KiB) in the cache of the system, and a TCP connection with both ends in one thread. ns for

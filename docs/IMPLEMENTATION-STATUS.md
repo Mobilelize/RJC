@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Faster small blocks of native memory on Windows (2026-12-25)
+
+Each thread keeps the small blocks it freed: linked lists 4 to 6 times as fast, short texts and vectors 1.5 to 2.4, `lines()` 1.75. D-2026-12-25-02.
+
 ### Files and sockets measured; lines faster on the JVM (2026-12-25)
 
 Native code is as fast as Rust where the two can be compared; the system call decides most cases. `readLine` and `lines` read straight from the buffer on the JVM. D-2026-12-25-01.

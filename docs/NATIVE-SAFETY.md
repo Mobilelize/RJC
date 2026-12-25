@@ -99,4 +99,6 @@ value in range (`RustRegionSource.floatToInteger`, its proof in the comment ther
 D-2026-12-22-17; tested against `as` by the `FloatCasts` example). Support code and wrappers add their own, each with its
 reason beside it, among them the `realloc` of `__rjc_shrink_vec`
 (`tools/generators/generate_shrink.py`, D-2026-12-15-15). The allocator fixture has its own test-only
-`GlobalAlloc` delegation, with the original system pointer and layout.
+`GlobalAlloc` delegation, with the original system pointer and layout. On Windows a library has
+RJC's own `GlobalAlloc` (`rust/small_blocks.rs`, its reasons beside each block, D-2026-12-25-02): a freed
+small block is in the list of one thread only until that thread allocates it again.

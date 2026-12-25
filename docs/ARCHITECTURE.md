@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-02 — Freed small blocks wait for the next allocation, on Windows
+
+S10, S12 and S14 each found the heap of Windows: 25 ns or more for a block that the program uses for 2.
+
+- **`rust/small_blocks.rs`:** blocks up to 512 bytes, in 32 classes of 16 bytes. A thread keeps the ones it freed, at most 8 KiB of each class (256 KiB in all), and gives them back when it ends. No lock, no
+  atomic operation. Larger blocks, more than 16 bytes of alignment and large zeroed memory go to the system as before.
+- **A crate of its own** (`SmallBlocks`, an rlib beside each library, 0.4 s once per target). Inside the library LLVM inlined it: an allocation nobody needs stayed, and the check of guarantees could not see it by name.
+- **Only on Windows and from Rust 1.94.1.** `thread_local` in a global allocator is allowed when std keeps its list of destructors in memory of `System`; that was read in 1.94.1
+  (`std/src/sys/thread_local/destructors/list.rs`, `core/src/alloc/global.rs` "Re-entrance"). Older versions, which RJC still accepts, keep the system allocator.
+- **Not mimalloc:** a C library or a vendored crate for what 150 lines do here; RJC calls rustc without cargo.
+- **Checked:** `small_blocks_test.rs`: random blocks that keep their own bytes, ended by another thread; a thread-local that allocates after the lists are gone; 3,000 threads give their memory back. 8,200 threads of the JVM: the same growth with and without.
+- **Cost:** up to 256 KiB for each thread that frees native memory, for each library, until the thread ends.
+- **Measured:** "Small blocks" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md).
+
 ### D-2026-12-25-01 — Lines go straight from the buffer into the text on the JVM
 
 What S14 showed ("Files and sockets" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): native code is as fast as Rust and the system call decides most cases. The JVM classes lost time at lines.
@@ -342,7 +356,7 @@ What S14 showed ("Files and sockets" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md
 - **Short texts for native code and `Str.asBytes`:** the text is encoded and the bytes are searched for '?', the only byte that an unpaired surrogate leaves. Only a text with one is looked at char by char.
 - **Checked:** `ReadLineTest` compares both ways for 40,000 random inputs, wrong UTF-8 and buffers of 1 to 30 bytes included; `NativeTextTest`; the cases computed by rustc.
 - **Measured:** a line by `lines()` 43.5 to 34.7 ns, into one text 30.5 to 23.2 on Java 25.
-- **Left:** the memory of each line in native code (S18, small blocks), and the metadata of an open file on the JVM.
+- **Left:** the memory of each line in native code (D-2026-12-25-02), and the metadata of an open file on the JVM.
 
 ### D-2026-12-24-06 — Guards the JIT can remove, and atomic counts of `Arc` on the JVM
 

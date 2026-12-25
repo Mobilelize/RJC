@@ -205,7 +205,7 @@ public final class NativeJarPackager {
         Path root = Files.createDirectories(output.toAbsolutePath());
         Path work = Files.createTempDirectory(root, "work-");
         System.out.println("RJC generated build files: " + work);
-        String whole = translation.rust() + (jni ? JniBoundary.rust(translation.packageName(), binding, translation.bindings()) : "");
+        String whole = translation.rust() + (jni ? JniBoundary.rust(translation.packageName(), binding, translation.bindings()) : "") + SmallBlocks.USE;
         Path rust = Files.writeString(work.resolve("kernels.rs"), inModules(whole));
         if (rustc.isBlank()) {
             if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
@@ -253,6 +253,13 @@ public final class NativeJarPackager {
                     throw new IllegalArgumentException("RJC_CODEGEN_UNITS is a number from 1 to 999, not " + units);
                 }
                 command.addAll(List.of("-C", "codegen-units=" + units.strip()));
+            }
+            if (SmallBlocks.usedFor(target, toolchain)) {
+                Path allocatorSource = Files.writeString(targetDir.resolve("small_blocks.rs"), RustSources.text("small_blocks"));
+                Path allocator = targetDir.resolve("lib" + SmallBlocks.CRATE + ".rlib");
+                link(targetDir, "small-blocks", rustc, SmallBlocks.command(target, allocatorSource, allocator), Profile.NONE, allocator,
+                        allocatorSource, rustcVersion);
+                command.addAll(SmallBlocks.arguments(allocator));
             }
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
@@ -1108,7 +1115,7 @@ public final class NativeJarPackager {
      * rustc already made from the same source, the same arguments and the same compiler is copied
      * from there instead; the key is the SHA-256 of all three. Off unless the property is set.
      */
-    private static void link(Path logs, String rustc, List<String> command, Profile profile, Path library, Path rust, String rustcVersion)
+    private static void link(Path logs, String name, String rustc, List<String> command, Profile profile, Path library, Path rust, String rustcVersion)
             throws IOException, InterruptedException {
         var key = new ArrayList<>(command);
         key.addAll(profile.key());
@@ -1121,7 +1128,7 @@ public final class NativeJarPackager {
         }
         var arguments = new ArrayList<>(command);
         arguments.addAll(profile.arguments());
-        rustCommand(logs, "link", rustc, arguments.toArray(String[]::new));
+        rustCommand(logs, name, rustc, arguments.toArray(String[]::new));
         if (cached != null) store(cached, Files.readAllBytes(library));
     }
 
@@ -1133,7 +1140,7 @@ public final class NativeJarPackager {
         var key = new StringBuilder(rustcVersion).append('\n').append(Files.readString(content));
         for (String argument : command) {
             key.append('\n').append(argument.equals(output.toString()) ? "<library>"
-                    : argument.equals(source.toString()) ? "<source>" : argument);
+                    : argument.equals(source.toString()) ? "<source>" : SmallBlocks.key(argument));
         }
         return Path.of(directory).resolve(sha256(key.toString().getBytes(StandardCharsets.UTF_8)) + "-" + name);
     }
@@ -1193,7 +1200,7 @@ public final class NativeJarPackager {
         var links = new ArrayList<java.util.concurrent.FutureTask<Void>>();
         for (var build : builds) {
             links.add(started("rjc-link " + build.name(), () -> {
-                link(build.directory(), rustc, build.command(), build.profile(), build.library(), rust, rustcVersion);
+                link(build.directory(), "link", rustc, build.command(), build.profile(), build.library(), rust, rustcVersion);
                 return null;
             }));
         }

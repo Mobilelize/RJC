@@ -31,14 +31,31 @@ class RustSourcesTest {
 
     /** The helpers, the statuses and the result as the compiler writes them, then helpers_test.rs, under rustc --test. */
     @Test void theHelpersPassTheirRustTests() throws Exception {
+        rustTests("helpers", "#![allow(dead_code, non_camel_case_types)]\n" + RustRegionSource.FAULTS + RustRegionSource.TEXT + RustRegionSource.VIEW
+                + RustRegionSource.ARRAYS + RustRegionSource.CLEAR_UPPER + RustSources.text("format_count"));
+    }
+
+    /** The allocator, which is also that of the test program; checked as a debug build. */
+    @Test void theAllocatorPassesItsRustTests() throws Exception {
+        rustTests("small_blocks", RustSources.text("small_blocks"));
+    }
+
+    /** From the version whose std was read, and on Windows only. */
+    @Test void theAllocatorIsUsedWhereItWasChecked() {
+        var windows = dev.rjc.runtime.bridge.NativeTarget.WINDOWS_X64;
+        assertTrue(SmallBlocks.usedFor(windows, new RustToolchain.Version("1.94.1", "")));
+        assertTrue(SmallBlocks.usedFor(windows, new RustToolchain.Version("1.100.0", "")));
+        assertTrue(!SmallBlocks.usedFor(windows, new RustToolchain.Version("1.94.0", "")));
+        assertTrue(!SmallBlocks.usedFor(dev.rjc.runtime.bridge.NativeTarget.LINUX_X64, new RustToolchain.Version("1.94.1", "")));
+    }
+
+    private void rustTests(String name, String code) throws Exception {
         String tests;
-        try (var in = RustSourcesTest.class.getResourceAsStream("rust/helpers_test.rs")) {
+        try (var in = RustSourcesTest.class.getResourceAsStream("rust/" + name + "_test.rs")) {
             tests = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
-        String source = "#![allow(dead_code, non_camel_case_types)]\n" + RustRegionSource.FAULTS + RustRegionSource.TEXT + RustRegionSource.VIEW
-                + RustRegionSource.ARRAYS + RustRegionSource.CLEAR_UPPER + RustSources.text("format_count") + tests;
-        Path file = Files.writeString(directory.resolve("helpers.rs"), source);
-        Path binary = directory.resolve("helpers" + (System.getProperty("os.name").startsWith("Windows") ? ".exe" : ""));
+        Path file = Files.writeString(directory.resolve(name + ".rs"), code + tests);
+        Path binary = directory.resolve(name + (System.getProperty("os.name").startsWith("Windows") ? ".exe" : ""));
         var compiled = run(List.of(tool("rustc"), "--edition", "2021", "--test", "-D", "warnings", "-o", binary.toString(), file.toString()));
         assertEquals(0, compiled.status, compiled.output);
         var tested = run(List.of(binary.toString(), "--test-threads=1"));
@@ -52,7 +69,7 @@ class RustSourcesTest {
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.exists(Path.of(clippy)), "no clippy-driver beside rustc");
         String source = "#![allow(dead_code)]\n" + RustRegionSource.FAULTS + RustRegionSource.TEXT + RustRegionSource.VIEW + RustRegionSource.ARRAYS
                 + RustRegionSource.CLEAR_UPPER + RustSources.text("format_count") + RustSources.text("jni_env") + RustSources.text("jni_result")
-                + RustSources.text("jni_pin");
+                + RustSources.text("jni_pin") + RustSources.text("small_blocks");
         Path file = Files.writeString(directory.resolve("fixed.rs"), source);
         var linted = run(List.of(clippy, "--edition", "2021", "--crate-type", "lib", "--emit=metadata", "-D", "warnings",
                 "-o", directory.resolve("fixed.rmeta").toString(), file.toString()));

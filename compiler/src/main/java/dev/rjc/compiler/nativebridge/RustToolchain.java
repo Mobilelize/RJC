@@ -32,7 +32,7 @@ final class RustToolchain {
         return new Version(release, commit);
     }
 
-    private static int compare(String left, String right) {
+    static int compare(String left, String right) {
         String[] a = left.split("\\.");
         String[] b = right.split("\\.");
         for (int i = 0; i < 3; i++) {
