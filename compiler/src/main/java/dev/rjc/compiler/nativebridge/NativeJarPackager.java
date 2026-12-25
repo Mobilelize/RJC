@@ -562,9 +562,8 @@ public final class NativeJarPackager {
             declared.add(method.javaTypes().get(index) + " arg" + index);
             passed.add(toBits((Primitive) parameters.get(index), "arg" + index));
         }
-        String type = constructor ? "long" : method.scalar().result() instanceof Primitive primitive ? primitive.javaType : "void";
-        String result = constructor ? "return bits;" : method.scalar().result() instanceof Primitive primitive
-                ? "return " + fromBits(primitive) + ";" : "";
+        String type = constructor ? "long" : RustRegionSource.javaResult(method.scalar());
+        String result = constructor ? "return bits;" : type.equals("void") ? "" : "return " + resultFromBits(method.scalar()) + ";";
         String invoke = "handle_" + name + ".invokeExact(" + String.join(", ", passed) + ")";
         code.append("  static ").append(type).append(" call_").append(name).append("(").append(String.join(", ", declared)).append(") {\n")
                 .append(checked ? "    try (var scratch = " + dev.rjc.runtime.bridge.NativeSlices.class.getCanonicalName() + ".scratch(16L)) {\n"

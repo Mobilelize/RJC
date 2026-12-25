@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-05 — A native object gives text and arrays to Java; a whole program measured
+
+S15: "A whole program" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md). Writing it showed what such a program needs.
+
+- **New:** a public method of a `NativeObject` returns a `String` or an array of primitives, as static methods do (the value waits in the thread's slot until the binding takes it). Both bindings, Java 8 to 25.
+  Native code itself does not call such a method: it calls a private one that returns the `RustString` or `Vec`.
+- **Checked:** `Particles` (text with and without arguments, not ASCII, empty array, panic, null) against plain Java on every release; refusals in `NativeJarPackagingTest`.
+- **Found, left** (each stops the build, none gives a wrong result):
+  - `values.asMutSlice().set(i, values.asSlice().index(i) + x)` needs a local for the new value;
+  - `text.pushStr(Fmt.format(...).asStr())` needs a local for the formatted text;
+  - Java's `for (x : iterator)` does not go over Rust's iterators; a loop with `next()` does;
+  - the constructor of a native object takes primitives only, so settings come by a method.
+- **Next:** the time a native JAR takes to start (S16), which decides for short programs.
+
 ### D-2026-12-25-04 — Hash maps and sets of integers have primitive keys on the JVM
 
 The classes `HashMapI32`, `HashSetU8` and so on had a `java.util.HashMap` inside: an object for each key and each lookup, and `get` and `insert` looked twice.

@@ -1,0 +1,53 @@
+# OrdersApp and orders.rs, 400,000 orders. Java, form (java: plain Java), lines, ns per line (median of 15 after 4 s), hash of the report. native: packaged JAR; jvm: RJC on the JVM.
+## round 1
+25 java 400000 246.2 -1230132647
+21 java 400000 266.7 -1230132647
+jvm25 file 400000 335.2 -1230132647
+native25 file 400000 95.3 -1230132647
+native21 file 400000 101.1 -1230132647
+jvm25 chunk 400000 338.8 -1230132647
+native25 chunk 400000 131.7 -1230132647
+native21 chunk 400000 130.7 -1230132647
+jvm25 line 400000 294.9 -1230132647
+native25 line 400000 129.5 -1230132647
+native21 line 400000 164.6 -1230132647
+- rust 400000 91.9 -1230132647
+## round 2
+25 java 400000 282.8 -1230132647
+21 java 400000 315.2 -1230132647
+jvm25 file 400000 356.2 -1230132647
+native25 file 400000 94.4 -1230132647
+native21 file 400000 95.7 -1230132647
+jvm25 chunk 400000 370.1 -1230132647
+native25 chunk 400000 130.0 -1230132647
+native21 chunk 400000 133.7 -1230132647
+jvm25 line 400000 310.5 -1230132647
+native25 line 400000 138.8 -1230132647
+native21 line 400000 149.6 -1230132647
+- rust 400000 88.0 -1230132647
+## round 3
+25 java 400000 273.3 -1230132647
+21 java 400000 284.7 -1230132647
+jvm25 file 400000 339.9 -1230132647
+native25 file 400000 111.3 -1230132647
+native21 file 400000 97.1 -1230132647
+jvm25 chunk 400000 349.4 -1230132647
+native25 chunk 400000 128.2 -1230132647
+native21 chunk 400000 130.4 -1230132647
+jvm25 line 400000 274.4 -1230132647
+native25 line 400000 131.4 -1230132647
+native21 line 400000 141.8 -1230132647
+- rust 400000 80.7 -1230132647
+# Whole processes, median and range; small: 1,000 orders (9 runs), big: 400,000 (7 runs)
+small java 25         78 ms   74..81
+small java 21        122 ms   100..133
+small native 25      207 ms   196..213
+small native 21      232 ms   212..246
+small jvm 25         120 ms   113..129
+small rust             7 ms   6..9
+big   java 25        255 ms   250..261
+big   java 21        312 ms   302..329
+big   native 25      244 ms   237..253
+big   native 21      275 ms   262..289
+big   jvm 25         377 ms   365..396
+big   rust            41 ms   38..45

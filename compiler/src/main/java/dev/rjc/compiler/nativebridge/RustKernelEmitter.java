@@ -805,6 +805,11 @@ public final class RustKernelEmitter {
                 && type.getQualifiedName().contentEquals("java.lang.String");
     }
 
+    /** Whether the value a method returns waits in the thread's slot for Java: a String or an array of primitives. */
+    private static boolean handedResult(ExecutableElement symbol) {
+        return textResult(symbol) || symbol.getReturnType() instanceof ArrayType array && Primitive.from(array.getComponentType().getKind()) != null;
+    }
+
     private static boolean asciiIdentifier(String name) {
         return name.matches("[A-Za-z_][A-Za-z_0-9]*");
     }
@@ -1804,12 +1809,13 @@ public final class RustKernelEmitter {
                     || !method.getThrows().isEmpty() || method.getBody() == null || symbol.isVarArgs()
                     || !constructor && !asciiIdentifier(method.getName().toString())
                     || !constructor && returned.getKind() != TypeKind.VOID && Primitive.from(returned.getKind()) == null
-                            && recordResult(returned) == null && (exported || ownResult(returned) == null)
+                            && recordResult(returned) == null && (exported ? !handedResult(symbol) : ownResult(returned) == null)
                     || symbol.getParameters().stream().anyMatch(parameter -> Primitive.from(parameter.asType().getKind()) == null
                             && (constructor || objectReference(parameter.asType()) == null && carriedType(parameter.asType()) == null
                                     && RustRegionSource.SliceParameter.of(valueType(parameter.asType())) == null))) {
                 throw unsupported(method, "a method of a native object takes primitives, native objects, shared arrays and views, "
-                        + "records, and slices of primitives; its constructor primitives; a method returns a primitive, a record or nothing, a private one also a Rust library value that it made");
+                        + "records, and slices of primitives; its constructor primitives; a public method returns a primitive, a String, an array of primitives, a record or nothing, "
+                        + "a private one a Rust library value that it made instead of a String or an array");
             }
             boolean slices = symbol.getParameters().stream()
                     .anyMatch(parameter -> RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null);
@@ -1827,6 +1833,8 @@ public final class RustKernelEmitter {
                         : carriedType(parameter.asType()) != null ? carriedType(parameter.asType()) : valueType(parameter.asType())));
             }
             Type result = constructor || returned.getKind() == TypeKind.VOID ? UNIT
+                    : exported && textResult(symbol) ? RustRegionSource.TEXT_RESULT
+                    : exported && handedResult(symbol) ? helperType(returned, false)
                     : returned.getKind().isPrimitive() ? Primitive.from(returned.getKind()) : recordResult(returned) != null ? recordResult(returned) : ownResult(returned);
             if (slices && result instanceof ValueRecord) {
                 throw unsupported(method, "a method of a native object that takes a slice (such as SliceI32) returns no record: "
@@ -2881,6 +2889,10 @@ public final class RustKernelEmitter {
                     }
                     arguments.add(value);
                     parameters.add(value.type());
+                }
+                if (handedResult(target)) {
+                    throw unsupported(call, "a method of a native object that returns a String or an array gives it to Java: "
+                            + "native code calls a private method that returns the RustString or Vec itself");
                 }
                 var returned = target.getReturnType().getKind();
                 Type result = returned == TypeKind.VOID ? UNIT : returned.isPrimitive() ? Primitive.from(returned)

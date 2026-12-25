@@ -25,7 +25,7 @@ Written by hand. What has been measured, and which claims still wait for a measu
 - [x] S21 s One shared `None` for `Option.none()`: a third of the allocation of `format`; measure `IteratorKernels` on the JVM before and after. Tried and not kept: `count` 14 to 56% slower. Formatting avoids `None` itself (D-2026-12-25-03).
 - [x] S13 m Cells, Rc, Arc, locks, atomics vs Java equivalents. Done 2026-12-24 (D-2026-12-24-06). Left: cells and locks of primitive values, which box on the JVM.
 - [x] S14 m Files, streams, sockets: native code vs JVM I/O (expect the system call to dominate). Done 2026-12-25 (D-2026-12-25-01).
-- [ ] S15 l Whole programs: a realistic workload mixing JVM and native code (the end goal: Rust speed from Java).
+- [x] S15 l Whole programs: a realistic workload mixing JVM and native code (the end goal: Rust speed from Java). Done 2026-12-25 (D-2026-12-25-05): warm a third of Java's time; starting costs 130 ms.
 - [ ] S16 m Startup cost of a native JAR (extraction, SHA-256, loading); `-Drjc.native.profileStartup=true` gives the phases.
 - [ ] S17 m Equivalent handwritten Rust beside each RJC kernel, to see what the translation loses.
 

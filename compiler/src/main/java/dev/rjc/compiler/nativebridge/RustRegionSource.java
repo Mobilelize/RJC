@@ -463,7 +463,7 @@ final class RustRegionSource {
             }
         }
         String call = target + "(" + String.join(", ", passed) + ")";
-        String value = signature.result() instanceof Primitive primitive ? toBits(primitive, "value") : "{ let () = value; 0 }";
+        String value = resultBits(signature, "value");
         boolean checked = abi == NativeSignature.CHECKED_SCALAR;
         var code = new StringBuilder("\n");
         if (constructor) {

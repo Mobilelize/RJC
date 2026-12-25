@@ -450,6 +450,13 @@ class NativeJarPackagingTest {
                 "a method of a native object takes primitives, native objects, shared arrays");
         cases.put("private long total; public Box(int x) { total = x; } public VecI32 get() { return new VecI32(); }",
                 "a method of a native object takes primitives, native objects, shared arrays");
+        // A String or an array goes to Java, so native code has another way to it.
+        cases.put("private long total; public Box(int x) { total = x; } public String name() { return \"n\"; } public long get() { return name().length(); }",
+                "a method of a native object that returns a String or an array gives it to Java");
+        cases.put("private long total; public Box(int x) { total = x; } public long[] all() { return new long[3]; } public long get() { return all().length; }",
+                "an array has one local in native code");
+        cases.put("private long total; public Box(int x) { total = x; } public String[] all() { return new String[3]; }",
+                "a method of a native object takes primitives, native objects, shared arrays");
         // Another object's fields are places behind the reference that holds it; a Vec in one is used through its methods.
         cases.put("private VecI32 values; public Box(int x) { values = new VecI32(); } public long peek(Box other) { return other.values.len(); }",
                 "a field of another native object that holds a Rust value or an object is used through the methods");

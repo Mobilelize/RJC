@@ -3,6 +3,7 @@ package demo.nativejar;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.primitive.slice.SliceF64;
 import dev.rjc.rust.primitive.slice.SliceMutF64;
+import java.util.Arrays;
 
 /** Prints what a Particles object does over several calls; the test compares a plain Java run with the native run. */
 public final class ParticlesApp {
@@ -110,7 +111,25 @@ public final class ParticlesApp {
             first.step(2.0);
             text.append(first.at(1)).append(' ').append(second.at(1)).append(' ').append(second.steps()).append('\n');
         }
-        System.out.print(text);
+        // Text and arrays from an object; the euro sign as an escape, whatever the console's charset.
+        try (var particles = new Particles(3, 1.5); var empty = new Particles(0, 1.0)) {
+            text.append(particles.describe("cloud \u00e9\ud83d\ude00", 2)).append('|').append(particles.state()).append('|');
+            particles.step(1.0);
+            text.append(particles.state()).append('|').append(particles.describe("", 0)).append('|')
+                    .append(Arrays.toString(particles.energies(2.0))).append('|').append(empty.energies(1.0).length).append('|');
+            try {
+                text.append(empty.describe("none", 1));
+            } catch (Panic panic) {
+                text.append("panic");
+            }
+            try {
+                text.append(particles.describe(null, 1));
+            } catch (NullPointerException missing) {
+                text.append(" null");
+            }
+            text.append(' ').append(particles.count()).append('\n');
+        }
+        text.chars().forEach(unit -> System.out.print(unit < 128 ? String.valueOf((char) unit) : "\\" + Integer.toHexString(unit)));
     }
 
     private static String guard(Particles particles, long index) {

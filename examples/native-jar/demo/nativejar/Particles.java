@@ -1,7 +1,9 @@
 package demo.nativejar;
 
 import dev.rjc.runtime.NativeObject;
+import dev.rjc.rust.alloc.string.RustString;
 import dev.rjc.rust.alloc.vec.VecF64;
+import dev.rjc.rust.core.fmt.Fmt;
 import dev.rjc.rust.primitive.slice.SliceF64;
 import dev.rjc.rust.primitive.slice.SliceMutF64;
 
@@ -95,6 +97,27 @@ public final class Particles implements NativeObject {
     /** Rust panics when the index is outside the vector. */
     public double at(long index) {
         return positions.asSlice().index(index);
+    }
+
+    /** Text goes in and out as with a static method. */
+    public String describe(String name, int decimals) {
+        RustString text = new RustString();
+        text.pushStr(name);
+        RustString numbers = Fmt.format(": {} particles, {} steps, first {:.*}", positions.len(), steps, decimals, positions.asSlice().index(0));
+        text.pushStr(numbers.asStr());
+        return text.asStr();
+    }
+
+    /** The same without an argument, and with a text that native code does not make. */
+    public String state() {
+        return steps == 0 ? "still" : "moving \u20ac";
+    }
+
+    /** An array that the method made goes to Java. */
+    public double[] energies(double factor) {
+        double[] made = new double[(int) velocities.len()];
+        for (int index = 0; index < made.length; index++) made[index] = velocities.asSlice().index(index) * factor;
+        return made;
     }
 
     public long count() {

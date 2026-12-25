@@ -436,6 +436,9 @@ JVMs. `Math.random()` is refused: pass the number in.
 record is a struct whose values Java and Rust both read directly. Any other class with fields in
 the native scope fails the build, and classes outside the scope stay on the JVM.
 
+A public method may take a `String` and return a `String` or an array of primitives; see `describe` and
+`energies` of [`Particles`](../examples/native-jar/demo/nativejar/Particles.java).
+
 A method of a `NativeObject` class takes shared arrays, views and records too, so an object can keep
 its settings in Rust and work on the game's data in place:
 

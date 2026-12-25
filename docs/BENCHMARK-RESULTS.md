@@ -1,5 +1,32 @@
 # Exploratory benchmark results
 
+## A whole program (2026-12-25)
+
+[`OrdersApp`](../benchmarks/current/demo/bench/OrdersApp.java): a Java program with settings and a price rule of its own, and a native object ([`Orders`](../benchmarks/current/demo/bench/Orders.java)) that
+reads 400,000 orders (6.3 MiB of CSV), adds them for each of 50,000 customers and 200 products and writes a report. Plain Java and [Rust](../benchmarks/current/demo/bench/orders.rs) do the same; all reports are equal.
+ns for each order in a warm process, the median of three processes:
+
+| Who reads the file | Java 25 | Java 21 | RJC on the JVM, Java 25 | Native, Java 25 | Native, Java 21 | Rust |
+|---|---:|---:|---:|---:|---:|---:|
+| the program itself | 273 | 285 | | | | 88 |
+| the native object | | | 340 | 95 | 97 | |
+| Java, 1,000 lines for each call | | | 349 | 130 | 131 | |
+| Java, one call for each line | | | 295 | 131 | 150 | |
+
+From the start of the process to its end, ms, the median:
+
+| Orders | Java 25 | Java 21 | Native, Java 25 | Native, Java 21 | RJC on the JVM, Java 25 | Rust |
+|---|---:|---:|---:|---:|---:|---:|
+| 1,000 | 78 | 122 | 207 | 232 | 120 | 7 |
+| 400,000 | 255 | 312 | 244 | 275 | 377 | 41 |
+
+- **Warm, the native object takes a third of Java's time and 8 to 10% more than Rust.** Even one call for each line is twice as fast as Java.
+- **Negative result: as a whole process it gains nothing at 400,000 orders and costs 130 ms at 1,000.** Those go into unpacking, checking and loading the library (S16).
+- **Negative result:** RJC on the JVM takes 1.1 to 1.3 times as long as plain Java.
+- The plain Java is ordinary code (`readLine`, `HashMap.merge`), not tuned; a hand-tuned one would come closer.
+
+Raw output: `orders.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## Maps and sets of integers on the JVM (2026-12-25)
 
 [`KeyMaps`](../benchmarks/current/demo/bench/KeyMaps.java): `HashMapI32`, `HashMapI64` and `HashSetI32` over `java.util.HashMap` ("Before") and over a table with primitive keys ("Now", D-2026-12-25-04), beside

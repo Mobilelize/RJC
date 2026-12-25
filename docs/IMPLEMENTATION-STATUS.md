@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### A whole program measured; native objects return text and arrays (2026-12-25)
+
+Warm, a program with a native object takes a third of Java's time, close to Rust. As a short process it loses 130 ms to starting. D-2026-12-25-05.
+
 ### Hash maps and sets of integers without boxed keys on the JVM (2026-12-25)
 
 Lookups that find their key 2.5 to 4 times as fast as before, all lookups faster than `java.util.HashMap`; large maps built in half the time. D-2026-12-25-04.
