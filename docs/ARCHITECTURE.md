@@ -333,6 +333,14 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-07 — The translation measured against handwritten Rust
+
+S17: "What the translation loses" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md). On 47 number kernels the Rust that RJC makes takes 3 to 7% longer than Rust written by hand, in the mean. No change to the compiler followed.
+
+- **`sortBy` keeps its copy.** It costs part of the 16 to 23% and holds the documented rule that a failed comparison leaves the array as it was. `sortByKey` is the faster form.
+- **Method:** both forms in one program on the same memory. With a copy for each form, the place of the copy alone made up to a factor of two.
+- **Not covered:** the kernels of the other families have their handwritten Rust in `collections.rs`, `iterators.rs`, `text.rs`, `share.rs`, `io.rs` and `orders.rs`, timed through the JVM.
+
 ### D-2026-12-25-06 — The start of a native JAR
 
 S16: "The start of a native JAR" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md).

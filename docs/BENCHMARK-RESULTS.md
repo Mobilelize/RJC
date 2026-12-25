@@ -1,5 +1,36 @@
 # Exploratory benchmark results
 
+## What the translation loses (2026-12-25)
+
+[`kernels.rs`](../benchmarks/current/demo/bench/kernels.rs) holds the Rust that RJC makes from 47 number kernels and the same kernels written by hand, in one program with the same flags. No JVM and no boundary take part.
+All results are equal. Time of RJC divided by the time of the handwritten form:
+
+| | x86-64-v3, 4,096 elements | x86-64-v3, 100,000 | baseline library, 4,096 |
+|---|---:|---:|---:|
+| Mean (geometric) | 1.04 | 1.03 | 1.07 |
+| Kernels at 1.05 or less | 38 of 47 | 35 | 35 |
+| Kernels at 1.10 or less | 41 of 47 | 40 | 39 |
+
+The kernels above 1.10 on x86-64-v3 with 4,096 elements, ns for each element:
+
+| Kernel | RJC | By hand | Ratio | Why |
+|---|---:|---:|---:|---|
+| `fullStore` | 0.68 | 0.45 | 1.48 | one loop over 16 columns; by hand one loop for each column |
+| `moveRows` | 0.63 | 0.49 | 1.27 | the Java source writes the whole record, by hand three fields; 1.03 with 100,000 |
+| `compareParticles` | 16.4 | 13.0 | 1.23 | `sortBy` sorts a copy, so that a failed comparison changes nothing, and `Float.compare` treats every NaN alike; without both 1.00. `sortByKey` takes 12.1 |
+| `stepSlice` | 0.070 | 0.058 | 1.22 | probably the checks of `i` and `i + 1`; by hand `chunks_exact` has none |
+| `oneStore` | 0.039 | 0.033 | 1.18 | 1.00 with 100,000 |
+| `fullColumns` | 0.51 | 0.44 | 1.15 | as `fullStore` |
+
+- **Baseline library:** `minMax` 2.2 (Java's rules for NaN and -0) and `dotInt` 1.7 (an `int` counter, see `@SameLength`).
+- **The shape of a loop counts for more than the translation:** written by hand as one loop over 16 columns, `fullColumns` takes 3.6 ns, seven times as long as RJC's.
+- **The place of columns counts most:** columns that start at the same offset of a memory page make `fullColumns` up to 17 times as slow (8.0 against 0.48 ns). `SharedColumns` moves each by 320 bytes, within the best range (128 to 512).
+  Separate arrays of one size, as `SharedArray` or Rust's `Vec` give them, do not.
+- **`overflow-checks=on`** makes Rust's own `sum()` and `count()` over a comparison 3 to 9 times as slow, since LLVM does not vectorize a checked addition. The handwritten forms use `wrapping_add`.
+- One machine, one run of `rustc`; the fastest loops move by 10% with the place of code and data.
+
+Raw output: `kernels-rust.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## The start of a native JAR (2026-12-25)
 
 The program of the next section with 1,000 orders, from the start of the process to its end, ms, the median:

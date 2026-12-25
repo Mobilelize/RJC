@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### The translation costs 3 to 7% against handwritten Rust (2026-12-25)
+
+47 number kernels, side by side in one Rust program; 41 of them within 10%. D-2026-12-25-07.
+
 ### A native JAR starts faster and leaves nothing new behind (2026-12-25)
 
 Windows keeps one checked copy of each library instead of one for each run. A short program starts 50 to 150 ms earlier. D-2026-12-25-06.
