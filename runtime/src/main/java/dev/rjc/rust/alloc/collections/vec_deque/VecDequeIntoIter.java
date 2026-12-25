@@ -79,6 +79,11 @@ public final class VecDequeIntoIter<T> implements DoubleEndedIterator<T, VecDequ
         return ends.order();
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super T> step) {
+        return ends.each(step);
+    }
+
     /**
      * The collection Rust's iterator is made of, which Rust's {@code from_iter} takes back as it
      * stands; null if the iterator was made over ends alone. Not a Rust function.

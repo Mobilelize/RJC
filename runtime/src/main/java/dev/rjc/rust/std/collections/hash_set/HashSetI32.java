@@ -12,6 +12,7 @@ import dev.rjc.rust.std.hash.RandomState;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.KeyKind;
 import dev.rjc.runtime.support.hash.IntegerSet;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
@@ -30,7 +31,7 @@ import java.util.function.Predicate;
 @Rust(value = "std::collections::HashSet", instance = "HashSet<i32>", part = "HashSet<i32>",
       missing = {"#hasher: the hasher is no part of the Java type, and only native code hashes with it"})
 public final class HashSetI32 implements IntoIterator<Integer, HashSetIntoIter<Integer>>, dev.rjc.runtime.support.RustEq<HashSetI32> {
-    private IntegerSet<Integer> set = new IntegerSet<>(key -> (int) key);
+    private IntegerSet<Integer> set = new IntegerSet<>(KeyKind.INT);
     /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */
     private static final int MIN_CAPACITY = HashTables.minCapacity(4);
 

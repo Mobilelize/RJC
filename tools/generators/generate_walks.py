@@ -304,6 +304,7 @@ def iterator_class(walk, items):
         return {order};
     }}
 """)
+    methods.append(generate_iter.each_method(item, "return ends.each(step);").lstrip("\n"))
     wrapped = walk.path in WRAPPED
     if wrapped:
         methods.append("""    /**

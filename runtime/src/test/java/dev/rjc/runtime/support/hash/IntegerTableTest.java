@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.rjc.runtime.support.KeyKind;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,8 +29,8 @@ class IntegerTableTest {
     @Test void theSameAsJavasForRandomSteps() {
         var random = new Random(18);
         for (int round = 0; round < 1500; round++) {
-            var map = new IntegerMap<Long, Integer>(key -> key);
-            var set = new IntegerSet<Long>(key -> key);
+            var map = new IntegerMap<Long, Integer>(KeyKind.LONG);
+            var set = new IntegerSet<Long>(KeyKind.LONG);
             var expected = new HashMap<Long, Integer>();
             int kind = round % 6, steps = 1 + random.nextInt(400), removing = 1 + random.nextInt(6);
             for (int step = 0; step < steps; step++) {
@@ -83,7 +84,7 @@ class IntegerTableTest {
     }
 
     @Test void anEntryStaysWithItsKey() {
-        var map = new IntegerMap<Integer, String>(key -> (int) key);
+        var map = new IntegerMap<Integer, String>(KeyKind.INT);
         map.put(0, "zero");
         map.put(5, "five");
         var held = new HashMap<Integer, Map.Entry<Integer, String>>();
@@ -100,8 +101,8 @@ class IntegerTableTest {
     }
 
     @Test void aCharIsAKeyToo() {
-        var map = new IntegerMap<Character, String>(key -> (char) key);
-        var set = new IntegerSet<Character>(key -> (char) key);
+        var map = new IntegerMap<Character, String>(KeyKind.CHAR);
+        var set = new IntegerSet<Character>(KeyKind.CHAR);
         map.put((char) 65535, "last");
         map.put(Character.valueOf('a'), "a");
         set.add(Character.valueOf('a'));
@@ -112,7 +113,7 @@ class IntegerTableTest {
     }
 
     @Test void aChangeWhileGoingThroughIsFound() {
-        var set = new IntegerSet<Integer>(key -> (int) key);
+        var set = new IntegerSet<Integer>(KeyKind.INT);
         assertThrows(NoSuchElementException.class, () -> set.iterator().next());
         set.add(1);
         set.add(2);
@@ -127,7 +128,7 @@ class IntegerTableTest {
     @Test void keysChosenToCollideDoNotStopIt() {
         long inverse = 0x9E3779B97F4A7C15L;
         for (int round = 0; round < 6; round++) inverse *= 2 - 0x9E3779B97F4A7C15L * inverse;
-        var set = new IntegerSet<Long>(key -> key);
+        var set = new IntegerSet<Long>(KeyKind.LONG);
         assertTimeout(set, inverse);
         assertEquals(100_000, set.size());
     }

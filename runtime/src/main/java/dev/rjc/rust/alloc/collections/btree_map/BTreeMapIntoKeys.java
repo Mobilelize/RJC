@@ -70,4 +70,9 @@ public final class BTreeMapIntoKeys<K, V> implements DoubleEndedIterator<K, BTre
     @Override public ItemOrder itemOrder() {
         return ends.order();
     }
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super K> step) {
+        return ends.each(step);
+    }
 }

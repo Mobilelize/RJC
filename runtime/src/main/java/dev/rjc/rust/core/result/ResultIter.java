@@ -71,6 +71,11 @@ public final class ResultIter<T> implements DoubleEndedIterator<T, ResultIter<T>
         return ends.order();
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super T> step) {
+        return ends.each(step);
+    }
+
     /**
      * {@code core::clone::Clone::clone} for {@code core::result::Iter}: both go on from the same place.
      */

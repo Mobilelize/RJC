@@ -42,15 +42,6 @@ final class KeyTable {
         run = other.run;
     }
 
-    /** An element of a class with primitive keys: u16 is Java's char, whose class is no Number. */
-    static boolean isKey(Object key) {
-        return key instanceof Number || key instanceof Character;
-    }
-
-    static long number(Object key) {
-        return key instanceof Character ? (Character) key : ((Number) key).longValue();
-    }
-
     /** The low bits, not the high ones: keys read in the order of one table then spread evenly in a smaller one. */
     private int home(long key) {
         long mixed = (key ^ key >>> 32) * multiplier;

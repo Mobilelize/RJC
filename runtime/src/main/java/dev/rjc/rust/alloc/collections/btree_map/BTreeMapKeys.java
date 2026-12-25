@@ -71,6 +71,11 @@ public final class BTreeMapKeys<K, V> implements DoubleEndedIterator<K, BTreeMap
         return ends.order();
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super K> step) {
+        return ends.each(step);
+    }
+
     /**
      * {@code core::clone::Clone::clone} for {@code alloc::collections::btree_map::Keys}: both go on from the same place.
      */

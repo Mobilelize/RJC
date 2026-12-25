@@ -49,4 +49,9 @@ public final class HashMapIntoValues<K, V> implements Iterator<V, HashMapIntoVal
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return SizeHint.exact(ends.remaining());
     }
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super V> step) {
+        return ends.each(step);
+    }
 }

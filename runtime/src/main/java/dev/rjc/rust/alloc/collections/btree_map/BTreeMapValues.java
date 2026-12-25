@@ -66,6 +66,11 @@ public final class BTreeMapValues<K, V> implements DoubleEndedIterator<V, BTreeM
         return true;
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super V> step) {
+        return ends.each(step);
+    }
+
     /**
      * {@code core::clone::Clone::clone} for {@code alloc::collections::btree_map::Values}: both go on from the same place.
      */

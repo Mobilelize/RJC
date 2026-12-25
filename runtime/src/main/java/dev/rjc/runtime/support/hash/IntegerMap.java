@@ -1,5 +1,6 @@
 package dev.rjc.runtime.support.hash;
 
+import dev.rjc.runtime.support.KeyKind;
 import java.util.AbstractCollection;
 import java.util.AbstractMap;
 import java.util.AbstractSet;
@@ -8,32 +9,30 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.LongFunction;
 import java.util.function.UnaryOperator;
 
 /** A map from one integer type, without objects for its keys. The methods that take a primitive key are the fast ones. */
 public final class IntegerMap<K, V> extends AbstractMap<K, V> {
     private final KeyTable table;
-    private final LongFunction<K> boxed;
+    private final KeyKind<K> kind;
 
-    /** {@code boxed} makes the key of its value. */
-    public IntegerMap(LongFunction<K> boxed) {
-        this(boxed, new KeyTable(true));
+    public IntegerMap(KeyKind<K> kind) {
+        this(kind, new KeyTable(true));
     }
 
-    private IntegerMap(LongFunction<K> boxed, KeyTable table) {
-        this.boxed = boxed;
+    private IntegerMap(KeyKind<K> kind, KeyTable table) {
+        this.kind = kind;
         this.table = table;
     }
 
     /** An empty map of the same type. */
     public IntegerMap<K, V> fresh() {
-        return new IntegerMap<>(boxed);
+        return new IntegerMap<>(kind);
     }
 
     /** A map of its own with the same keys; {@code copied} makes its values. */
     public IntegerMap<K, V> copy(UnaryOperator<V> copied) {
-        var copy = new IntegerMap<K, V>(boxed, new KeyTable(table));
+        var copy = new IntegerMap<K, V>(kind, new KeyTable(table));
         Object[] values = copy.table.values;
         for (int place = 0; place < values.length; place++) {
             if (values[place] != null) values[place] = copied.apply(copy.value(place));
@@ -72,19 +71,19 @@ public final class IntegerMap<K, V> extends AbstractMap<K, V> {
     }
 
     @Override public V get(Object key) {
-        return KeyTable.isKey(key) ? get(KeyTable.number(key)) : null;
+        return KeyKind.isKey(key) ? get(KeyKind.number(key)) : null;
     }
 
     @Override public boolean containsKey(Object key) {
-        return KeyTable.isKey(key) && containsKey(KeyTable.number(key));
+        return KeyKind.isKey(key) && containsKey(KeyKind.number(key));
     }
 
     @Override public V put(K key, V value) {
-        return put(KeyTable.number(key), value);
+        return put(KeyKind.number(key), value);
     }
 
     @Override public V remove(Object key) {
-        return KeyTable.isKey(key) ? remove(KeyTable.number(key)) : null;
+        return KeyKind.isKey(key) ? remove(KeyKind.number(key)) : null;
     }
 
     @Override public int size() {
@@ -114,7 +113,7 @@ public final class IntegerMap<K, V> extends AbstractMap<K, V> {
         }
 
         @Override public K getKey() {
-            return boxed.apply(key);
+            return kind.boxed(key);
         }
 
         @Override public V getValue() {
@@ -173,7 +172,7 @@ public final class IntegerMap<K, V> extends AbstractMap<K, V> {
             @Override public Iterator<K> iterator() {
                 return table.new Walk<K>() {
                     @Override K at(int place) {
-                        return boxed.apply(table.keys[place]);
+                        return kind.boxed(table.keys[place]);
                     }
                 };
             }

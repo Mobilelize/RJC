@@ -15,6 +15,7 @@ import dev.rjc.rust.std.hash.RandomState;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.KeyKind;
 import dev.rjc.runtime.support.hash.IntegerMap;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
@@ -33,7 +34,7 @@ import java.util.function.BiPredicate;
 @Rust(value = "std::collections::HashMap", instance = "HashMap<u16>", part = "HashMap<u16>",
       missing = {"#hasher: the hasher is no part of the Java type, and only native code hashes with it"})
 public final class HashMapU16<V> implements IntoIterator<Tuple2<Character, V>, HashMapIntoIter<Character, V>>, dev.rjc.runtime.support.RustEq<HashMapU16<V>> {
-    private IntegerMap<Character, V> map = new IntegerMap<>(key -> (char) key);
+    private IntegerMap<Character, V> map = new IntegerMap<>(KeyKind.CHAR);
 
     private static <V> Tuple2<Character, V> entry(java.util.Map.Entry<Character, V> entry) {
         return new Tuple2<>(entry.getKey(), entry.getValue());

@@ -195,6 +195,7 @@ import dev.rjc.runtime.support.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
+import dev.rjc.runtime.support.KeyKind;
 import dev.rjc.runtime.support.tree.OrderedSet;
 import java.util.function.Predicate;
 
@@ -208,7 +209,7 @@ import java.util.function.Predicate;
  */
 @Rust(value = "{SET}", instance = "BTreeSet<{t.rust}>", part = "BTreeSet<{t.rust}>")
 public final class {name}{walks.into_clause("BTreeSet", t)} {{
-    private OrderedSet<{w}> set = new OrderedSet<>({ordered(t)}, key -> ({t.carrier}) key);
+    private OrderedSet<{w}> set = new OrderedSet<>({ordered(t)}, KeyKind.{t.carrier.upper()});
 
 {view(t, "OrderedSet", "BTreeSet", "set.headSet(to, toIncluded)", "set.tailSet(from, fromIncluded)", "set.subSet(from, fromIncluded, to, toIncluded)")}
 
@@ -413,6 +414,7 @@ import dev.rjc.runtime.support.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
+import dev.rjc.runtime.support.KeyKind;
 import dev.rjc.runtime.support.tree.OrderedMap;
 import java.util.function.BiPredicate;
 
@@ -426,7 +428,7 @@ import java.util.function.BiPredicate;
  */
 @Rust(value = "{MAP}", instance = "BTreeMap<{t.rust}>", part = "BTreeMap<{t.rust}>")
 public final class {name}<V>{walks.into_clause("BTreeMap", t)} {{
-    private OrderedMap<{w}, V> map = new OrderedMap<>({ordered(t)}, key -> ({t.carrier}) key);
+    private OrderedMap<{w}, V> map = new OrderedMap<>({ordered(t)}, KeyKind.{t.carrier.upper()});
 
 {view(t, "OrderedMap", "BTreeMap", "map.headMap(to, toIncluded)", "map.tailMap(from, fromIncluded)", "map.subMap(from, fromIncluded, to, toIncluded)")}
     private static <V> Tuple2<{w}, V> entry(java.util.Map.Entry<{w}, V> entry) {{

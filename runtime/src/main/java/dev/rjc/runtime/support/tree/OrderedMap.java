@@ -1,5 +1,6 @@
 package dev.rjc.runtime.support.tree;
 
+import dev.rjc.runtime.support.KeyKind;
 import java.util.AbstractCollection;
 import java.util.AbstractMap;
 import java.util.AbstractSet;
@@ -11,7 +12,6 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
-import java.util.function.LongFunction;
 
 /**
  * An ordered map from one integer type, without objects for its keys. The methods that take a primitive key are the fast ones. It has the methods of
@@ -19,35 +19,25 @@ import java.util.function.LongFunction;
  */
 public final class OrderedMap<K, V> extends AbstractMap<K, V> {
     private final KeyTree tree = new KeyTree(true);
-    private final LongFunction<K> boxed;
+    private final KeyKind<K> kind;
     private final long turned;
 
-    /** {@code boxed} makes the key of its value. */
-    public OrderedMap(boolean unsigned, LongFunction<K> boxed) {
-        this(unsigned ? Long.MIN_VALUE : 0, boxed);
+    public OrderedMap(boolean unsigned, KeyKind<K> kind) {
+        this(unsigned ? Long.MIN_VALUE : 0, kind);
     }
 
-    private OrderedMap(long turned, LongFunction<K> boxed) {
+    private OrderedMap(long turned, KeyKind<K> kind) {
         this.turned = turned;
-        this.boxed = boxed;
+        this.kind = kind;
     }
 
     /** An empty map of the same type. */
     public OrderedMap<K, V> fresh() {
-        return new OrderedMap<>(turned, boxed);
-    }
-
-    /** An element of a class with primitive keys: u16 is Java's char, whose class is no Number. */
-    static boolean isKey(Object key) {
-        return key instanceof Number || key instanceof Character;
-    }
-
-    static long number(Object key) {
-        return key instanceof Character ? (Character) key : ((Number) key).longValue();
+        return new OrderedMap<>(turned, kind);
     }
 
     static <K> Comparator<K> order(long turned) {
-        return (a, b) -> Long.compare(number(a) ^ turned, number(b) ^ turned);
+        return (a, b) -> Long.compare(KeyKind.number(a) ^ turned, KeyKind.number(b) ^ turned);
     }
 
     public Comparator<K> comparator() {
@@ -55,7 +45,7 @@ public final class OrderedMap<K, V> extends AbstractMap<K, V> {
     }
 
     private K key(long held) {
-        return boxed.apply(held ^ turned);
+        return kind.boxed(held ^ turned);
     }
 
     @SuppressWarnings("unchecked")
@@ -89,19 +79,19 @@ public final class OrderedMap<K, V> extends AbstractMap<K, V> {
     }
 
     @Override public V get(Object key) {
-        return isKey(key) ? get(number(key)) : null;
+        return KeyKind.isKey(key) ? get(KeyKind.number(key)) : null;
     }
 
     @Override public boolean containsKey(Object key) {
-        return isKey(key) && containsKey(number(key));
+        return KeyKind.isKey(key) && containsKey(KeyKind.number(key));
     }
 
     @Override public V put(K key, V value) {
-        return put(number(key), value);
+        return put(KeyKind.number(key), value);
     }
 
     @Override public V remove(Object key) {
-        return isKey(key) ? remove(number(key)) : null;
+        return KeyKind.isKey(key) ? remove(KeyKind.number(key)) : null;
     }
 
     @Override public void putAll(Map<? extends K, ? extends V> other) {
@@ -321,15 +311,15 @@ public final class OrderedMap<K, V> extends AbstractMap<K, V> {
     }
 
     public Part tailMap(K from, boolean included) {
-        return part(number(from) ^ turned, included, Long.MAX_VALUE, true);
+        return part(KeyKind.number(from) ^ turned, included, Long.MAX_VALUE, true);
     }
 
     public Part headMap(K to, boolean included) {
-        return part(Long.MIN_VALUE, true, number(to) ^ turned, included);
+        return part(Long.MIN_VALUE, true, KeyKind.number(to) ^ turned, included);
     }
 
     public Part subMap(K from, boolean fromIncluded, K to, boolean toIncluded) {
-        return part(number(from) ^ turned, fromIncluded, number(to) ^ turned, toIncluded);
+        return part(KeyKind.number(from) ^ turned, fromIncluded, KeyKind.number(to) ^ turned, toIncluded);
     }
 
     private Part part(long low, boolean lowIncluded, long high, boolean highIncluded) {

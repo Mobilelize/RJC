@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Iterators over collections make no `Option` for `fold` and chains on the JVM (2026-12-25)
+
+Trees, deques, lists and heaps take 14 to 38% less time to go through, hash maps less. The boxed key remains. D-2026-12-25-10.
+
 ### Ordered maps and sets of integers without boxed keys on the JVM (2026-12-25)
 
 A third of the memory and faster lookups in `BTreeMapI32`, `BTreeSetU64` and so on; small maps that change are slower. D-2026-12-25-09.

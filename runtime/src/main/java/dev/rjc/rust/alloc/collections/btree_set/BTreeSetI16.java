@@ -12,6 +12,7 @@ import dev.rjc.runtime.support.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
+import dev.rjc.runtime.support.KeyKind;
 import dev.rjc.runtime.support.tree.OrderedSet;
 import java.util.function.Predicate;
 
@@ -25,7 +26,7 @@ import java.util.function.Predicate;
  */
 @Rust(value = {"alloc::collections::BTreeSet", "impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>", "impl core::clone::Clone for alloc::collections::BTreeSet<T, A>", "impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>", "impl core::default::Default for alloc::collections::BTreeSet<T>", "impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>", "impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>"}, instance = "BTreeSet<i16>", part = "BTreeSet<i16>")
 public final class BTreeSetI16 implements IntoIterator<Short, BTreeSetIntoIter<Short>>, dev.rjc.runtime.support.RustEq<BTreeSetI16>, dev.rjc.runtime.support.RustOrder<BTreeSetI16> {
-    private OrderedSet<Short> set = new OrderedSet<>(false, key -> (short) key);
+    private OrderedSet<Short> set = new OrderedSet<>(false, KeyKind.SHORT);
 
     private OrderedSet<Short>.Part view(Tuple2<Bound<Short>, Bound<Short>> range) {
         Short from = Bound.endpoint(range._0()), to = Bound.endpoint(range._1());

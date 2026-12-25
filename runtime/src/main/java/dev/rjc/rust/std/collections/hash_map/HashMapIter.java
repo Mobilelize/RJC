@@ -55,6 +55,11 @@ public final class HashMapIter<K, V> implements Iterator<Tuple2<K, V>, HashMapIt
         return ItemOrder.pair(ends.order(), ItemOrder.JAVA);
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Tuple2<K, V>> step) {
+        return ends.each(step);
+    }
+
     /**
      * {@code core::clone::Clone::clone} for {@code std::collections::hash_map::Iter}: both go on from the same place.
      */

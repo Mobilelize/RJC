@@ -1,32 +1,31 @@
 package dev.rjc.runtime.support.hash;
 
+import dev.rjc.runtime.support.KeyKind;
 import java.util.AbstractSet;
 import java.util.Iterator;
-import java.util.function.LongFunction;
 
 /** A set of one integer type, without objects for its elements. {@code add}, {@code contains} and {@code remove} of a primitive are the fast ones. */
 public final class IntegerSet<K> extends AbstractSet<K> {
     private final KeyTable table;
-    private final LongFunction<K> boxed;
+    private final KeyKind<K> kind;
 
-    /** {@code boxed} makes the element of its value. */
-    public IntegerSet(LongFunction<K> boxed) {
-        this(boxed, new KeyTable(false));
+    public IntegerSet(KeyKind<K> kind) {
+        this(kind, new KeyTable(false));
     }
 
-    private IntegerSet(LongFunction<K> boxed, KeyTable table) {
-        this.boxed = boxed;
+    private IntegerSet(KeyKind<K> kind, KeyTable table) {
+        this.kind = kind;
         this.table = table;
     }
 
     /** An empty set of the same type. */
     public IntegerSet<K> fresh() {
-        return new IntegerSet<>(boxed);
+        return new IntegerSet<>(kind);
     }
 
     /** A set of its own with the same elements. */
     public IntegerSet<K> copy() {
-        return new IntegerSet<>(boxed, new KeyTable(table));
+        return new IntegerSet<>(kind, new KeyTable(table));
     }
 
     public boolean add(long key) {
@@ -45,15 +44,15 @@ public final class IntegerSet<K> extends AbstractSet<K> {
     }
 
     @Override public boolean add(K key) {
-        return add(KeyTable.number(key));
+        return add(KeyKind.number(key));
     }
 
     @Override public boolean contains(Object key) {
-        return KeyTable.isKey(key) && contains(KeyTable.number(key));
+        return KeyKind.isKey(key) && contains(KeyKind.number(key));
     }
 
     @Override public boolean remove(Object key) {
-        return KeyTable.isKey(key) && remove(KeyTable.number(key));
+        return KeyKind.isKey(key) && remove(KeyKind.number(key));
     }
 
     @Override public int size() {
@@ -67,7 +66,7 @@ public final class IntegerSet<K> extends AbstractSet<K> {
     @Override public Iterator<K> iterator() {
         return table.new Walk<K>() {
             @Override K at(int place) {
-                return boxed.apply(table.keys[place]);
+                return kind.boxed(table.keys[place]);
             }
         };
     }

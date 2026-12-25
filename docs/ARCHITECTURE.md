@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-10 — Collection iterators give their items without an `Option`
+
+The iterators over RJC's collections on the JVM were up to 17 times as slow as a loop over `java.util`; only large trees and maps were faster.
+
+- **`Ends.each`**: every generated iterator that holds an `Ends` overrides `Iterator.each` (D-2026-12-25-08) with it. An item is taken and counted before the step sees it, as with `next()`.
+- **`KeyKind`** (`runtime/support`) makes a boxed key of a `long` by a switch, for the hash tables and the trees; it replaces a lambda in each collection.
+- **Not kept:** walks that push their items themselves. One more call that HotSpot cannot foresee for each item; slower almost everywhere.
+- **Not reached:** walks without a boxed key. The items of a Rust iterator over `i32` are `Integer` in Java's generics; only an iterator class for each type, with its own function types, would avoid it.
+- **Checked:** `IteratorEachTest` for 27 collection iterators: items, size hints and the rest, for places to stop, with items taken from the back before, and after an exception.
+- **Measured:** "Going through collections" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md), with what got slower.
+
 ### D-2026-12-25-09 — Ordered maps and sets of integers have primitive keys on the JVM
 
 `BTreeMapI32`, `BTreeSetU8` and so on had a `java.util.TreeMap` or `TreeSet` inside: two objects of 56 bytes for each key, and `get` and `insert` searched twice.

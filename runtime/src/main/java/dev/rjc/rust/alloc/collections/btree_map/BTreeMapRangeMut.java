@@ -48,4 +48,9 @@ public final class BTreeMapRangeMut<K, V> implements DoubleEndedIterator<Tuple2<
     @Override public ItemOrder itemOrder() {
         return ItemOrder.pair(ends.order(), ItemOrder.JAVA);
     }
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Tuple2<K, Place<V>>> step) {
+        return ends.each(step);
+    }
 }

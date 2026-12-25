@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.rjc.runtime.support.KeyKind;
 import java.util.ArrayList;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
@@ -112,8 +113,8 @@ class OrderedTreeTest {
         var random = new Random(21);
         for (int round = 0; round < 600; round++) {
             boolean unsigned = (round & 1) == 1;
-            var map = new OrderedMap<Long, Integer>(unsigned, key -> key);
-            var set = new OrderedSet<Long>(unsigned, key -> key);
+            var map = new OrderedMap<Long, Integer>(unsigned, KeyKind.LONG);
+            var set = new OrderedSet<Long>(unsigned, KeyKind.LONG);
             var expected = tree(unsigned);
             int kind = round / 2 % 4, steps = 1 + random.nextInt(round % 23 == 0 ? 5000 : 600);
             for (int step = 0; step < steps; step++) {
@@ -227,7 +228,7 @@ class OrderedTreeTest {
     @Test void aDeepTreeGrowsAndShrinks() {
         var random = new Random(4);
         for (int way = 0; way < 3; way++) {
-            var map = new OrderedMap<Long, Integer>(false, key -> key);
+            var map = new OrderedMap<Long, Integer>(false, KeyKind.LONG);
             var expected = tree(false);
             for (int index = 0; index < 250_000; index++) {
                 long key = random.nextLong();
@@ -255,7 +256,7 @@ class OrderedTreeTest {
 
     @Test void ascendingKeysFillTheLeaves() {
         for (boolean backwards : new boolean[] {false, true}) {
-            var set = new OrderedSet<Integer>(false, key -> (int) key);
+            var set = new OrderedSet<Integer>(false, KeyKind.INT);
             for (int key = 0; key < 300_000; key++) assertTrue(set.add(backwards ? -key : key));
             check(tree(set));
             int leaves = 0;
@@ -268,7 +269,7 @@ class OrderedTreeTest {
     }
 
     @Test void anEntryStaysWithItsKey() {
-        var map = new OrderedMap<Integer, String>(false, key -> (int) key);
+        var map = new OrderedMap<Integer, String>(false, KeyKind.INT);
         for (int key = 0; key < 1000; key += 10) map.put(key, "old");
         var held = new HashMap<Integer, Map.Entry<Integer, String>>();
         for (var entry : map.entrySet()) held.put(entry.getKey(), entry);
@@ -288,23 +289,23 @@ class OrderedTreeTest {
     }
 
     @Test void charsAndBytesInTheirOrder() {
-        var chars = new OrderedMap<Character, String>(true, key -> (char) key);
+        var chars = new OrderedMap<Character, String>(true, KeyKind.CHAR);
         chars.put((char) 65535, "last");
         chars.put(Character.valueOf('a'), "a");
         assertEquals("{a=a, \uffff=last}", chars.toString());
         assertEquals("a", chars.get(Character.valueOf('a')));
-        var bytes = new OrderedSet<Byte>(true, key -> (byte) key);
+        var bytes = new OrderedSet<Byte>(true, KeyKind.BYTE);
         for (int value = -128; value < 128; value++) bytes.add((byte) value);
         assertEquals((byte) 0, bytes.first());
         assertEquals((byte) -1, bytes.last());
         assertEquals(List.of((byte) 127, (byte) -128, (byte) -127), all(bytes.subSet((byte) 126, false, (byte) -126, false)));
-        var ints = new OrderedSet<Integer>(true, key -> (int) key);
+        var ints = new OrderedSet<Integer>(true, KeyKind.INT);
         for (int value : new int[] {-1, 0, Integer.MIN_VALUE, Integer.MAX_VALUE}) ints.add(value);
         assertEquals(List.of(0, Integer.MAX_VALUE, Integer.MIN_VALUE, -1), all(ints));
     }
 
     @Test void aChangeWhileGoingThroughIsFound() {
-        var set = new OrderedSet<Integer>(false, key -> (int) key);
+        var set = new OrderedSet<Integer>(false, KeyKind.INT);
         assertThrows(NoSuchElementException.class, () -> set.iterator().next());
         assertThrows(NoSuchElementException.class, set::first);
         set.add(1);

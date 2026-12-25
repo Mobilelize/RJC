@@ -13,6 +13,7 @@ import dev.rjc.runtime.support.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
+import dev.rjc.runtime.support.KeyKind;
 import dev.rjc.runtime.support.tree.OrderedMap;
 import java.util.function.BiPredicate;
 
@@ -26,7 +27,7 @@ import java.util.function.BiPredicate;
  */
 @Rust(value = {"alloc::collections::BTreeMap", "impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>", "impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>", "impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>", "impl core::default::Default for alloc::collections::BTreeMap<K, V>", "impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>", "impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>"}, instance = "BTreeMap<i32>", part = "BTreeMap<i32>")
 public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BTreeMapIntoIter<Integer, V>>, dev.rjc.runtime.support.RustEq<BTreeMapI32<V>>, dev.rjc.runtime.support.RustOrder<BTreeMapI32<V>> {
-    private OrderedMap<Integer, V> map = new OrderedMap<>(false, key -> (int) key);
+    private OrderedMap<Integer, V> map = new OrderedMap<>(false, KeyKind.INT);
 
     private OrderedMap<Integer, V>.Part view(Tuple2<Bound<Integer>, Bound<Integer>> range) {
         Integer from = Bound.endpoint(range._0()), to = Bound.endpoint(range._1());

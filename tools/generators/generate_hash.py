@@ -420,6 +420,7 @@ def set_class(t, group):
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.KeyKind;
 import dev.rjc.runtime.support.hash.IntegerSet;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
@@ -437,7 +438,7 @@ import java.util.function.Predicate;
  */
 @Rust(value = "{SET}", instance = "HashSet<{t.rust}>", part = "HashSet<{t.rust}>"{families.missing_tag(MISSING)})
 public final class {name}{walks.into_clause("HashSet", t)} {{
-    private IntegerSet<{w}> set = new IntegerSet<>(key -> ({t.carrier}) key);
+    private IntegerSet<{w}> set = new IntegerSet<>(KeyKind.{t.carrier.upper()});
 {table("set", t.width // 8)}
     /** The elements in {{@code {t.rust}}}'s order, as a sorted Debug list. Not a Rust function. */
     public String sorted() {{
@@ -462,6 +463,7 @@ def map_class(t, group):
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.KeyKind;
 import dev.rjc.runtime.support.hash.IntegerMap;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
@@ -479,7 +481,7 @@ import java.util.function.BiPredicate;
  */
 @Rust(value = "{MAP}", instance = "HashMap<{t.rust}>", part = "HashMap<{t.rust}>"{families.missing_tag(MISSING)})
 public final class {name}<V>{walks.into_clause("HashMap", t)} {{
-    private IntegerMap<{w}, V> map = new IntegerMap<>(key -> ({t.carrier}) key);
+    private IntegerMap<{w}, V> map = new IntegerMap<>(KeyKind.{t.carrier.upper()});
 
     private static <V> Tuple2<{w}, V> entry(java.util.Map.Entry<{w}, V> entry) {{
         return new Tuple2<>(entry.getKey(), entry.getValue());

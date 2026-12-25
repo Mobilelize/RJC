@@ -302,6 +302,26 @@ public final class Ends<T> {
         return take(front, true);
     }
 
+    /**
+     * Gives the items from the front to the step until it answers false; true if they ended. An item is taken before the step sees it,
+     * as with {@link #front}.
+     */
+    @SuppressWarnings("unchecked")
+    public boolean each(Predicate<? super T> step) {
+        if (size == null && remaining >= 0) {
+            Iterator<? extends T> items = front;
+            while (remaining > 0) {
+                remaining--;
+                if (!step.test(items.next())) return false;
+            }
+            return true;
+        }
+        for (Object item = front(); item != NOTHING; item = front()) {
+            if (!step.test((T) item)) return false;
+        }
+        return true;
+    }
+
     /** The next item from the back, or {@link #NOTHING}. */
     public Object back() {
         if (back == null) throw new IllegalStateException("this sequence has no back end");

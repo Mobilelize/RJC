@@ -50,6 +50,11 @@ public final class HashMapValues<K, V> implements Iterator<V, HashMapValues<K, V
         return SizeHint.exact(ends.remaining());
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super V> step) {
+        return ends.each(step);
+    }
+
     /**
      * {@code core::clone::Clone::clone} for {@code std::collections::hash_map::Values}: both go on from the same place.
      */

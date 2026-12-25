@@ -66,6 +66,11 @@ public final class BinaryHeapIntoIter<T> implements DoubleEndedIterator<T, Binar
         return ends.order();
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super T> step) {
+        return ends.each(step);
+    }
+
     /**
      * {@code core::clone::Clone::clone} for {@code alloc::collections::binary_heap::IntoIter}: both go on from the same place.
      */

@@ -1,12 +1,12 @@
 package dev.rjc.runtime.support.tree;
 
+import dev.rjc.runtime.support.KeyKind;
 import java.util.AbstractSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.SortedSet;
-import java.util.function.LongFunction;
 
 /**
  * An ordered set of one integer type, without objects for its elements. {@code add}, {@code contains} and {@code remove} of a primitive are the fast
@@ -14,22 +14,21 @@ import java.util.function.LongFunction;
  */
 public final class OrderedSet<K> extends AbstractSet<K> implements SortedSet<K> {
     private final KeyTree tree = new KeyTree(false);
-    private final LongFunction<K> boxed;
+    private final KeyKind<K> kind;
     private final long turned;
 
-    /** {@code boxed} makes the element of its value. */
-    public OrderedSet(boolean unsigned, LongFunction<K> boxed) {
-        this(unsigned ? Long.MIN_VALUE : 0, boxed);
+    public OrderedSet(boolean unsigned, KeyKind<K> kind) {
+        this(unsigned ? Long.MIN_VALUE : 0, kind);
     }
 
-    private OrderedSet(long turned, LongFunction<K> boxed) {
+    private OrderedSet(long turned, KeyKind<K> kind) {
         this.turned = turned;
-        this.boxed = boxed;
+        this.kind = kind;
     }
 
     /** An empty set of the same type. */
     public OrderedSet<K> fresh() {
-        return new OrderedSet<>(turned, boxed);
+        return new OrderedSet<>(turned, kind);
     }
 
     @Override public Comparator<K> comparator() {
@@ -56,15 +55,15 @@ public final class OrderedSet<K> extends AbstractSet<K> implements SortedSet<K> 
     }
 
     @Override public boolean add(K key) {
-        return add(OrderedMap.number(key));
+        return add(KeyKind.number(key));
     }
 
     @Override public boolean contains(Object key) {
-        return OrderedMap.isKey(key) && contains(OrderedMap.number(key));
+        return KeyKind.isKey(key) && contains(KeyKind.number(key));
     }
 
     @Override public boolean remove(Object key) {
-        return OrderedMap.isKey(key) && remove(OrderedMap.number(key));
+        return KeyKind.isKey(key) && remove(KeyKind.number(key));
     }
 
     @Override public boolean addAll(Collection<? extends K> other) {
@@ -98,12 +97,12 @@ public final class OrderedSet<K> extends AbstractSet<K> implements SortedSet<K> 
 
     @Override public K first() {
         if (tree.size == 0) throw new NoSuchElementException();
-        return boxed.apply(tree.first.keys[0] ^ turned);
+        return kind.boxed(tree.first.keys[0] ^ turned);
     }
 
     @Override public K last() {
         if (tree.size == 0) throw new NoSuchElementException();
-        return boxed.apply(tree.last.keys[tree.last.size - 1] ^ turned);
+        return kind.boxed(tree.last.keys[tree.last.size - 1] ^ turned);
     }
 
     /** The smallest element, taken out; null when there is none. */
@@ -149,7 +148,7 @@ public final class OrderedSet<K> extends AbstractSet<K> implements SortedSet<K> 
     private Iterator<K> walk(long low, long high, boolean descending) {
         return tree.new Walk<K>(low, high, descending) {
             @Override K at(KeyTree.Node leaf, int place) {
-                return boxed.apply(leaf.keys[place] ^ turned);
+                return kind.boxed(leaf.keys[place] ^ turned);
             }
         };
     }
@@ -168,15 +167,15 @@ public final class OrderedSet<K> extends AbstractSet<K> implements SortedSet<K> 
     }
 
     public Part tailSet(K from, boolean included) {
-        return part(OrderedMap.number(from) ^ turned, included, Long.MAX_VALUE, true);
+        return part(KeyKind.number(from) ^ turned, included, Long.MAX_VALUE, true);
     }
 
     public Part headSet(K to, boolean included) {
-        return part(Long.MIN_VALUE, true, OrderedMap.number(to) ^ turned, included);
+        return part(Long.MIN_VALUE, true, KeyKind.number(to) ^ turned, included);
     }
 
     public Part subSet(K from, boolean fromIncluded, K to, boolean toIncluded) {
-        return part(OrderedMap.number(from) ^ turned, fromIncluded, OrderedMap.number(to) ^ turned, toIncluded);
+        return part(KeyKind.number(from) ^ turned, fromIncluded, KeyKind.number(to) ^ turned, toIncluded);
     }
 
     /** The parts here take whether an end is included, and are no sets with functions of their own. */

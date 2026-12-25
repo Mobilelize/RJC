@@ -1,5 +1,65 @@
 # Exploratory benchmark results
 
+## Going through collections on the JVM (2026-12-25)
+
+[`WalkKernels`](../benchmarks/current/demo/bench/WalkKernels.java): the iterators of RJC's collections, each added up with `fold`, before and after D-2026-12-25-10, beside a `for` loop over `java.util`. ns for each item,
+the median of three processes, equal results.
+
+| Items of | Count | Java 25 `java.util` | Before | Now | Java 21 `java.util` | Before | Now |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `HashMapI32` keys | 100 | 2.0 | 7.8 | 7.2 | 1.9 | 8.8 | 7.2 |
+| its values | 100 | 2.0 | 12.1 | 10.2 | 1.9 | 6.9 | 10.0 |
+| its entries | 100 | 2.4 | 12.9 | 11.8 | 2.3 | 13.8 | 12.6 |
+| `BTreeMapI32` keys | 100 | 5.8 | 9.3 | 7.2 | 5.3 | 9.8 | 7.1 |
+| its values | 100 | 2.5 | 8.1 | 5.9 | 2.6 | 8.0 | 6.1 |
+| its entries | 100 | 2.5 | 10.8 | 9.2 | 2.5 | 11.5 | 9.4 |
+| `HashSetI32` | 100 | 1.6 | 8.2 | 7.7 | 1.6 | 8.6 | 7.1 |
+| `BTreeSetI32` | 100 | 2.5 | 8.8 | 6.7 | 2.5 | 11.4 | 7.2 |
+| `VecDequeI32` | 100 | 0.6 | 6.7 | 4.3 | 0.6 | 6.6 | 4.3 |
+| `LinkedListI32` | 100 | 1.0 | 6.6 | 5.2 | 1.1 | 7.5 | 6.1 |
+| `BinaryHeapI32` | 100 | 0.4 | 6.9 | 4.5 | 0.4 | 7.0 | 5.3 |
+| tree entries, filter, map | 100 | 2.4 | 11.1 | 9.1 | 2.4 | 14.8 | 10.3 |
+| `HashSetI32`, `forEach` | 100 | 1.7 | 6.9 | 5.7 | 1.5 | 7.0 | 5.7 |
+| `BTreeSetI32`, a loop over `next()` | 100 | 2.2 | 7.8 | 5.0 | 2.5 | 8.2 | 5.7 |
+| `HashMapI32` keys | 10,000 | 9.1 | 8.1 | 8.3 | 9.1 | 11.8 | 10.4 |
+| its values | 10,000 | 2.7 | 17.4 | 13.4 | 2.6 | 7.3 | 14.6 |
+| its entries | 10,000 | 3.7 | 17.8 | 17.5 | 3.8 | 19.4 | 19.1 |
+| `BTreeMapI32` keys | 10,000 | 12.8 | 9.2 | 7.4 | 13.8 | 9.5 | 7.2 |
+| its values | 10,000 | 9.7 | 8.1 | 6.0 | 8.4 | 8.1 | 6.0 |
+| its entries | 10,000 | 10.9 | 10.8 | 9.3 | 12.8 | 11.6 | 9.5 |
+| `HashSetI32` | 10,000 | 2.6 | 8.9 | 7.9 | 2.7 | 11.4 | 10.1 |
+| `BTreeSetI32` | 10,000 | 13.0 | 8.8 | 7.1 | 13.0 | 8.9 | 7.1 |
+| `VecDequeI32` | 10,000 | 0.7 | 6.8 | 4.2 | 0.7 | 6.8 | 4.4 |
+| `LinkedListI32` | 10,000 | 2.0 | 7.1 | 5.1 | 2.2 | 7.1 | 5.8 |
+| `BinaryHeapI32` | 10,000 | 0.5 | 7.1 | 4.4 | 0.5 | 6.5 | 5.3 |
+| tree entries, filter, map | 10,000 | 12.9 | 11.3 | 9.5 | 11.7 | 15.5 | 10.7 |
+| `HashSetI32`, `forEach` | 10,000 | 2.9 | 7.2 | 6.1 | 2.8 | 7.2 | 7.9 |
+| `BTreeSetI32`, a loop over `next()` | 10,000 | 12.1 | 8.1 | 5.0 | 12.0 | 7.8 | 5.4 |
+| `HashMapI32` keys | 1,000,000 | 43.3 | 13.2 | 14.1 | 43.2 | 14.2 | 12.6 |
+| its values | 1,000,000 | 18.3 | 17.1 | 15.4 | 21.1 | 12.2 | 15.3 |
+| its entries | 1,000,000 | 23.8 | 18.4 | 19.9 | 24.9 | 19.4 | 17.9 |
+| `BTreeMapI32` keys | 1,000,000 | 32.0 | 9.4 | 7.2 | 27.1 | 9.6 | 7.5 |
+| its values | 1,000,000 | 30.4 | 8.0 | 6.6 | 26.8 | 8.2 | 6.4 |
+| its entries | 1,000,000 | 30.6 | 11.6 | 9.4 | 23.2 | 12.2 | 10.4 |
+| `HashSetI32` | 1,000,000 | 19.0 | 20.8 | 12.6 | 21.7 | 21.0 | 15.9 |
+| `BTreeSetI32` | 1,000,000 | 29.0 | 8.9 | 7.2 | 23.3 | 9.4 | 7.2 |
+| `VecDequeI32` | 1,000,000 | 1.5 | 6.8 | 4.5 | 1.3 | 6.9 | 4.4 |
+| `LinkedListI32` | 1,000,000 | 2.1 | 7.3 | 5.6 | 1.8 | 8.1 | 6.4 |
+| `BinaryHeapI32` | 1,000,000 | 1.9 | 7.1 | 4.5 | 1.7 | 6.8 | 5.1 |
+| tree entries, filter, map | 1,000,000 | 29.6 | 11.6 | 9.7 | 21.2 | 15.9 | 11.2 |
+| `HashSetI32`, `forEach` | 1,000,000 | 19.4 | 16.9 | 10.8 | 23.0 | 16.4 | 12.4 |
+| `BTreeSetI32`, a loop over `next()` | 1,000,000 | 29.2 | 8.3 | 4.8 | 20.4 | 8.3 | 5.4 |
+
+- **What changed:** the collections' iterators give their items to `fold`, `forEach`, `count` and to chains without an `Option` for each; keys are made by a switch over their type, not by a function object.
+- **Trees, deque, list, heap:** 14 to 38% less time on Java 25. Hash maps and sets gain less: most of their time goes into finding the next used place of a table that is at most half full.
+- **Slower:** `HashMapI32` keys and entries among 10,000 or 1,000,000 by 2 to 9% on Java 25; its values by 25 to 98% on Java 21, `forEach` among 10,000 by 11%. Alone in a process the values take less time than before on both
+  versions (7.3 to 5.1 ns with 100 keys): what HotSpot compiles together depends on the rest of the program.
+- **The loop over `next()`** was not changed. It is faster here because fewer other callers share its code with it, which a program of its own need not see.
+- **Still behind `java.util`** where that walks an array or few objects (small maps, hash maps of 10,000, deque, list, heap: 1.2 to 11 times); ahead of it for trees of 10,000 and more, and for hash maps of 1,000,000. The boxed key remains: a Java lambda over `Integer` takes one.
+- **Negative result:** letting the tree and hash walks push their items themselves was slower than `next()` inside `Ends` (hash keys among 10,000: 17.9 instead of 8.1 ns). Java 8, 11 and 17 were not timed.
+
+Raw output: `collection-walks.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## Ordered maps and sets of integers on the JVM (2026-12-25)
 
 [`OrderedMaps`](../benchmarks/current/demo/bench/OrderedMaps.java): `BTreeMapI32` and `BTreeSetI32` over `java.util.TreeMap` ("Before") and over a tree with primitive keys ("Now", D-2026-12-25-09), beside
