@@ -11,6 +11,7 @@ import dev.rjc.rust.primitive.slice.SliceU8;
 import dev.rjc.rust.std.io.BufRead;
 import dev.rjc.rust.std.io.BufReader;
 import dev.rjc.rust.std.io.BufWriter;
+import dev.rjc.rust.std.io.Cursor;
 import dev.rjc.rust.std.io.ErrorKind;
 import dev.rjc.rust.std.io.IoChain;
 import dev.rjc.rust.std.io.IoEmpty;
@@ -175,6 +176,35 @@ public final class Streams {
     private static int find(SliceU8 bytes, byte wanted) {
         for (int index = bytes.offset; index < bytes.offset + bytes.length; index++) if (bytes.data[index] == wanted) return index - bytes.offset;
         return -1;
+    }
+
+    /**
+     * Rust's {@code read_line}. Nearly every line lies in the buffer as a whole and goes straight into the text. Only for RJC's own
+     * readers: they do not read again for a second {@code fillBuf}, which a reader of the program would see.
+     */
+    public static <S extends BufRead<S>> Result<Long, IoError> readLine(BufRead<S> from, RustString text) {
+        if (from instanceof BufReader || from instanceof Cursor) {
+            Result<SliceU8, IoError> filled = from.fillBuf();
+            if (filled.isOk()) {
+                SliceU8 available = filled.unwrap();
+                if (available.length == 0) return Result.ok(0L);
+                byte[] data = available.data;
+                int at = available.offset, end = at + available.length, all = 0;
+                while (at < end && data[at] != '\n') all |= data[at++];          // negative: not only ASCII
+                int used = at < end ? at + 1 - available.offset : 0;
+                if (used > 0 && (all >= 0 || Utf8Error.check(data, available.offset, at + 1) == null)) {
+                    int length = (int) text.len();
+                    text.reserve(used);
+                    System.arraycopy(data, available.offset, text.array(), length, used);
+                    text.hold(text.array(), length + used);
+                    from.consume(used);
+                    return Result.ok((long) used);
+                }
+            } else if (!interrupted(filled)) {
+                return failed(filled);
+            }
+        }
+        return appendTo(text, bytes -> readUntil(from, (byte) '\n', bytes));
     }
 
     /** {@code read_until}, and {@code skip_until} where nothing keeps the bytes. */

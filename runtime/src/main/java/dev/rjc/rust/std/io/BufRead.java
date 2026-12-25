@@ -47,8 +47,7 @@ public interface BufRead<S extends BufRead<S>> extends Read<S> {
      */
     @Rust(value = "std::io::BufRead::read_line", adapted = "an owned Rust String is a RustString")
     default Result<Long, IoError> readLine(RustString buf) {
-        BufRead<S> from = this;
-        return Streams.appendTo(buf, bytes -> Streams.readUntil(from, (byte) '\n', bytes));
+        return Streams.readLine(this, buf);
     }
 
     /**

@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-01 — Lines go straight from the buffer into the text on the JVM
+
+What S14 showed ("Files and sockets" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): native code is as fast as Rust and the system call decides most cases. The JVM classes lost time at lines.
+
+- **`readLine`** (`Streams.readLine`): a line that lies in the buffer as a whole is searched and checked in one loop and copied once. Before, each line made a function, a vector and two passes. A line
+  over the end of the buffer, a wrong one, and every reader that is not `BufReader` or `Cursor` go the general way: a reader of the program would see a second `fillBuf`.
+- **Short texts for native code and `Str.asBytes`:** the text is encoded and the bytes are searched for '?', the only byte that an unpaired surrogate leaves. Only a text with one is looked at char by char.
+- **Checked:** `ReadLineTest` compares both ways for 40,000 random inputs, wrong UTF-8 and buffers of 1 to 30 bytes included; `NativeTextTest`; the cases computed by rustc.
+- **Measured:** a line by `lines()` 43.5 to 34.7 ns, into one text 30.5 to 23.2 on Java 25.
+- **Left:** the memory of each line in native code (S18, small blocks), and the metadata of an open file on the JVM.
+
 ### D-2026-12-24-06 — Guards the JIT can remove, and atomic counts of `Arc` on the JVM
 
 What S13 showed ("Cells, counted pointers, locks, atomics" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): native code is as fast as Rust; the JVM classes were not as fast as Java's.

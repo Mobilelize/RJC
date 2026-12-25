@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Files and sockets measured; lines faster on the JVM (2026-12-25)
+
+Native code is as fast as Rust where the two can be compared; the system call decides most cases. `readLine` and `lines` read straight from the buffer on the JVM. D-2026-12-25-01.
+
 ### Cells, `Rc`, `Arc`, locks and atomics measured; `Arc.intoInner` corrected (2026-12-24)
 
 Native code is as fast as Rust. On the JVM guards no longer need an object, `Arc` counts with one atomic, and of several `Arc.intoInner` calls exactly one gets the value. D-2026-12-24-06.

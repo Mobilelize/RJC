@@ -305,7 +305,7 @@ public final class Str {
      */
     @Rust(value = "str::as_bytes", adapted = "on the JVM a copy: a Java String has no UTF-8 bytes to view")
     public static SliceU8 asBytes(String self) {
-        byte[] bytes = checked(self).getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = NativeText.utf8(self, "a str").data;
         return new SliceU8(bytes, 0, bytes.length);
     }
 

@@ -53,7 +53,7 @@ _PLAIN = [
     (["str::floor_char_boundary"], "", "", "long floorCharBoundary(String self, long index)", "return RustText.boundary(checked(self), index, false);"),
     (["str::ceil_char_boundary"], "", "", "long ceilCharBoundary(String self, long index)", "return RustText.boundary(checked(self), index, true);"),
     (["str::as_bytes"], "", COPIED, "SliceU8 asBytes(String self)",
-     "byte[] bytes = checked(self).getBytes(StandardCharsets.UTF_8);\n        return new SliceU8(bytes, 0, bytes.length);"),
+     "byte[] bytes = NativeText.utf8(self, \"a str\").data;\n        return new SliceU8(bytes, 0, bytes.length);"),
     (["str::get"], "", RANGE, "Option<String> get(String self, Tuple2<Bound<Long>, Bound<Long>> i)",
      "return Option.fromNullable(RustText.range(checked(self), i._0(), i._1()));"),
     (["core::ops::Index::index"], "str", RANGE, "String index(String self, Tuple2<Bound<Long>, Bound<Long>> index)",

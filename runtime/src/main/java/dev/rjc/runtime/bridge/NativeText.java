@@ -27,13 +27,19 @@ public final class NativeText {
         }
     }
 
+    /**
+     * As many bytes as chars: then each char gave one byte, and it is that byte, or it is an unpaired surrogate and gave a '?'. A long text
+     * is compared as a whole, which the JVM does with vector code (D-2026-12-24-04); for a short one this is faster.
+     */
+    private static boolean noQuestion(byte[] bytes) {
+        for (byte held : bytes) if (held == '?') return false;
+        return true;
+    }
+
     /** The UTF-8 of {@code text}, the argument {@code name} of a native method. */
     public static Utf8 utf8(String text, String name) {
-        if (Objects.requireNonNull(text, name).length() < 64) return new Utf8(scalarValues(text, name).getBytes(StandardCharsets.UTF_8));
-        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
-        // As many bytes as chars, and each byte is its char: then no char is a surrogate. The JVM does all three steps with vector
-        // code, where a loop over the chars took ten times as long as the encoding (D-2026-12-24-04).
-        if (bytes.length != text.length() || !new String(bytes, StandardCharsets.ISO_8859_1).equals(text)) scalarValues(text, name);
+        byte[] bytes = Objects.requireNonNull(text, name).getBytes(StandardCharsets.UTF_8);
+        if (bytes.length != text.length() || !(bytes.length < 64 ? noQuestion(bytes) : new String(bytes, StandardCharsets.ISO_8859_1).equals(text))) scalarValues(text, name);
         return new Utf8(bytes);
     }
 

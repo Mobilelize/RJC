@@ -1,5 +1,35 @@
 # Exploratory benchmark results
 
+## Files and sockets (2026-12-25)
+
+[`IoKernels`](../benchmarks/current/demo/bench/IoKernels.java): a file of 50,000 lines (976 KiB) in the cache of the system, and a TCP connection with both ends in one thread. ns for
+each unit, the median of three processes, equal results. Java's own: `BufferedOutputStream`, `BufferedReader`, `Files.readAllBytes`, `FileInputStream`, `Socket`.
+"Before" and "Now": RJC on the JVM, before and after D-2026-12-25-01.
+
+| One unit | Java 25 | Before | Now | Native | Java 21 | RJC on the JVM, Java 21 | Native, Java 21 | Rust |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| write a line, buffered | 18.5 | 39.3 | 36.1 | 16.6 | 22.2 | 36 | 17.3 | 98.2 |
+| read a line, `lines()` | 30 | 43.5 | 34.7 | 57.4 | 23.5 | 27.1 | 49.8 | 44.5 |
+| read a line into one text | 28.7 | 30.5 | 23.2 | 25.6 | 23.3 | 18.4 | 18 | 18.3 |
+| read a whole file, per KiB | 280 | 302 | 290 | 196 | 119 | 135 | 71.1 | 66 |
+| read 64 bytes from the system | 1,600 | 1,570 | 1,590 | 1,530 | 1,290 | 1,280 | 1,200 | 1,180 |
+| open, ask for the length, close | 129,000 | 145,000 | 138,000 | 145,000 | 21,200 | 37,000 | 22,100 | 24,700 |
+| copy a file, per KiB | 1,290 | 1,440 | 1,400 | 1,250 | 1,020 | 1,020 | 985 | 4,880 |
+| 64 bytes there and back, TCP | 15,100 | 14,800 | 14,400 | 14,100 | 15,500 | 14,900 | 14,000 | 14,000 |
+| 32 KiB there and back, TCP | 22,600 | 23,300 | 23,500 | 21,100 | 22,900 | 23,500 | 20,400 | 20,400 |
+
+- **Compare within one process kind only.** On this machine each process of Java 25 pays about 130 us to open a file and each of Java 21 or Rust about 23, with the same native code. Rust's own
+  program writes 5 times as slowly as the same Rust code does inside Java. Probably the virus protection, which treats programs differently; not proven, and it stayed on.
+- **Native code is as fast as Rust** beside Java 21, but for the writes above, which cannot be compared.
+- **The system call decides:** small reads, copies and opening cost about the same in every form. Native code reads a whole file 1.4 to 1.7 times as fast as Java, and sends 32 KiB about 1.1 times as fast.
+- **Negative result:** `lines()` in native code takes about twice as long as `BufferedReader`: each line is a new String of Rust's, whose memory comes from the heap of Windows. `readLine` into one text
+  takes less than half the time of that and is as fast as Java or faster.
+- **Negative result:** writing lines on the JVM takes 1.6 to 2 times as long as Java's stream with ready arrays: each text is made into UTF-8 at each call.
+- Opening a file and asking for its length takes 1.7 times as long as in Java 21 on the JVM: Java has no metadata of an open file, so the path is asked again.
+- Not measured: a disk without the cache, Linux and macOS, several connections at once.
+
+Raw output: `files-sockets.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## Cells, counted pointers, locks, atomics (2026-12-24)
 
 [`ShareKernels`](../benchmarks/current/demo/bench/ShareKernels.java): 10,000 steps on one value that one thread uses. ns for each step, the median of three

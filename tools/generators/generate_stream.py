@@ -68,7 +68,7 @@ def traits():
     add("BufRead", "read_until", f"{LONG} readUntil(byte delim, VecU8 buf)", "return Streams.readUntil(this, delim, buf);",
         ([own, "a1: i8", "a2: &mut Vec<u8>"], result("i64"), "a0.read_until(a1 as u8, a2).map(|n| n as i64)"))
     add("BufRead", "skip_until", f"{LONG} skipUntil(byte delim)", "return Streams.readUntil(this, delim, null);", ([own, "a1: i8"], result("i64"), "a0.skip_until(a1 as u8).map(|n| n as i64)"))
-    add("BufRead", "read_line", f"{LONG} readLine(RustString buf)", "BufRead<S> from = this;\n        return Streams.appendTo(buf, bytes -> Streams.readUntil(from, (byte) '\\n', bytes));",
+    add("BufRead", "read_line", f"{LONG} readLine(RustString buf)", "return Streams.readLine(this, buf);",
         ([own, "a1: &mut String"], result("i64"), "a0.read_line(a1).map(|n| n as i64)"))
     add("BufRead", "split", "IoSplit<S> split(byte delim)", "return new IoSplit<>(self(), delim);", (["a0: S", "a1: i8"], "std::io::Split<S>", "a0.split(a1 as u8)"), moves=True, fallible=False)
     add("BufRead", "lines", "IoLines<S> lines()", "return new IoLines<>(self());", (["a0: S"], "std::io::Lines<S>", "a0.lines()"), moves=True, fallible=False)
