@@ -86,6 +86,22 @@ final class JavaScalarControlFlow {
         return this;
     }
 
+    /** Tells whether running the code may put another value in a field, or another row in the arrays of one. */
+    JavaScalarControlFlow replacing(java.util.function.BiPredicate<Tree, Element> replacing) {
+        this.replacing = replacing;
+        return this;
+    }
+
+    private java.util.function.BiPredicate<Tree, Element> replacing = (code, field) -> true;
+
+    /** Tells of a helper's array parameter whether the helper writes the array. */
+    JavaScalarControlFlow writers(java.util.function.Predicate<javax.lang.model.element.VariableElement> writers) {
+        this.writers = writers;
+        return this;
+    }
+
+    private java.util.function.Predicate<javax.lang.model.element.VariableElement> writers = parameter -> false;
+
     private int line(Tree tree) {
         return lines == null ? 0 : lines.applyAsInt(tree);
     }
@@ -152,7 +168,7 @@ final class JavaScalarControlFlow {
                 while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
                 if (type instanceof OwnedArray array && (rows.contains(symbol) || given instanceof ArrayAccessTree)) {
                     // int[] row = grid[i], or for (int[] row : grid): another name for the row, which is lent to the local.
-                    type = new Slice(array.element(), true, written(body, symbol));
+                    type = new Slice(array.element(), true, written(body, symbol, element, writers));
                 } else if (type instanceof OwnedArray && given instanceof IdentifierTree | thisField(given) && names.get(element.apply(given)) instanceof Local source
                         && source.type() instanceof OwnedArray owned && !owned.fixed()) {
                     // The array of another variable, which ends there.
@@ -270,7 +286,7 @@ final class JavaScalarControlFlow {
         if (wanted instanceof OwnedArray || wanted instanceof Slice) {
             if (wanted instanceof Slice && value instanceof Borrow row) {
                 if (((Slice) wanted).mutable() && ((Read) row.array()).place().base().type() instanceof Slice lent && !lent.mutable()) {
-                    throw diagnostic.apply(expression, "a method that receives an array only reads it: this row is written");
+                    throw diagnostic.apply(expression, "this row is written, and the array it belongs to is lent only to be read");
                 }
                 return new Borrow(row.array(), wanted);
             }
@@ -290,8 +306,12 @@ final class JavaScalarControlFlow {
                 ? new StaticCall("Vec::from", new Signature(array, List.of(made)), List.of(value), false, StaticCall.Moves.ALL) : value;
     }
 
-    /** Whether the statements write an element of the array that the local names, or of a row of it that has a name. */
-    private boolean written(List<? extends StatementTree> body, Element local) {
+    /**
+     * Whether the statements write an element of the array that the local names, or of a row of it that has a name,
+     * themselves or through a helper.
+     */
+    static boolean written(List<? extends StatementTree> body, Element local, Function<Tree, Element> element,
+                           java.util.function.Predicate<javax.lang.model.element.VariableElement> writers) {
         var named = new HashSet<Element>(Set.of(local));
         boolean[] found = {false};
         var scanner = new TreeScanner<Void, Void>() {
@@ -320,6 +340,18 @@ final class JavaScalarControlFlow {
                 return super.visitUnary(tree, ignored);
             }
 
+            @Override public Void visitMethodInvocation(com.sun.source.tree.MethodInvocationTree call, Void ignored) {
+                if (element.apply(call) instanceof javax.lang.model.element.ExecutableElement target) {
+                    for (int index = 0; index < Math.min(call.getArguments().size(), target.getParameters().size()); index++) {
+                        var parameter = target.getParameters().get(index);
+                        if (parameter.asType().getKind() == javax.lang.model.type.TypeKind.ARRAY && part(call.getArguments().get(index), true)) {
+                            found[0] |= writers.test(parameter);
+                        }
+                    }
+                }
+                return super.visitMethodInvocation(call, ignored);
+            }
+
             // A row of a row that is written needs the writable row.
             @Override public Void visitVariable(VariableTree tree, Void ignored) {
                 if (tree.getInitializer() instanceof ArrayAccessTree access && row(tree) && part(access, false)) named.add(element.apply(tree));
@@ -341,8 +373,7 @@ final class JavaScalarControlFlow {
     }
 
     /**
-     * Whether the code may run a method of the same object, which could put another array in a field. Java takes the array
-     * of {@code data[next()]} before it calls next; native code reads the field after it.
+     * Whether the code may run a method of the same object.
      */
     static boolean ownCall(Tree code, java.util.function.Function<Tree, Element> element) {
         boolean[] found = {false};
@@ -366,14 +397,16 @@ final class JavaScalarControlFlow {
         return found[0];
     }
 
-    /** Refuses code that may replace the array of a field, or a row of it, while an expression or a loop is at work on it. */
-    static void requireSameArray(Local array, Element field, Tree code, java.util.function.Function<Tree, Element> element,
+    /**
+     * Refuses code that may replace the value of a field, or a row of its array, while an expression or a loop is at work on
+     * it: Java takes the array of {@code data[next()]} before it calls next; native code reads the field after it.
+     */
+    static void requireSameArray(Local array, Element field, Tree code, java.util.function.BiPredicate<Tree, Element> replacing,
                                  BiFunction<Tree, String, IllegalArgumentException> diagnostic) {
-        if (!RustRegionSource.member(array) || !(array.type() instanceof OwnedArray owned)
-                || field.getModifiers().contains(javax.lang.model.element.Modifier.FINAL) && !(owned.element() instanceof OwnedArray)
-                || !ownCall(code, element)) return;
-        throw diagnostic.apply(code, "a method of the object may put another array in the field " + field.getSimpleName()
-                + " while this statement uses it: call the method first and keep its result in a local, or make the field final");
+        if (!RustRegionSource.member(array) || !(array.type() instanceof OwnedArray || array.type() instanceof RustValue value && value.owned())
+                || !replacing.test(code, field)) return;
+        throw diagnostic.apply(code, "a method that is called here puts another value in the field " + field.getSimpleName()
+                + " while this statement uses it: call the method first and keep its result in a local");
     }
 
     private List<Statement> nested(StatementTree statement) {
@@ -599,7 +632,7 @@ final class JavaScalarControlFlow {
         while (source instanceof ParenthesizedTree grouped) source = grouped.getExpression();
         Local array = source instanceof IdentifierTree || thisField(source) ? names.get(element.apply(source)) : null;
         boolean named = array != null;
-        if (named) requireSameArray(array, element.apply(source), repeat.getStatement(), element, diagnostic);
+        if (named) requireSameArray(array, element.apply(source), repeat.getStatement(), replacing, diagnostic);
         if (!named) {
             var value = expression(source);
             if (value.type() instanceof OwnedArray || value.type() instanceof Slice && value instanceof Borrow) array = keep(value, output);
@@ -834,7 +867,7 @@ final class JavaScalarControlFlow {
         while (target instanceof ArrayAccessTree || target instanceof ParenthesizedTree) {
             target = target instanceof ArrayAccessTree access ? access.getExpression() : ((ParenthesizedTree) target).getExpression();
         }
-        requireSameArray(place.base(), element.apply(target), value, element, diagnostic);
+        requireSameArray(place.base(), element.apply(target), value, replacing, diagnostic);
     }
 
     /** The array, or the row of an array of arrays, whose element is written. */

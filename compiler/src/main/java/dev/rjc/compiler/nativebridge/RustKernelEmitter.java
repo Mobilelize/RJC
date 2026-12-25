@@ -1392,6 +1392,8 @@ public final class RustKernelEmitter {
          * copied, as Java copies the reference to an immutable value.
          */
         private Type helperType(TypeMirror mirror, boolean parameter) {
+            // A helper reads the arrays it receives, or writes their elements for its caller.
+            if (parameter && mirror instanceof ArrayType array) return elementType(array.getComponentType()) instanceof Type element ? new Slice(element, true) : null;
             // An array that a helper makes and returns: the Vec moves to the caller.
             if (!parameter && mirror instanceof ArrayType array && elementType(array.getComponentType()) instanceof Type element) {
                 return new OwnedArray(element);
@@ -1896,6 +1898,7 @@ public final class RustKernelEmitter {
                 throw unsupported(method, "a method of a native object that takes a slice (such as SliceI32) returns no record: "
                         + "use a SharedArray instead of the slice");
             }
+            requireSameValues(method, names);
             var callees = calls.get(symbol);
             // javac puts the call of Object's constructor first; it has nothing to do in native code.
             var statements = method.getBody().getStatements().stream().filter(statement ->
@@ -1904,7 +1907,7 @@ public final class RustKernelEmitter {
                             && invocation.getMethodSelect().toString().equals("super"))).toList();
             var body = new JavaScalarControlFlow(names, this::element,
                     (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                    result, this::localType, "").lines(this::line).lower(statements);
+                    result, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).lower(statements);
             return new Kernel(this, method, symbol, exported, null, body);
         }
 
@@ -2406,7 +2409,7 @@ public final class RustKernelEmitter {
             var names = new LinkedHashMap<Element, Local>();
             for (int index = 0; index < parameters.size(); index++) {
                 var parameter = parameters.get(index);
-                Type type = stableHelper && index == array.index() ? new Slice(array.element(), true)
+                Type type = stableHelper && index == array.index() ? new Slice(array.element(), true, writesArray(parameter))
                         : parameter.asType().getKind().isPrimitive() ? Primitive.from(parameter.asType().getKind())
                         : carriedType(parameter.asType()) != null ? carriedType(parameter.asType())
                         : RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null || exported
@@ -2438,7 +2441,7 @@ public final class RustKernelEmitter {
             } else {
                 body = new JavaScalarControlFlow(names, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                        resultType, this::localType, "").lines(this::line).lower(method.getBody());
+                        resultType, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).lower(method.getBody());
             }
             return new Kernel(this, method, symbol, exported, null, body);
         }
@@ -2469,7 +2472,7 @@ public final class RustKernelEmitter {
             }
             var graph = new JavaScalarControlFlow(orderedInputs(length, size, storage, values), this::element,
                     (expression, names) -> scalar(expression, names, calls.get(symbol)), this::unsupported,
-                    Primitive.I32, this::localType).lines(this::line).lower(statements.subList(1, statements.size()));
+                    Primitive.I32, this::localType).lines(this::line).writers(this::writesArray).replacing(this::replacesField).lower(statements.subList(1, statements.size()));
             return new Kernel(this, method, symbol, true, null, graph);
         }
 
@@ -2490,7 +2493,7 @@ public final class RustKernelEmitter {
             }
             Type component = ((OwnedArray) values.type()).element();
             var parameter = arrayParameter(consumer);
-            if (parameter == null || !component.equals(parameter.element())
+            if (parameter == null || writesArray(consumer.getParameters().get(parameter.index())) || !component.equals(parameter.element())
                     || !reference(call.getArguments().get(parameter.index()), storage)
                     || component instanceof ValueRecord && statements.size() != 3) {
                 throw unsupported(method, "native arrays require a matching read-only helper and a complete fill for records");
@@ -3054,21 +3057,7 @@ public final class RustKernelEmitter {
                     var argument = call.getArguments().get(index);
                     Expr value;
                     if (array != null && index == array.index()) {
-                        var local = argument instanceof IdentifierTree || JavaScalarControlFlow.thisField(argument) ? names.get(element(argument)) : null;
-                        if (local == null && argument instanceof ArrayAccessTree && scalar(argument, names, callees) instanceof Borrow row) {
-                            value = row;
-                        } else if (local != null && (local.type() instanceof Slice || local.type() instanceof OwnedArray)) {
-                            var read = new Read(local);
-                            value = local.type() instanceof OwnedArray ? new Borrow(read) : read;
-                        } else if (local == null && array.element() instanceof Primitive element) {
-                            // A fresh array, as in sum(U32.toBeBytes(x)): it lives until the call returns.
-                            value = arraySlice(argument, element, new Slice(element, true), names, callees);
-                        } else {
-                            throw unsupported(argument, "array helper must receive the current array directly");
-                        }
-                        if (!((Slice) value.type()).element().equals(array.element())) {
-                            throw unsupported(argument, "borrowed array element layout does not match the helper");
-                        }
+                        value = arrayArgument(argument, new Slice(array.element(), true, writesArray(target.getParameters().get(index))), names, callees);
                     } else {
                         var declared = target.getParameters().get(index).asType();
                         var type = Primitive.from(declared.getKind());
@@ -3590,15 +3579,17 @@ public final class RustKernelEmitter {
                 "dev.rjc.rust.alloc.rc.Rc", "dev.rjc.rust.alloc.rc.RcWeak", "dev.rjc.rust.alloc.sync.Arc", "dev.rjc.rust.alloc.sync.ArcWeak",
                 "dev.rjc.rust.std.sync.Mutex", "dev.rjc.rust.std.sync.RwLock", "dev.rjc.rust.std.sync.OnceLock");
 
-        /** The native type of a helper's parameter: {@code &T} for a cell or a handle that the helper only reads. */
+        /** The native type of a helper's parameter: {@code &T} for a library value that the helper only reads. */
         private Type parameterType(VariableElement parameter) {
+            if (helperType(parameter.asType(), true) instanceof Slice slice && parameter.asType() instanceof ArrayType) return new Slice(slice.element(), true, writesArray(parameter));
             return helperType(parameter.asType(), true) instanceof RustValue value && value.rust().startsWith("&mut ") && reads(parameter)
                     ? new RustValue("&" + value.rust().substring("&mut ".length()), value.initial(), value.access()) : helperType(parameter.asType(), true);
         }
 
         /**
-         * Whether a helper only reads its parameter, a cell or a handle: the caller may then hold other
-         * borrows of it, as a guard of a RefCell. rustc checks the result.
+         * Whether a helper only reads its parameter, a library value: the caller may then hold other borrows of it, as a
+         * guard of a RefCell, or lend it twice to one call. rustc checks the result. A collection is only read when every
+         * use of its name is a call that takes {@code &self} or {@code &T}; any other use counts as a change.
          */
         boolean reads(VariableElement parameter) {
             return reads(parameter, new HashSet<>());
@@ -3606,13 +3597,20 @@ public final class RustKernelEmitter {
 
         private boolean reads(VariableElement parameter, Set<Element> seen) {
             if (!(parameter.asType() instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)
-                    || !SHARED_TYPES.contains(type.getQualifiedName().toString())
+                    || !SHARED_TYPES.contains(type.getQualifiedName().toString()) && !RustIntrinsic.TYPES.containsKey(type.getQualifiedName().toString())
                     || !(parameter.getEnclosingElement() instanceof ExecutableElement method) || trees.getPath(method) == null) return false;
             if (!seen.add(parameter)) return true;
             var path = trees.getPath(method);
             var owner = in(path.getCompilationUnit());
             boolean[] reads = {true};
+            boolean collection = !SHARED_TYPES.contains(type.getQualifiedName().toString());
             new com.sun.source.util.TreeScanner<Void, Void>() {
+                /** A use that visitMethodInvocation did not judge. */
+                @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
+                    if (collection && parameter.equals(owner.element(name))) reads[0] = false;
+                    return null;
+                }
+
                 @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
                     if (owner.element(call) instanceof ExecutableElement target && target.getEnclosingElement() instanceof TypeElement library) {
                         var intrinsic = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName().toString(), target.getParameters().size());
@@ -3623,6 +3621,11 @@ public final class RustKernelEmitter {
                             reads[0] &= intrinsic != null ? RustIntrinsic.shares(intrinsic.rustName, index + first)
                                     : index < target.getParameters().size() && reads(target.getParameters().get(index), seen);
                         }
+                        if (!(first == 1 && call.getMethodSelect() instanceof MemberSelectTree judged && given(judged.getExpression()))) scan(call.getMethodSelect(), ignored);
+                        for (var argument : call.getArguments()) {
+                            if (!given(argument)) scan(argument, ignored);
+                        }
+                        return null;
                     }
                     return super.visitMethodInvocation(call, ignored);
                 }
@@ -3963,7 +3966,7 @@ public final class RustKernelEmitter {
         private Expr helperCall(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
                     || !rustNames.containsKey(target) || !target.getModifiers().contains(Modifier.STATIC) || target.isVarArgs()
-                    || ofObject(target) || arrayParameter(target) != null
+                    || ofObject(target) || arrayParameter(target) != null && target.getReturnType().getKind().isPrimitive()
                     || !(call.getMethodSelect() instanceof IdentifierTree || call.getMethodSelect() instanceof MemberSelectTree select
                             && element(select.getExpression()) instanceof TypeElement)) return null;
             boolean valued = !target.getReturnType().getKind().isPrimitive() && target.getReturnType().getKind() != TypeKind.VOID;
@@ -3985,6 +3988,21 @@ public final class RustKernelEmitter {
                         arguments.add(new Read(part));
                         parameters.add(part.type());
                     }
+                    continue;
+                }
+                if (declared instanceof ArrayType && parameterType(target.getParameters().get(index)) instanceof Slice wanted) {
+                    var given = arrayArgument(argument, wanted, names, callees);
+                    // The array of an entry that Java calls is a copy, which only reductions read.
+                    if (given instanceof Read read && read.type() instanceof Slice slice && !slice.stableStorage()) {
+                        throw unsupported(argument, "stable native array required; copied JVM input can reach this helper");
+                    }
+                    var array = given instanceof Read read ? read.place().base() : given instanceof Borrow borrow && borrow.array() instanceof Read read ? read.place().base() : null;
+                    Boolean before = array == null ? null : lent.put(array, !wanted.mutable());
+                    if (before != null && !(before && !wanted.mutable())) {
+                        throw unsupported(argument, "one array is lent twice to a call that writes it: native code has one name for an array that changes");
+                    }
+                    arguments.add(given);
+                    parameters.add(given.type());
                     continue;
                 }
                 Expr value;
@@ -4105,7 +4123,7 @@ public final class RustKernelEmitter {
                 // a Rust closure reads the method's locals by name.
                 return new Closure(locals, new JavaScalarControlFlow(scope, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported, result,
-                        this::localType, "lambda" + names.size() + "_").lines(this::line).lower(block));
+                        this::localType, "lambda" + names.size() + "_").lines(this::line).writers(this::writesArray).replacing(this::replacesField).lower(block));
             }
             return new Closure(locals, yielding(lambda, scalar((ExpressionTree) lambda.getBody(), scope, callees), result));
         }
@@ -4277,6 +4295,130 @@ public final class RustKernelEmitter {
             return new StaticCall(intrinsic.rustName, new Signature(returned, parameters), arguments, intrinsic.fallible, intrinsic.moves);
         }
 
+        /**
+         * An array lent to a helper, as {@code &[T]}, or as {@code &mut [T]} to one that writes it: a variable that holds the
+         * array, a row of an array of arrays, or a new array, which lives until the call returns.
+         */
+        private Expr arrayArgument(ExpressionTree argument, Slice wanted, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            while (argument instanceof ParenthesizedTree grouped) argument = grouped.getExpression();
+            var local = argument instanceof IdentifierTree || JavaScalarControlFlow.thisField(argument) ? names.get(element(argument)) : null;
+            Expr value;
+            boolean writable = true;
+            if (local != null && local.type() instanceof Slice held) {
+                value = new Read(local);
+                writable = held.mutable();
+            } else if (local != null && local.type() instanceof OwnedArray owned) {
+                value = owned.element().equals(wanted.element()) ? new Borrow(new Read(local), wanted) : new Borrow(new Read(local));
+            } else if (argument instanceof ArrayAccessTree access && typeOf(access) instanceof ArrayType) {
+                var row = indexedPlace(access, names, callees);
+                writable = !(row.base().type() instanceof Slice held) || held.mutable();
+                value = row.type() instanceof OwnedArray owned && owned.element().equals(wanted.element()) ? new Borrow(new Read(row), wanted) : new Borrow(new Read(row));
+            } else if (local == null && wanted.element() instanceof Primitive element) {
+                value = arraySlice(argument, element, wanted, names, callees);
+            } else {
+                throw unsupported(argument, "array helper must receive the current array directly");
+            }
+            if (!((Slice) value.type()).element().equals(wanted.element())) {
+                throw unsupported(argument, "borrowed array element layout does not match the helper");
+            }
+            if (wanted.mutable() && !writable) throw unsupported(argument, "the helper writes this array, which is lent only to be read here");
+            return value;
+        }
+
+        /**
+         * Whether a method that the code calls, or one that it calls, assigns the field, of any object of the class; for a
+         * field with an array of arrays, whether it assigns any row.
+         */
+        private boolean replacesField(Tree code, Element field) {
+            boolean rows = field.asType() instanceof ArrayType array && array.getComponentType() instanceof ArrayType;
+            return !(field.getModifiers().contains(Modifier.FINAL) && !rows) && replacesField(code, field, rows, new HashSet<>());
+        }
+
+        private boolean replacesField(Tree code, Element field, boolean rows, Set<Element> seen) {
+            boolean[] found = {false};
+            new com.sun.source.util.TreeScanner<Void, Void>() {
+                @Override public Void visitAssignment(AssignmentTree assignment, Void ignored) {
+                    ExpressionTree target = assignment.getVariable();
+                    while (target instanceof ParenthesizedTree grouped) target = grouped.getExpression();
+                    found[0] |= field.equals(element(target)) || rows && target instanceof ArrayAccessTree && typeOf(target) instanceof ArrayType;
+                    return super.visitAssignment(assignment, ignored);
+                }
+
+                @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
+                    called(element(call));
+                    return super.visitMethodInvocation(call, ignored);
+                }
+
+                @Override public Void visitMemberReference(com.sun.source.tree.MemberReferenceTree reference, Void ignored) {
+                    called(element(reference));
+                    return super.visitMemberReference(reference, ignored);
+                }
+
+                private void called(Element target) {
+                    if (!(target instanceof ExecutableElement method) || trees.getPath(method) == null || !seen.add(method)) return;
+                    var path = trees.getPath(method);
+                    if (path.getLeaf() instanceof MethodTree tree && tree.getBody() != null) {
+                        found[0] |= in(path.getCompilationUnit()).replacesField(tree.getBody(), field, rows, seen);
+                    }
+                }
+            }.scan(code, null);
+            return found[0];
+        }
+
+        /**
+         * A call on a value that a field holds, or with one as an argument: Java takes the value before it evaluates the
+         * later arguments; native code evaluates those first, to lend the value after them.
+         */
+        private void requireSameValues(MethodTree method, Map<Element, Local> names) {
+            new com.sun.source.util.TreeScanner<Void, Void>() {
+                @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
+                    ExpressionTree receiver = call.getMethodSelect();
+                    // The value at the start of a chain: v of v.asSlice().index(next()).
+                    while (!JavaScalarControlFlow.thisField(receiver) && !(receiver instanceof IdentifierTree)) {
+                        if (receiver instanceof MemberSelectTree select) receiver = select.getExpression();
+                        else if (receiver instanceof MethodInvocationTree inner) receiver = inner.getMethodSelect();
+                        else if (receiver instanceof ParenthesizedTree grouped) receiver = grouped.getExpression();
+                        else break;
+                    }
+                    if (element(receiver) instanceof VariableElement field && names.get(field) instanceof Local local) {
+                        for (var argument : call.getArguments()) requireSame(local, field, argument);
+                    }
+                    for (int index = 0; index < call.getArguments().size(); index++) requireSameArray(call, index, names);
+                    return super.visitMethodInvocation(call, ignored);
+                }
+
+                private void requireSame(Local local, Element field, Tree code) {
+                    JavaScalarControlFlow.requireSameArray(local, field, code, Lowering.this::replacesField, Lowering.this::unsupported);
+                }
+            }.scan(method.getBody(), null);
+        }
+
+        /** Java passes the array that a field holds before it evaluates the later arguments, which must not replace it. */
+        private void requireSameArray(MethodInvocationTree call, int argument, Map<Element, Local> names) {
+            Tree array = call.getArguments().get(argument);
+            while (array instanceof ArrayAccessTree || array instanceof ParenthesizedTree) {
+                array = array instanceof ArrayAccessTree access ? access.getExpression() : ((ParenthesizedTree) array).getExpression();
+            }
+            var field = element(array);
+            if (field == null || !(names.get(field) instanceof Local local)) return;
+            for (var later : call.getArguments().subList(argument + 1, call.getArguments().size())) {
+                JavaScalarControlFlow.requireSameArray(local, field, later, this::replacesField, this::unsupported);
+            }
+        }
+
+        /** Whether a helper writes the array that it receives: itself, through a name of a row, or through another helper. */
+        private boolean writesArray(VariableElement parameter) {
+            return writesArray(parameter, new HashSet<>());
+        }
+
+        private boolean writesArray(VariableElement parameter, Set<Element> seen) {
+            if (!(parameter.getEnclosingElement() instanceof ExecutableElement method) || !rustNames.containsKey(method)
+                    || trees.getPath(method) == null || !seen.add(parameter)) return false;
+            var path = trees.getPath(method);
+            return path.getLeaf() instanceof MethodTree tree && tree.getBody() != null && JavaScalarControlFlow.written(tree.getBody().getStatements(), parameter,
+                    in(path.getCompilationUnit())::element, given -> writesArray(given, seen));
+        }
+
         private Place indexedPlace(ArrayAccessTree access, Map<Element, Local> names,
                                    Collection<ExecutableElement> callees) {
             var array = arrayPlace(access.getExpression(), names, callees);
@@ -4285,7 +4427,7 @@ public final class RustKernelEmitter {
                 while (field instanceof ArrayAccessTree || field instanceof ParenthesizedTree) {
                     field = field instanceof ArrayAccessTree inner ? inner.getExpression() : ((ParenthesizedTree) field).getExpression();
                 }
-                JavaScalarControlFlow.requireSameArray(array.base(), element(field), access.getIndex(), this::element, this::unsupported);
+                JavaScalarControlFlow.requireSameArray(array.base(), element(field), access.getIndex(), this::replacesField, this::unsupported);
             }
             var index = PrimitiveSemantics.convert(scalar(access.getIndex(), names, callees), Primitive.I32);
             return array.project(new Index(index));

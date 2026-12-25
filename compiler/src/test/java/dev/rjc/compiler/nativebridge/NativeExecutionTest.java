@@ -148,6 +148,8 @@ class NativeExecutionTest {
                         List.of("arrays/Step.java"), List.of("arrays/MadeArraysApp.java"), false),
                 new Example("arrays/Grids.java", "demo.nativejar.arrays.GridsApp",
                         List.of("arrays/Step.java", "arrays/Waves.java"), List.of("arrays/GridsApp.java"), false),
+                new Example("arrays/Lent.java", "demo.nativejar.arrays.LentApp",
+                        List.of("arrays/Step.java"), List.of("arrays/LentApp.java"), false),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),
                         List.of("ParticlesApp.java"), false))
                 // -PrjcExamples=Printing,MixedBoundary runs only the examples whose source names contain one of these words.

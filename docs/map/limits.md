@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-84 leads from 79 decisions.
+85 leads from 80 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-25-12 (Helpers take what they use: several arrays, arrays they write, one collection twice) Limits: instance methods of native objects take no arrays; `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up; a second name for a collection parameter (`VecI32 b = a`) is refused with an internal error message.
 - [ ] L D-2026-12-25-11 (Arrays as fields of native objects, and arrays of arrays) Limits: `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods; a private method of an object returns no array; arrays of records and arrays of arrays are not returned to Java; `int[] a; a = new int[n];` is still refused.
 - [ ] L D-2026-12-25-06 (The start of a native JAR) Limit: each new build of a library leaves one directory more, until the temporary directory is cleaned.
 - [ ] L D-2026-12-25-04 (Hash maps and sets of integers have primitive keys on the JVM) Also: `HashMap<K, V>` looks once in `get` and `insert`; it keeps `java.util.HashMap`.

@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-12 — Helpers take what they use: several arrays, arrays they write, one collection twice
+
+A helper method took one array, only to read, and beside it only primitives and slices; it took every collection as `&mut`, so one could not go twice to a call.
+
+- **Arrays:** any number, in any place, beside every other parameter a helper takes. A parameter is `&[T]`, or `&mut [T]` when the helper writes an element: itself, through a local that names a row, or through another helper (`RustKernelEmitter.writesArray`). The caller lends a variable, a field, a row, or a new array of primitives. A helper with an array may also return nothing, or an array it made.
+- **Library values:** a parameter is `&T` when each use of its name is a call that takes `&self` or `&T`, or a helper that only reads it; any other use makes it `&mut T`. Cells and handles kept their own rule.
+- **Twice in one call:** allowed when both parameters only read. An array that the call writes cannot go to it twice, though Java allows it: refused.
+- **A wrong result fixed:** `v.push(next())` with `v` a field and `next` putting a new collection there pushed to the new one; Java pushes to the old one. Native code evaluates the arguments before it lends the receiver. Such a call is refused now, for collections, native objects and arrays (`requireSameValues`). The check follows the called methods and refuses only when one of them assigns the field; the rule of D-2026-12-25-11 for `data[next()]` uses it too, and so accepts more than it did.
+- **Checked:** example `arrays/Lent` (against plain Java on FFM, and JNI on the older JVMs), `NativeSemanticCoverageTest#aHelperTakesArraysAndCollectionsAsItUsesThem`, and new cases in `#anArrayFieldOfANativeObjectHasItsArrayBeforeAnythingReadsIt`. No speed was measured.
+- **Limits:** instance methods of native objects take no arrays; `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up; a second name for a collection parameter (`VecI32 b = a`) is refused with an internal error message.
+
 ### D-2026-12-25-11 — Arrays as fields of native objects, and arrays of arrays
 
 Both were refused since D-2026-12-21-19. A Java array variable is a reference; a Rust `Vec` has one owner. The rule stays that each array has one name in native code, and rustc checks it.

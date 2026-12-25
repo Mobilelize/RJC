@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Helpers with several arrays, and collections lent to read (2026-12-25)
+
+Helpers take any number of arrays, write their caller's arrays, and take one collection twice when they only read it. A wrong result was fixed: a call on a field whose argument puts another value in that field is refused. Example `arrays/Lent`. The limits are in D-2026-12-25-12.
+
 ### Arrays in native objects, and arrays of arrays (2026-12-25)
 
 A native object holds arrays, `int[][]` works in native code, and an array can move to another variable or be cloned. Example `arrays/Grids`. The limits are in D-2026-12-25-11.

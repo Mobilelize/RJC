@@ -547,7 +547,7 @@ final class RustRegionSource {
             case Borrow borrow when borrow.array().type() instanceof OwnedArray array && array.fixed() ->
                     "(&" + (borrow.mutable() ? "mut " : "") + expression(borrow.array(), checkedCalls) + " as "
                             + type(borrow.type()) + ")";
-            case Borrow borrow -> "&" + expression(borrow.array(), checkedCalls);
+            case Borrow borrow -> (borrow.mutable() ? "&mut " : "&") + expression(borrow.array(), checkedCalls);
             case Closure closure -> closure(closure, checkedCalls);
             case Binary binary -> binary(binary, checkedCalls);
             case Unary unary -> unary(unary, checkedCalls);
@@ -601,6 +601,10 @@ final class RustRegionSource {
 
     /** An argument that borrows a value for the call: an owned value, or a mutable reference that is reborrowed. */
     private static boolean borrowsOwned(Expr expression) {
+        // fill(all, all.length): an array lent for writing. A row is not: its index is checked before the next argument runs.
+        if (expression instanceof Borrow lent && lent.type() instanceof Slice slice && slice.mutable()) {
+            return lent.array() instanceof Read read && read.place().projections().isEmpty();
+        }
         return expression instanceof Read read && (read.place().base().type() instanceof RustValue value
                 && value.access() != RustValue.Access.COPY || read.place().projections().isEmpty() && shared(read.type()));
     }
@@ -691,7 +695,7 @@ final class RustRegionSource {
         // A function that reads a value of any type (Layout.forValue) takes a number by reference too.
         if (RustIntrinsic.shares(call.target(), index) && (value.type() instanceof Primitive
                 || value.type() instanceof RustValue copied && copied.access() == RustValue.Access.COPY && !copied.rust().startsWith("&"))) return "&(" + text + ")";
-        return borrowsOwned(value) && text.startsWith("&mut ") && reads ? "&" + text.substring(5) : text;
+        return value instanceof Read && borrowsOwned(value) && text.startsWith("&mut ") && reads ? "&" + text.substring(5) : text;
     }
 
     private static final String PLACE_GET = "__rjc_place_get";
@@ -890,7 +894,7 @@ final class RustRegionSource {
     static String scalar(String declaration, ScalarRegion region, Set<String> checkedCalls, boolean checked) {
         var code = new StringBuilder(declaration).append(" {\n");
         for (var local : region.locals()) {
-            code.append(local.local().type() instanceof RustValue value && value.owned() || fixedArray(local.local().type()) ? "    let mut " : "    let ")
+            code.append(local.local().type() instanceof RustValue value && value.owned() || local.local().type() instanceof OwnedArray ? "    let mut " : "    let ")
                     .append(local.local().name()).append(": ").append(type(local.local().type()))
                     .append(" = ").append(expression(local.value(), checkedCalls)).append(";\n");
         }
@@ -913,7 +917,7 @@ final class RustRegionSource {
         for (var parameter : own) {
             // A field of a native object is a place behind `this`, not a value the function owns.
             // Writing an element of a shared array goes through its reference, which stays the same.
-            if (assigned.contains(parameter) && !member(parameter) && !shared(parameter.type())) {
+            if ((assigned.contains(parameter) || parameter.type() instanceof OwnedArray) && !member(parameter) && !shared(parameter.type())) {
                 code.append("    let mut ").append(parameter.name()).append(" = ").append(parameter.name()).append(";\n");
             }
         }

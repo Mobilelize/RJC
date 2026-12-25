@@ -61,9 +61,10 @@ final class NativeIr {
             return type instanceof RustValue value && rust.contains(BY_REF) && rust.replace(BY_REF, "").equals(value.rust().replace(BY_REF, ""));
         }
 
-        /** Whether this is the shared reference to a value of the other type. */
+        /** Whether this is the shared reference to a value of the other type, or to the one that a mutable reference lends. */
         boolean sharedOf(Type type) {
-            return access == Access.REBORROW && type instanceof RustValue value && value.owned() && rust.equals("&" + value.rust());
+            return access == Access.REBORROW && type instanceof RustValue value && (value.owned() && rust.equals("&" + value.rust())
+                    || value.access() == Access.REBORROW && value.rust().startsWith("&mut ") && rust.equals("&" + value.rust().substring("&mut ".length())));
         }
 
         /**
@@ -561,7 +562,7 @@ final class NativeIr {
         @Override public Type type() { return new OwnedArray(element, true); }
     }
     @IrOperation(kind = "expression",
-            invariant = "A Rust-owned array provides a scoped shared slice, or a mutable one of a fixed array; rustc checks "
+            invariant = "A Rust-owned array provides a scoped shared slice, or a mutable one for a row, a fixed array or a helper that writes it; rustc checks "
                     + "overlapping borrows, and the call graph checks the stable origin",
             checks = {
             "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
@@ -572,7 +573,7 @@ final class NativeIr {
         private static final Map<Type, Set<String>> CARRIED = Map.of(Primitive.I8, Set.of("i8", "u8"), Primitive.I32, Set.of("i32", "u32"),
                 Primitive.I64, Set.of("i64", "u64", "isize", "usize"));
 
-        /** The slice a helper with an array parameter receives. */
+        /** The slice a helper with an array parameter that it only reads receives. */
         Borrow(Read array) {
             this(array, new Slice(array.type() instanceof OwnedArray owned ? owned.element() : Primitive.I32, true));
         }
@@ -585,9 +586,9 @@ final class NativeIr {
             if (!fixed && !lent) throw new InvalidIr("borrow requires an owned array");
             var element = element(array.type());
             var slice = RustRegionSource.SliceParameter.of(type);
-            // A row that a local names is lent for writing: rustc refuses another use of the array while the local is used.
-            boolean row = array instanceof Read lender && lender.place().row();
-            boolean matches = type.equals(new Slice(element, true)) || row && type.equals(new Slice(element, true, true))
+            // A row that a local names, or an array for a helper that writes it, is lent for writing: rustc refuses another use meanwhile.
+            boolean written = array.type() instanceof OwnedArray && type.equals(new Slice(element, true, true));
+            boolean matches = type.equals(new Slice(element, true)) || written
                     || slice != null && !slice.text() && (fixed || !slice.mutable())
                             && CARRIED.getOrDefault(element, Set.of(RustRegionSource.type(element))).contains(slice.element());
             if (!matches) throw new InvalidIr("an array is borrowed as a slice of its elements");

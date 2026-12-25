@@ -19,8 +19,8 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 
 - [~] C01 m Arrays of records, two-dimensional arrays, arrays as results or object fields, arrays with non-constant length. Done (D-2026-12-21-19): any length, arrays of records, arrays as results of helpers and to Java (primitives). Arrays of arrays and arrays as object fields: D-2026-12-25-11. Left: arrays of records and of arrays to Java.
 - [x] C02 s `f(x)[0]` without a local first (D-2026-12-21-20; `f(x)[0].a()` still needs one).
-- [ ] C03 m A helper with an array and a library value, or two arrays (`arrayParameter` returns null).
-- [ ] C04 m Helper methods receive every collection as `&mut`: one collection cannot go twice to a helper that only reads it.
+- [x] C03 m A helper with an array and a library value, or several arrays, also written (D-2026-12-25-12).
+- [x] C04 m A helper that only reads a collection takes `&T`: one collection can go to it twice (D-2026-12-25-12).
 - [ ] C05 m `==` on library values; record patterns; arrays of library values (X13).
 - [x] C06 s Static fields of native classes that are constants (D-2026-12-21-20); mutable statics stay refused.
 - [ ] C07 m Closures over `iterMut` items: filter, inspect, peek, max_by refused (the closure gets `&Item`).

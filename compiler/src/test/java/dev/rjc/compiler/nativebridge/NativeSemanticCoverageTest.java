@@ -276,8 +276,10 @@ class NativeSemanticCoverageTest {
         assertTrue(failure.getMessage().contains("copied JVM input can reach this helper"));
 
         Files.writeString(file, java.replace("return values[index] + values.length;", "values[index]++; return values[index];"));
-        var write = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
-        assertTrue(write.getMessage().contains("array assignment requires fresh owned storage of primitives or records"));
+        // A helper that writes its array takes it as &mut, and so does the one that passes it on.
+        String write = RustKernelEmitter.translate(file, true).rust();
+        assertTrue(write.contains("fn rjc_pick(arg0: i32, arg1: &mut [i32]) -> Result<i32, JavaFault>"), write);
+        assertTrue(write.contains("fn rjc_relay(arg0: &mut [i32]) -> Result<i32, JavaFault>") && write.contains("rjc_relay(&mut values)?"), write);
     }
 
     @Test void checksBorrowedRecordIndexBeforeProjectingNestedPrimitiveFields() throws Exception {
@@ -473,11 +475,50 @@ class NativeSemanticCoverageTest {
                 "int[] a = new int[n]; int[] b = {1}; b = a; return b.length;")) {
             assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + body + " } }"), body);
         }
-        // A method only reads the array it receives, and so its rows.
+        // A method that writes the array it receives, or a row of it, takes it as &mut.
         for (String use : List.of("all[0][0] = 1;", "int[] row = all[0]; row[0] = 1;", "for (int[] row : all) row[0] = 1;", "all[0] = new int[2];")) {
-            assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { private static int first(int[][] all) { " + use + " return all[0][0]; }"
-                    + " public static int run(int n) { int[][] all = new int[n][n]; return first(all); } }"), use);
+            String written = translateArrays("class Arrays { private static int first(int[][] all) { " + use + " return all[0][0]; }"
+                    + " public static int run(int n) { int[][] all = new int[n][n]; return first(all); } }");
+            assertTrue(written.contains("fn rjc_first(arg0: &mut [Vec<i32>])") && written.contains("rjc_first(&mut local0)?"), written);
         }
+    }
+
+    /** Several arrays, and library values, are lent to a helper as it uses them: &mut where it writes, & where it only reads. */
+    @Test void aHelperTakesArraysAndCollectionsAsItUsesThem() throws Exception {
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        String helpers = """
+                import dev.rjc.rust.alloc.vec.VecI32;
+                class Arrays {
+                    private static void add(int[] to, int[] from) { for (int i = 0; i < to.length; i++) to[i] += from[i]; }
+                    private static void both(int[] a, int[] b) { add(b, a); }
+                    private static void fill(int[] all, int value) { for (int i = 0; i < all.length; i++) all[i] = value; }
+                    private static long same(VecI32 a, VecI32 b) { return a.len() + b.len(); }
+                    private static long push(VecI32 a, int v) { a.push(v); return same(a, a); }
+                    private static long again(VecI32 a) { VecI32 made = new VecI32(); made.push((int) a.len()); return push(a, 1); }
+                    private static long named(VecI32 a) { %s }
+                    public static long run(int n) { %s }
+                }
+                """;
+        String rust = translateArrays(helpers.formatted("return a.len();", "int[] a = new int[n]; int[] b = {1, 2}; both(a, b); fill(a, a.length); VecI32 v = new VecI32(); again(v); return same(v, v) + a[0];"));
+        for (String expected : List.of("fn rjc_add(arg0: &mut [i32], arg1: &[i32])", "fn rjc_both(arg0: &[i32], arg1: &mut [i32])",
+                "fn rjc_same(arg0: &Vec<i32>, arg1: &Vec<i32>)", "fn rjc_push(arg0: &mut Vec<i32>, arg1: i32)", "fn rjc_again(arg0: &mut Vec<i32>)",
+                // The length is read before the array is lent for writing.
+                "let argument1 = (local0.len() as i32); rjc_fill(&mut local0, argument1)")) {
+            assertTrue(rust.contains(expected), expected + "\n" + rust);
+        }
+        for (String body : List.of(
+                "int[] a = new int[n]; add(a, a); return a[0];",
+                "int[][] all = new int[n][n]; add(all[0], all[1]); return 0;",
+                "VecI32 v = new VecI32(); return named(v);")) {
+            // named gives its parameter a second name.
+            assertThrows(IllegalArgumentException.class, () -> translateArrays(helpers.formatted("VecI32 other = a; return other.len();", body)), body);
+        }
+        // Java lends the array that the field holds before next() puts another there.
+        assertThrows(UnsupportedJava.class, () -> translateHolder("private int[] data;", "public Holder(int n) { data = new int[n]; }",
+                "private static void fill(int[] all, int value) { all[0] = value; } private int next() { data = new int[1]; return 1; } public void set() { fill(data, next()); }"));
+        // A method of Java's own array argument still may not reach a helper that expects memory of its own.
+        assertThrows(IllegalArgumentException.class, () -> translateArrays("class Arrays { private static int two(int[] a, int[] b) { return a[0] + b[0]; }"
+                + " public static int run(int[] a) { return two(a, a); } }"));
     }
 
     @Test void anArrayFieldOfANativeObjectHasItsArrayBeforeAnythingReadsIt() throws Exception {
@@ -515,6 +556,18 @@ class NativeSemanticCoverageTest {
                     "public Holder(int n) { data = new int[n]; more = new int[n]; rows = new int[n][n]; }",
                     method + " private int next() { data = new int[1]; rows[0] = new int[1]; return 0; }"), method);
         }
+        // The same for a collection: next() puts another one in the field, and Java pushes to the first.
+        String values = "private dev.rjc.rust.alloc.vec.VecI32 v; private int used;";
+        String made = "public Holder(int n) { v = new dev.rjc.rust.alloc.vec.VecI32(); }";
+        for (String use : List.of("v.push(next());", "this.v.asSlice().index(next());", "v.push(1 + deep());")) {
+            var refused = assertThrows(UnsupportedJava.class, () -> translateHolder(values, made, "public void go() { " + use + " } private int deep() { return next(); }"
+                    + " private int next() { v = new dev.rjc.rust.alloc.vec.VecI32(); return 5; }"), use);
+            assertTrue(refused.getMessage().contains("puts another value in the field v"), refused.getMessage());
+        }
+        // A method that leaves the field as it is may come between.
+        assertTrue(translateHolder(values, made, "public void go() { v.push(next()); } private int next() { used++; return used; }").contains("push("));
+        assertTrue(translateHolder("private int[] data; private int used;", "public Holder(int n) { data = new int[n]; }",
+                "public int read() { return data[next()]; } private int next() { used++; return used; }").contains("this.f0.get("));
         // In a final field the array stays, so a call may come between.
         assertTrue(translateHolder("private final int[] data; private int used;", "public Holder(int n) { data = new int[n]; }",
                 "public int read() { return data[next()]; } private int next() { used++; return used; }").contains("this.f0.get("));
