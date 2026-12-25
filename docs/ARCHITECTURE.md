@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-13 — Arrays at the edges: object methods, late assignment, arrays of records and of arrays to Java
+
+What D-2026-12-25-11 and -12 left open in C01.
+
+- **Private methods of native objects** take arrays as static helpers do (`&[T]`, or `&mut [T]` when they write) and return arrays they made. An array of the object's own field is not passed to a method of that object, which has the whole object as `&mut`: refused, with the advice to make the method static.
+- **`int[] a; a = new int[n];`**: a variable takes the form of the arrays it is given. It is `[T; N]` on the stack while every array it gets has the same constant length, otherwise a `Vec`. So `int[] a = {1}; a = new int[n];` works too. `P[] all; all = new P[n];` follows the fill rule of D-2026-12-21-19 in its new place.
+- **Java receives** `P[]`, `T[][]` and `P[][]`. The export writes the primitives of the elements one after the other, without padding, into the thread's slot that String results use; for rows also their number and lengths. The binding takes them as a `byte[]` and makes the Java array, records through their constructor (`Binding.ENCODED`, `RustRegionSource.put`, `RustKernelEmitter.decoded`).
+- **A second name for a library value that a method received to change it** (`VecI32 b = a`) has a source message instead of an internal error.
+- **Checked:** example `arrays/Handed` with `arrays/Maze` and `arrays/Mark`, a record with every size of primitive (against plain Java on FFM, and JNI on the older JVMs), and `NativeSemanticCoverageTest#arraysComeLateAndGoToJava`. No speed was measured: each such result is copied twice and read element by element.
+- **Limits:** the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls still take arrays as slices (`SliceI32`) or shared arrays, not as `int[]`.
+
 ### D-2026-12-25-12 — Helpers take what they use: several arrays, arrays they write, one collection twice
 
 A helper method took one array, only to read, and beside it only primitives and slices; it took every collection as `&mut`, so one could not go twice to a call.
@@ -342,7 +353,7 @@ A helper method took one array, only to read, and beside it only primitives and 
 - **Twice in one call:** allowed when both parameters only read. An array that the call writes cannot go to it twice, though Java allows it: refused.
 - **A wrong result fixed:** `v.push(next())` with `v` a field and `next` putting a new collection there pushed to the new one; Java pushes to the old one. Native code evaluates the arguments before it lends the receiver. Such a call is refused now, for collections, native objects and arrays (`requireSameValues`). The check follows the called methods and refuses only when one of them assigns the field; the rule of D-2026-12-25-11 for `data[next()]` uses it too, and so accepts more than it did.
 - **Checked:** example `arrays/Lent` (against plain Java on FFM, and JNI on the older JVMs), `NativeSemanticCoverageTest#aHelperTakesArraysAndCollectionsAsItUsesThem`, and new cases in `#anArrayFieldOfANativeObjectHasItsArrayBeforeAnythingReadsIt`. No speed was measured.
-- **Limits:** instance methods of native objects take no arrays; `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up; a second name for a collection parameter (`VecI32 b = a`) is refused with an internal error message.
+- **Limits:** `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up.
 
 ### D-2026-12-25-11 — Arrays as fields of native objects, and arrays of arrays
 
@@ -356,7 +367,7 @@ Both were refused since D-2026-12-21-19. A Java array variable is a reference; a
 - **Order of evaluation:** Java takes the array of `data[next()]` before it calls `next`, native code reads the field after it. When `next` is a method of the object and could put another array there (the field is not final, or it holds rows), the statement is refused; likewise for the assigned value and the body of a for-each loop.
 - **Checked:** example `arrays/Grids` with `arrays/Waves` (FFM, and JNI on the older JVMs, against plain Java, exceptions and their texts included); `NativeSemanticCoverageTest#arraysOfArraysAreVecsOfVecsWhoseRowsHaveOneName` and `#anArrayFieldOfANativeObjectHasItsArrayBeforeAnythingReadsIt`; two refusals by rustc in `NativeExecutionTest`.
 - **Measured** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): a stencil over two fields 3.2 times as fast as Java 25; products of arrays of arrays 13 to 23% slower than Java, the plain one as fast as the same code in Rust.
-- **Limits:** `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods; a private method of an object returns no array; arrays of records and arrays of arrays are not returned to Java; `int[] a; a = new int[n];` is still refused.
+- **Limits:** `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods. (Array results and late assignment: D-2026-12-25-13.)
 
 ### D-2026-12-25-10 — Collection iterators give their items without an `Option`
 

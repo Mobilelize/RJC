@@ -454,7 +454,7 @@ class NativeJarPackagingTest {
         cases.put("private long total; public Box(int x) { total = x; } public String name() { return \"n\"; } public long get() { return name().length(); }",
                 "a method of a native object that returns a String or an array gives it to Java");
         cases.put("private long total; public Box(int x) { total = x; } public long[] all() { return new long[3]; } public long get() { return all().length; }",
-                "an array has one local in native code");
+                "a method of a native object that returns a String or an array gives it to Java");
         cases.put("private long total; public Box(int x) { total = x; } public String[] all() { return new String[3]; }",
                 "a method of a native object takes primitives, native objects, shared arrays");
         // Another object's fields are places behind the reference that holds it; a Vec in one is used through its methods.

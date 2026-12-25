@@ -471,8 +471,7 @@ class NativeSemanticCoverageTest {
                 "int[][][] all = new int[n][n][n]; return all.length;",
                 "Pair[][] all = new Pair[n][n]; return all.length;",
                 "int[] a = {1, 2}; int[] b = a; b[0] = 3; return a[0];",
-                "int[][] all = new int[n][n]; int[] row = all[0]; row = new int[3]; return row.length;",
-                "int[] a = new int[n]; int[] b = {1}; b = a; return b.length;")) {
+                "int[][] all = new int[n][n]; int[] row = all[0]; row = new int[3]; return row.length;")) {
             assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + body + " } }"), body);
         }
         // A method that writes the array it receives, or a row of it, takes it as &mut.
@@ -571,6 +570,50 @@ class NativeSemanticCoverageTest {
         // In a final field the array stays, so a call may come between.
         assertTrue(translateHolder("private final int[] data; private int used;", "public Holder(int n) { data = new int[n]; }",
                 "public int read() { return data[next()]; } private int next() { used++; return used; }").contains("this.f0.get("));
+    }
+
+    /** An array variable takes the form of what it is given, wherever that is; Java receives arrays of records and of arrays. */
+    @Test void arraysComeLateAndGoToJava() throws Exception {
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        String rust = translateArrays("""
+                class Arrays {
+                    public static int[][] rows(int n) { return new int[n][2]; }
+                    public static Pair[] pairs(int n) { Pair[] all; all = new Pair[n]; for (int i = 0; i < n; i++) all[i] = new Pair(i, 1); return all; }
+                    public static int late(int n) {
+                        int[] once; int[] same; int[] other; int[] grown = {1}; int[] free;
+                        once = new int[4];
+                        if (n > 0) { same = new int[2]; other = new int[2]; } else { same = new int[] {1, 2}; other = new int[3]; }
+                        free = new int[n];
+                        grown = free;
+                        return once[0] + same[0] + other[0] + grown[0];
+                    }
+                }
+                """);
+        // Constant lengths stay on the stack while they agree.
+        for (String expected : List.of("local0: [i32; _]", "local1: [i32; _]", "local2: Vec<i32>", "local3: Vec<i32>", "local4: Vec<i32>",
+                "__rjc_rows_put(value, 4, |item, out| { out.extend_from_slice(&item.to_ne_bytes()); })",
+                "__rjc_items_put(value, 8, |item, out| { out.extend_from_slice(&item.field0.to_ne_bytes()); out.extend_from_slice(&item.field1.to_ne_bytes()); })")) {
+            assertTrue(rust.contains(expected), expected + "\n" + rust);
+        }
+        for (String method : List.of("public static int[][][] deep(int n) { return new int[][][] {{{n}}}; }",
+                "public static int late(int n) { Pair[] all; all = new Pair[n]; return all.length; }")) {
+            assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { " + method + " }"), method);
+        }
+
+        String fields = "private int[] data; private int used;", made = "public Holder(int n) { data = new int[n]; }";
+        String fill = " private void fill(int[] all) { for (int i = 0; i < all.length; i++) all[i] = used; } private int[] make() { int[] all = new int[used]; fill(all); return all; }";
+        String holder = translateHolder(fields, made, "public void go() { int[] one = {1, 2}; fill(one); data = make(); }" + fill);
+        assertTrue(holder.contains("(this: &mut RjcObject, arg0: &mut [i32])"), holder);
+        // The method has the whole object: Rust lends no part of it beside that. A public method takes arrays from Java, as slices.
+        var own = assertThrows(UnsupportedJava.class, () -> translateHolder(fields, made, "public void go() { fill(data); }" + fill));
+        assertTrue(own.getMessage().contains("uses the array of its field by itself"), own.getMessage());
+        assertThrows(UnsupportedJava.class, () -> translateHolder(fields, made, "public void take(int[] all) { data = all.clone(); }"));
+
+        for (String body : List.of("VecI32 other = a; return other.len();", "VecI32 other = a; other.push(1); return a.len();")) {
+            var second = assertThrows(UnsupportedJava.class, () -> translateArrays("import dev.rjc.rust.alloc.vec.VecI32; class Arrays { private static long named(VecI32 a) { "
+                    + body + " } public static long run(int n) { return named(new VecI32()); } }"), body);
+            assertTrue(second.getMessage().contains("has one name in native code: use the parameter itself"), second.getMessage());
+        }
     }
 
     private String translateHolder(String fields, String constructor, String methods) throws Exception {

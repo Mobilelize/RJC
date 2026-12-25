@@ -17,7 +17,7 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 
 ## Open: Java constructs
 
-- [~] C01 m Arrays of records, two-dimensional arrays, arrays as results or object fields, arrays with non-constant length. Done (D-2026-12-21-19): any length, arrays of records, arrays as results of helpers and to Java (primitives). Arrays of arrays and arrays as object fields: D-2026-12-25-11. Left: arrays of records and of arrays to Java.
+- [x] C01 m Arrays of records, two-dimensional arrays, arrays as results or object fields, arrays with non-constant length. Done (D-2026-12-21-19): any length, arrays of records, arrays as results of helpers and to Java (primitives). Arrays of arrays and arrays as object fields: D-2026-12-25-11. Arrays of records and of arrays to Java, in private object methods, assigned late: D-2026-12-25-13.
 - [x] C02 s `f(x)[0]` without a local first (D-2026-12-21-20; `f(x)[0].a()` still needs one).
 - [x] C03 m A helper with an array and a library value, or several arrays, also written (D-2026-12-25-12).
 - [x] C04 m A helper that only reads a collection takes `&T`: one collection can go to it twice (D-2026-12-25-12).

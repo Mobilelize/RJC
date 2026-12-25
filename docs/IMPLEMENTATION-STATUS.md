@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Arrays at the edges (2026-12-25)
+
+Private methods of native objects take and return arrays, an array variable may get its array after its declaration, and Java receives arrays of records and of arrays. Example `arrays/Handed`. The limits are in D-2026-12-25-13.
+
 ### Helpers with several arrays, and collections lent to read (2026-12-25)
 
 Helpers take any number of arrays, write their caller's arrays, and take one collection twice when they only read it. A wrong result was fixed: a call on a field whose argument puts another value in that field is refused. Example `arrays/Lent`. The limits are in D-2026-12-25-12.

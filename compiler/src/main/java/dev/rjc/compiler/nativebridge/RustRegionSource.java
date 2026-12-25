@@ -143,8 +143,14 @@ final class RustRegionSource {
         return signature.result().equals(TEXT_RESULT);
     }
 
-    /** The element of a result that is an array of primitives which Java receives, else null. */
+    /** Whether Java receives an array of records, or of arrays: as bytes, from which the binding makes the array. */
+    static boolean encodedResult(Signature signature) {
+        return signature.result() instanceof OwnedArray array && !array.fixed() && !(array.element() instanceof Primitive);
+    }
+
+    /** The element of the array that the binding takes, else null: the array that Java receives, or the bytes of one. */
     static Primitive arrayResult(Signature signature) {
+        if (encodedResult(signature)) return Primitive.I8;
         return signature.result() instanceof OwnedArray array && !array.fixed() && array.element() instanceof Primitive element ? element : null;
     }
 
@@ -166,8 +172,28 @@ final class RustRegionSource {
      */
     private static String resultBits(Signature signature, String value) {
         if (textResult(signature)) return "__rjc_text_put(" + value + ")";
+        if (encodedResult(signature)) {
+            var element = ((OwnedArray) signature.result()).element();
+            boolean rows = element instanceof OwnedArray;
+            if (rows) element = ((OwnedArray) element).element();
+            var put = new StringBuilder();
+            int bytes = put(put, element, "item");
+            return (rows ? "__rjc_rows_put(" : "__rjc_items_put(") + value + ", " + bytes + ", |item, out| {" + put + " })";
+        }
         if (arrayResult(signature) != null) return "__rjc_array_put(" + value + ")";
         return signature.result() instanceof Primitive primitive ? toBits(primitive, value) : "{ let () = " + value + "; 0 }";
+    }
+
+    /** Writes the primitives of a value one after the other, without the padding of its struct; returns their bytes. */
+    private static int put(StringBuilder code, Type type, String value) {
+        if (type instanceof ValueRecord record) {
+            int bytes = 0;
+            for (int index = 0; index < record.fields().size(); index++) bytes += put(code, record.fields().get(index), value + ".field" + index);
+            return bytes;
+        }
+        if (type == Primitive.BOOL) code.append(" out.push(").append(value.equals("item") ? "*item" : value).append(" as u8);");
+        else code.append(" out.extend_from_slice(&").append(value).append(".to_ne_bytes());");
+        return ((Primitive) type).bytes;
     }
 
     /** The bits of a primitive in a packed record: a boolean takes one, the others their size. */

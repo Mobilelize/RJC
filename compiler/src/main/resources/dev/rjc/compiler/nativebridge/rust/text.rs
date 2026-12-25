@@ -41,6 +41,34 @@ fn __rjc_array_put<T: RjcPrimitive>(values: Vec<T>) -> i64 {
     count
 }
 
+/** The elements of an array of records, each as the bytes of its primitives; returns how many bytes there are. */
+#[allow(dead_code)]
+fn __rjc_items_put<T>(items: Vec<T>, size: usize, put: impl Fn(&T, &mut Vec<u8>)) -> i64 {
+    let mut out = Vec::<u8>::with_capacity(items.len() * size);
+    for item in &items {
+        put(item, &mut out);
+    }
+    let count = out.len() as i64;
+    __RJC_TEXT.with(|slot| *slot.borrow_mut() = out);
+    count
+}
+
+/** An array of arrays: the number of rows, then for each row its length and its elements; returns how many bytes there are. */
+#[allow(dead_code)]
+fn __rjc_rows_put<T>(rows: Vec<Vec<T>>, size: usize, put: impl Fn(&T, &mut Vec<u8>)) -> i64 {
+    let mut out = Vec::<u8>::with_capacity(4 + rows.iter().map(|row| 4 + row.len() * size).sum::<usize>());
+    out.extend_from_slice(&(rows.len() as i32).to_ne_bytes());
+    for row in &rows {
+        out.extend_from_slice(&(row.len() as i32).to_ne_bytes());
+        for item in row {
+            put(item, &mut out);
+        }
+    }
+    let count = out.len() as i64;
+    __RJC_TEXT.with(|slot| *slot.borrow_mut() = out);
+    count
+}
+
 /// Copies the waiting UTF-8 to dest, at most len bytes, and frees it. Returns the bytes copied.
 ///
 /// # Safety

@@ -3,12 +3,13 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-85 leads from 80 decisions.
+86 leads from 81 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-25-12 (Helpers take what they use: several arrays, arrays they write, one collection twice) Limits: instance methods of native objects take no arrays; `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up; a second name for a collection parameter (`VecI32 b = a`) is refused with an internal error message.
-- [ ] L D-2026-12-25-11 (Arrays as fields of native objects, and arrays of arrays) Limits: `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods; a private method of an object returns no array; arrays of records and arrays of arrays are not returned to Java; `int[] a; a = new int[n];` is still refused.
+- [ ] L D-2026-12-25-13 (Arrays at the edges: object methods, late assignment, arrays of records and of arrays to Java) Limits: the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls still take arrays as slices (`SliceI32`) or shared arrays, not as `int[]`.
+- [ ] L D-2026-12-25-12 (Helpers take what they use: several arrays, arrays they write, one collection twice) Limits: `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up.
+- [ ] L D-2026-12-25-11 (Arrays as fields of native objects, and arrays of arrays) Limits: `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods. (Array results and late assignment: D-2026-12-25-13.)
 - [ ] L D-2026-12-25-06 (The start of a native JAR) Limit: each new build of a library leaves one directory more, until the temporary directory is cleaned.
 - [ ] L D-2026-12-25-04 (Hash maps and sets of integers have primitive keys on the JVM) Also: `HashMap<K, V>` looks once in `get` and `insert`; it keeps `java.util.HashMap`.
 - [ ] L D-2026-12-24-06 (Guards the JIT can remove, and atomic counts of `Arc` on the JVM) Limit: 2^31 - 1 handles of each kind; one more is a Panic. Rust ends the process at its own, larger limit.

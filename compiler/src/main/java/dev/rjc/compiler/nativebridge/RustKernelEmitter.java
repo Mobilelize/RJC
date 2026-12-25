@@ -107,6 +107,8 @@ public final class RustKernelEmitter {
                    int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner, String record, int slots) {
         /** A record result packed into the long the export returns ({@code __rjc_bits}), not written into slots. */
         static final int PACKED = -1;
+        /** An array of records or of arrays, as bytes ({@code __rjc_bytes}); record holds the statements that make it and return it. */
+        static final int ENCODED = -2;
 
         Binding(String name, NativeSignature signature, List<String> arguments, int insertionOffset, int bodyEnd,
                 int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner) {
@@ -698,7 +700,8 @@ public final class RustKernelEmitter {
             if (generated.indexOf("__rjc_clear_upper();") >= 0) generated.append(RustRegionSource.CLEAR_UPPER);
             if (generated.indexOf("__rjc_view") >= 0) generated.append(RustRegionSource.VIEW);
             if (generated.indexOf("__rjc_array_") >= 0) generated.append(RustRegionSource.ARRAYS);
-            if (generated.indexOf("__rjc_text_put(") >= 0 || generated.indexOf("__rjc_array_put(") >= 0) generated.append(RustRegionSource.TEXT);
+            if (generated.indexOf("__rjc_text_put(") >= 0 || generated.indexOf("__rjc_array_put(") >= 0
+                    || generated.indexOf("__rjc_rows_put(") >= 0 || generated.indexOf("__rjc_items_put(") >= 0) generated.append(RustRegionSource.TEXT);
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
                     nativeBodies.getOrDefault(unit, List.of()), helperUnits, objectEdits, methodsInRust,
@@ -806,8 +809,12 @@ public final class RustKernelEmitter {
     }
 
     /** Whether the value a method returns waits in the thread's slot for Java: a String or an array of primitives. */
-    private static boolean handedResult(ExecutableElement symbol) {
-        return textResult(symbol) || symbol.getReturnType() instanceof ArrayType array && Primitive.from(array.getComponentType().getKind()) != null;
+    /** Refuses a second name for a library value that a method received to change it. One that is only read (&T) may have several. */
+    static void requireOwnName(Expr value, Type wanted, Tree at, java.util.function.BiFunction<Tree, String, ? extends IllegalArgumentException> diagnostic) {
+        if (wanted instanceof RustValue owned && owned.owned() && value.type() instanceof RustValue held && held.access() == RustValue.Access.REBORROW
+                && held.rust().equals("&mut " + owned.rust())) {
+            throw diagnostic.apply(at, "a value that the method received has one name in native code: use the parameter itself");
+        }
     }
 
     private static boolean asciiIdentifier(String name) {
@@ -1869,11 +1876,12 @@ public final class RustKernelEmitter {
                     || !constructor && returned.getKind() != TypeKind.VOID && Primitive.from(returned.getKind()) == null
                             && recordResult(returned) == null && (exported ? !handedResult(symbol) : ownResult(returned) == null)
                     || symbol.getParameters().stream().anyMatch(parameter -> Primitive.from(parameter.asType().getKind()) == null
+                            && !(!constructor && !exported && parameter.asType() instanceof ArrayType && helperType(parameter.asType(), true) != null)
                             && (constructor || objectReference(parameter.asType()) == null && carriedType(parameter.asType()) == null
                                     && RustRegionSource.SliceParameter.of(valueType(parameter.asType())) == null))) {
                 throw unsupported(method, "a method of a native object takes primitives, native objects, shared arrays and views, "
-                        + "records, and slices of primitives; its constructor primitives; a public method returns a primitive, a String, an array of primitives, a record or nothing, "
-                        + "a private one a Rust library value that it made instead of a String or an array");
+                        + "records, and slices of primitives; its constructor primitives; a public method returns a primitive, a String, an array, a record or nothing, "
+                        + "a private one a Rust library value that it made instead of a String, and takes arrays too");
             }
             boolean slices = symbol.getParameters().stream()
                     .anyMatch(parameter -> RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null);
@@ -1888,6 +1896,7 @@ public final class RustKernelEmitter {
                 var received = objectReference(parameter.asType());
                 names.put(parameter, new Local("arg" + index, parameter.asType().getKind().isPrimitive()
                         ? Primitive.from(parameter.asType().getKind()) : received != null ? received
+                        : parameter.asType() instanceof ArrayType && !exported ? parameterType(parameter)
                         : carriedType(parameter.asType()) != null ? carriedType(parameter.asType()) : valueType(parameter.asType())));
             }
             Type result = constructor || returned.getKind() == TypeKind.VOID ? UNIT
@@ -1996,7 +2005,8 @@ public final class RustKernelEmitter {
                 int start = Math.toIntExact(trees.getSourcePositions().getStartPosition(unit, method.getBody()));
                 int end = Math.toIntExact(trees.getSourcePositions().getEndPosition(unit, method.getBody()));
                 bindings.add(new Binding(name, abi, passedArguments, start + 1, end, 0, new Signature(signature.result(), bindingTypes),
-                        List.copyOf(passedTypes), "method", symbol.getEnclosingElement().getSimpleName().toString(), javaRecord, slots));
+                        List.copyOf(passedTypes), "method", symbol.getEnclosingElement().getSimpleName().toString(),
+                        encoded(symbol) ? decoded(symbol.getReturnType()) : javaRecord, encoded(symbol) ? Binding.ENCODED : slots));
                 return;
             }
             var javaTypes = new ArrayList<>(IntStream.range(0, own.size()).mapToObj(index -> structs.get(index) == null
@@ -2022,7 +2032,8 @@ public final class RustKernelEmitter {
             int start = Math.toIntExact(trees.getSourcePositions().getStartPosition(unit, method.getBody()));
             int end = Math.toIntExact(trees.getSourcePositions().getEndPosition(unit, method.getBody()));
             bindings.add(new Binding(name, abi, arguments, start + 1, end, 0, signature, List.copyOf(javaTypes),
-                    constructor ? "new" : "method", symbol.getEnclosingElement().getSimpleName().toString()));
+                    constructor ? "new" : "method", symbol.getEnclosingElement().getSimpleName().toString(),
+                    encoded(symbol) ? decoded(symbol.getReturnType()) : null, encoded(symbol) ? Binding.ENCODED : 0));
         }
 
         private void checkArgumentNames(MethodTree method, ExecutableElement symbol) {
@@ -2193,6 +2204,7 @@ public final class RustKernelEmitter {
             if (arguments.stream().anyMatch(name -> !asciiIdentifier(name) || name.startsWith("__RjcNative_"))) {
                 throw unsupported(method, "native-JAR parameter names must be ASCII and outside the generated binding namespace");
             }
+            boolean encoded = encoded(kernel.symbol());
             int offset = Math.toIntExact(trees.getSourcePositions().getStartPosition(unit, method.getBody()));
             int elementBytes = 0;
             if (abi == NativeSignature.OWNED_INT_ARRAY) {
@@ -2230,7 +2242,7 @@ public final class RustKernelEmitter {
                 signature = new Signature(result, carried);
             }
             bindings.add(new Binding(method.getName().toString(), abi, arguments, offset + 1, end, elementBytes, signature, types, "",
-                    kernel.symbol().getEnclosingElement().getSimpleName().toString(), record, slots));
+                    kernel.symbol().getEnclosingElement().getSimpleName().toString(), encoded ? decoded(kernel.symbol().getReturnType()) : record, encoded ? Binding.ENCODED : slots));
         }
 
         /** The slots of a record result: the address and the length of the thread's NativeResult. */
@@ -2324,6 +2336,49 @@ public final class RustKernelEmitter {
             return signature(kernel.symbol()) == NativeSignature.READ_ONLY_INTS && (!packaged || kernel.entry());
         }
 
+        /** Whether Java receives the result of an entry through the thread's slot: a String or an array. */
+        private boolean handedResult(ExecutableElement symbol) {
+            return textResult(symbol) || receives(symbol.getReturnType());
+        }
+
+        /** An array that Java can receive: of primitives or records, or an array of these. */
+        private boolean receives(TypeMirror type) {
+            if (!(type instanceof ArrayType array)) return false;
+            var element = array.getComponentType() instanceof ArrayType row ? row.getComponentType() : array.getComponentType();
+            return !(element instanceof ArrayType) && elementType(element) != null;
+        }
+
+        private boolean encoded(ExecutableElement symbol) {
+            return receives(symbol.getReturnType()) && !((ArrayType) symbol.getReturnType()).getComponentType().getKind().isPrimitive();
+        }
+
+        /** The Java statements that make an array of records or of arrays from the bytes of RustRegionSource.resultBits; null for another result. */
+        private String decoded(TypeMirror type) {
+            if (!receives(type) || ((ArrayType) type).getComponentType().getKind().isPrimitive()) return null;
+            var component = ((ArrayType) type).getComponentType();
+            boolean rows = component instanceof ArrayType;
+            var element = rows ? ((ArrayType) component).getComponentType() : component;
+            int[] bytes = {0};
+            String read = decodedElement(element, bytes);
+            String fill = "for (int __rjc_i = 0; __rjc_i < __rjc_each.length; __rjc_i++) { __rjc_each[__rjc_i] = " + read + "; __rjc_at += " + bytes[0] + "; }";
+            return "java.nio.ByteBuffer __rjc_memory = java.nio.ByteBuffer.wrap(__rjc_bytes).order(java.nio.ByteOrder.nativeOrder()); "
+                    + (rows ? "int __rjc_at = 4; " + element + "[][] __rjc_all = new " + element + "[__rjc_memory.getInt(0)][]; "
+                            + "for (int __rjc_row = 0; __rjc_row < __rjc_all.length; __rjc_row++) { " + element + "[] __rjc_each = new " + element
+                            + "[__rjc_memory.getInt(__rjc_at)]; __rjc_at += 4; " + fill + " __rjc_all[__rjc_row] = __rjc_each; } return __rjc_all;"
+                    : "int __rjc_at = 0; " + element + "[] __rjc_each = new " + element + "[__rjc_bytes.length / " + bytes[0] + "]; " + fill + " return __rjc_each;");
+        }
+
+        private String decodedElement(TypeMirror type, int[] offset) {
+            if (Primitive.from(type.getKind()) instanceof Primitive primitive) {
+                String read = "__rjc_memory.get" + accessor(primitive) + "(__rjc_at + " + offset[0] + ")";
+                offset[0] += primitive.bytes;
+                return primitive == Primitive.BOOL ? "(" + read + " != 0)" : read;
+            }
+            var parts = new ArrayList<String>();
+            for (var component : record(type).components()) parts.add(decodedElement(component.asType(), offset));
+            return record(type).made(type.toString()) + String.join(", ", parts) + ")";
+        }
+
         /** The element of an array: a value, or for an array of arrays the row, a Vec. Null for another type. */
         private Type elementType(TypeMirror mirror) {
             if (mirror instanceof ArrayType row) return elementType(row.getComponentType()) instanceof Type element ? new OwnedArray(element) : null;
@@ -2354,7 +2409,7 @@ public final class RustKernelEmitter {
             }
             if (!(element(method) instanceof ExecutableElement symbol)
                     || Primitive.from(symbol.getReturnType().getKind()) == null && !(exported && textResult(symbol))
-                            && !(exported && symbol.getReturnType() instanceof ArrayType returned && Primitive.from(returned.getComponentType().getKind()) != null)
+                            && !(exported && receives(symbol.getReturnType()))
                             && !(exported && recordResult(symbol.getReturnType()) != null)
                             && symbol.getReturnType().getKind() != TypeKind.VOID
                             && !(!exported && helperType(symbol.getReturnType(), false) != null)
@@ -2580,6 +2635,7 @@ public final class RustKernelEmitter {
                         ? PrimitiveSemantics.convert(scalar(local.getInitializer(), names, callees), primitive)
                         : type instanceof RustValue || type instanceof OwnedArray ? scalar(local.getInitializer(), names, callees)
                         : recordValue(local.getInitializer(), representation, names, callees);
+                requireOwnName(value, type, local.getInitializer(), this::unsupported);
                 if (value instanceof Borrow borrow && !(borrow.array() instanceof Read)) {
                     // SliceI32.of(a, b): the array without a name gets a local, which outlives the slice's.
                     var array = new Local("array" + index, borrow.array().type());
@@ -2776,7 +2832,9 @@ public final class RustKernelEmitter {
                     throw unsupported(expression, invalid.getMessage());
                 }
             }
-            if (typeOf(expression) instanceof ArrayType array) {
+            // An array that a private method of an object made is the result of a call as any other, below.
+            boolean ownMethod = expression instanceof MethodInvocationTree own && element(own) instanceof ExecutableElement given && rustNames.containsKey(given) && ofObject(given);
+            if (!ownMethod && typeOf(expression) instanceof ArrayType array) {
                 if (!(valueType(array) instanceof RustValue)) return arrayValue(expression, array, names, callees);
                 var made = rustLibrary(expression, names, callees);
                 if (made != null) return made;
@@ -2912,6 +2970,13 @@ public final class RustKernelEmitter {
                     Expr value;
                     if (type != null) {
                         value = PrimitiveSemantics.convert(scalar(call.getArguments().get(index), names, callees), type);
+                    } else if (declared instanceof ArrayType && parameterType(target.getParameters().get(index)) instanceof Slice wanted) {
+                        value = arrayArgument(call.getArguments().get(index), wanted, names, callees);
+                        var held = value instanceof Read read ? read.place().base() : value instanceof Borrow borrow && borrow.array() instanceof Read read ? read.place().base() : null;
+                        if (held != null && RustRegionSource.member(held) && receiver instanceof Read self && self.place().base().name().equals("this")) {
+                            throw unsupported(call.getArguments().get(index), "a method of the object uses the array of its field by itself: "
+                                    + "pass an array of a local, or make the method static");
+                        }
                     } else if (objectReference(declared) != null) {
                         // Another native object: lent for the call. Rust allows one exclusive reference, so it
                         // is not the receiver, not part of the receiver, and not passed twice.
@@ -2957,9 +3022,9 @@ public final class RustKernelEmitter {
                     arguments.add(value);
                     parameters.add(value.type());
                 }
-                if (handedResult(target)) {
+                if (textResult(target) || !target.getModifiers().contains(Modifier.PRIVATE) && handedResult(target)) {
                     throw unsupported(call, "a method of a native object that returns a String or an array gives it to Java: "
-                            + "native code calls a private method that returns the RustString or Vec itself");
+                            + "native code calls a private method that returns the RustString, Vec or array itself");
                 }
                 var returned = target.getReturnType().getKind();
                 Type result = returned == TypeKind.VOID ? UNIT : returned.isPrimitive() ? Primitive.from(returned)
@@ -3235,12 +3300,16 @@ public final class RustKernelEmitter {
             final String needed = "an array of records or of arrays starts with null elements in Java, which native code does not have: "
                     + "declare it as P[] all = new P[n]; and write every element in the next statement, "
                     + "for (int i = 0; i < n; i++) all[i] = ...; with a value that does not read the array";
+            // P[] all = new P[n]; or all = new P[n]; for a local variable.
             var path = TreePaths.of(unit, creation);
-            if (path == null || !(path.getParentPath().getLeaf() instanceof VariableTree declared) || declared.getInitializer() != creation
-                    || !(path.getParentPath().getParentPath().getLeaf() instanceof BlockTree block)) throw unsupported(creation, needed);
-            int at = block.getStatements().indexOf(declared);
+            var place = path == null ? null : path.getParentPath();
+            Element array = place != null && place.getLeaf() instanceof VariableTree declared && declared.getInitializer() == creation ? element(declared)
+                    : place != null && place.getLeaf() instanceof AssignmentTree given && given.getExpression() == creation && given.getVariable() instanceof IdentifierTree
+                            && element(given.getVariable()) instanceof VariableElement variable && variable.getKind() == ElementKind.LOCAL_VARIABLE ? variable : null;
+            if (array != null && place.getLeaf() instanceof AssignmentTree) place = place.getParentPath();
+            if (array == null || !(place.getParentPath().getLeaf() instanceof BlockTree block)) throw unsupported(creation, needed);
+            int at = block.getStatements().indexOf(place.getLeaf());
             if (at + 1 >= block.getStatements().size() || !(block.getStatements().get(at + 1) instanceof ForLoopTree loop)) throw unsupported(creation, needed);
-            var array = element(declared);
             var dimension = creation.getDimensions().getFirst();
             while (dimension instanceof ParenthesizedTree grouped) dimension = grouped.getExpression();
             boolean fixedLength = dimension instanceof IdentifierTree && element(dimension) instanceof VariableElement size
@@ -3547,7 +3616,8 @@ public final class RustKernelEmitter {
         }
 
         /** What a private method of a native object returns besides primitives and records: a Rust library value without a borrow. */
-        private RustValue ownResult(TypeMirror mirror) {
+        private Type ownResult(TypeMirror mirror) {
+            if (mirror instanceof ArrayType) return helperType(mirror, false);
             return record(mirror) == null && helperValue(mirror, false) instanceof RustValue value && !value.rust().contains("&") ? value : null;
         }
 

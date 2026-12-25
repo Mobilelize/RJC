@@ -187,8 +187,50 @@ final class JavaScalarControlFlow {
                     throw diagnostic.apply(declaration,
                             "scalar control-flow locals require unannotated primitive or Rust library value types");
                 }
+                if (type instanceof OwnedArray array && array.fixed()) lengths.put(symbol, given == null ? null : length(given));
                 var local = new Local(prefix + "local" + locals.size(), type);
                 locals.add(local);
+                names.put(symbol, local);
+                return null;
+            }
+
+            /** The constant length of an array that a [T; N] local holds: null before its first array, -1 when only rustc knows it. */
+            private final Map<Element, Integer> lengths = new java.util.HashMap<>();
+
+            private int length(ExpressionTree given) {
+                try {
+                    return expression(given) instanceof ArrayValue made ? made.length() : -1;
+                } catch (IllegalArgumentException refused) {
+                    return -1;
+                }
+            }
+
+            /**
+             * int[] a; a = new int[n]: the variable gets the form of the array it is given. One that is given arrays of
+             * different lengths is a Vec, as one whose length is known only when the code runs.
+             */
+            @Override public Void visitAssignment(AssignmentTree assignment, Void ignored) {
+                super.visitAssignment(assignment, ignored);
+                if (!(assignment.getVariable() instanceof IdentifierTree target) || !lengths.containsKey(element.apply(target))) return null;
+                var symbol = element.apply(target);
+                var held = names.get(symbol);
+                var before = lengths.get(symbol);
+                ExpressionTree given = assignment.getExpression();
+                Type made;
+                try {
+                    made = arrayVariable(given) instanceof Local source ? source.type() : expression(given).type();
+                } catch (IllegalArgumentException refused) {
+                    return null;     // The statement reports it.
+                }
+                if (made instanceof Slice row && before == null) made = new Slice(row.element(), true, written(body, symbol, element, writers));
+                else if (made instanceof OwnedArray array && array.fixed()) {
+                    int length = length(given);
+                    if (before != null && before != length) made = new OwnedArray(array.element());
+                    else lengths.put(symbol, length);
+                } else if (!(made instanceof OwnedArray)) return null;
+                if (!(made instanceof OwnedArray array && array.fixed())) lengths.remove(symbol);
+                var local = new Local(held.name(), made);
+                locals.set(locals.indexOf(held), local);
                 names.put(symbol, local);
                 return null;
             }
@@ -283,6 +325,7 @@ final class JavaScalarControlFlow {
             return new StaticCall("core::convert::identity", new Signature(wanted, List.of(wanted)), List.of(new Read(source)), false, StaticCall.Moves.ALL);
         }
         var value = expression(expression);
+        RustKernelEmitter.requireOwnName(value, wanted, expression, diagnostic);
         if (wanted instanceof OwnedArray || wanted instanceof Slice) {
             if (wanted instanceof Slice && value instanceof Borrow row) {
                 if (((Slice) wanted).mutable() && ((Read) row.array()).place().base().type() instanceof Slice lent && !lent.mutable()) {

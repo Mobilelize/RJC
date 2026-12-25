@@ -444,7 +444,7 @@ public final class NativeJarPackager {
             call = call.substring(0, at) + "__rjc_view" + index + call.substring(at + views.get(index).length());
         }
         String statement = method.record() != null && method.slots() == RustKernelEmitter.Binding.PACKED
-                ? "__rjc_bits = " + call + "; " : (returns ? "return " : "") + call + "; ";
+                ? "__rjc_bits = " + call + "; " : method.slots() == RustKernelEmitter.Binding.ENCODED ? "__rjc_bytes = " + call + "; " : (returns ? "return " : "") + call + "; ";
         String after = method.arguments().stream().filter(argument -> argument.startsWith(LEND) || argument.startsWith(LEND_COLUMNS))
                 .map(argument -> argument.substring(0, argument.indexOf(',')).replaceFirst("lend\\(", "returned(") + "); ")
                 .collect(Collectors.joining());
@@ -528,6 +528,9 @@ public final class NativeJarPackager {
         if (method.record() == null) return body;
         if (method.slots() == RustKernelEmitter.Binding.PACKED) {
             return "{ long __rjc_bits = 0L; " + body + " return " + method.record() + "; }";
+        }
+        if (method.slots() == RustKernelEmitter.Binding.ENCODED) {
+            return "{ byte[] __rjc_bytes = null; " + body + " " + method.record() + " }";
         }
         return "{ dev.rjc.runtime.bridge.NativeResult __rjc_out = dev.rjc.runtime.bridge.NativeResult.of(" + method.slots() + "); "
                 + body + " return " + method.record() + "; }";
