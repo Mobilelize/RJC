@@ -9948,6 +9948,7 @@ dev.rjc.rust.core.iter.Iterator	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.iter.Iterator	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.iter.Iterator	count<Filter>	0	true	true	ALL	__rjc_iterator_count_each	#[inline]\nfn __rjc_iterator_count_each<I: Iterator>(a0: I) -> Result<i64, JavaFault> {\n    __rjc_catch(move || a0.fold(0_i64, |count, _| count.wrapping_add(1)))\n}\n
 dev.rjc.rust.core.iter.Iterator	count<FilterMap>	0	true	true	ALL	__rjc_iterator_count_each	
+dev.rjc.rust.core.str.iter.StrChars	count	0	true	true	ALL	__rjc_strchars_count	#[inline]\nfn __rjc_strchars_count<I: Iterator>(a0: I) -> Result<i64, JavaFault> {\n    __rjc_catch(move || a0.count() as i64)\n}\n
 dev.rjc.rust.core.iter.adapters.Skip	next	0	true	true	NONE	__rjc_skip_next	#[inline]\nfn __rjc_skip_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Cycle	next	0	true	true	NONE	__rjc_cycle_next	#[inline]\nfn __rjc_cycle_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.adapters.Take	next	0	true	true	NONE	__rjc_take_next	#[inline]\nfn __rjc_take_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n

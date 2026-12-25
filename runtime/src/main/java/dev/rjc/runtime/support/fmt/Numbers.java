@@ -32,7 +32,7 @@ final class Numbers {
     /** {@code bits}: those of the type, or 0 where they are not known. */
     record Whole(BigInteger value, int bits) {
         Result<Tuple0, FmtError> decimal(Formatter f) {
-            return f.padIntegral(value.signum() >= 0, "", value.abs().toString());
+            return f.padIntegral(value.signum() >= 0, "", value.bitLength() < 64 ? Long.toString(value.longValue()).substring(value.signum() < 0 ? 1 : 0) : value.abs().toString());
         }
 
         Result<Tuple0, FmtError> debug(Formatter f) {
@@ -63,7 +63,7 @@ final class Numbers {
         String digits;
         if (Double.isNaN(value)) digits = "NaN";
         else if (Double.isInfinite(value)) digits = "inf";
-        else if (f.precision().isSome()) digits = new BigDecimal(abs).setScale(given(f.precision()), RoundingMode.HALF_EVEN).toPlainString();
+        else if (f.precision().isSome()) digits = fixed(abs, given(f.precision()));
         else if (debug) digits = single ? F32.debug((float) abs) : F64.debug(abs);
         else digits = shortest(abs, single).toPlainString();
         return parts(f, sign(f, value), digits);
@@ -74,6 +74,34 @@ final class Numbers {
         String digits = Double.isNaN(value) ? "NaN" : Double.isInfinite(value) ? "inf"
                 : scientific(new BigDecimal(abs), shortest(abs, single), f.precision(), upper);
         return parts(f, sign(f, value), digits);
+    }
+
+    /** The exact value rounded to a number of decimals, half to even. */
+    static String fixed(double abs, int decimals) {
+        int fractionBits = abs == 0 ? 1 : 52 - Math.getExponent(abs);
+        if (decimals > 17 || fractionBits < 1 || fractionBits > 59) return new BigDecimal(abs).setScale(decimals, RoundingMode.HALF_EVEN).toPlainString();
+        // The value is bits / 2^fractionBits exactly. What is left stays below 2^59, so ten times as much fits in a long.
+        long bits = abs == 0 ? 0 : Double.doubleToRawLongBits(abs) & (1L << 52) - 1 | 1L << 52, mask = (1L << fractionBits) - 1;
+        long whole = bits >>> fractionBits, left = bits & mask, fraction = 0, scale = 1;
+        for (int count = 0; count < decimals; count++) {
+            left *= 10;
+            fraction = fraction * 10 + (left >>> fractionBits);
+            left &= mask;
+            scale *= 10;
+        }
+        long half = 1L << fractionBits - 1;
+        if (left > half || left == half && ((decimals == 0 ? whole : fraction) & 1) != 0) {
+            if (decimals == 0 || ++fraction == scale) {
+                whole++;
+                fraction = 0;
+            }
+        }
+        if (decimals == 0) return Long.toString(whole);
+        // The scale before the fraction keeps its zeros at the front; its own 1 becomes the point.
+        var text = new StringBuilder(24).append(whole);
+        int point = text.length();
+        text.append(scale + fraction).setCharAt(point, '.');
+        return text.toString();
     }
 
     private static BigDecimal shortest(double abs, boolean single) {

@@ -43,7 +43,7 @@ MISSING = {
 
 # Functions without a Pattern: (Rust items, part, adapted, Java declaration, body).
 _PLAIN = [
-    (["str::len"], "", "", "long len(String self)", "return RustText.bytes(checked(self), 0, self.length());"),
+    (["str::len"], "", "", "long len(String self)", "return RustText.length(self);"),
     (["str::is_empty"], "", "", "boolean isEmpty(String self)", "return checked(self).isEmpty();"),
     (["str::from_utf8", "core::str::from_utf8"], "", "", "Result<String, Utf8Error> fromUtf8(SliceU8 v)",
      "byte[] bytes = new byte[(int) v.len()];\n        for (int index = 0; index < bytes.length; index++) bytes[index] = v.index(index);\n"
@@ -71,14 +71,14 @@ _PLAIN = [
     (["str::encode_utf16"], "", "", "StrEncodeUtf16 encodeUtf16(String self)", "return new StrEncodeUtf16(checked(self));"),
     (["str::lines"], "", "", "StrLines lines(String self)", "return new StrLines(new RustText.Split(new RustText.Searcher(self, '\\n'), false, true));"),
     (["str::split_whitespace"], "", "", "StrSplitWhitespace splitWhitespace(String self)",
-     "return new StrSplitWhitespace(new RustText.Split(new RustText.Searcher(self, Char::isWhitespace), true, false));"),
+     "return new StrSplitWhitespace(new RustText.Split(RustText.Searcher.whitespace(self), true, false));"),
     (["str::split_ascii_whitespace"], "", "", "StrSplitAsciiWhitespace splitAsciiWhitespace(String self)", "return new StrSplitAsciiWhitespace(checked(self));"),
     (["str::escape_debug"], "", "", "StrEscapeDebug escapeDebug(String self)", "return new StrEscapeDebug(checked(self));"),
     (["str::escape_default"], "", "", "StrEscapeDefault escapeDefault(String self)", "return new StrEscapeDefault(checked(self));"),
     (["str::escape_unicode"], "", "", "StrEscapeUnicode escapeUnicode(String self)", "return new StrEscapeUnicode(checked(self));"),
-    (["str::trim"], "", "", "String trim(String self)", "return new RustText.Searcher(self, Char::isWhitespace).trim();"),
-    (["str::trim_start"], "", "", "String trimStart(String self)", "return new RustText.Searcher(self, Char::isWhitespace).trimStart();"),
-    (["str::trim_end"], "", "", "String trimEnd(String self)", "return new RustText.Searcher(self, Char::isWhitespace).trimEnd();"),
+    (["str::trim"], "", "", "String trim(String self)", "return RustText.Searcher.whitespace(self).trim();"),
+    (["str::trim_start"], "", "", "String trimStart(String self)", "return RustText.Searcher.whitespace(self).trimStart();"),
+    (["str::trim_end"], "", "", "String trimEnd(String self)", "return RustText.Searcher.whitespace(self).trimEnd();"),
     (["str::trim_ascii"], "", "", "String trimAscii(String self)", "return new RustText.Searcher(self, Str::asciiSpace).trim();"),
     (["str::trim_ascii_start"], "", "", "String trimAsciiStart(String self)", "return new RustText.Searcher(self, Str::asciiSpace).trimStart();"),
     (["str::trim_ascii_end"], "", "", "String trimAsciiEnd(String self)", "return new RustText.Searcher(self, Str::asciiSpace).trimEnd();"),
@@ -86,24 +86,26 @@ _PLAIN = [
      "checked(self);\n        for (int index = 0; index < self.length(); index++) if (self.charAt(index) >= 0x80) return false;\n        return true;"),
     (["str::eq_ignore_ascii_case"], "", "", "boolean eqIgnoreAsciiCase(String self, String other)",
      "return ascii(checked(self), 'A', 'Z').equals(ascii(checked(other), 'A', 'Z'));"),
-    (["str::to_ascii_lowercase"], "", OWNED, "RustString toAsciiLowercase(String self)", "return toOwned(ascii(self, 'A', 'Z'));"),
-    (["str::to_ascii_uppercase"], "", OWNED, "RustString toAsciiUppercase(String self)", "return toOwned(ascii(self, 'a', 'z'));"),
+    (["str::to_ascii_lowercase"], "", OWNED, "RustString toAsciiLowercase(String self)", "return ascii(self, 'A', 'Z', false);"),
+    (["str::to_ascii_uppercase"], "", OWNED, "RustString toAsciiUppercase(String self)", "return ascii(self, 'a', 'z', false);"),
     (["str::to_lowercase"], "", OWNED, "RustString toLowercase(String self)",
-     "RustString text = RustString.withCapacity(len(self));\n        int[] chars = self.codePoints().toArray();\n"
+     "RustString plain = ascii(self, 'A', 'Z', true);\n        if (plain != null) return plain;\n"
+     "        RustString text = RustString.withCapacity(len(self));\n        int[] chars = self.codePoints().toArray();\n"
      "        for (int index = 0; index < chars.length; index++) {\n"
      "            if (chars[index] == 0x3A3) {\n"
      "                // The sigma at the end of a word has its own form (alloc/src/str.rs, map_uppercase_sigma).\n"
      "                text.push(casedAfter(chars, index, -1) && !casedAfter(chars, index, 1) ? 0x3C2 : 0x3C3);\n"
      "            } else {\n                for (int ch : ToLowercase.mapped(chars[index])) text.push(ch);\n            }\n        }\n        return text;"),
     (["str::to_uppercase"], "", OWNED, "RustString toUppercase(String self)",
-     "RustString text = RustString.withCapacity(len(self));\n        int[] chars = self.codePoints().toArray();\n"
+     "RustString plain = ascii(self, 'a', 'z', true);\n        if (plain != null) return plain;\n"
+     "        RustString text = RustString.withCapacity(len(self));\n        int[] chars = self.codePoints().toArray();\n"
      "        for (int held : chars) for (int ch : ToUppercase.mapped(held)) text.push(ch);\n        return text;"),
     (["str::repeat"], "", OWNED, "RustString repeat(String self, long n)",
      "long length = len(self);\n        if (length == 0) return new RustString();\n"
      "        if (n < 0 || n > Long.MAX_VALUE / length) throw new Panic(\"capacity overflow\");\n"
      "        RustString text = RustString.withCapacity(length * n);\n        for (long count = 0; count < n; count++) text.pushStr(self);\n        return text;"),
     (["alloc::borrow::ToOwned::to_owned"], "str", OWNED, "RustString toOwned(String self)",
-     "RustString text = RustString.withCapacity(len(self));\n        text.pushStr(self);\n        return text;"),
+     "return owned(NativeText.utf8(self, \"a str\").data);"),
     (["core::cmp::PartialEq::eq"], "str", "", "boolean eq(String self, String other)", "return checked(self).equals(checked(other));"),
     (["core::cmp::Ord::cmp"], "str", "", "Ordering cmp(String self, String other)",
      "int order = RustItems.partialCompare(checked(self), checked(other));\n"
@@ -186,6 +188,23 @@ HELPERS = """    private static String checked(String text) {
         return new String(units);
     }
 
+    private static RustString owned(byte[] bytes) {
+        RustString text = new RustString();
+        text.hold(bytes, bytes.length);
+        return text;
+    }
+
+    /** The same in UTF-8, where no byte of another char is a letter; {@code only}: null for a text with other chars than ASCII. */
+    private static RustString ascii(String text, char first, char last, boolean only) {
+        byte[] bytes = NativeText.utf8(text, "a str").data;
+        if (only && bytes.length != text.length()) return null;
+        for (int index = 0; index < bytes.length; index++) {
+            byte held = bytes[index];
+            bytes[index] = (byte) (held >= first && held <= last ? held ^ 0x20 : held);
+        }
+        return owned(bytes);
+    }
+
     /** Whether the next char of a direction that is not case-ignorable has a case. */
     private static boolean casedAfter(int[] chars, int at, int step) {
         for (int index = at + step; index >= 0 && index < chars.length; index += step) {
@@ -209,11 +228,11 @@ HELPERS = """    private static String checked(String text) {
         RustString text = RustString.withCapacity(capacity);
         int last = 0;
         for (long left = count; left != 0 && pattern.next(); left--) {
-            text.pushStr(pattern.text.substring(last, pattern.start));
+            text.append(pattern.text, last, pattern.start);
             text.pushStr(to);
             last = pattern.end;
         }
-        text.pushStr(pattern.text.substring(last));
+        text.append(pattern.text, last, pattern.text.length());
         return text;
     }
 
@@ -235,6 +254,7 @@ def str_class():
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.RustItems;
+import dev.rjc.runtime.bridge.NativeText;
 import dev.rjc.runtime.support.RustText;
 import dev.rjc.upstream.Rust;
 import java.nio.charset.StandardCharsets;
@@ -291,6 +311,9 @@ def hint(body, part):
 
 
 CHARS_HINT = "long bytes = RustText.bytes(text, front, back);\n        return SizeHint.of((bytes + 3) / 4, Option.some(bytes));"
+CHARS_COUNT = "\n" + text_iter.method(f"{ITERATOR}::count", "public long count()", """int from = front;
+        front = back;
+        return text.codePointCount(from, back);""", "str::Chars", override=True)
 AS_STR = "\n" + text_iter.method("#as_str", "public String asStr()", "return text.substring(front, back);")
 NOT_EMPTY = """Option<String> part = Option.fromNullable(parts.{0}());
         while (part.isSome() && part.unwrap().isEmpty()) part = Option.fromNullable(parts.{0}());
@@ -336,7 +359,7 @@ def iterators():
         return Option.some(ch);""", """if (front == back) return Option.none();
         int ch = text.codePointBefore(back);
         back -= Character.charCount(ch);
-        return Option.some(ch);""", hint(CHARS_HINT, "str::Chars") + AS_STR),
+        return Option.some(ch);""", hint(CHARS_HINT, "str::Chars") + CHARS_COUNT + AS_STR),
         "StrCharIndices": ("core::str::CharIndices<'_>", "Tuple2<Long, Integer>", "{@code char_indices} returns: the chars of a text, each with its byte position",
                            "String text", "\"\".char_indices()", """if (front == back) return Option.none();
         int ch = text.codePointAt(front);

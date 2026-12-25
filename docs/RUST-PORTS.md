@@ -5953,6 +5953,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterU64.count` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterU8.count` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterUSize.count` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.str.iter.StrChars.count` | part: str::Chars |
 | `core::iter::Iterator::cycle` | `dev.rjc.rust.core.iter.Iterator.cycle` |  |
 | `core::iter::Iterator::enumerate` | `dev.rjc.rust.core.iter.Iterator.enumerate` |  |
 | `core::iter::Iterator::eq` | `dev.rjc.rust.core.iter.Iterator.eq` |  |
@@ -22274,6 +22275,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterU64.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterU8.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.iter.IterUSize.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.str.iter.StrChars.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::cycle` | `dev.rjc.rust.core.iter.Iterator.cycle` | `Cycle<S>()` | `Cycle<T,S>()` | differs, stated |
 | `core::iter::Iterator::enumerate` | `dev.rjc.rust.core.iter.Iterator.enumerate` | `Enumerate<S>()` | `Enumerate<T,S>()` | differs, stated |
 | `core::iter::Iterator::eq` | `dev.rjc.rust.core.iter.Iterator.eq` | `boolean(I)` | `boolean(IntoIterator<U,J>)` | differs, stated |

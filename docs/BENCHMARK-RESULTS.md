@@ -1,5 +1,49 @@
 # Exploratory benchmark results
 
+## Text on the JVM, before and after (2026-12-24)
+
+The work of `TextKernels` (see "Text" below) on the JVM, where RJC's `Str`, `RustString` and `Fmt` are Java code: Java's own classes, RJC before
+D-2026-12-24-05 and after it. ns for each letter, the median of three rounds, one thread, equal results.
+
+| Work | Letters | Java 25 | Before | Now | Java 21 | Before | Now |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| length only | 30 | 0 | 0.947 | 0.476 | 0 | 0.944 | 0.458 |
+| length only | 1,000 | 0.003 | 0.871 | 0.262 | 0.003 | 0.892 | 0.315 |
+| length only | 100,000 | 0 | 0.856 | 0.26 | 0 | 0.829 | 0.303 |
+| count the letters | 30 | 0.03 | 3.51 | 0.481 | 0.034 | 3.47 | 0.461 |
+| count the letters | 1,000 | 0.003 | 1.75 | 0.264 | 0.003 | 1.74 | 0.32 |
+| count the letters | 100,000 | 0 | 1.79 | 0.254 | 0 | 1.75 | 0.299 |
+| find a missing piece | 30 | 0.193 | 0.892 | 0.782 | 0.171 | 0.905 | 0.746 |
+| find a missing piece | 1,000 | 0.075 | 0.476 | 0.303 | 0.075 | 0.463 | 0.387 |
+| find a missing piece | 100,000 | 0.072 | 0.456 | 0.289 | 0.072 | 0.445 | 0.38 |
+| count the words | 30 | 1.34 | 5.29 | 3.94 | 1.38 | 5.53 | 3.93 |
+| count the words | 1,000 | 1.11 | 5.82 | 2.82 | 1.21 | 5.2 | 2.95 |
+| count the words | 100,000 | 1.93 | 6.77 | 3.76 | 1.96 | 6.26 | 3.91 |
+| split at commas, parse, add | 30 | 2.38 | 24.8 | 5.58 | 2.46 | 26.3 | 5.44 |
+| split at commas, parse, add | 1,000 | 2.01 | 23.4 | 5 | 2.06 | 25.4 | 5.02 |
+| split at commas, parse, add | 100,000 | 1.95 | 25.8 | 4.97 | 2.07 | 24.6 | 4.99 |
+| to upper case | 30 | 0.718 | 5.66 | 1.66 | 0.838 | 5.89 | 1.6 |
+| to upper case | 1,000 | 0.549 | 5.34 | 0.534 | 0.693 | 5.22 | 0.529 |
+| to upper case | 100,000 | 0.661 | 6.08 | 0.584 | 0.697 | 6.04 | 0.602 |
+| replace a word | 30 | 0.885 | 5.03 | 3.23 | 0.815 | 4.73 | 3.63 |
+| replace a word | 1,000 | 0.642 | 2.88 | 1.88 | 0.488 | 2.85 | 2.33 |
+| replace a word | 100,000 | 0.609 | 2.99 | 1.71 | 0.456 | 2.9 | 1.99 |
+| build from small pieces | 30 | 0.809 | 1.97 | 1.29 | 1.16 | 2.14 | 1.3 |
+| build from small pieces | 1,000 | 0.408 | 1.2 | 0.498 | 0.574 | 1.46 | 0.514 |
+| build from small pieces | 100,000 | 0.527 | 1.3 | 0.631 | 0.679 | 1.54 | 0.631 |
+| format lines | 30 | 6.91 | 13 | 9.83 | 12.1 | 21.2 | 12.1 |
+| format lines | 1,000 | 9.42 | 32.3 | 12.8 | 16.4 | 39 | 16.1 |
+| format lines | 100,000 | 10.5 | 32.3 | 13.6 | 17.6 | 35.5 | 16.9 |
+
+- **Faster in every row:** upper case 3 to 10 times, splitting and parsing about 5 times, counting letters 5 to 7 times, `format` 1.3 to 2.5 times.
+- **As fast as Java or nearly:** upper case and building from 1,000 letters on, `format` (0.9 to 1.4 times Java's time).
+- **Negative result:** splitting and parsing takes 2.2 to 2.6 times as long as the Java loop, words 1.9 to 3 times, replacing 2.8 to 4.8 times, finding 4 to 5
+  times. An Option, a boxed number and the check for surrogates are left.
+- **Negative result, corrected:** the first form encoded each small piece as long texts are encoded; building took 4.2 instead of 1.2 ns. Small pieces go straight into the buffer now.
+- Not measured: Java 8, 11 and 17, and texts with other letters than ASCII. The machine was busier for the table of "Text" below: compare times within one table only.
+
+Raw output: `text-jvm.txt` in [results](../benchmarks/results/2026-12-24/).
+
 ## Text (2026-12-24)
 
 [`TextKernels`](../benchmarks/current/demo/bench/TextKernels.java): one call takes a Java `String` of plain letters, or makes one, or both. ns for each

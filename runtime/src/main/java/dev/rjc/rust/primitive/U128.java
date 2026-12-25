@@ -1002,7 +1002,7 @@ public final class U128 {
      */
     @Rust("#from_str_radix")
     public static Result<U128, ParseIntError> fromStrRadix(String src, int radix) {
-        return ParseIntError.parse(src, radix, false, 128).map(U128::fromBigInteger);
+        return ParseIntError.parseWide(src, radix, false).map(U128::fromBigInteger);
     }
 
     /**

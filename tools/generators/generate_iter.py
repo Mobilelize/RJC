@@ -1957,6 +1957,8 @@ def native_rows(slice_iterators):
     for owner in ("Filter", "FilterMap"):
         rows.append(families.Row("dev.rjc.rust.Iterator", f"count<{owner}>", 0, True, True, "__rjc_iterator_count_each",
                                  counted if owner == "Filter" else "", True))
+    # Chars has a count of its own, in Rust (core/src/str/count.rs) and here.
+    add("StrChars", "count", NATIVE_ITERATOR["count"])
     # An adapter class declares next itself, so javac names the class as the owner of the call.
     for name in NATIVE_TYPES:
         add(name, "next", NATIVE_ITERATOR["next"])

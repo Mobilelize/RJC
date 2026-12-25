@@ -1012,7 +1012,7 @@ public final class I128 {
      */
     @Rust("#from_str_radix")
     public static Result<I128, ParseIntError> fromStrRadix(String src, int radix) {
-        return ParseIntError.parse(src, radix, true, 128).map(I128::fromBigInteger);
+        return ParseIntError.parseWide(src, radix, true).map(I128::fromBigInteger);
     }
 
     /**

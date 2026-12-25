@@ -860,8 +860,8 @@ STRING_RULES = {
     "with_capacity": "return new RustString(checked(capacity));",
     # The bytes of a String are a Vec<u8>: these are the Vec rules.
     **{name: RULES[name] for name in ("len", "capacity", "is_empty", "clear", "reserve", "reserve_exact", "shrink_to_fit", "shrink_to")},
-    "push": "append(length, utf8(ch));",
-    "push_str": "append(length, utf8(string));",
+    "push": "if (ch >= 0 && ch < 0x80) { reserve(1); data[length++] = (byte) ch; } else append(length, utf8(ch));",
+    "push_str": "append(string, 0, string.length());",
     "insert": f"if (!boundary(idx)) {NOT_BOUNDARY};\n        append((int) idx, utf8(ch));",
     "insert_str": f"if (!boundary(idx)) {NOT_BOUNDARY};\n        append((int) idx, utf8(string));",
     "pop": """if (length == 0) return Option.none();
@@ -1414,6 +1414,18 @@ public final class {STRING_CLASS} {{
         length += bytes.length;
     }}
 
+    /** Adds a range of a text that cuts no surrogate pair, without an array of its own where it is ASCII. Not a Rust function. */
+    @SuppressWarnings("deprecation")    // This getBytes copies the low bytes of the chars: for ASCII all there is.
+    public void append(String text, int from, int to) {{
+        if (dev.rjc.runtime.bridge.NativeText.allUnits(text, from, to) < 0x80) {{
+            reserve(to - from);
+            text.getBytes(from, to, data, length);
+            length += to - from;
+        }} else {{
+            append(length, utf8(text.substring(from, to)));
+        }}
+    }}
+
     /** Whether a byte index starts a UTF-8 sequence or is the length: Rust's is_char_boundary. */
     private boolean boundary(long index) {{
         return index == 0 || index == length || Long.compareUnsigned(index, length) < 0 && (data[(int) index] & 0xC0) != 0x80;
@@ -1425,16 +1437,24 @@ public final class {STRING_CLASS} {{
     }}
 
     private int codePoint(int at) {{
-        return new String(data, at, width(at), StandardCharsets.UTF_8).codePointAt(0);
+        int lead = data[at];
+        if (lead >= 0) return lead;
+        int next = data[at + 1] & 0x3F;
+        if (lead < (byte) 0xE0) return (lead & 0x1F) << 6 | next;
+        next = next << 6 | data[at + 2] & 0x3F;
+        return lead < (byte) 0xF0 ? (lead & 0x0F) << 12 | next : (lead & 0x07) << 18 | next << 6 | data[at + 3] & 0x3F;
     }}
 
     private static byte[] utf8(int ch) {{
         if (ch < 0 || ch > 0x10FFFF || ch >= 0xD800 && ch <= 0xDFFF) throw new Panic("the int is not a Unicode scalar value");
-        return new String(Character.toChars(ch)).getBytes(StandardCharsets.UTF_8);
+        if (ch < 0x80) return new byte[] {{(byte) ch}};
+        if (ch < 0x800) return new byte[] {{(byte) (0xC0 | ch >> 6), (byte) (0x80 | ch & 0x3F)}};
+        if (ch < 0x10000) return new byte[] {{(byte) (0xE0 | ch >> 12), (byte) (0x80 | ch >> 6 & 0x3F), (byte) (0x80 | ch & 0x3F)}};
+        return new byte[] {{(byte) (0xF0 | ch >> 18), (byte) (0x80 | ch >> 12 & 0x3F), (byte) (0x80 | ch >> 6 & 0x3F), (byte) (0x80 | ch & 0x3F)}};
     }}
 
     private static byte[] utf8(String text) {{
-        return dev.rjc.runtime.bridge.NativeText.scalarValues(text, "string").getBytes(StandardCharsets.UTF_8);
+        return dev.rjc.runtime.bridge.NativeText.utf8(text, "string").data;
     }}
 
     /** The text, as Rust's {{@code Display}} prints it. */

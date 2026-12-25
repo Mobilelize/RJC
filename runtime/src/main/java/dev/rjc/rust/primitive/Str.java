@@ -34,6 +34,7 @@ import dev.rjc.rust.primitive.slice.SliceU8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
+import dev.rjc.runtime.bridge.NativeText;
 import dev.rjc.runtime.support.RustText;
 import dev.rjc.upstream.Rust;
 import java.nio.charset.StandardCharsets;
@@ -199,6 +200,23 @@ public final class Str {
         return new String(units);
     }
 
+    private static RustString owned(byte[] bytes) {
+        RustString text = new RustString();
+        text.hold(bytes, bytes.length);
+        return text;
+    }
+
+    /** The same in UTF-8, where no byte of another char is a letter; {@code only}: null for a text with other chars than ASCII. */
+    private static RustString ascii(String text, char first, char last, boolean only) {
+        byte[] bytes = NativeText.utf8(text, "a str").data;
+        if (only && bytes.length != text.length()) return null;
+        for (int index = 0; index < bytes.length; index++) {
+            byte held = bytes[index];
+            bytes[index] = (byte) (held >= first && held <= last ? held ^ 0x20 : held);
+        }
+        return owned(bytes);
+    }
+
     /** Whether the next char of a direction that is not case-ignorable has a case. */
     private static boolean casedAfter(int[] chars, int at, int step) {
         for (int index = at + step; index >= 0 && index < chars.length; index += step) {
@@ -222,11 +240,11 @@ public final class Str {
         RustString text = RustString.withCapacity(capacity);
         int last = 0;
         for (long left = count; left != 0 && pattern.next(); left--) {
-            text.pushStr(pattern.text.substring(last, pattern.start));
+            text.append(pattern.text, last, pattern.start);
             text.pushStr(to);
             last = pattern.end;
         }
-        text.pushStr(pattern.text.substring(last));
+        text.append(pattern.text, last, pattern.text.length());
         return text;
     }
 
@@ -235,7 +253,7 @@ public final class Str {
      */
     @Rust(value = "str::len")
     public static long len(String self) {
-        return RustText.bytes(checked(self), 0, self.length());
+        return RustText.length(self);
     }
 
     /**
@@ -375,7 +393,7 @@ public final class Str {
      */
     @Rust(value = "str::split_whitespace")
     public static StrSplitWhitespace splitWhitespace(String self) {
-        return new StrSplitWhitespace(new RustText.Split(new RustText.Searcher(self, Char::isWhitespace), true, false));
+        return new StrSplitWhitespace(new RustText.Split(RustText.Searcher.whitespace(self), true, false));
     }
 
     /**
@@ -415,7 +433,7 @@ public final class Str {
      */
     @Rust(value = "str::trim")
     public static String trim(String self) {
-        return new RustText.Searcher(self, Char::isWhitespace).trim();
+        return RustText.Searcher.whitespace(self).trim();
     }
 
     /**
@@ -423,7 +441,7 @@ public final class Str {
      */
     @Rust(value = "str::trim_start")
     public static String trimStart(String self) {
-        return new RustText.Searcher(self, Char::isWhitespace).trimStart();
+        return RustText.Searcher.whitespace(self).trimStart();
     }
 
     /**
@@ -431,7 +449,7 @@ public final class Str {
      */
     @Rust(value = "str::trim_end")
     public static String trimEnd(String self) {
-        return new RustText.Searcher(self, Char::isWhitespace).trimEnd();
+        return RustText.Searcher.whitespace(self).trimEnd();
     }
 
     /**
@@ -482,7 +500,7 @@ public final class Str {
      */
     @Rust(value = "str::to_ascii_lowercase", adapted = "an owned Rust String is a RustString")
     public static RustString toAsciiLowercase(String self) {
-        return toOwned(ascii(self, 'A', 'Z'));
+        return ascii(self, 'A', 'Z', false);
     }
 
     /**
@@ -491,7 +509,7 @@ public final class Str {
      */
     @Rust(value = "str::to_ascii_uppercase", adapted = "an owned Rust String is a RustString")
     public static RustString toAsciiUppercase(String self) {
-        return toOwned(ascii(self, 'a', 'z'));
+        return ascii(self, 'a', 'z', false);
     }
 
     /**
@@ -500,6 +518,8 @@ public final class Str {
      */
     @Rust(value = "str::to_lowercase", adapted = "an owned Rust String is a RustString")
     public static RustString toLowercase(String self) {
+        RustString plain = ascii(self, 'A', 'Z', true);
+        if (plain != null) return plain;
         RustString text = RustString.withCapacity(len(self));
         int[] chars = self.codePoints().toArray();
         for (int index = 0; index < chars.length; index++) {
@@ -519,6 +539,8 @@ public final class Str {
      */
     @Rust(value = "str::to_uppercase", adapted = "an owned Rust String is a RustString")
     public static RustString toUppercase(String self) {
+        RustString plain = ascii(self, 'a', 'z', true);
+        if (plain != null) return plain;
         RustString text = RustString.withCapacity(len(self));
         int[] chars = self.codePoints().toArray();
         for (int held : chars) for (int ch : ToUppercase.mapped(held)) text.push(ch);
@@ -545,9 +567,7 @@ public final class Str {
      */
     @Rust(value = "alloc::borrow::ToOwned::to_owned", part = "str", adapted = "an owned Rust String is a RustString")
     public static RustString toOwned(String self) {
-        RustString text = RustString.withCapacity(len(self));
-        text.pushStr(self);
-        return text;
+        return owned(NativeText.utf8(self, "a str").data);
     }
 
     /**

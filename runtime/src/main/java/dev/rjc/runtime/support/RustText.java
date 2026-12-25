@@ -3,6 +3,8 @@ package dev.rjc.runtime.support;
 import dev.rjc.runtime.bridge.NativeText;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.ops.Bound;
+import dev.rjc.rust.primitive.Char;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -23,9 +25,16 @@ public final class RustText {
 
     /** The number of UTF-8 bytes of a range that cuts no surrogate pair. */
     public static long bytes(String text, int from, int to) {
+        if (to - from > 3 && NativeText.allUnits(text, from, to) < 0x80) return to - from;
         long bytes = 0;
         for (int index = from; index < to; index++) bytes += width(text.charAt(index));
         return bytes;
+    }
+
+    /** The number of UTF-8 bytes of a text, after the check of {@link #checked}. */
+    public static long length(String text) {
+        Objects.requireNonNull(text, "a str");
+        return NativeText.allUnits(text, 0, text.length()) < 0x80 ? text.length() : bytes(checked(text), 0, text.length());
     }
 
     /** The UTF-8 bytes a UTF-16 unit stands for: a surrogate is half of a char of four. */
@@ -113,7 +122,8 @@ public final class RustText {
 
         public final String text;
         private final String needle;                  // null for a pattern of one char
-        private final Predicate<Integer> matches;     // null for a text
+        private final Predicate<Integer> matches;     // null for a text and for a char
+        private final int symbol;                     // the char, WHITESPACE, or NONE for a text and a function
         private int front;
         private int back;
         private boolean finished;                     // an empty text matched at the last position
@@ -123,26 +133,40 @@ public final class RustText {
         public int start;
         public int end;
 
-        private Searcher(String text, String needle, Predicate<Integer> matches) {
+        private static final int NONE = -1, WHITESPACE = -2;
+
+        private Searcher(String text, String needle, Predicate<Integer> matches, int symbol) {
             this.text = checked(text);
             this.needle = needle;
             this.matches = matches;
+            this.symbol = symbol;
             this.back = text.length();
         }
 
         public Searcher(String text, String pattern) {
-            this(text, checked(pattern), null);
+            this(text, checked(pattern), null, NONE);
         }
 
         public Searcher(String text, int pattern) {
-            this(text, null, held -> held == pattern);
+            this(text, null, null, pattern);
             if (pattern < 0 || pattern > 0x10FFFF || pattern >= 0xD800 && pattern <= 0xDFFF) {
                 throw new Panic("the int is not a Unicode scalar value");
             }
         }
 
         public Searcher(String text, Predicate<Integer> pattern) {
-            this(text, null, pattern);
+            this(text, null, Objects.requireNonNull(pattern, "pattern"), NONE);
+        }
+
+        /** For Rust's {@code char::is_whitespace}, without a call and an Integer for each char. */
+        public static Searcher whitespace(String text) {
+            return new Searcher(text, null, null, WHITESPACE);
+        }
+
+        private boolean matches(int held) {
+            if (symbol >= 0) return held == symbol;
+            if (symbol == NONE) return matches.test(held);
+            return held < 0x80 ? held == ' ' || held >= '\t' && held <= '\r' : Char.isWhitespace(held);
         }
 
         /** The match a search found, at its place in the text. */
@@ -159,6 +183,15 @@ public final class RustText {
 
         /** Rust's {@code next_match}. */
         public boolean next() {
+            if (symbol >= 0) {
+                int at = text.indexOf(symbol, front);
+                if (at < 0 || at >= back) {
+                    front = back;
+                    return false;
+                }
+                front = at + Character.charCount(symbol);
+                return found(at, front);
+            }
             if (needle == null) return step(true);
             towards(1);
             if (needle.isEmpty()) {
@@ -202,7 +235,7 @@ public final class RustText {
             while (front < back) {
                 int at = front, held = text.codePointAt(at);
                 front += Character.charCount(held);
-                if (matches.test(held) == wanted) return found(at, front);
+                if (matches(held) == wanted) return found(at, front);
             }
             return false;
         }
@@ -211,7 +244,7 @@ public final class RustText {
             while (front < back) {
                 int at = back, held = text.codePointBefore(at);
                 back -= Character.charCount(held);
-                if (matches.test(held) == wanted) return found(back, at);
+                if (matches(held) == wanted) return found(back, at);
             }
             return false;
         }
@@ -221,7 +254,7 @@ public final class RustText {
             if (needle != null) return text.startsWith(needle) ? needle.length() : -1;
             if (text.isEmpty()) return -1;
             int held = text.codePointAt(0);
-            return matches.test(held) ? Character.charCount(held) : -1;
+            return matches(held) ? Character.charCount(held) : -1;
         }
 
         /** Where a match at the end of the text starts, or -1. */
@@ -229,7 +262,7 @@ public final class RustText {
             if (needle != null) return text.endsWith(needle) ? text.length() - needle.length() : -1;
             if (text.isEmpty()) return -1;
             int held = text.codePointBefore(text.length());
-            return matches.test(held) ? text.length() - Character.charCount(held) : -1;
+            return matches(held) ? text.length() - Character.charCount(held) : -1;
         }
 
         /** Rust's {@code trim_matches}: the chars that match are removed from both ends. */

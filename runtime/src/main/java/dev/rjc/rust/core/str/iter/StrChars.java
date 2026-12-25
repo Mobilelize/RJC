@@ -57,6 +57,16 @@ public final class StrChars implements DoubleEndedIterator<Integer, StrChars>, d
     }
 
     /**
+     * {@code core::iter::Iterator::count} for {@code str::Chars}.
+     */
+    @Rust(value = "core::iter::Iterator::count", part = "str::Chars")
+    @Override public long count() {
+        int from = front;
+        front = back;
+        return text.codePointCount(from, back);
+    }
+
+    /**
      * {@code #as_str}.
      */
     @Rust("#as_str")

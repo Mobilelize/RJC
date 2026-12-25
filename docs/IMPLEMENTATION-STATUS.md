@@ -4,6 +4,11 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Text functions on the JVM 1.2 to 10 times as fast (2026-12-24)
+
+`Str`, `RustString`, integer parsing and `Fmt` have short ways for ASCII, chars, 64-bit integers and fixed decimals on the JVM. Splitting, finding and replacing
+stay slower than Java's String. D-2026-12-24-05.
+
 ### Text measured; Strings handed over faster (2026-12-24)
 
 Nine kinds of work on text against Java and handwritten Rust. The check of a String on its way to native code is vector code now, 5 to 8 times as fast on

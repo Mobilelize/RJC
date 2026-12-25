@@ -1725,42 +1725,71 @@ public final class ParseIntError {
     }
 
     /**
-     * The parser behind every {@code from_str_radix}, as Rust's {@code from_ascii_radix}: an
+     * The parser behind every {@code from_str_radix} of at most 64 bits, as Rust's {@code from_ascii_radix}: an
      * optional sign (a minus only for a signed type), then digits of the radix in either case.
      * The first digit that is no digit, or the first that takes the value out of the range,
      * decides the error. Not a Rust function.
      */
-    public static Result<BigInteger, ParseIntError> parse(String src, int radix, boolean signed, int bits) {
-        dev.rjc.runtime.bridge.NativeText.scalarValues(src, "src");       // a Rust str, as native code requires
-        if (radix < 2 || radix > 36) throw new Panic("from_ascii_radix: radix must lie in the range `[2, 36]`");
-        if (src.isEmpty()) return Result.err(new ParseIntError(IntErrorKind.Empty));
-        int start = 0;
-        boolean negative = false;
+    public static Result<Long, ParseIntError> parse(String src, int radix, boolean signed, int bits) {
+        int length = java.util.Objects.requireNonNull(src, "src").length();
+        if (radix < 2 || radix > 36) {
+            dev.rjc.runtime.bridge.NativeText.scalarValues(src, "src");
+            throw new Panic("from_ascii_radix: radix must lie in the range `[2, 36]`");
+        }
+        if (length == 0) return Result.err(new ParseIntError(IntErrorKind.Empty));
         char first = src.charAt(0);
-        if (first == '+' || first == '-') {
-            if (src.length() == 1) return Result.err(new ParseIntError(IntErrorKind.InvalidDigit));
-            if (first == '+') {
-                start = 1;
-            } else if (signed) {
-                start = 1;
-                negative = true;
+        if (length == 1 && (first == '+' || first == '-')) return Result.err(new ParseIntError(IntErrorKind.InvalidDigit));
+        boolean negative = signed && first == '-';
+        // The greatest magnitude, and the value so far, are unsigned.
+        long most = negative ? 1L << bits - 1 : -1L >>> 64 - bits + (signed ? 1 : 0);
+        long value = 0;
+        for (int index = negative || first == '+' ? 1 : 0; index < length; index++) {
+            int digit = digit(src.charAt(index), radix);
+            if (digit < 0) return wrong(src, IntErrorKind.InvalidDigit);
+            // Below 2^57 the product with 36 fits; above, the division says whether it does.
+            boolean fits = value >>> 57 == 0 || Long.compareUnsigned(value, Long.divideUnsigned(most, radix)) <= 0;
+            value = value * radix + digit;
+            if (!fits || Long.compareUnsigned(value, digit) < 0 || Long.compareUnsigned(value, most) > 0) {
+                return wrong(src, negative ? IntErrorKind.NegOverflow : IntErrorKind.PosOverflow);
             }
         }
-        BigInteger low = signed ? BigInteger.ONE.shiftLeft(bits - 1).negate() : BigInteger.ZERO;
-        BigInteger high = BigInteger.ONE.shiftLeft(signed ? bits - 1 : bits).subtract(BigInteger.ONE);
-        BigInteger base = BigInteger.valueOf(radix);
-        BigInteger value = BigInteger.ZERO;
-        for (int index = start; index < src.length(); index++) {
-            char character = src.charAt(index);
-            int digit = character < 128 ? Character.digit(character, radix) : -1;      // Rust reads ASCII digits only
+        return Result.ok(negative ? -value : value);
+    }
+
+    /** An error, after the check that the text is a Rust {@code str}, as native code requires; a text of digits only is one. */
+    private static <T> Result<T, ParseIntError> wrong(String src, IntErrorKind kind) {
+        dev.rjc.runtime.bridge.NativeText.scalarValues(src, "src");
+        return Result.err(new ParseIntError(kind));
+    }
+
+    /** The value of an ASCII digit or letter, or -1. */
+    private static int digit(char character, int radix) {
+        int digit = character - '0';
+        if (digit > 9) {
+            int letter = (character | 0x20) - 'a';
+            digit = letter < 0 ? -1 : letter + 10;
+        }
+        return digit < radix ? digit : -1;
+    }
+
+    /** The same for 128 bits. Not a Rust function. */
+    public static Result<BigInteger, ParseIntError> parseWide(String src, int radix, boolean signed) {
+        Result<Long, ParseIntError> narrow = parse(src, radix, signed, 64);
+        if (narrow.isOk()) {
+            return narrow.map(value -> signed || value >= 0 ? BigInteger.valueOf(value) : new BigInteger(Long.toUnsignedString(value)));
+        }
+        IntErrorKind kind = narrow.unwrapErr().kind;
+        if (kind != IntErrorKind.PosOverflow && kind != IntErrorKind.NegOverflow) return Result.err(new ParseIntError(kind));
+        boolean negative = signed && src.charAt(0) == '-';
+        BigInteger most = BigInteger.ONE.shiftLeft(signed ? 127 : 128).subtract(negative ? BigInteger.ZERO : BigInteger.ONE);
+        BigInteger base = BigInteger.valueOf(radix), value = BigInteger.ZERO;
+        for (int index = negative || src.charAt(0) == '+' ? 1 : 0; index < src.length(); index++) {
+            int digit = digit(src.charAt(index), radix);
             if (digit < 0) return Result.err(new ParseIntError(IntErrorKind.InvalidDigit));
-            value = value.multiply(base);
-            value = negative ? value.subtract(BigInteger.valueOf(digit)) : value.add(BigInteger.valueOf(digit));
-            if (negative ? value.compareTo(low) < 0 : value.compareTo(high) > 0) {
-                return Result.err(new ParseIntError(negative ? IntErrorKind.NegOverflow : IntErrorKind.PosOverflow));
-            }
+            value = value.multiply(base).add(BigInteger.valueOf(digit));
+            if (value.compareTo(most) > 0) return Result.err(new ParseIntError(kind));
         }
-        return Result.ok(value);
+        return Result.ok(negative ? value.negate() : value);
     }
 
     @Override public boolean equals(Object other) {
@@ -1908,7 +1937,7 @@ def wide_rules(t):
             rules[f"to_{order}_bytes"] = f"java.nio.ByteBuffer.allocate(16){little}.putLong(self.low).putLong(self.high).array()"
             rules[f"from_{order}_bytes"] = length + (f"java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes){little}; "
                                                     f"long low = buffer.getLong(); return new {c}(buffer.getLong(), low);")
-    rules["from_str_radix"] = f"ParseIntError.parse(src, radix, {str(t.signed).lower()}, 128).map({c}::fromBigInteger)"
+    rules["from_str_radix"] = f"ParseIntError.parseWide(src, radix, {str(t.signed).lower()}).map({c}::fromBigInteger)"
     # ---- logarithms and the square root: a panic where the argument has none
     positive = 'if (self.big().signum() <= 0) throw new Panic("argument of integer logarithm must be positive"); '
     based = positive + 'if (base.big().compareTo(java.math.BigInteger.valueOf(2)) < 0) throw new Panic("argument of integer logarithm must be positive"); '

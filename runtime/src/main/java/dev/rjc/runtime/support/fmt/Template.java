@@ -82,11 +82,13 @@ public final class Template {
 
     /** A number in the text, or -1. */
     private int number() {
-        int from = at;
-        while (at < text.length() && text.charAt(at) >= '0' && text.charAt(at) <= '9') at++;
+        int from = at, number = 0;
+        for (; at < text.length() && text.charAt(at) >= '0' && text.charAt(at) <= '9'; at++) {
+            if (at - from < 5) number = number * 10 + text.charAt(at) - '0';
+        }
         if (from == at) return -1;
-        if (at - from > 5 || Integer.parseInt(text.substring(from, at)) > 65535) throw wrong("a number in it is larger than 65535");
-        return Integer.parseInt(text.substring(from, at));
+        if (at - from > 5 || number > 65535) throw wrong("a number in it is larger than 65535");
+        return number;
     }
 
     private Object value(int index) {

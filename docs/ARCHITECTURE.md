@@ -333,6 +333,22 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-24-05 — Short ways through the text functions on the JVM
+
+S12 showed the JVM bodies of `Str` at up to 15 times Java's time. A profile named the causes, and each has a short way now (S20):
+
+- **Parsing:** every integer went through `BigInteger`. `ParseIntError.parse` computes in an unsigned `long`; only 128-bit numbers that do not fit in 64 bits use
+  `BigInteger` (`parseWide`). A text of digits needs no check for surrogates; one that is refused gets it before the error, so the same texts throw.
+- **Searching for a char or white space:** a lambda with an `Integer` for each char became `String.indexOf` or a comparison (`RustText.Searcher`).
+- **ASCII:** case mapping changes the bytes in place, `RustString.push` and `pushStr` write into the buffer. Other texts take the full rules as before.
+- **`{:.2}`:** a double is a whole number over a power of two; its decimals are computed exactly in a `long` for up to 17 decimals and values from 2^-7 to 2^52, and for zero.
+  Other values still use `BigDecimal`. Half to even, as before.
+- **Scanning:** `NativeText.allUnits` copies a long text through an array of 512 chars, which the JVM reads with vector code; 2 to 3 times as fast as `charAt`.
+- **`StrChars.count`** is a method of its own, as in Rust, with its own native row.
+- **Checked:** `TextPathsTest` compares each with the plain rule: integers of all widths in all radixes around their limits, 190,000 floats against `BigDecimal`, searches from
+  both ends in random order, every char pushed and popped; and the cases computed by rustc.
+- **Left:** `Option.none()` makes an object each time, a third of what `format` allocates. One shared object may keep the JIT from removing others, so it needs the iterator benchmarks first.
+
 ### D-2026-12-24-04 — A text is checked with vector code on its way to native code
 
 The first measurement of text (S12, "Text" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): native code was slower than Java nearly everywhere, and the cause was
