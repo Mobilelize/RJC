@@ -1,11 +1,37 @@
 # Exploratory benchmark results
 
+## Lending long arrays (2026-12-24)
+
+[`LendKernelsApp`](../benchmarks/current/demo/bench/LendKernelsApp.java): a native method over an `int[]`, called again and again while two
+threads make garbage (`-Xmn32m`, about 500 collections a second). *Cheap* squares and adds, *heavy* takes 7 to 10 ns for each number. "Before" is
+the fixed limit of 4,096 elements, "Now" lends by expected time (D-2026-12-24-02). The wait is "Reaching safepoint" of the JVM's log: how
+long a collection waits before it can start. One process each of 2 seconds, Java 25, µs.
+
+| Method | Elements | Call: before | Now | Wait, p99: before | Now |
+|---|---:|---:|---:|---:|---:|
+| Cheap | 16,384 | 1.9 | 1.0 | 66 | 83 |
+| | 65,536 | 8.4 | 3.6 | 235 | 176 |
+| | 262,144 | 57.4 | 14.4 | 130 | 82 |
+| | 1,048,576 | 649 | 59.6 | 166 | 100 |
+| | 4,194,304 | 14,443 | 1,116 | 2,525 | 640 |
+| Heavy | 65,536 | 450 | 450 | 34 | 52 |
+| | 1,048,576 | 7,837 | 7,809 | 154 | 163 |
+| | 4,194,304 | 42,888 | 42,499 | 586 | 846 |
+
+- **Lending every array would be wrong:** a heavy call of 4,194,304 numbers then made collections wait 30 ms (p99).
+- **The copy holds up a collection too:** for the cheap method the wait is no longer when lent, and shorter from 65,536 on.
+- The waits vary much between runs (the heavy rows run the same code before and now); only large differences mean anything.
+- The chains of the next section by default now, at 10,000: squares 0.058 ns (0.110 before), `max` 0.034 (0.086), zip 0.080 (0.190).
+- Not measured: Java 21 and older (their boundary keeps the fixed limit), other collectors than G1.
+
+Raw output: `lending-java25.txt` in [results](../benchmarks/results/2026-12-24/).
+
 ## Iterator chains (2026-12-24)
 
 [`IteratorKernels`](../benchmarks/current/demo/bench/IteratorKernels.java): each work as a chain of Rust's iterators and as a loop, over
 `int` slices. ns for each number, the median of three processes, one thread, Java 25, rustc 1.94.1. "Java loop" and "Stream" work on `int[]`.
 "RJC on the JVM" is the source of "Native chain", compiled by javac. "Lent" is the native chain with
-`-Drjc.native.borrowLimitElements=2000000`: past 4,096 elements the default copies the array for the call. "Rust" is
+`-Drjc.native.borrowLimitElements=2000000`: past 4,096 elements the default then copied the array for the call (since D-2026-12-24-02 only where the call is long). "Rust" is
 [the chains by hand](../benchmarks/current/demo/bench/iterators.rs) for the same processor level. All forms gave equal results.
 
 | Work | Count | Java loop | Stream | RJC on the JVM | Native loop | Native chain | Lent | Rust |

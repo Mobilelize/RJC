@@ -461,15 +461,16 @@ public final class NativeJarPackager {
         if (translation.bindings().stream().anyMatch(method -> method.scalar() != null && RustRegionSource.handedResult(method.scalar()))) {
             code.append(FFM_TEXT).append(FFM_ARRAYS);
         }
+        int meters = 0;
         for (var method : translation.bindings()) {
             boolean scalar = method.signature() == NativeSignature.SCALAR || method.signature() == NativeSignature.CHECKED_SCALAR;
             if (!method.role().isEmpty()) {
-                if (RustRegionSource.hasSlices(method.scalar())) sliceBinding(code, method, runtime);
+                if (RustRegionSource.hasSlices(method.scalar())) sliceBinding(code, method, runtime, meters++);
                 else objectBinding(code, method, runtime);
                 continue;
             }
             if (scalar && RustRegionSource.hasSlices(method.scalar())) {
-                sliceBinding(code, method, runtime);
+                sliceBinding(code, method, runtime, meters++);
                 continue;
             }
             boolean direct = critical.contains(method.signature().symbol(method.name()));
@@ -494,6 +495,10 @@ public final class NativeJarPackager {
                         .append(method.elementBytes()).append("); }\n");
                 case SCALAR, CHECKED_SCALAR -> scalarBinding(code, method, runtime);
             }
+        }
+        if (meters > 0) {
+            String slices = dev.rjc.runtime.bridge.NativeSlices.class.getCanonicalName();
+            code.append("  private static final ").append(slices).append(".Meter[] METERS = ").append(slices).append(".meters(").append(meters).append(");\n");
         }
         return code.append("}\n").toString();
     }
@@ -579,9 +584,10 @@ public final class NativeJarPackager {
      * The binding of a method with slice parameters. Arrays up to the borrow limit are lent to
      * native code in place, by a critical call that may read and write the Java heap; longer ones
      * are copied to native memory and, when native code may write them, copied back. A critical
-     * call holds off every safepoint until it returns, which is why long arrays are not lent.
+     * call holds off every safepoint until it returns, so a long array is lent only where the
+     * method's meter expects a short call.
      */
-    private static void sliceBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime) {
+    private static void sliceBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime, int meter) {
         var parameters = method.scalar().parameters();
         var slices = new java.util.TreeMap<Integer, RustRegionSource.SliceParameter>();
         var shape = new StringBuilder();
@@ -629,19 +635,24 @@ public final class NativeJarPackager {
                     .append(".data).asSlice((long) arg").append(index).append(".offset * ").append(slice.getValue().bytes())
                     .append(", (long) arg").append(index).append(".length * ").append(slice.getValue().bytes()).append(");\n");
         }
-        code.append("    boolean borrow = ").append(slices.keySet().stream()
-                .map(index -> support + ".borrows(arg" + index + ".length)").collect(Collectors.joining(" && "))).append(";\n");
+        code.append("    boolean few = ").append(slices.keySet().stream()
+                        .map(index -> support + ".borrows(arg" + index + ".length)").collect(Collectors.joining(" && "))).append(";\n")
+                .append("    long elements = ").append(slices.keySet().stream().map(index -> "(long) arg" + index + ".length").collect(Collectors.joining(" + ")))
+                .append(";\n    boolean borrow = few || METERS[").append(meter).append("].lends(elements);\n");
+        String started = "long started = few ? 0 : java.lang.System.nanoTime(); ";
+        String took = " if (!few) METERS[" + meter + "].took(elements, java.lang.System.nanoTime() - started);";
         // A lent call needs native memory only for a checked result; a copied call for the copies too.
-        String lent = "bits = " + sliceInvoke("borrow_" + name, "heap", parameters, slices, checked, runtime) + ";";
+        String lent = started + "bits = " + sliceInvoke("borrow_" + name, "heap", parameters, slices, checked, runtime) + ";" + took;
         code.append("    try {\n      long bits;\n      if (borrow) {\n        ")
                 .append(checked ? "try (var scratch = " + support + ".scratch(16L)) { " + lent + " }" : lent)
                 .append("\n      } else {\n        try (var scratch = ").append(support).append(".scratch(16L")
                 .append(slices.keySet().stream().map(index -> " + heap" + index + ".byteSize() + 8").collect(Collectors.joining()))
-                .append(")) {\n");
+                .append(")) {\n          long copying = few ? 0 : java.lang.System.nanoTime();\n");
         for (int index : slices.keySet()) {
             code.append("          var copy").append(index).append(" = scratch.copy(heap").append(index).append(");\n");
         }
-        String copied = "bits = " + sliceInvoke("handle_" + name, "copy", parameters, slices, checked, runtime) + ";";
+        code.append("          if (!few) METERS[").append(meter).append("].copied(elements, java.lang.System.nanoTime() - copying);\n");
+        String copied = started + "bits = " + sliceInvoke("handle_" + name, "copy", parameters, slices, checked, runtime) + ";" + took;
         var written = slices.entrySet().stream().filter(slice -> slice.getValue().mutable()).map(java.util.Map.Entry::getKey).toList();
         if (written.isEmpty()) {
             code.append("          ").append(copied).append("\n");

@@ -76,6 +76,7 @@ class NativeExecutionTest {
                         List.of("records/Body.java", "records/Position.java", "records/Settings.java", "records/Pair.java"), List.of("records/RecordChoicesApp.java"), true),
                 new Example("slices/SliceMethods.java", "demo.nativejar.slices.SliceMethodsApp", List.of(), List.of("slices/SliceMethodsApp.java"), false),
                 new Example("values/Places.java", "demo.nativejar.values.PlacesApp", List.of(), List.of("values/PlacesApp.java"), false),
+                new Example("slices/LongSlices.java", "demo.nativejar.slices.LongSlicesApp", List.of(), List.of("slices/LongSlicesApp.java"), false),
                 new Example("slices/ByteArrays.java", "demo.nativejar.slices.ByteArraysApp", List.of(), List.of("slices/ByteArraysApp.java"), false),
                 new Example("collections/Shrinking.java", "demo.nativejar.collections.ShrinkingApp", List.of(), List.of("collections/ShrinkingApp.java"), false),
                 new Example("collections/SetOperations.java", "demo.nativejar.collections.SetOperationsApp", List.of(), List.of("collections/SetOperationsApp.java"), false),
@@ -399,6 +400,13 @@ class NativeExecutionTest {
                     example.main(), "twice")).strip()));
             checks.add(() -> assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
                     "twice")).contains("IllegalArgumentException: a native object is passed twice to one native call")));
+        }
+        if (example.source().equals("slices/LongSlices.java")) {
+            // Lent from the second long call on, and never lent when long: the same output as above.
+            for (String micros : List.of("1000000", "0")) {
+                checks.add(() -> assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",
+                        "-Drjc.native.lendMicros=" + micros, "-jar", jar.toString()))));
+            }
         }
         if (example.source().equals(RUST_SLICES)) {
             // The run above lent the short arrays in place. With the limit at 0 every array is copied.

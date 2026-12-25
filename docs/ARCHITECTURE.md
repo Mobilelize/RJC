@@ -333,6 +333,29 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-24-02 — Long arrays are lent where the call is expected to be short
+
+D-2026-12-08-05 lends arrays of at most 4,096 elements and copies longer ones, because a garbage collection waits for a call that was lent
+an array. The number of elements stood for the time. Measured now ("Lending long arrays" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): the copy
+doubled the time of short methods or worse, and holds up a collection itself; for slow methods the limit is right.
+
+- **Rule** (foreign-function boundary, Java 22 and later): the binding of each method with slices has a `NativeSlices.Meter` with the time for each
+  element of its last calls. An array above 4,096 elements is lent if the call is expected to take at most 100 µs, or no longer than
+  the last copy took. Else it is copied.
+- **Careful side:** the first long call always copies. A slow call counts at once, a fast one by half. No loan is longer than twice the
+  longest measured call, as a method can be worse than linear.
+- **Not bounded:** a method whose time depends on the data can be fast many times and then slow once; that one call holds up a collection.
+- **Cost:** two or four readings of the clock for a call with long arrays; none for short arrays.
+- **Found on the way:** a field for each meter grew the class initializer of `RustIntegers` past Java's 64 KB ("code too large"). The meters
+  are one array now. The two handles of each method still are fields, so a class with many more methods would meet that limit.
+- **Settings:** `-Drjc.native.lendMicros=N` changes the 100 µs, `0` copies every long array. A program that sets
+  `-Drjc.native.borrowLimitElements=N` gets that limit alone, as before; `0` still copies every array.
+- **Same results** lent or copied, also what is written before a fault (example `slices/LongSlices`, also run with both extremes of
+  `lendMicros`; `LendMeterTest`). The unchecked condition of D-2026-12-08-05 now reaches long arrays: no other Java thread may write an
+  array while native code has it. Before, a long array was copied and such a race gave old or mixed values.
+- **Java 21 and older (JNI):** unchanged. A lent array there keeps G1 from starting a collection (`GCLocker`), and the copy is made inside
+  the native call, so the call's time cannot be read without it. Left for a round of its own.
+
 ### D-2026-12-24-01 — `max`, `min` and `count` of native chains as vector code
 
 The first measurement of iterator chains (S11, "Iterator chains" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)) showed two that were 5 to 17
@@ -5643,6 +5666,7 @@ How the array crosses (`NativeJarPackager.sliceBinding`,
 - **Longer: copied** to native memory that the thread keeps (up to
   16 MiB; above that, memory for one call), by an ordinary downcall,
   and copied back when native code may write it, also after a fault.
+- (Since D-2026-12-24-02 longer arrays are lent too where the call is expected to be short, on Java 22 and later.)
 - `-Drjc.native.borrowLimitElements=N` changes the limit; `0` copies
   every array.
 

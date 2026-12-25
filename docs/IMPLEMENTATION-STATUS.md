@@ -4,6 +4,12 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Long arrays lent by expected time (2026-12-24)
+
+On Java 22 and later an array above 4,096 elements is lent to native code, not copied, where the method is expected to take at most 100 µs or
+no longer than the copy. Short methods over long arrays are 2 to 13 times as fast; slow ones still copy, so that a garbage collection
+does not wait for them. Java 21 and older keep the fixed limit. Example `slices/LongSlices`. D-2026-12-24-02.
+
 ### Iterator chains measured; `max`, `min` and `count` as vector code (2026-12-24)
 
 Eleven chains against Java loops, streams and handwritten Rust. Without the copy of the array a native chain takes at most 1.17 times as
