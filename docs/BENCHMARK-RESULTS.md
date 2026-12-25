@@ -1,5 +1,52 @@
 # Exploratory benchmark results
 
+## Iterator chains (2026-12-24)
+
+[`IteratorKernels`](../benchmarks/current/demo/bench/IteratorKernels.java): each work as a chain of Rust's iterators and as a loop, over
+`int` slices. ns for each number, the median of three processes, one thread, Java 25, rustc 1.94.1. "Java loop" and "Stream" work on `int[]`.
+"RJC on the JVM" is the source of "Native chain", compiled by javac. "Lent" is the native chain with
+`-Drjc.native.borrowLimitElements=2000000`: past 4,096 elements the default copies the array for the call. "Rust" is
+[the chains by hand](../benchmarks/current/demo/bench/iterators.rs) for the same processor level. All forms gave equal results.
+
+| Work | Count | Java loop | Stream | RJC on the JVM | Native loop | Native chain | Lent | Rust |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| squares, added | 100 | 0.129 | 0.227 | 7.07 | 0.134 | 0.137 | 0.137 | 0.066 |
+| squares, added | 10,000 | 0.065 | 5.46 | 12.2 | 0.11 | 0.11 | 0.054 | 0.051 |
+| filter, count | 100 | 0.367 | 0.462 | 2.71 | 0.164 | 0.161 | 0.264 | 0.092 |
+| filter, count | 10,000 | 0.408 | 0.451 | 2.62 | 0.128 | 0.128 | 0.071 | 0.106 |
+| filter, map, add | 100 | 0.247 | 1.18 | 5.67 | 0.274 | 0.268 | 0.343 | 0.149 |
+| filter, map, add | 10,000 | 0.493 | 10.9 | 8.58 | 0.173 | 0.177 | 0.12 | 0.157 |
+| zip, multiply, add | 100 | 0.127 | 2.85 | 14.5 | 0.199 | 0.207 | 0.196 | 0.081 |
+| zip, multiply, add | 10,000 | 0.073 | 5.73 | 15.1 | 0.19 | 0.19 | 0.078 | 0.072 |
+| max | 100 | 0.327 | 1.61 | 0.278 | 0.12 | 0.128 | 0.149 | 0.037 |
+| max | 10,000 | 0.415 | 2.17 | 0.204 | 0.082 | 0.086 | 0.031 | 0.027 |
+| position of a missing number | 100 | 0.149 | 2.5 | 0.174 | 0.493 | 0.404 | 0.409 | 0.27 |
+| position of a missing number | 10,000 | 0.123 | 3.22 | 0.129 | 0.38 | 0.263 | 0.217 | 0.297 |
+| chain, skip, map, add | 100 | 0.163 | 8.96 | 18.2 | 0.241 | 0.236 | 0.312 | 0.184 |
+| chain, skip, map, add | 10,000 | 0.112 | 12.8 | 19.4 | 0.138 | 0.141 | 0.083 | 0.084 |
+| flat_map, fold in order | 100 | 0.533 | 11.6 | 9.83 | 0.527 | 0.602 | 0.607 | 0.522 |
+| flat_map, fold in order | 10,000 | 0.659 | 8.17 | 15.7 | 0.562 | 0.629 | 0.64 | 0.558 |
+| map into a new Vec | 100 | 0.231 | 7.34 | 7.26 | 0.477 | 0.415 | 0.422 | 0.303 |
+| map into a new Vec | 10,000 | 0.217 | 4.05 | 6.91 | 0.15 | 0.126 | 0.075 | 0.075 |
+| windows(2), differences | 100 | 0.377 | 2.83 | 16 | 0.181 | 0.237 | 0.228 | 0.095 |
+| windows(2), differences | 10,000 | 0.323 | 3.25 | 18.3 | 0.126 | 0.141 | 0.084 | 0.081 |
+| chunks(16), greatest sum | 100 | 0.315 | 5.27 | 4.11 | 0.516 | 0.164 | 0.167 | 0.154 |
+| chunks(16), greatest sum | 10,000 | 0.283 | 4.57 | 3.87 | 0.463 | 0.118 | 0.061 | 0.058 |
+
+- A lent chain takes at most 1.17 times as long as handwritten Rust at 10,000 and at 1,000,000. At 100 the call itself (about 6 ns) is most
+  of the difference.
+- **The copy costs as much as the work:** at 10,000 about 0.05 ns for each number, which doubles the time of the short kernels. A
+  `SharedArray` has no copy; the limit is there because a lent array holds up the garbage collector.
+- **Negative results:** Java's own loops are vector code for squares, zip, chain and the search, and beat the copying native chain there at
+  10,000 (1.3 to 2.6 times as fast). They are about as fast as the lent one, and faster in the search.
+- **Negative result:** on the JVM a chain takes 2 to 19 ns for each number, 6 to 200 times a Java loop, and is mostly slower than a
+  stream. Only `max` and `position`, which the slice iterators write out as loops, are fast.
+- **Found and fixed (D-2026-12-24-01):** before, `max` took 0.45 ns and `filter` with `count` 0.34 ns at 10,000 (one process, with the copy);
+  now 0.086 and 0.128.
+- Not measured: Java 21 and older, chains over other element types, the effect of a longer lending limit on garbage collection.
+
+Raw output: `iterators-java25.txt` in [results](../benchmarks/results/2026-12-24/), with the numbers at 1,000,000.
+
 ## Groups by key (2026-12-22)
 
 [`GroupKernelsApp`](../benchmarks/current/demo/bench/GroupKernelsApp.java) with the kernels of the

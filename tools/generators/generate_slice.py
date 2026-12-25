@@ -1263,6 +1263,9 @@ class IterMember:
             "Option<usize>": ("Option<i64>", f"{call}.map(|value| value as i64)"),
             "usize": ("i64", f"{call} as i64"), "bool": ("bool", call), "&'a [T]": (f"&'a [{t}]", call),
         }[self.result]
+        if self.name in ("max", "min"):
+            # By value: LLVM has no vector code for a loop that keeps a reference to the best one so far (D-2026-12-24-01).
+            body = f"it.by_ref().copied().{self.name}().map(|value| value as {carrier})"
         source = (f"#[inline]\nfn {rust_name}<'a>({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
                   f"    __rjc_catch(move || {body})\n}}\n")
         return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.row_name, len(self.translation.parameters),

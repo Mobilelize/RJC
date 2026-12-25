@@ -15,7 +15,7 @@ Written 2026-12-19. Replace or delete this file when a later round makes it stal
   Iterators that lend such values (D-2026-12-19-04): `RjcRead` in generate_iter.py, `NativeIr.RustValue.lentItem`.
   Clone of iterators, cycle, hashes (D-2026-12-19-05): `generate_traits.cloned_iterators`, `generate_hashing.py`, `runtime/support/hash`, example `values/Hashed`.
 - The work map is `docs/map/`: start at [docs/map/INDEX.md](map/INDEX.md) and [docs/map/next.md](map/next.md).
-- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s; again on 2026-12-22, after D-2026-12-22-17: 730 tests, 0 failed, 3m 6s.
+- The last full gate (`./gradlew rjcVerifyLocal`, 2026-12-19, after D-2026-12-19-05) passed: 588 tests, 0 failed, 5m 00s; again on 2026-12-22, after D-2026-12-22-17: 730 tests, 0 failed, 3m 6s; and on 2026-12-24, after D-2026-12-24-01: passed, 3m 6s.
   The socket case "zero and late" connects to 192.0.2.1; it failed on 2026-12-18 while a VPN (NordLynx) answered that address.
 - 12,744 members can be called from native code. Every function that the generated Java classes provide has a
   native form or a reason in `definitions/native-exclusions.tsv`: mostly the classes that wait for a thread or a stream of the JVM.

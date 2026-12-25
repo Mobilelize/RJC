@@ -4,6 +4,11 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Iterator chains measured; `max`, `min` and `count` as vector code (2026-12-24)
+
+Eleven chains against Java loops, streams and handwritten Rust. Without the copy of the array a native chain takes at most 1.17 times as
+long as Rust from 10,000 numbers on. `max` and the `count` of a filter were scalar code and are 5.2 and 2.6 times as fast now (`min` has the same change, not measured). D-2026-12-24-01.
+
 ### Casts of floats to integers as vector code (2026-12-22)
 
 Java's casts of `float` and `double` to `byte`, `short`, `char`, `int` and `long`, and `Math.round`, lower to a clamp and

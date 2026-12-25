@@ -651,9 +651,9 @@ def carrier(t):
 # Functions shared by every class: (table name, Rust function name, source).
 SHARED = [
     ("<max>", "__rjc_iterator_max", families.wrapper("__rjc_iterator_max", ["I: Iterator<Item: RjcItem + Ord>"], ["a0: I"],
-                                                     "Option<<I::Item as RjcItem>::Java>", "a0.max().map(|item| RjcItem::java(item))", True)),
+                                                     "Option<<I::Item as RjcItem>::Java>", "<I::Item as RjcItem>::greatest(a0, |item| RjcItem::java(item))", True)),
     ("<min>", "__rjc_iterator_min", families.wrapper("__rjc_iterator_min", ["I: Iterator<Item: RjcItem + Ord>"], ["a0: I"],
-                                                     "Option<<I::Item as RjcItem>::Java>", "a0.min().map(|item| RjcItem::java(item))", True)),
+                                                     "Option<<I::Item as RjcItem>::Java>", "<I::Item as RjcItem>::least(a0, |item| RjcItem::java(item))", True)),
     ("<range_is_empty>", "__rjc_range_is_empty",
      families.wrapper("__rjc_range_is_empty", ["T: PartialOrd"], ["a0: &core::ops::Range<T>"], "bool", "a0.is_empty()", False)),
     ("<range_inclusive_is_empty>", "__rjc_rangeinclusive_is_empty",

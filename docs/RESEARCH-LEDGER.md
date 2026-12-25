@@ -3221,3 +3221,10 @@ the cost is measured.
   raw pointers (121), associated types (83), slices of non-primitives (59), const generics (32),
   `&mut` to a primitive (21: Place may now cover these outside collections; check which).
 
+## Checked additions and references in Rust's iterators (2026-12-24)
+
+rust-src 1.94.1. Verified: `core/src/iter/adapters/filter.rs` `Filter::count` adds the bools with `sum` (`traits/accum.rs`, which inherits
+overflow checks); LLVM reports "Cannot vectorize potentially faulting early exit loop" at `accum.rs:53` with `-C overflow-checks=on`.
+`Iterator::max` over `slice::Iter` keeps a `&T`; LLVM reports "value that could not be identified as reduction" at `cmp.rs:2173`. A `fold` with
+`wrapping_add` and `copied().max()` are vector code. Standalone timings at 10,000 `i32`, x86-64-v3: 0.196 to 0.025 ns (`max`), 0.289 to 0.063
+(`filter`, `count`), 0.423 to 0.064 (`filter_map`, `count`). D-2026-12-24-01.

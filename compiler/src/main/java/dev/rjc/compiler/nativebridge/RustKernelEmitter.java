@@ -3614,6 +3614,13 @@ public final class RustKernelEmitter {
             var intrinsic = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName() + (variable == null ? ""
                     : "<" + (variable instanceof DeclaredType declared ? declared.asElement().getSimpleName() : variable.toString()) + ">"),
                     target.getParameters().size());
+            // A function of an interface can have a row of its own for one class: count<Filter>.
+            if (intrinsic != null && library.getKind() == ElementKind.INTERFACE && call.getMethodSelect() instanceof MemberSelectTree select
+                    && typeOf(select.getExpression()) instanceof DeclaredType given) {
+                var own = RustIntrinsic.find(library.getQualifiedName().toString(), target.getSimpleName() + "<" + given.asElement().getSimpleName() + ">",
+                        target.getParameters().size());
+                if (own != null) intrinsic = own;
+            }
             if (intrinsic == null) {
                 throw unsupported(call, library.getSimpleName() + "." + target.getSimpleName()
                         + " has no native form yet; call it from @Jvm code");

@@ -333,6 +333,27 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-24-01 — `max`, `min` and `count` of native chains as vector code
+
+The first measurement of iterator chains (S11, "Iterator chains" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)) showed two that were 5 to 17
+times as slow as handwritten Rust. The optimization report named both loops as not vectorized.
+
+- **`max`, `min`:** a slice iterator gives `&i32`, and the wrapper kept the reference to the best one so far. LLVM has no vector code for
+  that. Rust programmers write `.copied().max()`; the wrappers now do the same.
+  - `IterI32` and the other slice iterators: `it.by_ref().copied().max()`.
+  - Every other iterator: `RjcItem::greatest` and `least`. The default is Rust's `max`; for references to numbers the values are compared.
+    They are compared as Rust's type, so `u32` keeps its order. Equal numbers cannot be told apart, so which one is kept is not visible.
+- **`count` after `filter` and `filterMap`:** Rust counts with an addition that inherits overflow checks, which RJC turns on. The check is a
+  second way out of the loop. The wrapper is now a `fold` with `wrapping_add` over an `i64`; it could only wrap after 2^63 items.
+  - Other iterators keep Rust's `count`, because some have a faster one of their own (`chars`, ranges, slices).
+  - The row is named `count<Filter>`: the compiler looks for a row of the receiver's class first when the function is an interface's.
+- **Checked:** `OrderForms` has a new method with `u32` values above and below `i32::MAX`; same output on plain Java, FFM and JNI on Java 8.
+  `everyNativeRustFunctionCompiles` type-checks the table.
+- **Measured:** at 10,000 numbers `max` 0.45 to 0.086 ns and `count` 0.34 to 0.128 ns; without the copy of the array 0.031 and 0.071,
+  handwritten Rust 0.027 and 0.07 to 0.11.
+- **Limits:** a `count` after another adapter over a filter (`filter(..).map(..).count()`) has the checked addition. `takeWhile` and
+  the like leave the loop early and are not vector code in Rust either. On the JVM chains stay slow.
+
 ### D-2026-12-22-17 — Casts of floats to integers through `to_int_unchecked`
 
 D-2026-12-22-16 found Java's cast of a float to an integer scalar inside vectorized loops on x86 (LLVM's `fptosi.sat`). Only one

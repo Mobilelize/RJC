@@ -1609,21 +1609,48 @@ class RustIterTest {{
 # What a Java value of an iterator's item is: a reference is read, an unsigned integer is carried
 # by the signed Java type of its width, usize and isize by long.
 SIGNED = (("u8", "i8"), ("u32", "i32"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"))     # carried by another type of the same bits
+# max and min over references to numbers, for the numbers that Rust orders.
+BY_VALUE = "".join(f" #[inline] fn {name}_read<'a, I: Iterator<Item = &'a Self>>(items: I) -> Option<Self::Read<'a>> {{ items.copied().{function}().map(RjcItem::java) }}"
+                   for name, function in (("greatest", "max"), ("least", "min")))
 ITEM_TRAIT = """/// The Java value of an item a Rust iterator yields.
 #[allow(dead_code)]
-trait RjcItem { type Java; fn java(self) -> Self::Java; }
+trait RjcItem {
+    type Java;
+    fn java(self) -> Self::Java;
+    /// The greatest and the least item as Rust orders them. Numbers behind references are compared as values: LLVM has no
+    /// vector code for a loop that keeps a reference to the best one so far (D-2026-12-24-01).
+    #[inline]
+    fn greatest<I: Iterator<Item = Self>>(items: I, java: fn(Self) -> Self::Java) -> Option<Self::Java> where Self: Ord + Sized { items.max().map(java) }
+    #[inline]
+    fn least<I: Iterator<Item = Self>>(items: I, java: fn(Self) -> Self::Java) -> Option<Self::Java> where Self: Ord + Sized { items.min().map(java) }
+}
 """ + "".join(f"impl RjcItem for {rust} {{ type Java = {java}; #[inline] fn java(self) -> {java} {{ self{'' if rust == java else f' as {java}'} }} }}\n"
               for rust, java in (("i8", "i8"), ("u8", "i8"), ("i16", "i16"), ("u16", "u16"), ("i32", "i32"), ("u32", "i32"),
                                  ("i64", "i64"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"), ("f32", "f32"),
                                  ("f64", "f64"), ("bool", "bool"), ("char", "i32"))) + """/// What native code gets of an item behind a reference: a copy of a value that Rust copies, a collection as the reference itself.
 #[allow(dead_code)]
-trait RjcRead { type Read<'a> where Self: 'a; fn read<'a>(&'a self) -> Self::Read<'a>; }
-impl<'a, T: RjcRead> RjcItem for &'a T { type Java = T::Read<'a>; #[inline] fn java(self) -> T::Read<'a> { self.read() } }
+trait RjcRead {
+    type Read<'a> where Self: 'a;
+    fn read<'a>(&'a self) -> Self::Read<'a>;
+    #[inline]
+    fn greatest_read<'a, I: Iterator<Item = &'a Self>>(items: I) -> Option<Self::Read<'a>> where Self: 'a, &'a Self: Ord { items.max().map(Self::read) }
+    #[inline]
+    fn least_read<'a, I: Iterator<Item = &'a Self>>(items: I) -> Option<Self::Read<'a>> where Self: 'a, &'a Self: Ord { items.min().map(Self::read) }
+}
+impl<'a, T: RjcRead> RjcItem for &'a T {
+    type Java = T::Read<'a>;
+    #[inline]
+    fn java(self) -> T::Read<'a> { self.read() }
+    #[inline]
+    fn greatest<I: Iterator<Item = Self>>(items: I, _: fn(Self) -> Self::Java) -> Option<Self::Java> where Self: Ord { T::greatest_read(items) }
+    #[inline]
+    fn least<I: Iterator<Item = Self>>(items: I, _: fn(Self) -> Self::Java) -> Option<Self::Java> where Self: Ord { T::least_read(items) }
+}
 impl<'b, T: RjcRead> RjcRead for &'b T { type Read<'a> = T::Read<'b> where Self: 'a; #[inline] fn read<'a>(&'a self) -> T::Read<'b> { T::read(*self) } }
 impl<A: RjcRead, B: RjcRead> RjcRead for (A, B) { type Read<'a> = (A::Read<'a>, B::Read<'a>) where Self: 'a; #[inline] fn read<'a>(&'a self) -> Self::Read<'a> { (self.0.read(), self.1.read()) } }
 impl<T: RjcRead> RjcRead for Option<T> { type Read<'a> = Option<T::Read<'a>> where Self: 'a; #[inline] fn read<'a>(&'a self) -> Self::Read<'a> { self.as_ref().map(T::read) } }
 impl<T: RjcSame> RjcItem for Option<T> { type Java = Self; #[inline] fn java(self) -> Self { self } }
-""" + "".join(f"impl RjcRead for {rust} {{ type Read<'a> = {java}; #[inline] fn read<'a>(&'a self) -> {java} {{ RjcItem::java(*self) }} }}\n"
+""" + "".join(f"impl RjcRead for {rust} {{ type Read<'a> = {java}; #[inline] fn read<'a>(&'a self) -> {java} {{ RjcItem::java(*self) }}{'' if rust in ('f32', 'f64') else BY_VALUE} }}\n"
               for rust, java in (*((name, name) for name in ("i8", "i16", "u16", "i32", "i64", "f32", "f64", "bool")), *SIGNED, ("char", "i32"))) + "".join(
     f"impl{generics} RjcRead for {rust} {{ type Read<'a> = Self where Self: 'a; #[inline] fn read<'a>(&'a self) -> Self {{ *self }} }}\n"
     for generics, rust in (("<'b>", "&'b str"), ("<'b, T>", "&'b [T]"), ("<'b>", "&'b std::ffi::OsStr"), ("<'b>", "&'b std::path::Path"), ("<'b>", "std::path::Component<'b>"), ("", "core::net::SocketAddr"))) + "".join(
@@ -1924,6 +1951,12 @@ def native_rows(slice_iterators):
     # max and min of any iterator: the wrappers that generate_sources.SHARED writes once (items that rustc orders).
     for java_name in ("max", "min"):
         rows.append(families.Row("dev.rjc.rust.Iterator", java_name, 0, True, True, f"__rjc_iterator_{java_name}", "", True))
+    # Rust counts what a filter lets through with a checked addition where overflow checks are on, and LLVM makes no vector code
+    # of that. An i64 cannot overflow here: that would take 2^63 items. The compiler takes `count<Filter>` for a receiver of that class.
+    counted = families.wrapper("__rjc_iterator_count_each", ["I: Iterator"], ["a0: I"], "i64", "a0.fold(0_i64, |count, _| count.wrapping_add(1))", True)
+    for owner in ("Filter", "FilterMap"):
+        rows.append(families.Row("dev.rjc.rust.Iterator", f"count<{owner}>", 0, True, True, "__rjc_iterator_count_each",
+                                 counted if owner == "Filter" else "", True))
     # An adapter class declares next itself, so javac names the class as the owner of the call.
     for name in NATIVE_TYPES:
         add(name, "next", NATIVE_ITERATOR["next"])

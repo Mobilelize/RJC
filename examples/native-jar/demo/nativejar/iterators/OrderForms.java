@@ -30,6 +30,22 @@ public final class OrderForms {
         return high * 31 + low * 7 + (sorted ? 1 : 0);
     }
 
+    /** The same values without an adapter, and how many a filter and a filter_map let through. */
+    public static long counted(int seed, int count) {
+        VecU32 values = new VecU32();
+        for (int index = 0; index < count; index++) values.push(seed * (index + 1) * 1_000_003);
+        Option<Integer> max = values.asSlice().iter().max();
+        Option<Integer> min = values.asSlice().iter().min();
+        Option<Integer> last = values.asSlice().iter().filter(v -> v % 3 != 0).min();
+        long odd = values.asSlice().iter().filter(v -> (v & 1) == 1).count();
+        long small = values.asSlice().iter().filterMap(v -> v > 0 ? Option.some(v * 2L) : Option.<Long>none()).count();
+        long rest = values.asSlice().iter().filter(v -> v > 0).skip(1L).filter(v -> v % 5 != 0).count();
+        long high = max.isSome() ? Integer.toUnsignedLong(max.unwrap()) : -1;
+        long low = min.isSome() ? Integer.toUnsignedLong(min.unwrap()) : -1;
+        long kept = last.isSome() ? Integer.toUnsignedLong(last.unwrap()) : -1;
+        return (high * 31 + low * 7 + kept) * 1000 + odd * 100 + small * 10 + rest;
+    }
+
     /** The keys of two maps of u32, compared as Rust compares them. */
     public static long keys(int seed) {
         BTreeMapU32<Integer> a = new BTreeMapU32<>();
