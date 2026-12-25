@@ -18,9 +18,9 @@ import java.util.stream.IntStream;
  *
  * <p>An x86-64 JAR carries two libraries, as on the other boundary. The JVM finds a native method
  * in the first loaded library that has it, which is the baseline one. The library built for
- * x86-64-v3 therefore has one function more, {@code n_adopt}, which gives the JVM its own
+ * x86-64-v3 therefore has one function more, {@code n___rjc_adopt}, which gives the JVM its own
  * functions for the binding class (RegisterNatives); the binding class calls it after it loaded
- * that library, and then requires that {@code n_built} answers from it.
+ * that library, and then requires that {@code n___rjc_built} answers from it.
  */
 final class JniBoundary {
     /** The Java release of a JNI native JAR unless the build names another. */
@@ -54,18 +54,12 @@ final class JniBoundary {
         }
     }
 
-    /** Native methods of the binding class that belong to the boundary itself. */
-    private static final List<String> OWN = List.of("abi", "cpu", "built", "adopt", "style");
-
+    /** The boundary's own functions are named __rjc_..., so that a method of the program can have any ordinary name. */
     private static List<Export> exports(List<RustKernelEmitter.Binding> bindings) {
         var exports = new ArrayList<Export>();
-        exports.add(new Export("abi", NativeSignature.ABI_VERSION_EXPORT, 0, false, "i64"));
-        exports.add(new Export("cpu", NativeSignature.CPU_LEVEL_EXPORT, 0, false, "i64"));
+        exports.add(new Export("__rjc_abi", NativeSignature.ABI_VERSION_EXPORT, 0, false, "i64"));
+        exports.add(new Export("__rjc_cpu", NativeSignature.CPU_LEVEL_EXPORT, 0, false, "i64"));
         for (var method : bindings) {
-            if (OWN.contains(method.name())) {
-                throw new IllegalArgumentException(method.name() + ": the JNI boundary uses this name for a function of its own; "
-                        + "rename the method.");
-            }
             if (method.signature() == NativeSignature.TWO_INTS) {
                 // Two int values in, one out, without a fault: passed as they are.
                 exports.add(new Export(method.name(), method.signature().symbol(method.name()), 2, false, "i32"));
@@ -152,19 +146,19 @@ final class JniBoundary {
                     .append(") -> ").append(export.carrier()).append(" {\n    ")
                     .append(export.checked() ? "unsafe { __rjc_jni_result(env, " + call + ") }" : call).append("\n}\n");
         }
-        String built = owner + mangle("n_built");
-        String styled = owner + mangle("n_style");
+        String built = owner + mangle("n___rjc_built");
+        String styled = owner + mangle("n___rjc_style");
         code.append("""
 
                 // The processor level this library was built for: 3 for x86-64-v3, else 1.
-                // Safety: called by the JVM as the native method `n_built`.
+                // Safety: called by the JVM as the native method `n___rjc_built`.
                 #[no_mangle]
                 #[allow(unused_variables)]
                 pub unsafe extern "system" fn %s(env: RjcJniEnv, class: *mut core::ffi::c_void) -> i64 {
                     if cfg!(all(target_arch = "x86_64", target_feature = "avx2")) { 3 } else { 1 }
                 }
 
-                // Safety: called by the JVM as the native method `n_style`.
+                // Safety: called by the JVM as the native method `n___rjc_style`.
                 #[no_mangle]
                 #[allow(unused_variables)]
                 pub unsafe extern "system" fn %s(env: RjcJniEnv, class: *mut core::ffi::c_void, style: i64) -> i64 {
@@ -173,11 +167,11 @@ final class JniBoundary {
                 }
                 """.formatted(built, styled));
         boolean slices = exports.stream().anyMatch(Export::hasSlices);
-        String time = owner + mangle("n_time");
+        String time = owner + mangle("n___rjc_time");
         if (slices) {
             code.append("""
 
-                    // Safety: called by the JVM as the native method `n_time`, with 0 or 1.
+                    // Safety: called by the JVM as the native method `n___rjc_time`, with 0 or 1.
                     #[no_mangle]
                     #[allow(unused_variables)]
                     pub unsafe extern "system" fn %s(env: RjcJniEnv, class: *mut core::ffi::c_void, which: i64) -> i64 {
@@ -191,12 +185,12 @@ final class JniBoundary {
                     .append(bytes(export.descriptor())).append(", function: ").append(owner).append(mangle("n_" + export.method()))
                     .append(" as *const core::ffi::c_void },\n");
         }
-        table.append("        RjcJniMethod { name: ").append(bytes("n_built")).append(", signature: ").append(bytes("()J"))
+        table.append("        RjcJniMethod { name: ").append(bytes("n___rjc_built")).append(", signature: ").append(bytes("()J"))
                 .append(", function: ").append(built).append(" as *const core::ffi::c_void },\n")
-                .append("        RjcJniMethod { name: ").append(bytes("n_style")).append(", signature: ").append(bytes("(J)J"))
+                .append("        RjcJniMethod { name: ").append(bytes("n___rjc_style")).append(", signature: ").append(bytes("(J)J"))
                 .append(", function: ").append(styled).append(" as *const core::ffi::c_void },\n");
         if (slices) {
-            table.append("        RjcJniMethod { name: ").append(bytes("n_time")).append(", signature: ").append(bytes("(J)J"))
+            table.append("        RjcJniMethod { name: ").append(bytes("n___rjc_time")).append(", signature: ").append(bytes("(J)J"))
                     .append(", function: ").append(time).append(" as *const core::ffi::c_void },\n");
         }
         code.append("""
@@ -206,7 +200,7 @@ final class JniBoundary {
                 // functions of this library instead. Entry 215 of the JNI table is RegisterNatives; RjcJniMethod is
                 // JNINativeMethod of jni.h. Returns what RegisterNatives returns: 0, or a negative value with an
                 // exception pending.
-                // Safety: called by the JVM as the static native method `n_adopt` of the binding class, so class
+                // Safety: called by the JVM as the static native method `n___rjc_adopt` of the binding class, so class
                 // is that class; every function in the table has the descriptor written beside it.
                 #[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
                 #[no_mangle]
@@ -223,7 +217,7 @@ final class JniBoundary {
                         unsafe { core::mem::transmute((**env)[215]) };
                     unsafe { register(env, class, methods.as_ptr(), methods.len() as i32) as i64 }
                 }
-                """.formatted(owner + mangle("n_adopt"), table));
+                """.formatted(owner + mangle("n___rjc_adopt"), table));
         return code.toString();
     }
 
@@ -250,7 +244,7 @@ final class JniBoundary {
      * The JNI function of an exported function with slice parameters. With lend the Java arrays
      * are used in place for the whole call; otherwise each is copied to native memory first and a
      * writable one is copied back, so that the arrays are held only while they are copied. The
-     * second bit of lend asks for the times of the copying and of the call, which n_time gives.
+     * second bit of lend asks for the times of the copying and of the call, which n___rjc_time gives.
      */
     private static String sliceFunction(String name, Export export) {
         var parameters = new StringBuilder();
@@ -324,21 +318,21 @@ final class JniBoundary {
         String rules = dev.rjc.runtime.support.SliceRules.class.getCanonicalName();
         code.append("final class ").append(name).append(" {\n")
                 .append("  static {\n    java.lang.System.load(").append(runtime).append(".extract(").append(name).append(".class));\n")
-                .append("    ").append(runtime).append(".requireAbi(n_abi(), ").append(NativeSignature.ABI_VERSION).append("L);\n")
+                .append("    ").append(runtime).append(".requireAbi(n___rjc_abi(), ").append(NativeSignature.ABI_VERSION).append("L);\n")
                 // The baseline library says what the processor has. The second library takes over every
-                // native method of this class, and n_built then answers from it. n_built is called
+                // native method of this class, and n___rjc_built then answers from it. n___rjc_built is called
                 // before too, so that the load fails if the JVM kept a method it had already bound.
-                .append("    long built = n_built();\n")
-                .append("    java.lang.String advanced = ").append(runtime).append(".advanced(").append(name).append(".class, n_cpu());\n")
+                .append("    long built = n___rjc_built();\n")
+                .append("    java.lang.String advanced = ").append(runtime).append(".advanced(").append(name).append(".class, n___rjc_cpu());\n")
                 .append("    if (advanced != null) {\n      java.lang.System.load(advanced);\n")
-                .append("      ").append(runtime).append(".requireAdopted(n_adopt(), built = n_built());\n")
-                .append("      ").append(runtime).append(".requireAbi(n_abi(), ").append(NativeSignature.ABI_VERSION).append("L);\n    }\n")
-                .append("    ").append(runtime).append(".loaded(built);\n    n_style(").append(dev.rjc.runtime.bridge.JvmFaults.class.getCanonicalName()).append(".style());\n  }\n")
-                .append("  private static native long n_abi();\n")
-                .append("  private static native long n_cpu();\n")
-                .append("  private static native long n_built();\n")
-                .append("  private static native long n_adopt();\n")
-                .append("  private static native long n_style(long a0);\n");
+                .append("      ").append(runtime).append(".requireAdopted(n___rjc_adopt(), built = n___rjc_built());\n")
+                .append("      ").append(runtime).append(".requireAbi(n___rjc_abi(), ").append(NativeSignature.ABI_VERSION).append("L);\n    }\n")
+                .append("    ").append(runtime).append(".loaded(built);\n    n___rjc_style(").append(dev.rjc.runtime.bridge.JvmFaults.class.getCanonicalName()).append(".style());\n  }\n")
+                .append("  private static native long n___rjc_abi();\n")
+                .append("  private static native long n___rjc_cpu();\n")
+                .append("  private static native long n___rjc_built();\n")
+                .append("  private static native long n___rjc_adopt();\n")
+                .append("  private static native long n___rjc_style(long a0);\n");
         if (hasText(translation.bindings())) {
             // The UTF-8 of a String result, taken by the same pinned or copied byte[] path as a slice.
             code.append("  private static native long n_").append(TEXT).append("(long lend, java.lang.Object array0, long offset0, long len0);\n")
@@ -446,7 +440,7 @@ final class JniBoundary {
                         .append(slices.keySet().stream().map(index -> "(long) arg" + index + ".length").collect(Collectors.joining(" + ")))
                         .append(";\n      boolean lend = ").append(meter).append(".lends(elements);\n      bits = n_").append(method.name())
                         .append("(lend ? 3L : 2L, ").append(String.join(", ", passed)).append(");\n      if (!lend) ").append(meter)
-                        .append(".copied(elements, n_time(0L));\n      ").append(meter).append(".took(elements, n_time(1L));\n    }\n    ")
+                        .append(".copied(elements, n___rjc_time(0L));\n      ").append(meter).append(".took(elements, n___rjc_time(1L));\n    }\n    ")
                         .append(finish).append("\n  }\n");
                 continue;
             }
@@ -474,8 +468,8 @@ final class JniBoundary {
                         .append("  static void call_").append(close).append("(long handle) { n_").append(close).append("(handle); }\n");
             }
         }
-        // The library registers n_time where any of its functions takes an array, also an int[] or the bytes of a result.
-        if (exports(translation.bindings()).stream().anyMatch(Export::hasSlices)) code.append("  private static native long n_time(long a0);\n");
+        // The library registers n___rjc_time where any of its functions takes an array, also an int[] or the bytes of a result.
+        if (exports(translation.bindings()).stream().anyMatch(Export::hasSlices)) code.append("  private static native long n___rjc_time(long a0);\n");
         if (meters > 0) code.append(NativeJarPackager.meters(meters));
         return code.append("}\n").toString();
     }

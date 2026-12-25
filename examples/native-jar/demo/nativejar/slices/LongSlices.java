@@ -18,6 +18,19 @@ public final class LongSlices {
         return total;
     }
 
+    /** Named as functions of the boundary itself are: any ordinary name must do. */
+    public static long time(SliceI32 values) {
+        return values.len() * 3 + values.index(0);
+    }
+
+    public static int built(int value) {
+        return value + 1;
+    }
+
+    public static int style(int value) {
+        return value * 2;
+    }
+
     /** Writes until it divides by zero at this place: Java sees what was written before. */
     public static int until(SliceMutI32 values, int stop) {
         int last = 0;

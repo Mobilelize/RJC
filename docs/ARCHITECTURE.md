@@ -333,6 +333,21 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-24-04 — A text is checked with vector code on its way to native code
+
+The first measurement of text (S12, "Text" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): native code was slower than Java nearly everywhere, and the cause was
+not Rust but `NativeText`. It looked at every char for an unpaired surrogate, which no `str` can hold, before the text was encoded.
+
+- **Now:** the text is encoded first. If it has as many bytes as chars, and the bytes read as Latin-1 equal the text, then each char is one byte and
+  none is a surrogate. The JVM has vector code for all three steps. Any other text is looked at char by char as before.
+- **Why the length alone is not enough:** `getBytes` writes one `?` for an unpaired surrogate.
+- **`scalarValues`**, which the JVM bodies of `Str` use, first joins all chars with "or": without the bit 0x8000 there is no surrogate.
+- **Measured:** 1.5 to 2.0 ns for each letter to 0.21 to 0.26 on Java 21 and 25, from 1,000 letters on. On Java 8 about as before.
+- **Checked:** `NativeTextTest` compares with the plain rule for every char alone and beside others and for 200,000 mixed texts.
+- **Names:** the JNI boundary refused native methods named `built`, `abi`, `cpu`, `adopt` or `style`, and since D-2026-12-24-03 one named `time` that takes an
+  array would have failed in rustc. Its own functions are named `__rjc_...` now, and every ordinary name works (`LongSlices`).
+- **Left:** a text still is encoded and copied; short texts lose by that. The JVM bodies of `Str` are slow (splitting above all).
+
 ### D-2026-12-24-03 — The same rule for lending on Java 8 to 21
 
 On the JNI boundary a lent array is pinned (`GetPrimitiveArrayCritical`), which keeps a collection from starting; threads that allocate stand
@@ -340,7 +355,7 @@ still until the call returns. Measured on Java 21 and 8, the picture is that of 
 makes a new buffer.
 
 - **One rule:** `NativeSlices.Meter` is now `dev.rjc.runtime.support.LendMeter`, which both boundaries use.
-- **Times:** JNI copies inside the native call, so the library reads the clock: the second bit of `lend` asks for it, and `n_time` gives the
+- **Times:** JNI copies inside the native call, so the library reads the clock: the second bit of `lend` asks for it, and `n___rjc_time` gives the
   time of the copying and of the call, kept for each thread. Short arrays ask for nothing.
 - **Hardened, on both boundaries:** a copy can wait for a collection itself, and one such copy would have excused long loans. A slow copy counts
   by half now, and a loan excused by the copy is at most 20 times `lendMicros` long (2 ms).

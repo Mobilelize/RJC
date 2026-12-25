@@ -20,7 +20,8 @@ Written by hand. What has been measured, and which claims still wait for a measu
   the boxed key of the JVM maps. The VecDeque's gap to Rust is explained (D-2026-12-21-03): closed with `RJC_CODEGEN_UNITS=1`, open by default.
 - [x] S11 m Iterator chains in native code vs Java streams and loops (2026-12-24, D-2026-12-24-01).
 - [~] S19 m What S11 showed: the copy past 4,096 elements (done, D-2026-12-24-02 and -03); left: chains on the JVM are 6 to 200 times as slow as loops.
-- [ ] S12 m Strings and text (`str` functions, `format!`) vs Java String and String.format.
+- [x] S12 m Strings and text (`str` functions, `format!`) vs Java String and String.format. Done 2026-12-24 (D-2026-12-24-04).
+- [ ] S20 m What S12 showed: the JVM bodies of `Str` are 5 to 15 times as slow as Java's String functions, splitting and parsing above all.
 - [ ] S13 m Cells, Rc, Arc, locks, atomics vs Java equivalents.
 - [ ] S14 m Files, streams, sockets: native code vs JVM I/O (expect the system call to dominate).
 - [ ] S15 l Whole programs: a realistic workload mixing JVM and native code (the end goal: Rust speed from Java).

@@ -4,6 +4,11 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Text measured; Strings handed over faster (2026-12-24)
+
+Nine kinds of work on text against Java and handwritten Rust. The check of a String on its way to native code is vector code now, 5 to 8 times as fast on
+Java 21 and 25 for texts of 1,000 letters or more. Native methods may have any ordinary name on the JNI boundary. D-2026-12-24-04.
+
 ### Long arrays lent by expected time (2026-12-24)
 
 An array above 4,096 elements is lent to native code, not copied, where the method is expected to take at most 100 µs or

@@ -11,6 +11,7 @@ public final class LongSlicesApp {
     public static void main(String[] args) {
         int[] from = new int[60_000];
         for (int index = 0; index < from.length; index++) from[index] = index * 7919 % 1009;
+        System.out.println(LongSlices.time(new SliceI32(from, 1, 20)) + " " + LongSlices.built(4) + " " + LongSlices.style(4));
         for (int length : new int[] {10, 4_096, 4_097, 9_000, 9_000, 50_000, 5_000, 50_000, 50_000}) {
             int[] to = new int[length + 20];
             Arrays.fill(to, 3);

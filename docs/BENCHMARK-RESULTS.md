@@ -1,5 +1,53 @@
 # Exploratory benchmark results
 
+## Text (2026-12-24)
+
+[`TextKernels`](../benchmarks/current/demo/bench/TextKernels.java): one call takes a Java `String` of plain letters, or makes one, or both. ns for each
+letter, the median of three processes, one thread. Java's own `String`, `StringBuilder`, `StringTokenizer` and `String.format` do the same work;
+"RJC on the JVM" is the source of "Native" compiled by javac; "Rust" is [the work by hand](../benchmarks/current/demo/bench/text.rs), whose text
+is there already. All forms gave equal results.
+
+| Work | Letters | Java 25 | RJC on the JVM | Native | Java 21 | Native, Java 21 | Rust |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| only handed over | 30 | 0 | 1.71 | 2.08 | 0 | 3.04 | 0.081 |
+| only handed over | 1,000 | 0.004 | 1.55 | 0.241 | 0.004 | 0.264 | 0.003 |
+| only handed over | 100,000 | 0 | 1.43 | 0.219 | 0 | 0.211 | 0 |
+| count the letters | 30 | 0.042 | 4.69 | 2.66 | 0.057 | 3.96 | 0.428 |
+| count the letters | 1,000 | 0.004 | 2.94 | 0.318 | 0.005 | 0.312 | 0.047 |
+| count the letters | 100,000 | 0 | 2.96 | 0.26 | 0 | 0.263 | 0.04 |
+| find a missing piece | 30 | 0.281 | 1.66 | 5.46 | 0.302 | 7.21 | 1.5 |
+| find a missing piece | 1,000 | 0.107 | 0.758 | 0.63 | 0.117 | 0.639 | 0.344 |
+| find a missing piece | 100,000 | 0.108 | 0.816 | 0.554 | 0.109 | 0.552 | 0.292 |
+| count the words | 30 | 2.5 | 9.19 | 4.46 | 2.72 | 5.14 | 2.22 |
+| count the words | 1,000 | 2.04 | 10.2 | 2.25 | 2.41 | 2.15 | 1.83 |
+| count the words | 100,000 | 2.75 | 11.2 | 2.82 | 3.16 | 2.81 | 2.53 |
+| split at commas, parse, add | 30 | 3.29 | 41.9 | 5.04 | 3.79 | 5.78 | 1.83 |
+| split at commas, parse, add | 1,000 | 2.9 | 37.6 | 2.48 | 3.24 | 2.47 | 1.8 |
+| split at commas, parse, add | 100,000 | 2.85 | 44.2 | 2.53 | 3.34 | 2.54 | 1.92 |
+| to upper case | 30 | 1.31 | 10.3 | 9.28 | 1.51 | 11.4 | 2.08 |
+| to upper case | 1,000 | 0.884 | 9.37 | 0.709 | 1.14 | 0.787 | 0.111 |
+| to upper case | 100,000 | 1.22 | 10.5 | 0.479 | 1.57 | 0.533 | 0.189 |
+| replace a word | 30 | 1.23 | 9.2 | 16.6 | 1.39 | 20.6 | 6.13 |
+| replace a word | 1,000 | 0.941 | 5.7 | 1.92 | 1.11 | 2.04 | 0.996 |
+| replace a word | 100,000 | 0.763 | 6.03 | 1.59 | 1.01 | 1.56 | 0.998 |
+| build from small pieces | 30 | 1.41 | 2.5 | 10.9 | 1.74 | 11.8 | 6.46 |
+| build from small pieces | 1,000 | 0.689 | 1.92 | 1.79 | 1 | 1.98 | 0.796 |
+| build from small pieces | 100,000 | 0.798 | 2 | 1.27 | 1.03 | 1.32 | 0.345 |
+| format lines | 30 | 11.5 | 44.4 | 8.81 | 35.4 | 8.67 | 7.89 |
+| format lines | 1,000 | 16.7 | 67 | 11.7 | 37.8 | 11.8 | 11.6 |
+| format lines | 100,000 | 17.9 | 65.7 | 12.4 | 31.4 | 12.1 | 11.7 |
+
+- **Faster than Java from 1,000 letters on:** upper case (1.2 to 2.9 times), `format` (1.4 to 3.2 times), and slightly the numbers. Lines are
+  formatted faster at every size, as no text crosses.
+- **Negative results:** a text has to be encoded and copied for native code. Up to about 30 letters every call that takes or gives a text is
+  slower than Java; finding and replacing stay 1.5 to 6 times as slow at every size, building 1.3 to 2.6 times from 1,000 on. Java's own code
+  for these works on vectors and needs no copy.
+- **Negative result:** on the JVM RJC's text functions are far slower than Java's, most of all splitting and parsing (38 to 44 ns, 13 to 15 times).
+- **Found and fixed (D-2026-12-24-04):** handing a text over took 1.5 to 2.0 ns for each letter from 1,000 on, more than most of the work. It takes 0.21 to 0.26 now.
+- Not measured: texts with other letters than ASCII, Java 8 (the new check took about as long as the old one there).
+
+Raw output: `text-java25-java21.txt` in [results](../benchmarks/results/2026-12-24/).
+
 ## Lending long arrays (2026-12-24)
 
 [`LendKernelsApp`](../benchmarks/current/demo/bench/LendKernelsApp.java): a native method over an `int[]`, called again and again while two
