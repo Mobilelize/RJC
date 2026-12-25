@@ -1312,7 +1312,7 @@ public final class {name} implements DoubleEndedIterator<{integer.wrapper}, {nam
         this.start = start;
         this.end = end;
     }}
-{generate_iter.trust_methods("true", "true")}
+{generate_iter.trust_methods("true", "true")}{generate_iter.each_method(integer.wrapper, EACH_ELEMENT)}
     /** The remaining elements as Rust's {{@code Debug}} prints the iterator. */
     @Override public String toString() {{
         var text = new StringBuilder("Iter([");
@@ -1328,6 +1328,26 @@ public final class {name} implements DoubleEndedIterator<{integer.wrapper}, {nam
 
 
 # ---- the iterators that yield parts of a slice ---------------------------------------------
+EACH_ELEMENT = """while (start < end) {
+            if (!step.test(data[start++])) return false;
+        }
+        return true;"""
+# Iterator.each for the parts whose size is known beforehand: the loop over next(), see generate_iter.EACH.
+EACH_PART = {
+    "windows": """while (size <= end - start) {
+            S part = slices.range(start, start + size);
+            start++;
+            if (!step.test(part)) return false;
+        }
+        return true;""",
+    "chunks": """while (start != end) {
+            int n = Math.min(end - start, size);
+            S part = slices.range(start, start + n);
+            start += n;
+            if (!step.test(part)) return false;
+        }
+        return true;""",
+}
 #
 # One generic class for each Rust iterator, for every element type: the iterator works on
 # positions [start, end) of the slice that made it, which supplies the views (SubSlice) and tests
@@ -1638,7 +1658,7 @@ public final class {part.name}<S> implements {interface}<S, {part.name}<S>> {{
     @Override public Tuple2<Long, Option<Long>> sizeHint() {{
         {PART_HINTS[part.kind]}
     }}
-{generate_iter.trust_methods(*(("true", "true") if part.kind in TRUSTED_PARTS else (None, None)))}{back}{extra}}}
+{generate_iter.trust_methods(*(("true", "true") if part.kind in TRUSTED_PARTS else (None, None)))}{generate_iter.each_method("S", EACH_PART.get(part.kind))}{back}{extra}}}
 """
 
 

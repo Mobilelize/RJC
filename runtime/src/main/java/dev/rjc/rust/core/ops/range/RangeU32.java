@@ -311,4 +311,15 @@ public final class RangeU32 implements DoubleEndedIterator<Integer, RangeU32>, d
     @Override public boolean trustedRandomAccess() {
         return true;
     }
+
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Integer> step) {
+        while (Long.compare((start & 0xffffffffL), (end & 0xffffffffL)) < 0) {
+            int value = start;
+            start = (int) (start + 1);
+            if (!step.test(value)) return false;
+        }
+        return true;
+    }
 }

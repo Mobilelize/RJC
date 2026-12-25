@@ -306,4 +306,15 @@ public final class RangeI16 implements DoubleEndedIterator<Short, RangeI16>, dev
     @Override public boolean trustedRandomAccess() {
         return true;
     }
+
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Short> step) {
+        while (Long.compare((long) start, (long) end) < 0) {
+            short value = start;
+            start = (short) (start + 1);
+            if (!step.test(value)) return false;
+        }
+        return true;
+    }
 }

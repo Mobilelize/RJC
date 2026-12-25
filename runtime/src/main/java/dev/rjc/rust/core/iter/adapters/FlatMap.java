@@ -12,6 +12,7 @@ import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
+import dev.rjc.runtime.support.Steps;
 import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -101,6 +102,29 @@ public final class FlatMap<T, U, J extends Iterator<U, J>, I extends Iterator<T,
         boolean empty = outer._0() == 0 && outer._1().isSome() && outer._1().unwrap() == 0;
         Option<Long> upper = empty && front._1().isSome() && rear._1().isSome() ? SizeHint.checkedAdd(front._1().unwrap(), rear._1().unwrap()) : Option.none();
         return SizeHint.of(SizeHint.saturatingAdd(front._0(), rear._0()), upper);
+    }
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super U> step) {
+        if (current != null) {
+            if (!current.each(step)) return false;
+            current = null;
+        }
+        if (!outerDone) {
+            boolean ended = iter.each(outer -> {
+                current = f.apply(outer).intoIter();
+                if (!current.each(step)) return false;
+                current = null;
+                return true;
+            });
+            if (!ended) return false;
+            outerDone = true;
+        }
+        if (back != null) {
+            if (!back.each(step)) return false;
+            back = null;
+        }
+        return true;
     }
 
     /**

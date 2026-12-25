@@ -58,6 +58,16 @@ public final class Windows<S> implements DoubleEndedIterator<S, Windows<S>>, dev
         return true;
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super S> step) {
+        while (size <= end - start) {
+            S part = slices.range(start, start + size);
+            start++;
+            if (!step.test(part)) return false;
+        }
+        return true;
+    }
+
     /** {@code core::iter::DoubleEndedIterator::next_back} for {@code core::slice::Windows}. */
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Windows")
     @Override public Option<S> nextBack() {

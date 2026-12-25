@@ -11,6 +11,7 @@ import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
+import dev.rjc.runtime.support.Steps;
 import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -77,6 +78,16 @@ public final class Skip<T, I extends Iterator<T, I>> implements DoubleEndedItera
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return iter.inPlaceSource();
+    }
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super T> step) {
+        if (n != 0) {
+            long first = n;
+            n = 0;
+            if (iter.nth(first - 1).isNone()) return true;
+        }
+        return iter.each(step);
     }
 
     /** The order of the items: iter.itemOrder(). Not a Rust function. */

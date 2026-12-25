@@ -306,4 +306,15 @@ public final class RangeISize implements DoubleEndedIterator<Long, RangeISize>, 
     @Override public boolean trustedRandomAccess() {
         return true;
     }
+
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Long> step) {
+        while (Long.compare(start, end) < 0) {
+            long value = start;
+            start = (long) (start + 1);
+            if (!step.test(value)) return false;
+        }
+        return true;
+    }
 }

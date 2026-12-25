@@ -59,6 +59,17 @@ public final class Chunks<S> implements DoubleEndedIterator<S, Chunks<S>>, dev.r
         return true;
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super S> step) {
+        while (start != end) {
+            int n = Math.min(end - start, size);
+            S part = slices.range(start, start + n);
+            start += n;
+            if (!step.test(part)) return false;
+        }
+        return true;
+    }
+
     /** {@code core::iter::DoubleEndedIterator::next_back} for {@code core::slice::Chunks}. */
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Chunks")
     @Override public Option<S> nextBack() {

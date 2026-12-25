@@ -31,6 +31,7 @@ import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
+import dev.rjc.runtime.support.Steps;
 import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -77,6 +78,18 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
     }
 
     /**
+     * Gives the items to the step, one after the other, until it answers false. True if the items ended.
+     * The same as calling {@link #next}, and the iterator goes on after the last item given; the classes
+     * that chains are made of do it without an Option for each item. Not a Rust function.
+     */
+    default boolean each(Predicate<? super T> step) {
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (!step.test(item.unwrap())) return false;
+        }
+        return true;
+    }
+
+    /**
      * Whether Rust's unstable {@code core::iter::TrustedLen} holds: {@link #sizeHint} is exact, or
      * has no upper bound for more than {@code usize::MAX} items. Rust's specializations, such as
      * Vec's extend, choose by it. Not a Rust function.
@@ -114,9 +127,9 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
      */
     @Rust("core::iter::Iterator::count")
     default long count() {
-        long count = 0;
-        while (next().isSome()) count++;
-        return count;
+        var items = new Steps.Count<T>();
+        each(items);
+        return items.count;
     }
 
     /**
@@ -190,9 +203,9 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
      */
     @Rust("core::iter::Iterator::fold")
     default <B> B fold(B init, BiFunction<B, T, B> f) {
-        B accumulated = init;
-        for (Option<T> item = next(); item.isSome(); item = next()) accumulated = f.apply(accumulated, item.unwrap());
-        return accumulated;
+        var folded = new Steps.Fold<>(init, f);
+        each(folded);
+        return folded.value;
     }
 
     /**
@@ -286,7 +299,10 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
      */
     @Rust("core::iter::Iterator::for_each")
     default void forEach(Consumer<T> f) {
-        for (Option<T> item = next(); item.isSome(); item = next()) f.accept(item.unwrap());
+        each(item -> {
+            f.accept(item);
+            return true;
+        });
     }
 
     /**

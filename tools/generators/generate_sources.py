@@ -235,7 +235,12 @@ def range_file(t):
         member(f"{ITERATOR}::last", part, f"@Override public Option<{w}> last()", "return nextBack();", MOVED),
         member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", "return nextBack();", MOVED),
         member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", "return next();", MOVED),
-    ] + trait_members(t, False) + sum_members(t, part) + [generate_iter.trust_methods("true", "true")]
+    ] + trait_members(t, False) + sum_members(t, part) + [generate_iter.trust_methods("true", "true"), generate_iter.each_method(w, f"""while ({below}) {{
+            {c} value = start;
+            start = ({c}) (start + 1);
+            if (!step.test(value)) return false;
+        }}
+        return true;""")]
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;

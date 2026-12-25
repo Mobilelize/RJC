@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-08 — Iterators push their items on the JVM
+
+The rest of S19: "Iterator chains on the JVM" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md).
+
+- **`Iterator.each(step)`** (not a Rust function) gives the items to a test until it answers false. By default it is the loop over `next()`; slice iterators, ranges, `windows`, `chunks`, `Map`, `Filter`,
+  `FilterMap`, `Enumerate`, `Skip`, `Zip` and `FlatMap` write it out. `fold`, `count` and `forEach` use it. Native code is unchanged: it calls Rust's own functions.
+- **Same behavior:** the state changes before the step sees an item, so stopping or an exception leaves the iterator where `next()` would. `IteratorEachTest` compares items, calls of the user's functions, size
+  hints and the rest of the items, for every place to stop.
+- **Rule:** an adapter gets its own `each` only where it was measured to be faster (`EACH` in `tools/generators/generate_iter.py`).
+- **Left:** `find`, `any`, `all`, `reduce`, `max` and `min` over adapters still use `next()`; the boxes remain.
+
 ### D-2026-12-25-07 — The translation measured against handwritten Rust
 
 S17: "What the translation loses" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md). On 47 number kernels the Rust that RJC makes takes 3 to 7% longer than Rust written by hand, in the mean. No change to the compiler followed.

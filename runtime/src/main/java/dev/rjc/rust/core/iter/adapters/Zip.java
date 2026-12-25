@@ -11,6 +11,7 @@ import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
+import dev.rjc.runtime.support.Steps;
 import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -71,6 +72,19 @@ public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>>
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return a.inPlaceSource();
+    }
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Tuple2<T, U>> step) {
+        var stopped = new boolean[1];
+        a.each(left -> {
+            Option<U> right = b.next();
+            if (right.isNone()) return false;
+            if (step.test(new Tuple2<>(left, right.unwrap()))) return true;
+            stopped[0] = true;
+            return false;
+        });
+        return !stopped[0];
     }
 
     /** The order of the items: ItemOrder.pair(a.itemOrder(), b.itemOrder()). Not a Rust function. */

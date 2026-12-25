@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Iterator chains on the JVM are up to 6 times as fast (2026-12-25)
+
+`fold`, `count` and `forEach` use inner iteration. Plain loops and native code stay much faster. D-2026-12-25-08.
+
 ### The translation costs 3 to 7% against handwritten Rust (2026-12-25)
 
 47 number kernels, side by side in one Rust program; 41 of them within 10%. D-2026-12-25-07.

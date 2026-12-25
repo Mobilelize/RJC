@@ -10,6 +10,7 @@ import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
+import dev.rjc.runtime.support.Steps;
 import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -70,6 +71,12 @@ public final class Map<T, B, I extends Iterator<T, I>> implements DoubleEndedIte
     /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
     @Override public Iterator<?, ?> inPlaceSource() {
         return iter.inPlaceSource();
+    }
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super B> step) {
+        var f = this.f;
+        return iter.each(item -> step.test(f.apply(item)));
     }
 
     /**

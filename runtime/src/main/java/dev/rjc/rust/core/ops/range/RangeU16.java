@@ -311,4 +311,15 @@ public final class RangeU16 implements DoubleEndedIterator<Character, RangeU16>,
     @Override public boolean trustedRandomAccess() {
         return true;
     }
+
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Character> step) {
+        while (Long.compare((long) start, (long) end) < 0) {
+            char value = start;
+            start = (char) (start + 1);
+            if (!step.test(value)) return false;
+        }
+        return true;
+    }
 }

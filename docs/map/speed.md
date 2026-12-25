@@ -19,7 +19,7 @@ Written by hand. What has been measured, and which claims still wait for a measu
 - [x] S18 m What S10 showed: a hasher faster than SipHash for native maps (done, `FastState`, D-2026-12-21-02); a faster allocator for small blocks (done on Windows, D-2026-12-25-02);
   the boxed key of the JVM hash maps and sets (done, D-2026-12-25-04; `BTreeMap` left). The VecDeque's gap to Rust is explained (D-2026-12-21-03): closed with `RJC_CODEGEN_UNITS=1`, open by default.
 - [x] S11 m Iterator chains in native code vs Java streams and loops (2026-12-24, D-2026-12-24-01).
-- [~] S19 m What S11 showed: the copy past 4,096 elements (done, D-2026-12-24-02 and -03); left: chains on the JVM are 6 to 200 times as slow as loops.
+- [x] S19 m What S11 showed: the copy past 4,096 elements (done, D-2026-12-24-02 and -03); chains on the JVM up to 6 times as fast (done, D-2026-12-25-08), boxing remains.
 - [x] S12 m Strings and text (`str` functions, `format!`) vs Java String and String.format. Done 2026-12-24 (D-2026-12-24-04).
 - [x] S20 m What S12 showed: the JVM bodies of `Str` are 5 to 15 times as slow as Java's String functions, splitting and parsing above all. Done 2026-12-24 (D-2026-12-24-05).
 - [x] S21 s One shared `None` for `Option.none()`: a third of the allocation of `format`; measure `IteratorKernels` on the JVM before and after. Tried and not kept: `count` 14 to 56% slower. Formatting avoids `None` itself (D-2026-12-25-03).

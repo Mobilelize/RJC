@@ -41,11 +41,11 @@ TRY_LOOP = """R result = init;
         return result;"""
 TRY_NOTE = ("Rust starts from init and wraps it as Some, Ok or Continue where the iterator ends; Java cannot know which type R is, "
             "so init is given wrapped: Option.some(0), Result.ok(0) or ControlFlow.continue_(0). An init that says to stop is returned at once")
-# Rust function of Iterator -> (Java declaration, Java body). The body only calls next().
+# Rust function of Iterator -> (Java declaration, Java body). The body calls next(), or each(), which does the same.
 CONSUMERS = {
-    "count": ("long count()", """long count = 0;
-        while (next().isSome()) count++;
-        return count;"""),
+    "count": ("long count()", """var items = new Steps.Count<T>();
+        each(items);
+        return items.count;"""),
     "last": ("Option<T> last()", """Option<T> last = Option.none();
         for (Option<T> item = next(); item.isSome(); item = next()) last = item;
         return last;"""),
@@ -70,9 +70,9 @@ CONSUMERS = {
             if (predicate.test(item.unwrap())) return item;
         }
         return Option.none();"""),
-    "fold": ("<B> B fold(B init, BiFunction<B, T, B> f)", """B accumulated = init;
-        for (Option<T> item = next(); item.isSome(); item = next()) accumulated = f.apply(accumulated, item.unwrap());
-        return accumulated;"""),
+    "fold": ("<B> B fold(B init, BiFunction<B, T, B> f)", """var folded = new Steps.Fold<>(init, f);
+        each(folded);
+        return folded.value;"""),
     "reduce": ("Option<T> reduce(BiFunction<T, T, T> f)", """Option<T> first = next();
         if (first.isNone()) return first;
         T accumulated = first.unwrap();
@@ -118,7 +118,7 @@ CONSUMERS = {
             if (compare.apply(best.unwrap(), item.unwrap()) == Ordering.Greater) best = item;
         }
         return best;"""),
-    "for_each": ("void forEach(Consumer<T> f)", "for (Option<T> item = next(); item.isSome(); item = next()) f.accept(item.unwrap());"),
+    "for_each": ("void forEach(Consumer<T> f)", "each(item -> {\n            f.accept(item);\n            return true;\n        });"),
     # Rust reads both one item at a time and stops at the first difference; the other's next is
     # called after this one's, also when this one has ended.
     "eq": ("<U, J extends Iterator<U, J>> boolean eq(IntoIterator<U, J> other)", """J right = other.intoIter();
@@ -525,6 +525,65 @@ TRUSTED = {
     "Fuse": ("iter.trustedLen()", "iter.trustedRandomAccess()"),
     "Peekable": ("iter.trustedLen()", None),
 }
+# Iterator.each of the adapters where it was measured to be faster than next() (docs/BENCHMARK-RESULTS.md, "Iterator chains
+# on the JVM"). The others, Chain among them, keep the interface's loop over next(). Each leaves the iterator as next() would:
+# an item is taken, and the adapter's own state is changed, before the step sees the item.
+EACH = {
+    "Map": """var f = this.f;
+        return iter.each(item -> step.test(f.apply(item)));""",
+    "Filter": """var predicate = this.predicate;
+        return iter.each(item -> !predicate.test(item) || step.test(item));""",
+    "FilterMap": """var f = this.f;
+        return iter.each(item -> {
+            Option<B> made = f.apply(item);
+            return made.isNone() || step.test(made.unwrap());
+        });""",
+    "Enumerate": "return iter.each(item -> step.test(new Tuple2<>(count++, item)));",
+    "Skip": """if (n != 0) {
+            long first = n;
+            n = 0;
+            if (iter.nth(first - 1).isNone()) return true;
+        }
+        return iter.each(step);""",
+    # Zip ends with either iterator, and only a step that stops makes the answer false.
+    "Zip": """var stopped = new boolean[1];
+        a.each(left -> {
+            Option<U> right = b.next();
+            if (right.isNone()) return false;
+            if (step.test(new Tuple2<>(left, right.unwrap()))) return true;
+            stopped[0] = true;
+            return false;
+        });
+        return !stopped[0];""",
+    "FlatMap": """if (current != null) {
+            if (!current.each(step)) return false;
+            current = null;
+        }
+        if (!outerDone) {
+            boolean ended = iter.each(outer -> {
+                current = f.apply(outer).intoIter();
+                if (!current.each(step)) return false;
+                current = null;
+                return true;
+            });
+            if (!ended) return false;
+            outerDone = true;
+        }
+        if (back != null) {
+            if (!back.each(step)) return false;
+            back = null;
+        }
+        return true;""",
+}
+
+
+def each_method(item, body):
+    if not body:
+        return ""
+    return (f"\n    /** The items one after the other, without an Option for each. Not a Rust function. */\n"
+            f"    @Override public boolean each(java.util.function.Predicate<? super {item}> step) {{\n        {body}\n    }}\n")
+
+
 SOURCE_TRUSTED = {"Empty", "Once", "OnceWith", "Repeat", "RepeatN", "RepeatWith"}
 # The adapters that are both SourceIter and InPlaceIterable (core/src/iter/adapters: cloned.rs 173-187,
 # copied.rs 264-278, enumerate.rs 286-300, filter.rs 205-219, filter_map.rs 196-210, inspect.rs
@@ -621,6 +680,7 @@ import dev.rjc.runtime.support.ItemOrder;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.RustItems;
+import dev.rjc.runtime.support.Steps;
 import dev.rjc.runtime.Try;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -796,6 +856,18 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
     @Rust("{ITERATOR}::size_hint")
     default Tuple2<Long, Option<Long>> sizeHint() {{
         return new Tuple2<>(0L, Option.none());
+    }}
+
+    /**
+     * Gives the items to the step, one after the other, until it answers false. True if the items ended.
+     * The same as calling {{@link #next}}, and the iterator goes on after the last item given; the classes
+     * that chains are made of do it without an Option for each item. Not a Rust function.
+     */
+    default boolean each(Predicate<? super T> step) {{
+        for (Option<T> item = next(); item.isSome(); item = next()) {{
+            if (!step.test(item.unwrap())) return false;
+        }}
+        return true;
     }}
 
     /**
@@ -1107,7 +1179,7 @@ public final class {adapter.name}<T{adapter.bound}, {adapter.parameters}> implem
     @Override public Option<{item}> next() {{
         {adapter.next_body}
     }}
-{back_method(adapter)}{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{in_place_method(IN_PLACE.get(adapter.name))}{order_method(ORDER_OF.get(adapter.name))}{adapter.extra}}}
+{back_method(adapter)}{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{in_place_method(IN_PLACE.get(adapter.name))}{each_method(item, EACH.get(adapter.name))}{order_method(ORDER_OF.get(adapter.name))}{adapter.extra}}}
 """
 
 

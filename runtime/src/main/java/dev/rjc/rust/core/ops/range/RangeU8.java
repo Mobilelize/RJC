@@ -311,4 +311,15 @@ public final class RangeU8 implements DoubleEndedIterator<Byte, RangeU8>, dev.rj
     @Override public boolean trustedRandomAccess() {
         return true;
     }
+
+
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Byte> step) {
+        while (Long.compare((start & 0xffL), (end & 0xffL)) < 0) {
+            byte value = start;
+            start = (byte) (start + 1);
+            if (!step.test(value)) return false;
+        }
+        return true;
+    }
 }

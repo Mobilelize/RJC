@@ -1,5 +1,33 @@
 # Exploratory benchmark results
 
+## Iterator chains on the JVM (2026-12-25)
+
+[`WarmChainsApp`](../benchmarks/current/demo/bench/WarmChainsApp.java): chains of Rust's iterators run by the JVM, not native code, over 2,000 `int` numbers. ns for each number, the median of three processes:
+
+| Work | Java 25 before | After | Times faster | Java 21 before | After |
+|---|---:|---:|---:|---:|---:|
+| squares, added | 12.20 | 2.69 | 4.5 | 12.98 | 2.71 |
+| filter, count | 2.71 | 0.43 | 6.3 | 2.73 | 0.43 |
+| filter, map, add | 8.19 | 6.68 | 1.2 | 8.84 | 5.52 |
+| zip, multiply, add | 15.71 | 9.76 | 1.6 | 15.68 | 9.86 |
+| max | 0.22 | 0.21 | 1.0 | 0.23 | 0.23 |
+| chain, skip, map, add | 19.07 | 16.07 | 1.2 | 19.46 | 16.46 |
+| flat_map, fold in order | 12.23 | 6.32 | 1.9 | 12.25 | 7.14 |
+| map into a new Vec | 7.10 | 5.46 | 1.3 | 7.13 | 5.89 |
+| windows(2), differences | 18.22 | 9.87 | 1.8 | 18.87 | 9.91 |
+| chunks(16), greatest sum | 5.62 | 4.14 | 1.4 | 10.00 | 9.59 |
+| enumerate, map, add | 14.49 | 9.33 | 1.6 | 14.22 | 9.60 |
+| filter_map, add | 4.85 | 3.05 | 1.6 | 4.50 | 2.92 |
+| for_each | 2.24 | 0.34 | 6.5 | 2.31 | 0.32 |
+
+- **What changed:** `fold`, `count` and `forEach` let the iterator push its items ("inner iteration", as Rust's own `fold` does) instead of asking for an `Option` each time.
+- **Long inputs in a young process gain less:** with 10,000 numbers and few calls HotSpot compiles the loop apart from its chain, and `squares` goes only from 9.3 to 9.0 ns, `dot` from 14.3 to 8.8.
+- **Still far from a Java loop** (0.07 to 0.7 ns in "Iterator chains" below): most chains take 3 to 16 ns. Every number and every sum is an object, as Java's generic types require. Hot loops belong in native code or in a plain loop.
+- **Negative results, tried and not kept** (prototypes, two or three processes each, 10,000 and 1,000,000 numbers): pushing through `chain` (17 to 26% slower) and into a `Vec` (16 to 37% slower); an abstract class instead of `Predicate` for the step (no steady gain); the loop's index in a local (`count` 0.64 instead of 0.43 ns, `filter, map, add` faster, the rest about equal).
+- **Slower:** `chunks` in the young process, 4.0 to 4.4 ns over 100 numbers and 4.0 to 4.1 over 10,000; warm it is faster. Java 8, 11 and 17 were not timed.
+
+Raw output: `chains-jvm.txt` and, for the prototypes, `chains-jvm-prototypes.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## What the translation loses (2026-12-25)
 
 [`kernels.rs`](../benchmarks/current/demo/bench/kernels.rs) holds the Rust that RJC makes from 47 number kernels and the same kernels written by hand, in one program with the same flags. No JVM and no boundary take part.

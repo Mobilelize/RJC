@@ -49,6 +49,14 @@ public final class IterI16 implements DoubleEndedIterator<Short, IterI16>, dev.r
         return true;
     }
 
+    /** The items one after the other, without an Option for each. Not a Rust function. */
+    @Override public boolean each(java.util.function.Predicate<? super Short> step) {
+        while (start < end) {
+            if (!step.test(data[start++])) return false;
+        }
+        return true;
+    }
+
     /** The remaining elements as Rust's {@code Debug} prints the iterator. */
     @Override public String toString() {
         var text = new StringBuilder("Iter([");
