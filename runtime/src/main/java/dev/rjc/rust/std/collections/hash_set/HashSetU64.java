@@ -12,6 +12,7 @@ import dev.rjc.rust.std.hash.RandomState;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.hash.IntegerSet;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -29,7 +30,7 @@ import java.util.function.Predicate;
 @Rust(value = "std::collections::HashSet", instance = "HashSet<u64>", part = "HashSet<u64>",
       missing = {"#hasher: the hasher is no part of the Java type, and only native code hashes with it"})
 public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long>>, dev.rjc.runtime.support.RustEq<HashSetU64> {
-    private java.util.HashSet<Long> set = new java.util.HashSet<>();
+    private IntegerSet<Long> set = new IntegerSet<>(key -> (long) key);
     /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */
     private static final int MIN_CAPACITY = HashTables.minCapacity(8);
 
@@ -384,7 +385,7 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "HashSet<u64>", adapted = "Rust moves the collection into the iterator; here it is left empty")
     @Override public HashSetIntoIter<Long> intoIter() {
         var taken = set;
-        set = new java.util.HashSet<>();
+        set = set.fresh();
         return new HashSetIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.iterator(), null, taken.size())));
     }
 
@@ -434,7 +435,7 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
     @Rust(value = "core::clone::Clone::clone", part = "HashSet<u64>", adapted = "Rust does not say what capacity the copy has; here it is that of Rust 1.94")
     @Override public HashSetU64 clone() {
         var copy = new HashSetU64();
-        copy.set.addAll(set);
+        copy.set = set.copy();
         copy.buckets = buckets;
         copy.growthLeft = growthLeft;
         return copy;

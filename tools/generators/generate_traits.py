@@ -26,9 +26,9 @@ COPIES = {
     "BinaryHeap": "settle();\n        var copy = new {X}(length);\n        System.arraycopy(data, 0, copy.data, 0, length);\n        copy.length = length;",
     "LinkedList": "var copy = new {X}();\n        iter().forEach(value -> copy.pushBack(value));",
     "BTreeSet": "var copy = new {X}();\n        copy.set.addAll(set);",
-    "HashSet": "var copy = new {X}();\n        copy.set.addAll(set);\n        copy.buckets = buckets;\n        copy.growthLeft = growthLeft;",
+    "HashSet": "var copy = new {X}();\n        copy.set = set.copy();\n        copy.buckets = buckets;\n        copy.growthLeft = growthLeft;",
     "BTreeMap": "var copy = new {X}<V>();\n        for (var entry : map.entrySet()) copy.map.put(entry.getKey(), (V) dev.rjc.runtime.support.Counted.copy(entry.getValue()));",
-    "HashMap": "var copy = new {X}<V>();\n        for (var entry : map.entrySet()) copy.map.put(entry.getKey(), (V) dev.rjc.runtime.support.Counted.copy(entry.getValue()));\n"
+    "HashMap": "var copy = new {X}<V>();\n        copy.map = map.copy(value -> (V) dev.rjc.runtime.support.Counted.copy(value));\n"
                "        copy.buckets = buckets;\n        copy.growthLeft = growthLeft;",
     "String": "var copy = new RustString(length);\n        System.arraycopy(data, 0, copy.data, 0, length);\n        copy.length = length;",
 }

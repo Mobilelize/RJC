@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-04 — Hash maps and sets of integers have primitive keys on the JVM
+
+The classes `HashMapI32`, `HashSetU8` and so on had a `java.util.HashMap` inside: an object for each key and each lookup, and `get` and `insert` looked twice.
+
+- **`KeyTable`** (`runtime/support/hash`): keys of every integer type in one `long[]`, values beside them, linear probing, at most half full. A removal moves later keys back, so there are no marks.
+  `IntegerMap` and `IntegerSet` are `java.util.Map` and `Set` over it, so the generated bodies stay; Java picks the overloads with a primitive key by itself.
+- **Order:** other than before, the same in each process. Rust promises none.
+- **Keys chosen to collide:** `java.util.HashMap` has trees for them. Here a run of more than 128 gives the table a random multiplier; 100,000 such keys are part of the tests.
+- **Going through:** starts before a free place and goes backwards, so that a removal moves only keys already seen. An entry stays with its key when the table moves.
+- **Also:** `HashMap<K, V>` looks once in `get` and `insert`; it keeps `java.util.HashMap`.
+- **Checked:** `IntegerTableTest` against `java.util` with 1,500 random maps; the cases computed by rustc.
+- **Measured:** "Maps and sets of integers" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md), with what got slower.
+- **Left:** boxed values, `BTreeMapI32` and its family (`TreeMap` inside), an iterator without a boxed key.
+
 ### D-2026-12-25-03 — `Option.none()` stays a new object; formatting makes none
 
 S21 asked for one shared `None`. Tried through the generator and measured ("One shared `None`" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): `count` 14 to 56% slower on Java 21 and 25, formatting 3 to 5% faster. Not kept.

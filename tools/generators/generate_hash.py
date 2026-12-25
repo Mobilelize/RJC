@@ -1,7 +1,7 @@
 """Generate Rust's HashSet<T> and HashMap<K, V> for every primitive key type, with tests against real Rust.
 
 One Java class per element (key) type; the map is generic in its value: HashSetI32, HashMapI32<V>.
-The elements live in a java.util.HashSet or HashMap. What Rust shows beyond the elements is the
+The elements live in an IntegerSet or IntegerMap (dev.rjc.runtime.support.hash), tables with primitive keys. What Rust shows beyond the elements is the
 capacity, which follows hashbrown 0.16.1 (the version std 1.94.1 pins, Cargo.toml line 23):
 src/raw/mod.rs capacity_to_buckets 105, bucket_mask_to_capacity 184, shrink_to 889, reserve 955,
 find_or_find_insert_index 1161 (insert reserves one place before it looks for the key),
@@ -205,11 +205,12 @@ MAP_RULES = {
     "try_reserve": SET_RULES["try_reserve"],
     **{name: body.replace("new {X}()", "new {X}<V>()") for name, body in COMMON.items()},
     "insert": """reserveFor(1);
-        if (map.containsKey(k)) return Option.some(map.put(k, v));
-        map.put(k, v);
+        int before = map.size();
+        V old = map.put(k, v);
+        if (map.size() == before) return Option.some(old);
         growthLeft--;
         return Option.none();""",
-    "get": "return map.containsKey(k) ? Option.some(map.get(k)) : Option.none();",
+    "get": "V held = map.get(k);\n        return held != null || map.containsKey(k) ? Option.some(held) : Option.none();",
     "get_key_value": "return map.containsKey(k) ? Option.some(new Tuple2<>(k, map.get(k))) : Option.none();",
     "contains_key": "return map.containsKey(k);",
     "remove": """if (!map.containsKey(k)) return Option.none();
@@ -236,10 +237,10 @@ MAP_RULES = {
         return new HashMapEntry.Vacant<>(new HashMapVacantEntry<>(map, key, () -> growthLeft--, () -> growthLeft++));""",
     "values": "return new HashMapValues<>(Ends.counted(map.values().iterator(), null, map.size()));",
     "into_keys": """var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), null, taken.size()));""",
     "into_values": """var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoValues<>(Ends.counted(taken.values().iterator(), null, taken.size()));""",
     "drain": """var drained = new java.util.ArrayList<Tuple2<{W}, V>>();
         for (var entry : map.entrySet()) drained.add(entry(entry));
@@ -419,6 +420,7 @@ def set_class(t, group):
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.hash.IntegerSet;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.Result;
@@ -435,7 +437,7 @@ import java.util.function.Predicate;
  */
 @Rust(value = "{SET}", instance = "HashSet<{t.rust}>", part = "HashSet<{t.rust}>"{families.missing_tag(MISSING)})
 public final class {name}{walks.into_clause("HashSet", t)} {{
-    private java.util.HashSet<{w}> set = new java.util.HashSet<>();
+    private IntegerSet<{w}> set = new IntegerSet<>(key -> ({t.carrier}) key);
 {table("set", t.width // 8)}
     /** The elements in {{@code {t.rust}}}'s order, as a sorted Debug list. Not a Rust function. */
     public String sorted() {{
@@ -460,6 +462,7 @@ def map_class(t, group):
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.hash.IntegerMap;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -476,7 +479,7 @@ import java.util.function.BiPredicate;
  */
 @Rust(value = "{MAP}", instance = "HashMap<{t.rust}>", part = "HashMap<{t.rust}>"{families.missing_tag(MISSING)})
 public final class {name}<V>{walks.into_clause("HashMap", t)} {{
-    private java.util.HashMap<{w}, V> map = new java.util.HashMap<>();
+    private IntegerMap<{w}, V> map = new IntegerMap<>(key -> ({t.carrier}) key);
 
     private static <V> Tuple2<{w}, V> entry(java.util.Map.Entry<{w}, V> entry) {{
         return new Tuple2<>(entry.getKey(), entry.getValue());

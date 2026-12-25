@@ -15,6 +15,7 @@ import dev.rjc.rust.std.hash.RandomState;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.hash.IntegerMap;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -32,7 +33,7 @@ import java.util.function.BiPredicate;
 @Rust(value = "std::collections::HashMap", instance = "HashMap<i16>", part = "HashMap<i16>",
       missing = {"#hasher: the hasher is no part of the Java type, and only native code hashes with it"})
 public final class HashMapI16<V> implements IntoIterator<Tuple2<Short, V>, HashMapIntoIter<Short, V>>, dev.rjc.runtime.support.RustEq<HashMapI16<V>> {
-    private java.util.HashMap<Short, V> map = new java.util.HashMap<>();
+    private IntegerMap<Short, V> map = new IntegerMap<>(key -> (short) key);
 
     private static <V> Tuple2<Short, V> entry(java.util.Map.Entry<Short, V> entry) {
         return new Tuple2<>(entry.getKey(), entry.getValue());
@@ -231,8 +232,9 @@ public final class HashMapI16<V> implements IntoIterator<Tuple2<Short, V>, HashM
     @Rust(value = "#insert", part = "HashMap<i16>")
     public Option<V> insert(short k, V v) {
         reserveFor(1);
-        if (map.containsKey(k)) return Option.some(map.put(k, v));
-        map.put(k, v);
+        int before = map.size();
+        V old = map.put(k, v);
+        if (map.size() == before) return Option.some(old);
         growthLeft--;
         return Option.none();
     }
@@ -242,7 +244,8 @@ public final class HashMapI16<V> implements IntoIterator<Tuple2<Short, V>, HashM
      */
     @Rust(value = "#get", part = "HashMap<i16>", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<V> get(short k) {
-        return map.containsKey(k) ? Option.some(map.get(k)) : Option.none();
+        V held = map.get(k);
+        return held != null || map.containsKey(k) ? Option.some(held) : Option.none();
     }
 
     /**
@@ -372,7 +375,7 @@ public final class HashMapI16<V> implements IntoIterator<Tuple2<Short, V>, HashM
     @Rust(value = "#into_keys", part = "HashMap<i16>", adapted = "Rust moves the map; here it is left empty")
     public HashMapIntoKeys<Short, V> intoKeys() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), null, taken.size()));
     }
 
@@ -383,7 +386,7 @@ public final class HashMapI16<V> implements IntoIterator<Tuple2<Short, V>, HashM
     @Rust(value = "#into_values", part = "HashMap<i16>", adapted = "Rust moves the map; here it is left empty")
     public HashMapIntoValues<Short, V> intoValues() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoValues<>(Ends.counted(taken.values().iterator(), null, taken.size()));
     }
 
@@ -404,7 +407,7 @@ public final class HashMapI16<V> implements IntoIterator<Tuple2<Short, V>, HashM
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "HashMap<i16>", adapted = "Rust moves the collection into the iterator; here it is left empty")
     @Override public HashMapIntoIter<Short, V> intoIter() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapI16::entry), null, taken.size()));
     }
 
@@ -475,7 +478,7 @@ public final class HashMapI16<V> implements IntoIterator<Tuple2<Short, V>, HashM
     @SuppressWarnings("unchecked")
     @Override public HashMapI16<V> clone() {
         var copy = new HashMapI16<V>();
-        for (var entry : map.entrySet()) copy.map.put(entry.getKey(), (V) dev.rjc.runtime.support.Counted.copy(entry.getValue()));
+        copy.map = map.copy(value -> (V) dev.rjc.runtime.support.Counted.copy(value));
         copy.buckets = buckets;
         copy.growthLeft = growthLeft;
         return copy;

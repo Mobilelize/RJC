@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-81 leads from 76 decisions.
+82 leads from 77 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-25-04 (Hash maps and sets of integers have primitive keys on the JVM) Also: `HashMap<K, V>` looks once in `get` and `insert`; it keeps `java.util.HashMap`.
 - [ ] L D-2026-12-24-06 (Guards the JIT can remove, and atomic counts of `Arc` on the JVM) Limit: 2^31 - 1 handles of each kind; one more is a Panic. Rust ends the process at its own, larger limit.
 - [ ] L D-2026-12-24-03 (The same rule for lending on Java 8 to 21) Limits: the copy's buffer is still made for each call on JNI. The rule for other threads (D-2026-12-24-02) now holds for long arrays here too.
 - [ ] L D-2026-12-24-01 (`max`, `min` and `count` of native chains as vector code) Limits: a `count` after another adapter over a filter (`filter(..).map(..).count()`) has the checked addition. `takeWhile` and the like leave the loop early and are not vector code in Rust either. On the JVM chains stay slow.

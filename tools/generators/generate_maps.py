@@ -33,7 +33,7 @@ COMPARED = "Rust compares with any type whose entries compare; here with the sam
 
 
 def hash_body(name):
-    return (generate_hash.MAP_RULES[name].replace("{X}<V>", "HashMap<K, V>").replace("{X}", "HashMap").replace("{store}", "map")
+    return (generate_hash.MAP_RULES[name].replace("{X}<V>", "HashMap<K, V>").replace("{X}", "HashMap").replace("{store}", "map").replace("map.fresh()", "new java.util.HashMap<>()")
             .replace("{W}", "K"))
 
 

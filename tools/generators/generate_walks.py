@@ -180,10 +180,10 @@ INTO_BODIES = {
         return new BTreeMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), {X}::entry),
             Ends.mapped(taken.descendingMap().entrySet().iterator(), {X}::entry), taken.size()));""",
     "HashSet": """var taken = set;
-        set = new java.util.HashSet<>();
+        set = set.fresh();
         return new HashSetIntoIter<>(Ends.counted(taken.iterator(), null, taken.size()));""",
     "HashMap": """var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), {X}::entry), null, taken.size()));""",
     "LinkedList": """Node first = head, last = tail;
         long count = length;

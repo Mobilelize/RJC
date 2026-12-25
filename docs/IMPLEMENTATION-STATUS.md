@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Hash maps and sets of integers without boxed keys on the JVM (2026-12-25)
+
+Lookups that find their key 2.5 to 4 times as fast as before, all lookups faster than `java.util.HashMap`; large maps built in half the time. D-2026-12-25-04.
+
 ### Formatting on the JVM without `None` objects (2026-12-25)
 
 `format` takes 7 to 12% less time on Java 25 and 7 to 38% less on Java 21. One shared `None` for all of `Option` was tried and made iterators slower. D-2026-12-25-03.

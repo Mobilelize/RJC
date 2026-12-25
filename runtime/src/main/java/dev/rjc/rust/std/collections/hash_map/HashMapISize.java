@@ -15,6 +15,7 @@ import dev.rjc.rust.std.hash.RandomState;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.hash.IntegerMap;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -32,7 +33,7 @@ import java.util.function.BiPredicate;
 @Rust(value = "std::collections::HashMap", instance = "HashMap<isize>", part = "HashMap<isize>",
       missing = {"#hasher: the hasher is no part of the Java type, and only native code hashes with it"})
 public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, HashMapIntoIter<Long, V>>, dev.rjc.runtime.support.RustEq<HashMapISize<V>> {
-    private java.util.HashMap<Long, V> map = new java.util.HashMap<>();
+    private IntegerMap<Long, V> map = new IntegerMap<>(key -> (long) key);
 
     private static <V> Tuple2<Long, V> entry(java.util.Map.Entry<Long, V> entry) {
         return new Tuple2<>(entry.getKey(), entry.getValue());
@@ -232,8 +233,9 @@ public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, Hash
     @Rust(value = "#insert", part = "HashMap<isize>")
     public Option<V> insert(long k, V v) {
         reserveFor(1);
-        if (map.containsKey(k)) return Option.some(map.put(k, v));
-        map.put(k, v);
+        int before = map.size();
+        V old = map.put(k, v);
+        if (map.size() == before) return Option.some(old);
         growthLeft--;
         return Option.none();
     }
@@ -244,7 +246,8 @@ public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, Hash
      */
     @Rust(value = "#get", part = "HashMap<isize>", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<V> get(long k) {
-        return map.containsKey(k) ? Option.some(map.get(k)) : Option.none();
+        V held = map.get(k);
+        return held != null || map.containsKey(k) ? Option.some(held) : Option.none();
     }
 
     /**
@@ -382,7 +385,7 @@ public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, Hash
     @Rust(value = "#into_keys", part = "HashMap<isize>", adapted = "Rust moves the map; here it is left empty")
     public HashMapIntoKeys<Long, V> intoKeys() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), null, taken.size()));
     }
 
@@ -393,7 +396,7 @@ public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, Hash
     @Rust(value = "#into_values", part = "HashMap<isize>", adapted = "Rust moves the map; here it is left empty")
     public HashMapIntoValues<Long, V> intoValues() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoValues<>(Ends.counted(taken.values().iterator(), null, taken.size()));
     }
 
@@ -414,7 +417,7 @@ public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, Hash
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "HashMap<isize>", adapted = "Rust moves the collection into the iterator; here it is left empty")
     @Override public HashMapIntoIter<Long, V> intoIter() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapISize::entry), null, taken.size()));
     }
 
@@ -485,7 +488,7 @@ public final class HashMapISize<V> implements IntoIterator<Tuple2<Long, V>, Hash
     @SuppressWarnings("unchecked")
     @Override public HashMapISize<V> clone() {
         var copy = new HashMapISize<V>();
-        for (var entry : map.entrySet()) copy.map.put(entry.getKey(), (V) dev.rjc.runtime.support.Counted.copy(entry.getValue()));
+        copy.map = map.copy(value -> (V) dev.rjc.runtime.support.Counted.copy(value));
         copy.buckets = buckets;
         copy.growthLeft = growthLeft;
         return copy;

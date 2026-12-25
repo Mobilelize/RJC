@@ -1,5 +1,42 @@
 # Exploratory benchmark results
 
+## Maps and sets of integers on the JVM (2026-12-25)
+
+[`KeyMaps`](../benchmarks/current/demo/bench/KeyMaps.java): `HashMapI32`, `HashMapI64` and `HashSetI32` over `java.util.HashMap` ("Before") and over a table with primitive keys ("Now", D-2026-12-25-04), beside
+`java.util`. ns for each key, the median of three processes, equal results.
+
+| Work | Keys | Java 25 | Before | Now | Java 21 | Before | Now |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| insert into a new map | 100 | 5.9 | 7.1 | 8.2 | 6.4 | 9.8 | 9.2 |
+| `get`, int, found | 100 | 1.8 | 3.6 | 1.3 | 2.1 | 4.0 | 1.4 |
+| `get`, long, found | 100 | 2.1 | 3.9 | 1.5 | 2.2 | 4.2 | 1.5 |
+| `contains`, not there | 100 | 1.5 | 1.7 | 1.3 | 1.7 | 1.7 | 1.3 |
+| remove and insert again | 100 | 6.6 | 6.9 | 6.9 | 6.9 | 7.6 | 6.9 |
+| go through the keys | 100 | 1.8 | 6.8 | 6.2 | 1.6 | 5.3 | 6.2 |
+| go through the entries | 100 | 2.0 | 11.3 | 11.7 | 1.9 | 11.3 | 11.3 |
+| insert into a new map | 10,000 | 8.7 | 15.0 | 12.5 | 8.7 | 17.6 | 14.0 |
+| `get`, int, found | 10,000 | 2.6 | 4.7 | 1.4 | 2.9 | 5.5 | 1.4 |
+| `get`, long, found | 10,000 | 3.1 | 5.4 | 1.6 | 3.4 | 5.9 | 1.6 |
+| `contains`, not there | 10,000 | 2.3 | 2.6 | 1.3 | 2.7 | 2.6 | 1.3 |
+| remove and insert again | 10,000 | 9.3 | 10.4 | 8.4 | 9.8 | 10.9 | 8.3 |
+| go through the keys | 10,000 | 1.4 | 7.2 | 9.4 | 1.3 | 7.4 | 8.4 |
+| go through the entries | 10,000 | 1.7 | 13.3 | 12.9 | 1.7 | 14.9 | 12.3 |
+| insert into a new map | 1,000,000 | 87.0 | 119.2 | 51.5 | 90.4 | 132.0 | 59.4 |
+| `get`, int, found | 1,000,000 | 35.6 | 45.6 | 16.5 | 35.0 | 49.2 | 19.4 |
+| `get`, long, found | 1,000,000 | 36.2 | 55.8 | 17.4 | 40.4 | 60.6 | 17.7 |
+| `contains`, not there | 1,000,000 | 20.8 | 23.0 | 17.4 | 21.0 | 22.0 | 19.9 |
+| remove and insert again | 1,000,000 | 64.5 | 65.6 | 95.1 | 76.2 | 69.8 | 77.8 |
+| go through the keys | 1,000,000 | 7.1 | 13.9 | 13.5 | 6.6 | 13.9 | 13.2 |
+| go through the entries | 1,000,000 | 7.5 | 16.9 | 17.1 | 7.0 | 16.5 | 17.1 |
+
+- **A `get` that finds its key takes a quarter to 40% of the time before**, a `contains` that finds nothing 50 to 90%; both take less than in `java.util.HashMap`. A large map is built in under half the time.
+- **Memory** for each key: 60.1 to 49.5 bytes with 600,000 keys, 58.9 to 30.0 with 1,000,000 (Java 25).
+- **Negative results:** on Java 25 a map of 100 keys takes 15% longer to build, and to remove and insert again in a set of 1,000,000 takes 45% longer (12% on Java 21). The keys of 10,000 take 14 to 32% longer to go through, those of 100 18% longer on Java 21.
+- Going through keys and entries stays 2 to 8 times as slow as in Java: an `Option`, a boxed key and for entries a tuple each.
+- The mixed kernel `hashMap` of `CollectionKernels` (values are new `Long`s) gains only at 1,000,000: 209 to 99 ns. With 100 and 10,000 it is unchanged and 1.3 to 1.4 times Java's.
+
+Raw output: `key-maps.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## One shared `None`: not kept (2026-12-25)
 
 RJC on the JVM. `Option.none()` made a new `None` each time; the trial gave the same one always. ns for each number, the median of three processes in turn, equal results.

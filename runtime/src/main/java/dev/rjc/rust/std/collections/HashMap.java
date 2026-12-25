@@ -210,8 +210,9 @@ public final class HashMap<K, V> implements IntoIterator<Tuple2<K, V>, HashMapIn
     public Option<V> insert(K k, V v) {
         Objects.requireNonNull(k);
         reserveFor(1);
-        if (map.containsKey(k)) return Option.some(map.put(k, v));
-        map.put(k, v);
+        int before = map.size();
+        V old = map.put(k, v);
+        if (map.size() == before) return Option.some(old);
         growthLeft--;
         return Option.none();
     }
@@ -294,7 +295,8 @@ public final class HashMap<K, V> implements IntoIterator<Tuple2<K, V>, HashMapIn
      */
     @Rust(value = "std::collections::HashMap::get", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<V> get(K k) {
-        return map.containsKey(k) ? Option.some(map.get(k)) : Option.none();
+        V held = map.get(k);
+        return held != null || map.containsKey(k) ? Option.some(held) : Option.none();
     }
 
     /**

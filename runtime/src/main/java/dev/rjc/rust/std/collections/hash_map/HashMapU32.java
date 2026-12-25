@@ -15,6 +15,7 @@ import dev.rjc.rust.std.hash.RandomState;
 import dev.rjc.runtime.support.Ends;
 import dev.rjc.runtime.support.HashTables;
 import dev.rjc.runtime.support.SetWalk;
+import dev.rjc.runtime.support.hash.IntegerMap;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -32,7 +33,7 @@ import java.util.function.BiPredicate;
 @Rust(value = "std::collections::HashMap", instance = "HashMap<u32>", part = "HashMap<u32>",
       missing = {"#hasher: the hasher is no part of the Java type, and only native code hashes with it"})
 public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, HashMapIntoIter<Integer, V>>, dev.rjc.runtime.support.RustEq<HashMapU32<V>> {
-    private java.util.HashMap<Integer, V> map = new java.util.HashMap<>();
+    private IntegerMap<Integer, V> map = new IntegerMap<>(key -> (int) key);
 
     private static <V> Tuple2<Integer, V> entry(java.util.Map.Entry<Integer, V> entry) {
         return new Tuple2<>(entry.getKey(), entry.getValue());
@@ -232,8 +233,9 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     @Rust(value = "#insert", part = "HashMap<u32>")
     public Option<V> insert(int k, V v) {
         reserveFor(1);
-        if (map.containsKey(k)) return Option.some(map.put(k, v));
-        map.put(k, v);
+        int before = map.size();
+        V old = map.put(k, v);
+        if (map.size() == before) return Option.some(old);
         growthLeft--;
         return Option.none();
     }
@@ -244,7 +246,8 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
      */
     @Rust(value = "#get", part = "HashMap<u32>", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<V> get(int k) {
-        return map.containsKey(k) ? Option.some(map.get(k)) : Option.none();
+        V held = map.get(k);
+        return held != null || map.containsKey(k) ? Option.some(held) : Option.none();
     }
 
     /**
@@ -382,7 +385,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     @Rust(value = "#into_keys", part = "HashMap<u32>", adapted = "Rust moves the map; here it is left empty")
     public HashMapIntoKeys<Integer, V> intoKeys() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoKeys<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.keySet().iterator(), null, taken.size())));
     }
 
@@ -393,7 +396,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     @Rust(value = "#into_values", part = "HashMap<u32>", adapted = "Rust moves the map; here it is left empty")
     public HashMapIntoValues<Integer, V> intoValues() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoValues<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(taken.values().iterator(), null, taken.size())));
     }
 
@@ -414,7 +417,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "HashMap<u32>", adapted = "Rust moves the collection into the iterator; here it is left empty")
     @Override public HashMapIntoIter<Integer, V> intoIter() {
         var taken = map;
-        map = new java.util.HashMap<>();
+        map = map.fresh();
         return new HashMapIntoIter<>(Ends.ordered(dev.rjc.runtime.support.ItemOrder.UNSIGNED, Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapU32::entry), null, taken.size())));
     }
 
@@ -485,7 +488,7 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     @SuppressWarnings("unchecked")
     @Override public HashMapU32<V> clone() {
         var copy = new HashMapU32<V>();
-        for (var entry : map.entrySet()) copy.map.put(entry.getKey(), (V) dev.rjc.runtime.support.Counted.copy(entry.getValue()));
+        copy.map = map.copy(value -> (V) dev.rjc.runtime.support.Counted.copy(value));
         copy.buckets = buckets;
         copy.growthLeft = growthLeft;
         return copy;
