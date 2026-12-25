@@ -65,6 +65,7 @@ renderer has exhaustive switches over sealed operations and types.
 | IR statement | Store | Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local; a Vec only when it is fresh or moved out of its local, and a row of an array as a borrow of it, so that rustc refuses every use of a second name of an array |
 | IR statement | WriteElement | Checks an element of owned or writable shared storage before a compound right operand and after a simple one |
 | IR statement | If | A boolean selects one statement list or exits on a checked fault |
+| IR statement | Switch | Runs one body: that of the first case that has the selector's value, or the other one; no body runs into the next |
 | IR statement | Loop | Repeats its body until a break names its unique label or the body returns |
 | IR statement | Scope | A uniquely labeled block that a break leaves early, declaring the locals of its Java block; Java continue targets the scope around a loop body |
 | IR statement | Break | Names an enclosing loop or scope |

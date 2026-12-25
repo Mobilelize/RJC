@@ -154,6 +154,7 @@ class NativeExecutionTest {
                         List.of("arrays/Step.java"), List.of("arrays/LentApp.java"), false),
                 new Example("arrays/Shelves.java", "demo.nativejar.arrays.ShelvesApp",
                         List.of(), List.of("arrays/ShelvesApp.java"), false),
+                new Example("values/Switches.java", "demo.nativejar.values.SwitchesApp", List.of(), List.of("values/SwitchesApp.java"), false),
                 new Example(PATTERNS, "demo.nativejar.arrays.PatternsApp",
                         List.of("arrays/Step.java", "arrays/Mark.java"), List.of("arrays/PatternsApp.java"), false),
                 new Example("arrays/Handed.java", "demo.nativejar.arrays.HandedApp",

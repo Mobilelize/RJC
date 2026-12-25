@@ -14,7 +14,7 @@ import static dev.rjc.compiler.nativebridge.NativeIr.*;
 final class ScalarFlow {
     private ScalarFlow() {}
 
-    sealed interface Statement permits Store, WriteElement, If, Loop, Scope, Break, Return {}
+    sealed interface Statement permits Store, WriteElement, If, Switch, Loop, Scope, Break, Return {}
 
     @IrOperation(kind = "statement",
             invariant = "Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local; "
@@ -59,6 +59,43 @@ final class ScalarFlow {
             if (condition.type() != Primitive.BOOL) throw new InvalidIr("branch requires boolean");
             onTrue = List.copyOf(onTrue);
             onFalse = List.copyOf(onFalse);
+        }
+    }
+
+    /**
+     * Runs the body of the first case whose value the selector has, else {@code otherwise}. A body ends the statement:
+     * Java's fall through is made of scopes around it (JavaScalarControlFlow.choose).
+     */
+    @IrOperation(kind = "statement",
+            invariant = "Runs one body: that of the first case that has the selector's value, or the other one; no body runs into the next",
+            checks = {
+            "NativeSemanticCoverageTest#aSwitchIsAMatchWhoseBodiesFallThroughByScopes"})
+    record Switch(Local selector, List<Case> cases, List<Statement> otherwise) implements Statement {
+        /** values: constants of the selector's type, for a Rust pattern; test: a condition for values that have none. One of them is null. */
+        record Case(List<Expr> values, Expr test, List<Statement> body) {
+            Case {
+                body = List.copyOf(body);
+                if ((values == null) == (test == null)) throw new InvalidIr("a case has values or a test");
+                if (test != null && test.type() != Primitive.BOOL) throw new InvalidIr("a case's test requires boolean");
+            }
+        }
+
+        Switch {
+            cases = List.copyOf(cases);
+            otherwise = List.copyOf(otherwise);
+            for (var one : cases) {
+                if (one.values() != null && !one.values().stream().allMatch(value -> value.type().equals(selector.type())
+                        && (value instanceof NativeIr.Constant || value instanceof NativeIr.Text))) {
+                    throw new InvalidIr("a case requires constants of the selector's type");
+                }
+            }
+        }
+
+        List<List<Statement>> bodies() {
+            var all = new java.util.ArrayList<List<Statement>>();
+            cases.forEach(one -> all.add(one.body()));
+            all.add(otherwise);
+            return all;
         }
     }
 
@@ -167,6 +204,10 @@ final class ScalarFlow {
                     validate(branch.onTrue(), known, result, enclosing, declared);
                     validate(branch.onFalse(), known, result, enclosing, declared);
                 }
+                case Switch choice -> {
+                    if (!known(choice.selector(), known)) throw new InvalidIr("switch on an unknown local");
+                    choice.bodies().forEach(body -> validate(body, known, result, enclosing, declared));
+                }
                 case Loop loop -> labeled(loop.label(), loop.body(), known, result, enclosing, declared);
                 case Scope scope -> {
                     var inside = new HashSet<>(known);
@@ -200,6 +241,7 @@ final class ScalarFlow {
                 case Store ignored -> true;
                 case WriteElement ignored -> true;
                 case If branch -> completes(branch.onTrue()) || completes(branch.onFalse());
+                case Switch choice -> choice.bodies().stream().anyMatch(ScalarFlow::completes);
                 case Loop loop -> breaks(loop.body(), loop.label());
                 case Scope scope -> completes(scope.body()) || breaks(scope.body(), scope.label());
                 case Break ignored -> false;
@@ -223,6 +265,7 @@ final class ScalarFlow {
                     collectBreaks(branch.onTrue(), targets);
                     collectBreaks(branch.onFalse(), targets);
                 }
+                case Switch choice -> choice.bodies().forEach(body -> collectBreaks(body, targets));
                 case Loop loop -> collectBreaks(loop.body(), targets);
                 case Scope scope -> collectBreaks(scope.body(), targets);
                 case Break exit -> targets.add(exit.label());
@@ -242,6 +285,7 @@ final class ScalarFlow {
                     collectAssigned(branch.onTrue(), assigned);
                     collectAssigned(branch.onFalse(), assigned);
                 }
+                case Switch choice -> choice.bodies().forEach(body -> collectAssigned(body, assigned));
                 case Loop loop -> collectAssigned(loop.body(), assigned);
                 case Scope scope -> collectAssigned(scope.body(), assigned);
                 case Break ignored -> { }
@@ -255,6 +299,8 @@ final class ScalarFlow {
             case Store store -> ScalarRegion.mayFail(store.value());
             case WriteElement ignored -> true;
             case If branch -> ScalarRegion.mayFail(branch.condition()) || mayFail(branch.onTrue()) || mayFail(branch.onFalse());
+            case Switch choice -> choice.cases().stream().anyMatch(one -> one.test() != null && ScalarRegion.mayFail(one.test()))
+                    || choice.bodies().stream().anyMatch(ScalarFlow::mayFail);
             case Loop loop -> mayFail(loop.body());
             case Scope scope -> mayFail(scope.body());
             case Break ignored -> false;

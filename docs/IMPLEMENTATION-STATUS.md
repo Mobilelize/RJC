@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### switch (2026-12-25)
+
+`switch` statements and expressions compile to native code: on integers, chars, Strings, library enums and records with patterns, with fall through and `yield`. Examples `values/Switches` and `arrays/Patterns`. The limits are in D-2026-12-25-15.
+
 ### Record patterns, library enums, arrays of library values (2026-12-25)
 
 `instanceof` with record patterns, `==` on library enums and local arrays such as `VecI32[]` compile to native code. Examples `arrays/Patterns` and `arrays/Shelves`. The limits are in D-2026-12-25-14.

@@ -37,4 +37,30 @@ public final class Patterns {
         }
         return step instanceof Step(int at, double cost) ? sum * 11 + at + (long) cost : -1;
     }
+
+    /** A switch on a record: the first pattern whose guard is true. */
+    public static long chosen(int x) {
+        Mark mark = mark(x);
+        long sum = switch (mark) {
+            case Mark(byte kind, long key, var _, var _, char letter, Step(int at, double cost), float _, int last) when at > 9 && letter == 'q' -> key + last;
+            case Mark m when m.seen() -> {
+                if (m.last() == -3) yield 33;
+                yield m.key() * 2;
+            }
+            case Mark(byte kind, long key, boolean seen, short small, char letter, Step step, float part, int last) -> small - kind;
+        };
+        boolean costly = mark.step() instanceof Step(int at, double cost) && cost > at / 4 + 1;
+        if (costly) sum ^= 5;
+        switch (mark.step()) {
+            case Step(int at, double cost) when at < 0:
+                sum += 1000;
+                break;
+            case Step(int at, double cost) when cost > 1:
+                if (at > 90) break;
+                return sum * 3 + at;
+            default:
+                sum += 7;
+        }
+        return sum;
+    }
 }

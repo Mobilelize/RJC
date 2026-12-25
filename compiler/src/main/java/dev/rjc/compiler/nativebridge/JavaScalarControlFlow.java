@@ -47,9 +47,14 @@ final class JavaScalarControlFlow {
         final int exit;
         final int next;
         final boolean loop;
+        /** Whether a break without a label leaves it: a loop or a switch. */
+        final boolean broken;
         boolean continued;
 
-        Target(Name name, int exit, int next, boolean loop) {
+        Target(Name name, int exit, int next, boolean loop) { this(name, exit, next, loop, loop); }
+
+        Target(Name name, int exit, int next, boolean loop, boolean broken) {
+            this.broken = broken;
             this.name = name;
             this.exit = exit;
             this.next = next;
@@ -86,13 +91,261 @@ final class JavaScalarControlFlow {
         return this;
     }
 
-    /** Receives the instanceof expressions whose variables are assigned already: their value is true. */
-    JavaScalarControlFlow matched(java.util.Set<Tree> matched) {
+    /**
+     * Receives the expressions that a statement evaluates before itself, with what stands for them in it: true for an
+     * instanceof whose variables are assigned, the local that holds the value of a switch.
+     */
+    JavaScalarControlFlow matched(java.util.Map<Tree, Expr> matched, Function<Tree, javax.lang.model.type.TypeMirror> types) {
         this.matched = matched;
+        this.types = types;
         return this;
     }
 
-    private java.util.Set<Tree> matched = new HashSet<>();
+    private java.util.Map<Tree, Expr> matched = new java.util.HashMap<>();
+    private Function<Tree, javax.lang.model.type.TypeMirror> types;
+
+    /** The value of a switch expression goes to this local, by a yield that then leaves the scope of the switch. */
+    private record Yielded(Local value, Type type, int exit) {}
+
+    private final List<Yielded> yields = new ArrayList<>();
+
+    /** What a statement evaluates before itself: see match and hoist. */
+    private void before(ExpressionTree whole, List<Statement> output) {
+        if (whole == null) return;
+        hoist(whole, output);
+        match(whole, output);
+    }
+
+    /**
+     * Switch expressions: each gets a local for its value, and its cases run before the statement. That is Java's order
+     * when the statement evaluates the switch first, and when all it reads before are locals that the switch leaves alone.
+     */
+    private void hoist(ExpressionTree whole, List<Statement> output) {
+        var found = new ArrayList<com.sun.source.tree.SwitchExpressionTree>();
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitSwitchExpression(com.sun.source.tree.SwitchExpressionTree choice, Void ignored) {
+                found.add(choice);
+                return null;
+            }
+            @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree lambda, Void ignored) { return null; }
+        }.scan(whole, null);
+        for (var choice : found) {
+            boolean ordered = target(whole) == null ? leads(whole, choice) : leads(given(whole), choice)
+                    && (first(whole) == choice || unaffected(target(whole), choice, whole instanceof CompoundAssignmentTree));
+            if (!ordered) {
+                throw diagnostic.apply(choice, "native code evaluates a switch before the statement it is in: give its value a local variable of its own");
+            }
+            var type = localType.apply(types.apply(choice));
+            if (type == null || type instanceof OwnedArray || type instanceof Slice || type instanceof RustValue value && value.access() != RustValue.Access.COPY) {
+                throw diagnostic.apply(choice, "a switch expression in native code yields a primitive, a String, a record or a library value that is copied");
+            }
+            var value = new Local(prefix + "local" + locals.size(), type);
+            locals.add(value);
+            var result = new Yielded(value, type, labels++);
+            choose(choice.getExpression(), choice.getCases(), null, result, output);
+            matched.put(choice, new Read(value));
+        }
+    }
+
+    /** Whether an expression evaluates the switch first, or after nothing but values that the switch leaves alone. */
+    private boolean leads(ExpressionTree whole, com.sun.source.tree.SwitchExpressionTree choice) {
+        return whole == choice || switch (whole) {
+            case ParenthesizedTree grouped -> leads(grouped.getExpression(), choice);
+            case UnaryTree unary -> leads(unary.getExpression(), choice);
+            case com.sun.source.tree.TypeCastTree cast -> leads(cast.getExpression(), choice);
+            case com.sun.source.tree.ConditionalExpressionTree branch -> leads(branch.getCondition(), choice);
+            case com.sun.source.tree.BinaryTree binary -> leads(binary.getLeftOperand(), choice)
+                    || !Set.of(Tree.Kind.CONDITIONAL_AND, Tree.Kind.CONDITIONAL_OR).contains(binary.getKind())
+                            && plain(binary.getLeftOperand(), choice) && leads(binary.getRightOperand(), choice);
+            default -> false;
+        };
+    }
+
+    private static ExpressionTree target(ExpressionTree whole) {
+        return whole instanceof AssignmentTree assignment ? assignment.getVariable() : whole instanceof CompoundAssignmentTree update ? update.getVariable() : null;
+    }
+
+    private static ExpressionTree given(ExpressionTree whole) {
+        return whole instanceof AssignmentTree assignment ? assignment.getExpression() : ((CompoundAssignmentTree) whole).getExpression();
+    }
+
+    /** Whether what an assignment reads of its target before the value is the same after the switch: x += ..., a[i + 1] = ... */
+    private boolean unaffected(ExpressionTree target, com.sun.source.tree.SwitchExpressionTree choice, boolean update) {
+        while (target instanceof ParenthesizedTree grouped) target = grouped.getExpression();
+        // a[i] += value checks the index before the value is evaluated.
+        if (target instanceof ArrayAccessTree access) return !update && plain(access.getExpression(), choice) && plain(access.getIndex(), choice);
+        return plain(target, choice);
+    }
+
+    private boolean plain(ExpressionTree part, Tree code) {
+        return switch (part) {
+            case ParenthesizedTree grouped -> plain(grouped.getExpression(), code);
+            case com.sun.source.tree.LiteralTree ignored -> true;
+            case com.sun.source.tree.BinaryTree binary -> Set.of(Tree.Kind.PLUS, Tree.Kind.MINUS, Tree.Kind.MULTIPLY).contains(binary.getKind())
+                    && plain(binary.getLeftOperand(), code) && plain(binary.getRightOperand(), code);
+            default -> (part instanceof IdentifierTree || thisField(part)) && names.get(element.apply(part)) instanceof Local local
+                    && !assigns(code, element.apply(part)) && !(RustRegionSource.member(local) && ownCall(code, element));
+        };
+    }
+
+    /** A switch statement (result null) or expression. label is that of the statement, for break. */
+    private void choose(ExpressionTree on, List<? extends com.sun.source.tree.CaseTree> cases, Name label, Yielded result, List<Statement> output) {
+        before(on, output);
+        var selector = keep(expression(on), output);
+        int exit = result == null ? labels++ : result.exit();
+        var target = new Target(label, exit, -1, false, result == null);
+        if (result == null) targets.add(target);
+        else yields.add(result);
+        var declared = new ArrayList<Local>();
+        for (var one : cases) {
+            if (one.getStatements() == null) continue;
+            for (var item : one.getStatements()) {
+                if (item instanceof VariableTree variable && names.containsKey(element.apply(variable))) declared.add(names.get(element.apply(variable)));
+            }
+        }
+        var body = selector.type() instanceof NativeIr.ValueRecord ? patterns(selector, cases, exit) : constants(selector, cases, result != null, exit);
+        if (result == null) targets.removeLast();
+        else yields.removeLast();
+        declared.replaceAll(local -> locals.stream().filter(now -> now.name().equals(local.name())).findFirst().orElse(local));
+        scoped.addAll(declared);
+        output.add(new Scope(exit, declared, body));
+    }
+
+    /** The statements of one case; the value of an arrow case is a yield. */
+    private List<Statement> body(com.sun.source.tree.CaseTree one) {
+        var body = new ArrayList<Statement>();
+        if (one.getStatements() != null) sequence(one.getStatements(), body);
+        else if (one.getBody() instanceof ExpressionTree value) yielded(value, body);
+        else statement((StatementTree) one.getBody(), null, body);
+        return body;
+    }
+
+    private void yielded(ExpressionTree value, List<Statement> output) {
+        before(value, output);
+        var result = yields.getLast();
+        output.add(store(new Place(result.value()), null, kept(given(value, result.type()), output)));
+        output.add(new Break(result.exit()));
+    }
+
+    private static boolean nothing(ExpressionTree label) {
+        while (label instanceof ParenthesizedTree grouped) label = grouped.getExpression();
+        return label.getKind() == Tree.Kind.NULL_LITERAL;
+    }
+
+    private List<Statement> constants(Local selector, List<? extends com.sun.source.tree.CaseTree> cases, boolean expression, int exit) {
+        boolean constant = selector.type() instanceof RustValue value && value.access() == RustValue.Access.COPY;
+        if (!(selector.type() instanceof Primitive) && !constant) throw diagnostic.apply(cases.getFirst(), "a switch in native code is on an integer, a char, a String, a library enum or a record");
+        record Group(List<Expr> values, boolean otherwise, List<Statement> body, boolean arrow) {}
+        var groups = new ArrayList<Group>();
+        var values = new ArrayList<Expr>();
+        boolean otherwise = false, any = false;
+        for (int at = 0; at < cases.size(); at++) {
+            var one = cases.get(at);
+            for (var label : one.getLabels()) {
+                switch (label) {
+                    case com.sun.source.tree.DefaultCaseLabelTree ignored -> otherwise = true;
+                    case com.sun.source.tree.ConstantCaseLabelTree given -> {
+                        if (nothing(given.getConstantExpression())) continue;          // a native value is never null
+                        var value = expression(given.getConstantExpression());
+                        if (selector.type() instanceof Primitive primitive) value = label(value, primitive);
+                        if (!(selector.type() instanceof Primitive && value.type() instanceof Primitive) && !value.type().equals(selector.type())) throw diagnostic.apply(label, "a case label has the type of the switch");
+                        values.add(value);
+                    }
+                    default -> throw diagnostic.apply(label, "a pattern in a native switch takes a record apart");
+                }
+            }
+            any |= otherwise;
+            // case 1: case 2: ... is one case with two values.
+            if (one.getStatements() != null && one.getStatements().isEmpty() && at + 1 < cases.size()) continue;
+            groups.add(new Group(List.copyOf(values), otherwise, body(one), one.getStatements() == null));
+            values.clear();
+            otherwise = false;
+        }
+        // A switch expression without default names every constant of its enum: the last case needs no test.
+        if (expression && !any && !groups.isEmpty()) {
+            var last = groups.removeLast();
+            groups.add(new Group(last.values(), true, last.body(), last.arrow()));
+        }
+        boolean falls = false;
+        for (int at = 0; at + 1 < groups.size(); at++) falls |= !groups.get(at).arrow() && ScalarFlow.completes(groups.get(at).body());
+        var choices = new ArrayList<ScalarFlow.Switch.Case>();
+        List<Statement> other = List.of();
+        var entries = new ArrayList<Integer>();
+        for (var group : groups) {
+            entries.add(falls ? labels++ : -1);
+            List<Statement> chosen = falls ? List.of(new Break(entries.getLast())) : group.body();
+            if (group.otherwise()) other = chosen;
+            else if (!group.values().isEmpty()) choices.add(choice(selector, group.values(), chosen));
+        }
+        if (falls && groups.stream().noneMatch(Group::otherwise)) other = List.of(new Break(exit));
+        List<Statement> all = List.of(new ScalarFlow.Switch(selector, choices, other));
+        if (!falls) return all;
+        // 'b: { 'a: { match x { 1 => break 'a, 2 => break 'b } } body of 1 } body of 2: each body runs into the next.
+        for (int at = 0; at < groups.size(); at++) {
+            var around = new ArrayList<Statement>(List.of(new Scope(entries.get(at), all)));
+            around.addAll(groups.get(at).body());
+            all = around;
+        }
+        return all;
+    }
+
+    /** case 98 of a char, case 'a' of an int: the constant in the type of the switch, which javac has checked it fits. */
+    private static Expr label(Expr value, Primitive type) {
+        if (!(value instanceof Constant constant)) return value;
+        if (!(constant.value() instanceof Number || constant.value() instanceof Character)) return value;
+        int number = constant.value() instanceof Character character ? character : ((Number) constant.value()).intValue();
+        return switch (type) {
+            case I8 -> new Constant(type, (byte) number);
+            case I16 -> new Constant(type, (short) number);
+            case U16 -> new Constant(type, (char) number);
+            case I32 -> new Constant(type, number);
+            default -> value;
+        };
+    }
+
+    private static ScalarFlow.Switch.Case choice(Local selector, List<Expr> values, List<Statement> body) {
+        if (values.stream().allMatch(value -> value instanceof Constant || value instanceof NativeIr.Text)) return new ScalarFlow.Switch.Case(values, null, body);
+        Expr test = null;
+        for (var value : values) {
+            Expr same = selector.type() instanceof Primitive ? PrimitiveSemantics.binary(PrimitiveOperator.EQUAL, new Read(selector), value)
+                    : new StaticCall("__rjc_same", new Signature(Primitive.BOOL, List.of(selector.type(), selector.type())), List.of(new Read(selector), value));
+            test = test == null ? same : new Binary(PrimitiveOperator.CONDITIONAL_OR, test, same);
+        }
+        return new ScalarFlow.Switch.Case(null, test, body);
+    }
+
+    /** case P(int a, long b) when a > b: a record always has its type, so only the guards choose. */
+    private List<Statement> patterns(Local selector, List<? extends com.sun.source.tree.CaseTree> cases, int exit) {
+        var output = new ArrayList<Statement>();
+        for (var one : cases) {
+            boolean taken = false;
+            for (var label : one.getLabels()) {
+                switch (label) {
+                    case com.sun.source.tree.DefaultCaseLabelTree ignored -> taken = true;
+                    case com.sun.source.tree.PatternCaseLabelTree given -> {
+                        bind(given.getPattern(), new Place(selector), output);
+                        taken = true;
+                    }
+                    case com.sun.source.tree.ConstantCaseLabelTree given when nothing(given.getConstantExpression()) -> { }
+                    default -> throw diagnostic.apply(label, "a switch on a record has patterns");
+                }
+            }
+            if (!taken) continue;
+            if (one.getGuard() != null) before(one.getGuard(), output);
+            var guard = one.getGuard() == null ? new Constant(Primitive.BOOL, true) : expression(one.getGuard());
+            var body = body(one);
+            if (one.getStatements() != null && one != cases.getLast() && ScalarFlow.completes(body)) {
+                throw diagnostic.apply(one, "a case with a pattern ends with break, yield or return in native code");
+            }
+            if (guard instanceof Constant fixed && Boolean.TRUE.equals(fixed.value())) {
+                output.addAll(body);
+                return output;
+            }
+            if (ScalarFlow.completes(body)) body.add(new Break(exit));
+            output.add(new If(guard, body, List.of()));
+        }
+        return output;
+    }
 
     /**
      * Records in patterns: a native record is never null and its class is known, so {@code r instanceof P(int a, long b)}
@@ -110,6 +363,8 @@ final class JavaScalarControlFlow {
                 return null;
             }
             @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree lambda, Void ignored) { return null; }
+            // The statements of its cases do this for themselves.
+            @Override public Void visitSwitchExpression(com.sun.source.tree.SwitchExpressionTree choice, Void ignored) { return null; }
         }.scan(whole, null);
         for (var test : found) {
             ExpressionTree operand = test.getExpression();
@@ -129,12 +384,13 @@ final class JavaScalarControlFlow {
             }
             if (!(place.type() instanceof NativeIr.ValueRecord)) throw diagnostic.apply(test, "instanceof in native code tests a record");
             if (test.getPattern() != null) bind(test.getPattern(), place, output);
-            matched.add(test);
+            matched.put(test, new Constant(Primitive.BOOL, true));
         }
     }
 
     private void bind(com.sun.source.tree.PatternTree pattern, Place value, List<Statement> output) {
         switch (pattern) {
+            case com.sun.source.tree.BindingPatternTree name when name.getVariable().getName().isEmpty() -> { }
             case com.sun.source.tree.BindingPatternTree name -> {
                 var local = names.get(element.apply(name.getVariable()));
                 if (local == null || !local.type().equals(value.type())) throw diagnostic.apply(pattern, "a pattern variable has the type of the record or its component");
@@ -153,24 +409,43 @@ final class JavaScalarControlFlow {
         }
     }
 
-    /** The part of an expression that is evaluated before all others, down to an instanceof. */
+    /** The part of an expression that is evaluated before all others, down to an instanceof or a switch. */
     private static Tree first(ExpressionTree whole) {
         return switch (whole) {
             case ParenthesizedTree grouped -> first(grouped.getExpression());
             case com.sun.source.tree.BinaryTree binary -> first(binary.getLeftOperand());
             case com.sun.source.tree.ConditionalExpressionTree choice -> first(choice.getCondition());
             case AssignmentTree assignment when assignment.getVariable() instanceof IdentifierTree -> first(assignment.getExpression());
+            case AssignmentTree assignment when thisField(assignment.getVariable()) -> first(assignment.getExpression());
             case UnaryTree unary -> first(unary.getExpression());
+            case com.sun.source.tree.TypeCastTree cast -> first(cast.getExpression());
             default -> whole;
         };
     }
 
-    private boolean assigns(ExpressionTree whole, Element local) {
+    private boolean assigns(Tree whole, Element local) {
         boolean[] found = {false};
         new TreeScanner<Void, Void>() {
+            private void target(ExpressionTree written) {
+                while (written instanceof ParenthesizedTree grouped) written = grouped.getExpression();
+                if ((written instanceof IdentifierTree || thisField(written)) && local.equals(element.apply(written))) found[0] = true;
+            }
+
+            @Override public Void visitCompoundAssignment(CompoundAssignmentTree update, Void ignored) {
+                target(update.getVariable());
+                return super.visitCompoundAssignment(update, ignored);
+            }
+
+            @Override public Void visitUnary(UnaryTree unary, Void ignored) {
+                if (Set.of(Tree.Kind.PREFIX_INCREMENT, Tree.Kind.PREFIX_DECREMENT, Tree.Kind.POSTFIX_INCREMENT, Tree.Kind.POSTFIX_DECREMENT).contains(unary.getKind())) {
+                    target(unary.getExpression());
+                }
+                return super.visitUnary(unary, ignored);
+            }
+
             @Override public Void visitAssignment(AssignmentTree assignment, Void ignored) {
                 // The assignment that is the whole statement comes last.
-                if (assignment != whole && assignment.getVariable() instanceof IdentifierTree && local.equals(element.apply(assignment.getVariable()))) found[0] = true;
+                if (assignment != whole) target(assignment.getVariable());
                 return super.visitAssignment(assignment, ignored);
             }
         }.scan(whole, null);
@@ -260,6 +535,9 @@ final class JavaScalarControlFlow {
             }
 
             @Override public Void visitVariable(VariableTree declaration, Void ignored) {
+                // The variables of a pattern or of a case in the initializer.
+                scan(declaration.getInitializer(), ignored);
+                if (declaration.getName().isEmpty()) return null;       // var _
                 var symbol = element.apply(declaration);
                 // A second name for a shared array: see the declaration statement.
                 if (RustKernelEmitter.sharedArray(symbol.asType())) return null;
@@ -599,7 +877,7 @@ final class JavaScalarControlFlow {
     }
 
     private void simple(StatementTree statement, List<Statement> output) {
-        match(switch (statement) {
+        before(switch (statement) {
             case VariableTree declaration -> declaration.getInitializer();
             case ExpressionStatementTree operation -> operation.getExpression();
             case ReturnTree ret -> ret.getExpression();
@@ -620,6 +898,9 @@ final class JavaScalarControlFlow {
                 output.add(new Scope(--blockLabels, declared, body));
             }
             case EmptyStatementTree ignored -> { }
+            case com.sun.source.tree.SwitchTree choice -> choose(choice.getExpression(), choice.getCases(), null, null, output);
+            case com.sun.source.tree.ThrowTree ignored -> throw diagnostic.apply(statement, "native code throws no exception of its own: return a value that says so, and throw in a @Jvm method");
+            case com.sun.source.tree.YieldTree result -> yielded(result.getValue(), output);
             case VariableTree declaration when RustKernelEmitter.sharedArray(element.apply(declaration).asType()) -> {
                 if (declaration.getInitializer() == null) throw diagnostic.apply(statement, "a local shared array names one that the method received");
                 names.put(element.apply(declaration), sharedArray(declaration.getInitializer()));
@@ -784,7 +1065,7 @@ final class JavaScalarControlFlow {
 
     private Target target(StatementTree statement, Name label, boolean loopOnly) {
         for (var target : targets.reversed()) {
-            if (label == null ? target.loop : label.contentEquals(target.name == null ? "" : target.name)) {
+            if (label == null ? loopOnly ? target.loop : target.broken : label.contentEquals(target.name == null ? "" : target.name)) {
                 if (loopOnly && !target.loop) break;
                 return target;
             }
@@ -993,6 +1274,7 @@ final class JavaScalarControlFlow {
             case Store store -> store.destination().equals(local) || store.value() instanceof StaticCall call && call.target().equals(EXCHANGE)
                     && call.arguments().contains(new Read(local));
             case If branch -> replaces(branch.onTrue(), local) || replaces(branch.onFalse(), local);
+            case ScalarFlow.Switch choice -> choice.bodies().stream().anyMatch(body -> replaces(body, local));
             case Loop loop -> replaces(loop.body(), local);
             case Scope scope -> replaces(scope.body(), local);
             default -> false;

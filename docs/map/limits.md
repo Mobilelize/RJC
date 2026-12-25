@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-87 leads from 82 decisions.
+88 leads from 83 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-25-15 (switch: one IR statement that is Rust's match) Limits: no `throw` in native code, so no `default -> throw ...`; no switch in the condition of a loop or in a lambda without a block; its value is a primitive, a String, a record or a library value that is copied, not an array or a collection; no patterns on library types (`Option.Some`); a pattern case written with a colon ends with `break`, `yield` or `return`.
 - [ ] L D-2026-12-25-14 (Record patterns, == on library enums, arrays of library values) Limits: no pattern in the condition of a loop or in a lambda without a block; `equals` of records and library values has no native form; an array of library values has one local, made where it is declared: it is no field, parameter or result, and not cloned; elements need a first value (`new()` or `default()`), so arrays of iterators or native objects are written out.
 - [ ] L D-2026-12-25-13 (Arrays at the edges: object methods, late assignment, arrays of records and of arrays to Java) Limits: the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls still take arrays as slices (`SliceI32`) or shared arrays, not as `int[]`.
 - [ ] L D-2026-12-25-12 (Helpers take what they use: several arrays, arrays they write, one collection twice) Limits: `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up.

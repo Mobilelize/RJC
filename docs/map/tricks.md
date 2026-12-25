@@ -52,7 +52,7 @@ Name them by number in notes (`definitions/map-notes.tsv`) and in memory. Marks:
 - X10 `[T; N]` is Copy in Rust: the frontend must refuse every read of a whole array.
 - X11 A Rust formatter writes floats in pieces: a full-writer test over a float differs from the JVM. Records of the library package look like library values to `Shown` (LIBRARY_RECORDS).
 - X12 A `FromFn` held in a local that captures a Vec is refused by rustc (E0597).
-- X13 Native code refuses `==` on a library value that is no enum constant (use `cmp(..).isGt()`), record patterns in loop conditions, `switch`, static fields of native classes.
+- X13 Native code refuses `==` on a library value that is no enum constant (use `cmp(..).isGt()`), record patterns and switch expressions in loop conditions, `throw`, static fields of native classes.
 - X14 A Python patch script that stops on an assert leaves earlier files patched: check before rerunning.
 - X15 Long Bash heredocs fail on Windows ("too long"): write files with the Write tool. Backslashes in heredocs break Java strings.
 - X16 `grep -P` fails in this Git Bash; an empty variable as grep's file argument hangs on stdin. Never `find /`.

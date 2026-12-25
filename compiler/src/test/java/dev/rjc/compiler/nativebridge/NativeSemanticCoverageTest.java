@@ -662,6 +662,37 @@ class NativeSemanticCoverageTest {
         assertTrue(early.getMessage().contains("a local variable of its own"), early.getMessage());
     }
 
+    /** switch: a Rust match, with scopes around it where a body runs into the next; an expression comes before its statement. */
+    @Test void aSwitchIsAMatchWhoseBodiesFallThroughByScopes() throws Exception {
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        String rust = translateArrays("""
+                class Arrays {
+                    public static int apart(int n) { switch (n) { case 1: case -2: return 5; case 3: return 6; default: return 7; } }
+                    public static int falls(int n) { int s = 0; switch (n) { case 1: s += 1; case 2: s += 2; } return s; }
+                    public static int valued(String n) { int s = 1; s += switch (n) { case "a" -> 1; default -> 2; }; return s; }
+                }
+                """).replaceAll("\\s+", " ");
+        for (String expected : List.of("1 | -2 => { return 5_i32; } 3 => {", "'l2: { 'l1: { match local1 { 1 => { break 'l1; } 2 => { break 'l2; } _ => { break 'l0; } } } local0 = ",
+                "\"a\" => { local1 = 1_i32; break 'l0; }")) {
+            assertTrue(rust.contains(expected), expected + "\n" + rust);
+        }
+        var refused = new java.util.LinkedHashMap<String, String>();
+        // Java reads s before the switch assigns it, and evaluates a switch in && only when the left side is true.
+        refused.put("int s = 3; s += switch (n) { case 1 -> { s++; yield 2; } default -> 4; }; return s;", "a local variable of its own");
+        refused.put("boolean b = n > 3 && switch (100 / n) { case 1 -> true; default -> false; }; return b ? 1 : 0;", "a local variable of its own");
+        refused.put("int[] a = {1}; a[n / n] = switch (n) { case 1 -> 2; default -> 4; }; return a[0];", "a local variable of its own");
+        refused.put("while (switch (n) { case 1 -> true; default -> false; }) n++; return n;", "not in a loop's condition");
+        refused.put("int[] a = {1, 2}; int s = 0; for (int x : a) { switch (x) { case 1 -> a = new int[] {3, 4}; default -> { } } s += x; } return s;", "does not assign another array");
+        refused.put("switch (n) { case 1 -> throw new IllegalStateException(); default -> { return 1; } }", "throws no exception of its own");
+        for (var test : refused.entrySet()) {
+            var failure = assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + test.getKey() + " } }"), test.getKey());
+            assertTrue(failure.getMessage().contains(test.getValue()), test.getKey() + "\n" + failure.getMessage());
+        }
+        String fields = "private int total;", made = "public Holder(int n) { total = n; }", tick = " private int tick() { total++; return 1; }";
+        var field = assertThrows(UnsupportedJava.class, () -> translateHolder(fields, made, "public void go(int n) { total += switch (n) { case 1 -> tick(); default -> 2; }; }" + tick));
+        assertTrue(field.getMessage().contains("a local variable of its own"), field.getMessage());
+    }
+
     private String translateHolder(String fields, String constructor, String methods) throws Exception {
         Path file = Files.writeString(directory.resolve("Holder.java"), "public final class Holder implements dev.rjc.runtime.NativeObject { "
                 + fields + " " + constructor + " " + methods + " }");

@@ -1019,6 +1019,18 @@ final class RustRegionSource {
                     }
                     code.append(indent).append("}\n");
                 }
+                case ScalarFlow.Switch choice -> {
+                    code.append(indent).append("match ").append(choice.selector().name()).append(" {\n");
+                    for (var one : choice.cases()) {
+                        code.append(inner).append(one.values() == null ? "_ if " + expression(one.test(), checkedCalls)
+                                : one.values().stream().map(RustRegionSource::pattern).collect(Collectors.joining(" | "))).append(" => {\n");
+                        statements(code, one.body(), inner + "    ", targets, checkedCalls, checked, assigned);
+                        code.append(inner).append("}\n");
+                    }
+                    code.append(inner).append("_ => {\n");
+                    statements(code, choice.otherwise(), inner + "    ", targets, checkedCalls, checked, assigned);
+                    code.append(inner).append("}\n").append(indent).append("}\n");
+                }
                 case ScalarFlow.Loop loop -> {
                     // The Java line, for the optimization report (OptimizationRemarks): the loop ends at the first "}" of this indent.
                     if (loop.line() > 0) code.append(indent).append("// rjc-loop ").append(loop.line()).append('\n');
@@ -1043,6 +1055,12 @@ final class RustRegionSource {
                 }
             }
         }
+    }
+
+    private static String pattern(Expr value) {
+        if (value instanceof NativeIr.Text text) return text(text.value());
+        var constant = ((Constant) value).value();
+        return Long.toString(constant instanceof Character character ? character : ((Number) constant).longValue());
     }
 
     private static String label(int label, Set<Integer> targets) {

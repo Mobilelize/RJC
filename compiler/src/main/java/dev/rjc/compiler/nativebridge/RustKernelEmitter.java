@@ -406,7 +406,7 @@ public final class RustKernelEmitter {
                 if (types.get(index).getImplementsClause().isEmpty() && types.get(index).getKind() == Tree.Kind.CLASS && !columnar(types.get(index))) requireConstants(units.get(index), types.get(index), trees);
             }
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
-                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new HashSet<>());
+                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
             var unitEdits = new ArrayList<List<SourceEdit>>();
             // Every object class is known before the fields of any are read: a field may hold another object.
             for (int index = 0; index < nativeUnits; index++) {
@@ -904,11 +904,11 @@ public final class RustKernelEmitter {
         }
     }
 
-    /** matched: the instanceof expressions whose pattern variables have their values (JavaScalarControlFlow.match). */
+    /** matched: what stands for an expression that its statement evaluated before (JavaScalarControlFlow.matched). */
     private record Lowering(Trees trees, CompilationUnitTree unit, Map<Element, List<ExecutableElement>> calls,
                             Map<Element, String> rustNames, Map<Element, NativeRecord> records,
                             Map<Element, ObjectClass> objects, Map<Element, SharedLayout> layouts, Map<Element, Bundle> bundles,
-                            Map<Element, ColumnLayout> columnLayouts, Set<Tree> matched) {
+                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched) {
         Lowering in(CompilationUnitTree source) {
             return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched);
         }
@@ -1368,6 +1368,7 @@ public final class RustKernelEmitter {
         private Expr recordValue(ExpressionTree expression, NativeRecord representation, Map<Element, Local> names,
                                  Collection<ExecutableElement> callees) {
             while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+            if (matched.get(expression) instanceof Expr before) return before;
             // condition ? a : b of a record: Rust's if, which evaluates the chosen arm only, as Java does.
             if (expression instanceof ConditionalExpressionTree select) {
                 return new Select(PrimitiveSemantics.convert(scalar(select.getCondition(), names, callees), Primitive.BOOL),
@@ -1917,7 +1918,7 @@ public final class RustKernelEmitter {
                             && invocation.getMethodSelect().toString().equals("super"))).toList();
             var body = new JavaScalarControlFlow(names, this::element,
                     (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                    result, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched).lower(statements);
+                    result, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched, this::typeOf).lower(statements);
             return new Kernel(this, method, symbol, exported, null, body);
         }
 
@@ -2407,11 +2408,16 @@ public final class RustKernelEmitter {
             return new StaticCall("vec!", new Signature(form, values.stream().map(Expr::type).toList()), values, false, StaticCall.Moves.ALL);
         }
 
-        /** Whether a body needs the lowering by statements: for a record pattern, or an array of library values. */
+        /** Whether a body needs the lowering by statements: for a record pattern, a switch, or an array of library values. */
         private boolean statementsOnly(BlockTree body) {
             boolean[] found = {false};
             new com.sun.source.util.TreeScanner<Void, Void>() {
                 @Override public Void visitInstanceOf(com.sun.source.tree.InstanceOfTree test, Void ignored) {
+                    found[0] = true;
+                    return null;
+                }
+
+                @Override public Void visitSwitchExpression(com.sun.source.tree.SwitchExpressionTree choice, Void ignored) {
                     found[0] = true;
                     return null;
                 }
@@ -2543,7 +2549,7 @@ public final class RustKernelEmitter {
             } else {
                 body = new JavaScalarControlFlow(names, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                        resultType, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched).lower(method.getBody());
+                        resultType, this::localType, "").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched, this::typeOf).lower(method.getBody());
             }
             return new Kernel(this, method, symbol, exported, null, body);
         }
@@ -2574,7 +2580,7 @@ public final class RustKernelEmitter {
             }
             var graph = new JavaScalarControlFlow(orderedInputs(length, size, storage, values), this::element,
                     (expression, names) -> scalar(expression, names, calls.get(symbol)), this::unsupported,
-                    Primitive.I32, this::localType).lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched).lower(statements.subList(1, statements.size()));
+                    Primitive.I32, this::localType).lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched, this::typeOf).lower(statements.subList(1, statements.size()));
             return new Kernel(this, method, symbol, true, null, graph);
         }
 
@@ -2868,6 +2874,10 @@ public final class RustKernelEmitter {
 
         private Expr scalar(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             if (expression instanceof ParenthesizedTree grouped) return scalar(grouped.getExpression(), names, callees);
+            if (matched.get(expression) instanceof Expr before) return before;
+            if (expression instanceof com.sun.source.tree.SwitchExpressionTree) {
+                throw unsupported(expression, "a switch expression is used in native code in an if, a return, an assignment or a declaration, not in a loop's condition or a lambda without a block");
+            }
             // get of a Columnar element: the same struct, which from here on is an object with methods.
             if (expression instanceof MethodInvocationTree && columnar(typeOf(expression))) {
                 return JavaScalarControlFlow.object(recordValue(expression, record(typeOf(expression)), names, callees), valueType(typeOf(expression)));
@@ -3097,7 +3107,6 @@ public final class RustKernelEmitter {
             var primitive = primitiveOf(expression);
             if (primitive == null) throw unsupported(expression, "native expression requires a primitive type without boxing");
             if (expression instanceof com.sun.source.tree.InstanceOfTree test) {
-                if (matched.contains(test)) return new Constant(Primitive.BOOL, true);
                 throw unsupported(test, "instanceof on a record is used in native code in an if, a return, an assignment or a declaration, not in a loop's condition or a lambda");
             }
             if (expression instanceof BinaryTree comparison) {
@@ -4261,7 +4270,7 @@ public final class RustKernelEmitter {
                 // a Rust closure reads the method's locals by name.
                 return new Closure(locals, new JavaScalarControlFlow(scope, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported, result,
-                        this::localType, "lambda" + names.size() + "_").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched).lower(block));
+                        this::localType, "lambda" + names.size() + "_").lines(this::line).writers(this::writesArray).replacing(this::replacesField).matched(matched, this::typeOf).lower(block));
             }
             return new Closure(locals, yielding(lambda, scalar((ExpressionTree) lambda.getBody(), scope, callees), result));
         }

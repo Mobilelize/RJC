@@ -333,6 +333,19 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-15 — switch: one IR statement that is Rust's match
+
+C34. Native code had no `switch`.
+
+- **`ScalarFlow.Switch`** runs one body, that of the first case with the selector's value. Constants of an `int`, `char`, `short`, `byte` or `String` are the patterns of a Rust `match`; a library enum constant, and a label that is no literal constant in the IR, is a guard (`_ if x == ...`). Java's String switch and Rust's `&str` match both compare the text.
+- **Fall through** is made of scopes, not of copied bodies: `'b: { 'a: { match x { 1 => break 'a, 2 => break 'b } } body of 1 } body of 2`. Without a fall through the bodies are in the arms. `break` leaves the switch, `continue` the round of the loop around it.
+- **A switch expression** gets a local for its value, and its cases run before the statement it is in (`JavaScalarControlFlow.hoist`). That is Java's order when the statement evaluates the switch first, or reads before it only locals and fields that the switch does not assign (`s += switch ...`, `a[i + 1] = switch ...`). Otherwise it is refused, with the advice to give the value a variable of its own.
+- **Record patterns with `when`** are a sequence of tests: a record always has its type (D-2026-12-25-14), so only the guards choose. A switch expression without `default` names every constant of its enum, so its last case needs no test.
+- **Also fixed:** the variables of a pattern in the initializer of a declaration (`boolean b = p instanceof P(int a, int c) && a > 3;`) were not known, so D-2026-12-25-14 refused them.
+- **Checked:** examples `values/Switches` and `arrays/Patterns` against plain Java, on FFM and on JNI with Java 8, 11 and 17; `NativeSemanticCoverageTest#aSwitchIsAMatchWhoseBodiesFallThroughByScopes`. No speed was measured.
+- **Limits:** no `throw` in native code, so no `default -> throw ...`; no switch in the condition of a loop or in a lambda without a block; its value is a primitive, a String, a record or a library value that is copied, not an array or a collection; no patterns on library types (`Option.Some`); a pattern case written with a colon ends with `break`, `yield` or `return`.
+- **Gate time:** the last gate took 4m 19s after 3m 44s. The example `RustIntegers` sets the length: 117 s in that gate beside the others, 67 s alone, of which translation is 4 to 5 s with none of the new code in its profile. Nothing was changed for it.
+
 ### D-2026-12-25-14 — Record patterns, == on library enums, arrays of library values
 
 C05, by what each means in Java and what native code can keep of it.
