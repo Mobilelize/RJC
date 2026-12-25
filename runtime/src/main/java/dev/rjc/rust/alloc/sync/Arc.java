@@ -13,6 +13,7 @@ import dev.rjc.rust.core.result.Result;
 import dev.rjc.runtime.support.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 
 /**
@@ -28,10 +29,11 @@ import java.util.function.Function;
       missing = {"alloc::sync::Arc::downcast: needs dyn Any, a type known only at run time"})
 public final class Arc<T> implements Counted {
     /** The value with its counts, as Rust's {@code ArcInner}: the Weaks without the one that all handles share. */
-    static final class Inner<T> {
+    @SuppressWarnings("serial")     // An AtomicLong is Serializable; this object is never seen outside this package.
+    static final class Inner<T> extends AtomicLong {
+        static final long STRONG = 1, WEAK = 1L << 32, MOST = Integer.MAX_VALUE;
+
         T value;            // null: the value is gone, or not made yet
-        long strong;
-        long weak;
         final boolean dangling;     // of Weak::new, which has no value
 
         Inner(T value, long strong) {
@@ -39,9 +41,38 @@ public final class Arc<T> implements Counted {
         }
 
         Inner(T value, long strong, boolean dangling) {
+            super(strong);
             this.value = value;
-            this.strong = strong;
             this.dangling = dangling;
+        }
+
+        static long strong(long counts) {
+            return counts & 0xFFFFFFFFL;
+        }
+
+        static long weak(long counts) {
+            return counts >>> 32;
+        }
+
+        static Panic tooMany() {
+            return new Panic("too many handles of one Arc");
+        }
+
+        /** One handle more of the kind {@code one}. Rust ends the process at its limit, far below the size of the count. */
+        void more(long one) {
+            long counts = getAndAdd(one);
+            if ((one == STRONG ? strong(counts) : weak(counts)) >= MOST) {
+                getAndAdd(-one);
+                throw tooMany();
+            }
+        }
+
+        /** One strong handle less; the last one ends the value. */
+        void less() {
+            if (strong(getAndAdd(-STRONG)) != 1) return;
+            T last = value;
+            value = null;
+            Counted.drop(last);
         }
 
         Place<T> place() {
@@ -78,7 +109,7 @@ public final class Arc<T> implements Counted {
         ArcWeak<T> given = new ArcWeak<>(inner);
         inner.value = Objects.requireNonNull(data_fn.apply(given));
         given.inner = null;
-        inner.strong = 1;
+        inner.more(Inner.STRONG);        // Only now may another thread upgrade a Weak.
         return new Arc<T>(inner);
     }
 
@@ -113,10 +144,8 @@ public final class Arc<T> implements Counted {
      */
     @Rust(value = "alloc::sync::Arc::downgrade")
     public static <T> ArcWeak<T> downgrade(Arc<T> self) {
-        synchronized (self.held()) {
-            self.held().weak++;
-            return new ArcWeak<>(self.inner);
-        }
+        self.held().more(Inner.WEAK);
+        return new ArcWeak<>(self.inner);
     }
 
     /**
@@ -124,9 +153,7 @@ public final class Arc<T> implements Counted {
      */
     @Rust(value = "alloc::sync::Arc::strong_count")
     public static <T> long strongCount(Arc<T> self) {
-        synchronized (self.held()) {
-            return self.held().strong;
-        }
+        return Inner.strong(self.held().get());
     }
 
     /**
@@ -134,9 +161,7 @@ public final class Arc<T> implements Counted {
      */
     @Rust(value = "alloc::sync::Arc::weak_count")
     public static <T> long weakCount(Arc<T> self) {
-        synchronized (self.held()) {
-            return self.held().weak;
-        }
+        return Inner.weak(self.held().get());
     }
 
     /**
@@ -153,10 +178,8 @@ public final class Arc<T> implements Counted {
      */
     @Rust(value = "alloc::sync::Arc::get_mut", adapted = "the &mut is a Place over the value")
     public static <T> Option<Place<T>> getMut(Arc<T> self) {
-        synchronized (self.held()) {
-            Inner<T> inner = self.held();
-            return inner.strong == 1 && inner.weak == 0 ? Option.some(inner.place()) : Option.none();
-        }
+        Inner<T> inner = self.held();
+        return inner.get() == Inner.STRONG ? Option.some(inner.place()) : Option.none();
     }
 
     /**
@@ -165,18 +188,21 @@ public final class Arc<T> implements Counted {
      */
     @Rust(value = "alloc::sync::Arc::make_mut", adapted = "the &mut is a Place over the value; T: Clone is the clone of a library value; a class of the program has none")
     public static <T> Place<T> makeMut(Arc<T> self) {
-        synchronized (self.held()) {
-            Inner<T> inner = self.held();
-            if (inner.strong != 1) {
+        Inner<T> inner = self.held();
+        while (true) {
+            long counts = inner.get();
+            if (counts == Inner.STRONG) return inner.place();
+            if (Inner.strong(counts) != 1) {
                 self.inner = new Inner<>(Counted.cloned(inner.value), 1);
-                inner.strong--;
-            } else if (inner.weak != 0) {
-                // The Weaks lose the value, which moves to a new allocation.
-                self.inner = new Inner<>(inner.value, 1);
-                inner.strong = 0;
-                inner.value = null;
+                inner.less();
+                return self.inner.place();
             }
-            return self.inner.place();
+            // Only Weaks beside this handle: they lose the value, which moves to a new allocation.
+            if (inner.compareAndSet(counts, counts - Inner.STRONG)) {
+                self.inner = new Inner<>(inner.value, 1);
+                inner.value = null;
+                return self.inner.place();
+            }
         }
     }
 
@@ -185,14 +211,16 @@ public final class Arc<T> implements Counted {
      */
     @Rust(value = "alloc::sync::Arc::try_unwrap")
     public static <T> Result<T, Arc<T>> tryUnwrap(Arc<T> self) {
-        synchronized (self.held()) {
-            Inner<T> inner = self.held();
-            if (inner.strong != 1) return Result.err(self);
-            T value = inner.value;
-            inner.strong = 0;
-            inner.value = null;
-            self.inner = null;
-            return Result.ok(value);
+        Inner<T> inner = self.held();
+        while (true) {
+            long counts = inner.get();
+            if (Inner.strong(counts) != 1) return Result.err(self);
+            if (inner.compareAndSet(counts, counts - Inner.STRONG)) {
+                T value = inner.value;
+                inner.value = null;
+                self.inner = null;
+                return Result.ok(value);
+            }
         }
     }
 
@@ -201,10 +229,12 @@ public final class Arc<T> implements Counted {
      */
     @Rust(value = "alloc::sync::Arc::into_inner")
     public static <T> Option<T> intoInner(Arc<T> self) {
-        Result<T, Arc<T>> result = tryUnwrap(self);
-        if (result.isOk()) return Option.some(result.unwrap());
-        self.dropped();
-        return Option.none();
+        Inner<T> inner = self.held();
+        self.inner = null;
+        if (Inner.strong(inner.getAndAdd(-Inner.STRONG)) != 1) return Option.none();
+        T value = inner.value;
+        inner.value = null;
+        return Option.some(value);
     }
 
     /**
@@ -225,10 +255,8 @@ public final class Arc<T> implements Counted {
      */
     @Rust(value = "core::clone::Clone::clone", part = "alloc::sync::Arc")
     public Arc<T> clone() {
-        synchronized (held()) {
-            held().strong++;
-            return new Arc<T>(inner);
-        }
+        held().more(Inner.STRONG);
+        return new Arc<T>(inner);
     }
 
     /**
@@ -268,13 +296,9 @@ public final class Arc<T> implements Counted {
 
     /** The end of this handle, which {@link Mem#drop} calls. Not a Rust function. */
     @Override public void dropped() {
-        synchronized (held()) {
-            if (--inner.strong == 0) {
-                Counted.drop(inner.value);
-                inner.value = null;
-            }
-            inner = null;
-        }
+        Inner<T> ended = held();
+        inner = null;
+        ended.less();
     }
 
     @Override public boolean equals(Object other) {

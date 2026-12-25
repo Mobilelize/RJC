@@ -40,54 +40,63 @@ public interface Counted {
 
     /** Ends the handles in a value that is dropped: the value itself, and what a value of the library holds. */
     static void drop(Object value) {
-        if (value instanceof Counted) {
-            ((Counted) value).dropped();
-        } else if (value instanceof Option) {
-            if (((Option<?>) value).isSome()) drop(((Option<?>) value).unwrap());
-        } else if (value instanceof Result) {
-            Result<?, ?> result = (Result<?, ?>) value;
-            drop(result.isOk() ? result.ok().unwrap() : result.err().unwrap());
-        } else if (value instanceof Poll) {
-            drop(((Poll<?>) value).readyValue());
-        } else if (value instanceof ControlFlow) {
-            drop(((ControlFlow<?, ?>) value).breakValue());
-            drop(((ControlFlow<?, ?>) value).continueValue());
-        } else if (value instanceof Cell) {
-            drop(((Cell<?>) value).get());
-        } else if (value instanceof OnceCell) {
-            drop(((OnceCell<?>) value).get());
-        } else if (value instanceof OnceLock) {
-            drop(((OnceLock<?>) value).intoInner());
-        } else if (value instanceof LazyCell) {
-            drop(LazyCell.get((LazyCell<?>) value));
-        } else if (value instanceof LazyLock) {
-            drop(LazyLock.get((LazyLock<?>) value));
-        } else if (value instanceof RefCell) {
-            drop(((RefCell<?>) value).intoInner());
-        } else if (value instanceof Mutex) {
-            drop(((Mutex<?>) value).intoInner());
-        } else if (value instanceof RwLock) {
-            drop(((RwLock<?>) value).intoInner());
-        } else if (value instanceof PoisonError) {
-            drop(((PoisonError<?>) value).intoInner());
-        } else if (value instanceof TryLockError) {
-            drop(((TryLockError<?>) value).poisonError());
-        } else if (value instanceof SendError) {
-            drop(((SendError<?>) value)._0());
-        } else if (value instanceof TrySendError) {
-            drop(((TrySendError<?>) value).value());
-        } else if (value instanceof Tuple2) {
-            drop(((Tuple2<?, ?>) value)._0());
-            drop(((Tuple2<?, ?>) value)._1());
-        } else if (value instanceof Tuple3) {
-            drop(((Tuple3<?, ?, ?>) value)._0());
-            drop(((Tuple3<?, ?, ?>) value)._1());
-            drop(((Tuple3<?, ?, ?>) value)._2());
-        } else if (value instanceof Tuple4) {
-            drop(((Tuple4<?, ?, ?, ?>) value)._0());
-            drop(((Tuple4<?, ?, ?, ?>) value)._1());
-            drop(((Tuple4<?, ?, ?, ?>) value)._2());
-            drop(((Tuple4<?, ?, ?, ?>) value)._3());
+        // Small, so that the JIT puts it into the caller: then it sees where a guard ends and needs no object for it.
+        if (value instanceof Counted) ((Counted) value).dropped();
+        else Parts.drop(value);
+    }
+
+    /** What a value that is no handle itself holds. A class of its own, as an interface of Java 8 has no private method. */
+    final class Parts {
+        private Parts() {}
+
+        private static void drop(Object value) {
+            if (value instanceof Option) {
+                if (((Option<?>) value).isSome()) Counted.drop(((Option<?>) value).unwrap());
+            } else if (value instanceof Result) {
+                Result<?, ?> result = (Result<?, ?>) value;
+                Counted.drop(result.isOk() ? result.ok().unwrap() : result.err().unwrap());
+            } else if (value instanceof Poll) {
+                Counted.drop(((Poll<?>) value).readyValue());
+            } else if (value instanceof ControlFlow) {
+                Counted.drop(((ControlFlow<?, ?>) value).breakValue());
+                Counted.drop(((ControlFlow<?, ?>) value).continueValue());
+            } else if (value instanceof Cell) {
+                Counted.drop(((Cell<?>) value).get());
+            } else if (value instanceof OnceCell) {
+                Counted.drop(((OnceCell<?>) value).get());
+            } else if (value instanceof OnceLock) {
+                Counted.drop(((OnceLock<?>) value).intoInner());
+            } else if (value instanceof LazyCell) {
+                Counted.drop(LazyCell.get((LazyCell<?>) value));
+            } else if (value instanceof LazyLock) {
+                Counted.drop(LazyLock.get((LazyLock<?>) value));
+            } else if (value instanceof RefCell) {
+                Counted.drop(((RefCell<?>) value).intoInner());
+            } else if (value instanceof Mutex) {
+                Counted.drop(((Mutex<?>) value).intoInner());
+            } else if (value instanceof RwLock) {
+                Counted.drop(((RwLock<?>) value).intoInner());
+            } else if (value instanceof PoisonError) {
+                Counted.drop(((PoisonError<?>) value).intoInner());
+            } else if (value instanceof TryLockError) {
+                Counted.drop(((TryLockError<?>) value).poisonError());
+            } else if (value instanceof SendError) {
+                Counted.drop(((SendError<?>) value)._0());
+            } else if (value instanceof TrySendError) {
+                Counted.drop(((TrySendError<?>) value).value());
+            } else if (value instanceof Tuple2) {
+                Counted.drop(((Tuple2<?, ?>) value)._0());
+                Counted.drop(((Tuple2<?, ?>) value)._1());
+            } else if (value instanceof Tuple3) {
+                Counted.drop(((Tuple3<?, ?, ?>) value)._0());
+                Counted.drop(((Tuple3<?, ?, ?>) value)._1());
+                Counted.drop(((Tuple3<?, ?, ?>) value)._2());
+            } else if (value instanceof Tuple4) {
+                Counted.drop(((Tuple4<?, ?, ?, ?>) value)._0());
+                Counted.drop(((Tuple4<?, ?, ?, ?>) value)._1());
+                Counted.drop(((Tuple4<?, ?, ?, ?>) value)._2());
+                Counted.drop(((Tuple4<?, ?, ?, ?>) value)._3());
+            }
         }
     }
 

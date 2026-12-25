@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Cells, `Rc`, `Arc`, locks and atomics measured; `Arc.intoInner` corrected (2026-12-24)
+
+Native code is as fast as Rust. On the JVM guards no longer need an object, `Arc` counts with one atomic, and of several `Arc.intoInner` calls exactly one gets the value. D-2026-12-24-06.
+
 ### Text functions on the JVM 1.2 to 10 times as fast (2026-12-24)
 
 `Str`, `RustString`, integer parsing and `Fmt` have short ways for ASCII, chars, 64-bit integers and fixed decimals on the JVM. Splitting, finding and replacing

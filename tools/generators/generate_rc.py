@@ -4,8 +4,8 @@ Source, rust-src 1.94.1: alloc/src/rc.rs (new_cyclic 479, try_unwrap 1047, downg
 1777, get_mut 1917, ptr_eq 2006, make_mut 2065, unwrap_or_clone 2136, Weak::upgrade 3517 and the
 counts after it) and the same functions of alloc/src/sync.rs.
 
-Both families come from one template; Arc's counts are changed under a lock of the shared value, as
-several Java threads may hold it. Rust has two types named Weak: here RcWeak and ArcWeak.
+Both families come from one template. Several Java threads may hold an Arc, so its two counts are one atomic
+long, changed in one step as Rust's atomics are (ARC, ARC_WEAK); Rc has two plain counts. Rust has two types named Weak: here RcWeak and ArcWeak.
 
 A count goes down when a handle is dropped. Rust does that at the end of the handle's scope, which a
 JVM object does not see, so on the JVM only Mem.drop and the functions that take the handle count.
@@ -31,11 +31,100 @@ BORROWED = "the &Weak is a handle that ends with the function: keep a clone"
 TYPES = {"Rc": "alloc::rc::Rc", "Arc": "alloc::sync::Arc"}
 
 
-def locked(java, body):
-    """A body over the shared value `inner`; for Arc, under its lock."""
-    if java == "Rc":
-        return body
-    return "synchronized (held()) {\n            " + body.replace("\n", "\n    ") + "\n        }"
+# The bodies of Arc over Inner, an AtomicLong: the strong handles in the low 32 bits, the Weaks in the high ones.
+ARC = {
+    "new_cyclic": "Inner<T> inner = new Inner<>(null, 0);\n        ArcWeak<T> given = new ArcWeak<>(inner);\n"
+                  "        inner.value = Objects.requireNonNull(data_fn.apply(given));\n        given.inner = null;\n"
+                  "        inner.more(Inner.STRONG);        // Only now may another thread upgrade a Weak.\n        return new Arc<T>(inner);",
+    "downgrade": "self.held().more(Inner.WEAK);\n        return new ArcWeak<>(self.inner);",
+    "strong_count": "return Inner.strong(self.held().get());",
+    "weak_count": "return Inner.weak(self.held().get());",
+    "get_mut": "Inner<T> inner = self.held();\n        return inner.get() == Inner.STRONG ? Option.some(inner.place()) : Option.none();",
+    "make_mut": "Inner<T> inner = self.held();\n        while (true) {\n            long counts = inner.get();\n"
+                "            if (counts == Inner.STRONG) return inner.place();\n            if (Inner.strong(counts) != 1) {\n"
+                "                self.inner = new Inner<>(Counted.cloned(inner.value), 1);\n                inner.less();\n                return self.inner.place();\n            }\n"
+                "            // Only Weaks beside this handle: they lose the value, which moves to a new allocation.\n"
+                "            if (inner.compareAndSet(counts, counts - Inner.STRONG)) {\n                self.inner = new Inner<>(inner.value, 1);\n"
+                "                inner.value = null;\n                return self.inner.place();\n            }\n        }",
+    "try_unwrap": "Inner<T> inner = self.held();\n        while (true) {\n            long counts = inner.get();\n"
+                  "            if (Inner.strong(counts) != 1) return Result.err(self);\n            if (inner.compareAndSet(counts, counts - Inner.STRONG)) {\n"
+                  "                T value = inner.value;\n                inner.value = null;\n                self.inner = null;\n                return Result.ok(value);\n            }\n        }",
+    # Not by way of try_unwrap: of several threads that end the last handles so, one gets the value, as Rust promises.
+    "into_inner": "Inner<T> inner = self.held();\n        self.inner = null;\n        if (Inner.strong(inner.getAndAdd(-Inner.STRONG)) != 1) return Option.none();\n"
+                  "        T value = inner.value;\n        inner.value = null;\n        return Option.some(value);",
+    "clone": "held().more(Inner.STRONG);\n        return new Arc<T>(inner);",
+}
+ARC_WEAK = {
+    "upgrade": "while (true) {\n            long counts = inner.get();\n            if (Inner.strong(counts) == 0) return Option.none();\n"
+               "            if (Inner.strong(counts) >= Inner.MOST) throw Inner.tooMany();\n"
+               "            if (inner.compareAndSet(counts, counts + Inner.STRONG)) return Option.some(new Arc<T>(inner));\n        }",
+    "strong_count": "return Inner.strong(inner.get());",
+    "weak_count": "long counts = inner.get();\n        return Inner.strong(counts) == 0 ? 0 : Inner.weak(counts);",
+    "clone": "inner.more(Inner.WEAK);\n        return new ArcWeak<>(inner);",
+}
+ARC_WEAK = {name: body.replace("Inner.", "Arc.Inner.") for name, body in ARC_WEAK.items()}
+RC_INNER = """    static final class Inner<T> {
+        T value;            // null: the value is gone, or not made yet
+        long strong;
+        long weak;
+        final boolean dangling;     // of Weak::new, which has no value
+
+        Inner(T value, long strong) {
+            this(value, strong, false);
+        }
+
+        Inner(T value, long strong, boolean dangling) {
+            this.value = value;
+            this.strong = strong;
+            this.dangling = dangling;
+        }
+"""
+ARC_INNER = """    @SuppressWarnings("serial")     // An AtomicLong is Serializable; this object is never seen outside this package.
+    static final class Inner<T> extends AtomicLong {
+        static final long STRONG = 1, WEAK = 1L << 32, MOST = Integer.MAX_VALUE;
+
+        T value;            // null: the value is gone, or not made yet
+        final boolean dangling;     // of Weak::new, which has no value
+
+        Inner(T value, long strong) {
+            this(value, strong, false);
+        }
+
+        Inner(T value, long strong, boolean dangling) {
+            super(strong);
+            this.value = value;
+            this.dangling = dangling;
+        }
+
+        static long strong(long counts) {
+            return counts & 0xFFFFFFFFL;
+        }
+
+        static long weak(long counts) {
+            return counts >>> 32;
+        }
+
+        static Panic tooMany() {
+            return new Panic("too many handles of one Arc");
+        }
+
+        /** One handle more of the kind {@code one}. Rust ends the process at its limit, far below the size of the count. */
+        void more(long one) {
+            long counts = getAndAdd(one);
+            if ((one == STRONG ? strong(counts) : weak(counts)) >= MOST) {
+                getAndAdd(-one);
+                throw tooMany();
+            }
+        }
+
+        /** One strong handle less; the last one ends the value. */
+        void less() {
+            if (strong(getAndAdd(-STRONG)) != 1) return;
+            T last = value;
+            value = null;
+            Counted.drop(last);
+        }
+"""
 
 
 def strong_members(java):
@@ -43,11 +132,10 @@ def strong_members(java):
     own = f"{java}<T>"
 
     def static(name, adapted, declaration, body):
+        if java == "Arc":
+            body = ARC.get(name, body)
         # `self` is the handle of these functions: `this` is a word of Java.
         return Member((f"{path}::{name}",), f"public static <T> {declaration}", body, adapted)
-
-    def lock(body):
-        return body if java == "Rc" else "synchronized (self.held()) {\n            " + body.replace("\n", "\n    ") + "\n        }"
 
     def trait(identifier, declaration, body, adapted=""):
         return Member((identifier,), f"public {declaration}", body, adapted, path)
@@ -63,27 +151,27 @@ def strong_members(java):
         static("new_uninit", "", f"{java}<MaybeUninit<T>> newUninit()", f"return new {java}<>(MaybeUninit.uninit());"),
         static("new_zeroed", "MaybeUninit.zeroed: Java has no zero of an arbitrary type (tools/generators/generate_uninit.py)", f"{java}<MaybeUninit<T>> newZeroed()",
                f"return new {java}<>(MaybeUninit.zeroed());"),
-        static("downgrade", "", f"{weak}<T> downgrade({own} self)", lock(f"self.held().weak++;\n        return new {weak}<>(self.inner);")),
-        static("strong_count", "", f"long strongCount({own} self)", lock("return self.held().strong;")),
-        static("weak_count", "", f"long weakCount({own} self)", lock("return self.held().weak;")),
+        static("downgrade", "", f"{weak}<T> downgrade({own} self)", (f"self.held().weak++;\n        return new {weak}<>(self.inner);")),
+        static("strong_count", "", f"long strongCount({own} self)", ("return self.held().strong;")),
+        static("weak_count", "", f"long weakCount({own} self)", ("return self.held().weak;")),
         static("ptr_eq", "", f"boolean ptrEq({own} self, {own} other)", "return self.held() == other.held();"),
         static("get_mut", PLACED, f"Option<Place<T>> getMut({own} self)",
-               lock("Inner<T> inner = self.held();\n        return inner.strong == 1 && inner.weak == 0 ? Option.some(inner.place()) : Option.none();")),
+               ("Inner<T> inner = self.held();\n        return inner.strong == 1 && inner.weak == 0 ? Option.some(inner.place()) : Option.none();")),
         static("make_mut", f"{PLACED}; {CLONED}", f"Place<T> makeMut({own} self)",
-               lock("Inner<T> inner = self.held();\n"
+               ("Inner<T> inner = self.held();\n"
                     "        if (inner.strong != 1) {\n            self.inner = new Inner<>(Counted.cloned(inner.value), 1);\n            inner.strong--;\n"
                     "        } else if (inner.weak != 0) {\n            // The Weaks lose the value, which moves to a new allocation.\n"
                     "            self.inner = new Inner<>(inner.value, 1);\n            inner.strong = 0;\n            inner.value = null;\n        }\n"
                     "        return self.inner.place();")),
         static("try_unwrap", "", f"Result<T, {own}> tryUnwrap({own} self)",
-               lock("Inner<T> inner = self.held();\n        if (inner.strong != 1) return Result.err(self);\n"
+               ("Inner<T> inner = self.held();\n        if (inner.strong != 1) return Result.err(self);\n"
                     "        T value = inner.value;\n        inner.strong = 0;\n        inner.value = null;\n        self.inner = null;\n        return Result.ok(value);")),
         static("into_inner", "", f"Option<T> intoInner({own} self)",
                f"Result<T, {own}> result = tryUnwrap(self);\n        if (result.isOk()) return Option.some(result.unwrap());\n        self.dropped();\n        return Option.none();"),
         static("unwrap_or_clone", CLONED, f"T unwrapOrClone({own} self)",
                f"Result<T, {own}> result = tryUnwrap(self);\n        if (result.isOk()) return result.unwrap();\n"
                "        T value = Counted.cloned(self.inner.value);\n        self.dropped();\n        return value;"),
-        trait("core::clone::Clone::clone", f"{own} clone()", locked(java, f"held().strong++;\n        return new {java}<T>(inner);")),
+        trait("core::clone::Clone::clone", f"{own} clone()", f"held().strong++;\n        return new {java}<T>(inner);" if java == "Rc" else ARC["clone"]),
         trait("core::ops::Deref::deref", "T get()", "return held().value;",
               "the copy of a Copy value: Java has no * on an object"),
         trait("core::convert::AsRef::as_ref", "T asRef()", "return held().value;", REFERENCE),
@@ -96,21 +184,20 @@ def strong_members(java):
 def weak_members(java):
     path, weak = TYPES[java].rsplit("::", 1)[0] + "::Weak", f"{java}Weak"
 
-    def lock(empty, body):
-        """A body over `inner`, after the result for a Weak that Weak::new made."""
-        start = f"if (inner == null) {'return ' + empty if empty else 'throw moved()'};\n        "
-        return start + (body if java == "Rc" else "synchronized (inner) {\n            " + body.replace("\n", "\n    ") + "\n        }")
+    def alive(name, body):
+        """A body over `inner`, after the check that the handle was not dropped."""
+        return "if (inner == null) throw moved();\n        " + (body if java == "Rc" else ARC_WEAK[name])
 
     return [
         Member((f"{path}::new",), f"public {weak}()", f"this(new {java}.Inner<>(null, 0, true));"),
         Member((f"{path}::upgrade",), f"public Option<{java}<T>> upgrade()",
-               lock("", f"if (inner.strong == 0) return Option.none();\n        inner.strong++;\n        return Option.some(new {java}<T>(inner));")),
-        Member((f"{path}::strong_count",), "public long strongCount()", lock("", "return inner.strong;")),
+               alive("upgrade", f"if (inner.strong == 0) return Option.none();\n        inner.strong++;\n        return Option.some(new {java}<T>(inner));")),
+        Member((f"{path}::strong_count",), "public long strongCount()", alive("strong_count", "return inner.strong;")),
         # The Weaks of a value that is gone are not counted.
-        Member((f"{path}::weak_count",), "public long weakCount()", lock("", "return inner.strong == 0 ? 0 : inner.weak;")),
+        Member((f"{path}::weak_count",), "public long weakCount()", alive("weak_count", "return inner.strong == 0 ? 0 : inner.weak;")),
         Member((f"{path}::ptr_eq",), f"public boolean ptrEq({weak}<T> other)",
                "if (inner == null || other.inner == null) throw moved();\n        return inner == other.inner || inner.dangling && other.inner.dangling;"),
-        Member(("core::clone::Clone::clone",), f"public {weak}<T> clone()", lock("", f"inner.weak++;\n        return new {weak}<>(inner);"), "", path),
+        Member(("core::clone::Clone::clone",), f"public {weak}<T> clone()", alive("clone", f"inner.weak++;\n        return new {weak}<>(inner);"), "", path),
     ]
 
 
@@ -123,7 +210,8 @@ def strong_class(items, java):
     impls = families.impl_ids(items, f"{path}<T, A>", ("core::clone::Clone", "core::cmp::PartialEq", "core::cmp::Eq", "core::cmp::PartialOrd", "core::cmp::Ord",
                                                    "core::ops::Deref", "core::convert::AsRef<T>", "core::ops::Drop"))
     any_thread = "As in Rust it is for one thread." if java == "Rc" else "Several threads may hold handles of one value; a handle itself belongs to one."
-    dropped = locked(java, "if (--inner.strong == 0) {\n            Counted.drop(inner.value);\n            inner.value = null;\n        }\n        inner = null;")
+    dropped = ("held();\n        if (--inner.strong == 0) {\n            Counted.drop(inner.value);\n            inner.value = null;\n        }\n        inner = null;" if java == "Rc"
+               else "Inner<T> ended = held();\n        inner = null;\n        ended.less();")
     missing = {f"{path}::downcast": "needs dyn Any, a type known only at run time"}
     return HEAD + f"""import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Option;
@@ -132,7 +220,7 @@ import dev.rjc.runtime.Result;
 import dev.rjc.runtime.support.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.Objects;
-import java.util.function.Function;
+{"" if java == "Rc" else "import java.util.concurrent.atomic.AtomicLong;" + chr(10)}import java.util.function.Function;
 
 /**
  * Rust's {{@code {path}}}: a handle of a value that several handles share; the value ends with the last of
@@ -146,22 +234,7 @@ import java.util.function.Function;
 {families.rust_tag([path] + impls, "", missing)}
 public final class {java}<T> implements Counted {{
     /** The value with its counts, as Rust's {{@code {java}Inner}}: the Weaks without the one that all handles share. */
-    static final class Inner<T> {{
-        T value;            // null: the value is gone, or not made yet
-        long strong;
-        long weak;
-        final boolean dangling;     // of Weak::new, which has no value
-
-        Inner(T value, long strong) {{
-            this(value, strong, false);
-        }}
-
-        Inner(T value, long strong, boolean dangling) {{
-            this.value = value;
-            this.strong = strong;
-            this.dangling = dangling;
-        }}
-
+{RC_INNER if java == "Rc" else ARC_INNER}
         Place<T> place() {{
             return Place.of(() -> value, written -> value = Objects.requireNonNull(written));
         }}
@@ -180,7 +253,7 @@ public final class {java}<T> implements Counted {{
 
 {body}    /** The end of this handle, which {{@link Mem#drop}} calls. Not a Rust function. */
     @Override public void dropped() {{
-        {dropped if java == "Arc" else "held();" + chr(10) + "        " + dropped}
+        {dropped}
     }}
 
     @Override public boolean equals(Object other) {{
@@ -203,7 +276,7 @@ def weak_class(items, java):
     path, weak = TYPES[java].rsplit("::", 1)[0] + "::Weak", f"{java}Weak"
     body = "".join(member.java() for member in weak_members(java))
     impls = [name for name in (f"impl core::clone::Clone for {path}<T, A>", f"impl core::ops::Drop for {path}<T, A>") if name in items]
-    end = "inner.weak--;" if java == "Rc" else "synchronized (inner) {\n            inner.weak--;\n        }"
+    end = "inner.weak--;" if java == "Rc" else "inner.getAndAdd(-Arc.Inner.WEAK);"
     return HEAD + f"""import dev.rjc.runtime.support.Counted;
 import dev.rjc.runtime.Option;
 import dev.rjc.upstream.Rust;

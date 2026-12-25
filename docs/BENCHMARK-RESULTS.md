@@ -1,5 +1,47 @@
 # Exploratory benchmark results
 
+## Cells, counted pointers, locks, atomics (2026-12-24)
+
+[`ShareKernels`](../benchmarks/current/demo/bench/ShareKernels.java): 10,000 steps on one value that one thread uses. ns for each step, the median of three
+processes, equal results. Java's own: an object's field for the cells, a count by hand for `Rc`, `AtomicLong`, `ReentrantLock`, `ReentrantReadWriteLock`.
+"Before" and "Now": RJC on the JVM, before and after D-2026-12-24-06.
+
+| One step | Java 25 | Before | Now | Native | Java 21 | Native, Java 21 | Rust |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Cell` get and set | 0.65 | 1.14 | 1.11 | 0.11 | 0.65 | 0.11 | 0.16 |
+| `RefCell` borrowMut, write, drop | 0.65 | 5.75 | 1.22 | 0.11 | 0.65 | 0.11 | 0.11 |
+| `Rc` clone, use, drop | 0.65 | 7.98 | 2.85 | 0.72 | 0.65 | 0.72 | 0.11 |
+| `Arc` clone, read, drop | 3.2 | 11.4 | 3.32 | 2.92 | 3.26 | 2.84 | 2.96 |
+| `Mutex` lock, write, drop | 3.37 | 12.7 | 3.91 | 3.42 | 3.37 | 3.44 | 3.43 |
+| `RwLock` read, drop | 5.63 | 10.9 | 4.96 | 3.77 | 4.33 | 3.78 | 3.78 |
+| atomic load | 0.44 | 0.44 | 0.45 | 0.11 | 0.44 | 0.11 | 0.11 |
+| atomic store | 0.03 | 0.03 | 0.03 | 0.01 | 0.03 | 0.01 | 0.01 |
+| fetch_add | 1.62 | 1.62 | 1.64 | 1.64 | 1.62 | 1.65 | 1.58 |
+| fetch_xor | 2.02 | 2.08 | 2.08 | 1.99 | 2.08 | 1.99 | 1.99 |
+| compare_exchange | 1.84 | 1.41 | 1.45 | 1.87 | 1.86 | 1.87 | 1.86 |
+| fetch_update | 2.65 | 2.62 | 2.64 | 2.37 | 2.46 | 2.38 | 2.4 |
+
+[`ShareThreads`](../benchmarks/current/demo/bench/ShareThreads.java): one value that 1 or 4 threads use at once, on the JVM only, as native code shares no such value with other threads.
+Wall ns for each step of one thread.
+
+| One step | Threads | Java 25 | Before | Now | Java 21 | Before | Now |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Arc` clone, read, drop | 1 | 3.05 | 10.8 | 3.37 | 3.39 | 9.39 | 3.39 |
+| `Mutex` lock, write, drop | 1 | 3.55 | 8.42 | 6.54 | 3.44 | 9.16 | 7.39 |
+| `Arc` clone, read, drop | 4 | 45.8 | 421 | 55.5 | 40.2 | 222 | 54.4 |
+| `Mutex` lock, write, drop | 4 | 22.3 | 85.4 | 55.1 | 22.4 | 75.7 | 56.3 |
+
+- **Native code is as fast as Rust,** and up to 6 times as fast as Java where no atomic step is needed. `Rc` is the exception: 0.72 against 0.11. The cause is rustc's
+  `codegen-units`: Rust with the default 16 takes 0.73 too, and RJC with `RJC_CODEGEN_UNITS=1` 0.11. The default stays (D-2026-12-21-01).
+- **On the JVM** guards and handles cost 2 to 5 times as much before; now locks and `Arc` take 0.9 to 1.2 times Java's time for one thread, and a shared `Arc` 1.2 to 1.4 times for four.
+- **Negative result:** a cell takes 1.7 to 1.9 times as long as a field, a shared `Mutex` 1.8 to 2.5 times as long as `ReentrantLock`: the value is a boxed
+  `Long`, made anew at each write. Java with a boxed value takes as long (5.1 ns against 5.4 for the `Mutex` and 3.1 for a plain `long`).
+- **Negative result:** an `Arc` that never leaves its method took 0.41 ns while its lock was one the JIT could remove, and takes 3.3 with atomic counts. A shared one is what an `Arc` is for.
+- `Rc` on the JVM varies with the choices of the JIT: 1.1 to 2.9 ns from process to process.
+- Not measured: Java 8, 11 and 17; `RwLock` with several threads; more than four threads.
+
+Raw output: `sharing.txt` in [results](../benchmarks/results/2026-12-24/).
+
 ## Text on the JVM, before and after (2026-12-24)
 
 The work of `TextKernels` (see "Text" below) on the JVM, where RJC's `Str`, `RustString` and `Fmt` are Java code: Java's own classes, RJC before

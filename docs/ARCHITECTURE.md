@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-24-06 — Guards the JIT can remove, and atomic counts of `Arc` on the JVM
+
+What S13 showed ("Cells, counted pointers, locks, atomics" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): native code is as fast as Rust; the JVM classes were not as fast as Java's.
+
+- **`Mem.drop`:** `Counted.drop` was one method of 523 bytes, which HotSpot never puts into its caller. So every guard and handle was a real object. The test for a
+  handle is a small method now and the other kinds of values are in `Counted.Parts`. The JIT sees the end of a guard and makes no object for it.
+- **`Arc`:** both counts are one `AtomicLong`, the strong handles in the low 32 bits and the Weaks in the high ones, where each change took a Java lock before. One long, because
+  `getMut`, `makeMut` and `Weak::weak_count` need both counts at one moment. `Rc` keeps its plain counts.
+- **Limit:** 2^31 - 1 handles of each kind; one more is a Panic. Rust ends the process at its own, larger limit.
+- **Corrected:** `Arc.intoInner` tried `tryUnwrap` and then dropped the handle. When two threads ended the last two handles so, both could get None and the value was lost
+  (17,787 of 100,000 races). Rust promises that one gets it (alloc/src/sync.rs, `into_inner`). It is one atomic step now: 0 of 100,000.
+- **Checked:** `ArcThreadsTest`: counts, the end of the value, upgrades, `intoInner`, `tryUnwrap` and `makeMut` with four threads, and the limit; and the cases computed by rustc.
+- **Left:** `Cell`, `RefCell`, `Mutex` and `RwLock` of a number box it on the JVM. Classes for primitive values would not.
+
 ### D-2026-12-24-05 — Short ways through the text functions on the JVM
 
 S12 showed the JVM bodies of `Str` at up to 15 times Java's time. A profile named the causes, and each has a short way now (S20):

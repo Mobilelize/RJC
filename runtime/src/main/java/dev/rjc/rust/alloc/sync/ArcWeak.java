@@ -37,10 +37,11 @@ public final class ArcWeak<T> implements Counted {
     @Rust(value = "alloc::sync::Weak::upgrade")
     public Option<Arc<T>> upgrade() {
         if (inner == null) throw moved();
-        synchronized (inner) {
-            if (inner.strong == 0) return Option.none();
-            inner.strong++;
-            return Option.some(new Arc<T>(inner));
+        while (true) {
+            long counts = inner.get();
+            if (Arc.Inner.strong(counts) == 0) return Option.none();
+            if (Arc.Inner.strong(counts) >= Arc.Inner.MOST) throw Arc.Inner.tooMany();
+            if (inner.compareAndSet(counts, counts + Arc.Inner.STRONG)) return Option.some(new Arc<T>(inner));
         }
     }
 
@@ -50,9 +51,7 @@ public final class ArcWeak<T> implements Counted {
     @Rust(value = "alloc::sync::Weak::strong_count")
     public long strongCount() {
         if (inner == null) throw moved();
-        synchronized (inner) {
-            return inner.strong;
-        }
+        return Arc.Inner.strong(inner.get());
     }
 
     /**
@@ -61,9 +60,8 @@ public final class ArcWeak<T> implements Counted {
     @Rust(value = "alloc::sync::Weak::weak_count")
     public long weakCount() {
         if (inner == null) throw moved();
-        synchronized (inner) {
-            return inner.strong == 0 ? 0 : inner.weak;
-        }
+        long counts = inner.get();
+        return Arc.Inner.strong(counts) == 0 ? 0 : Arc.Inner.weak(counts);
     }
 
     /**
@@ -81,18 +79,14 @@ public final class ArcWeak<T> implements Counted {
     @Rust(value = "core::clone::Clone::clone", part = "alloc::sync::Weak")
     public ArcWeak<T> clone() {
         if (inner == null) throw moved();
-        synchronized (inner) {
-            inner.weak++;
-            return new ArcWeak<>(inner);
-        }
+        inner.more(Arc.Inner.WEAK);
+        return new ArcWeak<>(inner);
     }
 
     /** The end of this handle, which {@link Mem#drop} calls. Not a Rust function. */
     @Override public void dropped() {
         if (inner == null) throw moved();
-        synchronized (inner) {
-            inner.weak--;
-        }
+        inner.getAndAdd(-Arc.Inner.WEAK);
         inner = null;
     }
 
