@@ -1,5 +1,54 @@
 # Exploratory benchmark results
 
+## Ordered maps and sets of integers on the JVM (2026-12-25)
+
+[`OrderedMaps`](../benchmarks/current/demo/bench/OrderedMaps.java): `BTreeMapI32` and `BTreeSetI32` over `java.util.TreeMap` ("Before") and over a tree with primitive keys ("Now", D-2026-12-25-09), beside
+`java.util`. ns for each key, the median of three processes, equal results.
+
+| Work | Keys | Java 25 | Before | Now | Java 21 | Before | Now |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| insert into a new map | 100 | 8.3 | 13.7 | 26.8 | 8.2 | 14.8 | 27.4 |
+| the same and look each up, other keys in each call | 100 | 19.5 | 36.2 | 38.5 | 18.0 | 30.9 | 42.0 |
+| insert ascending keys | 100 | 18.4 | 27.1 | 9.2 | 17.2 | 27.5 | 10.5 |
+| `get`, found | 100 | 5.8 | 12.5 | 7.0 | 6.7 | 12.6 | 6.7 |
+| `contains`, not there | 100 | 4.7 | 5.7 | 4.0 | 5.3 | 5.8 | 4.0 |
+| remove and insert again | 100 | 22.9 | 27.4 | 37.5 | 25.8 | 25.9 | 35.2 |
+| take the smallest, insert a larger one | 100 | 27.0 | 29.0 | 41.8 | 27.9 | 26.8 | 41.8 |
+| go through the keys | 100 | 2.2 | 5.5 | 7.9 | 2.4 | 4.6 | 7.6 |
+| go through the entries | 100 | 2.4 | 8.8 | 9.8 | 2.5 | 9.4 | 8.9 |
+| ten entries from a key on | 100 | 3.0 | 17.3 | 14.0 | 3.2 | 9.0 | 14.5 |
+| insert into a new map | 10,000 | 41.4 | 86.3 | 74.8 | 42.0 | 84.7 | 72.5 |
+| the same and look each up, other keys in each call | 10,000 | 93.5 | 183.5 | 141.2 | 97.1 | 184.7 | 140.0 |
+| insert ascending keys | 10,000 | 36.8 | 61.6 | 9.0 | 34.5 | 67.3 | 9.4 |
+| `get`, found | 10,000 | 50.4 | 93.5 | 55.9 | 50.1 | 95.4 | 53.0 |
+| `contains`, not there | 10,000 | 9.5 | 10.8 | 9.2 | 10.5 | 10.2 | 9.0 |
+| remove and insert again | 10,000 | 118.3 | 123.9 | 130.3 | 115.1 | 115.7 | 127.7 |
+| take the smallest, insert a larger one | 10,000 | 117.2 | 135.7 | 93.1 | 119.7 | 140.0 | 91.4 |
+| go through the keys | 10,000 | 2.5 | 5.4 | 6.9 | 2.5 | 5.6 | 7.6 |
+| go through the entries | 10,000 | 2.6 | 8.0 | 10.0 | 2.6 | 8.6 | 9.8 |
+| ten entries from a key on | 10,000 | 6.1 | 25.5 | 21.5 | 6.6 | 18.6 | 21.0 |
+| insert into a new map | 1,000,000 | 154.9 | 156.2 | 140.1 | 261.4 | 161.4 | 113.4 |
+| the same and look each up, other keys in each call | 1,000,000 | 126.7 | 234.9 | 250.4 | 129.1 | 336.1 | 275.8 |
+| insert ascending keys | 1,000,000 | 72.5 | 129.9 | 8.9 | 70.3 | 128.5 | 10.3 |
+| `get`, found | 1,000,000 | 386.5 | 474.0 | 194.9 | 399.8 | 503.0 | 199.7 |
+| `contains`, not there | 1,000,000 | 18.2 | 19.4 | 12.7 | 18.9 | 19.9 | 14.0 |
+| remove and insert again | 1,000,000 | 804.6 | 725.2 | 243.2 | 791.0 | 791.3 | 311.6 |
+| take the smallest, insert a larger one | 1,000,000 | 624.7 | 467.5 | 152.7 | 516.9 | 714.4 | 173.1 |
+| go through the keys | 1,000,000 | 3.4 | 5.8 | 7.0 | 2.8 | 6.2 | 7.2 |
+| go through the entries | 1,000,000 | 4.1 | 8.9 | 10.7 | 2.8 | 9.0 | 10.1 |
+| ten entries from a key on | 1,000,000 | 69.1 | 86.2 | 46.4 | 70.0 | 77.6 | 51.3 |
+
+- **Memory** for each key of 1,000,000: 56.0 to 19.3 bytes, 15.4 when the keys come in ascending order (Java 25).
+- **Large maps gain most:** a `get` among a million takes 40% of the time before, removing and inserting again and the queue a third. Ascending keys go in 2.6 to 14 times as fast.
+- **Slower than before:** maps of 100 keys that change: `insert` with the same keys each time takes twice the time (with other keys in each call, which a processor cannot learn, 6 to 36% more), removing and inserting
+  again and the queue 36 to 56% more. Going through all keys takes 15 to 64% more, through all entries -5 to 25%.
+  Ten entries from a key on: on Java 21 61% more among 100 keys and 13% more among 10,000, otherwise faster. Removing and inserting again among 10,000 takes 5 to 10% more.
+- **Going through stays 3 to 4 times as slow as in `java.util`:** an `Option` and the boxed key for each item.
+- **Forms compared** (one process each): 16 and 64 keys in a node, a search without branches (slower for 100 and 1,000,000 keys, faster for 10,000), moving entries by loops only (slower for 10,000 keys).
+- A first run beside other programs was half as slow again for every form and is only in the raw file. Values are still objects. Java 8, 11 and 17 were not timed.
+
+Raw output: `ordered-maps.txt` and `ordered-maps-forms.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## Iterator chains on the JVM (2026-12-25)
 
 [`WarmChainsApp`](../benchmarks/current/demo/bench/WarmChainsApp.java): chains of Rust's iterators run by the JVM, not native code, over 2,000 `int` numbers. ns for each number, the median of three processes:

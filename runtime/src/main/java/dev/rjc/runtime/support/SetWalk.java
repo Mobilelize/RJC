@@ -2,7 +2,7 @@ package dev.rjc.runtime.support;
 
 import java.util.Comparator;
 import java.util.Iterator;
-import java.util.NavigableSet;
+import java.util.SortedSet;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
@@ -105,7 +105,7 @@ public final class SetWalk<T> implements Iterator<T> {
     // ---- BTreeSet -------------------------------------------------------------------------------
 
     /** BTreeSet::difference (set.rs 426-459). */
-    public static <T> SetWalk<T> difference(NavigableSet<T> self, NavigableSet<T> other) {
+    public static <T> SetWalk<T> difference(SortedSet<T> self, SortedSet<T> other) {
         Comparator<Object> order = comparing(self.comparator());
         if (self.isEmpty() || other.isEmpty()) return of(Kind.ITERATE, order, new Cursor(self, false, false), null, null, null, null);
         int low = order.compare(self.first(), other.last()), high = order.compare(self.last(), other.first());
@@ -117,7 +117,7 @@ public final class SetWalk<T> implements Iterator<T> {
     }
 
     /** BTreeSet::intersection (set.rs 514-540). */
-    public static <T> SetWalk<T> intersection(NavigableSet<T> self, NavigableSet<T> other) {
+    public static <T> SetWalk<T> intersection(SortedSet<T> self, SortedSet<T> other) {
         Comparator<Object> order = comparing(self.comparator());
         if (self.isEmpty() || other.isEmpty()) return of(Kind.ANSWER, order, null, null, null, null, Ends.NOTHING);
         int low = order.compare(self.first(), other.last()), high = order.compare(self.last(), other.first());
@@ -130,12 +130,12 @@ public final class SetWalk<T> implements Iterator<T> {
     }
 
     /** BTreeSet::union (set.rs 561-566). */
-    public static <T> SetWalk<T> union(NavigableSet<T> self, NavigableSet<T> other) {
+    public static <T> SetWalk<T> union(SortedSet<T> self, SortedSet<T> other) {
         return of(Kind.UNION, self.comparator(), new Cursor(self, false, false), new Cursor(other, false, false), null, null, null);
     }
 
     /** BTreeSet::symmetric_difference (set.rs 483-490). */
-    public static <T> SetWalk<T> symmetricDifference(NavigableSet<T> self, NavigableSet<T> other) {
+    public static <T> SetWalk<T> symmetricDifference(SortedSet<T> self, SortedSet<T> other) {
         return of(Kind.SYMMETRIC, self.comparator(), new Cursor(self, false, false), new Cursor(other, false, false), null, null, null);
     }
 

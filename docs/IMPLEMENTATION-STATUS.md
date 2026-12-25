@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Ordered maps and sets of integers without boxed keys on the JVM (2026-12-25)
+
+A third of the memory and faster lookups in `BTreeMapI32`, `BTreeSetU64` and so on; small maps that change are slower. D-2026-12-25-09.
+
 ### Iterator chains on the JVM are up to 6 times as fast (2026-12-25)
 
 `fold`, `count` and `forEach` use inner iteration. Plain loops and native code stay much faster. D-2026-12-25-08.

@@ -2,9 +2,9 @@
 
 One Java class per element type: BTreeSet<i32> is BTreeSetI32. A BTreeSet shows nothing of its
 nodes: what Rust lets a caller see is the set of elements in their order, and the order is the
-element type's Ord (unsigned for the unsigned types). The Java class keeps the elements in a
-java.util.TreeSet ordered by that Ord; the boxed representation is a first form, to be replaced if
-measurement shows it matters. Functions that visit elements (retain) visit them in ascending
+element type's Ord (unsigned for the unsigned types). The Java class keeps the elements in an
+OrderedSet (dev.rjc.runtime.support.tree), a tree with primitive keys, and the map in an OrderedMap.
+Functions that visit elements (retain) visit them in ascending
 order, as Rust does.
 
 The tests share the collection machinery of tools/generators/generate_deque.py: each state is built by
@@ -37,9 +37,7 @@ RULES = {
     "clear": "set.clear();",
     "insert": "return set.add(value);",
     # Equal elements of a primitive type are the same value: the one replaced is the one given.
-    "replace": """boolean had = set.contains(value);
-        set.add(value);
-        return had ? Option.some(value) : Option.none();""",
+    "replace": """return !set.add(value) ? Option.some(value) : Option.none();""",
     "contains": "return set.contains(value);",
     "get": "return set.contains(value) ? Option.some(value) : Option.none();",
     "remove": "return set.remove(value);",
@@ -95,14 +93,14 @@ def key_bounds(t):
 
 
 def view(t, kind, store, head, tail, sub):
-    """The part of a TreeSet or TreeMap a range selects, with Rust's panics (btree/search.rs 108-121),
+    """The part of an OrderedSet or OrderedMap a range selects, with Rust's panics (btree/search.rs 108-121),
     which an empty tree does not reach (map.rs range: no root, no search)."""
     w = t.wrapper
-    return f"""    private java.util.{kind}<{w}{', V' if 'Map' in kind else ''}> view(Tuple2<Bound<{w}>, Bound<{w}>> range) {{
+    return f"""    private {kind}<{w}{', V' if 'Map' in kind else ''}>.Part view(Tuple2<Bound<{w}>, Bound<{w}>> range) {{
         {w} from = Bound.endpoint(range._0()), to = Bound.endpoint(range._1());
         boolean fromIncluded = range._0() instanceof Bound.Included, toIncluded = range._1() instanceof Bound.Included;
         // An empty tree has no root to search, and Rust checks the bounds only while searching.
-        if ({'set' if 'Set' in kind else 'map'}.isEmpty()) return {'set' if 'Set' in kind else 'map'};
+        if ({'set' if 'Set' in kind else 'map'}.isEmpty()) return {'set' if 'Set' in kind else 'map'}.whole();
         if (from != null && to != null) {{
             int order = {t.compare('from', 'to')};
             if (order == 0 && !fromIncluded && !toIncluded) throw new Panic("range start and end are equal and excluded in {store}");
@@ -111,9 +109,14 @@ def view(t, kind, store, head, tail, sub):
         }}
         if (from != null) return {tail};
         if (to != null) return {head};
-        return {'set' if 'Set' in kind else 'map'};
+        return {'set' if 'Set' in kind else 'map'}.whole();
     }}
 """
+
+
+def ordered(t):
+    """Whether the keys have the unsigned order, as a Java constant."""
+    return "false" if t.signed else "true"
 
 
 def body(t, name):
@@ -192,7 +195,7 @@ import dev.rjc.runtime.support.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
-import java.util.TreeSet;
+import dev.rjc.runtime.support.tree.OrderedSet;
 import java.util.function.Predicate;
 
 /**
@@ -205,9 +208,9 @@ import java.util.function.Predicate;
  */
 @Rust(value = "{SET}", instance = "BTreeSet<{t.rust}>", part = "BTreeSet<{t.rust}>")
 public final class {name}{walks.into_clause("BTreeSet", t)} {{
-    private TreeSet<{w}> set = new TreeSet<>((a, b) -> {t.compare('a', 'b')});
+    private OrderedSet<{w}> set = new OrderedSet<>({ordered(t)}, key -> ({t.carrier}) key);
 
-{view(t, "NavigableSet", "BTreeSet", "set.headSet(to, toIncluded)", "set.tailSet(from, fromIncluded)", "set.subSet(from, fromIncluded, to, toIncluded)")}
+{view(t, "OrderedSet", "BTreeSet", "set.headSet(to, toIncluded)", "set.tailSet(from, fromIncluded)", "set.subSet(from, fromIncluded, to, toIncluded)")}
 
     /** The elements in order as Rust's {{@code Debug}} prints the set. */
     @Override public String toString() {{
@@ -281,14 +284,16 @@ MAP_RULES = {
     "len": "return map.size();",
     "is_empty": "return map.isEmpty();",
     "clear": "map.clear();",
-    "insert": """boolean had = map.containsKey(key);
+    "insert": """int before = map.size();
         V old = map.put(key, value);
-        return had ? Option.some(old) : Option.none();""",
-    "get": "return map.containsKey(key) ? Option.some(map.get(key)) : Option.none();",
-    "get_key_value": "return map.containsKey(k) ? Option.some(new Tuple2<>(k, map.get(k))) : Option.none();",
+        return map.size() == before ? Option.some(old) : Option.none();""",
+    "get": "V held = map.get(key);\n        return held != null || map.containsKey(key) ? Option.some(held) : Option.none();",
+    "get_key_value": "return get(k).map(value -> new Tuple2<>(k, value));",
     "contains_key": "return map.containsKey(key);",
-    "remove": "return map.containsKey(key) ? Option.some(map.remove(key)) : Option.none();",
-    "remove_entry": "return map.containsKey(key) ? Option.some(new Tuple2<>(key, map.remove(key))) : Option.none();",
+    "remove": """int before = map.size();
+        V old = map.remove(key);
+        return map.size() == before ? Option.none() : Option.some(old);""",
+    "remove_entry": "return remove(key).map(value -> new Tuple2<>(key, value));",
     "first_key_value": "return pair(map.firstEntry());",
     "last_key_value": "return pair(map.lastEntry());",
     "pop_first": "return pair(map.pollFirstEntry());",
@@ -360,7 +365,7 @@ class MapMember(deque.Member):
 
     @staticmethod
     def body_of(t, name):
-        return MAP_RULES[name].replace("{B}", map_class_name(t))
+        return walks.pairs(MAP_RULES[name]).replace("{B}", map_class_name(t))
 
     @staticmethod
     def adapted(name):
@@ -408,7 +413,7 @@ import dev.rjc.runtime.support.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
-import java.util.TreeMap;
+import dev.rjc.runtime.support.tree.OrderedMap;
 import java.util.function.BiPredicate;
 
 /**
@@ -421,9 +426,9 @@ import java.util.function.BiPredicate;
  */
 @Rust(value = "{MAP}", instance = "BTreeMap<{t.rust}>", part = "BTreeMap<{t.rust}>")
 public final class {name}<V>{walks.into_clause("BTreeMap", t)} {{
-    private TreeMap<{w}, V> map = new TreeMap<>((a, b) -> {t.compare('a', 'b')});
+    private OrderedMap<{w}, V> map = new OrderedMap<>({ordered(t)}, key -> ({t.carrier}) key);
 
-{view(t, "NavigableMap", "BTreeMap", "map.headMap(to, toIncluded)", "map.tailMap(from, fromIncluded)", "map.subMap(from, fromIncluded, to, toIncluded)")}
+{view(t, "OrderedMap", "BTreeMap", "map.headMap(to, toIncluded)", "map.tailMap(from, fromIncluded)", "map.subMap(from, fromIncluded, to, toIncluded)")}
     private static <V> Tuple2<{w}, V> entry(java.util.Map.Entry<{w}, V> entry) {{
         return new Tuple2<>(entry.getKey(), entry.getValue());
     }}
@@ -438,9 +443,9 @@ public final class {name}<V>{walks.into_clause("BTreeMap", t)} {{
     }}
 
     /** The entries, which leave this map empty: what Rust moves out of a map it consumes. */
-    private TreeMap<{w}, V> take() {{
+    private OrderedMap<{w}, V> take() {{
         var taken = map;
-        map = new TreeMap<>(taken.comparator());
+        map = taken.fresh();
         return taken;
     }}
 

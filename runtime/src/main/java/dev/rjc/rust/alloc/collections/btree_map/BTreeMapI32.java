@@ -13,7 +13,7 @@ import dev.rjc.runtime.support.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
-import java.util.TreeMap;
+import dev.rjc.runtime.support.tree.OrderedMap;
 import java.util.function.BiPredicate;
 
 /**
@@ -26,13 +26,13 @@ import java.util.function.BiPredicate;
  */
 @Rust(value = {"alloc::collections::BTreeMap", "impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>", "impl core::clone::Clone for alloc::collections::BTreeMap<K, V, A>", "impl core::cmp::PartialEq for alloc::collections::BTreeMap<K, V, A>", "impl core::default::Default for alloc::collections::BTreeMap<K, V>", "impl core::cmp::Ord for alloc::collections::BTreeMap<K, V, A>", "impl core::cmp::PartialOrd for alloc::collections::BTreeMap<K, V, A>"}, instance = "BTreeMap<i32>", part = "BTreeMap<i32>")
 public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BTreeMapIntoIter<Integer, V>>, dev.rjc.runtime.support.RustEq<BTreeMapI32<V>>, dev.rjc.runtime.support.RustOrder<BTreeMapI32<V>> {
-    private TreeMap<Integer, V> map = new TreeMap<>((a, b) -> Long.compare((long) a, (long) b));
+    private OrderedMap<Integer, V> map = new OrderedMap<>(false, key -> (int) key);
 
-    private java.util.NavigableMap<Integer, V> view(Tuple2<Bound<Integer>, Bound<Integer>> range) {
+    private OrderedMap<Integer, V>.Part view(Tuple2<Bound<Integer>, Bound<Integer>> range) {
         Integer from = Bound.endpoint(range._0()), to = Bound.endpoint(range._1());
         boolean fromIncluded = range._0() instanceof Bound.Included, toIncluded = range._1() instanceof Bound.Included;
         // An empty tree has no root to search, and Rust checks the bounds only while searching.
-        if (map.isEmpty()) return map;
+        if (map.isEmpty()) return map.whole();
         if (from != null && to != null) {
             int order = Long.compare((long) from, (long) to);
             if (order == 0 && !fromIncluded && !toIncluded) throw new Panic("range start and end are equal and excluded in BTreeMap");
@@ -41,7 +41,7 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
         }
         if (from != null) return map.tailMap(from, fromIncluded);
         if (to != null) return map.headMap(to, toIncluded);
-        return map;
+        return map.whole();
     }
 
     private static <V> Tuple2<Integer, V> entry(java.util.Map.Entry<Integer, V> entry) {
@@ -58,9 +58,9 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
     }
 
     /** The entries, which leave this map empty: what Rust moves out of a map it consumes. */
-    private TreeMap<Integer, V> take() {
+    private OrderedMap<Integer, V> take() {
         var taken = map;
-        map = new TreeMap<>(taken.comparator());
+        map = taken.fresh();
         return taken;
     }
 
@@ -117,9 +117,9 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
      */
     @Rust(value = "#insert", part = "BTreeMap<i32>")
     public Option<V> insert(int key, V value) {
-        boolean had = map.containsKey(key);
+        int before = map.size();
         V old = map.put(key, value);
-        return had ? Option.some(old) : Option.none();
+        return map.size() == before ? Option.some(old) : Option.none();
     }
 
     /**
@@ -127,7 +127,8 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
      */
     @Rust(value = "#get", part = "BTreeMap<i32>", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<V> get(int key) {
-        return map.containsKey(key) ? Option.some(map.get(key)) : Option.none();
+        V held = map.get(key);
+        return held != null || map.containsKey(key) ? Option.some(held) : Option.none();
     }
 
     /**
@@ -136,7 +137,7 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
      */
     @Rust(value = "#get_key_value", part = "BTreeMap<i32>", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<Tuple2<Integer, V>> getKeyValue(int k) {
-        return map.containsKey(k) ? Option.some(new Tuple2<>(k, map.get(k))) : Option.none();
+        return get(k).map(value -> new Tuple2<>(k, value));
     }
 
     /**
@@ -152,7 +153,9 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
      */
     @Rust(value = "#remove", part = "BTreeMap<i32>", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<V> remove(int key) {
-        return map.containsKey(key) ? Option.some(map.remove(key)) : Option.none();
+        int before = map.size();
+        V old = map.remove(key);
+        return map.size() == before ? Option.none() : Option.some(old);
     }
 
     /**
@@ -161,7 +164,7 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
      */
     @Rust(value = "#remove_entry", part = "BTreeMap<i32>", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<Tuple2<Integer, V>> removeEntry(int key) {
-        return map.containsKey(key) ? Option.some(new Tuple2<>(key, map.remove(key))) : Option.none();
+        return remove(key).map(value -> new Tuple2<>(key, value));
     }
 
     /**
@@ -310,7 +313,7 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
      */
     @Rust(value = "#iter", part = "BTreeMap<i32>")
     public BTreeMapIter<Integer, V> iter() {
-        return new BTreeMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), BTreeMapI32::entry), Ends.mapped(map.descendingMap().entrySet().iterator(), BTreeMapI32::entry), map.size()));
+        return new BTreeMapIter<>(Ends.counted(map.pairs(Tuple2::new), map.descendingMap().pairs(Tuple2::new), map.size()));
     }
 
     /**
@@ -356,7 +359,7 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
     @Rust(value = "#range", part = "BTreeMap<i32>", adapted = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one")
     public <T extends Comparable<? super T>> BTreeMapRange<Integer, V> range(Tuple2<Bound<Integer>, Bound<Integer>> range) {
         var view = view(range);
-        return new BTreeMapRange<>(Ends.meeting(Ends.mapped(view.entrySet().iterator(), BTreeMapI32::entry), Ends.mapped(view.descendingMap().entrySet().iterator(), BTreeMapI32::entry)));
+        return new BTreeMapRange<>(Ends.meeting(view.pairs(Tuple2::new), view.descendingMap().pairs(Tuple2::new)));
     }
 
     /**
@@ -365,8 +368,8 @@ public final class BTreeMapI32<V> implements IntoIterator<Tuple2<Integer, V>, BT
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "BTreeMap<i32>", adapted = "Rust moves the collection into the iterator; here it is left empty")
     @Override public BTreeMapIntoIter<Integer, V> intoIter() {
         var taken = take();
-        return new BTreeMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), BTreeMapI32::entry),
-            Ends.mapped(taken.descendingMap().entrySet().iterator(), BTreeMapI32::entry), taken.size()));
+        return new BTreeMapIntoIter<>(Ends.counted(taken.pairs(Tuple2::new),
+            taken.descendingMap().pairs(Tuple2::new), taken.size()));
     }
 
     /**

@@ -12,7 +12,7 @@ import dev.rjc.runtime.support.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
-import java.util.TreeSet;
+import dev.rjc.runtime.support.tree.OrderedSet;
 import java.util.function.Predicate;
 
 /**
@@ -25,13 +25,13 @@ import java.util.function.Predicate;
  */
 @Rust(value = {"alloc::collections::BTreeSet", "impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>", "impl core::clone::Clone for alloc::collections::BTreeSet<T, A>", "impl core::cmp::PartialEq for alloc::collections::BTreeSet<T, A>", "impl core::default::Default for alloc::collections::BTreeSet<T>", "impl core::cmp::Ord for alloc::collections::BTreeSet<T, A>", "impl core::cmp::PartialOrd for alloc::collections::BTreeSet<T, A>"}, instance = "BTreeSet<i32>", part = "BTreeSet<i32>")
 public final class BTreeSetI32 implements IntoIterator<Integer, BTreeSetIntoIter<Integer>>, dev.rjc.runtime.support.RustEq<BTreeSetI32>, dev.rjc.runtime.support.RustOrder<BTreeSetI32> {
-    private TreeSet<Integer> set = new TreeSet<>((a, b) -> Long.compare((long) a, (long) b));
+    private OrderedSet<Integer> set = new OrderedSet<>(false, key -> (int) key);
 
-    private java.util.NavigableSet<Integer> view(Tuple2<Bound<Integer>, Bound<Integer>> range) {
+    private OrderedSet<Integer>.Part view(Tuple2<Bound<Integer>, Bound<Integer>> range) {
         Integer from = Bound.endpoint(range._0()), to = Bound.endpoint(range._1());
         boolean fromIncluded = range._0() instanceof Bound.Included, toIncluded = range._1() instanceof Bound.Included;
         // An empty tree has no root to search, and Rust checks the bounds only while searching.
-        if (set.isEmpty()) return set;
+        if (set.isEmpty()) return set.whole();
         if (from != null && to != null) {
             int order = Long.compare((long) from, (long) to);
             if (order == 0 && !fromIncluded && !toIncluded) throw new Panic("range start and end are equal and excluded in BTreeSet");
@@ -40,7 +40,7 @@ public final class BTreeSetI32 implements IntoIterator<Integer, BTreeSetIntoIter
         }
         if (from != null) return set.tailSet(from, fromIncluded);
         if (to != null) return set.headSet(to, toIncluded);
-        return set;
+        return set.whole();
     }
 
 
@@ -100,9 +100,7 @@ public final class BTreeSetI32 implements IntoIterator<Integer, BTreeSetIntoIter
      */
     @Rust(value = "#replace", part = "BTreeSet<i32>")
     public Option<Integer> replace(int value) {
-        boolean had = set.contains(value);
-        set.add(value);
-        return had ? Option.some(value) : Option.none();
+        return !set.add(value) ? Option.some(value) : Option.none();
     }
 
     /**
@@ -301,7 +299,7 @@ public final class BTreeSetI32 implements IntoIterator<Integer, BTreeSetIntoIter
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "BTreeSet<i32>", adapted = "Rust moves the collection into the iterator; here it is left empty")
     @Override public BTreeSetIntoIter<Integer> intoIter() {
         var taken = set;
-        set = new TreeSet<>(taken.comparator());
+        set = taken.fresh();
         return new BTreeSetIntoIter<>(Ends.counted(taken.iterator(), taken.descendingIterator(), taken.size()));
     }
 

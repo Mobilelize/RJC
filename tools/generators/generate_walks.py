@@ -18,9 +18,9 @@ BTreeSet and BTreeMap panics as search_tree_for_bifurcation (btree/search.rs 108
 Called by tools/generate_families.py and the collection generators; no command line of its own.
 """
 
+import re
 from dataclasses import dataclass
 
-import re
 import generate_families as families
 import generate_iter
 
@@ -174,7 +174,7 @@ INTO_BODIES = {
         length = 0;
         return new BinaryHeapIntoIter<>(Ends.indexed(index -> items[index], 0, count));""",
     "BTreeSet": """var taken = set;
-        set = new TreeSet<>(taken.comparator());
+        set = taken.fresh();
         return new BTreeSetIntoIter<>(Ends.counted(taken.iterator(), taken.descendingIterator(), taken.size()));""",
     "BTreeMap": """var taken = take();
         return new BTreeMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), {X}::entry),
@@ -192,6 +192,11 @@ INTO_BODIES = {
         length = 0;
         return new LinkedListIntoIter<>(Ends.counted(Ends.mapped(forward(first), node -> node.value), Ends.mapped(backward(last), node -> node.value), count));""",
 }
+
+
+def pairs(body):
+    """A rule for an OrderedMap: its iterators make the pairs of key and value themselves, without an entry object before."""
+    return re.sub(r"Ends\.mapped\((\w+(?:\.descendingMap\(\))?)\.entrySet\(\)\.iterator\(\), \{[BX]\}::entry\)", r"\1.pairs(Tuple2::new)", body)
 
 
 def into_clause(short, t):
@@ -215,7 +220,8 @@ class IntoIterMember:
     def java(self):
         t, walk = self.t, self.walk
         own = f"{walk.java}<{t.wrapper}, V>" if walk.keyed else f"{walk.java}<{t.wrapper}>"
-        body = INTO_BODIES[self.short].replace("{C}", t.carrier).replace("{X}", self.member_class.class_of(t))
+        rule = INTO_BODIES[self.short]
+        body = (pairs(rule) if self.short == "BTreeMap" else rule).replace("{C}", t.carrier).replace("{X}", self.member_class.class_of(t))
         return (f"    /**\n     * {{@code {INTO}}} for {{@code {self.short}<{t.rust}>}}: the iterator that owns the elements.\n     */\n"
                 f'    @Rust(value = "{INTO}", part = "{self.short}<{t.rust}>", adapted = "Rust moves the collection into the iterator; here it is left empty")\n'
                 f"    @Override public {own} intoIter() {{\n        {body}\n    }}\n")

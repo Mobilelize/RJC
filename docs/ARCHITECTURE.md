@@ -333,6 +333,18 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-09 — Ordered maps and sets of integers have primitive keys on the JVM
+
+`BTreeMapI32`, `BTreeSetU8` and so on had a `java.util.TreeMap` or `TreeSet` inside: two objects of 56 bytes for each key, and `get` and `insert` searched twice.
+
+- **`KeyTree`** (`runtime/support/tree`): a B+ tree with up to 32 keys in a node, all integer types in `long[]`, leaves linked. For an unsigned type the highest bit is turned, which gives its order.
+  A full node is divided on the way down; ascending keys fill the leaves. A leaf with under 8 keys is joined with the one beside it where both fit.
+- **`OrderedMap` and `OrderedSet`** have the methods of `TreeMap` and `TreeSet` that the generated bodies use, so `BTreeMap<K, V>` keeps the same rules (`MAP_RULES`) over `TreeMap`; it searches once now too.
+- **Entries** stay with their key when the tree moves it, and keep the last value when it is removed. An iterator finds its place again after a removal.
+- **Checked:** `OrderedTreeTest` against `java.util.TreeMap` with 600 random maps, parts, removals on the way and the tree's own rules; 250,000 keys in and out in three orders; the cases computed by rustc.
+- **Measured:** "Ordered maps and sets of integers" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md). Small maps that change got slower; kept for memory, `get` and large maps.
+- **Left:** boxed values; an iterator without a boxed key.
+
 ### D-2026-12-25-08 — Iterators push their items on the JVM
 
 The rest of S19: "Iterator chains on the JVM" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md).
@@ -392,7 +404,7 @@ The classes `HashMapI32`, `HashSetU8` and so on had a `java.util.HashMap` inside
 - **Also:** `HashMap<K, V>` looks once in `get` and `insert`; it keeps `java.util.HashMap`.
 - **Checked:** `IntegerTableTest` against `java.util` with 1,500 random maps; the cases computed by rustc.
 - **Measured:** "Maps and sets of integers" in [BENCHMARK-RESULTS](BENCHMARK-RESULTS.md), with what got slower.
-- **Left:** boxed values, `BTreeMapI32` and its family (`TreeMap` inside), an iterator without a boxed key.
+- **Left:** boxed values, an iterator without a boxed key. `BTreeMapI32` and its family: D-2026-12-25-09.
 
 ### D-2026-12-25-03 — `Option.none()` stays a new object; formatting makes none
 

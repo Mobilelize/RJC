@@ -130,9 +130,9 @@ public final class BTreeMap<K, V> implements IntoIterator<Tuple2<K, V>, BTreeMap
     @Rust(value = "alloc::collections::BTreeMap::insert")
     public Option<V> insert(K key, V value) {
         Objects.requireNonNull(key);
-        boolean had = map.containsKey(key);
+        int before = map.size();
         V old = map.put(key, value);
-        return had ? Option.some(old) : Option.none();
+        return map.size() == before ? Option.some(old) : Option.none();
     }
 
     /**
@@ -289,7 +289,8 @@ public final class BTreeMap<K, V> implements IntoIterator<Tuple2<K, V>, BTreeMap
      */
     @Rust(value = "alloc::collections::BTreeMap::get", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<V> get(K key) {
-        return map.containsKey(key) ? Option.some(map.get(key)) : Option.none();
+        V held = map.get(key);
+        return held != null || map.containsKey(key) ? Option.some(held) : Option.none();
     }
 
     /**
@@ -307,7 +308,9 @@ public final class BTreeMap<K, V> implements IntoIterator<Tuple2<K, V>, BTreeMap
      */
     @Rust(value = "alloc::collections::BTreeMap::remove", adapted = "Rust takes any borrowed form Q of the key; here the key type itself")
     public Option<V> remove(K key) {
-        return map.containsKey(key) ? Option.some(map.remove(key)) : Option.none();
+        int before = map.size();
+        V old = map.remove(key);
+        return map.size() == before ? Option.none() : Option.some(old);
     }
 
     /**
