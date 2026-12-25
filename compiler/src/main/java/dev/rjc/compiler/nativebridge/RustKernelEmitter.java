@@ -1393,7 +1393,7 @@ public final class RustKernelEmitter {
          */
         private Type helperType(TypeMirror mirror, boolean parameter) {
             // An array that a helper makes and returns: the Vec moves to the caller.
-            if (!parameter && mirror instanceof ArrayType array && !columnar(array.getComponentType()) && inlineType(array.getComponentType()) instanceof Type element) {
+            if (!parameter && mirror instanceof ArrayType array && elementType(array.getComponentType()) instanceof Type element) {
                 return new OwnedArray(element);
             }
             var shared = sharedElements(mirror);
@@ -1719,6 +1719,56 @@ public final class RustKernelEmitter {
             }
         }
 
+        /**
+         * An array field is null in Java until it is assigned, and an empty Vec in Rust. So each constructor assigns every
+         * array field in a statement of its own, and before that it neither reads the field nor calls a method of the object,
+         * nor returns.
+         */
+        private void requireArraysFirst(ClassTree type, Set<Element> arrays) {
+            if (arrays.isEmpty()) return;
+            int constructors = 0;
+            for (var member : type.getMembers()) {
+                if (!(member instanceof MethodTree constructor) || constructor.getReturnType() != null || constructor.getBody() == null) continue;
+                constructors++;
+                var missing = new java.util.LinkedHashSet<>(arrays);
+                for (var statement : constructor.getBody().getStatements()) {
+                    if (missing.isEmpty()) break;
+                    if (statement instanceof ExpressionStatementTree call && call.getExpression() instanceof MethodInvocationTree invocation
+                            && invocation.getMethodSelect().toString().equals("super")) continue;
+                    var assignment = statement instanceof ExpressionStatementTree operation && operation.getExpression() instanceof AssignmentTree given
+                            && missing.contains(element(given.getVariable())) ? given : null;
+                    Tree code = assignment == null ? statement : assignment.getExpression();
+                    boolean[] early = {JavaScalarControlFlow.ownCall(code, this::element)};
+                    new com.sun.source.util.TreeScanner<Void, Void>() {
+                        @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
+                            early[0] |= missing.contains(element(name));
+                            return null;
+                        }
+
+                        @Override public Void visitMemberSelect(MemberSelectTree select, Void ignored) {
+                            early[0] |= missing.contains(element(select));
+                            return super.visitMemberSelect(select, ignored);
+                        }
+
+                        @Override public Void visitReturn(ReturnTree exit, Void ignored) {
+                            early[0] = true;
+                            return null;
+                        }
+                    }.scan(code, null);
+                    if (early[0]) throw arraysFirst(statement, missing);
+                    if (assignment != null) missing.remove(element(assignment.getVariable()));
+                }
+                if (!missing.isEmpty()) throw arraysFirst(constructor, missing);
+            }
+            if (constructors == 0) throw arraysFirst(type, arrays);
+        }
+
+        private UnsupportedJava arraysFirst(Tree at, Set<Element> missing) {
+            return unsupported(at, "the constructor of a native object gives every array field its array in a statement of its own ("
+                    + missing.stream().map(field -> field.getSimpleName().toString()).collect(Collectors.joining(", "))
+                    + "), before it reads the field, calls a method of the object or returns: until then Java has null there");
+        }
+
         void declareObject(ClassTree type, List<SourceEdit> edits) {
             String struct = objects.get(element(type)).struct();
             var members = objects.get(element(type)).members();
@@ -1726,18 +1776,23 @@ public final class RustKernelEmitter {
             members.put(element(type), new Local("this", objectReference(element(type))));
             int count = 0;
             var positions = trees.getSourcePositions();
+            var arrays = new java.util.LinkedHashSet<Element>();
             for (var member : type.getMembers()) {
                 if (!(member instanceof VariableTree declaration)) continue;
                 var symbol = (VariableElement) element(declaration);
                 // A record of plain values is a struct field, as in Rust.
                 Type value = recordResult(symbol.asType()) != null ? recordResult(symbol.asType()) : valueType(symbol.asType());
-                boolean stored = value instanceof Primitive || value instanceof ValueRecord
+                if (symbol.asType() instanceof ArrayType array && elementType(array.getComponentType()) instanceof Type element) {
+                    value = new OwnedArray(element);
+                    arrays.add(symbol);
+                }
+                boolean stored = value instanceof Primitive || value instanceof ValueRecord || value instanceof OwnedArray
                         || value instanceof RustValue rust && rust.access() != RustValue.Access.REBORROW && !rust.rust().startsWith("&");
                 if (!symbol.getModifiers().contains(Modifier.PRIVATE) || symbol.getModifiers().contains(Modifier.STATIC)
                         || !Set.of(Modifier.PRIVATE, Modifier.FINAL).containsAll(symbol.getModifiers())
                         || declaration.getInitializer() != null || !declaration.getModifiers().getAnnotations().isEmpty() || !stored) {
                     throw unsupported(declaration, "a field of a native object is private, not static, has no initializer, "
-                            + "and holds a primitive, a record of plain values, a Rust library value that owns its data (such as VecF64) or a native object");
+                            + "and holds a primitive, a record of plain values, an array of these or of such arrays, a Rust library value that owns its data (such as VecF64) or a native object");
                 }
                 if (value instanceof RustValue unmade && unmade.inferred()) {
                     throw unsupported(declaration, "a field of a native object holds a value before the constructor runs, and a "
@@ -1747,6 +1802,7 @@ public final class RustKernelEmitter {
                 edits.add(new SourceEdit(Math.toIntExact(positions.getStartPosition(unit, declaration)),
                         Math.toIntExact(positions.getEndPosition(unit, declaration)), ""));
             }
+            requireArraysFirst(type, arrays);
             String source;
             try {
                 source = unit.getSourceFile().getCharContent(false).toString();
@@ -2208,6 +2264,7 @@ public final class RustKernelEmitter {
         /** {@code T[] name = new T[length]}, where the length is a parameter: the array of an owned-array entry. */
         private boolean sizedBy(VariableTree local, Element length) {
             return local.getInitializer() instanceof NewArrayTree creation && creation.getDimensions().size() == 1
+                    && !(((ArrayType) element(local).asType()).getComponentType() instanceof ArrayType)
                     && reference(creation.getDimensions().getFirst(), length);
         }
 
@@ -2250,7 +2307,7 @@ public final class RustKernelEmitter {
             for (int index = 0; index < method.getParameters().size(); index++) {
                 var type = method.getParameters().get(index).asType();
                 if (type instanceof ArrayType array) {
-                    var component = inlineType(array.getComponentType());
+                    var component = array.getComponentType() instanceof ArrayType ? elementType(array.getComponentType()) : inlineType(array.getComponentType());
                     if (component == null || parameter != null) return null;
                     parameter = new ArrayParameter(index, component);
                 } else if (Primitive.from(type.getKind()) == null) {
@@ -2262,6 +2319,12 @@ public final class RustKernelEmitter {
 
         private static boolean copiedArrayEntry(Kernel kernel, boolean packaged) {
             return signature(kernel.symbol()) == NativeSignature.READ_ONLY_INTS && (!packaged || kernel.entry());
+        }
+
+        /** The element of an array: a value, or for an array of arrays the row, a Vec. Null for another type. */
+        private Type elementType(TypeMirror mirror) {
+            if (mirror instanceof ArrayType row) return elementType(row.getComponentType()) instanceof Type element ? new OwnedArray(element) : null;
+            return columnar(mirror) ? null : inlineType(mirror);
         }
 
         private Type inlineType(TypeMirror mirror) {
@@ -2311,7 +2374,7 @@ public final class RustKernelEmitter {
                 }
             }
             var array = arrayParameter(symbol);
-            if (array != null && packaged && !exported && parameters.size() == 1 && signature == null
+            if (array != null && !(array.element() instanceof OwnedArray) && packaged && !exported && parameters.size() == 1 && signature == null
                     && symbol.getReturnType().getKind() == TypeKind.INT) {
                 try {
                     return new Kernel(this, method, symbol, false,
@@ -2361,7 +2424,8 @@ public final class RustKernelEmitter {
             boolean owned = resultType != RustRegionSource.TEXT_RESULT && resultType instanceof RustValue given && given.owned()     // a value given away: the other lowering moves it
                     || resultType instanceof OwnedArray;
             if (!owned && statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
-                    .allMatch(statement -> statement instanceof VariableTree local && local.getInitializer() != null)) {
+                    .allMatch(statement -> statement instanceof VariableTree local && local.getInitializer() != null
+                            && !(element(local).asType() instanceof ArrayType && !(local.getInitializer() instanceof NewArrayTree || local.getInitializer() instanceof MethodInvocationTree)))) {
                 var locals = lowerLocals(statements, names, callees);
                 var value = scalar(ret.getExpression(), names, callees);
                 var result = resultType instanceof Primitive primitive ? PrimitiveSemantics.convert(value, primitive)
@@ -2942,7 +3006,7 @@ public final class RustKernelEmitter {
                 if (freshArray(select.getExpression(), names, callees) instanceof Expr made) {
                     return new StaticCall("__rjc_length", new Signature(Primitive.I32, List.of(made.type())), List.of(made), false, StaticCall.Moves.ALL);
                 }
-                return new ArrayLength(stableStorage(select.getExpression(), names));
+                return new ArrayLength(arrayPlace(select.getExpression(), names, callees));
             }
             if (expression instanceof LiteralTree literal) {
                 return new Constant(primitive, literal.getValue());
@@ -2990,8 +3054,10 @@ public final class RustKernelEmitter {
                     var argument = call.getArguments().get(index);
                     Expr value;
                     if (array != null && index == array.index()) {
-                        var local = argument instanceof IdentifierTree ? names.get(element(argument)) : null;
-                        if (local != null && (local.type() instanceof Slice || local.type() instanceof OwnedArray)) {
+                        var local = argument instanceof IdentifierTree || JavaScalarControlFlow.thisField(argument) ? names.get(element(argument)) : null;
+                        if (local == null && argument instanceof ArrayAccessTree && scalar(argument, names, callees) instanceof Borrow row) {
+                            value = row;
+                        } else if (local != null && (local.type() instanceof Slice || local.type() instanceof OwnedArray)) {
                             var read = new Read(local);
                             value = local.type() instanceof OwnedArray ? new Borrow(read) : read;
                         } else if (local == null && array.element() instanceof Primitive element) {
@@ -3044,6 +3110,24 @@ public final class RustKernelEmitter {
         private Expr arrayValue(ExpressionTree expression, ArrayType type, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             var element = Primitive.from(type.getComponentType().getKind());
             var record = record(type.getComponentType());
+            if (expression instanceof ArrayAccessTree access) {
+                // A row: lent to the call, the loop or the local that uses it.
+                return new Borrow(new Read(indexedPlace(access, names, callees)));
+            }
+            if (elementType(type.getComponentType()) != null && expression instanceof MethodInvocationTree call
+                    && call.getMethodSelect() instanceof MemberSelectTree select && select.getIdentifier().contentEquals("clone")
+                    && typeOf(select.getExpression()) instanceof ArrayType) {
+                var place = arrayPlace(select.getExpression(), names, callees);
+                var owned = place.type() instanceof OwnedArray array ? array : new OwnedArray(((Slice) place.type()).element());
+                if (owned.element() instanceof OwnedArray) {
+                    throw unsupported(call, "clone() of an array of arrays gives the rows a second name: clone each row");
+                }
+                // [T; N] is Copy: passing it by value copies the elements.
+                if (owned.fixed()) return new StaticCall("core::convert::identity", new Signature(owned, List.of(owned)), List.of(new Read(place)));
+                var lent = place.type() instanceof Slice ? new Read(place) : new Borrow(new Read(place));
+                return new StaticCall("__rjc_clone_array", new Signature(owned, List.of(lent.type())), List.of(lent), true);
+            }
+            if (type.getComponentType() instanceof ArrayType rows && elementType(rows) instanceof Type row) return arrayOfArrays(expression, rows, (OwnedArray) row, names, callees);
             if (element == null && record != null && !columnar(type.getComponentType())) return recordArray(expression, record, names, callees);
             if (element == null) throw unsupported(expression, "a native array has primitive elements or records");
             if (expression instanceof NewArrayTree creation) {
@@ -3052,8 +3136,6 @@ public final class RustKernelEmitter {
                 if (creation.getInitializers() != null) {
                     for (var value : creation.getInitializers()) values.add(PrimitiveSemantics.convert(scalar(value, names, callees), element));
                     length = values.size();
-                } else if (creation.getDimensions().size() != 1) {
-                    throw unsupported(creation, "native code has arrays of one dimension: an array of arrays has no native form yet");
                 } else if (scalar(creation.getDimensions().getFirst(), names, callees) instanceof Constant fixed
                         && fixed.value() instanceof Number count && count.intValue() >= 0
                         && (long) count.intValue() * element.bytes <= OwnedArray.MAX_FIXED_BYTES) {
@@ -3066,15 +3148,6 @@ public final class RustKernelEmitter {
                 return arrayOf(creation, element, length, values);
             }
             if (expression instanceof MethodInvocationTree call) {
-                if (call.getMethodSelect() instanceof MemberSelectTree select && select.getIdentifier().contentEquals("clone")
-                        && typeOf(select.getExpression()) instanceof ArrayType) {
-                    var local = stableStorage(select.getExpression(), names);
-                    if (!(local.type() instanceof OwnedArray owned) || !owned.fixed()) {
-                        throw unsupported(call, "native code clones only an array with a constant length");
-                    }
-                    // [T; N] is Copy: passing it by value copies the elements.
-                    return new StaticCall("core::convert::identity", new Signature(owned, List.of(owned)), List.of(new Read(local)));
-                }
                 var made = rustLibrary(expression, names, callees);
                 if (made != null) return made;
                 // A native helper that makes an array gives it away: the caller's local is its only name.
@@ -3083,6 +3156,35 @@ public final class RustKernelEmitter {
             }
             throw unsupported(expression, "an array has one local in native code: read and write its elements, or pass it to a method, "
                     + "but do not copy the reference or choose between arrays; clone() copies the elements");
+        }
+
+        /**
+         * An array of arrays, a Vec of Vecs: {@code new int[r][c]}, {@code {{1, 2}, {3}}}, or {@code new int[n][]} that the
+         * next statement fills. Java's rows are references: here each row is a new array that only its place in the array
+         * names, so two rows are never the same one.
+         */
+        private Expr arrayOfArrays(ExpressionTree expression, ArrayType rows, OwnedArray row, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (expression instanceof NewArrayTree creation && creation.getInitializers() != null) {
+                var values = new ArrayList<Expr>();
+                for (var value : creation.getInitializers()) {
+                    var made = JavaScalarControlFlow.vector(arrayValue(value, rows, names, callees), row);
+                    if (!made.type().equals(row)) throw unsupported(value, "a row of an array of arrays is a new array, not another name for one: clone() copies it");
+                    values.add(made);
+                }
+                return new StaticCall("vec!", new Signature(new OwnedArray(row), values.stream().map(Expr::type).toList()), values, false, StaticCall.Moves.ALL);
+            }
+            if (expression instanceof NewArrayTree creation && creation.getDimensions().size() == 1) {
+                requireFilled(creation);
+                return newArray(PrimitiveSemantics.convert(scalar(creation.getDimensions().getFirst(), names, callees), Primitive.I32), row);
+            }
+            if (expression instanceof NewArrayTree creation && creation.getDimensions().size() == 2 && row.element() instanceof Primitive element) {
+                var sizes = creation.getDimensions().stream().map(size -> PrimitiveSemantics.convert(scalar(size, names, callees), Primitive.I32)).toList();
+                return new StaticCall("__rjc_new_rows", new Signature(new OwnedArray(row), List.of(Primitive.I32, Primitive.I32, element)),
+                        List.of(sizes.get(0), sizes.get(1), zero(element)), true);
+            }
+            if (expression instanceof MethodInvocationTree && helperCall(expression, names, callees) instanceof Expr made) return made;
+            throw unsupported(expression, "an array of arrays is made with new int[r][c], with {{...}, {...}}, or with new int[n][] whose rows the next statement makes"
+                    + " (records: the last two), and has one name in native code");
         }
 
         /** {@code new T[size]}, a Vec of zeros: Java's checks of the length and the memory happen first. */
@@ -3105,6 +3207,8 @@ public final class RustKernelEmitter {
                     case F64 -> 0d;
                 });
                 case ValueRecord record -> new Construct(record, record.fields().stream().map(Lowering::zero).toList());
+                // A row that the fill replaces before anything reads it.
+                case OwnedArray row -> new StaticCall("Vec::new", new Signature(row, List.of()), List.of());
                 default -> throw new InvalidIr("only primitives and records have a zero");
             };
         }
@@ -3139,7 +3243,7 @@ public final class RustKernelEmitter {
          * index is written once. A fault in the value leaves the native call: no code sees the array half filled.
          */
         private void requireFilled(NewArrayTree creation) {
-            final String needed = "an array of records starts with null elements in Java, which native records do not have: "
+            final String needed = "an array of records or of arrays starts with null elements in Java, which native code does not have: "
                     + "declare it as P[] all = new P[n]; and write every element in the next statement, "
                     + "for (int i = 0; i < n; i++) all[i] = ...; with a value that does not read the array";
             var path = TreePaths.of(unit, creation);
@@ -3221,9 +3325,10 @@ public final class RustKernelEmitter {
         private Expr arraySlice(ExpressionTree argument, Primitive element, Type slice, Map<Element, Local> names,
                                 Collection<ExecutableElement> callees) {
             while (argument instanceof ParenthesizedTree grouped) argument = grouped.getExpression();
-            var local = argument instanceof IdentifierTree ? names.get(element(argument)) : null;
+            var local = argument instanceof IdentifierTree || JavaScalarControlFlow.thisField(argument) ? names.get(element(argument)) : null;
             if (local != null && local.type().equals(slice)) return new Read(local);
             Expr array = local != null && (local.type() instanceof OwnedArray || local.type() instanceof Slice) ? new Read(local) : scalar(argument, names, callees);
+            if (array instanceof Borrow row) array = row.array();
             try {
                 return new Borrow(array, slice);
             } catch (InvalidIr invalid) {
@@ -3542,10 +3647,8 @@ public final class RustKernelEmitter {
             if (record(mirror) != null && !columnar(mirror)) return record(mirror).layout();
             if (mirror instanceof ArrayType array) {
                 var element = Primitive.from(array.getComponentType().getKind());
-                // An array of records is a Vec of them.
-                if (element == null && record(array.getComponentType()) != null && !columnar(array.getComponentType())) {
-                    return new OwnedArray(record(array.getComponentType()).layout());
-                }
+                // An array of records or of arrays is a Vec of them.
+                if (element == null && elementType(array.getComponentType()) instanceof Type inner) return new OwnedArray(inner);
                 return element == null ? valueType(mirror) : new OwnedArray(element, true);
             }
             return mirror.getKind().isPrimitive() || valueType(mirror) instanceof RustValue ? valueType(mirror) : null;
@@ -4176,15 +4279,28 @@ public final class RustKernelEmitter {
 
         private Place indexedPlace(ArrayAccessTree access, Map<Element, Local> names,
                                    Collection<ExecutableElement> callees) {
-            var array = stableStorage(access.getExpression(), names);
+            var array = arrayPlace(access.getExpression(), names, callees);
+            if (RustRegionSource.member(array.base())) {
+                Tree field = access.getExpression();
+                while (field instanceof ArrayAccessTree || field instanceof ParenthesizedTree) {
+                    field = field instanceof ArrayAccessTree inner ? inner.getExpression() : ((ParenthesizedTree) field).getExpression();
+                }
+                JavaScalarControlFlow.requireSameArray(array.base(), element(field), access.getIndex(), this::element, this::unsupported);
+            }
             var index = PrimitiveSemantics.convert(scalar(access.getIndex(), names, callees), Primitive.I32);
-            return new Place(array).project(new Index(index));
+            return array.project(new Index(index));
+        }
+
+        /** The place of an array: a variable that holds it, or a row of an array of arrays. */
+        private Place arrayPlace(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+            return expression instanceof ArrayAccessTree access ? indexedPlace(access, names, callees) : new Place(stableStorage(expression, names));
         }
 
         private Local stableStorage(ExpressionTree expression, Map<Element, Local> names) {
             if (expression instanceof ParenthesizedTree grouped) return stableStorage(grouped.getExpression(), names);
             var local = names.get(element(expression));
-            if (!(expression instanceof IdentifierTree) || local == null
+            if (!(expression instanceof IdentifierTree || JavaScalarControlFlow.thisField(expression)) || local == null
                     || !(local.type() instanceof OwnedArray || local.type() instanceof Slice slice && slice.stableStorage())) {
                 throw unsupported(expression, "array access requires fresh owned storage or a verified stable borrow: a local or a parameter that holds the array");
             }

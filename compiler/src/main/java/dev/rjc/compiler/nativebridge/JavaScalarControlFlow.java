@@ -61,6 +61,8 @@ final class JavaScalarControlFlow {
     private final List<Local> locals = new ArrayList<>();
     /** Locals that a nested Java block declares: the Rust block declares them, not the function. */
     private final Set<Local> scoped = new HashSet<>();
+    /** The variables of for-each loops: over an array of arrays, one is another name for a row. */
+    private final Set<Element> rows = new HashSet<>();
     private final List<Target> targets = new ArrayList<>();
     private final Function<Tree, Element> element;
     private final BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar;
@@ -136,11 +138,26 @@ final class JavaScalarControlFlow {
                 return scan(lambda.getBody(), ignored);
             }
 
+            @Override public Void visitEnhancedForLoop(EnhancedForLoopTree repeat, Void ignored) {
+                rows.add(element.apply(repeat.getVariable()));
+                return super.visitEnhancedForLoop(repeat, ignored);
+            }
+
             @Override public Void visitVariable(VariableTree declaration, Void ignored) {
                 var symbol = element.apply(declaration);
                 // A second name for a shared array: see the declaration statement.
                 if (RustKernelEmitter.sharedArray(symbol.asType())) return null;
                 var type = localType.apply(symbol.asType());
+                ExpressionTree given = declaration.getInitializer();
+                while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
+                if (type instanceof OwnedArray array && (rows.contains(symbol) || given instanceof ArrayAccessTree)) {
+                    // int[] row = grid[i], or for (int[] row : grid): another name for the row, which is lent to the local.
+                    type = new Slice(array.element(), true, written(body, symbol));
+                } else if (type instanceof OwnedArray && given instanceof IdentifierTree | thisField(given) && names.get(element.apply(given)) instanceof Local source
+                        && source.type() instanceof OwnedArray owned && !owned.fixed()) {
+                    // The array of another variable, which ends there.
+                    type = owned;
+                } else
                 // An array local has the form of the array it is given: [T; N] for a constant length, a Vec for
                 // another or for one a helper made. The initializer sees the locals declared before it, as in Java.
                 if (type instanceof OwnedArray && declaration.getInitializer() != null) {
@@ -161,7 +178,7 @@ final class JavaScalarControlFlow {
             }
         }.scan(body, null);
         var statements = new ArrayList<Statement>();
-        for (var item : body) statement(item, null, statements);
+        sequence(body, statements);
         // A block that yields nothing may end without a return statement.
         if (unit() && ScalarFlow.completes(statements)) statements.add(new Return(nothing()));
         return new Graph(new Signature(resultType, parameters.stream().map(Local::type).toList()),
@@ -184,6 +201,179 @@ final class JavaScalarControlFlow {
     /** Rust's unit value, for a return without a value. */
     private Expr nothing() {
         return new StaticCall("<()>::default", new Signature(resultType, List.of()), List.of());
+    }
+
+    /** The prelude's macro that lets two arrays change places. */
+    private static final String EXCHANGE = "__rjc_swap!";
+
+    private void sequence(List<? extends StatementTree> items, List<Statement> output) {
+        for (int index = 0; index < items.size(); index++) {
+            if (index + 2 < items.size() && exchange(items.subList(index, index + 3)) instanceof Statement exchanged) {
+                output.add(exchanged);
+                index += 2;
+            } else {
+                statement(items.get(index), null, output);
+            }
+        }
+    }
+
+    /**
+     * {@code int[] t = a; a = b; b = t;} with a or b a field of the object: Rust's swap. An array cannot leave a field
+     * that the method only borrows, but two can change places. The local ends here: rustc refuses a later use of it.
+     */
+    private Statement exchange(List<? extends StatementTree> three) {
+        if (!(three.get(0) instanceof VariableTree kept) || !(three.get(1) instanceof ExpressionStatementTree second)
+                || !(second.getExpression() instanceof AssignmentTree first) || !(three.get(2) instanceof ExpressionStatementTree third)
+                || !(third.getExpression() instanceof AssignmentTree last)) return null;
+        var a = arrayVariable(kept.getInitializer());
+        var b = arrayVariable(first.getExpression());
+        if (a == null || b == null || a.equals(b) || !a.type().equals(b.type()) || !(RustRegionSource.member(a) || RustRegionSource.member(b))
+                || !a.equals(arrayVariable(first.getVariable())) || !b.equals(arrayVariable(last.getVariable()))
+                || !(last.getExpression() instanceof IdentifierTree) || !element.apply(kept).equals(element.apply(last.getExpression()))) return null;
+        refuseInLambda(three.get(1), a);
+        refuseInLambda(three.get(2), b);
+        var unit = new RustValue("()", "()");
+        var done = new Local(prefix + "exchanged" + locals.size(), unit);
+        locals.add(done);
+        scoped.add(done);
+        return new Scope(--blockLabels, List.of(done), List.of(new Store(done, new StaticCall(EXCHANGE,
+                new Signature(unit, List.of(a.type(), b.type())), List.of(new Read(a), new Read(b)), false, StaticCall.Moves.ALL))));
+    }
+
+    /** The local or field of a Vec that an expression names; null for another expression. */
+    private Local arrayVariable(ExpressionTree expression) {
+        while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+        return (expression instanceof IdentifierTree || thisField(expression)) && names.get(element.apply(expression)) instanceof Local local
+                && local.type() instanceof OwnedArray array && !array.fixed() ? local : null;
+    }
+
+    /** A lambda runs inside another expression, which may be at work on the array that the lambda would replace. */
+    private void refuseInLambda(Tree statement, Local array) {
+        if (!prefix.isEmpty() && !array.name().startsWith(prefix)) {
+            throw diagnostic.apply(statement, "a lambda does not put another array in a variable or a row of the method around it");
+        }
+    }
+
+    /**
+     * The value that a variable or an element of the type is given. A Vec moves out of the local that named it, which
+     * rustc then refuses to read; a constant-length array becomes a Vec where a Vec is needed; a row is lent.
+     */
+    private Expr given(ExpressionTree expression, Type wanted) {
+        if (wanted instanceof OwnedArray array && !array.fixed() && arrayVariable(expression) instanceof Local source) {
+            if (RustRegionSource.member(source)) {
+                throw diagnostic.apply(expression, "the array of a field has one name in native code: read and write its elements through the field, clone() it,"
+                        + " or exchange it with another in three statements (t = a; a = b; b = t;)");
+            }
+            return new StaticCall("core::convert::identity", new Signature(wanted, List.of(wanted)), List.of(new Read(source)), false, StaticCall.Moves.ALL);
+        }
+        var value = expression(expression);
+        if (wanted instanceof OwnedArray || wanted instanceof Slice) {
+            if (wanted instanceof Slice && value instanceof Borrow row) {
+                if (((Slice) wanted).mutable() && ((Read) row.array()).place().base().type() instanceof Slice lent && !lent.mutable()) {
+                    throw diagnostic.apply(expression, "a method that receives an array only reads it: this row is written");
+                }
+                return new Borrow(row.array(), wanted);
+            }
+            value = vector(value, wanted);
+            if (!value.type().equals(wanted)) {
+                throw diagnostic.apply(expression, "this array has another form than the variable or row: a variable keeps the form of its first array,"
+                        + " and a row of an array of arrays is a new array, not another row");
+            }
+        }
+        return value;
+    }
+
+    /** A constant-length array as the Vec that is wanted; any other value as it is. */
+    static Expr vector(Expr value, Type wanted) {
+        return wanted instanceof OwnedArray array && !array.fixed() && !(value instanceof Read) && value.type() instanceof OwnedArray made && made.fixed()
+                && made.element().equals(array.element())
+                ? new StaticCall("Vec::from", new Signature(array, List.of(made)), List.of(value), false, StaticCall.Moves.ALL) : value;
+    }
+
+    /** Whether the statements write an element of the array that the local names, or of a row of it that has a name. */
+    private boolean written(List<? extends StatementTree> body, Element local) {
+        var named = new HashSet<Element>(Set.of(local));
+        boolean[] found = {false};
+        var scanner = new TreeScanner<Void, Void>() {
+            /** Whether the expression is one of the named arrays or a row of one. */
+            private boolean part(ExpressionTree expression, boolean whole) {
+                while (expression instanceof ParenthesizedTree || expression instanceof ArrayAccessTree) {
+                    whole |= expression instanceof ArrayAccessTree;
+                    expression = expression instanceof ArrayAccessTree access ? access.getExpression() : ((ParenthesizedTree) expression).getExpression();
+                }
+                return whole && expression instanceof IdentifierTree && named.contains(element.apply(expression));
+            }
+
+            @Override public Void visitAssignment(AssignmentTree tree, Void ignored) {
+                found[0] |= part(tree.getVariable(), false);
+                return super.visitAssignment(tree, ignored);
+            }
+
+            @Override public Void visitCompoundAssignment(CompoundAssignmentTree tree, Void ignored) {
+                found[0] |= part(tree.getVariable(), false);
+                return super.visitCompoundAssignment(tree, ignored);
+            }
+
+            @Override public Void visitUnary(UnaryTree tree, Void ignored) {
+                if (Set.of(Tree.Kind.PREFIX_INCREMENT, Tree.Kind.POSTFIX_INCREMENT, Tree.Kind.PREFIX_DECREMENT, Tree.Kind.POSTFIX_DECREMENT)
+                        .contains(tree.getKind())) found[0] |= part(tree.getExpression(), false);
+                return super.visitUnary(tree, ignored);
+            }
+
+            // A row of a row that is written needs the writable row.
+            @Override public Void visitVariable(VariableTree tree, Void ignored) {
+                if (tree.getInitializer() instanceof ArrayAccessTree access && row(tree) && part(access, false)) named.add(element.apply(tree));
+                return super.visitVariable(tree, ignored);
+            }
+
+            @Override public Void visitEnhancedForLoop(EnhancedForLoopTree tree, Void ignored) {
+                if (row(tree.getVariable()) && part(tree.getExpression(), true)) named.add(element.apply(tree.getVariable()));
+                return super.visitEnhancedForLoop(tree, ignored);
+            }
+
+            private boolean row(VariableTree tree) {
+                return element.apply(tree).asType().getKind() == javax.lang.model.type.TypeKind.ARRAY;
+            }
+        };
+        // A name is declared before its uses, so one pass finds the names of rows and what they write.
+        scanner.scan(body, null);
+        return found[0];
+    }
+
+    /**
+     * Whether the code may run a method of the same object, which could put another array in a field. Java takes the array
+     * of {@code data[next()]} before it calls next; native code reads the field after it.
+     */
+    static boolean ownCall(Tree code, java.util.function.Function<Tree, Element> element) {
+        boolean[] found = {false};
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitMethodInvocation(com.sun.source.tree.MethodInvocationTree call, Void ignored) {
+                if (call.getMethodSelect() instanceof IdentifierTree && element.apply(call) instanceof Element target
+                        && !target.getModifiers().contains(javax.lang.model.element.Modifier.STATIC)) found[0] = true;
+                return super.visitMethodInvocation(call, ignored);
+            }
+
+            @Override public Void visitMemberSelect(com.sun.source.tree.MemberSelectTree select, Void ignored) {
+                if (thisField(select) && element.apply(select) instanceof javax.lang.model.element.VariableElement) return null;
+                return super.visitMemberSelect(select, ignored);
+            }
+
+            @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
+                if (name.getName().contentEquals("this")) found[0] = true;
+                return null;
+            }
+        }.scan(code, null);
+        return found[0];
+    }
+
+    /** Refuses code that may replace the array of a field, or a row of it, while an expression or a loop is at work on it. */
+    static void requireSameArray(Local array, Element field, Tree code, java.util.function.Function<Tree, Element> element,
+                                 BiFunction<Tree, String, IllegalArgumentException> diagnostic) {
+        if (!RustRegionSource.member(array) || !(array.type() instanceof OwnedArray owned)
+                || field.getModifiers().contains(javax.lang.model.element.Modifier.FINAL) && !(owned.element() instanceof OwnedArray)
+                || !ownCall(code, element)) return;
+        throw diagnostic.apply(code, "a method of the object may put another array in the field " + field.getSimpleName()
+                + " while this statement uses it: call the method first and keep its result in a local, or make the field final");
     }
 
     private List<Statement> nested(StatementTree statement) {
@@ -226,7 +416,7 @@ final class JavaScalarControlFlow {
                     if (item instanceof VariableTree variable && names.containsKey(element.apply(variable))) declared.add(names.get(element.apply(variable)));
                 }
                 var body = new ArrayList<Statement>();
-                for (var item : block.getStatements()) statement(item, null, body);
+                sequence(block.getStatements(), body);
                 // A declaration may have given its local the type of a reborrowed iterator.
                 declared.replaceAll(local -> locals.stream().filter(now -> now.name().equals(local.name())).findFirst().orElse(local));
                 scoped.addAll(declared);
@@ -239,8 +429,8 @@ final class JavaScalarControlFlow {
             }
             case VariableTree declaration -> {
                 if (declaration.getInitializer() != null) {
-                    var value = kept(expression(declaration.getInitializer()), output);
                     var local = names.get(element.apply(declaration));
+                    var value = kept(given(declaration.getInitializer(), local.type()), output);
                     if (value instanceof StaticCall call && RustIntrinsic.chained(call.target())) {
                         throw diagnostic.apply(statement, RustKernelEmitter.LENT_RECEIVER);
                     }
@@ -347,7 +537,10 @@ final class JavaScalarControlFlow {
                             false, StaticCall.Moves.ALL);
         } else if (resultType instanceof OwnedArray result) {
             // An array the method made goes to the caller; one it received stays its owner's, as in returned values.
-            var local = expression instanceof IdentifierTree ? names.get(element.apply(expression)) : null;
+            var local = expression instanceof IdentifierTree || thisField(expression) ? names.get(element.apply(expression)) : null;
+            if (local != null && RustRegionSource.member(local)) {
+                throw diagnostic.apply(expression, "the array of a field stays with its object: return a clone() of it");
+            }
             if (local != null && !(local.type() instanceof OwnedArray)) {
                 throw diagnostic.apply(expression, "a native method returns an array that it made, not one that it received");
             }
@@ -404,11 +597,12 @@ final class JavaScalarControlFlow {
     private void each(Name label, EnhancedForLoopTree repeat, List<Statement> output) {
         ExpressionTree source = repeat.getExpression();
         while (source instanceof ParenthesizedTree grouped) source = grouped.getExpression();
-        Local array = source instanceof IdentifierTree ? names.get(element.apply(source)) : null;
+        Local array = source instanceof IdentifierTree || thisField(source) ? names.get(element.apply(source)) : null;
         boolean named = array != null;
+        if (named) requireSameArray(array, element.apply(source), repeat.getStatement(), element, diagnostic);
         if (!named) {
             var value = expression(source);
-            if (value.type() instanceof OwnedArray) array = keep(value, output);
+            if (value.type() instanceof OwnedArray || value.type() instanceof Slice && value instanceof Borrow) array = keep(value, output);
         }
         boolean references = array != null && array.type() instanceof RustValue held && held.array();
         if (array == null || !(references || array.type() instanceof OwnedArray || array.type() instanceof Slice slice && slice.stableStorage())) {
@@ -428,8 +622,12 @@ final class JavaScalarControlFlow {
         iteration.add(new If(new Binary(PrimitiveOperator.LESS, new Read(index), references ? RustRegionSource.arrayLength(array) : new ArrayLength(array)),
                 List.of(), List.of(new Break(target.exit))));
         var item = names.get(element.apply(repeat.getVariable()));
-        iteration.add(store(new Place(item), null, references ? RustRegionSource.arrayElement(array, item.type(), new Read(index))
-                : new Read(new Place(array).project(new Index(new Read(index))))));
+        Expr element = references ? RustRegionSource.arrayElement(array, item.type(), new Read(index))
+                : new Read(new Place(array).project(new Index(new Read(index))));
+        if (item.type() instanceof Slice row && row.mutable() && array.type() instanceof Slice lent && !lent.mutable()) {
+            throw diagnostic.apply(repeat, "the rows of an array that this method only reads are written in the loop");
+        }
+        iteration.add(store(new Place(item), null, item.type() instanceof Slice ? new Borrow(element, item.type()) : element));
         if (target.continued) iteration.add(new Scope(target.next, statements));
         else iteration.addAll(statements);
         iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
@@ -571,7 +769,9 @@ final class JavaScalarControlFlow {
     /** Whether a statement assigns the local itself, not an element of it. */
     private static boolean replaces(List<Statement> statements, Local local) {
         return statements.stream().anyMatch(statement -> switch (statement) {
-            case Store store -> store.destination().equals(local);
+            // An exchange puts another array in both of its variables.
+            case Store store -> store.destination().equals(local) || store.value() instanceof StaticCall call && call.target().equals(EXCHANGE)
+                    && call.arguments().contains(new Read(local));
             case If branch -> replaces(branch.onTrue(), local) || replaces(branch.onFalse(), local);
             case Loop loop -> replaces(loop.body(), local);
             case Scope scope -> replaces(scope.body(), local);
@@ -605,9 +805,13 @@ final class JavaScalarControlFlow {
 
     private Statement assignment(ExpressionTree statement, List<Statement> output) {
         if (statement instanceof AssignmentTree assignment) {
-            return store(destination(assignment.getVariable()), null, kept(expression(assignment.getExpression()), output));
+            var place = destination(assignment.getVariable());
+            if (place.type() instanceof OwnedArray) refuseInLambda(statement, place.base());
+            requireSameArray(place, assignment.getVariable(), assignment.getExpression());
+            return store(place, null, kept(given(assignment.getExpression(), place.type()), output));
         }
         if (statement instanceof CompoundAssignmentTree assignment) {
+            requireSameArray(destination(assignment.getVariable()), assignment.getVariable(), assignment.getExpression());
             return update(destination(assignment.getVariable()), PrimitiveOperator.fromAssignment(assignment.getKind()),
                     expression(assignment.getExpression()));
         }
@@ -624,15 +828,38 @@ final class JavaScalarControlFlow {
         throw diagnostic.apply(statement, "expected a primitive local assignment or increment");
     }
 
+    /** As the static form, for the array that an assignment writes an element of. */
+    private void requireSameArray(Place place, ExpressionTree target, ExpressionTree value) {
+        if (!place.element()) return;
+        while (target instanceof ArrayAccessTree || target instanceof ParenthesizedTree) {
+            target = target instanceof ArrayAccessTree access ? access.getExpression() : ((ParenthesizedTree) target).getExpression();
+        }
+        requireSameArray(place.base(), element.apply(target), value, element, diagnostic);
+    }
+
+    /** The array, or the row of an array of arrays, whose element is written. */
+    private Place writtenArray(ExpressionTree expression, ExpressionTree whole) {
+        while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+        if (expression instanceof ArrayAccessTree access) return elementOf(writtenArray(access.getExpression(), whole), access);
+        var array = expression instanceof IdentifierTree || thisField(expression) ? names.get(element.apply(expression)) : null;
+        if (array == null || !(array.type() instanceof OwnedArray || array.type() instanceof Slice row && row.mutable())) {
+            throw diagnostic.apply(whole, "array assignment requires fresh owned storage of primitives or records");
+        }
+        return new Place(array);
+    }
+
+    private Place elementOf(Place array, ArrayAccessTree access) {
+        if (!(array.type() instanceof OwnedArray || array.type() instanceof Slice)) throw diagnostic.apply(access, "array assignment requires fresh owned storage of primitives or records");
+        if (RustRegionSource.member(array.base())) {
+            requireSameArray(array.project(new Index(new Constant(0))), access.getExpression(), access.getIndex());
+        }
+        return array.project(new Index(PrimitiveSemantics.convert(expression(access.getIndex()), Primitive.I32)));
+    }
+
     private Place destination(ExpressionTree expression) {
         if (expression instanceof ParenthesizedTree grouped) return destination(grouped.getExpression());
         if (expression instanceof ArrayAccessTree access) {
-            var array = names.get(element.apply(access.getExpression()));
-            if (!(access.getExpression() instanceof IdentifierTree) || array == null
-                    || !(array.type() instanceof OwnedArray owned) || !(owned.element() instanceof Primitive || owned.element() instanceof ValueRecord)) {
-                throw diagnostic.apply(expression, "array assignment requires fresh owned storage of primitives or records");
-            }
-            return new Place(array).project(new Index(PrimitiveSemantics.convert(expression(access.getIndex()), Primitive.I32)));
+            return elementOf(writtenArray(access.getExpression(), expression), access);
         }
         var local = names.get(element.apply(expression));
         // other.field of a native object: the lowering of the expression names the place.
@@ -644,7 +871,7 @@ final class JavaScalarControlFlow {
         }
         if (!(expression instanceof IdentifierTree || thisField(expression)) || local == null
                 || !(local.type() instanceof Primitive || local.type() instanceof RustValue || local.type() instanceof ValueRecord
-                        || local.type() instanceof OwnedArray)) {
+                        || local.type() instanceof OwnedArray || local.type() instanceof Slice && !RustRegionSource.parameter(local))) {
             throw diagnostic.apply(expression, "assignment target must be a primitive or Rust value local or an owned array element");
         }
         return new Place(local);
@@ -667,9 +894,9 @@ final class JavaScalarControlFlow {
     }
 
     private Statement store(Place place, Local previous, Expr value) {
-        // A record element of an owned array is replaced whole.
-        if (place.writableElement() && place.type() instanceof ValueRecord) return new WriteElement(place, previous, value);
-        if (place.type() instanceof RustValue || place.type() instanceof ValueRecord || place.type() instanceof OwnedArray) {
+        // A record element of an owned array, or a row, is replaced whole.
+        if (place.writableElement() && !(place.type() instanceof Primitive)) return new WriteElement(place, previous, value);
+        if (!(place.type() instanceof Primitive)) {
             if (!place.type().equals(value.type())) throw new InvalidIr("a value store requires the same type");
             return new Store(place.base(), value);
         }

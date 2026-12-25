@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Arrays in native objects, and arrays of arrays (2026-12-25)
+
+A native object holds arrays, `int[][]` works in native code, and an array can move to another variable or be cloned. Example `arrays/Grids`. The limits are in D-2026-12-25-11.
+
 ### Iterators over collections make no `Option` for `fold` and chains on the JVM (2026-12-25)
 
 Trees, deques, lists and heaps take 14 to 38% less time to go through, hash maps less. The boxed key remains. D-2026-12-25-10.

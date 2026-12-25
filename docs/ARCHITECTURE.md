@@ -333,6 +333,20 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-11 — Arrays as fields of native objects, and arrays of arrays
+
+Both were refused since D-2026-12-21-19. A Java array variable is a reference; a Rust `Vec` has one owner. The rule stays that each array has one name in native code, and rustc checks it.
+
+- **Fields:** `private int[] data;` is a `Vec<i32>` in the object's struct, freed with the object. Elements: primitives, records, arrays of these. Java has null in the field until the constructor assigns it, so each constructor assigns every array field in a statement of its own, before it reads the field, calls a method of the object or returns; anything else is refused.
+- **Arrays of arrays** are `Vec<Vec<T>>`: `new int[r][c]` (primitives; both lengths are checked before anything is made, as in Java), `{{1, 2}, {3}}`, and `new int[n][]` whose rows the next statement makes (the fill rule of D-2026-12-21-19). `a[i][j]` checks `i` before it evaluates `j`, for a write also before the value. Helpers take and return them. A row can be replaced by a new array, not by another row.
+- **A row in a local** (`int[] row = a[i]`, `for (int[] row : a)`) is a borrow, `&mut [T]` when the method writes through it and `&[T]` otherwise. rustc refuses another use of the array while the row is used.
+- **An array moves**: `data = larger`, `b = a`. The first name ends there; a later use is rustc's E0382. That is stricter than Java, never different from it. The array of a field cannot leave it, but `t = a; a = b; b = t;` with a field is Rust's `swap`.
+- **`clone()`** works for every array of values, with Java's `OutOfMemoryError`; for an array of arrays it is refused, since the rows would get a second name.
+- **Order of evaluation:** Java takes the array of `data[next()]` before it calls `next`, native code reads the field after it. When `next` is a method of the object and could put another array there (the field is not final, or it holds rows), the statement is refused; likewise for the assigned value and the body of a for-each loop.
+- **Checked:** example `arrays/Grids` with `arrays/Waves` (FFM, and JNI on the older JVMs, against plain Java, exceptions and their texts included); `NativeSemanticCoverageTest#arraysOfArraysAreVecsOfVecsWhoseRowsHaveOneName` and `#anArrayFieldOfANativeObjectHasItsArrayBeforeAnythingReadsIt`; two refusals by rustc in `NativeExecutionTest`.
+- **Measured** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): a stencil over two fields 3.2 times as fast as Java 25; products of arrays of arrays 13 to 23% slower than Java, the plain one as fast as the same code in Rust.
+- **Limits:** `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods; a private method of an object returns no array; arrays of records and arrays of arrays are not returned to Java; `int[] a; a = new int[n];` is still refused.
+
 ### D-2026-12-25-10 — Collection iterators give their items without an `Option`
 
 The iterators over RJC's collections on the JVM were up to 17 times as slow as a loop over `java.util`; only large trees and maps were faster.
@@ -1079,7 +1093,7 @@ Now (map C01, compiler `RustKernelEmitter.arrayValue`/`recordArray`, `JavaScalar
 - **Tests:** example `arrays/MadeArrays` (native against plain Java, FFM, JNI and Java 8, 11, 17: lengths -1 to 100,000, faults in a fill,
   each primitive result type), `NativeSemanticCoverageTest#arraysOfAnyLengthAreFreshVecsThatHelpersGiveAway` (the IR rule that a Vec is
   stored only fresh, the Rust written, five refused fills, a returned parameter, an array of arrays).
-- **Limits:** no arrays of arrays; no arrays as fields of native objects; arrays of records are not returned to Java; an array local is
+- **Limits:** (arrays of arrays and array fields: D-2026-12-25-11) arrays of records are not returned to Java; an array local is
   given its array where it is declared (`int[] a; a = new int[n];` is refused); `f(x)[0]` needs a local first (C02); the fill of
   `new P[n]` is the one loop form above, not two loops or a `while`; element writes of a `Vec` through a slice view are shared only.
 

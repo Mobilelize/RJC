@@ -1,0 +1,31 @@
+Array fields and arrays of arrays of a native object (Kern: wave of 4096 doubles, 100 rounds; 200x200 product by i-j-k and by rows). Best call in 2 s, microseconds; the values differ for wave because it goes on from call to call.
+openjdk version "25.0.3" 2026-04-21 LTS
+plain Java, run 1
+wave 162.5 us  5.43017135283681E-4
+multiply 4097.3 us  4616800.0
+rows 673.3 us  4616800.0
+RJC, run 1
+wave 51.5 us  3.3045311517513785E-4
+multiply 5070.0 us  4616800.0
+rows 762.0 us  4616800.0
+plain Java, run 2
+wave 163.5 us  5.773289032584296E-4
+multiply 4169.7 us  4616800.0
+rows 669.2 us  4616800.0
+RJC, run 2
+wave 50.8 us  3.2904299846954325E-4
+multiply 4905.0 us  4616800.0
+rows 757.1 us  4616800.0
+plain Java, run 3
+wave 162.8 us  5.777828383564277E-4
+multiply 4122.8 us  4616800.0
+rows 677.1 us  4616800.0
+RJC, run 3
+wave 51.3 us  3.260843550139963E-4
+multiply 4994.2 us  4616800.0
+rows 781.3 us  4616800.0
+handwritten Rust, the same Vec<Vec<f64>> with a[i][j], x86-64-v3, twice
+multiply 5027.0 us  4616800
+rows 4713.8 us  4616800
+multiply 4868.8 us  4616800
+rows 4670.2 us  4616800

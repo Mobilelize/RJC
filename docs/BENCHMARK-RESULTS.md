@@ -1,5 +1,17 @@
 # Exploratory benchmark results
 
+## Arrays of a native object (2026-12-25)
+
+[`ArrayFields`](../benchmarks/current/demo/bench/ArrayFields.java) on Java 25 (FFM), and [`array_fields.rs`](../benchmarks/rust/array_fields.rs), the products written in Rust with the same `Vec<Vec<f64>>`. µs, the best call in two seconds; the range of three processes (Rust: two). [Raw numbers](../benchmarks/results/2026-12-25/array-fields.txt).
+
+| Kernel | Java | RJC | Rust |
+|---|---:|---:|---:|
+| 100 steps over two arrays of 4,096 doubles that take turns | 163 to 164 | 51 to 52 | not written |
+| 200 x 200 product, `a[i][k] * b[k][j]` | 4,097 to 4,170 | 4,905 to 5,070 | 4,869 to 5,027 |
+| the same by rows, each row in a local | 669 to 677 | 757 to 781 | 4,670 to 4,714 |
+
+Both products are slower than in Java. The Rust version by rows is slow as written; why was not studied.
+
 ## Going through collections on the JVM (2026-12-25)
 
 [`WalkKernels`](../benchmarks/current/demo/bench/WalkKernels.java): the iterators of RJC's collections, each added up with `fold`, before and after D-2026-12-25-10, beside a `for` loop over `java.util`. ns for each item,

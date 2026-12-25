@@ -533,9 +533,12 @@ final class RustRegionSource {
             case Constant constant -> literal(constant);
             case Text text -> text(text.value());
             case Read read -> place(read.place(), checkedCalls);
-            case ArrayLength length -> "(" + length.array().name() + ".len() as i32)";
+            case ArrayLength length -> "(" + (length.array().projections().isEmpty() ? length.array().base().name()
+                    : element(length.array(), length.array().indexes(), false, checkedCalls)) + ".len() as i32)";
             case ArrayValue array -> array.values().isEmpty() ? "[" + zero(array.element()) + "; " + array.length() + "]"
                     : array.values().stream().map(value -> expression(value, checkedCalls)).collect(Collectors.joining(", ", "[", "]"));
+            case Borrow borrow when borrow.mutable() && borrow.array() instanceof Read lender && lender.place().row() ->
+                    element(lender.place(), lender.place().indexes(), true, checkedCalls);
             case Borrow borrow when borrow.viewed() != null -> (borrow.mutable() ? "__rjc_view_mut::<" : "__rjc_view::<")
                     + type(borrow.element()) + ", " + borrow.viewed() + ">("
                     + (borrow.mutable() ? "&mut " : borrow.array().type() instanceof Slice ? "" : "&")
@@ -603,6 +606,10 @@ final class RustRegionSource {
     }
 
     /** The native object of a method (`this`) or one of its fields (`this.f0`): not a parameter of its own. */
+    static boolean parameter(Local local) {
+        return local.name().startsWith("arg");
+    }
+
     static boolean member(Local local) {
         return local.name().equals("this") || local.name().startsWith("this.");
     }
@@ -755,13 +762,11 @@ final class RustRegionSource {
         var rust = new StringBuilder(place.base().name());
         int fieldStart = 0;
         if (place.indexedRead()) {
-            if (checkedCalls == null) throw new InvalidIr("indexed reads require a checked region");
-            String array = place.base().name();
+            fieldStart = place.indexes();
             rust.setLength(0);
-            rust.append("(*{ let position: i32 = ").append(index(place, checkedCalls)).append("; ").append(array)
-                    .append(".get(position as usize).ok_or(JavaFault::IndexOutOfBounds(position, ").append(array)
-                    .append(".len() as i32))? })");
-            fieldStart = 1;
+            rust.append("(*").append(element(place, fieldStart, false, checkedCalls)).append(")");
+        } else if (place.row()) {
+            return "(*" + element(place, place.indexes(), false, checkedCalls) + ")";
         }
         for (var step : place.projections().subList(fieldStart, place.projections().size())) {
             var field = (Field) step;
@@ -770,9 +775,22 @@ final class RustRegionSource {
         return rust.toString();
     }
 
-    private static String index(Place place, Set<String> checkedCalls) {
-        var step = (Index) place.projections().getFirst();
-        return expression(step.index(), checkedCalls);
+    /**
+     * A reference to the element that the first count indexes name. For a[i][j] Java evaluates i and checks it, which gives
+     * the row, before it evaluates j.
+     */
+    private static String element(Place place, int count, boolean mutable, Set<String> checkedCalls) {
+        if (checkedCalls == null) throw new InvalidIr("indexed reads require a checked region");
+        String array = count == 1 ? place.base().name() : "array";
+        String fault = ".ok_or(JavaFault::IndexOutOfBounds(position, ";
+        return "{ " + (count == 1 ? "" : "let array = " + element(place, count - 1, mutable, checkedCalls) + "; ")
+                + "let position: i32 = " + index(place, count - 1, checkedCalls) + "; "
+                + (mutable ? "let length = " + array + ".len() as i32; " + array + ".get_mut(position as usize)" + fault + "length"
+                        : array + ".get(position as usize)" + fault + array + ".len() as i32") + "))? }";
+    }
+
+    private static String index(Place place, int at, Set<String> checkedCalls) {
+        return expression(((Index) place.projections().get(at)).index(), checkedCalls);
     }
     /** A Rust string literal of the Unicode scalar values of a Java string: printable ASCII as is, the rest escaped. */
     static String text(String value) {
@@ -921,8 +939,8 @@ final class RustRegionSource {
                             ? "let mut " : "let ").append(local.name())
                     .append(": ").append(ELEMENT.matcher(type(local.type())).replaceAll("$1_"));
             // A type with a part rustc infers has no value to start with: rustc checks it is assigned before use.
-            // An array starts without a value as well: javac and rustc both check that it is assigned before use.
-            if (!(local.type() instanceof RustValue value && value.inferred()) && !(local.type() instanceof OwnedArray)) code.append(" = ").append(initial(local.type()));
+            // An array and a row of one start without a value as well: javac and rustc both check that they are assigned before use.
+            if (!(local.type() instanceof RustValue value && value.inferred()) && !(local.type() instanceof OwnedArray || local.type() instanceof Slice)) code.append(" = ").append(initial(local.type()));
             code.append(";\n");
         }
     }
@@ -985,7 +1003,16 @@ final class RustRegionSource {
         var array = write.target().base().name();
         // Java checks the index before a compound right operand and after a simple one.
         String fault = ".ok_or(JavaFault::IndexOutOfBounds(position, length))?";
-        code.append(indent).append("let position: i32 = ").append(index(write.target(), checkedCalls)).append(";\n")
+        // a[i][j] = value: the row is found, and i checked, before j and the value are evaluated. It is found again for the
+        // write: the value may read the array, and nothing in it can put another row there.
+        int last = write.target().indexes() - 1;
+        for (int row = 0; row < last; row++) {
+            code.append(indent).append("let row").append(row).append(": i32 = ").append(index(write.target(), row, checkedCalls)).append(";\n")
+                    .append(indent).append("if row").append(row).append(" as usize >= ").append(array).append(".len() { return Err(JavaFault::IndexOutOfBounds(row")
+                    .append(row).append(", ").append(array).append(".len() as i32)); }\n");
+            array += "[row" + row + " as usize]";
+        }
+        code.append(indent).append("let position: i32 = ").append(index(write.target(), last, checkedCalls)).append(";\n")
                 .append(indent).append("let length = ").append(array).append(".len() as i32;\n");
         if (write.previous() != null) {
             code.append(indent).append("let ").append(write.previous().name()).append(" = *").append(array)
@@ -1109,6 +1136,8 @@ final class RustRegionSource {
         return switch (type) {
             case Primitive primitive -> zero(primitive);
             case RustValue value -> value.initial();
+            // The array field of a native object: the constructor gives it an array before anything reads it.
+            case OwnedArray array when !array.fixed() -> "Vec::new()";
             case ValueRecord record -> record.name() + " { " + IntStream.range(0, record.fields().size())
                     .mapToObj(index -> "field" + index + ": " + initial(record.fields().get(index))).collect(Collectors.joining(", ")) + " }";
             default -> throw new InvalidIr("a local requires a primitive or a Rust value");

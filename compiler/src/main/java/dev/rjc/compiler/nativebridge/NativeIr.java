@@ -243,7 +243,8 @@ final class NativeIr {
      * ({@code [T; _]}). Any other is a Vec: a length known when the code runs, an array of records, an
      * array a helper returns. A Java array variable is a reference, so an array has one local: the
      * frontend reads its elements, its length or a borrow, and reads it whole only to give it away in a
-     * return, where the local ends.
+     * return, an assignment to a field or another variable, or as a row of an array of arrays: there the
+     * local ends, which rustc checks. An array of arrays is a Vec of Vecs.
      */
     record OwnedArray(Type element, boolean fixed) implements Type {
         /** The limit of an inline record: these bytes are on the stack of the calling Java thread. */
@@ -378,22 +379,36 @@ final class NativeIr {
         Type type() { return projectedType(base, projections); }
 
         boolean ownedPrimitiveElement() {
-            return base.type() instanceof OwnedArray array && array.element() instanceof Primitive
-                    && projections.size() == 1 && projections.getFirst() instanceof Index;
+            return writableElement() && type() instanceof Primitive;
         }
 
-        /** An element that can be replaced: a primitive or a record of an owned array, or any value of a writable slice. */
+        /** An element that can be replaced: a primitive, a record or a row of an owned array or of a writable slice. */
         boolean writableElement() {
-            return ownedPrimitiveElement() || (base.type() instanceof OwnedArray array && array.element() instanceof ValueRecord
-                            || base.type() instanceof Slice slice && slice.mutable())
-                    && projections.size() == 1 && projections.getFirst() instanceof Index;
+            return (base.type() instanceof OwnedArray || base.type() instanceof Slice slice && slice.mutable()) && element();
+        }
+
+        /** An element of an array, or of a row of it: a[i], a[i][j]. */
+        boolean element() {
+            return !projections.isEmpty() && projections.stream().allMatch(Index.class::isInstance);
+        }
+
+        /** A row of an array of arrays: it is lent, not read. */
+        boolean row() {
+            return element() && type() instanceof OwnedArray;
+        }
+
+        /** The indexes that come before any field of the element. */
+        int indexes() {
+            int count = 0;
+            while (count < projections.size() && projections.get(count) instanceof Index) count++;
+            return count;
         }
 
         /** A read of an element or a part of it, which is copied: a primitive, or a record of a slice. */
         boolean indexedRead() {
             return (base.type() instanceof OwnedArray || base.type() instanceof Slice slice && slice.stableStorage())
                     && !projections.isEmpty() && projections.getFirst() instanceof Index
-                    && (type() instanceof Primitive || base.type() instanceof Slice || type() instanceof ValueRecord);
+                    && (type() instanceof Primitive || type() instanceof ValueRecord);
         }
 
         private static Type projectedType(Local base, List<Projection> path) {
@@ -413,7 +428,7 @@ final class NativeIr {
     record Read(Place place) implements Expr {
         Read(Local local) { this(new Place(local)); }
         Read {
-            if (place.projections().stream().anyMatch(Index.class::isInstance) && !place.indexedRead()) {
+            if (place.projections().stream().anyMatch(Index.class::isInstance) && !place.indexedRead() && !place.row()) {
                 throw new InvalidIr("indexed reads require an owned array or a verified stable borrow");
             }
         }
@@ -424,7 +439,8 @@ final class NativeIr {
             checks = {
             "NativeSemanticCoverageTest#checksOwnedArrayReadsAndPreservesStoreEvaluationOrder",
             "NativeSemanticCoverageTest#forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"})
-    record ArrayLength(Local array) implements Expr {
+    record ArrayLength(Place array) implements Expr {
+        ArrayLength(Local array) { this(new Place(array)); }
         ArrayLength {
             if (!(array.type() instanceof OwnedArray) && !(array.type() instanceof Slice slice && slice.stableStorage())) {
                 throw new InvalidIr("length requires an owned array or a verified stable borrow");
@@ -569,13 +585,15 @@ final class NativeIr {
             if (!fixed && !lent) throw new InvalidIr("borrow requires an owned array");
             var element = element(array.type());
             var slice = RustRegionSource.SliceParameter.of(type);
-            boolean matches = type.equals(new Slice(element, true))
+            // A row that a local names is lent for writing: rustc refuses another use of the array while the local is used.
+            boolean row = array instanceof Read lender && lender.place().row();
+            boolean matches = type.equals(new Slice(element, true)) || row && type.equals(new Slice(element, true, true))
                     || slice != null && !slice.text() && (fixed || !slice.mutable())
                             && CARRIED.getOrDefault(element, Set.of(RustRegionSource.type(element))).contains(slice.element());
             if (!matches) throw new InvalidIr("an array is borrowed as a slice of its elements");
         }
 
-        boolean mutable() { return type instanceof RustValue slice && slice.rust().startsWith("&mut "); }
+        boolean mutable() { return type instanceof RustValue slice && slice.rust().startsWith("&mut ") || type instanceof Slice own && own.mutable(); }
 
         Type element() { return element(array.type()); }
 
@@ -653,8 +671,8 @@ final class NativeIr {
                 case Closure ignored -> false;
                 case Constant ignored -> false;
                 case Text ignored -> false;
-                case ArrayLength ignored -> false;
-                case Read read -> read.place().indexedRead();
+                case ArrayLength length -> !length.array().projections().isEmpty();
+                case Read read -> read.place().indexedRead() || read.place().row();
             };
         }
     }
@@ -725,8 +743,8 @@ final class NativeIr {
     }
 
     private static void requireValue(Type type) {
-        if (!(type instanceof Primitive || type instanceof ValueRecord)) {
-            throw new InvalidIr("native element type requires a scalar or value record");
+        if (!(type instanceof Primitive || type instanceof ValueRecord || type instanceof OwnedArray row && !row.fixed())) {
+            throw new InvalidIr("native element type requires a scalar, a value record or an array of these");
         }
     }
 }

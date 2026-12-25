@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-83 leads from 78 decisions.
+84 leads from 79 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-25-11 (Arrays as fields of native objects, and arrays of arrays) Limits: `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods; a private method of an object returns no array; arrays of records and arrays of arrays are not returned to Java; `int[] a; a = new int[n];` is still refused.
 - [ ] L D-2026-12-25-06 (The start of a native JAR) Limit: each new build of a library leaves one directory more, until the temporary directory is cleaned.
 - [ ] L D-2026-12-25-04 (Hash maps and sets of integers have primitive keys on the JVM) Also: `HashMap<K, V>` looks once in `get` and `insert`; it keeps `java.util.HashMap`.
 - [ ] L D-2026-12-24-06 (Guards the JIT can remove, and atomic counts of `Arc` on the JVM) Limit: 2^31 - 1 handles of each kind; one more is a Panic. Rust ends the process at its own, larger limit.
@@ -16,7 +17,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] L D-2026-12-21-22 (A native String index fault: charAt) Limits: `substring` was left (done in D-2026-12-22-02): its messages differ again on every version (Java 8 reports one bound, 11 and 17 "begin 3, end 2, length 2", 21 "Range [3, 2) out of bounds for length 2"), and a cut inside a surrogate pair has no `&str`. A JVM whose message is none of the four forms gets the Java 21 form.
 - [ ] L D-2026-12-21-21 (Methods of Java's String in native code) Limits: `charAt` and `substring` were left: Java throws `StringIndexOutOfBoundsException`, which native code had no fault for (`charAt` since D-2026-12-21-22, `substring` since D-2026-12-22-02). `equals(Object)`, `contains(CharSequence)` and the other methods that take an Object or a CharSequence have no native argument type.
 - [ ] L D-2026-12-21-20 (Limits polished: six small compiler gaps closed) Limits: `String.length()` had no native form (found on the way; done in D-2026-12-21-21); `path(n)[i].at()` needs a local; a static field of a native object class or a record is as before.
-- [ ] L D-2026-12-21-19 (Arrays of any length, arrays of records, arrays as results) Limits: no arrays of arrays; no arrays as fields of native objects; arrays of records are not returned to Java; an array local is given its array where it is declared (`int[] a; a = new int[n];` is refused); `f(x)[0]` needs a local first (C02); the fill of `new P[n]` is the one loop form above, not two loops or a `while`; element writes of a `Vec` through a slice view are shared only.
+- [ ] L D-2026-12-21-19 (Arrays of any length, arrays of records, arrays as results) Limits: (arrays of arrays and array fields: D-2026-12-25-11) arrays of records are not returned to Java; an array local is given its array where it is declared (`int[] a; a = new int[n];` is refused); `f(x)[0]` needs a local first (C02); the fill of `new P[n]` is the one loop form above, not two loops or a `while`; element writes of a `Vec` through a slice view are shared only.
 - [ ] L D-2026-12-21-17 (A waiting picture is withdrawn for a newer one) Limits: work named in `onFinished` for a withdrawn task runs too, and finds its memory already taken back. A small gain in this scene; it grows with the time a drawing waits for the thread.
 - [ ] L D-2026-12-21-11 (Each task explains itself) Limits: one task before it is named, the last to finish; not a whole chain. No timeline across tasks is kept; a program that wants one stores the reports. Times are of `System.nanoTime`.
 - [ ] L D-2026-12-21-09 (Values that come later; tasks that start tasks) Limits: a value whose class is mutable cannot be passed, even if the program never changes it (no lists yet). A `Later` of a `Later` is not flattened: the next step is a task after it. A value read inside a task must come from a task named in `after`, not one that comes after that.

@@ -146,6 +146,8 @@ class NativeExecutionTest {
                         List.of("records/Body.java", "records/Position.java", "records/Mixed.java", "records/ColumnWorld.java"), List.of("records/ColumnBodiesApp.java"), true),
                 new Example("arrays/MadeArrays.java", "demo.nativejar.arrays.MadeArraysApp",
                         List.of("arrays/Step.java"), List.of("arrays/MadeArraysApp.java"), false),
+                new Example("arrays/Grids.java", "demo.nativejar.arrays.GridsApp",
+                        List.of("arrays/Step.java", "arrays/Waves.java"), List.of("arrays/GridsApp.java"), false),
                 new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),
                         List.of("ParticlesApp.java"), false))
                 // -PrjcExamples=Printing,MixedBoundary runs only the examples whose source names contain one of these words.
@@ -673,6 +675,29 @@ class NativeExecutionTest {
                 view.set(0, x);
                 return own[0];""");
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
+    /** Java gives the array a second name; in native code the first one ends, so a use of both is rustc's error. */
+    @org.junit.jupiter.api.Test
+    void anArrayUsedAfterAnotherVariableTookItFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                int[] first = new int[x];
+                int[] second = first;
+                second[0] = 5;
+                return first[0];""");
+        assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
+    }
+
+    /** A local that names a row and writes it borrows the array of arrays: nothing else uses the array until its last use. */
+    @org.junit.jupiter.api.Test
+    void anArrayOfArraysUsedBesideAWrittenRowFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                int[][] all = new int[x][x];
+                int[] row = all[0];
+                all[0] = new int[] {7};
+                row[0] = 5;
+                return all[0][0];""");
+        assertTrue(failure.getMessage().contains("E0499") || failure.getMessage().contains("E0506"), failure::getMessage);
     }
 
     /** A lazy iterator whose lambda reads an array borrows it; Java would show the iterator the later write. */

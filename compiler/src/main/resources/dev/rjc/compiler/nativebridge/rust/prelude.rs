@@ -53,6 +53,41 @@ fn __rjc_new_array<T: Clone>(size: i32, zero: T) -> Result<Vec<T>, JavaFault> {
     Ok(values)
 }
 
+/**
+ * new T[rows][columns]: Java checks both lengths before it makes anything. Each row is a Vec of its own, as
+ * each is an object in Java.
+ */
+#[allow(dead_code)]
+fn __rjc_new_rows<T: Clone>(rows: i32, columns: i32, zero: T) -> Result<Vec<Vec<T>>, JavaFault> {
+    if rows >= 0 && columns < 0 {
+        return Err(JavaFault::NegativeArraySize(columns));
+    }
+    let mut all = __rjc_new_array(rows, Vec::new())?;
+    for row in all.iter_mut() {
+        *row = __rjc_new_array(columns, zero.clone())?;
+    }
+    Ok(all)
+}
+
+/** array.clone(), with Java's OutOfMemoryError where Rust's clone would abort. */
+#[allow(dead_code)]
+fn __rjc_clone_array<T: Copy>(array: &[T]) -> Result<Vec<T>, JavaFault> {
+    let mut copy = Vec::<T>::new();
+    if copy.try_reserve_exact(array.len()).is_err() {
+        return Err(JavaFault::OutOfMemory(std::mem::size_of_val(array) as i64));
+    }
+    copy.extend_from_slice(array);
+    Ok(copy)
+}
+
+/** t = a; a = b; b = t; of two arrays. */
+#[allow(unused_macros)]
+macro_rules! __rjc_swap {
+    ($a:expr, $b:expr) => {
+        core::mem::swap(&mut $a, &mut $b)
+    };
+}
+
 /** f(x)[i]: an element of an array that has no name, with Java's check of the index. */
 #[allow(dead_code)]
 #[inline(always)]

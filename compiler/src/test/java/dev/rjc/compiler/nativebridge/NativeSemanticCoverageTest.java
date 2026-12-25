@@ -424,10 +424,106 @@ class NativeSemanticCoverageTest {
             var refused = assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + body + " } }"));
             assertTrue(refused.getMessage().contains("starts with null elements") || refused.getMessage().contains("array of records"), refused.getMessage());
         }
-        // A method gives back the array it made, not the caller's; arrays of arrays have no native form yet.
+        // A method gives back the array it made, not the caller's.
         assertThrows(UnsupportedJava.class, () -> translateArrays(
                 "class Arrays { private static int[] keep(int[] given) { return given; } public static int run(int n) { int[] a = new int[n]; return keep(a).length; } }"));
-        assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { int[][] grid = new int[n][n]; return grid.length; } }"));
+    }
+
+    @Test void arraysOfArraysAreVecsOfVecsWhoseRowsHaveOneName() throws Exception {
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        var grid = new Local("grid", new OwnedArray(new OwnedArray(Primitive.I32)));
+        var row = new Place(grid).project(new Index(new Constant(0)));
+        assertTrue(row.row() && row.writableElement() && !row.indexedRead());
+        assertEquals(Primitive.I32, new Read(row.project(new Index(new Constant(1)))).type());
+        // A row is replaced by a new array, never by another row.
+        assertThrows(IllegalArgumentException.class, () -> new ScalarFlow.WriteElement(row, null, new Read(row)));
+        assertThrows(IllegalArgumentException.class, () -> new OwnedArray(new OwnedArray(Primitive.I32, true)));
+
+        String rust = translateArrays("""
+                class Arrays {
+                    private static long sum(int[][] all) {
+                        long sum = 0;
+                        for (int[] row : all) for (int value : row) sum += value;
+                        return sum;
+                    }
+                    public static long run(int r, int c) {
+                        int[][] all = new int[r][c];
+                        int[] row = all[0];
+                        row[0] = 1;
+                        all[1][2] = all[0][0] + 1;
+                        return sum(all);
+                    }
+                }
+                """);
+        assertTrue(rust.contains("fn rjc_sum(arg0: &[Vec<i32>])"), rust);
+        assertTrue(rust.contains("__rjc_new_rows(arg0, arg1, 0_i32)?"), rust);
+        assertTrue(rust.contains("let mut local1: &mut [i32];"), rust);
+        // The row is checked before the column and the value are evaluated.
+        assertTrue(rust.contains("if row0 as usize >= local0.len() { return Err(JavaFault::IndexOutOfBounds(row0, local0.len() as i32)); }"), rust);
+
+        for (String body : List.of(
+                "int[][] all = new int[n][n]; all[0] = all[1]; return 0;",
+                "int[][] all = new int[n][n]; int[][] two = all.clone(); return two.length;",
+                "int[] one = {1}; int[][] all = {one, one}; return all.length;",
+                "int[][] all = new int[n][]; return all.length;",
+                "int[][][] all = new int[n][n][n]; return all.length;",
+                "Pair[][] all = new Pair[n][n]; return all.length;",
+                "int[] a = {1, 2}; int[] b = a; b[0] = 3; return a[0];",
+                "int[][] all = new int[n][n]; int[] row = all[0]; row = new int[3]; return row.length;",
+                "int[] a = new int[n]; int[] b = {1}; b = a; return b.length;")) {
+            assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + body + " } }"), body);
+        }
+        // A method only reads the array it receives, and so its rows.
+        for (String use : List.of("all[0][0] = 1;", "int[] row = all[0]; row[0] = 1;", "for (int[] row : all) row[0] = 1;", "all[0] = new int[2];")) {
+            assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { private static int first(int[][] all) { " + use + " return all[0][0]; }"
+                    + " public static int run(int n) { int[][] all = new int[n][n]; return first(all); } }"), use);
+        }
+    }
+
+    @Test void anArrayFieldOfANativeObjectHasItsArrayBeforeAnythingReadsIt() throws Exception {
+        String rust = translateHolder("private int[] data; private final long[][] rows; private int used;",
+                "public Holder(int n) { data = new int[n]; rows = new long[n][2]; }",
+                "public int put(int i, int v) { data[i] = v; this.data[i]++; return data.length; }"
+                        + " public void grow() { int[] more = new int[data.length * 2]; for (int i = 0; i < data.length; i++) more[i] = data[i]; data = more; }"
+                        + " public int[] all() { return data.clone(); } private int next() { used++; return used; } public int safe() { int i = next(); return data[i]; }");
+        assertTrue(rust.contains("f0: Vec<i32>") && rust.contains("f1: Vec<Vec<i64>>"), rust);
+        assertTrue(rust.contains("__rjc_clone_array(&this.f0)?"), rust);
+        // The local that held the new array gives it away.
+        assertTrue(rust.contains("this.f0 = core::convert::identity(local0);"), rust);
+
+        // Java has null in the field until it is assigned.
+        for (String constructor : List.of("", "public Holder(int n) { }", "public Holder(int n) { if (n > 0) data = new int[n]; }",
+                "public Holder(int n) { int k = data.length; data = new int[n]; }", "public Holder(int n) { data = new int[size()]; }",
+                "public Holder(int n) { size(); data = new int[n]; }", "public Holder(int n) { if (n < 0) return; data = new int[n]; }",
+                "public Holder(int n) { data = new int[this.data.length]; }")) {
+            var refused = assertThrows(UnsupportedJava.class, () -> translateHolder("private int[] data;", constructor,
+                    "public int size() { return 3; }"), constructor);
+            assertTrue(refused.getMessage().contains("gives every array field its array"), refused.getMessage());
+        }
+
+        // The array of a field has one name, and nothing replaces it while a statement is at work on it.
+        for (String method : List.of("public int[] all() { return data; }", "public int two() { int[] other = data; return other[0]; }",
+                "public void same(Holder other) { data = other.data; }", "public void lost() { data = more; }",
+                "public int read() { return data[next()]; }", "public void write() { data[0] = next(); }", "public void add() { data[0] += next(); }",
+                "public void at() { data[next()] = 1; }", "public int each() { int s = 0; for (int x : data) s += next(); return s; }",
+                "public int row() { return rows[0][next()]; }", "public void cell() { rows[0][0] = next(); }",
+                "public int turn() { int s = 0; for (int x : data) { s += x; int[] kept = data; data = more; more = kept; } return s; }",
+                "public int back() { int s = 0; for (int x : more) { s += x; int[] kept = data; data = more; more = kept; } return s; }",
+                "public int fresh() { int s = 0; for (int x : data) { s += x; data = new int[1]; } return s; }",
+                "public void three() { int[] kept = data; data = more; more = data; }")) {
+            assertThrows(UnsupportedJava.class, () -> translateHolder("private int[] data; private int[] more; private final int[][] rows;",
+                    "public Holder(int n) { data = new int[n]; more = new int[n]; rows = new int[n][n]; }",
+                    method + " private int next() { data = new int[1]; rows[0] = new int[1]; return 0; }"), method);
+        }
+        // In a final field the array stays, so a call may come between.
+        assertTrue(translateHolder("private final int[] data; private int used;", "public Holder(int n) { data = new int[n]; }",
+                "public int read() { return data[next()]; } private int next() { used++; return used; }").contains("this.f0.get("));
+    }
+
+    private String translateHolder(String fields, String constructor, String methods) throws Exception {
+        Path file = Files.writeString(directory.resolve("Holder.java"), "public final class Holder implements dev.rjc.runtime.NativeObject { "
+                + fields + " " + constructor + " " + methods + " }");
+        return RustKernelEmitter.translate(file, true).rust();
     }
 
     /** A float key of a function that needs Ord is refused with RJC's message, not rustc's E0277; an integer key passes. */

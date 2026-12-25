@@ -18,7 +18,8 @@ final class ScalarFlow {
 
     @IrOperation(kind = "statement",
             invariant = "Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local; "
-                    + "a Vec only when it is fresh, so that an array never gets a second name",
+                    + "a Vec only when it is fresh or moved out of its local, and a row of an array as a borrow of it, "
+                    + "so that rustc refuses every use of a second name of an array",
             checks = {
             "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects",
             "NativeSemanticCoverageTest#arraysOfAnyLengthAreFreshVecsThatHelpersGiveAway"})
@@ -27,6 +28,7 @@ final class ScalarFlow {
             if (!destination.type().equals(value.type())
                     || !(destination.type() instanceof Primitive || destination.type() instanceof RustValue
                             || destination.type() instanceof ValueRecord
+                            || destination.type() instanceof Slice && value instanceof NativeIr.Borrow
                             || destination.type() instanceof OwnedArray array && (array.fixed() || !(value instanceof NativeIr.Read)))) {
                 throw new InvalidIr("scalar store requires a matching primitive, record or Rust value local");
             }
@@ -41,7 +43,7 @@ final class ScalarFlow {
             "NativeSemanticCoverageTest#checksOwnedArrayReadsAndPreservesStoreEvaluationOrder"})
     record WriteElement(Place target, Local previous, Expr value) implements Statement {
         WriteElement {
-            if (!target.writableElement() || !target.type().equals(value.type())
+            if (!target.writableElement() || !target.type().equals(value.type()) || target.row() && value instanceof NativeIr.Read
                     || previous != null && !previous.type().equals(target.type())) {
                 throw new InvalidIr("element write requires a matching element in owned or writable storage");
             }

@@ -62,7 +62,7 @@ renderer has exhaustive switches over sealed operations and types.
 | IR projection | Field | Projection follows a validated value-record field |
 | IR projection | Index | An int index identifies an array element and uses a bounds check or a proven full-fill range |
 | IR projection | Component | A component of a Rust tuple that is not Copy, named in place (t.1): a mutable reference in it is reborrowed, so the other components stay usable; rustc checks moves and overlapping borrows |
-| IR statement | Store | Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local; a Vec only when it is fresh, so that an array never gets a second name |
+| IR statement | Store | Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local; a Vec only when it is fresh or moved out of its local, and a row of an array as a borrow of it, so that rustc refuses every use of a second name of an array |
 | IR statement | WriteElement | Checks an element of owned or writable shared storage before a compound right operand and after a simple one |
 | IR statement | If | A boolean selects one statement list or exits on a checked fault |
 | IR statement | Loop | Repeats its body until a break names its unique label or the body returns |

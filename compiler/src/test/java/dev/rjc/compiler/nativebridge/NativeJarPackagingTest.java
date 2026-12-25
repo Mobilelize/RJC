@@ -365,7 +365,7 @@ class NativeJarPackagingTest {
         refused.put("int[] a = {1, 2}; int[] b = a; b[0] = x; return a[0];", "an array has one local");
         refused.put("int[] a = {1, 2}; int[] b = x > 0 ? a : new int[2]; return b[0];", "an array has one local");
         refused.put("int[] a = {1}; int s = 0; for (int v : a) { a = new int[] {2}; s += v; } return s;", "does not assign another array");
-        refused.put("int[][] a = new int[2][2]; return a.length;", "native locals require");
+        refused.put("int[][] a = new int[2][2]; a[0] = a[1]; return a.length;", "is a new array, not another row");
         // A length known when the code runs, a negative one and one too long for the stack: a Vec with Java's checks (D-2026-12-21-19).
         for (String made : List.of("int[] a = new int[x + 1]; return a.length;", "int[] a = new int[-1]; return a.length;", "int[] a = new int[1025]; return a.length;")) {
             Files.writeString(source, head + made + " } }");
@@ -642,7 +642,13 @@ class NativeJarPackagingTest {
         var checked = RustKernelEmitter.translate(entry, true, List.of(helper));
         assertTrue(checked.rust().contains(".get_mut(position as usize).ok_or(JavaFault::IndexOutOfBounds(position, length))?"));
         assertTrue(checked.rust().contains(".map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))"));
+        // A second name takes the array from the first (D-2026-12-25-11). rustc refuses a later use of the first:
+        // NativeExecutionTest#anArrayUsedAfterAnotherVariableTookItFailsTheBuild.
         Files.writeString(entry, source.formatted("int[] alias = data;", "alias"));
+        String moved = RustKernelEmitter.translate(entry, true, List.of(helper)).rust();
+        assertTrue(moved.contains("local0 = core::convert::identity(values);"), moved.substring(moved.indexOf("fn rjc_run")));
+        // An array of a constant length is copied by Rust, which would hide a write through the other name.
+        Files.writeString(entry, source.formatted("int[] four = new int[4]; int[] alias = four;", "alias"));
         assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
 
         Files.writeString(entry, source.formatted("", "data"));
