@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-05 — Rust sources of several files, enums, structs with texts
+
+- **Several files:** a source with `mod other;`, `crate::` or `include_str!` is compiled as a crate of its own (`RustCrate`), so its paths mean what the user means.
+  rustc lists the files it reads (`--emit=dep-info`, 0.05 s); RJC compiles a copy, whose root names at its end the types Java has too, as they may be in private
+  modules. `--remap-path-prefix` keeps the user's files in error messages. One file without those stays a module of the library.
+- **Names** are found by `RustModule`: declarations, `use` with groups, `as` and `*`, nested modules. `pub use other::f` in the named file gives Java the function too.
+  rustc compiles the paths that were found, so a wrong finding is an error, not another type.
+- **Enums** without fields in their values are Java enums (`DeepWinter` is `DEEP_WINTER`), which cross as their place.
+- **Values that have no common layout** (structs with `String`, `Vec`, `Option`, enums or structs of these, also of themselves in a list; `Vec<bool>`, `Vec<char>`,
+  `Vec<Option<..>>`, `&[&str]`, `Option<&str>`) cross as bytes: `RustPack` makes the Java class and the Rust code, `RustBytes` is the buffer. Rust reads them with checked slices.
+- **Lifetimes** in a function are read over; rustc checks them in the generated call. `&'static str` is a result, not a parameter.
+- **An array of structs that Rust only reads** crosses as bytes now: shared memory for one call cost 18 ns a struct with 1000 of them, bytes 7, a `SharedView` that stays 0.6.
+- **Speed** ([values](../benchmarks/results/2026-12-26/rust-file-calls.txt)): a call with a number 10 ns, with a struct of three `double` 12, in and out 16, an enum in and out 12, a struct
+  with a text and a list 93, in and out 180. A small function in a crate of its own is inlined into native Java code as one in the same crate.
+- **Checked:** `RustFileTest` (example `forest` on both boundaries, packaged for Java 8, 11 more refusals), `RunCommandTest`, `RustBytesTest`.
+- **Limits:** no enum with fields, tuple, array `[T; N]`, `Box`, map, generic struct or `#[path]` for a type that Java has; private fields; `&mut` of a value with texts;
+  native Java code does not call a function with enums or such values; no crates from crates.io. rustc's list of files is that of the computer that builds, also for another target.
+
 ### D-2026-12-26-04 — Structs, unsigned numbers and `char` in Rust files; a program is built once
 
 - **Structs:** a `pub struct` with `pub` named fields that a `pub fn` names becomes a Java record of the same name, with the structs in its fields.
@@ -350,8 +368,8 @@ equivalent enough to support performance claims.
   Example with 3 files, second run: 3.3 s before, 0.5 s now; a lone Rust program 0.6 s and 0.3 s (Windows, one machine, one to three runs each).
 - **rustc's warnings** are off for a library with a Rust file: they were about generated code, and hid the user's error.
 - **Checked:** `RustFileTest` (both boundaries, a struct that Rust reorders, 14 more refusals), `RunCommandTest`.
-- **Limits:** no struct with a `String`, `Vec`, array, enum, tuple, lifetime or private field; no `&mut S`; no methods of structs; no `Vec<char>`, `Vec<bool>` or
-  `Option<bool>`; native Java code does not take an `Option<S>`. One file is one module when Java calls it. The speed of a call with a struct is not measured.
+- **Limits:** no struct with an array, tuple, lifetime or private field; no `&mut S`; no methods of structs; native Java code does not take an `Option<S>`.
+  Texts, lists, enums, several files and speed: D-2026-12-26-05.
 
 ### D-2026-12-26-03 — A Rust of RJC's own
 
@@ -424,7 +442,7 @@ Step 2 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md), and what Rust files use everywh
 - **Option:** `dev.rjc.rust.core.option.Option` of a number or a text. Native code receives the Option itself. To the JVM it crosses as an array of no element or one, or as a text with a sign before it.
 - **Texts without a name:** `String s = Str.toUppercase(t).asStr();` failed in rustc, as nothing owned the String. It has a hidden local now (`RustRegionSource.unnamedText`), as an array without a name had.
 - **Checked:** `RustFileTest` (example `Garden`, and two files with one function name), `helpers_test.rs`.
-- **Limits:** no `Option` of `bool`, or of a text in native code; no place of a panic in its message; native code cannot catch an `Err`; one file is one module without crates; an editor knows the Java class only after a build.
+- **Limits:** no `Option` of `bool`, or of a text in native code; no place of a panic in its message; native code cannot catch an `Err`; no crates; an editor knows the Java class only after a build.
 
 ### D-2026-12-25-18 — A Rust file that Java calls
 

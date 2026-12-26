@@ -114,6 +114,18 @@ class RunCommandTest {
         assertEquals(2, kept().size());
     }
 
+    @Test
+    void aChangedModuleOfAFileThatJavaCallsIsSeen() throws Exception {
+        needsRust();
+        write("sums.rs", "mod more; pub fn twice(x: i32) -> i32 { more::more(x) }\n");
+        write("more.rs", "pub fn more(x: i32) -> i32 { x * 2 }\n");
+        assertEquals("8 \n", rjc("App.java", "sums.rs").text());
+        write("more.rs", "pub fn more(x: i32) -> i32 { x * 3 }\n");
+        assertEquals("12 \n", rjc("App.java", "sums.rs").text());
+        assertEquals("12 \n", rjc("App.java", "sums.rs").text());
+        assertEquals(1, kept().size());
+    }
+
     /** rustc says which files it read: a module of the program counts. A variable of the environment is not known before. */
     @Test
     void aChangedModuleOfAProgramIsSeen() throws Exception {

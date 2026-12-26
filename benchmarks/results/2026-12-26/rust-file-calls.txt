@@ -1,0 +1,20 @@
+Calls from Java into a Rust file: benchmarks/current/demo/bench/structs, rjc run StructCalls.java --native Inside.java calls.rs apart.rs
+Windows 11, rustc 1.94.1, best of 7 measurements of 60 ms, one run. The two native loops make 10,000 calls each and show whether LLVM joins the crates.
+
+number                                   10.2 ns a call    10.15 ns an element
+struct in                                11.9 ns a call    11.93 ns an element
+struct in and out                        16.0 ns a call    16.04 ns an element
+enum in and out                          12.1 ns a call    12.06 ns an element
+1000 structs, shared                    574.8 ns a call     0.57 ns an element
+1000 structs, array                    7124.7 ns a call     7.12 ns an element
+struct with text in                      93.4 ns a call    93.41 ns an element
+struct with text in and out             179.7 ns a call   179.74 ns an element
+1000 structs with text in            104068.9 ns a call   104.07 ns an element
+struct with 100000 numbers in        113866.1 ns a call     1.14 ns an element
+native loop, same crate               11776.8 ns a call     1.18 ns an element
+native loop, crate of its own         11766.3 ns a call     1.18 ns an element
+
+Two steps before, one run each (ns an element):
+                                 shared memory for each call   bytes, growing   bytes, size known
+1000 structs, array                                    18.08            11.73                7.12
+struct with 100000 numbers in                           1.71             1.20                1.14

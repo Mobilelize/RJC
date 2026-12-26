@@ -46,9 +46,14 @@ What the types are in Java:
 | `&str`, `String` | `String` |
 | `&[T]`, `&mut [T]`, `Vec<T>` of numbers | an array, or a slice such as `SliceF64` |
 | `pub struct S { pub x: f32 }` | `record S(float x)`; for `&[S]` and `&mut [S]` an `S[]`, or a `SharedView<S>` and `SharedArray<S>` without a copy |
+| `pub enum E { One, TwoTwo }` | `enum E { ONE, TWO_TWO }` |
+| `Vec<T>` of anything here, also in a struct | `T[]` |
 | `Option<T>`, `Result<T, E>` | `Option<T>`; `T`, and an `Err` is a `RustException` |
 
-[Example](../examples/rust-file/demo/rustfile/shapes.rs)
+Name only the root file of a source with several: `rjc run ForestApp.java forest.rs`. `pub use other::f;` in it gives Java a function of another file.
+For a large list that is passed often, a `SharedArray` is more than ten times as fast as an array.
+
+Examples: [structs](../examples/rust-file/demo/rustfile/shapes.rs), [several files, texts, enums](../examples/rust-file/demo/forest/forest.rs)
 
 ## What exists already
 
@@ -78,4 +83,5 @@ What the types are in Java:
 ## Next
 
 Done since: structs as records, unsigned numbers, `char`, and no build when nothing changed (D-2026-12-26-04).
-What a real file still needs: several files (`mod other;`), enums, structs with texts or methods. Then crates (step 5).
+Also several files, enums and structs with texts and lists (D-2026-12-26-05).
+What a real source still needs: enums with fields, methods of structs, maps and tuples. Then crates (step 5).

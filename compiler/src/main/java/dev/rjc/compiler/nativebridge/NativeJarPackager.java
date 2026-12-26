@@ -198,6 +198,8 @@ public final class NativeJarPackager {
         boolean jni = both || boundary.equals(JNI);
         // A Rust file, wherever it is listed, is native code: the class made for it takes its place.
         var files = new LinkedHashMap<Path, RustFile>();
+        var crates = new LinkedHashMap<RustFile, RustCrate.Copy>();
+        String compiler = null;
         var inputs = new ArrayList<>(List.of(source));
         inputs.addAll(helpers);
         inputs.addAll(additional);
@@ -206,17 +208,30 @@ public final class NativeJarPackager {
             Path made = Files.createTempDirectory(Files.createDirectories(output.toAbsolutePath()), "rust-file-");
             var classes = new LinkedHashMap<Path, Path>();
             var records = new ArrayList<Path>();
+            var plain = new ArrayList<Path>();
             for (Path input : inputs) {
                 if (!RustFile.is(input) || classes.containsKey(input)) continue;
                 var file = RustFile.read(input, beside);
+                if (file.isCrate()) {
+                    if (installRust && !rustc.isBlank()) throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
+                    if (compiler == null) compiler = rustc.isBlank() ? stable(made, installRust) : rustc;
+                    var read = RustCrate.read(compiler, input, made);
+                    file.digest(RustCrate.digest(file.path, read));
+                    crates.put(file, RustCrate.copy(file, read, made.resolve("crate-" + file.className)));
+                }
                 Path java = made.resolve(file.className + ".java");
                 if (Files.exists(java)) throw new IllegalArgumentException(input + ": another Rust file has the Java name " + file.className + " too");
                 classes.put(input, Files.writeString(java, file.java()));
                 files.put(java.toAbsolutePath().normalize(), file);
-                for (var record : file.records().entrySet()) {
-                    Path declared = made.resolve(record.getKey() + ".java");
-                    if (Files.exists(declared)) throw new IllegalArgumentException(input + ": two Rust files give Java the name " + record.getKey());
-                    records.add(Files.writeString(declared, record.getValue()));
+                // Native code has the records of numbers too; the other types are Java's alone.
+                for (boolean flat : new boolean[] {true, false}) {
+                    var declarations = file.records(flat);
+                    if (!flat && file.packing() != null) declarations.put(file.packing().getKey(), file.packing().getValue());
+                    for (var record : declarations.entrySet()) {
+                        Path declared = made.resolve(record.getKey() + ".java");
+                        if (Files.exists(declared)) throw new IllegalArgumentException(input + ": two Rust files give Java the name " + record.getKey());
+                        (flat ? records : plain).add(Files.writeString(declared, record.getValue()));
+                    }
                 }
             }
             source = classes.getOrDefault(source, source);
@@ -225,7 +240,7 @@ public final class NativeJarPackager {
             additional.stream().filter(RustFile::is).map(classes::get).forEach(nativeSources::add);
             nativeSources.addAll(records);
             helpers = nativeSources;
-            additional = additional.stream().filter(input -> !RustFile.is(input)).toList();
+            additional = java.util.stream.Stream.concat(additional.stream().filter(input -> !RustFile.is(input)), plain.stream()).toList();
         }
         var translation = RustKernelEmitter.translate(source, true, helpers, additional, files);
         String binding = "__RjcNative_" + translation.className();
@@ -239,8 +254,7 @@ public final class NativeJarPackager {
         String whole = translation.rust() + (jni ? JniBoundary.rust(translation.packageName(), binding, translation.bindings()) : "") + SmallBlocks.USE;
         Path rust = Files.writeString(work.resolve("kernels.rs"), inModules(whole));
         if (rustc.isBlank()) {
-            if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
-            rustc = rustCommand(work, "rustup-which", "rustup", "which", "--toolchain", "stable", "rustc").strip();
+            rustc = compiler != null ? compiler : stable(work, installRust);
         }
         String rustcVersion = asked(work, "rustc-version", rustc, "-Vv");
         var toolchain = RustToolchain.require(rustcVersion);
@@ -298,6 +312,14 @@ public final class NativeJarPackager {
                         allocatorSource, rustcVersion);
                 command.addAll(SmallBlocks.arguments(allocator));
             }
+            var libraryOf = new LinkedHashMap<RustFile, Path>();
+            for (var user : crates.entrySet()) {
+                Path made = targetDir.resolve("lib" + RustCrate.name(user.getKey().className) + ".rlib");
+                link(targetDir, RustCrate.name(user.getKey().className), rustc, RustCrate.command(user.getKey(), user.getValue(), building, made), profile, made,
+                        user.getValue().root(), rustcVersion);
+                libraryOf.put(user.getKey(), made);
+                command.addAll(RustCrate.arguments(user.getKey(), made));
+            }
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
             var builds = new ArrayList<>(List.of(new LibraryBuild(target.triple(), targetDir, command, library, profile)));
@@ -311,6 +333,14 @@ public final class NativeJarPackager {
                 var advancedCommand = new ArrayList<>(command);
                 advancedCommand.set(advancedCommand.indexOf(library.toString()), advanced.toString());
                 advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
+                for (var user : crates.entrySet()) {
+                    Path made = advancedDir.resolve(libraryOf.get(user.getKey()).getFileName());
+                    var forLevel = RustCrate.command(user.getKey(), user.getValue(), building, made);
+                    forLevel.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
+                    link(advancedDir, RustCrate.name(user.getKey().className), rustc, forLevel, profile, made, user.getValue().root(), rustcVersion);
+                    advancedCommand.set(advancedCommand.indexOf(RustCrate.arguments(user.getKey(), libraryOf.get(user.getKey())).getLast()),
+                            RustCrate.arguments(user.getKey(), made).getLast());
+                }
                 builds.add(new LibraryBuild(target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, advancedCommand, advanced, profile));
             }
             checkAndLink(check, builds, rustc, librarySource, checked, rustcVersion);
@@ -905,6 +935,7 @@ public final class NativeJarPackager {
             classes.add(Class.forName("dev.rjc.runtime.bridge.NativeLibraryFile"));
             var cleaner = Class.forName("dev.rjc.runtime.bridge.NativeCleaner");
             classes.add(cleaner);
+            classes.add(dev.rjc.runtime.bridge.RustBytes.class);
             classes.addAll(List.of(cleaner.getDeclaredClasses()));
             for (String name : List.of("CommandLine", "Programs", "Relay")) classes.add(Class.forName("dev.rjc.runtime.support.process." + name));
             var errors = Class.forName("dev.rjc.runtime.support.net.NetErrors");
@@ -1169,6 +1200,12 @@ public final class NativeJarPackager {
         }
     }
 
+    /** The rustc of rustup's stable toolchain. */
+    private static String stable(Path logs, boolean installRust) throws IOException, InterruptedException {
+        if (installRust) rustCommand(logs, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
+        return rustCommand(logs, "rustup-which", "rustup", "which", "--toolchain", "stable", "rustc").strip();
+    }
+
     /**
      * Compiles one library with rustc. With {@code -Drjc.libraryCache=<directory>} a library that
      * rustc already made from the same source, the same arguments and the same compiler is copied
@@ -1199,7 +1236,7 @@ public final class NativeJarPackager {
         var key = new StringBuilder(rustcVersion).append('\n').append(Files.readString(content));
         for (String argument : command) {
             key.append('\n').append(argument.equals(output.toString()) ? "<library>"
-                    : argument.equals(source.toString()) ? "<source>" : SmallBlocks.key(argument));
+                    : argument.equals(source.toString()) ? "<source>" : SmallBlocks.key(RustCrate.key(argument)));
         }
         return Path.of(directory).resolve(sha256(key.toString().getBytes(StandardCharsets.UTF_8)) + "-" + name);
     }

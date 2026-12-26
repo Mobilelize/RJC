@@ -59,9 +59,9 @@ class RustFileTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', quoteCharacter = '~', value = {
             "pub fn f(x: u128) {} | a parameter of f has the type u128",
-            "pub fn f(x: &'static str) {} | has the type &'staticstr",
-            "pub fn f(x: &[char]) {} | has the type &[char]",
-            "pub fn f() -> Option<Vec<i32>> { None } | f returns Option<Vec<i32>>",
+            "pub fn f(x: &'static str) {} | has the type &'static str",
+            "pub fn f(x: &mut [char]) {} | has the type &mut [char]",
+            "pub fn f() -> Option<Vec<u128>> { None } | f returns Option<Vec<u128>>",
             "pub fn f() -> Result<u128, String> { Ok(1) } | f returns u128",
             "pub fn f() -> (i32, i32) { (1, 2) } | f returns (i32,i32)",
             "pub fn f(x: impl Fn(i32) -> i32) {} | has the type",
@@ -72,9 +72,7 @@ class RustFileTest {
             "pub fn new() {} | new is taken in Java",
             "pub fn to_string() {} | toString is taken in Java",
             "pub fn a_b() {} pub fn aB() {} | two functions would have the Java name aB",
-            "mod other; pub fn f() {} | names another file",
-            "pub fn f() { include!(\"x.rs\") } | reads another file",
-            "fn f() {} | no pub fn",
+                        "fn f() {} | no pub fn",
             "pub fn f() { | a bracket is not closed",
             "pub struct S { pub a: i32 } pub fn f(x: &mut S) {} | has the type &mut S",
             "struct S { pub a: i32 } pub fn f(x: S) {} | struct S is not pub",
@@ -82,14 +80,25 @@ class RustFileTest {
             "pub struct S<T> { pub a: T } pub fn f(x: &[S]) {} | struct S is no Java record",
             "pub struct S(pub i32); pub fn f() -> S { S(1) } | struct S is no Java record",
             "pub struct S {} pub fn f(x: S) {} | struct S has no fields",
-            "pub struct S { pub a: String } pub fn f(x: S) {} | the field a of S has the type String",
-            "pub struct S { pub a: T } pub struct T { pub b: S } pub fn f(x: S) {} | the struct S holds itself",
+            "pub struct S { pub a: Box<S> } pub fn f(x: S) {} | the field a of S has the type Box<S>",
+            "pub struct S { pub a: T } pub struct T { pub b: S } pub fn f(x: S) {} | struct S holds itself",
             "pub struct S { pub class: i32 } pub fn f(x: S) {} | class is taken in Java",
             "pub struct S { pub a_b: i32, pub aB: i32 } pub fn f(x: S) {} | two fields of S would have the Java name aB",
             "pub struct Integer { pub a: i32 } pub fn f(x: Integer) {} | Integer is taken in Java",
             "pub struct SomeFile { pub a: i32 } pub fn f(x: SomeFile) {} | SomeFile is taken in Java",
             "pub struct S { pub a: char } pub fn f(x: &mut [S]) {} | S has a char or usize in it",
             "mod m { pub struct S { pub a: i32 } } pub fn f(x: S) {} | has the type S",
+            "pub enum E { A(i32), B } pub fn f(x: E) {} | the value A of E has fields",
+            "pub enum E { A { x: i32 } } pub fn f() -> E { todo!() } | the value A of E has fields",
+            "pub enum E {} pub fn f(x: &E) {} | enum E has no values",
+            "pub enum E { AB, Ab } pub fn f(x: E) {} | the value Ab of E has no Java name of its own: AB",
+            "enum E { A } pub fn f(x: E) {} | enum E is not pub",
+            "pub enum E { A } pub fn f(x: &mut E) {} | has the type &mut E",
+            "pub struct S { pub a: String } pub fn f(x: &mut [S]) {} | has the type &mut [S]",
+            "pub struct S { pub a: i32 } mod m { pub struct S { pub b: i32 } } use m::S as T; pub fn f(x: S, y: T) {} | there are two types with the name S",
+            "mod m { pub(crate) struct S { pub a: i32 } } use m::S; pub fn f(x: S) {} | need pub, not pub(crate)",
+            "mod m { pub struct S { pub(crate) a: i32 } } use m::S; pub fn f(x: S) {} | need pub, not pub(crate)",
+            "use a::*; mod a { pub use super::*; } pub fn f(x: Lost) {} | has the type Lost",
             "} pub fn f() {} | a bracket is closed that was not opened"})
     void whatJavaCannotCallIsRefusedWithAReason(String rust, String reason) {
         var refused = assertThrows(UnsupportedJava.class, () -> read(rust));
@@ -107,9 +116,30 @@ class RustFileTest {
                 pub struct Outer { pub deep: Deep, pub size: usize, }
                 pub fn f(x: &[Outer]) -> Option<u16> { None }
                 """);
-        assertEquals(java.util.Set.of("Deep", "Outer"), file.records().keySet());
-        assertTrue(file.records().get("Deep").contains("public record Deep(byte firstOne, int b) {}"), file.records().get("Deep"));
-        assertTrue(file.records().get("Outer").contains("public record Outer(Deep deep, long size) {}"), file.records().get("Outer"));
+        assertEquals(java.util.Set.of("Deep", "Outer"), file.records(true).keySet());
+        assertEquals(java.util.Set.of(), file.records(false).keySet());
+        assertFalse(file.isCrate());
+        assertTrue(file.records(true).get("Deep").contains("public record Deep(byte firstOne, int b) {}"), file.records(true).get("Deep"));
+        assertTrue(file.records(true).get("Outer").contains("public record Outer(Deep deep, long size) {}"), file.records(true).get("Outer"));
+    }
+
+    /** Where a name can come from, and the functions that a module of the source gives. */
+    @Test
+    void namesAreFoundThroughModules() throws Exception {
+        var file = read("""
+                mod shapes { pub mod round { pub struct Ball { pub size: f32, pub kind: super::Kind } pub fn roll(x: &Ball) {} pub(crate) fn hidden() {} pub fn spin() {} }
+                    #[derive(Clone)] pub enum Kind { #[default] Soft, HardAsStone = 1 << 4, } pub use round::Ball as Sphere; }
+                use shapes::{self as forms, round::{self, *}};
+                pub use shapes::round::roll as push;
+                pub use self::shapes::round::*;
+                pub fn a(x: Ball, y: forms::Kind) -> Vec<crate::shapes::Sphere> { vec![] }
+                pub fn b<'a, 'b: 'a>(x: &'a round::Ball, y: &'b str) -> &'a str { "" }
+                """);
+        assertEquals("a b push roll spin", file.functions.stream().map(RustFile.Function::javaName).collect(Collectors.joining(" ")));
+        assertTrue(file.isCrate());
+        assertTrue(file.records(false).get("Kind").contains("public enum Kind { SOFT, HARD_AS_STONE }"), file.records(false).get("Kind"));
+        assertTrue(file.records(false).get("Ball").contains("public record Ball(float size, Kind kind) {}"), file.records(false).get("Ball"));
+        assertTrue(file.names().contains("pub use crate::shapes::round::Ball;"), file.names());
     }
 
     @Test
@@ -130,6 +160,64 @@ class RustFileTest {
         var failed = assertThrows(IllegalStateException.class, () -> build(rust, "", List.of(), NativeJarPackager.FFM));
         assertTrue(failed.getMessage().contains("wrong.rs:2:5") && failed.getMessage().contains("mismatched types"), failed.getMessage());
         assertFalse(failed.getMessage().contains("warning"), failed.getMessage());
+    }
+
+    /** The user's crate is compiled from a copy; the message has the user's file. */
+    @Test
+    void anErrorInAModuleNamesItsFile() throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        Path rust = Files.writeString(directory.resolve("outer.rs"), "mod inner;\npub fn f() -> i32 { inner::g() }\n");
+        var lost = assertThrows(IllegalStateException.class, () -> build(rust, "", List.of(), NativeJarPackager.FFM));
+        assertTrue(lost.getMessage().contains("file not found for module `inner`"), lost.getMessage());
+        Path inner = Files.writeString(directory.resolve("inner.rs"), "\npub fn g() -> i32 { \"text\" }\n");
+        var failed = assertThrows(IllegalStateException.class, () -> build(rust, "", List.of(), NativeJarPackager.FFM));
+        assertTrue(failed.getMessage().contains(inner + ":2:21") && !failed.getMessage().contains("warning"), failed.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {NativeJarPackager.FFM, NativeJarPackager.JNI})
+    void aSourceOfSeveralFilesWithTextsAndEnums(String boundary) throws Exception {
+        Path forest = EXAMPLE.resolveSibling("forest");
+        assertEquals("""
+                \u014cak \ud83c\udf33 OAK [1.5, 2.0] None[] 3 0
+                \u014cak \ud83c\udf33 OAK [1.5, 2.0, 2.25] Some[value=little \u014cak \ud83c\udf33] 4 0
+                \u014cak \ud83c\udf33 OAK [1.5, 2.0, 2.25, 3.25] Some[value=little \u014cak \ud83c\udf33] 5 0
+                4 pine 1 PINE
+                4 false
+                2
+                RustException: no tree elm
+                [Birch, Lime]
+                SUMMER DEEP_WINTER December to February
+                DEEP_WINTER [SUMMER, DEEP_WINTER]
+                RustException: rain is no season
+                red 1024
+                Panic: an oak has no leaves in winter
+                a-\u00e9- a b
+                [true, false, true] [127795, 97]
+                [[], [Some[value=0], None[], Some[value=2]]]
+                IllegalArgumentException: a string with an unpaired surrogate is not a Rust str: name
+                Panic: a size is not negative: TryFromIntError(())""", run(build(forest.resolve("forest.rs"), "demo.forest.ForestApp",
+                List.of(forest.resolve("ForestApp.java")), boundary)));
+    }
+
+    /** The packager compares what the classes use with the library of Java 8. */
+    @Test
+    void theSameForJava8() throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        Path forest = EXAMPLE.resolveSibling("forest");
+        var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
+        Path jar = NativeJarPackager.build(forest.resolve("forest.rs"), directory.resolve("out"), System.getProperty("rjc.rustc", ""), List.of(host),
+                "demo.forest.ForestApp", false, List.of(), List.of(forest.resolve("ForestApp.java")), NativeJarPackager.JNI, 8);
+        assertTrue(Files.isRegularFile(jar));
+    }
+
+    @Test
+    void nativeJavaDoesNotTakeWhatCrossesAsBytes() throws Exception {
+        Files.writeString(directory.resolve("tint.rs"), "pub enum Tint { Dark, Light }\npub fn tint(x: i32) -> Tint { if x > 0 { Tint::Dark } else { Tint::Light } }\n");
+        Path source = Files.writeString(directory.resolve("Painter.java"), "public final class Painter { public static int run(int x) { Tint.tint(x); return x; } }\n".replace("Tint.tint", "Colors.tint"));
+        Path rust = Files.move(directory.resolve("tint.rs"), directory.resolve("colors.rs"));
+        var refused = assertThrows(UnsupportedJava.class, () -> build(source, "", List.of(rust), NativeJarPackager.FFM));
+        assertTrue(refused.getMessage().contains("native Java code cannot pass or receive all values of tint"), refused.getMessage());
     }
 
     /** Rust orders these fields by itself. A slice to read is copied then, one to change is refused, and #[repr(C)] helps. */

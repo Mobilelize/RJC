@@ -147,9 +147,15 @@ public final class RunCommand {
         try {
             Path jar = NativeJarPackager.build(natives.getFirst(), work, rustc, List.of(host), main, false,
                     natives.subList(1, natives.size()), jvm);
-            // env!("X") puts a variable of this moment into the program.
-            for (Path file : natives) if (RustFile.is(file) && Files.readString(file).contains("env!")) return jar;
-            return kept.keep(jar, List.of());
+            var inputs = new ArrayList<Path>();
+            for (Path file : natives) {
+                if (!RustFile.is(file)) continue;
+                var read = RustCrate.read(rustc, file, work);
+                // env!("X") puts a variable of this moment into the program.
+                if (!read.variables().isEmpty()) return jar;
+                inputs.addAll(read.files());
+            }
+            return kept.keep(jar, inputs);
         } finally {
             System.setOut(system);
         }
@@ -173,14 +179,8 @@ public final class RunCommand {
             command.addAll(building.arguments());
         }
         said(command);
-        var inputs = inputs(Files.readString(read));
-        return inputs == null ? program : kept.keep(program, inputs);
-    }
-
-    /** The files that rustc read, of its dep-info: each has a line with its name and a colon. Null when the program has a variable of the environment in it. */
-    static List<Path> inputs(String read) {
-        if (read.contains("# env-dep:")) return null;
-        return read.lines().filter(line -> line.endsWith(":")).map(line -> Path.of(line.substring(0, line.length() - 1).replace("\\ ", " "))).toList();
+        var inputs = RustCrate.Read.of(Files.readString(read));
+        return inputs.variables().isEmpty() ? kept.keep(program, inputs.files()) : program;
     }
 
     /** The compiler that was named, that of rustup's stable toolchain, or RJC's own, which is offered when there is none. */

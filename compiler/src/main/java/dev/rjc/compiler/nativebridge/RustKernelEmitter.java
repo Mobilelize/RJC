@@ -4186,8 +4186,9 @@ public final class RustKernelEmitter {
                     || RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null)) return null;
             Type result = file != null && textResult(target) ? RustRegionSource.TEXT_RESULT : valued ? helperType(target.getReturnType(), false)
                     : target.getReturnType().getKind() == TypeKind.VOID ? UNIT : Primitive.from(target.getReturnType().getKind());
-            if (file != null && file.part() != null && !file.direct()) {
-                throw unsupported(call, "native code does not take the Option of a text from a Rust file: give the text itself, or an empty one");
+            if (file != null && !file.direct()) {
+                throw unsupported(call, "native Java code cannot pass or receive all values of " + file.rustName() + " of the Rust file: it has no enums, no structs with texts or"
+                        + " lists, and no Option of a text. Mark the calling method @Jvm, or write that step in Rust too");
             }
             if (result == null && file != null && file.part() != null) {
                 throw unsupported(call, "native code does not take the Option of a struct from a Rust file: give a Vec of none or one");
