@@ -72,6 +72,12 @@ public final class NativeHandle {
         Java8.keep(this);
     }
 
+    /** A call is over that was given the value itself: it is not here any more, and nothing is left to free. */
+    public void taken() {
+        cleanable.clean(() -> state.address = 0);
+        done();
+    }
+
     /** Frees the value. A second call does nothing. */
     public void close() {
         if (Thread.currentThread() != owner) {

@@ -61,6 +61,11 @@ public final class StructCalls {
         java.util.Map<Integer, Double> map = Calls.table(count);
         time("map of 1000 numbers in", count, round -> Calls.counts(map));
         time("map of 1000 numbers out", count, round -> Calls.table(count).size());
+        try (Counter counter = Counter.of(1)) {
+            time("object, method that reads", 1, round -> counter.count());
+            time("object, method that changes it", 1, round -> { counter.add(round); return 0; });
+        }
+        time("object, made and closed", 1, round -> { try (Counter made = Counter.of(round)) { return 0; } });
         time("native loop, same crate", 10_000, round -> Inside.same(10_000));
         time("native loop, crate of its own", 10_000, round -> Inside.apart(10_000));
     }

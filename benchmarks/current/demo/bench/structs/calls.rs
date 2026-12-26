@@ -22,3 +22,6 @@ pub fn areas(shapes: &[Shape]) -> f64 { shapes.iter().map(Shape::area).sum() }
 pub fn bounds(x: f64) -> (f64, f64) { (x, x + 1.0) }
 pub fn counts(of: &std::collections::HashMap<i32, f64>) -> f64 { of.values().sum() }
 pub fn table(size: i32) -> std::collections::HashMap<i32, f64> { (0..size).map(|key| (key, 1.0)).collect() }
+
+pub struct Counter { count: i64 }
+impl Counter { pub fn new(count: i64) -> Self { Counter { count } } pub fn count(&self) -> i64 { self.count } pub fn add(&mut self, by: i64) { self.count += by; } }

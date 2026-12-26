@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-07 — Rust types with private fields are objects that Java holds; aliases
+
+- **Which types:** one that a record cannot show: a field is not `pub` for all, or has a type that Java cannot have, or there is no field. Before, these were refused (D-2026-12-26-04).
+  An enum becomes one only for a field's type. javac's message about a missing constructor or name is followed by the reason.
+- **What Java has:** a final class with the type's methods, `AutoCloseable`, over `NativeHandle`, as native objects have (D-2026-12-14-07): used by the thread that made it, closed once,
+  freed by the garbage collector's cleaner when it was not closed. The value is a `Box` in Rust; only its address crosses.
+- **`&mut self` changes the object itself.** A method that returns `&mut Self` or `&Self` gives Java the same object; that it is the same one is checked.
+- **By value** (`self`, `other: Account`): Rust owns it from then on, and the Java object is closed. Arguments are made before that, so a null text gives nothing away.
+  After a panic the object given away stays closed.
+- **One object twice in a call** is refused unless Rust only reads both.
+- **Not `Send`:** such a value is dropped only by its own thread. When it is not closed it stays until the program ends. rustc tells which types these are.
+- **Aliases** (`type Id = u32`, `type Answer<T> = Result<T, String>`) and constants (`[f64; SIDES]`, a plain number) are followed, also from another module.
+- **`pub(crate)` fields** make an object now, also in a source of one file.
+- **Speed** ([values](../benchmarks/results/2026-12-26/rust-file-calls.txt), one run): a method that reads or changes an object 11 to 12 ns, a call with one number 10, made and closed 66.
+- **Checked:** `RustFileTest` (example `bank` on both boundaries and packaged for Java 8: closing, wrong thread, two objects, values given away, garbage collection; a value that is not `Send`).
+- **Limits:** an object is a parameter, a result, or in an `Option` or `Result`, not in a list, tuple or record; no borrowed object as a result; native Java code does not call functions with
+  objects; no types with lifetimes or type parameters; one thread. An own `close` method is only in the file's class (`Bank.accountClose`).
+
 ### D-2026-12-26-06 — Enums with fields, methods, tuples, maps of Rust files
 
 - **An enum with fields** is a sealed interface with a record for each value (`Payment.Card`); fields without names are `value`, or `value0`, `value1`. The records hide other
@@ -349,7 +367,7 @@ equivalent enough to support performance claims.
 - **Speed** ([values](../benchmarks/results/2026-12-26/rust-file-calls.txt), one run): method of a struct 14 ns, one that changes it 33, an enum with a field in 25, in and out 55, a tuple out 42,
   a map of 1000 numbers 16 ns an entry in and 30 out.
 - **Checked:** `RustFileTest` (example `market` on both boundaries and packaged for Java 8, methods from native Java, which methods are found, names that hide others, more refusals).
-- **Limits:** a type with private fields has no Java form yet; no trait methods, generic types, type aliases, constants as array lengths; `&mut S` only as `self`; no `self: Rc<Self>`.
+- **Limits** (some lifted by D-2026-12-26-07): no trait methods or generic types; `&mut S` only as `self`; no `self: Rc<Self>`.
 
 ### D-2026-12-26-05 — Rust sources of several files, enums, structs with texts
 

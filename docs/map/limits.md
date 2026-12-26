@@ -3,11 +3,12 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-97 leads from 92 decisions.
+98 leads from 93 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-26-06 (Enums with fields, methods, tuples, maps of Rust files) Limits: a type with private fields has no Java form yet; no trait methods, generic types, type aliases, constants as array lengths; `&mut S` only as `self`; no `self: Rc<Self>`.
+- [ ] L D-2026-12-26-07 (Rust types with private fields are objects that Java holds; aliases) Limits: an object is a parameter, a result, or in an `Option` or `Result`, not in a list, tuple or record; no borrowed object as a result; native Java code does not call functions with objects; no types with lifetimes or type parameters; one thread. An own `close` method is only in the file's class (`Bank.accountClose`).
+- [ ] L D-2026-12-26-06 (Enums with fields, methods, tuples, maps of Rust files) Limits: (some lifted by D-2026-12-26-07): no trait methods or generic types; `&mut S` only as `self`; no `self: Rc<Self>`.
 - [ ] L D-2026-12-26-05 (Rust sources of several files, enums, structs with texts) Limits: (some lifted by D-2026-12-26-06): no generic struct or `#[path]` for a type that Java has; private fields; `&mut` of a value with texts; native Java code does not call a function with enums or such values; no crates from crates.io. rustc's list of files is that of the computer that builds, also for another target.
 - [ ] L D-2026-12-26-04 (Structs, unsigned numbers and `char` in Rust files; a program is built once) Limits: no struct with a lifetime or private field; no `&mut S`; native Java code does not take an `Option<S>`. Texts, lists, enums, several files and speed: D-2026-12-26-05.
 - [ ] L D-2026-12-26-03 (A Rust of RJC's own) Limits: Linux, macOS and Windows on ARM are in the table and not tried; the first two need a `cc` to link. The Gradle task `packageNativeJar` does not use this Rust by itself: name it with `-PrjcRustc` and `-PrjcWindowsParts`. The download is one connection.

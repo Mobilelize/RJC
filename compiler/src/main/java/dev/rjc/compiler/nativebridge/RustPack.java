@@ -219,6 +219,7 @@ final class RustPack {
     String rust() {
         var code = new StringBuilder();
         for (var struct : file.types()) {
+            if (struct.isObject()) continue;
             String user = file.user(struct);
             code.append("impl __RjcPack for ").append(user).append(" {\n    #[inline]\n    fn pack(&self, out: &mut Vec<u8>) {\n");
             if (struct.isEnum()) code.append("        __RjcPack::pack(&").append(file.conversion("out", struct.name)).append("(self), out);\n");

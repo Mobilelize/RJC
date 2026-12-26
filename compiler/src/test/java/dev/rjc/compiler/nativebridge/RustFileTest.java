@@ -76,15 +76,14 @@ class RustFileTest {
             "pub fn f() { | a bracket is not closed",
             "pub struct S { pub a: i32 } pub fn f(x: &mut S) {} | has the type &mut S",
             "struct S { pub a: i32 } pub fn f(x: S) {} | struct S is not pub",
-            "pub struct S { a: i32 } pub fn f(x: S) {} | the field a of S is not pub",
-            "pub struct S<T> { pub a: T } pub fn f(x: &[S]) {} | struct S is no Java record",
-            "pub struct S; pub fn f() -> S { S } | struct S is no Java record",
-            "pub struct S(pub i32, i32); pub fn f() -> S { S(1, 2) } | the field 1 of S is not pub",
+            "pub struct S { a: i32 } pub fn f(x: Vec<S>) {} | S is an object in Java, which is a parameter or result, or in an Option or Result, and not in another value",
+            "pub struct S { a: i32 } pub fn f(x: &[S]) {} | S is an object in Java",
+            "pub struct S { a: i32 } pub fn f(x: &S) -> &S { x } | f lends a S to its caller",
+            "pub struct S { a: i32 } pub fn f(x: &S) -> Option<&S> { None } | f lends a S to its caller",
+            "pub struct S<T> { pub a: T } pub fn f(x: &[S]) {} | struct S has lifetimes or type parameters",
             "pub fn f(x: std::collections::HashMap<Vec<u8>, i32>) {} | Java does not compare arrays",
-            "const N: usize = 3; pub fn f(x: [u8; N]) {} | has the type [u8;N]",
+            "const N: usize = 2 + 1; pub fn f(x: [u8; N]) {} | has the type [u8;N]",
             "pub struct HashMap<K, V> { pub k: K, pub v: V } pub fn f(x: HashMap<i32, i32>) {} | has the type HashMap<i32,i32>",
-            "pub struct S {} pub fn f(x: S) {} | struct S has no fields",
-            "pub struct S { pub a: std::rc::Rc<S> } pub fn f(x: S) {} | the field a of S has the type std::rc::Rc<S>",
             "pub struct S { pub a: T } pub struct T { pub b: S } pub fn f(x: S) {} | struct S holds itself",
             "pub struct S { pub class: i32 } pub fn f(x: S) {} | class is taken in Java",
             "pub struct S { pub a_b: i32, pub aB: i32 } pub fn f(x: S) {} | two fields of S would have the Java name aB",
@@ -101,7 +100,6 @@ class RustFileTest {
             "pub struct S { pub a: String } pub fn f(x: &mut [S]) {} | has the type &mut [S]",
             "pub struct S { pub a: i32 } mod m { pub struct S { pub b: i32 } } use m::S as T; pub fn f(x: S, y: T) {} | there are two types with the name S",
             "mod m { pub(crate) struct S { pub a: i32 } } use m::S; pub fn f(x: S) {} | need pub, not pub(crate)",
-            "mod m { pub struct S { pub(crate) a: i32 } } use m::S; pub fn f(x: S) {} | need pub, not pub(crate)",
             "use a::*; mod a { pub use super::*; } pub fn f(x: Lost) {} | has the type Lost",
             "} pub fn f() {} | a bracket is closed that was not opened"})
     void whatJavaCannotCallIsRefusedWithAReason(String rust, String reason) {
@@ -115,7 +113,7 @@ class RustFileTest {
         var file = read("""
                 /// Text
                 #[derive(Clone)] #[repr(C)]
-                pub struct Deep { #[allow(unused)] pub first_one: u8, pub(crate) b: char }
+                pub struct Deep { #[allow(unused)] pub first_one: u8, pub b: char }
                 pub struct Unused { x: std::collections::HashMap<String, i32> }
                 pub struct Outer { pub deep: Deep, pub size: usize, }
                 pub fn f(x: &[Outer]) -> Option<u16> { None }
@@ -225,10 +223,10 @@ class RustFileTest {
                 }
                 pub fn ball() -> Ball { todo!() }
                 """);
-        assertEquals("ball ballKick ballNone ballWide loneNew loneX loneToString", file.functions.stream().map(RustFile.Function::javaName).collect(Collectors.joining(" ")));
+        assertEquals("ball ballKick ballNone ballWide loneNew loneX loneToString shutNew", file.functions.stream().map(RustFile.Function::javaName).collect(Collectors.joining(" ")));
         var records = new java.util.LinkedHashMap<>(file.records(false));
         records.putAll(file.records(true));
-        assertEquals(java.util.Set.of("Ball", "Lone"), records.keySet());
+        assertEquals(java.util.Set.of("Ball", "Lone", "Shut"), records.keySet());
         String ball = records.get("Ball"), lone = records.get("Lone");
         assertTrue(ball.contains("public record Ball(int x, dev.rjc.rust.core.option.Option<Ball> y) {\n") && ball.contains("public boolean wide() {\n        return SomeFile.ballWide(this);")
                 && ball.contains("public dev.rjc.rust.primitive.Tuple2<Ball, Byte> kick(double[] others) {") && ball.contains("public static dev.rjc.rust.core.option.Option<Ball> none() {"), ball);
@@ -238,7 +236,99 @@ class RustFileTest {
         assertTrue(file.missing("cannot find symbol: method lend()").contains("lend changes its Ball and returns a part of it, borrowed"), file.missing("cannot find symbol: method lend()"));
         assertTrue(file.missing("cannot find symbol: method ballEach()").contains("has the type impl"), file.missing("cannot find symbol: method ballEach()"));
         assertTrue(file.missing("cannot find symbol: method shared()").contains("takes self as another type"));
-        assertTrue(file.missing("cannot find symbol: class Shut").contains("the field x of Shut is not pub"));
+        assertTrue(file.missing("constructor Shut in class Shut cannot be applied to given types").contains("a field of Shut is not pub. So Shut is an object in Java"));
+    }
+
+    /** What makes a type an object, and what its class has. */
+    @Test
+    void typesThatStayInRust() throws Exception {
+        var file = read("""
+                pub struct Unit;
+                pub struct Half(pub i32, i32);
+                pub struct Shared { pub a: std::rc::Rc<i32>, pub b: Inner }
+                pub struct Inner { pub c: i32 }
+                pub struct Outer { pub d: Unit }
+                pub struct Near { pub(crate) e: i32 }
+                pub enum Either { One(Half), Two }
+                impl Unit { pub fn new() -> Self { Unit } pub fn close(&self) {} pub fn next(&mut self) -> Result<&mut Self, String> { Ok(self) } pub fn end(self, other: &Half) {} }
+                pub fn f(a: &Unit, b: &mut Half, c: Shared, d: Outer, e: &Near) -> Option<Either> { None }
+                """);
+        var types = file.records(false);
+        assertEquals("Unit Half Shared Outer Near Either", String.join(" ", types.keySet()));
+        assertEquals(java.util.Set.of(), file.records(true).keySet());
+        for (String type : types.values()) assertTrue(type.contains(" implements AutoCloseable {"), type);
+        String unit = types.get("Unit"), java = file.java();
+        assertTrue(unit.contains("public static Unit of() {") && unit.contains("public Unit next() {") && unit.contains("public void end(Half other) {") && unit.split("void close").length == 2, unit);
+        assertTrue(java.contains("public static void unitClose(Unit self)") && java.contains("finally { self.rjc.taken(); other.rjc.done(); }"), java);
+    }
+
+    /** Aliases and constants of the source, also of another module, whose names mean something else here. */
+    @Test
+    void aliasesAreFollowed() throws Exception {
+        var file = read("""
+                use std::collections::HashMap as Map;
+                mod ids { use std::collections::BTreeMap; pub struct Mark { pub id: Id } pub type Id = u32; pub const SIDES: usize = 1_0usize; pub type Marks<K> = BTreeMap<K, Mark>;
+                    pub type Result<T, E = i32> = std::result::Result<T, E>; pub type Row<T> = [T; SIDES]; }
+                struct Mark;
+                type Pair<'a, A, B> = (B, A);
+                type Text<'a> = &'a str;
+                type Answer<T> = Result<T, String>;
+                pub fn f(a: ids::Id, b: Text, c: &Map<String, ids::Id>) -> Answer<Pair<i64, ids::Marks<ids::Id>>> { todo!() }
+                pub fn g(a: ids::Row<f64>) -> Vec<Text<'static>> { vec![] }
+                """);
+        String java = file.java();
+        assertTrue(java.contains("public static dev.rjc.rust.primitive.Tuple2<java.util.Map<Integer, Mark>, Long> f(int a, String b, java.util.Map<String, Integer> c)"), java);
+        assertTrue(java.contains("public static String[] g(double[] a)"), java);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {NativeJarPackager.FFM, NativeJarPackager.JNI})
+    void objectsWhoseFieldsStayInRust(String boundary) throws Exception {
+        Path bank = EXAMPLE.resolveSibling("bank");
+        assertEquals("""
+                Ann 42 [30, 12] None[] [42, 42, 42]
+                2 90 false false 93
+                RustException: Ann has only 2
+                IllegalArgumentException: a native object is passed twice to one native call
+                NullPointerException: reason
+                Panic: the money is gone
+                0 None[] 2
+                Bob 95 2
+                IllegalStateException: the native object is closed
+                IllegalArgumentException: a native object is passed twice to one native call
+                a native object is used only by the thread that created it
+                IllegalStateException: the native object is closed
+                2 0
+                RustException: no such ticket
+                0""", run(build(bank.resolve("bank.rs"), "demo.bank.BankApp", List.of(bank.resolve("BankApp.java")), boundary)));
+    }
+
+    /** An argument that cannot be made gives no object away, and a value that is not Send is freed by no other thread. */
+    @Test
+    void objectsAreFreedOnce() throws Exception {
+        Path rust = Files.writeString(directory.resolve("holds.rs"), """
+                use std::sync::atomic::{AtomicI32, Ordering::SeqCst};
+                static DROPS: AtomicI32 = AtomicI32::new(0);
+                pub fn drops() -> i32 { DROPS.load(SeqCst) }
+                pub struct Own { at: std::rc::Rc<i32> }
+                impl Own { pub fn new() -> Self { Own { at: 5.into() } } pub fn at(&self) -> i32 { *self.at } pub fn give(self, to: String, bad: usize) -> usize { to.len() + bad } }
+                impl Drop for Own { fn drop(&mut self) { DROPS.fetch_add(1, SeqCst); } }
+                """);
+        Path app = Files.writeString(directory.resolve("App.java"), """
+                public final class App {
+                    public static void main(String[] args) throws Exception {
+                        Own own = Own.of();
+                        try { own.give(null, 1); } catch (NullPointerException failure) { System.out.println("null " + own.at() + " " + Holds.drops()); }
+                        System.out.println(own.give("abc", 1) + " " + Holds.drops());
+                        try { own.at(); } catch (IllegalStateException failure) { System.out.println(failure.getMessage()); }
+                        own.close();
+                        for (int index = 0; index < 500; index++) Own.of();
+                        for (int index = 0; index < 10; index++) { System.gc(); Thread.sleep(10); }
+                        System.out.println(Holds.drops());
+                    }
+                }
+                """);
+        assertEquals("null 5 0\n4 1\nthe native object is closed\n1", run(build(rust, "App", List.of(app), NativeJarPackager.FFM)));
     }
 
     /** The values of an enum hide types of the same names in their interface. */
@@ -311,13 +401,14 @@ class RustFileTest {
     }
 
     /** The packager compares what the classes use with the library of Java 8. */
-    @Test
-    void theSameForJava8() throws Exception {
+    @ParameterizedTest
+    @CsvSource({"market, MarketApp", "bank, BankApp"})
+    void theSameForJava8(String example, String main) throws Exception {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
-        Path market = EXAMPLE.resolveSibling("market");
+        Path folder = EXAMPLE.resolveSibling(example);
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
-        Path jar = NativeJarPackager.build(market.resolve("market.rs"), directory.resolve("out"), System.getProperty("rjc.rustc", ""), List.of(host),
-                "demo.market.MarketApp", false, List.of(), List.of(market.resolve("MarketApp.java")), NativeJarPackager.JNI, 8);
+        Path jar = NativeJarPackager.build(folder.resolve(example + ".rs"), directory.resolve("out"), System.getProperty("rjc.rustc", ""), List.of(host),
+                "demo." + example + "." + main, false, List.of(), List.of(folder.resolve(main + ".java")), NativeJarPackager.JNI, 8);
         assertTrue(Files.isRegularFile(jar));
     }
 

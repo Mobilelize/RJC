@@ -50,6 +50,7 @@ What the types are in Java:
 | `pub enum E { None, Card { limit: u32 } }` | `sealed interface E` with `record None()` and `record Card(int limit)` in it |
 | `impl S { pub fn new(..) -> S; pub fn total(&self) -> i32 }` | `S.of(..)`, `s.total()` |
 | `pub fn add(&mut self, ..)`, the same with a result `R` | `S add(..)`, `Tuple2<S, R>`: the changed value is a new one |
+| `pub struct Account { balance: i64 }`, private fields | a class `Account` with the methods, `AutoCloseable`; `&mut self` changes the object |
 | `(A, B)`, `HashMap`, `BTreeMap`, `HashSet`, `BTreeSet`, `[T; 3]`, `Box<T>` | `Tuple2<A, B>`, `Map`, `Set`, `T[]`, `T` |
 | `Vec<T>` of anything here, also in a struct | `T[]` |
 | `Option<T>`, `Result<T, E>` | `Option<T>`; `T`, and an `Err` is a `RustException` |
@@ -58,7 +59,7 @@ Name only the root file of a source with several: `rjc run ForestApp.java forest
 For a large list that is passed often, a `SharedArray` is more than ten times as fast as an array.
 
 Examples: [structs](../examples/rust-file/demo/rustfile/shapes.rs), [several files, texts, enums](../examples/rust-file/demo/forest/forest.rs),
-[methods, enums with fields, maps](../examples/rust-file/demo/market/market.rs)
+[methods, enums with fields, maps](../examples/rust-file/demo/market/market.rs), [objects](../examples/rust-file/demo/bank/bank.rs)
 
 ## What exists already
 
@@ -83,11 +84,11 @@ Examples: [structs](../examples/rust-file/demo/rustfile/shapes.rs), [several fil
   Speed is level with MSVC (D-2026-12-26-03). Open: Windows on ARM.
 - **Size and consent: answered (D-2026-12-26-03).** 78 MB (rustc), 27 MB and 0.6 MB for Windows. RJC asks once; `--rustc` names a toolchain without a network.
 - **`unsafe`** in a user's Rust file is the user's own, as in any Rust program. RJC's proofs and `@Guarantee` cover it only as far as they read compiled code.
-- **Types with private fields** could become native objects, as `NativeObject` classes are now. Records have the methods of the others.
 
 ## Next
 
 Done since: structs as records, unsigned numbers, `char`, and no build when nothing changed (D-2026-12-26-04).
 Also several files, enums and structs with texts and lists (D-2026-12-26-05).
 Also enums with fields, methods, tuples and maps (D-2026-12-26-06).
-What a real source still needs: types with private fields, as objects that Java holds and closes; type aliases. Then crates (step 5).
+Also types with private fields, as objects that Java holds and closes, and type aliases (D-2026-12-26-07).
+Next: crates (step 5). Later: lists of objects, objects in native Java code, methods of traits.

@@ -30,3 +30,12 @@ enum with a field in and out             54.5 ns a call    54.51 ns an element
 tuple out                                42.3 ns a call    42.26 ns an element
 map of 1000 numbers in                15661.7 ns a call    15.66 ns an element
 map of 1000 numbers out               30380.9 ns a call    30.38 ns an element
+
+Objects whose fields stay in Rust, one later run, with rows of the same run to compare:
+
+number                                   10.0 ns a call     9.99 ns an element
+method of a struct                       13.4 ns a call    13.44 ns an element
+method that changes a struct             19.1 ns a call    19.10 ns an element
+object, method that reads                11.4 ns a call    11.44 ns an element
+object, method that changes it           11.7 ns a call    11.73 ns an element
+object, made and closed                  66.0 ns a call    66.03 ns an element

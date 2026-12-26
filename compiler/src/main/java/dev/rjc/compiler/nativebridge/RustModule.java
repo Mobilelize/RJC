@@ -144,7 +144,7 @@ final class RustModule {
         }
     }
 
-    /** The struct, enum or function that a path names in this module, or null. */
+    /** The struct, enum, function, type alias or constant that a path names in this module, or null. */
     Item find(List<String> names) {
         return find(names, 0);
     }
@@ -158,7 +158,7 @@ final class RustModule {
         if (first.equals("super")) return parent == null ? null : parent.find(rest, steps + 1);
         if (rest.isEmpty()) {
             for (int index : outer()) {
-                if (Set.of("struct", "enum", "fn").contains(at(tokens, index)) && at(tokens, index + 1).equals(first)) return new Item(this, index, at(tokens, index), first);
+                if (Set.of("struct", "enum", "fn", "type", "const").contains(at(tokens, index)) && at(tokens, index + 1).equals(first)) return new Item(this, index, at(tokens, index), first);
             }
         } else if (modules().containsKey(first)) {
             return modules().get(first).find(rest, steps + 1);

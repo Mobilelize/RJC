@@ -22,7 +22,7 @@ import java.util.stream.IntStream;
  * A Rust file of the user whose public functions Java calls. RJC makes a Java class with one native method for each
  * {@code pub fn}; its body is a call to that function, so the boundary, the faults and the texts are those of every native
  * method. A public struct in a signature becomes a Java record, an enum a Java enum, or a sealed interface with a
- * record for each value when these have fields. Methods of those types become methods in Java. Only signatures and those types are read here. The generated call has the types that were read, so rustc refuses a wrong reading.
+ * record for each value when these have fields. Methods of those types become methods in Java. A type with private fields is an object that Java holds and closes. Only signatures and those types are read here. The generated call has the types that were read, so rustc refuses a wrong reading.
  */
 final class RustFile {
     /** The module of a user's file in the generated library, and the functions that call its functions: with the class name after them. */
@@ -36,9 +36,14 @@ final class RustFile {
     /**
      * A Rust type at the edge: its Java type, the type RJC passes, and the Rust expression between that and the user's type.
      * array is the Java array that a second method takes in its place, or null. wire is the Java type that native code has when
-     * it is another one, or null; pass is the Java expression into it, and for a result out of it.
+     * it is another one, or null; pass is the Java expression into it, and for a result out of it. held is null, or how Rust has an
+     * object of Java for the call: OWN, or lent with & or &mut.
      */
-    record Edge(String java, String rust, String convert, String array, String wire, String pass) {
+    record Edge(String java, String rust, String convert, String array, String wire, String pass, String held) {
+        Edge(String java, String rust, String convert, String array, String wire, String pass) {
+            this(java, rust, convert, array, wire, pass, null);
+        }
+
         Edge(String java, String rust, String convert, String array) {
             this(java, rust, convert, array, null, "%s");
         }
@@ -98,6 +103,8 @@ final class RustFile {
         final List<Field> fields = new ArrayList<>();
         /** The functions of its impl blocks that Java can call. */
         final List<Function> methods = new ArrayList<>();
+        /** Why it is an object, whose value stays in Rust, and no record or enum; null when it is one of these. */
+        private String object;
         /** The line of something that only its own crate sees, or 0. */
         private int limited;
 
@@ -108,7 +115,11 @@ final class RustFile {
 
         /** Whether it is an enum in Java too. */
         boolean isEnum() {
-            return item.kind().equals("enum") && !isChoice();
+            return item.kind().equals("enum") && !isChoice() && !isObject();
+        }
+
+        boolean isObject() {
+            return object != null;
         }
 
         /** Whether it is an enum with fields in its values. */
@@ -123,7 +134,7 @@ final class RustFile {
 
         /** Whether its fields are numbers in the end: then it has a layout that native code and Java share. */
         boolean flat() {
-            return item.kind().equals("struct") && fields.stream().allMatch(field -> field.type() instanceof Type.Num || field.type() instanceof Type.Named named && named.struct().flat());
+            return item.kind().equals("struct") && !isObject() && fields.stream().allMatch(field -> field.type() instanceof Type.Num || field.type() instanceof Type.Named named && named.struct().flat());
         }
 
         /** Whether a value of this struct is in the other without a list between them. */
@@ -250,7 +261,7 @@ final class RustFile {
 
     /** What to say after javac's message, when it misses something that this file has and Java does not get. */
     String missing(String message) {
-        return !message.contains("cannot find symbol") ? "" : skipped.entrySet().stream().filter(entry -> Pattern.compile("\\b" + entry.getKey() + "\\b").matcher(message).find())
+        return !message.contains("cannot find symbol") && !message.contains("cannot be applied") ? "" : skipped.entrySet().stream().filter(entry -> Pattern.compile("\\b" + entry.getKey() + "\\b").matcher(message).find())
                 .map(Map.Entry::getValue).distinct().map(reason -> "\n" + reason).collect(Collectors.joining());
     }
 
@@ -285,8 +296,46 @@ final class RustFile {
     }
 
     Function function(String javaName) {
+        for (var struct : structs.values()) if (free(struct).equals(javaName)) return new Function(CALL + className + "_" + javaName, null, javaName, 0, List.of(), null, null, false, struct, "");
         return java.util.stream.Stream.concat(functions.stream(), packed.values().stream()).filter(function -> function.javaName().equals(javaName) || function.part() != null && function.partName().equals(javaName))
                 .findFirst().orElseThrow();
+    }
+
+    /** The native method that frees an object. */
+    private static String free(Struct struct) {
+        return "rjc_free_" + struct.name;
+    }
+
+    /**
+     * Java code that calls the native part of a function and gives the result of the public method. Objects are lent, or
+     * given away, for the time of the call; the other arguments are made before it, so that one that fails gives nothing away.
+     */
+    private static String calling(Function function, java.util.function.Function<Parameter, String> pass) {
+        var part = function.part();
+        var before = new StringBuilder();
+        var after = new StringBuilder();
+        var arguments = new ArrayList<String>();
+        var objects = function.parameters().stream().filter(parameter -> parameter.edge().held() != null).toList();
+        for (int one = 0; one < objects.size(); one++) {
+            for (var other : objects.subList(one + 1, objects.size())) {
+                if (objects.get(one).edge().held().equals("&") && other.edge().held().equals("&")) continue;
+                before.append(HANDLE).append(".distinct(").append(objects.get(one).name()).append(".rjc, ").append(other.name()).append(".rjc);\n        ");
+            }
+        }
+        for (var parameter : function.parameters()) {
+            String passed = pass.apply(parameter);
+            if (objects.isEmpty()) {
+                arguments.add(passed);
+                continue;
+            }
+            before.append(parameter.edge().crossing()).append(" rjcIn").append(arguments.size()).append(" = ").append(passed).append(";\n        ");
+            arguments.add("rjcIn" + arguments.size());
+        }
+        for (var object : objects) after.append(' ').append(object.name()).append(".rjc.").append(object.edge().held().equals(OWN) ? "taken" : "done").append("();");
+        boolean nothing = part.java().equals("void");
+        String call = (nothing ? "" : part.java() + " rjcPart = ") + function.partName() + "(" + String.join(", ", arguments) + ");"
+                + (!nothing ? " return " + part.pass().replace("%s", "rjcPart") + ";" : function.result().java().equals("void") ? "" : " return self;");
+        return before + (objects.isEmpty() ? call : "try { " + call + " } finally {" + after + " }");
     }
 
     /** The Java class. The bodies of its native methods are replaced as those of every native method. */
@@ -306,9 +355,7 @@ final class RustFile {
                         .map(parameter -> parameter.edge().crossing() + " " + parameter.name()).collect(Collectors.joining(", ")))
                         .append(") {\n        throw new IllegalStateException();\n    }\n\n    @dev.rjc.runtime.Jvm\n    public static ").append(function.result().java())
                         .append(' ').append(function.javaName()).append('(').append(declared).append(") {\n        ")
-                        .append(part.java().equals("void") ? "" : part.java() + " rjcPart = ").append(function.partName()).append('(')
-                        .append(function.parameters().stream().map(parameter -> parameter.edge().pass().formatted(parameter.name())).collect(Collectors.joining(", ")))
-                        .append(");\n").append(part.java().equals("void") ? "" : "        return " + part.pass().replace("%s", "rjcPart") + ";\n").append("    }\n");
+                        .append(calling(function, parameter -> parameter.edge().pass().formatted(parameter.name()))).append("\n    }\n");
             }
             if (function.parameters().stream().allMatch(parameter -> parameter.edge().array() == null)) continue;
             // The same with Java arrays: a slice borrows one, records are written as bytes, or copied to shared memory and back when Rust may change them.
@@ -317,10 +364,9 @@ final class RustFile {
                 code.append("\n    private static ").append(bytes.part().java()).append(' ').append(bytes.partName()).append('(').append(bytes.parameters().stream()
                         .map(parameter -> parameter.edge().crossing() + " " + parameter.name()).collect(Collectors.joining(", "))).append(") {\n        throw new IllegalStateException();\n    }\n");
             }
-            String call = (bytes == null ? function.javaName() : bytes.partName()) + "(" + (bytes == null ? function : bytes).parameters().stream().map(parameter -> parameter.edge().array() == null
+            java.util.function.Function<Parameter, String> pass = parameter -> parameter.edge().array() == null
                     ? bytes == null ? parameter.name() : parameter.edge().pass().formatted(parameter.name())
-                    : parameter.edge().shared() ? "rjc_" + parameter.name() : parameter.edge().java() + ".of(" + parameter.name() + ")")
-                    .collect(Collectors.joining(", ")) + ");";
+                    : parameter.edge().shared() ? "rjc_" + parameter.name() : parameter.edge().java() + ".of(" + parameter.name() + ")";
             code.append("\n    @dev.rjc.runtime.Jvm\n    public static ").append(function.result().java()).append(' ').append(function.javaName())
                     .append('(').append(function.parameters().stream().map(parameter -> (parameter.edge().array() == null
                             ? parameter.edge().java() : parameter.edge().array()) + " " + parameter.name()).collect(Collectors.joining(", ")))
@@ -334,10 +380,12 @@ final class RustFile {
                         .append(parameter.name()).append(")) { try { ");
                 ends.insert(0, " } finally { for (int rjcAt = 0; rjcAt < " + parameter.name() + ".length; rjcAt++) " + parameter.name() + "[rjcAt] = " + name + ".get(rjcAt); } }");
             }
-            boolean nothing = function.result().java().equals("void");
-            if (bytes == null || nothing) code.append(nothing ? "" : "return ").append(call);
-            else code.append(bytes.part().java()).append(" rjcPart = ").append(call).append(" return ").append(bytes.part().pass().replace("%s", "rjcPart")).append(';');
+            if (bytes != null) code.append(calling(bytes, pass));
+            else code.append(function.result().java().equals("void") ? "" : "return ").append(function.javaName()).append(function.parameters().stream().map(pass).collect(Collectors.joining(", ", "(", ");")));
             code.append(ends).append("\n    }\n");
+        }
+        for (var struct : structs.values()) {
+            if (struct.isObject()) code.append("\n    static void ").append(free(struct)).append("(long address, boolean own) {\n        throw new IllegalStateException();\n    }\n");
         }
         if (functions.stream().anyMatch(function -> IntStream.range(0, function.parameters().size()).anyMatch(index -> function.parameters().get(index).edge().shared() && function.writes(index)))) {
             code.append("\n    @dev.rjc.runtime.Jvm\n    private static <T> ").append(SHARED).append("Array<T> rjc_shared(Class<T> type, T[] values) {\n        ")
@@ -354,7 +402,11 @@ final class RustFile {
             if (struct.flat() != flat) continue;
             String methods = methods(struct), body = methods.isEmpty() ? "}\n" : "\n" + methods + "}\n";
             result.put(struct.name, head() + "/** The " + struct.item.kind() + " {@code " + struct.name + "} of " + struct.item.module().file.getFileName() + ". */\npublic "
-                    + (struct.isEnum() ? "enum " + struct.name + " { " + struct.fields.stream().map(Field::java).collect(Collectors.joining(", ")) + (methods.isEmpty() ? " " : ";") + body
+                    + (struct.isObject() ? "final class " + struct.name + " implements AutoCloseable {\n    final " + HANDLE + " rjc;\n\n    private " + struct.name + "(" + HANDLE + " rjc) {\n        this.rjc = rjc;\n    }\n\n"
+                    + "    /** For the generated classes. The value is freed by its own thread, or by another one when Rust allows that. */\n    static " + struct.name + " rjc_open(long address) {\n"
+                    + "        Thread owner = Thread.currentThread();\n        return new " + struct.name + "(" + HANDLE + ".open(address, freed -> " + className + "." + free(struct) + "(freed, Thread.currentThread() == owner)));\n    }\n\n"
+                    + "    /** Frees the Rust value. A second call does nothing, and every other one fails then. */\n    @Override\n    public void close() {\n        rjc.close();\n    }\n" + methods + "}\n"
+                    : struct.isEnum() ? "enum " + struct.name + " { " + struct.fields.stream().map(Field::java).collect(Collectors.joining(", ")) + (methods.isEmpty() ? " " : ";") + body
                     : struct.isChoice() ? "sealed interface " + struct.name + " {\n" + struct.fields.stream().map(value -> "    record " + value.java()
                             + (value.parts() == null ? "()" : components(struct, value.parts())) + " implements " + struct.name + " {}\n").collect(Collectors.joining()) + methods + "}\n"
                     : "record " + struct.name + components(struct, struct.fields) + " {" + body));
@@ -384,7 +436,7 @@ final class RustFile {
             String name = method.rustName().equals("new") ? "of" : camel(method.rustName(), false);
             var parameters = method.parameters().subList(own ? 1 : 0, method.parameters().size());
             // Some names are Java's. The method of the file's class is there for these.
-            if (!javaName(name) || OBJECT.contains(name) || !used.add(name) || !struct.flat() && !struct.isChoice() && Set.of("values", "valueOf", "ordinal", "name", "compareTo", "describeConstable", "getDeclaringClass").contains(name)
+            if (!javaName(name) || OBJECT.contains(name) || !used.add(name) || struct.isObject() && name.equals("close") && parameters.isEmpty() || struct.isEnum() && Set.of("values", "valueOf", "ordinal", "name", "compareTo", "describeConstable", "getDeclaringClass").contains(name)
                     || !struct.isChoice() && !struct.isEnum() && parameters.isEmpty() && struct.fields.stream().anyMatch(field -> field.java().equals(name))) continue;
             for (boolean arrays : new boolean[] {false, true}) {
                 if (arrays && parameters.stream().allMatch(parameter -> parameter.edge().array() == null)) continue;
@@ -427,6 +479,12 @@ final class RustFile {
                         .append(") -> i32 {\n    match value {\n");
                 for (int index = 0; index < struct.fields.size(); index++) code.append("        ").append(user).append("::").append(struct.fields.get(index).rust()).append(" => ").append(index).append(",\n");
                 code.append("    }\n}\n");
+            }
+            if (struct.isObject()) {
+                // A value that Rust does not let another thread have is not freed by the cleaner's: it stays until the program ends.
+                code.append("#[inline]\nfn ").append(CALL).append(className).append('_').append(free(struct)).append("(address: i64, own: bool) -> Result<(), JavaFault> {\n    __rjc_catch(move || {\n")
+                        .append("        if own || __RjcSend::<").append(user).append(">::SEND {\n            // SAFETY: from Box::into_raw, and the handle gives it up once.\n            drop(unsafe { Box::from_raw(address as *mut ")
+                        .append(user).append(") });\n        }\n    })\n}\n");
             }
             if (!struct.flat()) continue;
             var in = new ArrayList<String>();
@@ -486,6 +544,25 @@ final class RustFile {
                                 __RjcLent::Made(values) => values,
                             }
                         }
+                    }
+                    """);
+        }
+        if (files.stream().anyMatch(file -> file.structs.values().stream().anyMatch(Struct::isObject))) {
+            // The constant of the type itself comes before that of the trait, and is there only for a type that is Send.
+            code.append("""
+                    struct __RjcSend<T>(core::marker::PhantomData<T>);
+                    #[allow(dead_code)]
+                    impl<T: Send> __RjcSend<T> {
+                        const SEND: bool = true;
+                    }
+                    trait __RjcNotSend {
+                        const SEND: bool = false;
+                    }
+                    impl<T> __RjcNotSend for __RjcSend<T> {}
+                    /** For a method that returns the object it was called on. */
+                    #[allow(dead_code)]
+                    fn __rjc_itself<T>(value: &T, own: i64) {
+                        assert!(core::ptr::eq(value, own as *const T), "Java gets the object of the call, and this is another one");
                     }
                     """);
         }
@@ -551,7 +628,7 @@ final class RustFile {
         }
         String path = (function.owner() != null ? user(function.owner()) : crate ? RustCrate.name(className) : MODULE + className) + "::" + function.rustName();
         String call = path + "(" + String.join(", ", passed) + ")";
-        if (function.self().startsWith("&mut ")) {
+        if (function.self().startsWith("&mut ") && !function.owner().isObject()) {
             // Java's value does not change: the changed one is the result, or a part of it.
             String own = passed.removeFirst();
             boolean nothing = function.self().equals(CHANGES);
@@ -589,7 +666,7 @@ final class RustFile {
             String kind = RustModule.at(root.tokens, index);
             if (Set.of("struct", "enum").contains(kind) && RustModule.at(root.tokens, index - 1).equals("pub")) open.add(new RustModule.Item(root, index, kind, RustModule.at(root.tokens, index + 1)));
         }
-        passedOn.values().stream().filter(item -> !item.kind().equals("fn")).forEach(open::add);
+        passedOn.values().stream().filter(item -> Set.of("struct", "enum").contains(item.kind())).forEach(open::add);
         for (var item : open) {
             if (structs.containsKey(item.name()) || root.methods(item).isEmpty()) continue;
             int before = result.size();
@@ -687,12 +764,12 @@ final class RustFile {
             if (RustModule.at(tokens, end - 1).equals("self")) {
                 if (RustModule.at(tokens, end).equals(":")) throw refused(module, place, name + " takes self as another type than " + owner.name);
                 taken = RustModule.join(tokens, position, end).equals("mutself") ? "self" : RustModule.join(tokens, position, end);
-                parameters.add(new Parameter("self", parameter(taken.equals("&self") ? "&Self" : "Self", module, place)));
+                parameters.add(new Parameter("self", parameter(owner.isObject() ? taken.replace("self", "Self") : taken.equals("&self") ? "&Self" : "Self", module, place)));
                 used.add("self");
                 position = RustModule.at(tokens, end).equals(",") ? end + 1 : end;
             }
         }
-        boolean changes = taken.equals("&mut self");
+        boolean changes = taken.equals("&mut self") && !owner.isObject();
         while (!RustModule.at(tokens, position).equals(")")) {
             while (RustModule.at(tokens, position).equals("#")) position = RustModule.group(module.file, tokens, position + 1) + 1;
             int colon = position;
@@ -701,7 +778,7 @@ final class RustFile {
                 if (colon >= tokens.size()) throw refused(module, place, "the parameters of " + name + " could not be read");
             }
             int end = RustModule.type(module.file, tokens, colon + 1);
-            String type = RustModule.join(tokens, colon + 1, end), parameter = camel(RustModule.at(tokens, colon - 1), false);
+            String type = expand(RustModule.join(tokens, colon + 1, end), module, false, 0), parameter = camel(RustModule.at(tokens, colon - 1), false);
             if (!javaName(parameter) || !used.add(parameter)) used.add(parameter = "arg" + parameters.size());
             boolean kept = tokens.subList(colon + 1, end).stream().anyMatch(token -> token.text().equals("'static"));
             var edge = kept ? null : parameter(type, module, tokens.get(colon + 1));
@@ -711,6 +788,11 @@ final class RustFile {
             parameters.add(new Parameter(parameter, edge));
             position = RustModule.at(tokens, end).equals(",") ? end + 1 : end;
         }
+        if (parameters.stream().anyMatch(parameter -> OWN.equals(parameter.edge().held()))) {
+            // The call itself would find a null or unpaired surrogate only after the object is given away.
+            parameters.replaceAll(parameter -> !parameter.edge().java().equals("String") ? parameter : new Parameter(parameter.name(), new Edge("String", "&[u8]",
+                    (parameter.edge().convert().equals("%s") ? "&" : "") + "__rjc_unpacked::<String>(%s)", null, SLICES + "SliceU8", pack.writes(new Type.Text()))));
+        }
         Edge returned = new Edge("void", "()", "%s", null);
         Edge part = null;
         boolean fails = false;
@@ -718,13 +800,11 @@ final class RustFile {
         if (arrow || changes) {
             var line = arrow ? tokens.get(position + 2) : place;
             int after = arrow ? RustModule.type(module.file, tokens, position + 2) : 0;
-            String type = arrow ? RustModule.join(tokens, position + 2, after) : "()";
+            String type = arrow ? expand(RustModule.join(tokens, position + 2, after), module, false, 0) : "()";
             // Result<T, E>, and an alias of it with the error left out, as std::io::Result<T>.
             if (type.matches("(.*::)?Result<.*>")) {
                 fails = true;
-                int inner = position + 2;
-                while (!RustModule.at(tokens, inner).equals("<")) inner++;
-                type = RustModule.join(tokens, inner + 1, RustModule.type(module.file, tokens, inner + 1));
+                type = split(type.substring(type.indexOf('<') + 1, type.length() - 1), ',').getFirst();
             }
             nothing = type.equals("()");
             if (changes) {
@@ -736,8 +816,17 @@ final class RustFile {
                 type = nothing ? "Self" : "(Self," + type + ")";
             }
             String value = inside(type, "Option<", ">");
+            boolean chained = owner != null && owner.isObject() && taken.startsWith("&") && type.matches("&(mut )?(Self|" + owner.name + ")");
+            String lent = (value == null ? type : value).replaceFirst("^&(mut )?", "");
+            if (!chained && lent.length() < (value == null ? type : value).length() && read(lent, module, line, true) instanceof Type.Named named && named.struct().isObject()) {
+                throw refused(module, line, name + " lends a " + named.struct().name + " to its caller, and Java holds only objects of its own");
+            }
             part = value == null ? null : part(value, module, line);
-            returned = part != null ? option(value, module, line) : result(type, module, line);
+            if (chained) {
+                // The method gives back what it was called on, to call the next one.
+                part = new Edge("void", "()", "__rjc_itself(%s, a0)", null);
+                returned = new Edge(owner.name, null, null, null);
+            } else returned = part != null ? option(value, module, line) : result(type, module, line);
             if (returned == null) {
                 var whole = read(type, module, line, true);
                 if (whole == null) throw refused(module, line, name + " returns " + type + ". Java can receive " + RECEIVED + ". " + PRIVATE);
@@ -759,6 +848,9 @@ final class RustFile {
 
     /** How a method takes self that gives nothing but its changes. */
     private static final String CHANGES = "&mut self -> ()";
+    private static final String HANDLE = "dev.rjc.runtime.bridge.NativeHandle";
+    /** Rust is given the object of Java. */
+    private static final String OWN = "own";
     private static final String PRIVATE = "If Java does not need it, write pub(crate) fn or fn.";
     private static final String VALUES = "bool, char, i8 to i64, u8 to u64, isize, usize, f32, f64, String, a pub struct or enum of the source,"
             + " and Vec<T>, Option<T>, Box<T>, [T; 3], tuples of 2 to 4, HashMap, BTreeMap, HashSet and BTreeSet of all these";
@@ -776,6 +868,13 @@ final class RustFile {
         if (type.equals("&str")) return new Edge("String", "&str", "%s", null);
         if (type.equals("String")) return new Edge("String", "&str", "String::from(%s)", null);
         String lent = type.startsWith("&") && !type.startsWith("&mut ") ? "&" : "", value = type.substring(lent.length());
+        boolean changed = type.startsWith("&mut ");
+        if (read(changed ? type.substring(5) : value, module, place) instanceof Type.Named named && named.struct().isObject()) {
+            String own = conversion("own", named.struct().name);
+            // SAFETY of the generated code: NativeHandle gives the address of a live value to its own thread, and passes no object twice.
+            return new Edge(named.struct().name, "i64", changed ? "unsafe { &mut *(%s as *mut " + own + ") }" : lent.isEmpty() ? "*unsafe { Box::from_raw(%s as *mut " + own + ") }"
+                    : "unsafe { &*(%s as *const " + own + ") }", null, "long", "%s.rjc.use()", changed ? "&mut" : lent.isEmpty() ? OWN : "&");
+        }
         if (read(value, module, place) instanceof Type.Named named && (named.struct().flat() || named.struct().isEnum())) {
             String name = named.struct().name, convert = lent + conversion("in", name) + "(%s)";
             return named.struct().isEnum() ? new Edge(name, "i32", convert, null, "int", "%s.ordinal()") : new Edge(name, conversion("type", name), convert, null);
@@ -821,6 +920,9 @@ final class RustFile {
         if (type.equals("&str")) return new Edge("String", "String", "String::from(%s)", null);
         if (type.equals("String")) return new Edge("String", "String", "%s", null);
         boolean lent = type.startsWith("&");
+        if (!lent && read(type, module, place) instanceof Type.Named named && named.struct().isObject()) {
+            return new Edge(named.struct().name, "i64", "(Box::into_raw(Box::new(%s)) as i64)", null, "long", named.struct().name + ".rjc_open(%s)");
+        }
         if (read(lent ? type.substring(1) : type, module, place) instanceof Type.Named named && (named.struct().flat() || named.struct().isEnum())) {
             String name = named.struct().name, convert = conversion("out", name) + (lent ? "(%s)" : "(&%s)");
             return named.struct().isEnum() ? new Edge(name, "i32", convert, null, "int", pack.value(named.struct(), "%s")) : new Edge(name, conversion("type", name), convert, null);
@@ -848,6 +950,9 @@ final class RustFile {
         if (type.equals("String") || type.equals("&str")) {
             return new Edge("String", "String", "%s.map_or(String::new(), |text| format!(\"+{text}\"))", null, null, "rjcPart.isEmpty() ? " + OPTION + ".none() : " + OPTION + ".some(rjcPart.substring(1))");
         }
+        if (read(type, module, place) instanceof Type.Named named && named.struct().isObject()) {
+            return new Edge("long", "i64", "%s.map_or(0, |value| Box::into_raw(Box::new(value)) as i64)", null, null, "%s == 0 ? " + OPTION + ".none() : " + OPTION + ".some(" + named.struct().name + ".rjc_open(%s))");
+        }
         String flat = flat(type, module, place);
         return flat == null ? null : new Edge(flat + "[]", "Vec<" + conversion("type", flat) + ">", "%s.iter().map(" + conversion("out", flat) + ").collect()", null, null, FIRST);
     }
@@ -861,11 +966,70 @@ final class RustFile {
         if (scalar != null) return new Edge(OPTION + "<" + scalar.box() + ">", "Option<" + scalar.carrier() + ">", "%s" + mapped(scalar), null);
         String flat = flat(type, module, place);
         if (flat != null) return new Edge(OPTION + "<" + flat + ">", "Option<" + conversion("type", flat) + ">", "%s.as_ref().map(" + conversion("out", flat) + ")", null);
+        if (read(type, module, place) instanceof Type.Named named) return new Edge(OPTION + "<" + named.struct().name + ">", null, null, null);
         return new Edge(OPTION + "<String>", "Option<String>", "%s.map(String::from)", null);
     }
 
     private static String inside(String type, String open, String close) {
         return type.startsWith(open) && type.endsWith(close) ? type.substring(open.length(), type.length() - close.length()) : null;
+    }
+
+    /**
+     * The type with what its aliases and constants stand for. outside: the text comes from another module than the one that will
+     * read it, so names are written from the root.
+     */
+    private String expand(String type, RustModule module, boolean outside, int steps) {
+        var result = new StringBuilder();
+        for (int index = 0; index < type.length(); ) {
+            int start = index;
+            while (index < type.length() && (Character.isUnicodeIdentifierPart(type.charAt(index)) || type.startsWith("::", index) || index > start && type.startsWith("::", index - 1))) index++;
+            if (index == start || Character.isDigit(type.charAt(start)) || type.charAt(start) == ':') {
+                result.append(type, start, index = Math.max(index, start + 1));
+                continue;
+            }
+            String path = type.substring(start, index);
+            var names = List.of(path.split("::"));
+            var item = SCALARS.containsKey(path) ? null : module.find(names);
+            String meant = item != null && steps < 8 && Set.of("type", "const").contains(item.kind()) ? null : path;
+            if (item != null && meant == null) {
+                var tokens = item.module().tokens;
+                int position = item.index() + 2;
+                if (item.kind().equals("const")) {
+                    String number = RustModule.at(tokens, position + 3).replaceAll("_|usize$", "");
+                    if (RustModule.at(tokens, position + 2).equals("=") && RustModule.at(tokens, position + 4).equals(";") && number.matches("[0-9]+")) meant = number;
+                } else {
+                    var given = new ArrayList<String>();
+                    int end = index;
+                    if (type.startsWith("<", index)) {
+                        for (int depth = 0; ; end++) {
+                            if (type.charAt(end) == '<') depth++;
+                            if (type.charAt(end) == '>' && --depth == 0) break;
+                        }
+                        for (String one : split(type.substring(index + 1, end++), ',')) given.add(expand(one, module, outside, steps + 1));
+                    }
+                    var wanted = new ArrayList<String>();
+                    if (RustModule.at(tokens, position).equals("<")) {
+                        while (!RustModule.at(tokens, ++position).equals(">")) {
+                            String token = RustModule.at(tokens, position);
+                            if (!token.startsWith("'") && !token.equals(",")) wanted.add(token);
+                        }
+                        position++;
+                    }
+                    if (RustModule.at(tokens, position).equals("=") && wanted.size() == given.size()) {
+                        int close = position + 1;
+                        while (!RustModule.at(tokens, close).equals(";")) close = Set.of("(", "[", "{").contains(RustModule.at(tokens, close)) ? RustModule.group(item.module().file, tokens, close) + 1 : close + 1;
+                        String body = expand(RustModule.join(tokens, position + 1, close), item.module(), true, steps + 1);
+                        meant = Pattern.compile("(?<![\\w:])\\w+(?![\\w:])").matcher(body).replaceAll(found -> java.util.regex.Matcher.quoteReplacement(
+                                wanted.contains(found.group()) ? given.get(wanted.indexOf(found.group())) : found.group()));
+                        index = end;
+                    }
+                }
+            }
+            if (meant == null) meant = path;
+            if (outside && meant.equals(path)) meant = item == null ? module.outside(names) : "crate::" + (item.module().path.isEmpty() ? "" : item.module().path + "::") + item.name();
+            result.append(meant);
+        }
+        return result.toString();
     }
 
     /** The parts of a list of types, or of a type and a number. */
@@ -895,6 +1059,9 @@ final class RustFile {
         for (String type : types) {
             var one = read(type, module, place, result);
             if (one == null) return null;
+            if (one instanceof Type.Named named && named.struct().isObject()) {
+                throw refused(module, place, named.struct().name + " is an object in Java, which is a parameter or result, or in an Option or Result, and not in another value: " + named.struct().object);
+            }
             read.add(one);
         }
         return read;
@@ -925,7 +1092,7 @@ final class RustFile {
         var names = List.of(path.split("::"));
         if (angle < 0) {
             var item = module.find(names);
-            return item == null || item.kind().equals("fn") ? null : new Type.Named(struct(item, module, place));
+            return item == null || !Set.of("struct", "enum").contains(item.kind()) ? null : new Type.Named(struct(item, module, place));
         }
         // A type of the user hides one of the library.
         String arguments = inside(type.substring(angle), "<", ">");
@@ -956,7 +1123,7 @@ final class RustFile {
         return switch (type) {
             case Type.Num number -> true;
             case Type.Text text -> true;
-            case Type.Named named -> !seen.add(named.struct()) || named.struct().all().allMatch(field -> equal(field.type(), seen));
+            case Type.Named named -> !named.struct().isObject() && !seen.add(named.struct()) || named.struct().all().allMatch(field -> equal(field.type(), seen));
             case Type.Maybe maybe -> equal(maybe.value(), seen);
             case Type.Boxed boxed -> equal(boxed.value(), seen);
             case Type.Tuple tuple -> tuple.parts().stream().allMatch(part -> equal(part, seen));
@@ -984,17 +1151,18 @@ final class RustFile {
         if (before.equals(")")) struct.limited = line.line();
         boolean choice = item.kind().equals("enum");
         String bracket = RustModule.at(tokens, index + 2);
-        if (!bracket.equals("{") && (choice || !bracket.equals("("))) {
-            throw refused(item.module(), line, choice ? what + " has type parameters" : what + " is no Java record: one has fields, and no lifetimes or type parameters");
+        if (!bracket.equals("{") && (choice || !Set.of("(", ";").contains(bracket))) {
+            throw refused(item.module(), line, choice ? what + " has type parameters" : what + " has lifetimes or type parameters, and Java needs one type");
         }
         if (!javaName(name) || name.equals(className) || name.equals(pack.className()) || known(name)) throw refused(item.module(), line, what + " has no Java name: " + name + " is taken in Java");
+        int types = structs.size();
         structs.put(name, struct);
         var outer = self;
         self = struct;
         if (choice) {
             var starts = new ArrayList<RustModule.Token>();
             int position = index + 3;
-            while (!RustModule.at(tokens, position).equals("}")) {
+            while (!struct.isObject() && !RustModule.at(tokens, position).equals("}")) {
                 while (RustModule.at(tokens, position).equals("#")) position = RustModule.group(item.module().file, tokens, position + 1) + 1;
                 var start = tokens.get(position++);
                 starts.add(start);
@@ -1008,23 +1176,35 @@ final class RustFile {
             }
             boolean records = struct.isChoice();
             var used = new HashSet<String>();
-            for (int at = 0; at < starts.size(); at++) {
+            for (int at = 0; at < starts.size() && !struct.isObject(); at++) {
                 String value = starts.get(at).text(), java = records ? value : value.replaceAll("(?<=[a-z0-9])(?=[A-Z])", "_").toUpperCase(Locale.ROOT);
                 if (!(records ? javaName(java) && !java.equals(name) : java.matches("[A-Z][A-Z0-9_]*")) || !used.add(java)) {
                     throw refused(item.module(), starts.get(at), "the value " + value + " of " + name + " has no Java name of its own: " + java);
                 }
                 struct.fields.set(at, new Field(value, java, null, struct.fields.get(at).parts()));
             }
+        } else if (bracket.equals(";") || RustModule.group(item.module().file, tokens, index + 2) == index + 3) {
+            struct.object = item.module().file + ":" + line.line() + ": " + name + " has no fields";
         } else {
             struct.fields.addAll(fields(struct, index + 2, null));
         }
         self = outer;
+        if (struct.isObject()) {
+            struct.fields.clear();
+            // Types that only its fields name.
+            for (String inner : new ArrayList<>(structs.keySet()).subList(types + 1, structs.size())) structs.remove(inner);
+            skipped.put(name, struct.object + ". So " + name + " is an object in Java: Rust functions make it, and its fields stay in Rust");
+            return struct;
+        }
         if (struct.fields.isEmpty()) throw refused(item.module(), line, what + " has no " + (choice ? "values" : "fields") + ": there is nothing to pass");
         if (struct.in(struct, new HashSet<>())) throw refused(item.module(), line, what + " holds itself");
         return struct;
     }
 
-    /** The fields between the brackets at a place: of a struct, or of a value of an enum. Those without names are value, or value0 and so on. */
+    /**
+     * The fields between the brackets at a place: of a struct, or of a value of an enum. Those without names are value, or value0
+     * and so on. A field that Java cannot have makes the type an object.
+     */
     private List<Field> fields(Struct struct, int open, String value) {
         var module = struct.item.module();
         var tokens = module.tokens;
@@ -1036,14 +1216,11 @@ final class RustFile {
         while (position < close) {
             while (RustModule.at(tokens, position).equals("#")) position = RustModule.group(module.file, tokens, position + 1) + 1;
             var start = tokens.get(position);
-            if (start.text().equals("pub")) {
-                position++;
-                if (RustModule.at(tokens, position).equals("(") && Set.of("crate", "super", "self", "in").contains(RustModule.at(tokens, position + 1))) {
-                    struct.limited = start.line();
-                    position = RustModule.group(module.file, tokens, position) + 1;
-                }
-            } else if (value == null) {
-                throw refused(module, start, "the field " + (named ? start.text() : result.size()) + " of " + name + " is not pub, and Java makes and reads whole records");
+            boolean shown = start.text().equals("pub");
+            if (shown) position++;
+            if (value == null && (!shown || RustModule.at(tokens, position).equals("(") && Set.of("crate", "super", "self", "in").contains(RustModule.at(tokens, position + 1)))) {
+                struct.object = refused(module, start, "a field of " + name + " is not pub").getMessage();
+                return List.of();
             }
             String field = named ? RustModule.at(tokens, position) : Integer.toString(result.size()), java = named ? camel(field, false) : "value" + result.size();
             if (named) {
@@ -1053,9 +1230,18 @@ final class RustFile {
             if (!javaName(java) || OBJECT.contains(java)) throw refused(module, start, "the field " + field + " of " + name + " has no Java name: " + java + " is taken in Java");
             if (!used.add(java)) throw refused(module, start, "two fields of " + name + " would have the Java name " + java);
             int end = field(module, position);
-            String type = RustModule.join(tokens, position, end);
-            var read = read(type, module, start);
-            if (read == null) throw refused(module, start, "the field " + field + " of " + name + " has the type " + type + ". A field that Java has too is one of: " + VALUES);
+            String type = expand(RustModule.join(tokens, position, end), module, false, 0);
+            Type read = null;
+            String reason = "the field " + field + " of " + name + " has the type " + type;
+            try {
+                read = read(type, module, start);
+            } catch (UnsupportedJava inner) {
+                reason += " (" + inner.getMessage() + ")";
+            }
+            if (read == null || read instanceof Type.Named inner && inner.struct().isObject()) {
+                struct.object = refused(module, start, reason).getMessage();
+                return List.of();
+            }
             result.add(new Field(field, java, read));
             position = RustModule.at(tokens, end).equals(",") ? end + 1 : end;
         }

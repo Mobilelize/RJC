@@ -6,7 +6,7 @@ Updated: 2026-12-20
 
 ### Rust files (2026-12-25)
 
-A `.rs` file can be the native source of a build: Java calls its public functions. D-2026-12-25-18. Native Java code calls them directly; panic messages, `Result` and `Option` arrive in Java. D-2026-12-25-19. `rjc run App.java physics.rs` builds and runs in one step. D-2026-12-26-01. Windows libraries can be built without Microsoft's linker. D-2026-12-26-02. `rjc install-rust` fetches a Rust for RJC alone. D-2026-12-26-03. Structs, unsigned numbers and `char` cross, and an unchanged program is not built again. D-2026-12-26-04. A source may have several files, enums, and structs with texts and lists. D-2026-12-26-05. Enums with fields, methods, tuples and maps: D-2026-12-26-06; example `examples/rust-file`.
+A `.rs` file can be the native source of a build: Java calls its public functions. D-2026-12-25-18. Native Java code calls them directly; panic messages, `Result` and `Option` arrive in Java. D-2026-12-25-19. `rjc run App.java physics.rs` builds and runs in one step. D-2026-12-26-01. Windows libraries can be built without Microsoft's linker. D-2026-12-26-02. `rjc install-rust` fetches a Rust for RJC alone. D-2026-12-26-03. Structs, unsigned numbers and `char` cross, and an unchanged program is not built again. D-2026-12-26-04. A source may have several files, enums, and structs with texts and lists. D-2026-12-26-05. Enums with fields, methods, tuples and maps: D-2026-12-26-06. Types with private fields as Java objects, aliases: D-2026-12-26-07; example `examples/rust-file`.
 
 ### Text search and building (2026-12-25)
 
