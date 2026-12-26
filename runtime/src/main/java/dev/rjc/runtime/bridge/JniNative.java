@@ -91,5 +91,9 @@ public final class JniNative {
             throw new IllegalStateException("RJC ABI mismatch: the native library has version " + found
                     + "; this binding requires version " + required + ". Rebuild the native JAR.");
         }
+        if (!RuntimeVersion.serves(found)) {
+            throw new IllegalStateException("RJC ABI mismatch: the native library was built for ABI version " + found
+                    + ", this runtime serves versions " + RuntimeVersion.OLDEST + " to " + RuntimeVersion.ABI + ". Rebuild the native JAR.");
+        }
     }
 }

@@ -333,6 +333,29 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs
+
+- **What:** `--runtime=separate` (Gradle `-PrjcRuntime=separate`) leaves the runtime classes out of the native JAR and writes `rjc-runtime.jar` beside it, once for all. The manifest's `Class-Path` names
+  it, so `java -jar` and a class path find it there. The default stays: a JAR that carries its own runtime and needs nothing beside it.
+- **Two versions of RJC in one program.** `RuntimeVersion` has two numbers: ABI, the version that this RJC builds for, and OLDEST, the oldest one its runtime still serves. The newest runtime serves
+  the JARs of all versions between. Before, the numbers had to be equal, and on the JNI side the runtime was not compared at all.
+- **The promise is checked.** `definitions/runtime-api.txt` has a line for each public member of `dev.rjc.runtime` with the version it came with and, if so, went with. `RuntimeApiTest` fails when a
+  member is gone, a constant or the position of an enum constant changed, and OLDEST was not raised. `:compiler:rjcRuntimeApi` updates the file.
+- **Errors that name the JARs,** before any other class of the runtime is used: no runtime, one that is too old or too new, and two that are mixed, because the JVM takes each class from the first JAR
+  that has it.
+- **Calls between native JARs** now depend on OLDEST: JARs of versions 6 and 7 call each other.
+- **Optional JARs:** `--optional-jar=physics.jar` (`-PrjcOptionalJars`). The program may lack it. A call of its native code then throws `NoClassDefFoundError`, as Java code would get. Another version of it
+  is still an error at load. `NoClassDefFoundError` can now also be thrown by native code.
+- **Measured** ([result](../benchmarks/results/2026-12-26/separate-runtime.txt)): 123 KB for a small native JAR in place of 2.5 MB; rjc-runtime.jar has 2.4 MB. The start takes 2 to 5 ms longer in the
+  median of 20 runs, less than the runs differ among themselves.
+- **Checked:** Java 8, 21 and 26: the pair of JARs with one runtime beside them; without the optional one; without a runtime; with a class of another runtime first. Java 21 and 26: each JAR in a class
+  loader of its own, with a runtime of its own or with the one of their parent. By hand: the JARs that the RJC of D-2026-12-26-09 built (version 6) with the new runtime, alone and together with a JAR of
+  version 7. Last round's test of class loaders gave both JARs one runtime, through the parent.
+- **Gate:** 911 tests, none failed or skipped, 6m 6s: every library was built again because of the version number, and another project was built on the computer at the same time, so
+  the time says nothing about this change.
+- **Limits:** the record does not cover the Rust library's Java classes (`dev.rjc.rust`): a method missing there is a `NoSuchMethodError` at its call. Whoever changes the runtime decides when ABI goes up;
+  the test cannot know which versions are in use. In one class loader an older carried runtime before a newer one is an error and not repaired. No Maven artifact of rjc-runtime.jar yet.
+
 ### D-2026-12-26-09 — Native code of one JAR calls native code of another
 
 - **What:** native code calls a public native method of a class in another RJC JAR as any Java method; the call goes from one library into the other without Java between them. The JAR is named when the
@@ -353,14 +376,13 @@ equivalent enough to support performance claims.
   compiler. The search path is empty now.
 - **Measured** (one run, best of 7, [result](../benchmarks/results/2026-12-26/native-calls-native.txt)): 1.1 ns a call on Java 26, 21 and 8; through Java 26, 92 and 115 ns. A text of 20
   characters in and out: 33 to 41 ns, through Java 145 to 472.
-- **Checked:** Java 8, 11, 17, 21, 22 and 26 against plain Java, with and without AVX2 libraries, `-Xcheck:jni`, each JAR in a class loader of its own, four threads, the end of the program while both
+- **Checked:** Java 8, 11, 17, 21, 22 and 26 against plain Java, with and without AVX2 libraries, `-Xcheck:jni`, each JAR in a class loader of its own (with one runtime for both; D-2026-12-26-10), four threads, the end of the program while both
   libraries run, a changed list, a list without the method, no JAR.
 - **Gate:** 908 tests, 3m 6s, with 8 test threads and the libraries kept. The run before it, with every library built again, took 4m 6s and failed in one test, whose program ended while it was
   still loading a library.
 - **ABI version 6.** JARs built before have to be built again.
 - **Limits:** only the first native class of a JAR has a list, not its helper classes and Rust files. No native objects, records or arrays of records. A method that may call Java is not callable
-  directly: the caller would have to hold its arrays alone. Two JARs that call each other cannot both be built first. Every JAR still carries the runtime classes, and in one class loader the first
-  one's are used for both; another ABI version then stops the program.
+  directly: the caller would have to hold its arrays alone. Two JARs that call each other cannot both be built first. Runtimes of different versions: D-2026-12-26-10.
 
 ### D-2026-12-26-08 — Native code calls Java
 

@@ -137,12 +137,12 @@ class PackagedNativeLoadTest {
         var linker = java.lang.foreign.Linker.nativeLinker();
         var descriptor = java.lang.foreign.FunctionDescriptor.of(java.lang.foreign.ValueLayout.JAVA_LONG);
         try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            for (long version : new long[] { NativeSignature.ABI_VERSION, NativeSignature.ABI_VERSION + 1 }) {
+            for (long version : new long[] { RuntimeVersion.OLDEST, NativeSignature.ABI_VERSION, NativeSignature.ABI_VERSION + 1, RuntimeVersion.OLDEST - 1 }) {
                 var handle = java.lang.invoke.MethodHandles.constant(long.class, version);
                 var export = linker.upcallStub(handle, descriptor, arena);
                 java.lang.foreign.SymbolLookup symbols = name ->
                         name.equals(NativeSignature.ABI_VERSION_EXPORT) ? Optional.of(export) : Optional.empty();
-                if (version == NativeSignature.ABI_VERSION) {
+                if (version >= RuntimeVersion.OLDEST && version <= NativeSignature.ABI_VERSION) {
                     PackagedNative.requireAbi(symbols, "lib");
                 } else {
                     var failure = assertThrows(IllegalStateException.class, () -> PackagedNative.requireAbi(symbols, "lib"));
@@ -150,6 +150,14 @@ class PackagedNativeLoadTest {
                 }
             }
         }
+    }
+
+    @Test void aRuntimeServesTheVersionsItSays() {
+        for (long version = RuntimeVersion.OLDEST; version <= RuntimeVersion.ABI; version++) RuntimeVersion.require(version, Probe.class);
+        var newer = assertThrows(IllegalStateException.class, () -> RuntimeVersion.require(RuntimeVersion.ABI + 1, Probe.class));
+        assertTrue(newer.getMessage().contains("needs version " + (RuntimeVersion.ABI + 1)) && newer.getMessage().contains("Put the newest one first"), newer::getMessage);
+        var older = assertThrows(IllegalStateException.class, () -> RuntimeVersion.require(RuntimeVersion.OLDEST - 1, Probe.class));
+        assertTrue(older.getMessage().contains("Rebuild"), older::getMessage);
     }
 
     private String open(Path jar) throws Exception {

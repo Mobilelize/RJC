@@ -73,15 +73,41 @@ class OtherJarTest {
             }
         }
         checks.add(() -> same(expected, run(0, java21, "-Xcheck:jni", "-cp", path(jar, other), APP)));
-        // Each JAR in a class loader of its own, as mods and plugins are.
+        // The same program with one runtime beside both JARs, and without what it may lack.
+        Path together = directory.resolve("together");
+        var separate = new NativeJarPackager.Linked(List.of(), List.of(), true);
+        Path physicsAlone = build(physics, "together", "", List.of(), separate);
+        Path motionAlone = build(motion, "together", APP, List.of(app), new NativeJarPackager.Linked(List.of(), List.of(physicsAlone), true));
+        for (Path one : List.of(physicsAlone, motionAlone)) {
+            try (var file = new JarFile(one.toFile())) {
+                assertTrue(file.stream().noneMatch(entry -> entry.getName().contains("dev/rjc/")), "the runtime is not in " + one);
+                assertEquals(NativeJarPackager.RUNTIME_JAR, file.getManifest().getMainAttributes().getValue("Class-Path"));
+            }
+        }
+        Path lone = Files.copy(motionAlone, Files.createDirectory(directory.resolve("lone")).resolve("Motion.jar"));
+        // A class of an old runtime stands before the right one.
+        Path another = mixed(together.resolve(NativeJarPackager.RUNTIME_JAR));
+        for (String jvm : Stream.of(java, java21, System.getProperty("rjc.java8", "skip")).filter(path -> !path.equals("skip")).toList()) {
+            checks.add(() -> same(expected, run(0, jvm, "-Xverify:all", "-cp", path(motionAlone, physicsAlone), APP)));
+            checks.add(() -> contains(run(1, jvm, "-jar", motionAlone.toString()), "java.lang.NoClassDefFoundError: demo/nativejar/pair/physics/Physics"));
+            checks.add(() -> contains(run(1, jvm, "-cp", lone.toString(), APP), "the native code of Motion needs the RJC runtime, version "));
+            checks.add(() -> contains(run(1, jvm, "-cp", path(another, motionAlone, physicsAlone), APP), "two versions of the RJC runtime are mixed"));
+        }
+        // Each JAR in a class loader of its own, as mods and plugins are. The first knows only the classes of the other that it uses, so that each
+        // JAR has a runtime of its own; or both have the one of their parent.
         Path loaders = Files.createDirectory(directory.resolve("loaders"));
         Path source = Files.writeString(directory.resolve("Loaders.java"), """
                 import java.net.URL;
                 import java.net.URLClassLoader;
                 public final class Loaders {
                     public static void main(String[] args) throws Exception {
-                        URLClassLoader other = new URLClassLoader(new URL[] {new java.io.File(args[1]).toURI().toURL()}, null);
-                        URLClassLoader own = new URLClassLoader(new URL[] {new java.io.File(args[0]).toURI().toURL()}, other);
+                        ClassLoader shared = args.length < 3 ? null : new URLClassLoader(new URL[] {new java.io.File(args[2]).toURI().toURL()}, null);
+                        final URLClassLoader other = new URLClassLoader(new URL[] {new java.io.File(args[1]).toURI().toURL()}, shared);
+                        URLClassLoader own = new URLClassLoader(new URL[] {new java.io.File(args[0]).toURI().toURL()}, shared) {
+                            @Override protected Class<?> findClass(String name) throws ClassNotFoundException {
+                                return name.contains(".physics.") ? other.loadClass(name) : super.findClass(name);
+                            }
+                        };
                         own.loadClass("%s").getMethod("main", String[].class).invoke(null, (Object) new String[0]);
                     }
                 }
@@ -89,6 +115,8 @@ class OtherJarTest {
         compile(loaders, source);
         for (String jvm : List.of(java, java21)) {
             checks.add(() -> same(expected, run(0, jvm, "-cp", loaders.toString(), "Loaders", jar.toString(), other.toString())));
+            checks.add(() -> same(expected, run(0, jvm, "-cp", loaders.toString(), "Loaders", alone(motionAlone).toString(), alone(physicsAlone).toString(),
+                    together.resolve(NativeJarPackager.RUNTIME_JAR).toString())));
         }
         try (var threads = Executors.newFixedThreadPool(4)) {
             var started = new ArrayList<Future<Void>>();
@@ -144,7 +172,27 @@ class OtherJarTest {
         assertTrue(failure.getMessage().contains(reason), failure::getMessage);
     }
 
+    /** A copy without a runtime beside it, so that only the parent class loader has one. */
+    private Path alone(Path jar) throws Exception {
+        return Files.copy(jar, Files.createTempDirectory(directory, "alone-").resolve(jar.getFileName()));
+    }
+
+    /** A JAR with another runtime's NativeHandle, as an old runtime has it, and no RuntimeVersion. */
+    private Path mixed(Path runtime) throws Exception {
+        Path made = directory.resolve("another-runtime.jar");
+        String name = "dev/rjc/runtime/bridge/NativeHandle.class";
+        try (var from = new JarFile(runtime.toFile()); var to = new JarOutputStream(Files.newOutputStream(made))) {
+            to.putNextEntry(new JarEntry(name));
+            to.write(from.getInputStream(from.getJarEntry(name)).readAllBytes());
+        }
+        return made;
+    }
+
     private Path build(Path source, String name, String main, List<Path> application, List<Path> jars) throws Exception {
+        return build(source, name, main, application, new NativeJarPackager.Linked(jars, List.of(), false));
+    }
+
+    private Path build(Path source, String name, String main, List<Path> application, NativeJarPackager.Linked jars) throws Exception {
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
         return NativeJarPackager.build(source, directory.resolve(name), System.getProperty("rjc.rustc", ""), List.of(host), main, false, List.of(), application,
                 NativeJarPackager.BOTH, 8, ScopeConfig.standard(), null, NativeJarPackager.Profile.NONE, jars);

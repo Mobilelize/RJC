@@ -2,6 +2,7 @@ package dev.rjc.compiler.nativebridge;
 
 import dev.rjc.runtime.bridge.NativeImports;
 import dev.rjc.runtime.bridge.NativeSignature;
+import dev.rjc.runtime.bridge.RuntimeVersion;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -32,7 +33,7 @@ final class NativeApi {
         String line(String type) {
             String text = refusal != null ? name + "\t!\t" + refusal
                     : String.join("\t", name, symbol, kind, parameters.isEmpty() ? "-" : String.join(",", parameters), result);
-            return text + "\t" + NativeJarPackager.sha256((NativeSignature.ABI_VERSION + "\t" + type + "\t" + text).getBytes(StandardCharsets.UTF_8)).substring(0, 16);
+            return text + "\t" + NativeJarPackager.sha256((RuntimeVersion.OLDEST + "\t" + type + "\t" + text).getBytes(StandardCharsets.UTF_8)).substring(0, 16);
         }
 
         static Entry of(String line) {
@@ -43,18 +44,24 @@ final class NativeApi {
     }
 
     /** A function of another JAR that this one calls: the index-th pointer. */
-    record Import(int index, String type, Entry entry, String fingerprint) {
+    record Import(int index, String type, Entry entry, String fingerprint, boolean optional) {
         String rustName() { return "__rjc_import_" + index; }
         boolean text() { return entry.result().equals("str"); }
-        boolean fallible() { return entry.kind().equals("checked") || text(); }
+        boolean fallible() { return entry.kind().equals("checked") || text() || optional; }
     }
 
-    private final List<Path> jars;
+    private final List<Path> jars, optional;
+    /** The classes that were found in an optional JAR only. */
+    private final java.util.Set<String> optionalTypes = new java.util.HashSet<>();
     private final Map<String, Map<String, String>> lists = new LinkedHashMap<>();
     private final Map<String, Import> imports = new LinkedHashMap<>();
     final List<Entry> entries = new ArrayList<>();
 
-    NativeApi(List<Path> jars) { this.jars = jars; }
+    /** The program always has the JARs, and may lack the optional ones. */
+    NativeApi(List<Path> jars, List<Path> optional) {
+        this.jars = jars;
+        this.optional = optional;
+    }
 
     List<Import> imports() { return List.copyOf(imports.values()); }
 
@@ -101,11 +108,12 @@ final class NativeApi {
     private Map<String, String> list(String type) {
         return lists.computeIfAbsent(type, ignored -> {
             var found = new LinkedHashMap<String, String>();
-            for (Path jar : jars) {
+            for (Path jar : java.util.stream.Stream.concat(jars.stream(), optional.stream()).toList()) {
                 try (var file = new java.util.jar.JarFile(jar.toFile())) {
                     var entry = file.getJarEntry(NativeImports.LIST + type);
                     if (entry == null) continue;
                     new String(file.getInputStream(entry).readAllBytes(), StandardCharsets.UTF_8).lines().forEach(line -> found.put(line.substring(0, line.indexOf('\t')), line));
+                    if (!jars.contains(jar)) optionalTypes.add(type);
                     return found;
                 } catch (IOException unreadable) {
                     throw new IllegalArgumentException("could not read the native JAR " + jar + ": " + unreadable.getMessage(), unreadable);
@@ -133,7 +141,7 @@ final class NativeApi {
     }
 
     private Import add(String key, String type, String line) {
-        return imports.computeIfAbsent(key, ignored -> new Import(imports.size(), type, Entry.of(line), line.substring(line.lastIndexOf('\t') + 1)));
+        return imports.computeIfAbsent(key, ignored -> new Import(imports.size(), type, Entry.of(line), line.substring(line.lastIndexOf('\t') + 1), optionalTypes.contains(type)));
     }
 
     // ---- What the build writes
@@ -206,6 +214,10 @@ final class NativeApi {
         for (int index = 0; index < parameters.size(); index++) {
             if (primitive(entry.parameters().get(index)) == null) code.append("    let n").append(index).append(" = a").append(index).append(".len() as i64;\n");
         }
+        if (called.optional()) {
+            code.append("    if RJC_IMPORTS[").append(called.index()).append("].load(core::sync::atomic::Ordering::Acquire) == 0 {\n        return Err(__rjc_thrown(")
+                    .append(dev.rjc.runtime.bridge.Thrown.NO_CLASS_DEF_FOUND.ordinal()).append(", Some(&[&\"").append(called.type().replace('.', '/')).append("\"])));\n    }\n");
+        }
         code.append("    // Safety: the binding class gave the address before this library ran, of a function with this fingerprint; its library stays loaded.\n")
                 .append("    let function: unsafe extern \"C\" fn(").append(String.join(", ", types)).append(") -> ")
                 .append(entry.kind().equals("checked") ? "RjcResult" : ints ? "i32" : "i64").append(" =\n        unsafe { core::mem::transmute(RJC_IMPORTS[")
@@ -244,11 +256,13 @@ final class NativeApi {
         int at = 0;
         for (var type : types.entrySet()) {
             var used = type.getValue();
-            code.append("    IMPORTED[").append(at).append("] = ").append(runtime).append(".type(").append(binding).append(".class, \"").append(type.getKey()).append("\");\n")
-                    .append("    found = ").append(runtime).append(".addresses(").append(binding).append(".class, IMPORTED[").append(at).append("], \"").append(type.getKey()).append("\", new java.lang.String[] {")
+            code.append("    IMPORTED[").append(at).append("] = ").append(runtime).append(used.getFirst().optional() ? ".optional(" : ".type(").append(binding).append(".class, \"").append(type.getKey()).append("\");\n");
+            if (used.getFirst().optional()) code.append("    if (IMPORTED[").append(at).append("] != null) {\n");
+            code.append("    found = ").append(runtime).append(".addresses(").append(binding).append(".class, IMPORTED[").append(at).append("], \"").append(type.getKey()).append("\", new java.lang.String[] {")
                     .append(used.stream().map(one -> '"' + one.entry().name() + '"').collect(Collectors.joining(", "))).append("}, new java.lang.String[] {")
                     .append(used.stream().map(one -> '"' + one.fingerprint() + '"').collect(Collectors.joining(", "))).append("});\n");
             IntStream.range(0, used.size()).forEach(index -> code.append("    ").append(give.formatted(used.get(index).index() + "L", "found[" + index + "]")).append(";\n"));
+            if (used.getFirst().optional()) code.append("    }\n");
             at++;
         }
         return code.append("  }\n").toString();

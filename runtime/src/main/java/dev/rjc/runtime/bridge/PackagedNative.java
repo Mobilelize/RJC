@@ -134,9 +134,11 @@ public final class PackagedNative {
         } catch (Throwable failure) {
             throw new IllegalStateException("could not read the RJC ABI version of " + library, failure);
         }
-        if (found != NativeSignature.ABI_VERSION) {
+        // The constant is this class's own; the method answers for the class that the JVM found.
+        if (RuntimeVersion.running() != NativeSignature.ABI_VERSION) throw RuntimeVersion.mixed(PackagedNative.class);
+        if (!RuntimeVersion.serves(found)) {
             throw new IllegalStateException("RJC ABI mismatch: " + library + " was built for ABI version " + found
-                    + ", this runtime requires version " + NativeSignature.ABI_VERSION + ". Rebuild the native JAR.");
+                    + ", this runtime serves versions " + RuntimeVersion.OLDEST + " to " + NativeSignature.ABI_VERSION + ". Rebuild the native JAR.");
         }
     }
 

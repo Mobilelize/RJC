@@ -23,15 +23,25 @@ public final class NativeImports {
         try {
             return Class.forName(name + SUFFIX, true, binding.getClassLoader());
         } catch (ClassNotFoundException missing) {
-            throw new IllegalStateException(jar(binding) + " calls native code of " + name + ", and no native JAR with that class is on the class path", missing);
+            throw new IllegalStateException(RuntimeVersion.jar(binding) + " calls native code of " + name + ", and no native JAR with that class is on the class path", missing);
         }
+    }
+
+    /** The same for a JAR that the program may lack: null when the class is not there. A call of one of its methods then fails as in Java. */
+    public static Class<?> optional(Class<?> binding, String name) {
+        try {
+            Class.forName(name, false, binding.getClassLoader());
+        } catch (ClassNotFoundException missing) {
+            return null;
+        }
+        return type(binding, name);
     }
 
     /** The addresses of these methods of the class; any difference to what the caller was compiled against fails. */
     public static long[] addresses(Class<?> binding, Class<?> api, String name, String[] methods, String[] fingerprints) {
         long[] addresses = new long[methods.length];
         try (InputStream in = api.getResourceAsStream("/" + LIST + name)) {
-            if (in == null) throw new IllegalStateException(jar(api) + " has no list of the native methods of " + name);
+            if (in == null) throw new IllegalStateException(RuntimeVersion.jar(api) + " has no list of the native methods of " + name);
             BufferedReader lines = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             java.lang.reflect.Method address = api.getMethod("address", long.class);
             long index = 0;
@@ -44,21 +54,14 @@ public final class NativeImports {
                 }
             }
         } catch (IOException | ReflectiveOperationException failure) {
-            throw new IllegalStateException("could not ask " + jar(api) + " for the native methods of " + name, failure);
+            throw new IllegalStateException("could not ask " + RuntimeVersion.jar(api) + " for the native methods of " + name, failure);
         }
         for (int wanted = 0; wanted < methods.length; wanted++) {
             if (addresses[wanted] == 0) {
-                throw new IllegalStateException(jar(binding) + " was built for another version of " + name + "." + methods[wanted] + " than the one in "
-                        + jar(api) + ". Rebuild it with that JAR");
+                throw new IllegalStateException(RuntimeVersion.jar(binding) + " was built for another version of " + name + "." + methods[wanted] + " than the one in "
+                        + RuntimeVersion.jar(api) + ". Rebuild it with that JAR");
             }
         }
         return addresses;
-    }
-
-    private static String jar(Class<?> type) {
-        java.security.CodeSource source = type.getProtectionDomain().getCodeSource();
-        if (source == null || source.getLocation() == null) return type.getName();
-        String path = source.getLocation().getPath();
-        return path.substring(path.lastIndexOf('/') + 1);
     }
 }

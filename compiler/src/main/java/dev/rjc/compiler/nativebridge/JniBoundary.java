@@ -328,7 +328,7 @@ final class JniBoundary {
         if (!translation.packageName().isEmpty()) code.append("package ").append(translation.packageName()).append(";\n");
         String runtime = dev.rjc.runtime.bridge.JniNative.class.getCanonicalName();
         String rules = dev.rjc.runtime.support.SliceRules.class.getCanonicalName();
-        code.append("final class ").append(name).append(" {\n")
+        code.append("final class ").append(name).append(" {\n").append(NativeJarPackager.runtimeCheck(name))
                 .append("  static {\n    java.lang.System.load(").append(runtime).append(".extract(").append(name).append(".class));\n")
                 .append("    ").append(runtime).append(".requireAbi(n___rjc_abi(), ").append(NativeSignature.ABI_VERSION).append("L);\n")
                 // The baseline library says what the processor has. The second library takes over every

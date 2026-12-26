@@ -1,0 +1,8 @@
+A native JAR with the runtime classes in it, and one with rjc-runtime.jar beside it: a class with one native method, packaged for both boundaries
+Windows 11, whole process from start to end, 20 runs each in alternating order, median (best) in ms
+
+                    Java 26     Java 21     Java 8
+runtime in the JAR  197 (187)   213 (201)   182 (171)
+rjc-runtime.jar     199 (191)   218 (200)   186 (173)
+
+Size: 2,506,707 bytes with it; 123,218 without, and 2,383,769 for rjc-runtime.jar, once for all native JARs of a program

@@ -391,6 +391,12 @@ public final class RustKernelEmitter {
     /** The same, with other JARs on the class path: Java code uses their classes, and native code calls the native methods that they list. */
     static Translation translate(Path source, boolean packaged, List<Path> helpers, List<Path> jvmSources, Map<Path, RustFile> rustFiles,
                                  List<Path> jars) throws IOException {
+        return translate(source, packaged, helpers, jvmSources, rustFiles, jars, List.of());
+    }
+
+    /** The same; the program may lack the optional JARs when it runs. */
+    static Translation translate(Path source, boolean packaged, List<Path> helpers, List<Path> jvmSources, Map<Path, RustFile> rustFiles,
+                                 List<Path> jars, List<Path> optional) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
@@ -398,6 +404,7 @@ public final class RustKernelEmitter {
             try {
                 var classPath = new ArrayList<>(List.of(Path.of(dev.rjc.runtime.Jvm.class.getProtectionDomain().getCodeSource().getLocation().toURI())));
                 classPath.addAll(jars);
+                classPath.addAll(optional);
                 files.setLocationFromPaths(StandardLocation.CLASS_PATH, classPath);
                 // javac looks for plugins here, else on the class path, through a class loader that it never closes:
                 // the JARs would stay open, and a JAR of the class path could run code in the compiler.
@@ -435,7 +442,7 @@ public final class RustKernelEmitter {
                 if (types.get(index).getImplementsClause().isEmpty() && types.get(index).getKind() == Tree.Kind.CLASS && !columnar(types.get(index))) requireConstants(units.get(index), types.get(index), trees);
             }
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
-                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), packaged ? new JavaMethodCalls() : null, new NativeApi(jars));
+                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), packaged ? new JavaMethodCalls() : null, new NativeApi(jars, optional));
             for (int index = 0; index < nativeUnits; index++) {
                 var file = rustFiles.get(sources.get(index));
                 if (file == null) continue;

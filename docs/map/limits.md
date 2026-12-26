@@ -3,11 +3,12 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-100 leads from 95 decisions.
+101 leads from 96 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-26-09 (Native code of one JAR calls native code of another) Limits: only the first native class of a JAR has a list, not its helper classes and Rust files. No native objects, records or arrays of records. A method that may call Java is not callable directly: the caller would have to hold its arrays alone. Two JARs that call each other cannot both be built first. Every JAR still carries the runtime classes, and in one class loader the first one's are used for both; another ABI version then stops the program.
+- [ ] L D-2026-12-26-10 (One runtime JAR for all native JARs of a program; optional JARs) Limits: the record does not cover the Rust library's Java classes (`dev.rjc.rust`): a method missing there is a `NoSuchMethodError` at its call. Whoever changes the runtime decides when ABI goes up; the test cannot know which versions are in use. In one class loader an older carried runtime before a newer one is an error and not repaired. No Maven artifact of rjc-runtime.jar yet.
+- [ ] L D-2026-12-26-09 (Native code of one JAR calls native code of another) Limits: only the first native class of a JAR has a list, not its helper classes and Rust files. No native objects, records or arrays of records. A method that may call Java is not callable directly: the caller would have to hold its arrays alone. Two JARs that call each other cannot both be built first. Runtimes of different versions: D-2026-12-26-10.
 - [ ] L D-2026-12-26-08 (Native code calls Java) Limits: no methods of objects, no lambdas from Java (`impl Fn` in a Rust file is still refused), no calls from a Rust file, no arrays or records. The method must not be private. A constructor that calls Java takes primitives and Strings only. With function pointers the class of the JAR is never unloaded. The stack check on Linux and macOS is written but was not run.
 - [ ] L D-2026-12-26-07 (Rust types with private fields are objects that Java holds; aliases) Limits: an object is a parameter, a result, or in an `Option` or `Result`, not in a list, tuple or record; no borrowed object as a result; native Java code does not call functions with objects; no types with lifetimes or type parameters; one thread. An own `close` method is only in the file's class (`Bank.accountClose`).
 - [ ] L D-2026-12-26-06 (Enums with fields, methods, tuples, maps of Rust files) Limits: (some lifted by D-2026-12-26-07): no trait methods or generic types; `&mut S` only as `self`; no `self: Rc<Self>`.

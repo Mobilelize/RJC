@@ -65,11 +65,11 @@ The owner's requirement, 2026-12-26: native code of two projects must be able to
 | Native objects | Not yet. By address, but only B's functions may read, change or free them: each library has its own allocator |
 | Exceptions and panics | As if Java had called B: A returns them unchanged |
 | B calls Java during the call | Refused when A is built; go through a `@Jvm` method. Later: A holds its shared arrays alone, as in D-2026-12-26-08 |
-| Two versions of RJC in one program | Every JAR carries the runtime classes and the first on the class path wins. The interface number then stops the other JAR with an error. Better: the runtime as one JAR of its own, with a version |
-| Two class loaders | Primitives, texts and slices work, tested. `SharedArray` was not tried: Java sees two different classes |
-| B is missing | An error when A is loaded. Not built: A declares B optional and asks before the call |
+| Two versions of RJC in one program | One `rjc-runtime.jar` for all (D-2026-12-26-10): the newest serves JARs of older versions too, and a test keeps that so. In one class loader the newest must stand first; otherwise an error names both JARs |
+| Two class loaders | Work, tested, with one runtime for both and with one each: only numbers and addresses go from library to library |
+| B is missing | An error when A is loaded. When A names B as optional: `NoClassDefFoundError` at the call, as in Java. To ask before, a `@Jvm` method looks for the class |
 
-Next here: the runtime as a JAR of its own, B as an optional part, records.
+Next here: records and native objects across JARs.
 
 ### When an object is not what the code expects
 

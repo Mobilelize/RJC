@@ -8,6 +8,7 @@ Updated: 2026-12-20
 
 Native code of one RJC JAR calls public native methods of another directly, 1.1 ns a call: primitives, Strings, slices and shared arrays of primitives. Another version of that JAR is an error when the
 class is loaded. Example `pair/`. The limits are in D-2026-12-26-09.
+All native JARs of a program can share one `rjc-runtime.jar`, also when different versions of RJC built them; a JAR can be optional (D-2026-12-26-10).
 
 Native Java code calls static `@Jvm` methods of the same build with primitives and Strings; exceptions pass through unchanged. Java 8 to 26. Example `calls/Calls`. The limits are in D-2026-12-26-08.
 

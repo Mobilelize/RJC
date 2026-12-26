@@ -28,7 +28,9 @@ public enum Thrown {
     /** A panic whose message Rust gave (prelude.rs, RJC_KIND_PANIC). Only Rust makes one: no throw of native Java code. */
     PANIC(dev.rjc.rust.Panic.class, dev.rjc.rust.Panic::new),
     /** The Err of a function of a Rust file (prelude.rs, RJC_KIND_ERR). */
-    ERR(dev.rjc.rust.RustException.class, dev.rjc.rust.RustException::new);
+    ERR(dev.rjc.rust.RustException.class, dev.rjc.rust.RustException::new),
+    /** Also what a call of native code of an optional JAR ends with when that JAR is missing (NativeApi). New ones stand last: the position is part of the ABI. */
+    NO_CLASS_DEF_FOUND(NoClassDefFoundError.class, NoClassDefFoundError::new);
 
     private final Class<? extends Throwable> type;
     private final Function<String, Throwable> maker;

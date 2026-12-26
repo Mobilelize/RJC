@@ -944,6 +944,8 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   `zip`, `Result`, panics, and `Vec` with capacities.
 - `generate_families.py --rustc` compiles all 3,919 native Rust functions
   with rustc and `-D warnings` before it writes the table.
+- After a change of a public member in `dev.rjc.runtime`: `./gradlew :compiler:rjcRuntimeApi`. It records the member in
+  `definitions/runtime-api.txt`; `RuntimeVersion` says when ABI and OLDEST go up (D-2026-12-26-10).
 - `rjcVerifyLocal` takes about 3 minutes. `-PrjcTestThreads=<n>` sets how many tests run side by
   side (default: half the processors, at most 6); `-PrjcLibraryCache=off` compiles every
   library and the code for the guarantee check again. Cache files unused for a week are deleted.

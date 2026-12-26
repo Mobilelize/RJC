@@ -50,6 +50,12 @@ tasks.register('packageNativeJar', JavaExec) {
         // Other JARs that the sources use; native code calls the native methods of an RJC JAR among them directly.
         def otherJars = providers.gradleProperty('rjcJars').getOrElse('')
         if (otherJars) args otherJars.split(',').collect { '--jar=' + rootProject.file(it.trim()).absolutePath }
+        // The program may lack these: a call of their native code then throws NoClassDefFoundError.
+        def optionalJars = providers.gradleProperty('rjcOptionalJars').getOrElse('')
+        if (optionalJars) args optionalJars.split(',').collect { '--optional-jar=' + rootProject.file(it.trim()).absolutePath }
+        // own: the JAR carries the runtime classes (default). separate: rjc-runtime.jar beside it, one for all native JARs of a program.
+        def runtimeKind = providers.gradleProperty('rjcRuntime')
+        if (runtimeKind.present) args '--runtime=' + runtimeKind.get()
         def config = providers.gradleProperty('rjcConfig')
         if (config.present) args '--config=' + rootProject.file(config.get()).absolutePath
         // ffm: Java 22 and later (default). jni: Java 21. both: one JAR, jni on Java 21 and ffm on Java 22 and later.
@@ -73,6 +79,14 @@ tasks.register('packageNativeJar', JavaExec) {
             throw new GradleException('rjcNativeMethods was removed: methods are native unless marked @dev.rjc.runtime.Jvm')
         }
     }
+}
+
+tasks.register('rjcRuntimeApi', JavaExec) {
+    group = 'build'
+    description = 'Records which public members the runtime classes have, by version (definitions/runtime-api.txt).'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.nativebridge.RuntimeApi'
+    args rootProject.file('definitions/runtime-api.txt').absolutePath
 }
 
 tasks.register('assembleNativeJar', JavaExec) {
@@ -115,6 +129,7 @@ tasks.named('test') {
     inputs.dir rootProject.file('examples/native-jar')
     inputs.dir rootProject.file('examples/rust-file')
     inputs.file rootProject.file('definitions/toolchain.json')
+    inputs.file rootProject.file('definitions/runtime-api.txt')
     inputs.property 'rjcRustc', providers.gradleProperty('rjcRustc').getOrElse('')
     inputs.property 'rjcSkipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
     inputs.property 'rjcSkipJava11', providers.gradleProperty('rjcSkipJava11').getOrElse('false')

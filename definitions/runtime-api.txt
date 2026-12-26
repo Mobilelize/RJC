@@ -1,0 +1,1015 @@
+6	Columnar
+6	Guarantee
+6	Guarantee$Mode
+6	Guarantee$Mode.INFER Ldev/rjc/runtime/Guarantee$Mode; = 2
+6	Guarantee$Mode.STRICT Ldev/rjc/runtime/Guarantee$Mode; = 0
+6	Guarantee$Mode.WARN Ldev/rjc/runtime/Guarantee$Mode; = 1
+6	Guarantee$Mode.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/Guarantee$Mode; static
+6	Guarantee$Mode.values()[Ldev/rjc/runtime/Guarantee$Mode; static
+6	Guarantee$Profile
+6	Guarantee$Profile.HOT_PATH Ldev/rjc/runtime/Guarantee$Profile; = 2
+6	Guarantee$Profile.NATIVE_CRITICAL Ldev/rjc/runtime/Guarantee$Profile; = 0
+6	Guarantee$Profile.PURE Ldev/rjc/runtime/Guarantee$Profile; = 3
+6	Guarantee$Profile.REALTIME Ldev/rjc/runtime/Guarantee$Profile; = 1
+6	Guarantee$Profile.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/Guarantee$Profile; static
+6	Guarantee$Profile.values()[Ldev/rjc/runtime/Guarantee$Profile; static
+6	Guarantee$Property
+6	Guarantee$Property.NO_ALLOCATION Ldev/rjc/runtime/Guarantee$Property; = 0
+6	Guarantee$Property.NO_ATOMICS Ldev/rjc/runtime/Guarantee$Property; = 4
+6	Guarantee$Property.NO_BLOCKING Ldev/rjc/runtime/Guarantee$Property; = 6
+6	Guarantee$Property.NO_EXCEPTIONS Ldev/rjc/runtime/Guarantee$Property; = 3
+6	Guarantee$Property.NO_FREE Ldev/rjc/runtime/Guarantee$Property; = 1
+6	Guarantee$Property.NO_INDIRECT_CALLS Ldev/rjc/runtime/Guarantee$Property; = 8
+6	Guarantee$Property.NO_IO Ldev/rjc/runtime/Guarantee$Property; = 7
+6	Guarantee$Property.NO_LOCKING Ldev/rjc/runtime/Guarantee$Property; = 5
+6	Guarantee$Property.NO_RECURSION Ldev/rjc/runtime/Guarantee$Property; = 2
+6	Guarantee$Property.NO_UNBOUNDED_LOOPS Ldev/rjc/runtime/Guarantee$Property; = 9
+6	Guarantee$Property.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/Guarantee$Property; static
+6	Guarantee$Property.values()[Ldev/rjc/runtime/Guarantee$Property; static
+6	Guarantee$Stage
+6	Guarantee$Stage.OPTIMIZED Ldev/rjc/runtime/Guarantee$Stage; = 1
+6	Guarantee$Stage.SOURCE Ldev/rjc/runtime/Guarantee$Stage; = 0
+6	Guarantee$Stage.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/Guarantee$Stage; static
+6	Guarantee$Stage.values()[Ldev/rjc/runtime/Guarantee$Stage; static
+6	Guarantee.mode()Ldev/rjc/runtime/Guarantee$Mode;
+6	Guarantee.profile()[Ldev/rjc/runtime/Guarantee$Profile;
+6	Guarantee.stage()Ldev/rjc/runtime/Guarantee$Stage;
+6	Guarantee.value()[Ldev/rjc/runtime/Guarantee$Property;
+6	Jvm
+6	NativeObject
+6	NativeObject.close()V
+6	NativeOnly
+6	Place
+6	Place.get()Ljava/lang/Object;
+6	Place.holding(Ljava/lang/Object;)Ldev/rjc/runtime/Place; static
+6	Place.of(Ljava/util/function/Supplier;Ljava/util/function/Consumer;)Ldev/rjc/runtime/Place; static
+6	Place.set(Ljava/lang/Object;)V
+6	SameLength
+6	SameLength.value()[Ljava/lang/String;
+6	Try
+6	Try.output(Ldev/rjc/runtime/Try;)Ldev/rjc/rust/core/option/Option; static
+6	bridge.ChunkResults
+6	bridge.ChunkResults$ChunkWork
+6	bridge.ChunkResults$ChunkWork.apply(Ljava/lang/Object;II)Ljava/lang/Object;
+6	bridge.ChunkResults$Pending
+6	bridge.ChunkResults$Pending.results()Ljava/util/List;
+6	bridge.ChunkResults.columns(Ldev/rjc/runtime/bridge/SharedStore;Ldev/rjc/runtime/bridge/ChunkResults$ChunkWork;)Ldev/rjc/runtime/bridge/ChunkResults; static
+6	bridge.ChunkResults.commit(Ldev/rjc/runtime/bridge/ChunkResults$Pending;)Z
+6	bridge.ChunkResults.compute(Ldev/rjc/runtime/bridge/SharedStoreView;)Ldev/rjc/runtime/bridge/ChunkResults$Pending;
+6	bridge.ChunkResults.computed()J
+6	bridge.ChunkResults.refresh()Ljava/util/List;
+6	bridge.ChunkResults.reuses()Z
+6	bridge.ChunkResults.rows(Ldev/rjc/runtime/bridge/SharedStore;Ldev/rjc/runtime/bridge/ChunkResults$ChunkWork;)Ldev/rjc/runtime/bridge/ChunkResults; static
+6	bridge.Groups
+6	bridge.Groups.byKey(Ldev/rjc/runtime/bridge/Selection;Ldev/rjc/runtime/bridge/SharedArray;I)Ldev/rjc/runtime/bridge/Groups; static
+6	bridge.Groups.close()V
+6	bridge.Groups.count()I
+6	bridge.Groups.forEachRow(ILjava/util/function/IntConsumer;)V
+6	bridge.Groups.isCurrent()Z
+6	bridge.Groups.keyCount()I
+6	bridge.Groups.rows()Ldev/rjc/runtime/bridge/SharedView;
+6	bridge.Groups.size(I)I
+6	bridge.Groups.start(I)I
+6	bridge.Groups.starts()Ldev/rjc/runtime/bridge/SharedView;
+6	bridge.Id
+6	bridge.Id.equals(Ljava/lang/Object;)Z
+6	bridge.Id.hashCode()I
+6	bridge.Id.toString()Ljava/lang/String;
+6	bridge.JavaCalls
+6	bridge.JavaCalls.bind(Ljava/lang/foreign/SymbolLookup;Ljava/lang/invoke/MethodHandles$Lookup;ILjava/lang/String;I)V static
+6	bridge.JavaCalls.give(JLjava/lang/String;Ljava/lang/String;)J static
+6	bridge.JavaCalls.text(JJ)Ljava/lang/String; static
+6	bridge.JavaCalls.threw(JLjava/lang/Throwable;)J static
+6	bridge.JavaCalls.unchecked(Ljava/lang/Throwable;)Ljava/lang/RuntimeException; static
+6	bridge.JniNative
+6	bridge.JniNative.advanced(Ljava/lang/Class;J)Ljava/lang/String; static
+6	bridge.JniNative.extract(Ljava/lang/Class;)Ljava/lang/String; static
+6	bridge.JniNative.loaded(J)V static
+6	bridge.JniNative.requireAbi(JJ)V static
+6	bridge.JniNative.requireAdopted(JJ)V static
+6	bridge.JniNative.sliceResult(J)I static
+6	bridge.JvmFaults
+6	bridge.JvmFaults.index(II)Ljava/lang/ArrayIndexOutOfBoundsException; static
+6	bridge.JvmFaults.negativeSize(J)Ljava/lang/NegativeArraySizeException; static
+6	bridge.JvmFaults.stringIndex(IIZ)Ljava/lang/StringIndexOutOfBoundsException; static
+6	bridge.JvmFaults.stringRange(IIIZ)Ljava/lang/StringIndexOutOfBoundsException; static
+6	bridge.JvmFaults.style()J static
+6	bridge.Lendable
+6	bridge.Lendable.claim()V
+6	bridge.Lendable.close()V
+6	bridge.Lendable.release()V
+6	bridge.Lendable.view()Ljava/lang/AutoCloseable;
+6	bridge.NativeCleaner
+6	bridge.NativeCleaner$Registration
+6	bridge.NativeCleaner$Registration.clean()V
+6	bridge.NativeCleaner.register(Ljava/lang/Object;Ljava/lang/Runnable;)Ldev/rjc/runtime/bridge/NativeCleaner$Registration; static
+6	bridge.NativeHandle
+6	bridge.NativeHandle.close()V
+6	bridge.NativeHandle.distinct(Ldev/rjc/runtime/bridge/NativeHandle;Ldev/rjc/runtime/bridge/NativeHandle;)V static
+6	bridge.NativeHandle.done()V
+6	bridge.NativeHandle.doneAlone()V
+6	bridge.NativeHandle.open(JLjava/util/function/LongConsumer;)Ldev/rjc/runtime/bridge/NativeHandle; static
+6	bridge.NativeHandle.taken()V
+6	bridge.NativeHandle.use()J
+6	bridge.NativeHandle.useAlone()J
+6	bridge.NativeImports
+6	bridge.NativeImports.LIST Ljava/lang/String; = META-INF/rjc/api/
+6	bridge.NativeImports.SUFFIX Ljava/lang/String; = __RjcApi
+6	bridge.NativeImports.addresses(Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)[J static
+7	bridge.NativeImports.optional(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Class; static
+6	bridge.NativeImports.type(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Class; static
+6	bridge.NativeIntKernel
+6	bridge.NativeIntKernel$OwnedInts
+6	bridge.NativeIntKernel$OwnedInts.<init>(I)V
+6	bridge.NativeIntKernel$OwnedInts.close()V
+6	bridge.NativeIntKernel$OwnedInts.copyElementsFrom([I)V
+6	bridge.NativeIntKernel$OwnedInts.copyFrom([I)V
+6	bridge.NativeIntKernel$OwnedInts.get(I)I
+6	bridge.NativeIntKernel$OwnedInts.set(II)V
+6	bridge.NativeIntKernel.<init>(Ljava/nio/file/Path;Ljava/lang/String;)V
+6	bridge.NativeIntKernel.close()V
+6	bridge.NativeIntKernel.invoke(Ldev/rjc/runtime/bridge/NativeIntKernel$OwnedInts;)I
+6	bridge.NativeIntKernel.invoke([I)I
+6	bridge.NativeIntKernel.invokeBulk([I)I
+6	bridge.NativeIntKernel.invokeCopied(Ljava/lang/invoke/MethodHandle;[I)I static
+6	bridge.NativeMemoryBudget
+6	bridge.NativeMemoryBudget$Snapshot
+6	bridge.NativeMemoryBudget$Snapshot.<init>(JJJJJ)V
+6	bridge.NativeMemoryBudget$Snapshot.admittedCalls()J
+6	bridge.NativeMemoryBudget$Snapshot.equals(Ljava/lang/Object;)Z
+6	bridge.NativeMemoryBudget$Snapshot.hashCode()I
+6	bridge.NativeMemoryBudget$Snapshot.inUseBytes()J
+6	bridge.NativeMemoryBudget$Snapshot.limitBytes()J
+6	bridge.NativeMemoryBudget$Snapshot.peakBytes()J
+6	bridge.NativeMemoryBudget$Snapshot.rejectedCalls()J
+6	bridge.NativeMemoryBudget$Snapshot.toString()Ljava/lang/String;
+6	bridge.NativeMemoryBudget.admitArray(II)J static
+6	bridge.NativeMemoryBudget.releaseArray(J)V static
+6	bridge.NativeMemoryBudget.snapshot()Ldev/rjc/runtime/bridge/NativeMemoryBudget$Snapshot; static
+6	bridge.NativeResult
+6	bridge.NativeResult.address()J
+6	bridge.NativeResult.back()V
+6	bridge.NativeResult.length()J
+6	bridge.NativeResult.of(I)Ldev/rjc/runtime/bridge/NativeResult; static
+6	bridge.NativeResult.slot(I)J
+6	bridge.NativeResult.take(I)Ldev/rjc/runtime/bridge/NativeResult; static
+6	bridge.NativeSignature
+6	bridge.NativeSignature.ABI_VERSION J static
+6	bridge.NativeSignature.ABI_VERSION_EXPORT Ljava/lang/String; = rjc_abi_version
+6	bridge.NativeSignature.CHECKED_SCALAR Ldev/rjc/runtime/bridge/NativeSignature; = 4
+6	bridge.NativeSignature.CPU_LEVEL_EXPORT Ljava/lang/String; = rjc_cpu_level
+6	bridge.NativeSignature.INVALID_SLICE J = 4294967296
+6	bridge.NativeSignature.MAX_SCALAR_PARAMETERS I = 125
+6	bridge.NativeSignature.OWNED_INT_ARRAY Ldev/rjc/runtime/bridge/NativeSignature; = 2
+6	bridge.NativeSignature.READ_ONLY_INTS Ldev/rjc/runtime/bridge/NativeSignature; = 1
+6	bridge.NativeSignature.RESULT_LAYOUT Ljava/lang/foreign/MemoryLayout; static
+6	bridge.NativeSignature.SCALAR Ldev/rjc/runtime/bridge/NativeSignature; = 3
+6	bridge.NativeSignature.STATUS_DIVIDE_BY_ZERO J = 1
+6	bridge.NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS J = 2
+6	bridge.NativeSignature.STATUS_JAVA J = 10
+6	bridge.NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE J = 3
+6	bridge.NativeSignature.STATUS_OK J = 0
+6	bridge.NativeSignature.STATUS_OUT_OF_MEMORY J = 4
+6	bridge.NativeSignature.STATUS_OVERFLOW J = 6
+6	bridge.NativeSignature.STATUS_PANIC J = 5
+6	bridge.NativeSignature.STATUS_STRING_INDEX_OUT_OF_BOUNDS J = 7
+6	bridge.NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS J = 8
+6	bridge.NativeSignature.STATUS_THROWN J = 9
+6	bridge.NativeSignature.TWO_INTS Ldev/rjc/runtime/bridge/NativeSignature; = 0
+6	bridge.NativeSignature.bind(Ljava/lang/foreign/SymbolLookup;Ljava/lang/String;)Ljava/lang/invoke/MethodHandle;
+6	bridge.NativeSignature.bindCritical(Ljava/lang/foreign/SymbolLookup;Ljava/lang/String;I)Ljava/lang/invoke/MethodHandle;
+6	bridge.NativeSignature.bindScalar(Ljava/lang/foreign/SymbolLookup;Ljava/lang/String;I)Ljava/lang/invoke/MethodHandle;
+6	bridge.NativeSignature.bindSlices(Ljava/lang/foreign/SymbolLookup;Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/invoke/MethodHandle;
+6	bridge.NativeSignature.rustDeclaration(Ljava/lang/String;[Ljava/lang/String;)Ljava/lang/String;
+6	bridge.NativeSignature.symbol(Ljava/lang/String;)Ljava/lang/String;
+6	bridge.NativeSignature.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/bridge/NativeSignature; static
+6	bridge.NativeSignature.values()[Ldev/rjc/runtime/bridge/NativeSignature; static
+6	bridge.NativeSlices
+6	bridge.NativeSlices$Scratch
+6	bridge.NativeSlices$Scratch.allocate(JJ)Ljava/lang/foreign/MemorySegment;
+6	bridge.NativeSlices$Scratch.close()V
+6	bridge.NativeSlices$Scratch.copy(Ljava/lang/foreign/MemorySegment;)Ljava/lang/foreign/MemorySegment;
+6	bridge.NativeSlices.borrows(J)Z static
+6	bridge.NativeSlices.exclusive(Ljava/lang/Object;IILjava/lang/Object;II)V static
+6	bridge.NativeSlices.scratch(J)Ldev/rjc/runtime/bridge/NativeSlices$Scratch; static
+6	bridge.NativeTarget
+6	bridge.NativeTarget.ADVANCED_LEVEL Ljava/lang/String; = x86-64-v3
+6	bridge.NativeTarget.LINUX_ARM64 Ldev/rjc/runtime/bridge/NativeTarget; = 3
+6	bridge.NativeTarget.LINUX_X64 Ldev/rjc/runtime/bridge/NativeTarget; = 2
+6	bridge.NativeTarget.MAC_ARM64 Ldev/rjc/runtime/bridge/NativeTarget; = 5
+6	bridge.NativeTarget.MAC_X64 Ldev/rjc/runtime/bridge/NativeTarget; = 4
+6	bridge.NativeTarget.WINDOWS_ARM64 Ldev/rjc/runtime/bridge/NativeTarget; = 1
+6	bridge.NativeTarget.WINDOWS_X64 Ldev/rjc/runtime/bridge/NativeTarget; = 0
+6	bridge.NativeTarget.advancedResource()Ljava/lang/String;
+6	bridge.NativeTarget.detect(Ljava/lang/String;Ljava/lang/String;)Ljava/util/Optional; static
+6	bridge.NativeTarget.libraryName()Ljava/lang/String;
+6	bridge.NativeTarget.parse(Ljava/lang/String;)Ldev/rjc/runtime/bridge/NativeTarget; static
+6	bridge.NativeTarget.resource()Ljava/lang/String;
+6	bridge.NativeTarget.triple()Ljava/lang/String;
+6	bridge.NativeTarget.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/bridge/NativeTarget; static
+6	bridge.NativeTarget.values()[Ldev/rjc/runtime/bridge/NativeTarget; static
+6	bridge.NativeText
+6	bridge.NativeText$Utf8
+6	bridge.NativeText$Utf8.data [B
+6	bridge.NativeText$Utf8.length I
+6	bridge.NativeText$Utf8.offset I
+6	bridge.NativeText.allUnits(Ljava/lang/String;II)I static
+6	bridge.NativeText.given(Ljava/lang/String;Ljava/lang/String;)[B static
+6	bridge.NativeText.scalarValues(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; static
+6	bridge.NativeText.utf8(Ljava/lang/String;Ljava/lang/String;)Ldev/rjc/runtime/bridge/NativeText$Utf8; static
+6	bridge.PackagedNative
+6	bridge.PackagedNative.api(Ljava/lang/foreign/SymbolLookup;J)J static
+6	bridge.PackagedNative.bind(Ljava/lang/foreign/SymbolLookup;Ldev/rjc/runtime/bridge/NativeSignature;Ljava/lang/String;)Ljava/lang/invoke/MethodHandle; static
+6	bridge.PackagedNative.bindCritical(Ljava/lang/foreign/SymbolLookup;Ldev/rjc/runtime/bridge/NativeSignature;Ljava/lang/String;I)Ljava/lang/invoke/MethodHandle; static
+6	bridge.PackagedNative.bindScalar(Ljava/lang/foreign/SymbolLookup;Ldev/rjc/runtime/bridge/NativeSignature;Ljava/lang/String;I)Ljava/lang/invoke/MethodHandle; static
+6	bridge.PackagedNative.bindSlices(Ljava/lang/foreign/SymbolLookup;Ldev/rjc/runtime/bridge/NativeSignature;Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/invoke/MethodHandle; static
+6	bridge.PackagedNative.give(Ljava/lang/foreign/SymbolLookup;JJ)V static
+6	bridge.PackagedNative.invoke(Ljava/lang/invoke/MethodHandle;II)I static
+6	bridge.PackagedNative.invokeOwnedArray(Ljava/lang/invoke/MethodHandle;II)I static
+6	bridge.PackagedNative.open(Ljava/lang/Class;)Ljava/lang/foreign/SymbolLookup; static
+6	bridge.PackagedNative.result(Ljava/lang/foreign/MemorySegment;)J static
+7	bridge.RuntimeVersion
+7	bridge.RuntimeVersion.ABI J static
+7	bridge.RuntimeVersion.OLDEST J static
+7	bridge.RuntimeVersion.require(JLjava/lang/Class;)V static
+6	bridge.RustBytes
+6	bridge.RustBytes.<init>()V
+6	bridge.RustBytes.<init>([B)V
+6	bridge.RustBytes.expect(II)V
+6	bridge.RustBytes.getBoolean()Z
+6	bridge.RustBytes.getBooleans()[Z
+6	bridge.RustBytes.getByte()B
+6	bridge.RustBytes.getBytes()[B
+6	bridge.RustBytes.getChar()C
+6	bridge.RustBytes.getChars()[C
+6	bridge.RustBytes.getDouble()D
+6	bridge.RustBytes.getDoubles()[D
+6	bridge.RustBytes.getFloat()F
+6	bridge.RustBytes.getFloats()[F
+6	bridge.RustBytes.getInt()I
+6	bridge.RustBytes.getInts()[I
+6	bridge.RustBytes.getLong()J
+6	bridge.RustBytes.getLongs()[J
+6	bridge.RustBytes.getShort()S
+6	bridge.RustBytes.getShorts()[S
+6	bridge.RustBytes.getText()Ljava/lang/String;
+6	bridge.RustBytes.putAll([B)V
+6	bridge.RustBytes.putAll([C)V
+6	bridge.RustBytes.putAll([D)V
+6	bridge.RustBytes.putAll([F)V
+6	bridge.RustBytes.putAll([I)V
+6	bridge.RustBytes.putAll([J)V
+6	bridge.RustBytes.putAll([S)V
+6	bridge.RustBytes.putAll([Z)V
+6	bridge.RustBytes.putBoolean(Z)V
+6	bridge.RustBytes.putByte(B)V
+6	bridge.RustBytes.putChar(C)V
+6	bridge.RustBytes.putDouble(D)V
+6	bridge.RustBytes.putFloat(F)V
+6	bridge.RustBytes.putInt(I)V
+6	bridge.RustBytes.putLong(J)V
+6	bridge.RustBytes.putShort(S)V
+6	bridge.RustBytes.putText(Ljava/lang/String;)V
+6	bridge.RustBytes.slice()Ldev/rjc/rust/primitive/slice/SliceU8;
+6	bridge.Selection
+6	bridge.Selection$Kind
+6	bridge.Selection$Kind.BITS Ldev/rjc/runtime/bridge/Selection$Kind; = 2
+6	bridge.Selection$Kind.RANGE Ldev/rjc/runtime/bridge/Selection$Kind; = 0
+6	bridge.Selection$Kind.ROWS Ldev/rjc/runtime/bridge/Selection$Kind; = 1
+6	bridge.Selection$Kind.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/bridge/Selection$Kind; static
+6	bridge.Selection$Kind.values()[Ldev/rjc/runtime/bridge/Selection$Kind; static
+6	bridge.Selection.all(Ldev/rjc/runtime/bridge/SharedStore;)Ldev/rjc/runtime/bridge/Selection; static
+6	bridge.Selection.bits()Ldev/rjc/runtime/bridge/SharedView;
+6	bridge.Selection.bits(Ldev/rjc/runtime/bridge/SharedStore;Ldev/rjc/runtime/bridge/SharedArray;)Ldev/rjc/runtime/bridge/Selection; static
+6	bridge.Selection.close()V
+6	bridge.Selection.count()I
+6	bridge.Selection.forEachRow(Ljava/util/function/IntConsumer;)V
+6	bridge.Selection.from()I
+6	bridge.Selection.ids()Ljava/util/List;
+6	bridge.Selection.isCurrent()Z
+6	bridge.Selection.kind()Ldev/rjc/runtime/bridge/Selection$Kind;
+6	bridge.Selection.matching(Ldev/rjc/runtime/bridge/SharedStore;Ljava/util/function/Predicate;)Ldev/rjc/runtime/bridge/Selection; static
+6	bridge.Selection.range(Ldev/rjc/runtime/bridge/SharedStore;II)Ldev/rjc/runtime/bridge/Selection; static
+6	bridge.Selection.rows()Ldev/rjc/runtime/bridge/SharedView;
+6	bridge.Selection.rows(Ldev/rjc/runtime/bridge/SharedStore;Ldev/rjc/runtime/bridge/SharedArray;I)Ldev/rjc/runtime/bridge/Selection; static
+6	bridge.Selection.to()I
+6	bridge.Selection.toBits()Ldev/rjc/runtime/bridge/Selection;
+6	bridge.Selection.toRows()Ldev/rjc/runtime/bridge/Selection;
+6	bridge.SharedArray
+6	bridge.SharedArray.<init>(Ldev/rjc/runtime/bridge/SharedArray;II)V
+6	bridge.SharedArray.<init>(Ljava/lang/Class;II)V
+6	bridge.SharedArray.<init>(Ljava/lang/Class;III)V
+6	bridge.SharedArray.LAYOUT_SUFFIX Ljava/lang/String; = __RjcShared
+6	bridge.SharedArray.binarySearch(Ljava/lang/Object;)I
+6	bridge.SharedArray.binarySearchByKey(Ljava/lang/Comparable;Ljava/util/function/Function;)I
+6	bridge.SharedArray.claim()V
+6	bridge.SharedArray.close()V
+6	bridge.SharedArray.column(II)I
+6	bridge.SharedArray.contains(Ljava/lang/Object;)Z
+6	bridge.SharedArray.copyColumn(Ldev/rjc/runtime/bridge/SharedArray;IIII)V
+6	bridge.SharedArray.copyFromSlice(Ldev/rjc/runtime/bridge/SharedArray;)V
+6	bridge.SharedArray.copyFromSlice(Ldev/rjc/runtime/bridge/SharedView;)V
+6	bridge.SharedArray.copyTo(Ldev/rjc/runtime/bridge/SharedArray;I)V
+6	bridge.SharedArray.copyWithin(III)V
+6	bridge.SharedArray.each(Ljava/util/function/Consumer;)V
+6	bridge.SharedArray.endsWith(Ldev/rjc/runtime/bridge/SharedArray;)Z
+6	bridge.SharedArray.endsWith(Ldev/rjc/runtime/bridge/SharedView;)Z
+6	bridge.SharedArray.fill(Ljava/lang/Object;)V
+6	bridge.SharedArray.get(I)Ljava/lang/Object;
+6	bridge.SharedArray.isSorted()Z
+6	bridge.SharedArray.keep()V
+6	bridge.SharedArray.lend(Ldev/rjc/runtime/bridge/SharedArray;Ljava/lang/Class;I)J static
+6	bridge.SharedArray.lendAlone(Ldev/rjc/runtime/bridge/SharedArray;Ljava/lang/Class;I)J static
+6	bridge.SharedArray.length()I
+6	bridge.SharedArray.memory Ljava/nio/ByteBuffer;
+6	bridge.SharedArray.move([I[II)V
+6	bridge.SharedArray.of(Ljava/lang/Class;I)Ldev/rjc/runtime/bridge/SharedArray; static
+6	bridge.SharedArray.offset(I)I
+6	bridge.SharedArray.pair(IILjava/util/function/BiConsumer;)V
+6	bridge.SharedArray.parallel(ILjava/util/function/Consumer;)V
+6	bridge.SharedArray.parallel(Ljava/util/function/Consumer;)V
+6	bridge.SharedArray.part(II)Ldev/rjc/runtime/bridge/SharedArray;
+6	bridge.SharedArray.partitionPoint(Ljava/util/function/Predicate;)I
+6	bridge.SharedArray.release()V
+6	bridge.SharedArray.returned(Ldev/rjc/runtime/bridge/SharedArray;)V static
+6	bridge.SharedArray.returnedAlone(Ldev/rjc/runtime/bridge/SharedArray;)V static
+6	bridge.SharedArray.reverse()V
+6	bridge.SharedArray.rotateLeft(I)V
+6	bridge.SharedArray.rotateRight(I)V
+6	bridge.SharedArray.row(I)I
+6	bridge.SharedArray.set(ILjava/lang/Object;)V
+6	bridge.SharedArray.sortBy(Ljava/util/Comparator;)V
+6	bridge.SharedArray.sortByKey(Ljava/util/function/Function;)V
+6	bridge.SharedArray.sortUnstable()V
+6	bridge.SharedArray.split(I)Ljava/util/List;
+6	bridge.SharedArray.start()I
+6	bridge.SharedArray.startsWith(Ldev/rjc/runtime/bridge/SharedArray;)Z
+6	bridge.SharedArray.startsWith(Ldev/rjc/runtime/bridge/SharedView;)Z
+6	bridge.SharedArray.swap(II)V
+6	bridge.SharedArray.view()Ldev/rjc/runtime/bridge/SharedView;
+6	bridge.SharedArray.view()Ljava/lang/AutoCloseable;
+6	bridge.SharedColumns
+6	bridge.SharedColumns.claim()V
+6	bridge.SharedColumns.close()V
+6	bridge.SharedColumns.column(Ldev/rjc/runtime/bridge/SharedColumns;III)J static
+6	bridge.SharedColumns.each(Ljava/util/function/Consumer;)V
+6	bridge.SharedColumns.get(I)Ljava/lang/Object;
+6	bridge.SharedColumns.lend(Ldev/rjc/runtime/bridge/SharedColumns;Ljava/lang/Class;II)J static
+6	bridge.SharedColumns.lendAlone(Ldev/rjc/runtime/bridge/SharedColumns;Ljava/lang/Class;II)J static
+6	bridge.SharedColumns.length()I
+6	bridge.SharedColumns.of(Ljava/lang/Class;I)Ldev/rjc/runtime/bridge/SharedColumns; static
+6	bridge.SharedColumns.pair(IILjava/util/function/BiConsumer;)V
+6	bridge.SharedColumns.parallel(ILjava/util/function/Consumer;)V
+6	bridge.SharedColumns.parallel(Ljava/util/function/Consumer;)V
+6	bridge.SharedColumns.release()V
+6	bridge.SharedColumns.returned(Ldev/rjc/runtime/bridge/SharedColumns;)V static
+6	bridge.SharedColumns.returnedAlone(Ldev/rjc/runtime/bridge/SharedColumns;)V static
+6	bridge.SharedColumns.set(ILjava/lang/Object;)V
+6	bridge.SharedColumns.split(I)Ljava/util/List;
+6	bridge.SharedColumns.start()I
+6	bridge.SharedColumns.view()Ldev/rjc/runtime/bridge/SharedColumnsView;
+6	bridge.SharedColumns.view()Ljava/lang/AutoCloseable;
+6	bridge.SharedColumnsView
+6	bridge.SharedColumnsView.close()V
+6	bridge.SharedColumnsView.column(Ldev/rjc/runtime/bridge/SharedColumnsView;III)J static
+6	bridge.SharedColumnsView.get(I)Ljava/lang/Object;
+6	bridge.SharedColumnsView.length()I
+6	bridge.SharedColumnsView.rows(Ldev/rjc/runtime/bridge/SharedColumnsView;)Ldev/rjc/runtime/bridge/SharedView; static
+6	bridge.SharedIds
+6	bridge.SharedIds.key(I)J
+6	bridge.SharedIds.keys(Ldev/rjc/runtime/bridge/SharedIds;)Ldev/rjc/runtime/bridge/SharedView; static
+6	bridge.SharedIds.row(J)I
+6	bridge.SharedIds.slots(Ldev/rjc/runtime/bridge/SharedIds;)Ldev/rjc/runtime/bridge/SharedView; static
+6	bridge.SharedStore
+6	bridge.SharedStore.capacity()I
+6	bridge.SharedStore.claim()V
+6	bridge.SharedStore.close()V
+6	bridge.SharedStore.columns(Ljava/lang/Class;I)Ldev/rjc/runtime/bridge/SharedStore; static
+6	bridge.SharedStore.columns(Ljava/lang/Class;II)Ldev/rjc/runtime/bridge/SharedStore; static
+6	bridge.SharedStore.contains(Ldev/rjc/runtime/bridge/Id;)Z
+6	bridge.SharedStore.destroy(Ldev/rjc/runtime/bridge/Id;)V
+6	bridge.SharedStore.destroyRows(Ldev/rjc/runtime/bridge/SharedArray;I)V
+6	bridge.SharedStore.get(Ldev/rjc/runtime/bridge/Id;)Ljava/lang/Object;
+6	bridge.SharedStore.idAt(I)Ldev/rjc/runtime/bridge/Id;
+6	bridge.SharedStore.idOf(J)Ldev/rjc/runtime/bridge/Id;
+6	bridge.SharedStore.key(Ldev/rjc/runtime/bridge/Id;)J
+6	bridge.SharedStore.pair(Ldev/rjc/runtime/bridge/Id;Ldev/rjc/runtime/bridge/Id;Ljava/util/function/BiConsumer;)V
+6	bridge.SharedStore.parallel(ILjava/util/function/BiConsumer;)V
+6	bridge.SharedStore.parallel(ILjava/util/function/Consumer;)V
+6	bridge.SharedStore.release()V
+6	bridge.SharedStore.replaceRows(Ldev/rjc/runtime/bridge/SharedArray;ILjava/util/function/IntFunction;)V
+6	bridge.SharedStore.reserve(I)V
+6	bridge.SharedStore.rows(Ljava/lang/Class;I)Ldev/rjc/runtime/bridge/SharedStore; static
+6	bridge.SharedStore.rows(Ljava/lang/Class;II)Ldev/rjc/runtime/bridge/SharedStore; static
+6	bridge.SharedStore.scan(Ljava/util/function/BiConsumer;)V
+6	bridge.SharedStore.scan(Ljava/util/function/Consumer;)V
+6	bridge.SharedStore.set(Ldev/rjc/runtime/bridge/Id;Ljava/lang/Object;)V
+6	bridge.SharedStore.size()I
+6	bridge.SharedStore.spawn(Ljava/lang/Object;)Ldev/rjc/runtime/bridge/Id;
+6	bridge.SharedStore.trackChunks(I)V
+6	bridge.SharedStore.update(Ldev/rjc/runtime/bridge/Id;Ljava/util/function/Consumer;)V
+6	bridge.SharedStore.view()Ldev/rjc/runtime/bridge/SharedStoreView;
+6	bridge.SharedStore.view()Ljava/lang/AutoCloseable;
+6	bridge.SharedStoreView
+6	bridge.SharedStoreView.close()V
+6	bridge.SharedStoreView.columns()Ldev/rjc/runtime/bridge/SharedColumnsView;
+6	bridge.SharedStoreView.contains(Ldev/rjc/runtime/bridge/Id;)Z
+6	bridge.SharedStoreView.get(Ldev/rjc/runtime/bridge/Id;)Ljava/lang/Object;
+6	bridge.SharedStoreView.rows()Ldev/rjc/runtime/bridge/SharedView;
+6	bridge.SharedStoreView.size()I
+6	bridge.SharedView
+6	bridge.SharedView.binarySearch(Ljava/lang/Object;)I
+6	bridge.SharedView.binarySearchByKey(Ljava/lang/Comparable;Ljava/util/function/Function;)I
+6	bridge.SharedView.close()V
+6	bridge.SharedView.contains(Ljava/lang/Object;)Z
+6	bridge.SharedView.endsWith(Ldev/rjc/runtime/bridge/SharedView;)Z
+6	bridge.SharedView.get(I)Ljava/lang/Object;
+6	bridge.SharedView.isSorted()Z
+6	bridge.SharedView.lend(Ldev/rjc/runtime/bridge/SharedView;Ljava/lang/Class;I)J static
+6	bridge.SharedView.lend(Ldev/rjc/runtime/bridge/SharedView;Ljava/lang/Class;II)J static
+6	bridge.SharedView.length()I
+6	bridge.SharedView.partitionPoint(Ljava/util/function/Predicate;)I
+6	bridge.SharedView.returned(Ldev/rjc/runtime/bridge/SharedView;)V static
+6	bridge.SharedView.startsWith(Ldev/rjc/runtime/bridge/SharedView;)Z
+6	bridge.Thrown
+6	bridge.Thrown.ARITHMETIC Ldev/rjc/runtime/bridge/Thrown; = 8
+6	bridge.Thrown.ARRAY_INDEX_OUT_OF_BOUNDS Ldev/rjc/runtime/bridge/Thrown; = 5
+6	bridge.Thrown.ASSERTION Ldev/rjc/runtime/bridge/Thrown; = 15
+6	bridge.Thrown.CLASS_CAST Ldev/rjc/runtime/bridge/Thrown; = 11
+6	bridge.Thrown.CONCURRENT_MODIFICATION Ldev/rjc/runtime/bridge/Thrown; = 13
+6	bridge.Thrown.ERR Ldev/rjc/runtime/bridge/Thrown; = 17
+6	bridge.Thrown.ERROR Ldev/rjc/runtime/bridge/Thrown; = 14
+6	bridge.Thrown.ILLEGAL_ARGUMENT Ldev/rjc/runtime/bridge/Thrown; = 1
+6	bridge.Thrown.ILLEGAL_STATE Ldev/rjc/runtime/bridge/Thrown; = 2
+6	bridge.Thrown.INDEX_OUT_OF_BOUNDS Ldev/rjc/runtime/bridge/Thrown; = 4
+6	bridge.Thrown.NEGATIVE_ARRAY_SIZE Ldev/rjc/runtime/bridge/Thrown; = 7
+7	bridge.Thrown.NO_CLASS_DEF_FOUND Ldev/rjc/runtime/bridge/Thrown; = 18
+6	bridge.Thrown.NO_SUCH_ELEMENT Ldev/rjc/runtime/bridge/Thrown; = 12
+6	bridge.Thrown.NULL_POINTER Ldev/rjc/runtime/bridge/Thrown; = 10
+6	bridge.Thrown.NUMBER_FORMAT Ldev/rjc/runtime/bridge/Thrown; = 9
+6	bridge.Thrown.PANIC Ldev/rjc/runtime/bridge/Thrown; = 16
+6	bridge.Thrown.RUNTIME Ldev/rjc/runtime/bridge/Thrown; = 0
+6	bridge.Thrown.STRING_INDEX_OUT_OF_BOUNDS Ldev/rjc/runtime/bridge/Thrown; = 6
+6	bridge.Thrown.UNSUPPORTED_OPERATION Ldev/rjc/runtime/bridge/Thrown; = 3
+6	bridge.Thrown.create(Ljava/lang/String;)Ljava/lang/Throwable;
+6	bridge.Thrown.type()Ljava/lang/Class;
+6	bridge.Thrown.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/bridge/Thrown; static
+6	bridge.Thrown.values()[Ldev/rjc/runtime/bridge/Thrown; static
+6	support.AbsolutePath
+6	support.AbsolutePath.currentDirectory()Ljava/lang/String; static
+6	support.AbsolutePath.of(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.AbsolutePath.unix(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; static
+6	support.AbsolutePath.windows(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; static
+6	support.Backward
+6	support.Backward.exact(Ldev/rjc/rust/core/iter/Iterator;)J static
+6	support.Backward.minus(JJ)J static
+6	support.Backward.of(Ldev/rjc/rust/core/iter/Iterator;)Ldev/rjc/rust/core/iter/DoubleEndedIterator; static
+6	support.Counted
+6	support.Counted$Parts
+6	support.Counted.cloned(Ljava/lang/Object;)Ljava/lang/Object; static
+6	support.Counted.copy(Ljava/lang/Object;)Ljava/lang/Object; static
+6	support.Counted.drop(Ljava/lang/Object;)V static
+6	support.Counted.dropped()V
+6	support.Disk
+6	support.Disk$Attributes
+6	support.Disk$Attributes.accessed Ljava/nio/file/attribute/FileTime;
+6	support.Disk$Attributes.created Ljava/nio/file/attribute/FileTime;
+6	support.Disk$Attributes.kind I
+6	support.Disk$Attributes.length J
+6	support.Disk$Attributes.mode I
+6	support.Disk$Attributes.modified Ljava/nio/file/attribute/FileTime;
+6	support.Disk.DIRECTORY I = 1
+6	support.Disk.FILE I = 0
+6	support.Disk.OTHER I = 3
+6	support.Disk.SYMLINK I = 2
+6	support.Disk.attributes(Ljava/lang/String;Z)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.canonicalize(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.copy(Ljava/lang/String;Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.createDir(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.exists(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.hardLink(Ljava/lang/String;Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.list(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.open(Ljava/lang/String;ZZZZZZ)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.permissions(Ljava/lang/String;I)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.readLink(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.removeAll(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.removeDir(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.removeFile(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.rename(Ljava/lang/String;Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.Disk.softLink(Ljava/lang/String;Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.DiskErrors
+6	support.Ends
+6	support.Ends.NOTHING Ljava/lang/Object; static
+6	support.Ends.back()Ljava/lang/Object;
+6	support.Ends.copy(Ljava/util/function/Function;)Ldev/rjc/runtime/support/Ends;
+6	support.Ends.counted(Ljava/util/Iterator;Ljava/util/Iterator;J)Ldev/rjc/runtime/support/Ends; static
+6	support.Ends.each(Ljava/util/function/Predicate;)Z
+6	support.Ends.extracting(Ljava/util/Iterator;Ljava/util/function/Predicate;Ljava/util/function/Predicate;Ljava/util/function/Function;Ljava/lang/Runnable;)Ljava/util/Iterator; static
+6	support.Ends.forward(Ljava/util/Iterator;)Ldev/rjc/runtime/support/Ends; static
+6	support.Ends.front()Ljava/lang/Object;
+6	support.Ends.indexed(Ljava/util/function/IntFunction;II)Ldev/rjc/runtime/support/Ends; static
+6	support.Ends.mapped(Ljava/util/Iterator;Ljava/util/function/Function;)Ljava/util/Iterator; static
+6	support.Ends.meeting(Ljava/util/Iterator;Ljava/util/Iterator;)Ldev/rjc/runtime/support/Ends; static
+6	support.Ends.meeting(Ljava/util/Iterator;Ljava/util/Iterator;Ljava/util/function/Function;)Ldev/rjc/runtime/support/Ends; static
+6	support.Ends.merged(Ljava/util/Iterator;Ljava/util/Iterator;Ljava/util/Comparator;ZZZ)Ljava/util/Iterator; static
+6	support.Ends.of([Ljava/lang/Object;)Ldev/rjc/runtime/support/Ends; static
+6	support.Ends.order()Ldev/rjc/runtime/support/ItemOrder;
+6	support.Ends.ordered(Ldev/rjc/runtime/support/ItemOrder;Ldev/rjc/runtime/support/Ends;)Ldev/rjc/runtime/support/Ends; static
+6	support.Ends.popping(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/LongSupplier;)Ldev/rjc/runtime/support/Ends; static
+6	support.Ends.remaining()J
+6	support.HashTables
+6	support.HashTables.GROUP_WIDTH I = 16
+6	support.HashTables.minCapacity(I)I static
+6	support.ItemOrder
+6	support.ItemOrder.<init>()V
+6	support.ItemOrder.JAVA Ldev/rjc/runtime/support/ItemOrder; static
+6	support.ItemOrder.UNSIGNED Ldev/rjc/runtime/support/ItemOrder; static
+6	support.ItemOrder.pair(Ldev/rjc/runtime/support/ItemOrder;Ldev/rjc/runtime/support/ItemOrder;)Ldev/rjc/runtime/support/ItemOrder; static
+6	support.ItemOrder.partial(Ljava/lang/Object;Ljava/lang/Object;)I
+6	support.ItemOrder.total(Ljava/lang/Object;Ljava/lang/Object;)I
+6	support.Java8
+6	support.Java8.equalPrefix([BI[BI)Z static
+6	support.Java8.equalPrefix([CI[CI)Z static
+6	support.Java8.equalPrefix([II[II)Z static
+6	support.Java8.equalPrefix([JI[JI)Z static
+6	support.Java8.equalPrefix([SI[SI)Z static
+6	support.Java8.fma(DDD)D static
+6	support.Java8.fma(FFF)F static
+6	support.Java8.hex([B)Ljava/lang/String; static
+6	support.Java8.keep(Ljava/lang/Object;)V static
+6	support.Java8.multiplyHigh(JJ)J static
+6	support.Java8.shortest(D)Ljava/math/BigDecimal; static
+6	support.Java8.shortest(F)Ljava/math/BigDecimal; static
+6	support.Java8.unsignedMultiplyHigh(JJ)J static
+6	support.Java8.wrongThread(Ljava/lang/String;)Ljava/lang/RuntimeException; static
+6	support.KeyKind
+6	support.KeyKind.BYTE Ldev/rjc/runtime/support/KeyKind; static
+6	support.KeyKind.CHAR Ldev/rjc/runtime/support/KeyKind; static
+6	support.KeyKind.INT Ldev/rjc/runtime/support/KeyKind; static
+6	support.KeyKind.LONG Ldev/rjc/runtime/support/KeyKind; static
+6	support.KeyKind.SHORT Ldev/rjc/runtime/support/KeyKind; static
+6	support.KeyKind.boxed(J)Ljava/lang/Object;
+6	support.KeyKind.isKey(Ljava/lang/Object;)Z static
+6	support.KeyKind.number(Ljava/lang/Object;)J static
+6	support.LendMeter
+6	support.LendMeter.copied(JJ)V
+6	support.LendMeter.lends(J)Z
+6	support.LendMeter.meters(I)[Ldev/rjc/runtime/support/LendMeter; static
+6	support.LendMeter.took(JJ)V
+6	support.OpenFile
+6	support.OpenFile.attributes()Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.close()V
+6	support.OpenFile.length(J)Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.lock(ZZ)Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.permissions(I)Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.read(Ldev/rjc/rust/primitive/slice/SliceMutU8;)Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.rest()J
+6	support.OpenFile.seek(Ldev/rjc/rust/std/io/SeekFrom;)Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.shared()Ldev/rjc/runtime/support/OpenFile;
+6	support.OpenFile.sync(Z)Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.times(Ljava/nio/file/attribute/FileTime;Ljava/nio/file/attribute/FileTime;)Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.unlock()Ldev/rjc/rust/core/result/Result;
+6	support.OpenFile.write(Ldev/rjc/rust/primitive/slice/SliceU8;)Ldev/rjc/rust/core/result/Result;
+6	support.OsText
+6	support.OsText.<init>(Ljava/lang/String;)V
+6	support.OsText.<init>(Ljava/lang/String;J)V
+6	support.OsText.ascii(Ljava/lang/String;Z)Ljava/lang/String; static
+6	support.OsText.capacity J
+6	support.OsText.compare(Ljava/lang/String;Ljava/lang/String;)I static
+6	support.OsText.cut(I)V
+6	support.OsText.encode(Ljava/lang/String;)[B static
+6	support.OsText.length()I
+6	support.OsText.length(Ljava/lang/String;)I static
+6	support.OsText.lossy(Ljava/lang/String;)Ljava/lang/String; static
+6	support.OsText.of(Ljava/lang/Object;)Ljava/lang/String; static
+6	support.OsText.push(Ljava/lang/String;)V
+6	support.OsText.reserve(J)V
+6	support.OsText.reserveExact(J)V
+6	support.OsText.shrinkTo(J)V
+6	support.OsText.text Ljava/lang/String;
+6	support.OsText.tryReserve(JZ)Ldev/rjc/rust/core/result/Result;
+6	support.OsText.unicode(Ljava/lang/String;)Z static
+6	support.PanicHook
+6	support.PanicHook.resumed(Ljava/lang/Throwable;)V static
+6	support.PanicHook.run(Ljava/lang/Runnable;)V static
+6	support.PanicHook.running()Z static
+6	support.PanicHook.tell(Ljava/lang/Throwable;)V static
+6	support.PathParts
+6	support.PathParts.<init>(Ldev/rjc/runtime/support/PathParts;)V
+6	support.PathParts.<init>(Ljava/lang/String;)V
+6	support.PathParts.<init>(Ljava/lang/String;Z)V
+6	support.PathParts.WINDOWS Z = true
+6	support.PathParts.asPath()Ljava/lang/String;
+6	support.PathParts.compare(Ldev/rjc/runtime/support/PathParts;Ldev/rjc/runtime/support/PathParts;)I static
+6	support.PathParts.endsWith(Ljava/lang/String;Ljava/lang/String;Z)Z static
+6	support.PathParts.equal(Ldev/rjc/runtime/support/PathParts;Ldev/rjc/runtime/support/PathParts;)Z static
+6	support.PathParts.extension(Ldev/rjc/runtime/support/OsText;Ljava/lang/String;ZZ)Z static
+6	support.PathParts.fileName(Ljava/lang/String;Z)Ljava/lang/String; static
+6	support.PathParts.filePrefix(Ljava/lang/String;)Ljava/lang/String; static
+6	support.PathParts.hasRoot()Z
+6	support.PathParts.isAbsolute()Z
+6	support.PathParts.next()Ldev/rjc/rust/std/path/Component;
+6	support.PathParts.nextBack()Ldev/rjc/rust/std/path/Component;
+6	support.PathParts.parent(Ljava/lang/String;Z)Ljava/lang/String; static
+6	support.PathParts.pop(Ldev/rjc/runtime/support/OsText;Z)Z static
+6	support.PathParts.push(Ldev/rjc/runtime/support/OsText;Ljava/lang/String;Z)V static
+6	support.PathParts.separator(IZ)Z static
+6	support.PathParts.setFileName(Ldev/rjc/runtime/support/OsText;Ljava/lang/String;Z)V static
+6	support.PathParts.stem(Ljava/lang/String;)I static
+6	support.PathParts.stripPrefix(Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/String; static
+6	support.PathParts.text(Ljava/lang/String;)Ldev/rjc/rust/core/option/Option; static
+6	support.PathParts.withExtension(Ljava/lang/String;Ljava/lang/String;Z)Ldev/rjc/runtime/support/OsText; static
+6	support.PipeBuffer
+6	support.PipeBuffer.<init>()V
+6	support.PipeBuffer.cloned(Z)V
+6	support.PipeBuffer.dropped(Z)V
+6	support.PipeBuffer.read(Ldev/rjc/rust/primitive/slice/SliceMutU8;)Ldev/rjc/rust/core/result/Result;
+6	support.PipeBuffer.write(Ldev/rjc/rust/primitive/slice/SliceU8;)Ldev/rjc/rust/core/result/Result;
+6	support.Records
+6	support.Records.components(Ljava/lang/Object;)Ljava/util/Map; static
+6	support.RustClone
+6	support.RustClone.clone()Ljava/lang/Object;
+6	support.RustClone.of(Ljava/lang/Object;)Ljava/lang/Object; static
+6	support.RustClone.value(Ljava/lang/Object;)Ljava/lang/Object; static
+6	support.RustEq
+6	support.RustEq.eq(Ljava/lang/Object;)Z
+6	support.RustItems
+6	support.RustItems.UNORDERED I = 2
+6	support.RustItems.equal(Ljava/lang/Object;Ljava/lang/Object;)Z static
+6	support.RustItems.partialCompare(Ljava/lang/Object;Ljava/lang/Object;)I static
+6	support.RustOrder
+6	support.RustOrder.code(Ldev/rjc/rust/core/option/Option;)I static
+6	support.RustOrder.of(I)Ldev/rjc/rust/core/option/Option; static
+6	support.RustOrder.partialCmp(Ljava/lang/Object;)Ldev/rjc/rust/core/option/Option;
+6	support.RustText
+6	support.RustText$Searcher
+6	support.RustText$Searcher.<init>(Ljava/lang/String;I)V
+6	support.RustText$Searcher.<init>(Ljava/lang/String;Ljava/lang/String;)V
+6	support.RustText$Searcher.<init>(Ljava/lang/String;Ljava/util/function/Predicate;)V
+6	support.RustText$Searcher.clone()Ldev/rjc/runtime/support/RustText$Searcher;
+6	support.RustText$Searcher.clone()Ljava/lang/Object;
+6	support.RustText$Searcher.end I
+6	support.RustText$Searcher.next()Z
+6	support.RustText$Searcher.nextBack()Z
+6	support.RustText$Searcher.part()Ljava/lang/String;
+6	support.RustText$Searcher.position()J
+6	support.RustText$Searcher.prefix()I
+6	support.RustText$Searcher.start I
+6	support.RustText$Searcher.suffix()I
+6	support.RustText$Searcher.text Ljava/lang/String;
+6	support.RustText$Searcher.trim()Ljava/lang/String;
+6	support.RustText$Searcher.trimEnd()Ljava/lang/String;
+6	support.RustText$Searcher.trimStart()Ljava/lang/String;
+6	support.RustText$Searcher.whitespace(Ljava/lang/String;)Ldev/rjc/runtime/support/RustText$Searcher; static
+6	support.RustText$Split
+6	support.RustText$Split.<init>(Ldev/rjc/runtime/support/RustText$Searcher;ZZ)V
+6	support.RustText$Split.clone()Ldev/rjc/runtime/support/RustText$Split;
+6	support.RustText$Split.clone()Ljava/lang/Object;
+6	support.RustText$Split.next()Ljava/lang/String;
+6	support.RustText$Split.nextBack()Ljava/lang/String;
+6	support.RustText$Split.rest()Ljava/lang/String;
+6	support.RustText.boundary(Ljava/lang/String;JZ)J static
+6	support.RustText.bytes(Ljava/lang/String;II)J static
+6	support.RustText.checked(Ljava/lang/String;)Ljava/lang/String; static
+6	support.RustText.index(Ljava/lang/String;J)I static
+6	support.RustText.length(Ljava/lang/String;)J static
+6	support.RustText.range(Ljava/lang/String;Ldev/rjc/rust/core/ops/Bound;Ldev/rjc/rust/core/ops/Bound;)Ljava/lang/String; static
+6	support.RustText.trimEnd(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; static
+6	support.RustText.trimStart(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; static
+6	support.SetWalk
+6	support.SetWalk.difference(Ljava/util/SortedSet;Ljava/util/SortedSet;)Ldev/rjc/runtime/support/SetWalk; static
+6	support.SetWalk.hasNext()Z
+6	support.SetWalk.hashDifference(Ljava/util/Set;Ljava/util/Set;)Ldev/rjc/runtime/support/SetWalk; static
+6	support.SetWalk.hashIntersection(Ljava/util/Set;Ljava/util/Set;)Ldev/rjc/runtime/support/SetWalk; static
+6	support.SetWalk.hashSymmetricDifference(Ljava/util/Set;Ljava/util/Set;)Ldev/rjc/runtime/support/SetWalk; static
+6	support.SetWalk.hashUnion(Ljava/util/Set;Ljava/util/Set;)Ldev/rjc/runtime/support/SetWalk; static
+6	support.SetWalk.intersection(Ljava/util/SortedSet;Ljava/util/SortedSet;)Ldev/rjc/runtime/support/SetWalk; static
+6	support.SetWalk.lower()J
+6	support.SetWalk.next()Ljava/lang/Object;
+6	support.SetWalk.symmetricDifference(Ljava/util/SortedSet;Ljava/util/SortedSet;)Ldev/rjc/runtime/support/SetWalk; static
+6	support.SetWalk.union(Ljava/util/SortedSet;Ljava/util/SortedSet;)Ldev/rjc/runtime/support/SetWalk; static
+6	support.SetWalk.upper()J
+6	support.SliceRules
+6	support.SliceRules.LEND_NANOS J = 100000
+6	support.SliceRules.borrows(J)Z static
+6	support.SliceRules.exclusive(Ljava/lang/Object;IILjava/lang/Object;II)V static
+6	support.SliceRules.inside(III)V static
+6	support.Steps
+6	support.Steps$Count
+6	support.Steps$Count.<init>()V
+6	support.Steps$Count.count J
+6	support.Steps$Count.test(Ljava/lang/Object;)Z
+6	support.Steps$Fold
+6	support.Steps$Fold.<init>(Ljava/lang/Object;Ljava/util/function/BiFunction;)V
+6	support.Steps$Fold.test(Ljava/lang/Object;)Z
+6	support.Steps$Fold.value Ljava/lang/Object;
+6	support.Streams
+6	support.Streams.BUFFER I = 8192
+6	support.Streams.appendTo(Ldev/rjc/rust/alloc/string/RustString;Ljava/util/function/Function;)Ldev/rjc/rust/core/result/Result; static
+6	support.Streams.beyond(JJ)Z static
+6	support.Streams.copy(Ldev/rjc/rust/std/io/Read;Ldev/rjc/rust/std/io/Write;)Ldev/rjc/rust/core/result/Result; static
+6	support.Streams.failed(Ldev/rjc/rust/core/result/Result;)Ldev/rjc/rust/core/result/Result; static
+6	support.Streams.interrupted(Ldev/rjc/rust/core/result/Result;)Z static
+6	support.Streams.invalidUtf8()Ldev/rjc/rust/std/io/IoError; static
+6	support.Streams.least(Ljava/lang/Object;)J static
+6	support.Streams.most(Ljava/lang/Object;)Ldev/rjc/rust/core/option/Option; static
+6	support.Streams.moved(JJ)J static
+6	support.Streams.readExact(Ldev/rjc/rust/std/io/Read;Ldev/rjc/rust/primitive/slice/SliceMutU8;)Ldev/rjc/rust/core/result/Result; static
+6	support.Streams.readExactEnd()Ldev/rjc/rust/std/io/IoError; static
+6	support.Streams.readLine(Ldev/rjc/rust/std/io/BufRead;Ldev/rjc/rust/alloc/string/RustString;)Ldev/rjc/rust/core/result/Result; static
+6	support.Streams.readToEnd(Ldev/rjc/rust/std/io/Read;Ldev/rjc/rust/alloc/vec/VecU8;J)Ldev/rjc/rust/core/result/Result; static
+6	support.Streams.readUntil(Ldev/rjc/rust/std/io/BufRead;BLdev/rjc/rust/alloc/vec/VecU8;)Ldev/rjc/rust/core/result/Result; static
+6	support.Streams.seek(Ljava/lang/Object;)Ldev/rjc/rust/std/io/Seek; static
+6	support.Streams.size(J)I static
+6	support.Streams.writeAll(Ldev/rjc/rust/std/io/Write;Ldev/rjc/rust/primitive/slice/SliceU8;)Ldev/rjc/rust/core/result/Result; static
+6	support.Streams.writeAllEnd()Ldev/rjc/rust/std/io/IoError; static
+6	support.SubSlice
+6	support.SubSlice.range(II)Ljava/lang/Object;
+6	support.SubSlice.size(J)I static
+6	support.Waits
+6	support.Waits.nanos(Ldev/rjc/rust/core/time/Duration;)J static
+6	support.fmt.Components
+6	support.fmt.Components.value()[Ljava/lang/String;
+6	support.fmt.PadAdapter
+6	support.fmt.PadAdapter.wrap(Ldev/rjc/rust/core/fmt/Formatter;)Ldev/rjc/rust/core/fmt/Formatter; static
+6	support.fmt.PadAdapter.writeStr(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result;
+6	support.fmt.Shown
+6	support.fmt.Shown.debug(Ljava/lang/Object;Ldev/rjc/rust/core/fmt/Formatter;)Ldev/rjc/rust/core/result/Result; static
+6	support.fmt.Shown.display(Ljava/lang/Object;Ldev/rjc/rust/core/fmt/Formatter;)Ldev/rjc/rust/core/result/Result; static
+6	support.fmt.Shown.letter(I)Ljava/lang/String; static
+6	support.fmt.Shown.text(Ljava/lang/Object;)Ljava/lang/String; static
+6	support.fmt.Template
+6	support.fmt.Template.done(Ldev/rjc/rust/core/result/Result;)V static
+6	support.fmt.Template.into(Ljava/lang/StringBuilder;)Ldev/rjc/rust/core/fmt/FmtWrite; static
+6	support.fmt.Template.write(Ldev/rjc/rust/core/fmt/FmtWrite;Ljava/lang/String;[Ljava/lang/Object;)Ldev/rjc/rust/core/result/Result; static
+6	support.hash.Hashes
+6	support.hash.Hashes.hash(Ljava/lang/Object;Ldev/rjc/rust/core/hash/Hasher;)V static
+6	support.hash.IntegerMap
+6	support.hash.IntegerMap.<init>(Ldev/rjc/runtime/support/KeyKind;)V
+6	support.hash.IntegerMap.clear()V
+6	support.hash.IntegerMap.containsKey(J)Z
+6	support.hash.IntegerMap.containsKey(Ljava/lang/Object;)Z
+6	support.hash.IntegerMap.copy(Ljava/util/function/UnaryOperator;)Ldev/rjc/runtime/support/hash/IntegerMap;
+6	support.hash.IntegerMap.entrySet()Ljava/util/Set;
+6	support.hash.IntegerMap.fresh()Ldev/rjc/runtime/support/hash/IntegerMap;
+6	support.hash.IntegerMap.get(J)Ljava/lang/Object;
+6	support.hash.IntegerMap.get(Ljava/lang/Object;)Ljava/lang/Object;
+6	support.hash.IntegerMap.keySet()Ljava/util/Set;
+6	support.hash.IntegerMap.put(JLjava/lang/Object;)Ljava/lang/Object;
+6	support.hash.IntegerMap.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+6	support.hash.IntegerMap.remove(J)Ljava/lang/Object;
+6	support.hash.IntegerMap.remove(Ljava/lang/Object;)Ljava/lang/Object;
+6	support.hash.IntegerMap.size()I
+6	support.hash.IntegerMap.values()Ljava/util/Collection;
+6	support.hash.IntegerSet
+6	support.hash.IntegerSet.<init>(Ldev/rjc/runtime/support/KeyKind;)V
+6	support.hash.IntegerSet.add(J)Z
+6	support.hash.IntegerSet.add(Ljava/lang/Object;)Z
+6	support.hash.IntegerSet.clear()V
+6	support.hash.IntegerSet.contains(J)Z
+6	support.hash.IntegerSet.contains(Ljava/lang/Object;)Z
+6	support.hash.IntegerSet.copy()Ldev/rjc/runtime/support/hash/IntegerSet;
+6	support.hash.IntegerSet.fresh()Ldev/rjc/runtime/support/hash/IntegerSet;
+6	support.hash.IntegerSet.iterator()Ljava/util/Iterator;
+6	support.hash.IntegerSet.remove(J)Z
+6	support.hash.IntegerSet.remove(Ljava/lang/Object;)Z
+6	support.hash.IntegerSet.size()I
+6	support.hash.Sip13
+6	support.hash.Sip13.<init>(JJ)V
+6	support.hash.Sip13.clone()Ldev/rjc/runtime/support/hash/Sip13;
+6	support.hash.Sip13.clone()Ljava/lang/Object;
+6	support.hash.Sip13.finish()J
+6	support.hash.Sip13.write(JI)V
+6	support.net.NetAddress
+6	support.net.NetAddress.each(Ldev/rjc/rust/core/result/Result;Ljava/util/function/Function;)Ldev/rjc/rust/core/result/Result; static
+6	support.net.NetAddress.one(Ldev/rjc/rust/core/net/SocketAddr;)Ljava/util/List; static
+6	support.net.NetAddress.resolve(Ljava/lang/String;)Ldev/rjc/rust/core/result/Result; static
+6	support.net.NetAddress.resolve(Ljava/lang/String;C)Ldev/rjc/rust/core/result/Result; static
+6	support.net.OpenSocket
+6	support.net.OpenSocket.accept()Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.close()V
+6	support.net.OpenSocket.connect(Ldev/rjc/rust/core/net/SocketAddr;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.connect(Ldev/rjc/rust/core/net/SocketAddr;Ldev/rjc/rust/core/time/Duration;)Ldev/rjc/rust/core/result/Result; static
+6	support.net.OpenSocket.datagrams(Ldev/rjc/rust/core/net/SocketAddr;)Ldev/rjc/rust/core/result/Result; static
+6	support.net.OpenSocket.get(Ljava/net/SocketOption;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.get(ZLjava/net/SocketOption;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.group(Ldev/rjc/rust/core/net/Ipv4Addr;Ldev/rjc/rust/core/net/Ipv4Addr;Z)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.group(Ldev/rjc/rust/core/net/Ipv6Addr;IZ)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.listen(Ldev/rjc/rust/core/net/SocketAddr;)Ldev/rjc/rust/core/result/Result; static
+6	support.net.OpenSocket.local()Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.noTtl()Ldev/rjc/rust/core/result/Result; static
+6	support.net.OpenSocket.nonblocking(Z)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.peek(Ldev/rjc/rust/primitive/slice/SliceMutU8;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.peer()Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.read(Ldev/rjc/rust/primitive/slice/SliceMutU8;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.receive(Ldev/rjc/rust/primitive/slice/SliceMutU8;Z)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.send(Ldev/rjc/rust/primitive/slice/SliceU8;Ldev/rjc/rust/core/net/SocketAddr;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.set(Ljava/net/SocketOption;Ljava/lang/Object;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.set(ZLjava/net/SocketOption;Ljava/lang/Object;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.shared()Ldev/rjc/runtime/support/net/OpenSocket;
+6	support.net.OpenSocket.shutdown(ZZ)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.timeout(Z)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.timeout(ZLdev/rjc/rust/core/option/Option;)Ldev/rjc/rust/core/result/Result;
+6	support.net.OpenSocket.write(Ldev/rjc/rust/primitive/slice/SliceU8;)Ldev/rjc/rust/core/result/Result;
+6	support.process.ChildEnd
+6	support.process.ChildEnd.close()V
+6	support.process.ChildEnd.read(Ldev/rjc/rust/primitive/slice/SliceMutU8;)Ldev/rjc/rust/core/result/Result;
+6	support.process.ChildEnd.write(Ldev/rjc/rust/primitive/slice/SliceU8;)Ldev/rjc/rust/core/result/Result;
+6	support.process.Launch
+6	support.process.Launch.await()I
+6	support.process.Launch.both(Ljava/lang/Runnable;Ljava/lang/Runnable;)V static
+6	support.process.Launch.ended()Ldev/rjc/rust/core/option/Option;
+6	support.process.Launch.id()I
+6	support.process.Launch.kill()V
+6	support.process.Launch.own()I static
+6	support.process.Launch.program()Ljava/util/Optional; static
+6	support.process.Launch.start(Ljava/lang/String;Ljava/util/List;Ldev/rjc/runtime/support/process/Variables;Ljava/lang/String;Ldev/rjc/runtime/support/process/StreamSource;Ldev/rjc/runtime/support/process/StreamSource;Ldev/rjc/runtime/support/process/StreamSource;Ldev/rjc/runtime/support/process/StreamSource;Z)Ldev/rjc/rust/core/result/Result; static
+6	support.process.Launch.stderr Ldev/rjc/runtime/support/process/ChildEnd;
+6	support.process.Launch.stdin Ldev/rjc/runtime/support/process/ChildEnd;
+6	support.process.Launch.stdout Ldev/rjc/runtime/support/process/ChildEnd;
+6	support.process.Shown
+6	support.process.Shown.command(Ljava/lang/String;Ljava/util/List;Ldev/rjc/runtime/support/process/Variables;Ljava/lang/String;)Ljava/lang/String; static
+6	support.process.Shown.debug(Ldev/rjc/rust/alloc/vec/VecU8;)Ljava/lang/String; static
+6	support.process.Shown.debug(Ljava/lang/String;)Ljava/lang/String; static
+6	support.process.StreamSource
+6	support.process.StreamSource.ERR Ldev/rjc/runtime/support/process/StreamSource; static
+6	support.process.StreamSource.INHERIT Ldev/rjc/runtime/support/process/StreamSource; static
+6	support.process.StreamSource.NULL Ldev/rjc/runtime/support/process/StreamSource; static
+6	support.process.StreamSource.OUT Ldev/rjc/runtime/support/process/StreamSource; static
+6	support.process.StreamSource.PIPED Ldev/rjc/runtime/support/process/StreamSource; static
+6	support.process.StreamSource.dropped()V
+6	support.process.StreamSource.of(Ljava/lang/Object;)Ldev/rjc/runtime/support/process/StreamSource; static
+6	support.process.Variables
+6	support.process.Variables.<init>()V
+6	support.process.Variables.changes()Ljava/util/Map;
+6	support.process.Variables.clear()V
+6	support.process.Variables.cleared()Z
+6	support.process.Variables.remove(Ljava/lang/String;)V
+6	support.process.Variables.set(Ljava/lang/String;Ljava/lang/String;)V
+6	support.tree.OrderedMap
+6	support.tree.OrderedMap$Part
+6	support.tree.OrderedMap$Part.descendingMap()Ldev/rjc/runtime/support/tree/OrderedMap$Part;
+6	support.tree.OrderedMap$Part.entrySet()Ljava/util/Set;
+6	support.tree.OrderedMap$Part.isEmpty()Z
+6	support.tree.OrderedMap$Part.keySet()Ljava/util/Set;
+6	support.tree.OrderedMap$Part.pairs(Ljava/util/function/BiFunction;)Ljava/util/Iterator;
+6	support.tree.OrderedMap$Part.values()Ljava/util/Collection;
+6	support.tree.OrderedMap.<init>(ZLdev/rjc/runtime/support/KeyKind;)V
+6	support.tree.OrderedMap.clear()V
+6	support.tree.OrderedMap.comparator()Ljava/util/Comparator;
+6	support.tree.OrderedMap.containsKey(J)Z
+6	support.tree.OrderedMap.containsKey(Ljava/lang/Object;)Z
+6	support.tree.OrderedMap.descendingKeySet()Ljava/util/Set;
+6	support.tree.OrderedMap.descendingMap()Ldev/rjc/runtime/support/tree/OrderedMap$Part;
+6	support.tree.OrderedMap.entrySet()Ljava/util/Set;
+6	support.tree.OrderedMap.firstEntry()Ljava/util/Map$Entry;
+6	support.tree.OrderedMap.firstKey()Ljava/lang/Object;
+6	support.tree.OrderedMap.fresh()Ldev/rjc/runtime/support/tree/OrderedMap;
+6	support.tree.OrderedMap.get(J)Ljava/lang/Object;
+6	support.tree.OrderedMap.get(Ljava/lang/Object;)Ljava/lang/Object;
+6	support.tree.OrderedMap.headMap(Ljava/lang/Object;Z)Ldev/rjc/runtime/support/tree/OrderedMap$Part;
+6	support.tree.OrderedMap.isEmpty()Z
+6	support.tree.OrderedMap.keySet()Ljava/util/Set;
+6	support.tree.OrderedMap.lastEntry()Ljava/util/Map$Entry;
+6	support.tree.OrderedMap.lastKey()Ljava/lang/Object;
+6	support.tree.OrderedMap.pairs(Ljava/util/function/BiFunction;)Ljava/util/Iterator;
+6	support.tree.OrderedMap.pollFirstEntry()Ljava/util/Map$Entry;
+6	support.tree.OrderedMap.pollLastEntry()Ljava/util/Map$Entry;
+6	support.tree.OrderedMap.put(JLjava/lang/Object;)Ljava/lang/Object;
+6	support.tree.OrderedMap.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+6	support.tree.OrderedMap.putAll(Ljava/util/Map;)V
+6	support.tree.OrderedMap.remove(J)Ljava/lang/Object;
+6	support.tree.OrderedMap.remove(Ljava/lang/Object;)Ljava/lang/Object;
+6	support.tree.OrderedMap.size()I
+6	support.tree.OrderedMap.subMap(Ljava/lang/Object;ZLjava/lang/Object;Z)Ldev/rjc/runtime/support/tree/OrderedMap$Part;
+6	support.tree.OrderedMap.tailMap(Ljava/lang/Object;Z)Ldev/rjc/runtime/support/tree/OrderedMap$Part;
+6	support.tree.OrderedMap.values()Ljava/util/Collection;
+6	support.tree.OrderedMap.whole()Ldev/rjc/runtime/support/tree/OrderedMap$Part;
+6	support.tree.OrderedSet
+6	support.tree.OrderedSet$Part
+6	support.tree.OrderedSet$Part.descendingIterator()Ljava/util/Iterator;
+6	support.tree.OrderedSet$Part.iterator()Ljava/util/Iterator;
+6	support.tree.OrderedSet$Part.size()I
+6	support.tree.OrderedSet.<init>(ZLdev/rjc/runtime/support/KeyKind;)V
+6	support.tree.OrderedSet.add(J)Z
+6	support.tree.OrderedSet.add(Ljava/lang/Object;)Z
+6	support.tree.OrderedSet.addAll(Ljava/util/Collection;)Z
+6	support.tree.OrderedSet.clear()V
+6	support.tree.OrderedSet.comparator()Ljava/util/Comparator;
+6	support.tree.OrderedSet.contains(J)Z
+6	support.tree.OrderedSet.contains(Ljava/lang/Object;)Z
+6	support.tree.OrderedSet.containsAll(Ljava/util/Collection;)Z
+6	support.tree.OrderedSet.descendingIterator()Ljava/util/Iterator;
+6	support.tree.OrderedSet.first()Ljava/lang/Object;
+6	support.tree.OrderedSet.fresh()Ldev/rjc/runtime/support/tree/OrderedSet;
+6	support.tree.OrderedSet.headSet(Ljava/lang/Object;)Ljava/util/SortedSet;
+6	support.tree.OrderedSet.headSet(Ljava/lang/Object;Z)Ldev/rjc/runtime/support/tree/OrderedSet$Part;
+6	support.tree.OrderedSet.iterator()Ljava/util/Iterator;
+6	support.tree.OrderedSet.last()Ljava/lang/Object;
+6	support.tree.OrderedSet.pollFirst()Ljava/lang/Object;
+6	support.tree.OrderedSet.pollLast()Ljava/lang/Object;
+6	support.tree.OrderedSet.remove(J)Z
+6	support.tree.OrderedSet.remove(Ljava/lang/Object;)Z
+6	support.tree.OrderedSet.size()I
+6	support.tree.OrderedSet.subSet(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/SortedSet;
+6	support.tree.OrderedSet.subSet(Ljava/lang/Object;ZLjava/lang/Object;Z)Ldev/rjc/runtime/support/tree/OrderedSet$Part;
+6	support.tree.OrderedSet.tailSet(Ljava/lang/Object;)Ljava/util/SortedSet;
+6	support.tree.OrderedSet.tailSet(Ljava/lang/Object;Z)Ldev/rjc/runtime/support/tree/OrderedSet$Part;
+6	support.tree.OrderedSet.whole()Ldev/rjc/runtime/support/tree/OrderedSet$Part;
+6	task.Awaitable
+6	task.Awaitable.finished()Z
+6	task.Later
+6	task.Later.finished()Z
+6	task.Later.get()Ljava/lang/Object;
+6	task.Later.of(Ljava/lang/Object;)Ldev/rjc/runtime/task/Later; static
+6	task.Later.onFinished(Ljava/util/function/Consumer;)V
+6	task.Later.ready()Z
+6	task.Later.refused()Z
+6	task.Later.state()Ldev/rjc/runtime/task/Task$State;
+6	task.Report
+6	task.Report$Why
+6	task.Report$Why.ORDER Ldev/rjc/runtime/task/Report$Why; = 0
+6	task.Report$Why.READ Ldev/rjc/runtime/task/Report$Why; = 3
+6	task.Report$Why.VALUE Ldev/rjc/runtime/task/Report$Why; = 1
+6	task.Report$Why.WRITER Ldev/rjc/runtime/task/Report$Why; = 4
+6	task.Report$Why.WROTE Ldev/rjc/runtime/task/Report$Why; = 2
+6	task.Report$Why.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/task/Report$Why; static
+6	task.Report$Why.values()[Ldev/rjc/runtime/task/Report$Why; static
+6	task.Report$Why.words()Ljava/lang/String;
+6	task.Report.<init>(JLdev/rjc/runtime/task/Task$State;JLdev/rjc/runtime/task/Report$Why;JJJJLjava/lang/String;Ljava/lang/String;)V
+6	task.Report.age()J
+6	task.Report.equals(Ljava/lang/Object;)Z
+6	task.Report.hashCode()I
+6	task.Report.queued()J
+6	task.Report.ran()J
+6	task.Report.reason()Ljava/lang/String;
+6	task.Report.state()Ldev/rjc/runtime/task/Task$State;
+6	task.Report.thread()Ljava/lang/String;
+6	task.Report.toString()Ljava/lang/String;
+6	task.Report.version()J
+6	task.Report.waited()J
+6	task.Report.waitedFor()J
+6	task.Report.why()Ldev/rjc/runtime/task/Report$Why;
+6	task.Task
+6	task.Task$State
+6	task.Task$State.CANCELLED Ldev/rjc/runtime/task/Task$State; = 5
+6	task.Task$State.DONE Ldev/rjc/runtime/task/Task$State; = 3
+6	task.Task$State.FAILED Ldev/rjc/runtime/task/Task$State; = 4
+6	task.Task$State.REFUSED Ldev/rjc/runtime/task/Task$State; = 0
+6	task.Task$State.RUNNING Ldev/rjc/runtime/task/Task$State; = 2
+6	task.Task$State.WAITING Ldev/rjc/runtime/task/Task$State; = 1
+6	task.Task$State.valueOf(Ljava/lang/String;)Ldev/rjc/runtime/task/Task$State; static
+6	task.Task$State.values()[Ldev/rjc/runtime/task/Task$State; static
+6	task.Task.cancel()Z
+6	task.Task.finished()Z
+6	task.Task.onFinished(Ljava/util/function/Consumer;)V
+6	task.Task.refused()Z
+6	task.Task.report()Ldev/rjc/runtime/task/Report;
+6	task.Task.skippable()Z
+6	task.Task.state()Ldev/rjc/runtime/task/Task$State;
+6	task.Task.take()Ldev/rjc/runtime/bridge/Lendable;
+6	task.Task.version()J
+6	task.Task.withdraw()Z
+6	task.Tasks
+6	task.Tasks$After
+6	task.Tasks$After.compute(JLjava/util/function/Supplier;)Ldev/rjc/runtime/task/Later;
+6	task.Tasks$After.offer(JLdev/rjc/runtime/bridge/Lendable;Ljava/util/function/Consumer;[Ldev/rjc/runtime/bridge/Lendable;)Ldev/rjc/runtime/task/Task;
+6	task.Tasks$After.reading([Ldev/rjc/runtime/bridge/Lendable;)Ldev/rjc/runtime/task/Tasks$Reading;
+6	task.Tasks$After.skippable()Ldev/rjc/runtime/task/Tasks$After;
+6	task.Tasks$Reading
+6	task.Tasks$Reading.compute(JLjava/util/function/Function;)Ldev/rjc/runtime/task/Later;
+6	task.Tasks$Reading.offer(JLdev/rjc/runtime/bridge/Lendable;Ljava/util/function/BiConsumer;[Ldev/rjc/runtime/bridge/Lendable;)Ldev/rjc/runtime/task/Task;
+6	task.Tasks.<init>(II)V
+6	task.Tasks.<init>(III)V
+6	task.Tasks.after([Ldev/rjc/runtime/task/Awaitable;)Ldev/rjc/runtime/task/Tasks$After;
+6	task.Tasks.close()V
+6	task.Tasks.compute(JLjava/util/function/Supplier;)Ldev/rjc/runtime/task/Later;
+6	task.Tasks.isLive(Ldev/rjc/runtime/bridge/Lendable;)Z
+6	task.Tasks.live([Ldev/rjc/runtime/bridge/Lendable;)V
+6	task.Tasks.offer(JLdev/rjc/runtime/bridge/Lendable;Ljava/util/function/Consumer;[Ldev/rjc/runtime/bridge/Lendable;)Ldev/rjc/runtime/task/Task;
+6	task.Tasks.reading([Ldev/rjc/runtime/bridge/Lendable;)Ldev/rjc/runtime/task/Tasks$Reading;
+6	task.Tasks.room()I
+6	task.Tasks.roomForSkippable()I
+6	task.Tasks.runFinished()I
+6	task.Tasks.skippable()Ldev/rjc/runtime/task/Tasks$After;
+6	task.Tasks.totals()Ldev/rjc/runtime/task/Totals;
+6	task.Totals
+6	task.Totals.<init>(JJJJJJJJJJJ)V
+6	task.Totals.cancelled()J
+6	task.Totals.done()J
+6	task.Totals.equals(Ljava/lang/Object;)Z
+6	task.Totals.failed()J
+6	task.Totals.hashCode()I
+6	task.Totals.mostQueued()J
+6	task.Totals.mostRan()J
+6	task.Totals.mostWaited()J
+6	task.Totals.offered()J
+6	task.Totals.queued()J
+6	task.Totals.ran()J
+6	task.Totals.refused()J
+6	task.Totals.toString()Ljava/lang/String;
+6	task.Totals.waited()J
+6	task.Views
+6	task.Views.of(Ldev/rjc/runtime/bridge/SharedArray;)Ldev/rjc/runtime/bridge/SharedView;
+6	task.Views.of(Ldev/rjc/runtime/bridge/SharedColumns;)Ldev/rjc/runtime/bridge/SharedColumnsView;
+6	task.Views.of(Ldev/rjc/runtime/bridge/SharedStore;)Ldev/rjc/runtime/bridge/SharedStoreView;

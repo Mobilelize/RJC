@@ -5,6 +5,7 @@ import dev.rjc.runtime.bridge.NativeIntKernel;
 import dev.rjc.runtime.bridge.NativeMemoryBudget;
 import dev.rjc.runtime.bridge.NativeSignature;
 import dev.rjc.runtime.bridge.PackagedNative;
+import dev.rjc.runtime.bridge.RuntimeVersion;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -40,7 +41,7 @@ public final class NativeJarPackager {
             System.exit(2);
         }
         if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--jar=other.jar] [--remarks=report.txt] [--profile-generate=dir|--profile-use=file.profdata] [jvm-source.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--jar=other.jar] [--optional-jar=other.jar] [--runtime=own|separate] [--remarks=report.txt] [--profile-generate=dir|--profile-use=file.profdata] [jvm-source.java...]");
             System.exit(2);
         }
         try {
@@ -51,6 +52,8 @@ public final class NativeJarPackager {
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
             var jars = new ArrayList<Path>();
+            var optional = new ArrayList<Path>();
+            boolean separate = false;
             Path remarks = null;
             Path profileGenerate = null;
             Path profileUse = null;
@@ -61,6 +64,16 @@ public final class NativeJarPackager {
                 String arg = args[index];
                 if (arg.startsWith("--jar=")) {
                     jars.add(Path.of(arg.substring("--jar=".length())));
+                    continue;
+                }
+                if (arg.startsWith("--optional-jar=")) {
+                    optional.add(Path.of(arg.substring("--optional-jar=".length())));
+                    continue;
+                }
+                if (arg.startsWith("--runtime=")) {
+                    String kind = arg.substring("--runtime=".length());
+                    if (!List.of("own", "separate").contains(kind)) throw new IllegalArgumentException("unknown runtime " + kind + ": use own (in the JAR) or separate (" + RUNTIME_JAR + " beside it)");
+                    separate = kind.equals("separate");
                     continue;
                 }
                 if (arg.startsWith("--java-release=")) {
@@ -97,7 +110,7 @@ public final class NativeJarPackager {
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
                     targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, config, remarks,
-                    Profile.of(profileGenerate, profileUse), jars);
+                    Profile.of(profileGenerate, profileUse), new Linked(jars, optional, separate));
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -196,6 +209,21 @@ public final class NativeJarPackager {
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
                       ScopeConfig config, Path remarks, Profile profile, List<Path> jars) throws IOException, InterruptedException {
+        return build(source, output, rustc, targets, main, installRust, helpers, additional, boundary, release, config, remarks, profile, new Linked(jars, List.of(), false));
+    }
+
+    /**
+     * What the JAR has beside it. jars: always there. optional: the program may lack them; a call of their native code then throws
+     * NoClassDefFoundError, as in Java. separateRuntime: the JAR does not carry the runtime classes, which are in {@link #RUNTIME_JAR} beside it.
+     */
+    record Linked(List<Path> jars, List<Path> optional, boolean separateRuntime) {
+        List<Path> all() { return java.util.stream.Stream.concat(jars.stream(), optional.stream()).toList(); }
+    }
+
+    static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
+                      ScopeConfig config, Path remarks, Profile profile, Linked linked) throws IOException, InterruptedException {
+        List<Path> jars = linked.all();
         for (Path jar : jars) if (!Files.isRegularFile(jar)) throw new IllegalArgumentException("there is no JAR " + jar);
         if (!boundary.equals(FFM) && !JniBoundary.RELEASES.contains(release)) {
             throw new IllegalArgumentException("unsupported Java release " + release + " for the JNI boundary: use one of "
@@ -255,7 +283,7 @@ public final class NativeJarPackager {
             helpers = nativeSources;
             additional = java.util.stream.Stream.concat(additional.stream().filter(input -> !RustFile.is(input)), plain.stream()).toList();
         }
-        var translation = RustKernelEmitter.translate(source, true, helpers, additional, files, jars);
+        var translation = RustKernelEmitter.translate(source, true, helpers, additional, files, linked.jars(), linked.optional());
         String binding = "__RjcNative_" + translation.className();
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {
@@ -452,7 +480,8 @@ public final class NativeJarPackager {
         String fingerprint = helpers.isEmpty() && additional.isEmpty() ? sourceDigests.toString()
                 : sha256(sourceDigests.toString().getBytes(StandardCharsets.UTF_8));
         jar(nativeJar, classes, runtimeClasses(jni, jni ? release : FFM_RELEASE), libraries, digests, main, fingerprint, boundary,
-                jni ? release : FFM_RELEASE, versioned, versioned == null ? null : runtimeClasses(false, FFM_RELEASE));
+                jni ? release : FFM_RELEASE, versioned, versioned == null ? null : runtimeClasses(false, FFM_RELEASE), linked.separateRuntime());
+        if (linked.separateRuntime()) runtimeJar(root.resolve(RUNTIME_JAR));
         Path finalJar = root.resolve(translation.className() + ".jar");
         try {
             Files.move(nativeJar, finalJar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -605,7 +634,7 @@ public final class NativeJarPackager {
         var code = new StringBuilder();
         if (!translation.packageName().isEmpty()) code.append("package ").append(translation.packageName()).append(";\n");
         String runtime = PackagedNative.class.getCanonicalName();
-        code.append("final class ").append(name).append(" {\n")
+        code.append("final class ").append(name).append(" {\n").append(runtimeCheck(name))
                 .append("  private static final java.lang.foreign.SymbolLookup LIB = ").append(runtime)
                 .append(".open(").append(name).append(".class);\n");
         if (translation.bindings().stream().anyMatch(method -> method.scalar() != null && RustRegionSource.handedResult(method.scalar()))) {
@@ -992,7 +1021,7 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.bridge.SharedColumns.class, dev.rjc.runtime.bridge.SharedColumnsView.class,
                 dev.rjc.runtime.bridge.Lendable.class, dev.rjc.runtime.task.Tasks.class, dev.rjc.runtime.task.Task.class,
                 dev.rjc.runtime.task.Views.class, dev.rjc.runtime.task.Later.class, dev.rjc.runtime.task.Awaitable.class, dev.rjc.runtime.task.Report.class, dev.rjc.runtime.task.Totals.class, dev.rjc.runtime.bridge.SharedStoreView.class,
-                dev.rjc.runtime.bridge.SharedStore.class, dev.rjc.runtime.bridge.ChunkResults.class, dev.rjc.runtime.bridge.Selection.class, dev.rjc.runtime.bridge.Groups.class, dev.rjc.runtime.bridge.SharedIds.class, dev.rjc.runtime.bridge.Id.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.bridge.NativeImports.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class, dev.rjc.runtime.Columnar.class, dev.rjc.runtime.SameLength.class,
+                dev.rjc.runtime.bridge.SharedStore.class, dev.rjc.runtime.bridge.ChunkResults.class, dev.rjc.runtime.bridge.Selection.class, dev.rjc.runtime.bridge.Groups.class, dev.rjc.runtime.bridge.SharedIds.class, dev.rjc.runtime.bridge.Id.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.bridge.NativeImports.class, RuntimeVersion.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class, dev.rjc.runtime.Columnar.class, dev.rjc.runtime.SameLength.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class, dev.rjc.rust.RustException.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,
@@ -1192,7 +1221,7 @@ public final class NativeJarPackager {
 
     private static void jar(Path output, Path classes, Map<String, byte[]> support, Map<String, Path> libraries,
                             Map<String, String> digests, String main, String sourceDigest, String boundary,
-                            int release, Path versioned, Map<String, byte[]> versionedSupport) throws IOException {
+                            int release, Path versioned, Map<String, byte[]> versionedSupport, boolean separate) throws IOException {
         boolean jni = !boundary.equals(FFM);
         var manifest = new Manifest();
         var attributes = manifest.getMainAttributes();
@@ -1201,6 +1230,9 @@ public final class NativeJarPackager {
         attributes.putValue("RJC-Boundary", boundary);
         attributes.putValue("RJC-Java-Release", Integer.toString(release));
         if (versioned != null) attributes.put(Attributes.Name.MULTI_RELEASE, "true");
+        attributes.putValue(RUNTIME_VERSION, Long.toString(RuntimeVersion.ABI));
+        // The JVM looks there too when this JAR is on the class path or run with -jar.
+        if (separate) attributes.put(Attributes.Name.CLASS_PATH, RUNTIME_JAR);
         attributes.putValue("RJC-Source-SHA-256", sourceDigest);
         for (var entry : digests.entrySet()) {
             var nativeAttributes = new Attributes();
@@ -1220,7 +1252,7 @@ public final class NativeJarPackager {
             for (Class<?> runtime : supportClasses(jni)) {
                 String entry = runtime.getName().replace('.', '/') + ".class";
                 if (Files.exists(classes.resolve(entry))) throw new IllegalArgumentException("source shadows packaged runtime: " + entry);
-                add(jar, entry, support.get(entry));
+                if (!separate) add(jar, entry, support.get(entry));
             }
             for (Path file : sources.filter(Files::isRegularFile).sorted().toList()) {
                 add(jar, classes.relativize(file).toString().replace('\\', '/'), file);
@@ -1231,7 +1263,7 @@ public final class NativeJarPackager {
                 String prefix = "META-INF/versions/" + FFM_RELEASE + "/";
                 var base = supportClasses(true);
                 for (Class<?> runtime : supportClasses(false)) {
-                    if (base.contains(runtime)) continue;
+                    if (separate || base.contains(runtime)) continue;
                     String entry = runtime.getName().replace('.', '/') + ".class";
                     add(jar, prefix + entry, versionedSupport.get(entry));
                 }
@@ -1242,6 +1274,49 @@ public final class NativeJarPackager {
                 }
             }
             for (var library : libraries.entrySet()) add(jar, library.getKey(), library.getValue());
+        }
+    }
+
+    static final String RUNTIME_JAR = "rjc-runtime.jar", RUNTIME_VERSION = "RJC-Runtime-Version";
+
+    /** The first thing a binding class does: it needs a runtime that serves the version it was built for. */
+    static String runtimeCheck(String binding) {
+        String owner = binding.substring(binding.startsWith("__RjcNative_") ? "__RjcNative_".length() : 0);
+        return "  static {\n    try {\n      " + RuntimeVersion.class.getName() + ".require(" + RuntimeVersion.ABI + "L, " + binding + ".class);\n"
+                + "    } catch (java.lang.NoClassDefFoundError missing) {\n      throw new java.lang.IllegalStateException(\"the native code of " + owner + " needs the RJC runtime, version "
+                + RuntimeVersion.ABI + " or later: " + RUNTIME_JAR + " is not on the class path, or only an older one\", missing);\n    }\n  }\n";
+    }
+
+    /**
+     * The runtime classes as a JAR of their own, for every native JAR of a program: Java 8 and later, with the foreign-function classes seen by Java
+     * 22 and later. A newer one that is there stays, because it serves the JARs of this version too.
+     */
+    static void runtimeJar(Path output) throws IOException {
+        if (Files.isRegularFile(output)) {
+            try (var there = new java.util.jar.JarFile(output.toFile())) {
+                String version = there.getManifest() == null ? null : there.getManifest().getMainAttributes().getValue(RUNTIME_VERSION);
+                if (version == null) throw new IllegalArgumentException(output + " is there and is no RJC runtime: move it away");
+                if (Long.parseLong(version) > RuntimeVersion.ABI) return;
+            }
+        }
+        var manifest = new Manifest();
+        var attributes = manifest.getMainAttributes();
+        attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        attributes.put(Attributes.Name.MULTI_RELEASE, "true");
+        attributes.putValue(RUNTIME_VERSION, Long.toString(RuntimeVersion.ABI));
+        attributes.putValue("Automatic-Module-Name", "dev.rjc.runtime");
+        var base = new java.util.TreeMap<>(runtimeClasses(true, JniBoundary.RELEASES.stream().mapToInt(Integer::intValue).min().orElseThrow()));
+        var later = new java.util.TreeMap<>(runtimeClasses(false, FFM_RELEASE));
+        later.keySet().removeAll(base.keySet());
+        Path made = Files.createTempFile(output.getParent(), "rjc-runtime-", ".new");
+        try {
+            try (var jar = new JarOutputStream(Files.newOutputStream(made), manifest)) {
+                for (var entry : base.entrySet()) add(jar, entry.getKey(), entry.getValue());
+                for (var entry : later.entrySet()) add(jar, "META-INF/versions/" + FFM_RELEASE + "/" + entry.getKey(), entry.getValue());
+            }
+            Files.move(made, output, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(made);
         }
     }
 

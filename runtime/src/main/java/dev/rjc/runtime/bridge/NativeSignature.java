@@ -26,10 +26,9 @@ public enum NativeSignature {
     /** Value: array length in the high 32 bits, index in the low 32 bits. */
     public static final long STATUS_INDEX_OUT_OF_BOUNDS = 2;
     /**
-     * Version of the contract between generated bindings, this runtime and the generated library:
-     * export names, signatures, the result structure and the status codes. Change it with any of them.
+     * The version that generated bindings and libraries are built for (RuntimeVersion).
      */
-    public static final long ABI_VERSION = 6;
+    public static final long ABI_VERSION = RuntimeVersion.ABI;
     public static final String ABI_VERSION_EXPORT = "rjc_abi_version";
     /** Optional export of a baseline library: the processor level of the machine it runs on. */
     public static final String CPU_LEVEL_EXPORT = "rjc_cpu_level";
