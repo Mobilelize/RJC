@@ -30,7 +30,7 @@ The Rust comparisons accept any stable rustc from the minimum recorded in
 
 ## Run Java and Rust files together
 
-Needs a JDK 22 or newer and Rust. `App.java` calls the public functions of `physics.rs` as `Physics.name(...)`:
+Needs a JDK 22 or newer. Without a Rust on the computer, `rjc install-rust` fetches one for RJC alone. `App.java` calls the public functions of `physics.rs` as `Physics.name(...)`:
 
 ```powershell
 .\gradlew.bat :compiler:installRjc

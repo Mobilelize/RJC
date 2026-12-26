@@ -1,0 +1,16 @@
+# Rust's own archives (https://static.rust-lang.org/dist/<component>-1.94.1-<host>.tar.xz) that rjc install-rust fetches: component, host, bytes, SHA-256.
+release	1.94.1
+rustc	x86_64-pc-windows-gnullvm	78158684	bca583bd81c76d6746ca7ff8fb666bef4b192e683abe0a7c2b6e78bc79ba417e
+rust-std	x86_64-pc-windows-gnullvm	27148088	8e2106de5cf32fedc6f5480b800aab4c822b18d0e504dbdabacae94935a066c9
+rust-mingw	x86_64-pc-windows-gnullvm	639072	301af373b7d926db57f7229af7a09f60e7371da595bc8c2775aa7f29bdd0abaf
+rustc	aarch64-pc-windows-gnullvm	69506004	0a11e09ee22ade818082d2c512b59a922a88470c042f271297c2240d592cd72d
+rust-std	aarch64-pc-windows-gnullvm	25606180	4f5dbe208acf9b48350244bb29eb8739871bb15a8e6c91f1a2a090b0122429ba
+rust-mingw	aarch64-pc-windows-gnullvm	572096	5401f4fa609d5d1b88fb5bc31d7c3dfa1500e0cb7418f8c3c44ac023045fb245
+rustc	x86_64-unknown-linux-gnu	78645148	0a6b16ca476461c6238f48efcb74a7aa08a3983e61adf587f208ba48504d87e1
+rust-std	x86_64-unknown-linux-gnu	29846424	74109ee2c19098f1d7122087dd338a8f643203b3ce678c9d58169db733e17a03
+rustc	aarch64-unknown-linux-gnu	61172248	fb4ff31b71d7a2b6a793fb88fac18429befe807ddab3472bf87cbf92b6e5fbf6
+rust-std	aarch64-unknown-linux-gnu	28467936	2be613d5525a4ce8b7e2a1a55beeb64198314507be0d2da5aea4fd166cdde21f
+rustc	x86_64-apple-darwin	77887476	813dcb7968ec0c851baa77e5f605f215c0ab975a7bd608c614749263a3c66a61
+rust-std	x86_64-apple-darwin	28856008	15fea4fdba0496abdd5c0d14fcd5a964ad42c7783163429e798967248c0a2419
+rustc	aarch64-apple-darwin	64243792	3ae26df6f8c83a13e4190469d124de49970432b6f4517a0762d9bfffdff5b89b
+rust-std	aarch64-apple-darwin	27395540	36574c7d66ea7978224aa4b672b61e6fd9bef55083b1d0caea06201e6dcfa3e1

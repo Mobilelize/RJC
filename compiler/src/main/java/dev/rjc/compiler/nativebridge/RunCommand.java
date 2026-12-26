@@ -24,11 +24,47 @@ public final class RunCommand {
               physics.rs          Rust: Java calls its public functions as Physics.name(...)
               --native Fast.java  a Java class that RJC compiles to native code; of several, JVM code calls the first
               --main demo.App     the class to run, when several have a main method
-              --rustc path        the Rust compiler; otherwise rustup's stable one
+              --rustc path        the Rust compiler; otherwise rustup's stable one, or that of rjc install-rust
+              --own-rust          that of rjc install-rust, also where rustup has one
               --windows-parts dir build for Windows without Microsoft's linker (docs/RUST-FILES-PLAN.md)
-            One Rust file alone runs its own fn main.""";
+            One Rust file alone runs its own fn main.
+            rjc install-rust [--yes]  fetches a Rust for RJC alone, for a computer without one""";
+
+    /** In the place of a path: the Rust of {@link RustInstall}. */
+    private static final String OWN = "--own-rust";
 
     private RunCommand() {}
+
+    /** {@code rjc install-rust}: asks, unless {@code --yes} says that somebody was asked. */
+    public static int installRust(List<String> arguments, PrintStream out, PrintStream err) {
+        if (!arguments.isEmpty() && !arguments.equals(List.of("--yes"))) return usage(err, "rjc install-rust takes only --yes");
+        try {
+            var install = RustInstall.here();
+            if (install.installed()) {
+                out.println("Rust " + install.release + " is there already: " + install.folder());
+                return 0;
+            }
+            if (arguments.isEmpty() && !agreed(install, out)) {
+                err.println("Nothing was installed. To agree without a question: rjc install-rust --yes");
+                return 1;
+            }
+            install.install(out);
+            out.println("Installed: " + install.folder() + ". To remove it, delete that folder");
+            return 0;
+        } catch (IOException | IllegalArgumentException failure) {
+            err.println(failure.getMessage());
+            return 1;
+        }
+    }
+
+    /** Asks the person at the terminal; without one the answer is no. */
+    private static boolean agreed(RustInstall install, PrintStream out) {
+        var console = System.console();
+        if (console == null || !console.isTerminal()) return false;
+        out.println("RJC would install " + install.offer() + ".");
+        String answer = console.readLine("Download it now? [y/N] ");
+        return answer != null && List.of("y", "yes").contains(answer.strip().toLowerCase(java.util.Locale.ROOT));
+    }
 
     /** Runs the command without its first word. The result is the exit status: 2 for wrong arguments, 1 for a failed build, else the program's. */
     public static int run(List<String> arguments, PrintStream out, PrintStream err) {
@@ -42,7 +78,9 @@ public final class RunCommand {
                 program.addAll(arguments.subList(index + 1, arguments.size()));
                 break;
             }
-            if (List.of("--native", "--main", "--rustc", "--windows-parts").contains(argument)) {
+            if (argument.equals("--own-rust")) {
+                rustc = OWN;
+            } else if (List.of("--native", "--main", "--rustc", "--windows-parts").contains(argument)) {
                 if (++index == arguments.size()) return usage(err, argument + " needs a value");
                 String value = arguments.get(index);
                 if (argument.equals("--main")) main = value;
@@ -120,14 +158,28 @@ public final class RunCommand {
         return program;
     }
 
-    /** The compiler that was named, or that of rustup's stable toolchain. */
+    /** The compiler that was named, that of rustup's stable toolchain, or RJC's own, which is offered when there is none. */
     private static String rustc(String named) throws IOException, InterruptedException {
+        if (named.equals(OWN)) return own();
         if (!named.isEmpty()) return named;
         try {
             return said(List.of("rustup", "which", "--toolchain", "stable", "rustc")).strip();
         } catch (IOException | IllegalStateException missing) {
-            throw new IllegalStateException("RJC found no Rust compiler. Install Rust from https://rustup.rs, or name one with --rustc", missing);
+            return own();
         }
+    }
+
+    private static String own() throws IOException {
+        var install = RustInstall.here();
+        if (!install.installed()) {
+            if (!agreed(install, System.err)) {
+                throw new IllegalStateException("RJC needs a Rust compiler. One of these gives it one:\n  rjc install-rust    " + install.offer()
+                        + "\n  https://rustup.rs   Rust for the whole computer\n  --rustc path        a compiler that is there");
+            }
+            install.install(System.err);
+        }
+        if (install.host.contains("-windows-")) System.setProperty(WindowsParts.PROPERTY, install.folder().toString());
+        return install.rustc().toString();
     }
 
     /** What a tool printed; its text is the message when it fails. */
@@ -154,8 +206,9 @@ public final class RunCommand {
                 : "several classes have a main method: choose one with --main " + String.join(" or --main ", found));
     }
 
-    /** Deletes the folder this run made. */
-    private static void delete(Path folder) {
+    /** Deletes a folder that this run made. */
+    static void delete(Path folder) {
+        if (!Files.exists(folder)) return;
         try (var walk = Files.walk(folder)) {
             for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
         } catch (IOException ignored) {

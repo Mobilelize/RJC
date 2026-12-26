@@ -86,6 +86,8 @@ tasks.register('assembleNativeJar', JavaExec) {
 dependencies {
     implementation project(':runtime')
     implementation 'org.ow2.asm:asm-tree:9.10.1'
+    // Unpacks Rust's archives (RustInstall).
+    implementation 'org.tukaani:xz:1.13'
     testImplementation project(':runtime')
 }
 

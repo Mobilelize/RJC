@@ -20,6 +20,7 @@ dependencies. [OW2 license](https://asm.ow2.io/license.html)
 | Artifact | Release source | Source jar SHA-256 |
 |---|---|---|
 | `org.ow2.asm:asm:9.10.1` | [Maven Central source jar](https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1-sources.jar) | `cb29bf42b4008972c566944d377192aa1b2d90275b9cfa9a7fa86de669fde11c` |
+| `org.tukaani:xz:1.13` (0BSD) | [Maven Central source jar](https://repo.maven.apache.org/maven2/org/tukaani/xz/1.13/xz-1.13-sources.jar) | `55faf668f5692b0c9e6fb41906040046d4b6adad91a41c0cbeb579e2690d25b0` |
 | `org.ow2.asm:asm-tree:9.10.1` | [Maven Central source jar](https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1-sources.jar) | `93a9406bb68abff43f491891625e0d3c7edce87b70d2370ec1ea4627c9ead090` |
 
 Download the archives into `research/upstream/`, verify hashes, then extract them

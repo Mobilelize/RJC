@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-03 — A Rust of RJC's own
+
+Step 4 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md): a computer without Rust runs `rjc run App.java physics.rs`.
+
+- **`rjc install-rust`** (`RustInstall`) fetches Rust's own archives from static.rust-lang.org: 106 MB for Windows x86-64, 570 MB unpacked. It asks at a
+  terminal; without one it needs `--yes`. `rjc run` offers the same when it finds no Rust, and without a terminal says what to do.
+- **Order:** `--rustc`, then rustup's stable toolchain, then RJC's own. `--own-rust` takes RJC's own first.
+- **What is trusted:** size and SHA-256 of each archive are in the compiler (`rust-archives.tsv`, release of `definitions/toolchain.json`). Another file is
+  deleted and nothing installed. Only https, or this computer. Nothing in an archive is run to install it; a path out of the folder and a link are refused.
+- **Place:** `~/.rjc/rust/<release>-<host>` (`-Drjc.home`), moved there when all is unpacked. Deleting the folder removes it. No PATH or registry change.
+- **Windows:** the archives of `*-windows-gnullvm` hold compiler, linker and libraries, so the folder is its own `rjc.windowsParts` (D-2026-12-26-02).
+- **xz:** `org.tukaani:xz` 1.13 (0BSD), as the JDK reads gzip only and those archives are 176 MB.
+- **Checked:** `RustInstallTest` with a server that breaks off, sends another file, more bytes or none. With the real archives, from a local server and with only
+  `System32` on the path: install in 7 s, then the examples of `rust-file` print what they print with rustup's Rust.
+- **Speed of this target:** level with MSVC, median ratio 1.00 over 46 rows, 34 within 5%. Largest differences: a tree map of a million keys 0.79,
+  replacing in a text of 100,000 letters 1.37 with a wide spread ([values](../benchmarks/results/2026-12-26/windows-gnullvm-speed.txt)).
+- **Limits:** Linux, macOS and Windows on ARM are in the table and not tried; the first two need a `cc` to link. The Gradle task `packageNativeJar` does not
+  use this Rust by itself: name it with `-PrjcRustc` and `-PrjcWindowsParts`. The download is one connection.
+
 ### D-2026-12-26-02 — Windows libraries without Microsoft's linker: gnullvm
 
 - **Choice:** `x86_64-pc-windows-gnullvm`, not the `-gnu` of D-2026-12-26-01. It uses the C library that Windows has now, so its mathematics needs no
@@ -352,7 +371,7 @@ equivalent enough to support performance claims.
 - **Gate:** the cases on Java 8, 11 and 17 are a project of their own (`old-jvm`), since Gradle runs the tasks of one project one after another: they
   waited for the tests of the compiler. `generate_families.py --check` took 44 s and takes 12: `impl_ids` read the whole snapshot for each trait
   of each class, and has an index now. The generated files are the same.
-- **Limits:** Windows on ARM is not tried; the parts are not fetched by RJC yet; the parts and rustc must be of one version, which rustc checks.
+- **Limits:** Windows on ARM is not tried; the parts and rustc must be of one version, which rustc checks.
 
 ### D-2026-12-26-01 — rjc run, and a Windows target without Microsoft's linker
 

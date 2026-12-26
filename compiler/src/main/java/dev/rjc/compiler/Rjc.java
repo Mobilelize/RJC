@@ -43,6 +43,9 @@ public final class Rjc {
         if (args.length != 0 && args[0].equals("run")) {
             return dev.rjc.compiler.nativebridge.RunCommand.run(List.of(args).subList(1, args.length), out, err);
         }
+        if (args.length != 0 && args[0].equals("install-rust")) {
+            return dev.rjc.compiler.nativebridge.RunCommand.installRust(List.of(args).subList(1, args.length), out, err);
+        }
         if (args.length == 0 || !List.of("audit", "check", "compile").contains(args[0])) {
             return usage(err);
         }
