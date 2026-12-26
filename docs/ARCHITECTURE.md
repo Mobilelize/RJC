@@ -333,6 +333,26 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-11 — The whole gate on Linux and macOS
+
+- **What:** `.github/workflows/full-tests.yml` runs `rjcVerifyLocal` on Linux x86-64, Linux ARM64 and macOS Apple Silicon at each push to `guarantees` or `main`. `tools/ci_failures.py` writes the
+  failures as annotations, which can be read without the log.
+- **First run:** Linux ARM64: 911 tests, 10 failed, 1 skipped, 6 minutes. Linux x86-64: 7 failed, 1 skipped, 15 minutes. On both the cases on Java 8, 11 and 17 failed too. macOS: GitHub had no free
+  machine, nothing ran. Causes found in the code:
+  - Expected values were made by Rust on Windows x86-64. Rust answers differently elsewhere: error texts of the system, sizes of hash tables (hashbrown's groups have 8 bytes on ARM, 16 on x86-64).
+    The workflow now computes them with the Rust of the machine first (`tools/generate_families.py --rustc`). Cases marked as Windows-only are left out of the Rust programs there.
+  - `definitions/runtime-api.txt` recorded `static final` fields that are computed when the class starts as if javac copied them. It now records values only for fields with a `ConstantValue`.
+  - The optimization report took the file name of a Windows path by the rules of the system it runs on.
+  - Tests that expected two libraries (ARM64 has one), and rustfmt that was not installed.
+- **Not only a test:** off Windows, Rust allocates 56 bytes to raise a panic (`panic_unwind/src/gcc.rs`, `Exception`). RJC uses a panic to carry an `OutOfMemoryError` out of some of std's code. When not
+  even 56 bytes are left, the process ends instead, as any Rust program does there. A large request that fails is not affected.
+- **Found by the gate here:** HotSpot replaces an exception that hot code throws often by one without its text. `ArithmeticException` lost `/ by zero` in 4 of 150 plain Java runs of the pair example on
+  Java 22 and in 99 of 150 on Java 26; in none of 150 with `-XX:-OmitStackTraceInFastThrow`. Native code always gives the text. `OtherJarTest` makes its expected output with that option now.
+- **Gate on Windows:** 911 tests, 1 failed (that one), 5m 35s. The test was corrected and passes alone; the gate was not run again.
+- **Checked on Windows:** the affected tests; every program of expected values compiles for Linux x86-64 and macOS ARM64.
+- **Limits:** the fixes have not run on Linux yet, and macOS has not run at all. Off Windows most cases of std::fs (439 of 453), std::path (879 of 898) and all 96 of std::process are passed over, because
+  they are marked Windows-only. These parts are therefore hardly tested on Linux and macOS. No Intel Mac and no Windows ARM64.
+
 ### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs
 
 - **What:** `--runtime=separate` (Gradle `-PrjcRuntime=separate`) leaves the runtime classes out of the native JAR and writes `rjc-runtime.jar` beside it, once for all. The manifest's `Class-Path` names

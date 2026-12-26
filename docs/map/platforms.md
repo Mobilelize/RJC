@@ -6,11 +6,11 @@ Written by hand. Where RJC has run, and what is configured but never run. Marks:
 
 - [x] F01 Windows x86-64 (`x86_64-pc-windows-msvc`): built and run, JDK 8, 11, 17, 21, 22, 25; baseline and x86-64-v3 libraries.
 - [ ] F02 m Windows ARM64 (`aarch64-pc-windows-msvc`): configured; Rust std for it missing locally; never run.
-- [ ] F03 m Linux x86-64 (`x86_64-unknown-linux-gnu`): configured in `.github/workflows/native-jar.yml`; CI never run.
-- [ ] F04 m Linux ARM64 (`aarch64-unknown-linux-gnu`): configured; CI never run.
+- [ ] F03 m Linux x86-64 (`x86_64-unknown-linux-gnu`): `full-tests.yml`, see below.
+- [ ] F04 m Linux ARM64 (`aarch64-unknown-linux-gnu`): `full-tests.yml`, see below.
 - [ ] F05 m macOS Intel (`x86_64-apple-darwin`): configured; CI never run.
-- [ ] F06 m macOS Apple Silicon (`aarch64-apple-darwin`): configured; CI never run.
-- [~] F03, F04, F06: `.github/workflows/full-tests.yml` runs the whole gate on Linux x86-64, Linux ARM64 and macOS Apple Silicon at each push to `guarantees`. Written 2026-12-26, not run yet.
+- [ ] F06 m macOS Apple Silicon (`aarch64-apple-darwin`): `full-tests.yml`, see below.
+- [~] F03, F04, F06: `.github/workflows/full-tests.yml` runs the whole gate on Linux x86-64, Linux ARM64 and macOS Apple Silicon at each push to `guarantees`. First run: 10 of 911 tests failed on Linux ARM64, 7 on x86-64, macOS got no machine; fixes written (D-2026-12-26-11), not confirmed there yet. Open: cases of std::fs, std::path and std::process for Unix.
 - [ ] F07 m The six-target combined JAR (`:compiler:assembleNativeJar`): tested with fixtures and a real Windows payload; never with six real libraries.
 - [?] F08 Linux musl: would need its own target and tests; not planned yet.
 

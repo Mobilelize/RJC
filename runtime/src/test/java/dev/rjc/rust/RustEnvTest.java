@@ -30,6 +30,7 @@ class RustEnvTest {
     @Test void everyCaseAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
         int cases = 0;
+        var wrong = new StringBuilder();
         try (var reader = new BufferedReader(new InputStreamReader(
                 RustEnvTest.class.getResourceAsStream("rust-env.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
@@ -39,11 +40,13 @@ class RustEnvTest {
                     cases++;
                     continue;
                 }
-                assertEquals(fields[2], run(fields[0] + "|" + fields[1]), fields[0] + " " + fields[1]);
+                String found = run(fields[0] + "|" + fields[1]);
+                if (!found.equals(fields[2])) wrong.append(fields[0] + " " + fields[1] + ": Rust " + fields[2] + ", Java " + found + "\n");
                 seen.add(fields[0]);
                 cases++;
             }
         }
+        assertEquals("", wrong.toString());
         assertEquals(FUNCTIONS, seen.size());
         assertEquals(46, cases);
     }

@@ -8,7 +8,7 @@ import sys
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
-LINES, CHARACTERS, ANNOTATIONS = 25, 1500, 10
+LINES, CHARACTERS, ANNOTATIONS = 60, 5000, 9
 
 
 def escaped(text):
@@ -16,13 +16,13 @@ def escaped(text):
 
 
 def collect(root):
-    """The totals (tests, failed, skipped), and a text for each failure."""
-    totals, failures = [0, 0, 0], []
+    """The totals (tests, failed, names of the skipped), and a text for each failure."""
+    totals, failures = [0, 0, []], []
     for path in sorted(glob.glob(str(Path(root) / "*/build/test-results/test/*.xml"))):
         for case in ElementTree.parse(path).getroot().iter("testcase"):
             totals[0] += 1
             if case.find("skipped") is not None:
-                totals[2] += 1
+                totals[2].append(f"{case.get('classname').split('.')[-1]} {case.get('name')}")
             for problem in case.findall("failure") + case.findall("error"):
                 totals[1] += 1
                 text = problem.text or problem.get("message") or ""
@@ -32,12 +32,16 @@ def collect(root):
 
 
 def annotations(totals, failures, log):
-    lines = [f"::notice title=Tests::{totals[0]} tests, {totals[1]} failed, {totals[2]} skipped"]
+    lines = [f"::notice title=Tests::{totals[0]} tests, {totals[1]} failed, {len(totals[2])} skipped" + "".join("%0Askipped: " + escaped(name) for name in totals[2])]
     # A build that fails before or beside the tests says so only in its log.
     wrong = [index for index, line in enumerate(log) if line.startswith("* What went wrong:")]
     if wrong:
         lines.append("::error title=Build::" + escaped("\n".join(log[wrong[0]:wrong[0] + 60])[:6000]))
-    room = ANNOTATIONS - 1
+    # Tests outside JUnit, and scripts.
+    other = [line for line in log if re.search(r"AssertionFailedError|Traceback|^\w*Error|^error|: Rust .*, Java ", line)]
+    if other:
+        lines.append("::error title=Log::" + escaped("\n".join(line[:300] for line in other[:60])))
+    room = ANNOTATIONS - 2
     size = -(-len(failures) // room) if failures else 1
     for start in range(0, len(failures), size):
         lines.append(f"::error title=Failures {start + 1} to {min(start + size, len(failures))} of {len(failures)}::"
@@ -46,5 +50,5 @@ def annotations(totals, failures, log):
 
 
 if __name__ == "__main__":
-    log = Path(sys.argv[1])
-    print("\n".join(annotations(*collect("."), log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else [])))
+    lines = [line for name in sys.argv[1:] if Path(name).exists() for line in Path(name).read_text(encoding="utf-8", errors="replace").splitlines()]
+    print("\n".join(annotations(*collect("."), lines)))

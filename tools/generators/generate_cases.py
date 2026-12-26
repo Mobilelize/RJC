@@ -17,6 +17,7 @@ Called by the generators; it has no command line of its own.
 
 from dataclasses import dataclass
 
+import platform
 import generate_families as families
 
 
@@ -99,6 +100,10 @@ class Table:
                 raise ValueError(f"the label {case.label!r} of {case.item} has a tab or a bar")
             seen.add(key)
 
+    def left_out(self, case):
+        """Whether the case is of another system than this one, where its Rust may not even compile."""
+        return bool(self.system) and case.label.startswith(self.system) and platform.system() != self.system
+
     def rust_programs(self):
         """The program in parts, each its own crate; the joined output lists every case once."""
         parts = max(1, min(self.parts, len(self.cases)))
@@ -108,6 +113,10 @@ class Table:
                     "use std::panic::{catch_unwind, AssertUnwindSafe};\n\n" + self.rust_prelude +
                     "fn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n")
             for case in self.cases[start::parts]:
+                if self.left_out(case):
+                    # The test passes over this line here too.
+                    code += f"    println!(\"{case.item}\\t{case.label}\\tonly on {self.system}\");\n"
+                    continue
                 code += (f"    {{\n        let out = catch_unwind(AssertUnwindSafe(|| {{ {case.rust} }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
                          f"        println!(\"{case.item}\\t{case.label}\\t{{}}\", out);\n    }}\n")
             programs.append(code + "}\n")
@@ -147,15 +156,18 @@ class {name} {{
     @Test void everyCaseAgreesWithRust() throws Exception {{
         var seen = new TreeSet<String>();
         int cases = 0;
+        var wrong = new StringBuilder();
         try (var reader = new BufferedReader(new InputStreamReader(
                 {name}.class.getResourceAsStream("{self.vectors.name}"), StandardCharsets.UTF_8))) {{
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
                 String[] fields = line.split("\\t", -1);
-{skip}                assertEquals(fields[2], run(fields[0] + "|" + fields[1]), fields[0] + " " + fields[1]);
+{skip}                String found = run(fields[0] + "|" + fields[1]);
+                if (!found.equals(fields[2])) wrong.append(fields[0] + " " + fields[1] + ": Rust " + fields[2] + ", Java " + found + "\\n");
                 seen.add(fields[0]);
                 cases++;
             }}
         }}
+        assertEquals("", wrong.toString());
         assertEquals(FUNCTIONS, seen.size());
         assertEquals({len(self.cases)}, cases);
     }}

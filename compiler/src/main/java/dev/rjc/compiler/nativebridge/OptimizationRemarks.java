@@ -42,7 +42,7 @@ final class OptimizationRemarks {
         String where() {
             if (library != null) return "Rust library " + library;
             if (javaFile == null) return "generated line " + rustLine;
-            return Path.of(javaFile).getFileName() + ":" + (loop > 0 ? loop + " (loop)" : method + " (method)");
+            return fileName(javaFile) + ":" + (loop > 0 ? loop + " (loop)" : method + " (method)");
         }
     }
 
@@ -80,7 +80,7 @@ final class OptimizationRemarks {
             methods[index + 1] = method;
             loops[index + 1] = open.isEmpty() ? 0 : open.getLast()[1];
         }
-        String file = rustFile.getFileName().toString();
+        String file = fileName(rustFile.toString());
         var remarks = new ArrayList<Remark>();
         for (String line : printed.split("\\R")) {
             String rest = line.strip();

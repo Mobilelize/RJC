@@ -10,7 +10,10 @@ struct Refusing;
 
 unsafe impl GlobalAlloc for Refusing {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if REFUSE.load(Ordering::Relaxed) { std::ptr::null_mut() } else { unsafe { System.alloc(layout) } }
+        // Off Windows a panic, which carries a refusal out of std's code, allocates 56 bytes for the unwinder (panic_unwind/src/gcc.rs,
+        // Exception). Without them the process ends, as any Rust program does there.
+        let unwinder = cfg!(not(windows)) && layout.size() == 56 && layout.align() == 8;
+        if REFUSE.load(Ordering::Relaxed) && !unwinder { std::ptr::null_mut() } else { unsafe { System.alloc(layout) } }
     }
     unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
         unsafe { System.dealloc(pointer, layout) }

@@ -115,13 +115,25 @@ final class RuntimeApi {
 
     private static boolean open(int modifiers) { return Modifier.isPublic(modifiers) || Modifier.isProtected(modifiers); }
 
+    /** The constants that javac copies into the classes that use them. Another static final field is read when it is used, and can differ by system. */
+    private static java.util.Set<String> constants(Class<?> type) {
+        var names = new java.util.HashSet<String>();
+        try (var input = type.getResourceAsStream("/" + type.getName().replace('.', '/') + ".class")) {
+            var node = new org.objectweb.asm.tree.ClassNode();
+            new org.objectweb.asm.ClassReader(input).accept(node, org.objectweb.asm.ClassReader.SKIP_CODE);
+            for (var field : node.fields) if (field.value != null) names.add(field.name);
+        } catch (IOException failure) {
+            throw new java.io.UncheckedIOException(failure);
+        }
+        return names;
+    }
+
     private static String value(Field field) {
         try {
             if (field.isEnumConstant()) return " = " + Arrays.asList(field.getType().getEnumConstants()).indexOf(field.get(null));
+            if (!Modifier.isStatic(field.getModifiers())) return "";
             boolean version = field.getDeclaringClass() == RuntimeVersion.class || field.getName().equals("ABI_VERSION");
-            if (version || !Modifier.isStatic(field.getModifiers()) || !Modifier.isFinal(field.getModifiers())
-                    || !field.getType().isPrimitive() && field.getType() != String.class) return Modifier.isStatic(field.getModifiers()) ? " static" : "";
-            return " = " + field.get(null);
+            return version || !constants(field.getDeclaringClass()).contains(field.getName()) ? " static" : " = " + field.get(null);
         } catch (IllegalAccessException closed) {
             throw new IllegalStateException(field.toString(), closed);
         }

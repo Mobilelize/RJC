@@ -45,6 +45,7 @@ WIDE = [[0xD800], [0x61, 0xDC00, 0x62], [0xD83D, 0xDE00], [0xDE00, 0xD83D], [0xD
 
 RUST_PRELUDE = r"""use std::ffi::{OsStr, OsString};
 use std::path::{Component, Path, PathBuf, Prefix, absolute};
+#[cfg(windows)]
 use std::os::windows::ffi::OsStringExt;
 
 fn o(text: Option<&OsStr>) -> String {
@@ -102,6 +103,7 @@ fn under(text: &str) -> String {
     }
 }
 
+#[cfg(windows)]
 fn wide(units: &[u16]) -> OsString {
     OsString::from_wide(units)
 }

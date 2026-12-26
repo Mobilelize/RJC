@@ -518,7 +518,7 @@
 6	support.Ends.popping(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/LongSupplier;)Ldev/rjc/runtime/support/Ends; static
 6	support.Ends.remaining()J
 6	support.HashTables
-6	support.HashTables.GROUP_WIDTH I = 16
+6	support.HashTables.GROUP_WIDTH I static
 6	support.HashTables.minCapacity(I)I static
 6	support.ItemOrder
 6	support.ItemOrder.<init>()V
@@ -598,7 +598,7 @@
 6	support.PathParts.<init>(Ldev/rjc/runtime/support/PathParts;)V
 6	support.PathParts.<init>(Ljava/lang/String;)V
 6	support.PathParts.<init>(Ljava/lang/String;Z)V
-6	support.PathParts.WINDOWS Z = true
+6	support.PathParts.WINDOWS Z static
 6	support.PathParts.asPath()Ljava/lang/String;
 6	support.PathParts.compare(Ldev/rjc/runtime/support/PathParts;Ldev/rjc/runtime/support/PathParts;)I static
 6	support.PathParts.endsWith(Ljava/lang/String;Ljava/lang/String;Z)Z static
@@ -690,7 +690,7 @@
 6	support.SetWalk.union(Ljava/util/SortedSet;Ljava/util/SortedSet;)Ldev/rjc/runtime/support/SetWalk; static
 6	support.SetWalk.upper()J
 6	support.SliceRules
-6	support.SliceRules.LEND_NANOS J = 100000
+6	support.SliceRules.LEND_NANOS J static
 6	support.SliceRules.borrows(J)Z static
 6	support.SliceRules.exclusive(Ljava/lang/Object;IILjava/lang/Object;II)V static
 6	support.SliceRules.inside(III)V static

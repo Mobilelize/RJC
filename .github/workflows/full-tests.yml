@@ -27,8 +27,8 @@ jobs:
           - { name: Linux ARM64, runner: ubuntu-24.04-arm, level: 1 }
           - { name: macOS Apple Silicon, runner: macos-15, level: 1 }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           # Zulu has Java 8 for ARM too. The last one is JAVA_HOME.
           distribution: zulu
@@ -43,10 +43,24 @@ jobs:
         run: |
           # The version whose results the generated tests hold (definitions/toolchain.json).
           version=$(python3 -c "import json; print(json.load(open('definitions/toolchain.json'))['rust']['verified']['release'])")
-          rustup toolchain install "$version" --profile minimal --component rust-src,clippy,llvm-tools
+          rustup toolchain install "$version" --profile minimal --component rust-src,clippy,rustfmt,llvm-tools
           rustup default "$version"
           rustc -Vv
+      - uses: actions/cache@v4
+        with:
+          path: build/rjc-rustc-cache
+          key: rust-values-${{ matrix.runner }}-${{ hashFiles('definitions/toolchain.json', 'tools/**/*.py') }}
+          restore-keys: rust-values-${{ matrix.runner }}-
+      - name: Compute the expected values with Rust on this machine
+        # The files in the repository were made on Windows x86-64. Rust answers differently elsewhere: errors of the system, sizes of hash tables.
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p build
+          python3 tools/generate_families.py --rustc "$(rustup which rustc)" 2>&1 | tee build/values.log
+          git diff --stat
       - name: Run the gate
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -o pipefail
@@ -57,11 +71,11 @@ jobs:
       - name: Say what failed
         if: always()
         shell: bash
-        run: python3 tools/ci_failures.py build/gate.log
+        run: python3 tools/ci_failures.py build/gate.log build/values.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: reports-${{ matrix.runner }}
           path: |
-            build/gate.log
+            build/*.log
             */build/test-results/test/*.xml

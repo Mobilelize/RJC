@@ -13,9 +13,9 @@ class CiFailuresTest(unittest.TestCase):
             cases = "".join(f'<testcase classname="a.B" name="t{n}()"><failure message="m">100% wrong\n\tat org.junit.X\nend {n}</failure></testcase>' for n in range(23))
             Path(results, "TEST-a.B.xml").write_text(f'<testsuite>{cases}<testcase classname="a.B" name="ok()"/><testcase classname="a.B" name="s()"><skipped/></testcase></testsuite>', encoding="utf-8")
             totals, failures = ci_failures.collect(root)
-        self.assertEqual([25, 23, 1], totals)
+        self.assertEqual([25, 23, ["B s()"]], totals)
         lines = ci_failures.annotations(totals, failures, ["x", "* What went wrong:", "no rustc"])
-        self.assertEqual("::notice title=Tests::25 tests, 23 failed, 1 skipped", lines[0])
+        self.assertEqual("::notice title=Tests::25 tests, 23 failed, 1 skipped%0Askipped: B s()", lines[0])
         self.assertLessEqual(sum(line.startswith("::error") for line in lines), 10)
         self.assertIn("no rustc", lines[1])
         text = "".join(lines)
@@ -24,7 +24,7 @@ class CiFailuresTest(unittest.TestCase):
         self.assertNotIn("org.junit", text)
 
     def test_a_green_run_is_one_line(self):
-        self.assertEqual(["::notice title=Tests::5 tests, 0 failed, 0 skipped"], ci_failures.annotations([5, 0, 0], [], ["BUILD SUCCESSFUL"]))
+        self.assertEqual(["::notice title=Tests::5 tests, 0 failed, 0 skipped"], ci_failures.annotations([5, 0, []], [], ["BUILD SUCCESSFUL"]))
 
 
 if __name__ == "__main__":

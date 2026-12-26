@@ -343,13 +343,15 @@ class GuaranteeTest {
                 }
                 """, List.of(), STANDARD);
         String report = entry(jar, "META-INF/rjc/guarantees.json");
+        // x86-64 has a second library, for x86-64-v3.
+        int libraries = dev.rjc.runtime.bridge.NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow().advancedResource() == null ? 1 : 2;
         for (String fast : List.of("shortOne", "floating", "shortLoop")) {
-            assertEquals(2, count(report, "\"method\": \"Kernel." + fast + "\", \"library\": \"[^\"]*\", \"critical\": true"), report);
+            assertEquals(libraries, count(report, "\"method\": \"Kernel." + fast + "\", \"library\": \"[^\"]*\", \"critical\": true"), report);
         }
         for (String reason : List.of("longLoop\\W.*the limit is 64", "argumentLoop\\W.*the limit is 64", "endless\\W.*NO_UNBOUNDED_LOOPS")) {
-            assertEquals(2, count(report, "\"Kernel\\." + reason), report);
+            assertEquals(libraries, count(report, "\"Kernel\\." + reason), report);
         }
-        assertEquals(6, count(report, "\"critical\": true"), report);
+        assertEquals(3 * libraries, count(report, "\"critical\": true"), report);
     }
 
     private static long count(String text, String line) {

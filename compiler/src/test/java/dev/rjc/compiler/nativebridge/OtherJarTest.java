@@ -60,7 +60,8 @@ class OtherJarTest {
         Path unlisted = rewritten(other, "unlisted.jar", line -> line.startsWith("limited\t") ? null : line);
 
         var checks = new ArrayList<Callable<Void>>();
-        String expected = run(0, java, "-cp", plain + File.pathSeparator + runtime(), APP);
+        // HotSpot replaces an exception that hot code throws often by one without its text, at a moment that differs from run to run.
+        String expected = run(0, java, "-XX:-OmitStackTraceInFastThrow", "-cp", plain + File.pathSeparator + runtime(), APP);
         for (String jvm : Stream.of(java, java21, System.getProperty("rjc.java8", "skip")).filter(path -> !path.equals("skip")).toList()) {
             checks.add(() -> same(expected, run(0, jvm, "-Xverify:all", "-cp", path(jar, other), APP)));
             checks.add(() -> same(expected, run(0, jvm, "-Drjc.native.cpuLevel=baseline", "-cp", path(jar, other), APP)));
