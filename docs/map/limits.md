@@ -3,12 +3,13 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-96 leads from 91 decisions.
+97 leads from 92 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-26-05 (Rust sources of several files, enums, structs with texts) Limits: no enum with fields, tuple, array `[T; N]`, `Box`, map, generic struct or `#[path]` for a type that Java has; private fields; `&mut` of a value with texts; native Java code does not call a function with enums or such values; no crates from crates.io. rustc's list of files is that of the computer that builds, also for another target.
-- [ ] L D-2026-12-26-04 (Structs, unsigned numbers and `char` in Rust files; a program is built once) Limits: no struct with an array, tuple, lifetime or private field; no `&mut S`; no methods of structs; native Java code does not take an `Option<S>`. Texts, lists, enums, several files and speed: D-2026-12-26-05.
+- [ ] L D-2026-12-26-06 (Enums with fields, methods, tuples, maps of Rust files) Limits: a type with private fields has no Java form yet; no trait methods, generic types, type aliases, constants as array lengths; `&mut S` only as `self`; no `self: Rc<Self>`.
+- [ ] L D-2026-12-26-05 (Rust sources of several files, enums, structs with texts) Limits: (some lifted by D-2026-12-26-06): no generic struct or `#[path]` for a type that Java has; private fields; `&mut` of a value with texts; native Java code does not call a function with enums or such values; no crates from crates.io. rustc's list of files is that of the computer that builds, also for another target.
+- [ ] L D-2026-12-26-04 (Structs, unsigned numbers and `char` in Rust files; a program is built once) Limits: no struct with a lifetime or private field; no `&mut S`; native Java code does not take an `Option<S>`. Texts, lists, enums, several files and speed: D-2026-12-26-05.
 - [ ] L D-2026-12-26-03 (A Rust of RJC's own) Limits: Linux, macOS and Windows on ARM are in the table and not tried; the first two need a `cc` to link. The Gradle task `packageNativeJar` does not use this Rust by itself: name it with `-PrjcRustc` and `-PrjcWindowsParts`. The download is one connection.
 - [ ] L D-2026-12-26-02 (Windows libraries without Microsoft's linker: gnullvm) Limits: Windows on ARM is not tried; the parts and rustc must be of one version, which rustc checks.
 - [ ] L D-2026-12-26-01 (rjc run, and a Windows target without Microsoft's linker) Limits: the command needs a JDK 22 or newer and an installed Rust; every run compiles again; of several `--native` classes JVM code calls the first.

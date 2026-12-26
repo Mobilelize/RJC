@@ -18,3 +18,15 @@ Two steps before, one run each (ns an element):
                                  shared memory for each call   bytes, growing   bytes, size known
 1000 structs, array                                    18.08            11.73                7.12
 struct with 100000 numbers in                           1.71             1.20                1.14
+
+Later the same day, with methods, enums with fields, tuples and maps (one run; the rows above were within 10% again, except
+"struct in and out", which gave 31, 17 and 17 ns in three runs; the older sources gave 16, 22 and 20):
+
+method of a struct                       13.8 ns a call    13.80 ns an element
+method that changes a struct             32.7 ns a call    32.71 ns an element
+enum with a field in                     25.0 ns a call    24.96 ns an element
+enum with a field in and out             54.5 ns a call    54.51 ns an element
+1000 enums with a field in             7952.5 ns a call     7.95 ns an element
+tuple out                                42.3 ns a call    42.26 ns an element
+map of 1000 numbers in                15661.7 ns a call    15.66 ns an element
+map of 1000 numbers out               30380.9 ns a call    30.38 ns an element

@@ -49,6 +49,18 @@ public final class StructCalls {
         time("struct with text in and out", 1, round -> Calls.renamed(named).name().length());
         time("1000 structs with text in", count, round -> Calls.weights(all));
         time("struct with 100000 numbers in", 100_000, round -> Calls.weight(large));
+        time("method of a struct", 1, round -> spot.sum());
+        time("method that changes a struct", 1, round -> spot.push(round).x());
+        Shape circle = new Shape.Circle(2);
+        Shape[] shapes = new Shape[count];
+        java.util.Arrays.fill(shapes, circle);
+        time("enum with a field in", 1, round -> circle.area());
+        time("enum with a field in and out", 1, round -> ((Shape.Circle) Calls.grown(circle)).value());
+        time("1000 enums with a field in", count, round -> Calls.areas(shapes));
+        time("tuple out", 1, round -> Calls.bounds(round)._1());
+        java.util.Map<Integer, Double> map = Calls.table(count);
+        time("map of 1000 numbers in", count, round -> Calls.counts(map));
+        time("map of 1000 numbers out", count, round -> Calls.table(count).size());
         time("native loop, same crate", 10_000, round -> Inside.same(10_000));
         time("native loop, crate of its own", 10_000, round -> Inside.apart(10_000));
     }

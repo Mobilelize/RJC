@@ -175,21 +175,80 @@ final class RustModule {
         return null;
     }
 
-    /** The functions that the module names with {@code pub use}, by the name they have here. */
+    /** The path that names mean outside this source, as far as use declarations tell. */
+    String outside(List<String> names) {
+        for (var use : imports()) {
+            if (!use.name().equals(names.getFirst()) || use.path().size() < 2) continue;
+            var path = new ArrayList<>(use.path());
+            path.addAll(names.subList(1, names.size()));
+            return String.join("::", path);
+        }
+        return String.join("::", names);
+    }
+
+    /** The public functions in the impl blocks of a type, wherever in the source they are; those of traits are not among them. */
+    List<Item> methods(Item type) {
+        var result = new ArrayList<Item>();
+        root().methods(type, result);
+        return result;
+    }
+
+    private void methods(Item type, List<Item> result) {
+        for (int index : outer()) {
+            if (!at(tokens, index).equals("impl") || conditional(index)) continue;
+            int start = index + 1, end = start;
+            while (!at(tokens, end).equals("{")) end++;
+            if (at(tokens, start).equals("<") || tokens.subList(start, end).stream().anyMatch(token -> Set.of("for", "<").contains(token.text()))) continue;
+            var found = find(List.of(join(tokens, start, end).split("::")));
+            if (found == null || found.module() != type.module() || found.index() != type.index()) continue;
+            int close = group(file, tokens, end);
+            for (int place = end + 1; place < close; place++) {
+                String token = at(tokens, place);
+                if (Set.of("(", "[", "{").contains(token)) place = group(file, tokens, place);
+                else if (token.equals("fn") && open(start(place)) && !conditional(start(place))) result.add(new Item(this, place, "fn", at(tokens, place + 1)));
+            }
+        }
+        for (var module : modules().values()) module.methods(type, result);
+    }
+
+    /** Whether the declaration is for all: pub, and not pub(crate). */
+    boolean open(int start) {
+        return at(tokens, start).equals("pub") && !at(tokens, start + 1).equals("(");
+    }
+
+    /** Whether an attribute before the declaration leaves it out in some builds. */
+    private boolean conditional(int start) {
+        int index = start - 1;
+        while (at(tokens, index).equals("]")) {
+            int depth = 0;
+            do {
+                String token = at(tokens, index);
+                if (token.equals("]")) depth++;
+                if (token.equals("[")) depth--;
+                if (token.equals("cfg")) return true;
+                index--;
+            } while (depth > 0 && index >= 0);
+            if (!at(tokens, index).equals("#")) return false;
+            index--;
+        }
+        return false;
+    }
+
+    /** The functions and types that the module names with {@code pub use}, by the name they have here. */
     Map<String, Item> passedOn() {
         var result = new LinkedHashMap<String, Item>();
         for (var use : imports()) {
             if (!use.open()) continue;
             if (!use.name().equals("*")) {
                 var found = find(use.path());
-                if (found != null && found.kind().equals("fn")) result.putIfAbsent(use.name(), found);
+                if (found != null) result.putIfAbsent(use.name(), found);
                 continue;
             }
             var module = module(use.path());
             if (module == null) continue;
             for (int index : module.outer()) {
-                if (at(module.tokens, index).equals("fn") && at(module.tokens, module.start(index)).equals("pub") && !at(module.tokens, module.start(index) + 1).equals("(")) {
-                    result.putIfAbsent(at(module.tokens, index + 1), new Item(module, index, "fn", at(module.tokens, index + 1)));
+                if (Set.of("struct", "enum", "fn").contains(at(module.tokens, index)) && module.open(module.start(index))) {
+                    result.putIfAbsent(at(module.tokens, index + 1), new Item(module, index, at(module.tokens, index), at(module.tokens, index + 1)));
                 }
             }
         }

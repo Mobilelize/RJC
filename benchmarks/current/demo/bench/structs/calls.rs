@@ -13,3 +13,12 @@ pub fn total(spots: &[Spot]) -> f64 { spots.iter().map(|spot| spot.x).sum() }
 pub fn weight(one: &Named) -> f64 { one.weights.iter().sum::<f64>() + one.name.len() as f64 }
 pub fn renamed(one: Named) -> Named { Named { name: one.name + "x", ..one } }
 pub fn weights(all: &[Named]) -> f64 { all.iter().map(weight).sum() }
+
+pub enum Shape { Empty, Circle(f64), Box { low: Spot, high: Spot } }
+impl Spot { pub fn sum(&self) -> f64 { self.x + self.y + self.z } pub fn push(&mut self, by: f64) { self.x += by; } }
+impl Shape { pub fn area(&self) -> f64 { match self { Shape::Empty => 0.0, Shape::Circle(r) => r * r, Shape::Box { low, high } => high.x - low.x } } }
+pub fn grown(shape: Shape) -> Shape { match shape { Shape::Circle(r) => Shape::Circle(r + 1.0), other => other } }
+pub fn areas(shapes: &[Shape]) -> f64 { shapes.iter().map(Shape::area).sum() }
+pub fn bounds(x: f64) -> (f64, f64) { (x, x + 1.0) }
+pub fn counts(of: &std::collections::HashMap<i32, f64>) -> f64 { of.values().sum() }
+pub fn table(size: i32) -> std::collections::HashMap<i32, f64> { (0..size).map(|key| (key, 1.0)).collect() }

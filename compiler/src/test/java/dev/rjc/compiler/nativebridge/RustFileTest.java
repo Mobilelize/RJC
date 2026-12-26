@@ -50,7 +50,7 @@ class RustFileTest {
                 pub fn last(#[allow(unused)] values: &mut [ i16 ], ) where {}
                 """);
         assertEquals("SomeFile", file.className);
-        assertEquals("twoWords(firstOne,arg1,arg2) last(values)", file.functions.stream().map(function -> function.javaName()
+        assertEquals("twoWords(firstOne,arg1,arg2) last(values) sI(self)", file.functions.stream().map(function -> function.javaName()
                 + function.parameters().stream().map(parameter -> parameter.name()).collect(Collectors.joining(",", "(", ")")))
                 .collect(Collectors.joining(" ")));
         assertEquals(16, file.functions.get(0).line());
@@ -63,7 +63,7 @@ class RustFileTest {
             "pub fn f(x: &mut [char]) {} | has the type &mut [char]",
             "pub fn f() -> Option<Vec<u128>> { None } | f returns Option<Vec<u128>>",
             "pub fn f() -> Result<u128, String> { Ok(1) } | f returns u128",
-            "pub fn f() -> (i32, i32) { (1, 2) } | f returns (i32,i32)",
+            "pub fn f() -> (i32, i32, u8, u8, u8) { todo!() } | f returns (i32,i32,u8,u8,u8)",
             "pub fn f(x: impl Fn(i32) -> i32) {} | has the type",
             "pub fn f<T>(x: T) {} | f is generic",
             "pub unsafe fn f() {} | Java cannot promise",
@@ -78,9 +78,13 @@ class RustFileTest {
             "struct S { pub a: i32 } pub fn f(x: S) {} | struct S is not pub",
             "pub struct S { a: i32 } pub fn f(x: S) {} | the field a of S is not pub",
             "pub struct S<T> { pub a: T } pub fn f(x: &[S]) {} | struct S is no Java record",
-            "pub struct S(pub i32); pub fn f() -> S { S(1) } | struct S is no Java record",
+            "pub struct S; pub fn f() -> S { S } | struct S is no Java record",
+            "pub struct S(pub i32, i32); pub fn f() -> S { S(1, 2) } | the field 1 of S is not pub",
+            "pub fn f(x: std::collections::HashMap<Vec<u8>, i32>) {} | Java does not compare arrays",
+            "const N: usize = 3; pub fn f(x: [u8; N]) {} | has the type [u8;N]",
+            "pub struct HashMap<K, V> { pub k: K, pub v: V } pub fn f(x: HashMap<i32, i32>) {} | has the type HashMap<i32,i32>",
             "pub struct S {} pub fn f(x: S) {} | struct S has no fields",
-            "pub struct S { pub a: Box<S> } pub fn f(x: S) {} | the field a of S has the type Box<S>",
+            "pub struct S { pub a: std::rc::Rc<S> } pub fn f(x: S) {} | the field a of S has the type std::rc::Rc<S>",
             "pub struct S { pub a: T } pub struct T { pub b: S } pub fn f(x: S) {} | struct S holds itself",
             "pub struct S { pub class: i32 } pub fn f(x: S) {} | class is taken in Java",
             "pub struct S { pub a_b: i32, pub aB: i32 } pub fn f(x: S) {} | two fields of S would have the Java name aB",
@@ -88,8 +92,8 @@ class RustFileTest {
             "pub struct SomeFile { pub a: i32 } pub fn f(x: SomeFile) {} | SomeFile is taken in Java",
             "pub struct S { pub a: char } pub fn f(x: &mut [S]) {} | S has a char or usize in it",
             "mod m { pub struct S { pub a: i32 } } pub fn f(x: S) {} | has the type S",
-            "pub enum E { A(i32), B } pub fn f(x: E) {} | the value A of E has fields",
-            "pub enum E { A { x: i32 } } pub fn f() -> E { todo!() } | the value A of E has fields",
+            "pub enum E { E(i32), B } pub fn f(x: E) {} | the value E of E has no Java name of its own",
+            "pub struct C { pub a: i32 } pub enum E { C(C) } pub fn f() -> E { todo!() } | the value C of E has the name of a type",
             "pub enum E {} pub fn f(x: &E) {} | enum E has no values",
             "pub enum E { AB, Ab } pub fn f(x: E) {} | the value Ab of E has no Java name of its own: AB",
             "enum E { A } pub fn f(x: E) {} | enum E is not pub",
@@ -176,6 +180,112 @@ class RustFileTest {
 
     @ParameterizedTest
     @ValueSource(strings = {NativeJarPackager.FFM, NativeJarPackager.JNI})
+    void enumsWithFieldsMethodsMapsAndTuples(String boundary) throws Exception {
+        Path market = EXAMPLE.resolveSibling("market");
+        assertEquals("""
+                Zo\u00eb {apples=Money[value=40], bread=Money[value=3]} Money[value=43] [0.5, 1.5]
+                {APPLE=2} Zo\u00eb RED_PLUM
+                {apples=Money[value=40]} Some[value=Money[value=3]] 2
+                {} true Card[number=7, limit=100]
+                RustException: Split(Card { number: "12", limit: 10 }, Cash) does not cover 43
+                card 12
+                Cash[]
+                5.0 10.0 Point[x=4.0, y=2.0]
+                {a=1, b=2} 5 [2]
+                Some[value=Tuple2[_0=1.0, _1=5.0]] None[]
+                RED_PLUM [3, 2, 1]
+                IllegalArgumentException: an array of 3 elements is needed, not of 2
+                NullPointerException: a Payment is null""", run(build(market.resolve("market.rs"), "demo.market.MarketApp",
+                List.of(market.resolve("MarketApp.java")), boundary)));
+    }
+
+    /** Which methods a type gets, and what is said about those it does not get. */
+    @Test
+    void methodsOfPublicTypes() throws Exception {
+        var file = read("""
+                mod inner {
+                    pub struct Ball<> { pub x: i32 }
+                }
+                mod size { impl super::Ball { pub fn wide(&self) -> bool { true } #[cfg(windows)] pub fn left(&self) {} pub(crate) fn hidden(&self) {} } }
+                #[derive(Clone)] pub struct Ball { pub x: i32, pub y: Option<Box<Self>> }
+                pub struct Lone { pub x: i64 }
+                pub struct Shut { x: i64 }
+                struct Own { pub x: i64 }
+                impl Lone { pub fn new() -> Self { Lone { x: 1 } } pub fn x(&self) -> i64 { self.x } pub fn to_string(self) -> String { String::new() } }
+                impl Shut { pub fn new() -> Self { Shut { x: 1 } } }
+                impl Own { pub fn new() -> Self { Own { x: 1 } } }
+                impl Clone for Lone { fn clone(&self) -> Self { Lone { x: 1 } } }
+                impl Ball {
+                    const MOST: i32 = 3;
+                    pub fn kick(&mut self, others: &[f64]) -> Result<u8, String> { Ok(1) }
+                    pub fn lend(&mut self) -> &i32 { &self.x }
+                    pub fn each(&self, work: impl Fn(i32)) {}
+                    pub fn shared(self: std::rc::Rc<Self>) {}
+                    pub const fn none() -> Option<Self> { None }
+                }
+                pub fn ball() -> Ball { todo!() }
+                """);
+        assertEquals("ball ballKick ballNone ballWide loneNew loneX loneToString", file.functions.stream().map(RustFile.Function::javaName).collect(Collectors.joining(" ")));
+        var records = new java.util.LinkedHashMap<>(file.records(false));
+        records.putAll(file.records(true));
+        assertEquals(java.util.Set.of("Ball", "Lone"), records.keySet());
+        String ball = records.get("Ball"), lone = records.get("Lone");
+        assertTrue(ball.contains("public record Ball(int x, dev.rjc.rust.core.option.Option<Ball> y) {\n") && ball.contains("public boolean wide() {\n        return SomeFile.ballWide(this);")
+                && ball.contains("public dev.rjc.rust.primitive.Tuple2<Ball, Byte> kick(double[] others) {") && ball.contains("public static dev.rjc.rust.core.option.Option<Ball> none() {"), ball);
+        assertTrue(lone.contains("public static Lone of() {") && !lone.contains("long x() {") && !lone.contains("toString"), lone);
+        assertEquals("", file.missing("cannot find symbol: method kicked()"));
+        assertEquals("", file.missing("incompatible types: lend"));
+        assertTrue(file.missing("cannot find symbol: method lend()").contains("lend changes its Ball and returns a part of it, borrowed"), file.missing("cannot find symbol: method lend()"));
+        assertTrue(file.missing("cannot find symbol: method ballEach()").contains("has the type impl"), file.missing("cannot find symbol: method ballEach()"));
+        assertTrue(file.missing("cannot find symbol: method shared()").contains("takes self as another type"));
+        assertTrue(file.missing("cannot find symbol: class Shut").contains("the field x of Shut is not pub"));
+    }
+
+    /** The values of an enum hide types of the same names in their interface. */
+    @Test
+    void aValueWithTheNameOfItsType() throws Exception {
+        Path source = Files.writeString(directory.resolve("some_file.rs"), """
+                pub struct Circle { pub r: f32 }
+                pub enum Shape { Circle(Circle), String(String, #[allow(unused)] u8), Integer { some_id: Option<i32> }, None = 7 }
+                impl Shape { pub fn text(&self, circle: Circle) -> String { String::new() } }
+                pub fn f(x: Shape) {}
+                """);
+        String shape = RustFile.read(source, List.of(Files.writeString(directory.resolve("A.java"), "package a.b;\n"))).records(false).get("Shape");
+        for (String part : List.of("public sealed interface Shape {", "record Circle(a.b.Circle value) implements Shape {}", "record String(java.lang.String value0, byte value1) implements Shape {}",
+                "record Integer(dev.rjc.rust.core.option.Option<java.lang.Integer> someId) implements Shape {}", "record None() implements Shape {}",
+                "default java.lang.String text(a.b.Circle circle) {\n        return a.b.SomeFile.shapeText(this, circle);")) assertTrue(shape.contains(part), part + " in " + shape);
+    }
+
+    /** Native code has the records of numbers, and calls their methods by the names in the file's class. */
+    @Test
+    void nativeJavaCallsMethods() throws Exception {
+        Path rust = Files.writeString(directory.resolve("steps.rs"), """
+                pub struct Step { pub at: i64, pub by: i64 }
+                impl Step {
+                    pub fn new(by: i64) -> Self { Step { at: 0, by } }
+                    pub fn go(&mut self) { self.at += self.by; }
+                    pub fn far(&self) -> bool { self.at > 20 }
+                }
+                """);
+        Path source = Files.writeString(directory.resolve("Walk.java"), """
+                public final class Walk {
+                    public static long run(long by) {
+                        Step step = Steps.stepNew(by);
+                        while (!Steps.stepFar(step)) step = Steps.stepGo(step);
+                        return step.at();
+                    }
+                }
+                """);
+        Path app = Files.writeString(directory.resolve("App.java"), """
+                public final class App {
+                    public static void main(String[] args) { System.out.println(Walk.run(7) + " " + Step.of(4).go().go()); }
+                }
+                """);
+        assertEquals("21 Step[at=8, by=4]", run(build(source, "App", List.of(rust, app), NativeJarPackager.FFM)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {NativeJarPackager.FFM, NativeJarPackager.JNI})
     void aSourceOfSeveralFilesWithTextsAndEnums(String boundary) throws Exception {
         Path forest = EXAMPLE.resolveSibling("forest");
         assertEquals("""
@@ -204,10 +314,10 @@ class RustFileTest {
     @Test
     void theSameForJava8() throws Exception {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
-        Path forest = EXAMPLE.resolveSibling("forest");
+        Path market = EXAMPLE.resolveSibling("market");
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
-        Path jar = NativeJarPackager.build(forest.resolve("forest.rs"), directory.resolve("out"), System.getProperty("rjc.rustc", ""), List.of(host),
-                "demo.forest.ForestApp", false, List.of(), List.of(forest.resolve("ForestApp.java")), NativeJarPackager.JNI, 8);
+        Path jar = NativeJarPackager.build(market.resolve("market.rs"), directory.resolve("out"), System.getProperty("rjc.rustc", ""), List.of(host),
+                "demo.market.MarketApp", false, List.of(), List.of(market.resolve("MarketApp.java")), NativeJarPackager.JNI, 8);
         assertTrue(Files.isRegularFile(jar));
     }
 

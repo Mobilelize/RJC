@@ -396,16 +396,17 @@ public final class RustKernelEmitter {
                     files.getJavaFileObjectsFromPaths(sources));
             var units = new ArrayList<CompilationUnitTree>();
             task.parse().forEach(units::add);
-            requireValidJava(diagnostics);
+            requireValidJava(diagnostics, rustFiles.values());
             // javac inserts an implicit constructor during analysis. Retain the authored methods.
             var types = new ArrayList<ClassTree>();
             for (int index = 0; index < nativeUnits; index++) {
                 types.add(kernelType(units.get(index), packaged && index != 0, true));
             }
-            var methods = types.stream().map(type -> type.getMembers().stream()
+            // The methods of a record are Java's: kernelType wants @Jvm on them.
+            var methods = types.stream().map(type -> type.getKind() == Tree.Kind.RECORD ? List.<MethodTree>of() : type.getMembers().stream()
                     .filter(MethodTree.class::isInstance).map(MethodTree.class::cast).toList()).toList();
             task.analyze();
-            requireValidJava(diagnostics);
+            requireValidJava(diagnostics, rustFiles.values());
             var unit = units.getFirst();
             var trees = Trees.instance(task);
             for (int index = 0; index < nativeUnits; index++) {
@@ -790,13 +791,14 @@ public final class RustKernelEmitter {
             return type;
         }
         if (allowRecord && type.getKind() == Tree.Kind.RECORD && type.getMembers().stream()
-                .allMatch(member -> member instanceof VariableTree component
+                .allMatch(member -> member instanceof MethodTree method && method.getReturnType() != null && method.getModifiers().getAnnotations().stream()
+                        .anyMatch(annotation -> Set.of("Jvm", JVM).contains(annotation.getAnnotationType().toString())) || member instanceof VariableTree component
                         && !component.getModifiers().getFlags().contains(Modifier.STATIC)
                         && component.getModifiers().getAnnotations().isEmpty())) {
             return type;
         }
         throw new UnsupportedJava(unit.getSourceFile().getName()
-                + ": native kernels require a class without fields or initializers, or an enrolled record with only default members."
+                + ": native kernels require a class without fields or initializers, or an enrolled record with only default members and @Jvm methods."
                 + " A class with fields becomes a Rust struct when it implements dev.rjc.runtime.NativeObject");
     }
 
@@ -849,12 +851,13 @@ public final class RustKernelEmitter {
         return name.matches("[A-Za-z_][A-Za-z_0-9]*");
     }
 
-    private static void requireValidJava(DiagnosticCollector<JavaFileObject> diagnostics) {
+    private static void requireValidJava(DiagnosticCollector<JavaFileObject> diagnostics, java.util.Collection<RustFile> rustFiles) {
         for (var diagnostic : diagnostics.getDiagnostics()) {
             if (diagnostic.getKind() == Diagnostic.Kind.ERROR) {
                 String file = diagnostic.getSource() == null ? "<javac>" : diagnostic.getSource().getName();
-                throw new UnsupportedJava(file + ":" + diagnostic.getLineNumber()
-                        + ": " + diagnostic.getMessage(Locale.ROOT));
+                String message = diagnostic.getMessage(Locale.ROOT);
+                throw new UnsupportedJava(file + ":" + diagnostic.getLineNumber() + ": " + message
+                        + rustFiles.stream().map(rust -> rust.missing(message)).collect(java.util.stream.Collectors.joining()));
             }
         }
     }

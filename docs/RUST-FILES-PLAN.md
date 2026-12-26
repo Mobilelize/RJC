@@ -47,13 +47,18 @@ What the types are in Java:
 | `&[T]`, `&mut [T]`, `Vec<T>` of numbers | an array, or a slice such as `SliceF64` |
 | `pub struct S { pub x: f32 }` | `record S(float x)`; for `&[S]` and `&mut [S]` an `S[]`, or a `SharedView<S>` and `SharedArray<S>` without a copy |
 | `pub enum E { One, TwoTwo }` | `enum E { ONE, TWO_TWO }` |
+| `pub enum E { None, Card { limit: u32 } }` | `sealed interface E` with `record None()` and `record Card(int limit)` in it |
+| `impl S { pub fn new(..) -> S; pub fn total(&self) -> i32 }` | `S.of(..)`, `s.total()` |
+| `pub fn add(&mut self, ..)`, the same with a result `R` | `S add(..)`, `Tuple2<S, R>`: the changed value is a new one |
+| `(A, B)`, `HashMap`, `BTreeMap`, `HashSet`, `BTreeSet`, `[T; 3]`, `Box<T>` | `Tuple2<A, B>`, `Map`, `Set`, `T[]`, `T` |
 | `Vec<T>` of anything here, also in a struct | `T[]` |
 | `Option<T>`, `Result<T, E>` | `Option<T>`; `T`, and an `Err` is a `RustException` |
 
 Name only the root file of a source with several: `rjc run ForestApp.java forest.rs`. `pub use other::f;` in it gives Java a function of another file.
 For a large list that is passed often, a `SharedArray` is more than ten times as fast as an array.
 
-Examples: [structs](../examples/rust-file/demo/rustfile/shapes.rs), [several files, texts, enums](../examples/rust-file/demo/forest/forest.rs)
+Examples: [structs](../examples/rust-file/demo/rustfile/shapes.rs), [several files, texts, enums](../examples/rust-file/demo/forest/forest.rs),
+[methods, enums with fields, maps](../examples/rust-file/demo/market/market.rs)
 
 ## What exists already
 
@@ -78,10 +83,11 @@ Examples: [structs](../examples/rust-file/demo/rustfile/shapes.rs), [several fil
   Speed is level with MSVC (D-2026-12-26-03). Open: Windows on ARM.
 - **Size and consent: answered (D-2026-12-26-03).** 78 MB (rustc), 27 MB and 0.6 MB for Windows. RJC asks once; `--rustc` names a toolchain without a network.
 - **`unsafe`** in a user's Rust file is the user's own, as in any Rust program. RJC's proofs and `@Guarantee` cover it only as far as they read compiled code.
-- **Structs with methods** could become native objects, as `NativeObject` classes are now. After step 2.
+- **Types with private fields** could become native objects, as `NativeObject` classes are now. Records have the methods of the others.
 
 ## Next
 
 Done since: structs as records, unsigned numbers, `char`, and no build when nothing changed (D-2026-12-26-04).
 Also several files, enums and structs with texts and lists (D-2026-12-26-05).
-What a real source still needs: enums with fields, methods of structs, maps and tuples. Then crates (step 5).
+Also enums with fields, methods, tuples and maps (D-2026-12-26-06).
+What a real source still needs: types with private fields, as objects that Java holds and closes; type aliases. Then crates (step 5).

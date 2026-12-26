@@ -298,7 +298,7 @@ No `unsafe` to satisfy the borrow checker.
 | 2026-12-21 | S18: the VecDeque's gap to Rust | Explained; closed with `RJC_CODEGEN_UNITS=1` | LLVM's branch or conditional move for the wrap of the index. The default setting still takes 1.4 times as long as Rust. D-2026-12-21-03. |
 | 2026-12-21 | S18: `FastState`, a faster hasher for native maps | Done | 1.3 to 1.6 times as fast as SipHash; programs without it unchanged. D-2026-12-21-02. |
 | 2026-12-25 | S22: what makes Java faster, text | First part done | Search and building take half the time; building level with Java or faster. Short texts stay slower. D-2026-12-25-17. |
-| 2026-12-25 | Rust files beside Java files (owner) | Steps 1 to 4 done | [Plan](RUST-FILES-PLAN.md): Java, JVM and native, calls the public functions of `.rs` files; `rjc run`, no Rust to install (D-2026-12-25-18, -19, D-2026-12-26-01 to -05). Later without an installed Rust. |
+| 2026-12-25 | Rust files beside Java files (owner) | Steps 1 to 4 done | [Plan](RUST-FILES-PLAN.md): Java, JVM and native, calls the public functions of `.rs` files; `rjc run`, no Rust to install (D-2026-12-25-18, -19, D-2026-12-26-01 to -06). Later without an installed Rust. |
 | 2026-12-25 | C35: `throw` | Done | 16 unchecked exceptions with their messages; no `catch`. Not measured. D-2026-12-25-16. |
 | 2026-12-25 | C34: `switch`, statements and expressions | Done | No `throw` in native code, so no `default -> throw`. Not measured. D-2026-12-25-15. |
 | 2026-12-25 | C05: record patterns, == on library enums, arrays of library values | Done | `==` on other values stays refused: they have no identity. Found: native code has no `switch` (C34). D-2026-12-25-14. |

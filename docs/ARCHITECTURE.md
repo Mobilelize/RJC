@@ -333,6 +333,24 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-06 — Enums with fields, methods, tuples, maps of Rust files
+
+- **An enum with fields** is a sealed interface with a record for each value (`Payment.Card`); fields without names are `value`, or `value0`, `value1`. The records hide other
+  types of their names, so types are written with their package there; without a package such an enum is refused. A tuple struct is a record too.
+- **Methods:** a public function in an `impl` block of a type that Java has, in any module of the source, is a method of the Java type, and a static method of the file's class
+  (`basket.total()` is `Market.basketTotal(basket)`), which native Java code calls for structs of numbers. `new` is `of`. A type at the root needs no function that names it.
+- **`&mut self`:** Java's records do not change. The result is the changed value, or a `Tuple2` of it and what the method returns. After an `Err` the changes are lost.
+- **What Java cannot have of a type's methods is left out,** as sources that worked before have such methods. When javac then misses the name, the message says why.
+  A `pub fn` outside `impl` is refused as before. Left out in the Java type only: names that Java has there (`toString`, the accessor of a field).
+- **More types:** tuples of 2 to 4 (`Tuple2`), `HashMap`, `BTreeMap`, `HashSet`, `BTreeSet` (`java.util.Map`, `Set`, in Rust's order), `Box<T>`, `[T; 3]`. Names are followed through `use .. as`.
+  Keys with lists are refused: Java compares arrays by identity.
+- **Records in native sources** may have `@Jvm` methods now, for all users.
+- **Repaired:** a Rust function named `shared` had the name of a helper method in the generated class.
+- **Speed** ([values](../benchmarks/results/2026-12-26/rust-file-calls.txt), one run): method of a struct 14 ns, one that changes it 33, an enum with a field in 25, in and out 55, a tuple out 42,
+  a map of 1000 numbers 16 ns an entry in and 30 out.
+- **Checked:** `RustFileTest` (example `market` on both boundaries and packaged for Java 8, methods from native Java, which methods are found, names that hide others, more refusals).
+- **Limits:** a type with private fields has no Java form yet; no trait methods, generic types, type aliases, constants as array lengths; `&mut S` only as `self`; no `self: Rc<Self>`.
+
 ### D-2026-12-26-05 — Rust sources of several files, enums, structs with texts
 
 - **Several files:** a source with `mod other;`, `crate::` or `include_str!` is compiled as a crate of its own (`RustCrate`), so its paths mean what the user means.
@@ -348,7 +366,7 @@ equivalent enough to support performance claims.
 - **Speed** ([values](../benchmarks/results/2026-12-26/rust-file-calls.txt)): a call with a number 10 ns, with a struct of three `double` 12, in and out 16, an enum in and out 12, a struct
   with a text and a list 93, in and out 180. A small function in a crate of its own is inlined into native Java code as one in the same crate.
 - **Checked:** `RustFileTest` (example `forest` on both boundaries, packaged for Java 8, 11 more refusals), `RunCommandTest`, `RustBytesTest`.
-- **Limits:** no enum with fields, tuple, array `[T; N]`, `Box`, map, generic struct or `#[path]` for a type that Java has; private fields; `&mut` of a value with texts;
+- **Limits** (some lifted by D-2026-12-26-06): no generic struct or `#[path]` for a type that Java has; private fields; `&mut` of a value with texts;
   native Java code does not call a function with enums or such values; no crates from crates.io. rustc's list of files is that of the computer that builds, also for another target.
 
 ### D-2026-12-26-04 — Structs, unsigned numbers and `char` in Rust files; a program is built once
@@ -368,7 +386,7 @@ equivalent enough to support performance claims.
   Example with 3 files, second run: 3.3 s before, 0.5 s now; a lone Rust program 0.6 s and 0.3 s (Windows, one machine, one to three runs each).
 - **rustc's warnings** are off for a library with a Rust file: they were about generated code, and hid the user's error.
 - **Checked:** `RustFileTest` (both boundaries, a struct that Rust reorders, 14 more refusals), `RunCommandTest`.
-- **Limits:** no struct with an array, tuple, lifetime or private field; no `&mut S`; no methods of structs; native Java code does not take an `Option<S>`.
+- **Limits:** no struct with a lifetime or private field; no `&mut S`; native Java code does not take an `Option<S>`.
   Texts, lists, enums, several files and speed: D-2026-12-26-05.
 
 ### D-2026-12-26-03 — A Rust of RJC's own
