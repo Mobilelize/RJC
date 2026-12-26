@@ -55,7 +55,8 @@ final class JniBoundary {
     }
 
     /** The boundary's own functions are named __rjc_..., so that a method of the program can have any ordinary name. */
-    private static List<Export> exports(List<RustKernelEmitter.Binding> bindings) {
+    private static List<Export> exports(RustKernelEmitter.Translation translation) {
+        var bindings = translation.bindings();
         var exports = new ArrayList<Export>();
         exports.add(new Export("__rjc_abi", NativeSignature.ABI_VERSION_EXPORT, 0, false, "i64"));
         exports.add(new Export("__rjc_cpu", NativeSignature.CPU_LEVEL_EXPORT, 0, false, "i64"));
@@ -90,6 +91,8 @@ final class JniBoundary {
                 exports.add(new Export(close, NativeSignature.SCALAR.symbol(close), 1, false, "i64"));
             }
         }
+        if (!translation.api().entries.isEmpty()) exports.add(new Export("__rjc_api", "rjc_api", 2, false, "i64"));
+        if (!translation.api().imports().isEmpty()) exports.add(new Export("__rjc_import", "rjc_import", 2, false, "i64"));
         if (hasText(bindings)) {
             // rjc_text_take(dest, len) has the shape of a function with one writable u8 slice.
             exports.add(new Export(TEXT, "rjc_text_take", false, "i64",
@@ -118,8 +121,11 @@ final class JniBoundary {
     }
 
     /** The Rust source appended to the library: one JNI function per exported function. */
-    static String rust(String packageName, String binding, List<RustKernelEmitter.Binding> bindings) {
-        var exports = exports(bindings);
+    static String rust(RustKernelEmitter.Translation translation, String binding) {
+        var exports = exports(translation);
+        var bindings = translation.bindings();
+        String packageName = translation.packageName();
+        var callers = bindings.stream().filter(RustKernelEmitter.Binding::callsJava).map(RustKernelEmitter.Binding::name).collect(Collectors.toSet());
         var code = new StringBuilder("\n" + RustSources.text("jni_env"));
         if (exports.stream().anyMatch(Export::checked)) {
             code.append("\n" + RustSources.thrownClasses() + RustSources.text("jni_result"));
@@ -131,13 +137,14 @@ final class JniBoundary {
         for (var export : exports) {
             String name = owner + mangle("n_" + export.method());
             if (export.hasSlices()) {
-                code.append(sliceFunction(name, export));
+                code.append(sliceFunction(name, export, callers.contains(export.method())));
                 continue;
             }
             int arity = export.slices().size();
             // An exported function may take an int where the JNI function carries a long.
             String passed = IntStream.range(0, arity).mapToObj(index -> "a" + index + " as _").collect(Collectors.joining(", "));
             String call = "unsafe { " + export.symbol() + "(" + passed + ") }";
+            if (callers.contains(export.method())) call = CALLS_JAVA.formatted(call);
             code.append("\n// Safety: called by the JVM as the native method `n_").append(export.method())
                     .append("`, with the arguments its binding passes to the exported function.\n")
                     .append("#[no_mangle]\n#[allow(unused_variables, unused_unsafe)]\npub unsafe extern \"system\" fn ")
@@ -221,6 +228,10 @@ final class JniBoundary {
         return code.toString();
     }
 
+    /** The call of an export that may call Java: that code finds the environment, and an exception of it is thrown again here. */
+    private static final String CALLS_JAVA = "{\n        let before = __rjc_java_enter(env, class);\n        let result = %s;\n"
+            + "        if unsafe { __rjc_java_leave(env, before, result.status) } { return 0; }\n        result\n    }";
+
     /** A Rust expression for the text as a C string in the encoding JNI names use (modified UTF-8). */
     private static String bytes(String text) {
         var encoded = new java.io.ByteArrayOutputStream();
@@ -246,7 +257,7 @@ final class JniBoundary {
      * writable one is copied back, so that the arrays are held only while they are copied. The
      * second bit of lend asks for the times of the copying and of the call, which n___rjc_time gives.
      */
-    private static String sliceFunction(String name, Export export) {
+    private static String sliceFunction(String name, Export export, boolean callsJava) {
         var parameters = new StringBuilder();
         var prepare = new StringBuilder();
         var copyIn = new StringBuilder();
@@ -303,15 +314,16 @@ final class JniBoundary {
                 + "            if " + String.join(" || ", failed) + " {\n" + unpinned.replace("            if", "                if")
                         .replaceAll(", (true|false)\\); }", ", false); }")
                 + "                return 0;\n            }\n        }\n"
-                + "        let from = clock();\n        let result = " + export.symbol() + "(" + String.join(", ", passed) + ");\n        __rjc_jni_time(from, 1);\n"
+                + "        let from = clock();\n" + (callsJava ? "        let before = __rjc_java_enter(env, class);\n" : "") + "        let result = " + export.symbol() + "(" + String.join(", ", passed) + ");\n        __rjc_jni_time(from, 1);\n"
                 // Nothing of JNI is called while arrays are held: the fault becomes an exception after.
                 + "        if lend == 0 {\n" + copyOut + "        } else {\n" + unpinned + "        }\n"
+                + (callsJava ? "        if __rjc_java_leave(env, before, result.status) { return 0; }\n" : "")
                 + "        " + (export.checked() ? "__rjc_jni_result(env, result)" : "result") + "\n    }\n}\n";
     }
 
     /** The binding class: it loads the library and declares one `native` method per exported function. */
     static String bindings(RustKernelEmitter.Translation translation, String name) {
-        exports(translation.bindings());
+        exports(translation);
         var code = new StringBuilder();
         if (!translation.packageName().isEmpty()) code.append("package ").append(translation.packageName()).append(";\n");
         String runtime = dev.rjc.runtime.bridge.JniNative.class.getCanonicalName();
@@ -360,6 +372,11 @@ final class JniBoundary {
                 code.append("    return values;\n  }\n");
             }
         }
+        code.append(JavaMethodCalls.jni(translation.javaMethods()));
+        if (!translation.api().entries.isEmpty()) code.append("  private static native long n___rjc_api(long a0, long a1);\n");
+        if (!translation.api().imports().isEmpty()) code.append("  private static native long n___rjc_import(long a0, long a1);\n");
+        code.append(translation.api().binding(name, "n___rjc_api(index, 0L)",
+                "if (n___rjc_import(%1$s, %2$s) != %1$s) throw new java.lang.IllegalStateException(\"the RJC library has no import %1$s\")"));
         int meters = 0;
         for (var method : translation.bindings()) {
             if (method.signature() == NativeSignature.TWO_INTS) {
@@ -435,7 +452,13 @@ final class JniBoundary {
                 code.append("  private static native long n_").append(method.name()).append("(").append(String.join(", ", natives)).append(");\n")
                         .append("  static ").append(returned).append(" call_").append(method.name()).append("(")
                         .append(String.join(", ", declared)).append(") {\n").append(checks)
-                        .append("    long bits;\n    if (").append(String.join(" && ", lengths)).append(") bits = n_").append(method.name())
+                        .append("    long bits;\n");
+                if (method.callsJava()) {
+                    // Held arrays forbid every other call of JNI, so this one works on copies.
+                    code.append("    bits = n_").append(method.name()).append("(0L, ").append(String.join(", ", passed)).append(");\n    ").append(finish).append("\n  }\n");
+                    continue;
+                }
+                code.append("    if (").append(String.join(" && ", lengths)).append(") bits = n_").append(method.name())
                         .append("(1L, ").append(String.join(", ", passed)).append(");\n    else {\n      long elements = ")
                         .append(slices.keySet().stream().map(index -> "(long) arg" + index + ".length").collect(Collectors.joining(" + ")))
                         .append(";\n      boolean lend = ").append(meter).append(".lends(elements);\n      bits = n_").append(method.name())
@@ -469,7 +492,7 @@ final class JniBoundary {
             }
         }
         // The library registers n___rjc_time where any of its functions takes an array, also an int[] or the bytes of a result.
-        if (exports(translation.bindings()).stream().anyMatch(Export::hasSlices)) code.append("  private static native long n___rjc_time(long a0);\n");
+        if (exports(translation).stream().anyMatch(Export::hasSlices)) code.append("  private static native long n___rjc_time(long a0);\n");
         if (meters > 0) code.append(NativeJarPackager.meters(meters));
         return code.append("}\n").toString();
     }

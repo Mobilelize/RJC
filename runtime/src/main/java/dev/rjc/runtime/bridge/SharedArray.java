@@ -99,6 +99,8 @@ public abstract class SharedArray<T> implements Lendable {
     protected final ByteBuffer memory;
     private boolean closed;
     private boolean lent;
+    /** The thread whose running native call has the elements alone ({@link #lendAlone}); meanwhile there is no owner. */
+    private Thread alone;
 
     /** For the generated layout class of a record. */
     protected SharedArray(Class<T> type, int length, int elementBytes) {
@@ -843,6 +845,7 @@ public abstract class SharedArray<T> implements Lendable {
 
     private RuntimeException unusable() {
         if (readable) return new IllegalStateException("the shared view is closed");
+        if (alone != null) return new IllegalStateException("a native call that is still running uses this shared array");
         int parts = open;
         if (parts == VIEWED) return new IllegalStateException("the shared array is being read: its view is not closed");
         if (parts > 0) return new IllegalStateException("the shared array is split and " + parts + " of its parts are not closed");
@@ -881,6 +884,24 @@ public abstract class SharedArray<T> implements Lendable {
         if (array == null || Thread.currentThread() != array.owner) return;
         array.lent = false;
         Java8.keep(array);
+    }
+
+    /**
+     * {@link #lend} for a call that may run Java code. Native code has the only reference to the elements, so until
+     * {@link #returnedAlone} every use of the array is refused, also on this thread.
+     */
+    public static long lendAlone(SharedArray<?> array, Class<?> type, int elementBytes) {
+        long address = lend(array, type, elementBytes);
+        array.alone = array.owner;
+        array.owner = null;
+        return address;
+    }
+
+    /** Follows a {@link #lendAlone} that succeeded, on the same thread. */
+    public static void returnedAlone(SharedArray<?> array) {
+        array.owner = array.alone;
+        array.alone = null;
+        returned(array);
     }
 
     /** The elements as Java objects. */

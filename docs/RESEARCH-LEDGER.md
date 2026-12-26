@@ -3229,6 +3229,16 @@ overflow checks); LLVM reports "Cannot vectorize potentially faulting early exit
 `wrapping_add` and `copied().max()` are vector code. Standalone timings at 10,000 `i32`, x86-64-v3: 0.196 to 0.025 ns (`max`), 0.289 to 0.063
 (`filter`, `count`), 0.423 to 0.064 (`filter_map`, `count`). D-2026-12-24-01.
 
+## Calls from native code to Java (2026-12-26)
+
+Builds on "Java and native boundaries" (2026-12-06). Verified on Java 21 with `-Xcheck:jni`, no complaint: the entries of the JNI table that `java_call.rs` uses (13, 15, 17, 23, 113, 116,
+134, 171, 176, 200, 208). Verified on Windows, Java 22 and 26: StackShadowPages 8, StackYellowPages 3, StackRedPages 1. Not verified: the zones on Linux and macOS. Two native JARs built apart,
+on one class path, Java 26: native code of the first reached native code of the second through Java in 49 to 57 ns a call. D-2026-12-26-08.
+
+**javac keeps class-path JARs open when it only analyzes** (JDK 26, tried 2026-12-26). `JavacTask.parse` starts the search for plugins (`BasicJavacTask.initPlugins`,
+`JavacProcessingEnvironment.initProcessorLoader`), which asks the file manager for a class loader over the processor path, or the class path when there is none. After `parse` and `analyze` the JAR
+stayed open on Windows although the file manager was closed; after `call` it did not. With an empty processor path it is free. D-2026-12-26-09.
+
 ## Rust's parts for Windows without MSVC (2026-12-26)
 
 rust-lang/rust at `e408947b` (1.94.1). Verified: `src/bootstrap/src/core/build_steps/dist.rs` `make_win_dist` packs gcc, ld and static MinGW libraries for

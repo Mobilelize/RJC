@@ -122,9 +122,15 @@ class NativeJarPackagingTest {
                 "a native method takes primitives and slices of primitives");
         cases.put("private static long unused() { return System.nanoTime(); }", "is native by default");
         cases.put("public static int compute(int x) { return x; }", "overloaded kernel names");
-        // A native method cannot call into the JVM until bridges exist, and never when it is @NativeOnly.
-        cases.put("@Jvm static int managed(int x) { return Managed.add(x, 1); } public static int viaJvm(int x) { return managed(x); }",
-                "native code calls @Jvm method managed");
+        // A native method calls a @Jvm method that the generated binding can see, with primitives and Strings, and none when it is @NativeOnly.
+        cases.put("@Jvm private static int managed(int x) { return x; } public static int viaJvm(int x) { return managed(x); }", "it must not be private");
+        cases.put("@Jvm static Object made(int x) { return x; } public static int viaJvm(int x) { made(x); return x; }",
+                "native code and the @Jvm method Mixed.made exchange primitives and Strings, not java.lang.Object");
+        cases.put("@Jvm static int read(int[] x) { return x[0]; } public static int viaJvm(int x) { int[] own = new int[x]; return read(own); }",
+                "native code and the @Jvm method Mixed.read exchange primitives and Strings, not int[]");
+        cases.put("@Jvm static int many(int... x) { return x.length; } public static int viaJvm(int x) { return many(x, x); }", "without a variable number of arguments");
+        cases.put("@Jvm static int managed(int x) { return x; } private static int between(int x) { return managed(x); } "
+                + "@NativeOnly public static int only(int x) { return between(x); }", "@NativeOnly method only calls a @Jvm method, itself or through another method");
         cases.put("@Jvm @NativeOnly public static int both(int x) { return x; }", "@Jvm and @NativeOnly cannot both apply");
         // A Rust library function without a native form is an error in native code, never a JVM call.
         cases.put("public static int borrowed(String text) { return text.trim().length(); }",
@@ -173,9 +179,8 @@ class NativeJarPackagingTest {
         Path jvmClass = Files.writeString(dir.resolve("Helper.java"),
                 "package sample; @dev.rjc.runtime.Jvm class Helper { static int twice(int x) { return x * 2; } }");
         Files.writeString(entry, "package sample; class Mixed { public static int compute(int x) { return Helper.twice(x); } }");
-        var classLevel = assertThrows(IllegalArgumentException.class,
-                () -> RustKernelEmitter.translate(entry, true, List.of(jvmClass), List.of()));
-        assertTrue(classLevel.getMessage().contains("native code calls @Jvm method twice"), classLevel::getMessage);
+        assertEquals(List.of("twice"), RustKernelEmitter.translate(entry, true, List.of(jvmClass), List.of()).javaMethods().stream()
+                .map(JavaMethodCalls.Called::method).toList());
         Files.writeString(jvmClass, "package sample; class Helper { static int twice(int x) { return x * 2; } }");
         Path packageInfo = Files.writeString(dir.resolve("package-info.java"), "@dev.rjc.runtime.Jvm package sample;");
         var packageLevel = assertThrows(IllegalArgumentException.class,
@@ -794,9 +799,9 @@ class NativeJarPackagingTest {
         assertFalse(helperFacade.contains("return value / 2;"));
         assertEquals(List.of("run"), translation.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
         assertTrue(translation.rust().contains("__rjc_helper_1(__rjc_helper_0(arg0, arg1))"));
-        // One export for the entry, one for the ABI version and one for the processor level.
+        // One export for the entry, one for the ABI version, one for the processor level and one that tells other JARs where the entry is.
         assertTrue(translation.rust().contains("pub extern \"C\" fn rjc_cpu_level() -> i64"));
-        assertEquals(3, translation.rust().split("#\\[no_mangle\\]", -1).length - 1);
+        assertEquals(4, translation.rust().split("#\\[no_mangle\\]", -1).length - 1);
         assertTrue(translation.rust().contains("pub extern \"C\" fn rjc_abi_version() -> i64"));
         assertFalse(translation.rust().contains("__rjc_helper_2"));
     }

@@ -39,6 +39,7 @@ class NativeExecutionTest {
     private static final String PARTICLES = "Particles.java";
     /** Its source needs Java 21, so it has no plain classes for an older JVM: the output of the plain run here is expected there. */
     private static final String PATTERNS = "arrays/Patterns.java";
+    private static final String CALLS = "calls/Calls.java";
     private static final String CHUNK_SUMS = "records/ChunkSums.java";
 
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
@@ -157,6 +158,8 @@ class NativeExecutionTest {
                 new Example("arrays/Shelves.java", "demo.nativejar.arrays.ShelvesApp",
                         List.of(), List.of("arrays/ShelvesApp.java"), false),
                 new Example("values/Switches.java", "demo.nativejar.values.SwitchesApp", List.of(), List.of("values/SwitchesApp.java"), false),
+                new Example(CALLS, "demo.nativejar.calls.CallsApp",
+                        List.of("calls/Counter.java", "calls/Place.java"), List.of("calls/CallsApp.java", "calls/Game.java"), true),
                 new Example("values/Throws.java", "demo.nativejar.values.ThrowsApp", List.of(), List.of("values/ThrowsApp.java"), false),
                 new Example("values/Purse.java", "demo.nativejar.values.PurseApp", List.of(), List.of("values/PurseApp.java"), false),
                 new Example(PATTERNS, "demo.nativejar.arrays.PatternsApp",
@@ -308,6 +311,23 @@ class NativeExecutionTest {
                 assertFalse(later.contains("jni-library"), later);
                 assertEquals(expected.lines().toList(), later.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
             });
+            if (example.source().equals(CALLS)) {
+                // Java that native code calls cannot use what that native code works on, with either boundary.
+                for (String java : List.of(tool("java"), System.getProperty("rjc.java21"))) {
+                    checks.add(() -> {
+                        var lines = run(directory, 0, List.of(java, "-jar", jni.toString(), "misuse")).lines().toList();
+                        assertEquals(16, lines.size(), lines::toString);
+                        for (int kind = 1; kind <= 8; kind++) {
+                            assertEquals(kind + " java.lang.IllegalStateException: a native call that is still running uses this "
+                                    + (kind <= 3 ? "native object" : "shared array"), lines.get(2 * kind - 2));
+                            assertEquals("then true true", lines.get(2 * kind - 1));
+                        }
+                    });
+                }
+                // The JVM checks every use of JNI. Java 21 has no complaints of its own.
+                checks.add(() -> assertEquals(expected.lines().toList(),
+                        run(directory, 0, List.of(System.getProperty("rjc.java21"), "-Xcheck:jni", "-jar", jni.toString())).lines().toList()));
+            }
             if (example.source().equals("MixedBoundary.java")) {
                 // A JAR for the foreign-function boundary alone, as the default build makes it.
                 Path ffm = NativeJarPackager.build(source, directory.resolve("packaged-ffm-only"), System.getProperty("rjc.rustc", ""),

@@ -23,6 +23,7 @@ public final class RunCommand {
               App.java            runs on the JVM; the one with a main method is the program
               physics.rs          Rust: Java calls its public functions as Physics.name(...)
               --native Fast.java  a Java class that RJC compiles to native code; of several, JVM code calls the first
+              physics.jar         a JAR that the program uses; native code calls the native methods of another RJC JAR directly
               --main demo.App     the class to run, when several have a main method
               --rustc path        the Rust compiler; otherwise rustup's stable one, or that of rjc install-rust
               --own-rust          that of rjc install-rust, also where rustup has one
@@ -71,6 +72,7 @@ public final class RunCommand {
     public static int run(List<String> arguments, PrintStream out, PrintStream err) {
         var jvm = new ArrayList<Path>();
         var natives = new ArrayList<Path>();
+        var jars = new ArrayList<Path>();
         var program = new ArrayList<String>();
         String main = "", rustc = "";
         boolean fresh = false;
@@ -95,11 +97,13 @@ public final class RunCommand {
                 natives.add(Path.of(argument));
             } else if (argument.endsWith(".java")) {
                 jvm.add(Path.of(argument));
+            } else if (argument.endsWith(".jar")) {
+                jars.add(Path.of(argument).toAbsolutePath());
             } else {
-                return usage(err, argument + " is no .java or .rs file. Arguments of the program stand after --");
+                return usage(err, argument + " is no .java, .rs or .jar file. Arguments of the program stand after --");
             }
         }
-        for (var files : List.of(jvm, natives)) {
+        for (var files : List.of(jvm, natives, jars)) {
             for (Path file : files) if (!Files.isRegularFile(file)) return usage(err, "there is no file " + file);
         }
         if (natives.isEmpty()) return usage(err, jvm.isEmpty() ? "no files" : "no native code: name a .rs file, or put --native before a .java file");
@@ -113,9 +117,16 @@ public final class RunCommand {
                 command = new ArrayList<>(List.of(program(natives.getFirst(), rustc(rustc), work, fresh).toString()));
             } else {
                 if (main.isEmpty()) main = mainClass(jvm);
-                Path jar = build(natives, jvm, main, rustc(rustc), work, fresh);
+                Path jar = build(natives, jvm, jars, main, rustc(rustc), work, fresh);
                 command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                        "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString()));
+                        "--enable-native-access=ALL-UNNAMED"));
+                if (jars.isEmpty()) {
+                    command.addAll(List.of("-jar", jar.toString()));
+                } else {
+                    var path = new StringBuilder(jar.toString());
+                    for (Path other : jars) path.append(java.io.File.pathSeparator).append(other);
+                    command.addAll(List.of("-cp", path.toString(), main));
+                }
             }
             command.addAll(program);
             return new ProcessBuilder(command).inheritIO().start().waitFor();
@@ -130,11 +141,12 @@ public final class RunCommand {
         }
     }
 
-    private static Path build(List<Path> natives, List<Path> jvm, String main, String rustc, Path work, boolean fresh) throws IOException, InterruptedException {
+    private static Path build(List<Path> natives, List<Path> jvm, List<Path> jars, String main, String rustc, Path work, boolean fresh) throws IOException, InterruptedException {
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"))
                 .orElseThrow(() -> new IllegalArgumentException("RJC has no native target for this processor and system"));
         var sources = new ArrayList<>(natives);
         sources.addAll(jvm);
+        sources.addAll(jars);
         sources.addAll(RustKernelEmitter.packagePolicies(natives));
         // The order of the files is part of the key: the first native one is the class that JVM code calls.
         var kept = KeptPrograms.of(RustInstall.home(), sources, List.of("jar", Integer.toString(natives.size()), main, rustc, said(List.of(rustc, "-Vv")),
@@ -146,7 +158,7 @@ public final class RunCommand {
         System.setOut(new PrintStream(new ByteArrayOutputStream(), false, StandardCharsets.UTF_8));
         try {
             Path jar = NativeJarPackager.build(natives.getFirst(), work, rustc, List.of(host), main, false,
-                    natives.subList(1, natives.size()), jvm);
+                    natives.subList(1, natives.size()), jvm, NativeJarPackager.FFM, JniBoundary.RELEASE, ScopeConfig.standard(), null, NativeJarPackager.Profile.NONE, jars);
             var inputs = new ArrayList<Path>();
             for (Path file : natives) {
                 if (!RustFile.is(file)) continue;

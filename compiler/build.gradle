@@ -47,6 +47,9 @@ tasks.register('packageNativeJar', JavaExec) {
         if (javaSources) args javaSources.split(',').collect { rootProject.file(it.trim()).absolutePath }
         def nativeHelpers = providers.gradleProperty('rjcNativeHelpers').getOrElse('')
         if (nativeHelpers) args nativeHelpers.split(',').collect { '--native-helper=' + rootProject.file(it.trim()).absolutePath }
+        // Other JARs that the sources use; native code calls the native methods of an RJC JAR among them directly.
+        def otherJars = providers.gradleProperty('rjcJars').getOrElse('')
+        if (otherJars) args otherJars.split(',').collect { '--jar=' + rootProject.file(it.trim()).absolutePath }
         def config = providers.gradleProperty('rjcConfig')
         if (config.present) args '--config=' + rootProject.file(config.get()).absolutePath
         // ffm: Java 22 and later (default). jni: Java 21. both: one JAR, jni on Java 21 and ffm on Java 22 and later.
@@ -95,7 +98,7 @@ tasks.named('test') {
     // Test classes run side by side, and so do the methods of the classes marked @Execution(CONCURRENT):
     // most of their time is spent in rustc and in JVMs they start. -PrjcTestThreads=1 runs one at a time.
     def threads = providers.gradleProperty('rjcTestThreads')
-            .getOrElse(Math.max(1, Math.min(6, Runtime.runtime.availableProcessors().intdiv(2))).toString())
+            .getOrElse(Math.max(1, Math.min(8, Runtime.runtime.availableProcessors().intdiv(2))).toString())
     systemProperty 'junit.jupiter.execution.parallel.enabled', threads != '1'
     systemProperty 'junit.jupiter.execution.parallel.mode.default', 'same_thread'
     systemProperty 'junit.jupiter.testclass.order.default', 'org.junit.jupiter.api.ClassOrderer$OrderAnnotation'

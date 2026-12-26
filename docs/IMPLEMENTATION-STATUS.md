@@ -4,6 +4,13 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Native code calls Java (2026-12-26)
+
+Native code of one RJC JAR calls public native methods of another directly, 1.1 ns a call: primitives, Strings, slices and shared arrays of primitives. Another version of that JAR is an error when the
+class is loaded. Example `pair/`. The limits are in D-2026-12-26-09.
+
+Native Java code calls static `@Jvm` methods of the same build with primitives and Strings; exceptions pass through unchanged. Java 8 to 26. Example `calls/Calls`. The limits are in D-2026-12-26-08.
+
 ### Rust files (2026-12-25)
 
 A `.rs` file can be the native source of a build: Java calls its public functions. D-2026-12-25-18. Native Java code calls them directly; panic messages, `Result` and `Option` arrive in Java. D-2026-12-25-19. `rjc run App.java physics.rs` builds and runs in one step. D-2026-12-26-01. Windows libraries can be built without Microsoft's linker. D-2026-12-26-02. `rjc install-rust` fetches a Rust for RJC alone. D-2026-12-26-03. Structs, unsigned numbers and `char` cross, and an unchanged program is not built again. D-2026-12-26-04. A source may have several files, enums, and structs with texts and lists. D-2026-12-26-05. Enums with fields, methods, tuples and maps: D-2026-12-26-06. Types with private fields as Java objects, aliases: D-2026-12-26-07; example `examples/rust-file`.

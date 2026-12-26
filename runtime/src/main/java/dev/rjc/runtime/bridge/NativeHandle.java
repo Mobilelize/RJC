@@ -8,7 +8,8 @@ import java.util.function.LongConsumer;
  * the function that frees it. Generated code asks for the address before every call.
  */
 public final class NativeHandle {
-    private final Thread owner = Thread.currentThread();
+    /** Null while a native call that may run Java code uses the value: that code must not use or free it. */
+    private Thread owner = Thread.currentThread();
     private final State state;
     private final NativeCleaner.Registration cleanable;
     private int calls;
@@ -54,12 +55,27 @@ public final class NativeHandle {
 
     /** The address for one call, which ends with {@link #done()}. Rust requires that nothing else uses the value during it. */
     public long use() {
-        if (Thread.currentThread() != owner) {
-            throw Java8.wrongThread("a native object is used only by the thread that created it");
-        }
+        if (Thread.currentThread() != owner) throw refused("a native object is used only by the thread that created it");
         long address = state.address;
         if (address == 0) throw new IllegalStateException("the native object is closed");
         return address;
+    }
+
+    private RuntimeException refused(String otherThread) {
+        return owner == null ? new IllegalStateException("a native call that is still running uses this native object") : Java8.wrongThread(otherThread);
+    }
+
+    /** {@link #use()} for a call that may run Java code. Until {@link #doneAlone()} every other use of the object is refused. */
+    public long useAlone() {
+        long address = use();
+        owner = null;
+        return address;
+    }
+
+    /** Ends {@link #useAlone()}, on the same thread. */
+    public void doneAlone() {
+        owner = Thread.currentThread();
+        done();
     }
 
     /**
@@ -80,9 +96,7 @@ public final class NativeHandle {
 
     /** Frees the value. A second call does nothing. */
     public void close() {
-        if (Thread.currentThread() != owner) {
-            throw Java8.wrongThread("a native object is closed by the thread that created it");
-        }
+        if (Thread.currentThread() != owner) throw refused("a native object is closed by the thread that created it");
         cleanable.clean();
     }
 }

@@ -40,7 +40,7 @@ public final class NativeJarPackager {
             System.exit(2);
         }
         if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--remarks=report.txt] [--profile-generate=dir|--profile-use=file.profdata] [jvm-source.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--jar=other.jar] [--remarks=report.txt] [--profile-generate=dir|--profile-use=file.profdata] [jvm-source.java...]");
             System.exit(2);
         }
         try {
@@ -50,6 +50,7 @@ public final class NativeJarPackager {
                     : Arrays.stream(args[4].split(",", -1)).map(String::strip).map(NativeTarget::parse).distinct().toList();
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
+            var jars = new ArrayList<Path>();
             Path remarks = null;
             Path profileGenerate = null;
             Path profileUse = null;
@@ -58,6 +59,10 @@ public final class NativeJarPackager {
             int release = JniBoundary.RELEASE;
             for (int index = 7; index < args.length; index++) {
                 String arg = args[index];
+                if (arg.startsWith("--jar=")) {
+                    jars.add(Path.of(arg.substring("--jar=".length())));
+                    continue;
+                }
                 if (arg.startsWith("--java-release=")) {
                     release = Integer.parseInt(arg.substring("--java-release=".length()));
                     continue;
@@ -92,7 +97,7 @@ public final class NativeJarPackager {
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
                     targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release, config, remarks,
-                    Profile.of(profileGenerate, profileUse));
+                    Profile.of(profileGenerate, profileUse), jars);
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -184,6 +189,14 @@ public final class NativeJarPackager {
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
                       ScopeConfig config, Path remarks, Profile profile) throws IOException, InterruptedException {
+        return build(source, output, rustc, targets, main, installRust, helpers, additional, boundary, release, config, remarks, profile, List.of());
+    }
+
+    /** jars: other JARs that the sources use. Native code calls the native methods of a native JAR among them directly (NativeApi). */
+    static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release,
+                      ScopeConfig config, Path remarks, Profile profile, List<Path> jars) throws IOException, InterruptedException {
+        for (Path jar : jars) if (!Files.isRegularFile(jar)) throw new IllegalArgumentException("there is no JAR " + jar);
         if (!boundary.equals(FFM) && !JniBoundary.RELEASES.contains(release)) {
             throw new IllegalArgumentException("unsupported Java release " + release + " for the JNI boundary: use one of "
                     + JniBoundary.RELEASES);
@@ -242,7 +255,7 @@ public final class NativeJarPackager {
             helpers = nativeSources;
             additional = java.util.stream.Stream.concat(additional.stream().filter(input -> !RustFile.is(input)), plain.stream()).toList();
         }
-        var translation = RustKernelEmitter.translate(source, true, helpers, additional, files);
+        var translation = RustKernelEmitter.translate(source, true, helpers, additional, files, jars);
         String binding = "__RjcNative_" + translation.className();
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {
@@ -251,7 +264,7 @@ public final class NativeJarPackager {
         Path root = Files.createDirectories(output.toAbsolutePath());
         Path work = Files.createTempDirectory(root, "work-");
         System.out.println("RJC generated build files: " + work);
-        String whole = translation.rust() + (jni ? JniBoundary.rust(translation.packageName(), binding, translation.bindings()) : "") + SmallBlocks.USE;
+        String whole = translation.rust() + (jni ? JniBoundary.rust(translation, binding) : "") + SmallBlocks.USE;
         Path rust = Files.writeString(work.resolve("kernels.rs"), inModules(whole));
         if (rustc.isBlank()) {
             rustc = compiler != null ? compiler : stable(work, installRust);
@@ -382,7 +395,16 @@ public final class NativeJarPackager {
             application.add(Files.writeString(layouts.resolve(layout.className() + ".java"), layout.java()));
         }
         application.addAll(additional);
-        compileJava(primary, helper, application, classes, support, jni ? Math.max(release, JniBoundary.COMPILED_RELEASE) : FFM_RELEASE);
+        if (!translation.api().entries.isEmpty()) {
+            application.add(Files.writeString(generated.resolve(translation.className() + dev.rjc.runtime.bridge.NativeImports.SUFFIX + ".java"),
+                    translation.api().source(translation.packageName(), translation.className(), binding)));
+            String type = (translation.packageName().isEmpty() ? "" : translation.packageName() + ".") + translation.className();
+            Path list = classes.resolve(dev.rjc.runtime.bridge.NativeImports.LIST + type);
+            Files.createDirectories(list.getParent());
+            Files.writeString(list, String.join("\n", translation.api().lines(type)) + "\n");
+        }
+        var path = jars.toArray(Path[]::new);
+        compileJava(primary, helper, application, classes, support, jni ? Math.max(release, JniBoundary.COMPILED_RELEASE) : FFM_RELEASE, path);
         Path versioned = null;
         Path versionedSupport = null;
         if (both) {
@@ -392,7 +414,9 @@ public final class NativeJarPackager {
             versionedSupport = stagedRuntime(false);
             Path ffmBinding = Files.writeString(Files.createDirectory(generated.resolve("ffm")).resolve(binding + ".java"),
                     bindings(translation, binding, check.criticalExports()));
-            compileJava(List.of(ffmBinding), versioned, versionedSupport, FFM_RELEASE);
+            // Native code calls methods of the classes that were just compiled.
+            compileJava(List.of(ffmBinding), versioned, versionedSupport, FFM_RELEASE,
+                    java.util.stream.Stream.concat(java.util.stream.Stream.of(classes), jars.stream()).toArray(Path[]::new));
             String bindingClass = (translation.packageName().isEmpty() ? "" : translation.packageName().replace('.', '/') + "/")
                     + binding + ".class";
             var jniCalls = callMethods(classes.resolve(bindingClass));
@@ -465,6 +489,10 @@ public final class NativeJarPackager {
         for (var method : bindings) {
             String call = binding + ".call_" + method.name() + "(";
             String passed = String.join(", ", method.arguments());
+            if (method.callsJava() && !method.role().equals("new")) {
+                edits.add(new Edit(method.insertionOffset() - 1, method.bodyEnd(), alone(method, call)));
+                continue;
+            }
             edits.add(new Edit(method.insertionOffset() - 1, method.bodyEnd(), switch (method.role()) {
                 // Only the object holds the handle: when both are unreachable and not closed, the Rust value is freed.
                 case "new" -> "{ this.__rjc = dev.rjc.runtime.bridge.NativeHandle.open(" + call + passed + "), "
@@ -493,6 +521,49 @@ public final class NativeJarPackager {
             source.replace(edit.start(), edit.end(), edit.text() + "\n".repeat((int) lines));
         }
         return source.toString();
+    }
+
+    /**
+     * The body of a method that may run Java code: that code can hold the same shared arrays and native objects, so the call has them
+     * alone. Each is taken in a statement of its own and given back only if that succeeded: a call inside this one that is
+     * refused must not end the loan of this one.
+     */
+    private static String alone(RustKernelEmitter.Binding method, String call) {
+        var arguments = new ArrayList<>(method.arguments());
+        if (method.role().equals("method")) arguments.addFirst("__rjc.use()");
+        var before = new StringBuilder();
+        var after = new StringBuilder();
+        for (int index = 0; index < arguments.size(); index++) {
+            String argument = arguments.get(index);
+            String taken;
+            String back;
+            if (argument.endsWith("__rjc.use()")) {
+                String handle = argument.substring(0, argument.length() - "use()".length());
+                taken = handle + "useAlone()";
+                back = handle + "doneAlone()";
+            } else if (argument.startsWith(LEND) || argument.startsWith(LEND_COLUMNS)) {
+                taken = argument.replaceFirst("lend\\(", "lendAlone(");
+                back = argument.substring(0, argument.indexOf(',')).replaceFirst("lend\\(", "returnedAlone(") + ")";
+            } else if (argument.startsWith(READ)) {
+                // Any number of calls may read a view, and its close waits for none of them: it fails.
+                taken = argument;
+                back = argument.substring(0, argument.indexOf(',')).replaceFirst("lend\\(", "returned(") + ")";
+            } else {
+                continue;
+            }
+            before.append("long __rjc_alone").append(index).append(" = ").append(taken).append("; try { ");
+            after.insert(0, " } finally { " + back + "; }");
+            arguments.set(index, "__rjc_alone" + index);
+        }
+        boolean returns = method.scalar() == null || method.scalar().result() instanceof Primitive || RustRegionSource.handedResult(method.scalar());
+        String invoke = call + String.join(", ", arguments) + ")";
+        if (method.record() == null) return "{ " + before + (returns ? "return " : "") + invoke + ";" + after + " }";
+        return switch (method.slots()) {
+            case RustKernelEmitter.Binding.PACKED -> "{ " + before + "long __rjc_bits = " + invoke + "; return " + method.record() + ";" + after + " }";
+            case RustKernelEmitter.Binding.ENCODED -> "{ " + before + "byte[] __rjc_bytes = " + invoke + "; " + method.record() + after + " }";
+            default -> "{ dev.rjc.runtime.bridge.NativeResult __rjc_out = dev.rjc.runtime.bridge.NativeResult.take(" + method.slots() + "); try { "
+                    + before + invoke + "; return " + method.record() + ";" + after + " } finally { __rjc_out.back(); } }";
+        };
     }
 
     /** Starts the argument that lends a shared array to a native call; its name follows. */
@@ -540,6 +611,8 @@ public final class NativeJarPackager {
         if (translation.bindings().stream().anyMatch(method -> method.scalar() != null && RustRegionSource.handedResult(method.scalar()))) {
             code.append(FFM_TEXT).append(FFM_ARRAYS);
         }
+        code.append(JavaMethodCalls.pointers(translation.javaMethods()));
+        code.append(translation.api().binding(name, runtime + ".api(LIB, index)", runtime + ".give(LIB, %s, %s)"));
         int meters = 0;
         for (var method : translation.bindings()) {
             boolean scalar = method.signature() == NativeSignature.SCALAR || method.signature() == NativeSignature.CHECKED_SCALAR;
@@ -646,7 +719,7 @@ public final class NativeJarPackager {
                         : "    try {\n      long bits = (long) " + invoke + ";\n")
                 .append("      ").append(result).append("\n")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
-                .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC object downcall failed\", failure); }\n")
+                .append("    catch (java.lang.Throwable failure) { throw dev.rjc.runtime.bridge.JavaCalls.unchecked(failure); }\n")
                 .append("  }\n");
         if (!constructor) return;
         String close = name.substring(0, name.length() - 3) + "close";
@@ -656,7 +729,7 @@ public final class NativeJarPackager {
                 .append("  static void call_").append(close).append("(long handle) {\n")
                 .append("    try { long freed = (long) handle_").append(close).append(".invokeExact(handle); }\n")
                 .append("    catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
-                .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC object downcall failed\", failure); }\n")
+                .append("    catch (java.lang.Throwable failure) { throw dev.rjc.runtime.bridge.JavaCalls.unchecked(failure); }\n")
                 .append("  }\n");
     }
 
@@ -679,7 +752,7 @@ public final class NativeJarPackager {
         String name = method.name();
         String support = dev.rjc.runtime.bridge.NativeSlices.class.getCanonicalName();
         String signature = NativeSignature.class.getCanonicalName() + "." + method.signature().name();
-        for (String kind : List.of("handle", "borrow")) {
+        for (String kind : method.callsJava() ? List.of("handle") : List.of("handle", "borrow")) {
             code.append("  private static final java.lang.invoke.MethodHandle ").append(kind).append('_').append(name)
                     .append(" = ").append(runtime).append(".bindSlices(LIB, ").append(signature).append(", \"").append(name)
                     .append("\", \"").append(shape).append("\", ").append(kind.equals("borrow")).append(");\n");
@@ -715,7 +788,11 @@ public final class NativeJarPackager {
                     .append(".data).asSlice((long) arg").append(index).append(".offset * ").append(slice.getValue().bytes())
                     .append(", (long) arg").append(index).append(".length * ").append(slice.getValue().bytes()).append(");\n");
         }
-        code.append("    boolean few = ").append(slices.keySet().stream()
+        if (method.callsJava()) {
+            // Java code runs during the call, so the JVM cannot lend it memory of its heap: a safepoint would have to wait for it.
+            code.append("    boolean few = true;\n    long elements = 0, copying = 0;\n    try {\n      long bits;\n      {\n        try (var scratch = ").append(support).append(".scratch(16L")
+                    .append(slices.keySet().stream().map(index -> " + heap" + index + ".byteSize() + 8").collect(Collectors.joining())).append(")) {\n");
+        } else code.append("    boolean few = ").append(slices.keySet().stream()
                         .map(index -> support + ".borrows(arg" + index + ".length)").collect(Collectors.joining(" && "))).append(";\n")
                 .append("    long elements = ").append(slices.keySet().stream().map(index -> "(long) arg" + index + ".length").collect(Collectors.joining(" + ")))
                 .append(";\n    boolean borrow = few || METERS[").append(meter).append("].lends(elements);\n");
@@ -723,7 +800,7 @@ public final class NativeJarPackager {
         String took = " if (!few) METERS[" + meter + "].took(elements, java.lang.System.nanoTime() - started);";
         // A lent call needs native memory only for a checked result; a copied call for the copies too.
         String lent = started + "bits = " + sliceInvoke("borrow_" + name, "heap", parameters, slices, checked, runtime) + ";" + took;
-        code.append("    try {\n      long bits;\n      if (borrow) {\n        ")
+        if (!method.callsJava()) code.append("    try {\n      long bits;\n      if (borrow) {\n        ")
                 .append(checked ? "try (var scratch = " + support + ".scratch(16L)) { " + lent + " }" : lent)
                 .append("\n      } else {\n        try (var scratch = ").append(support).append(".scratch(16L")
                 .append(slices.keySet().stream().map(index -> " + heap" + index + ".byteSize() + 8").collect(Collectors.joining()))
@@ -746,7 +823,7 @@ public final class NativeJarPackager {
         }
         code.append("        }\n      }\n      ").append(text || result != null ? "return " + resultFromBits(method.scalar()) + ";" : "").append("\n")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
-                .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC slice downcall failed\", failure); }\n")
+                .append("    catch (java.lang.Throwable failure) { throw dev.rjc.runtime.bridge.JavaCalls.unchecked(failure); }\n")
                 .append("  }\n");
     }
 
@@ -799,7 +876,7 @@ public final class NativeJarPackager {
         boolean returns = method.scalar().result() instanceof Primitive || RustRegionSource.handedResult(method.scalar());
         code.append(returns ? "      return " + resultFromBits(method.scalar()) + ";\n" : "")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
-                .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC scalar downcall failed\", failure); }\n")
+                .append("    catch (java.lang.Throwable failure) { throw dev.rjc.runtime.bridge.JavaCalls.unchecked(failure); }\n")
                 .append("  }\n");
     }
 
@@ -915,7 +992,7 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.bridge.SharedArray.class, dev.rjc.runtime.bridge.SharedView.class, dev.rjc.runtime.bridge.SharedColumns.class, dev.rjc.runtime.bridge.SharedColumnsView.class,
                 dev.rjc.runtime.bridge.Lendable.class, dev.rjc.runtime.task.Tasks.class, dev.rjc.runtime.task.Task.class,
                 dev.rjc.runtime.task.Views.class, dev.rjc.runtime.task.Later.class, dev.rjc.runtime.task.Awaitable.class, dev.rjc.runtime.task.Report.class, dev.rjc.runtime.task.Totals.class, dev.rjc.runtime.bridge.SharedStoreView.class,
-                dev.rjc.runtime.bridge.SharedStore.class, dev.rjc.runtime.bridge.ChunkResults.class, dev.rjc.runtime.bridge.Selection.class, dev.rjc.runtime.bridge.Groups.class, dev.rjc.runtime.bridge.SharedIds.class, dev.rjc.runtime.bridge.Id.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class, dev.rjc.runtime.Columnar.class, dev.rjc.runtime.SameLength.class,
+                dev.rjc.runtime.bridge.SharedStore.class, dev.rjc.runtime.bridge.ChunkResults.class, dev.rjc.runtime.bridge.Selection.class, dev.rjc.runtime.bridge.Groups.class, dev.rjc.runtime.bridge.SharedIds.class, dev.rjc.runtime.bridge.Id.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.bridge.NativeImports.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class, dev.rjc.runtime.Columnar.class, dev.rjc.runtime.SameLength.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
                 dev.rjc.runtime.Place.class, dev.rjc.rust.RustException.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,
@@ -925,7 +1002,7 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.support.process.ChildEnd.class, dev.rjc.runtime.support.process.Launch.class, dev.rjc.runtime.support.process.Shown.class,
                 dev.rjc.runtime.support.process.StreamSource.class, dev.rjc.runtime.support.process.Variables.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.bridge.JniNative.class)
-                : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.bridge.NativeSlices.class, dev.rjc.runtime.bridge.Thrown.class));
+                : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.bridge.NativeSlices.class, dev.rjc.runtime.bridge.JavaCalls.class, dev.rjc.runtime.bridge.Thrown.class));
         for (Class<?> helper : helpers) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));
@@ -1092,20 +1169,21 @@ public final class NativeJarPackager {
         return calls;
     }
 
-    private static void compileJava(Path primary, Path helper, List<Path> additional, Path classes, Path support, int release)
+    private static void compileJava(Path primary, Path helper, List<Path> additional, Path classes, Path support, int release, Path... jars)
             throws IOException {
         var sources = new ArrayList<>(List.of(primary, helper));
         sources.addAll(additional);
-        compileJava(sources, classes, support, release);
+        compileJava(sources, classes, support, release, jars);
     }
 
-    private static void compileJava(List<Path> sources, Path classes, Path support, int release) throws IOException {
+    private static void compileJava(List<Path> sources, Path classes, Path support, int release, Path... more) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         try (var files = compiler.getStandardFileManager(null, null, java.nio.charset.StandardCharsets.UTF_8)) {
             // Concatenation without a bootstrap method of Java 9, so that the classes can be rewritten for Java 8.
             var options = List.of("--release", Integer.toString(release), "-proc:none", "-XDstringConcat=inline",
-                    "-classpath", support.toString(), "-sourcepath", "", "-d", classes.toString());
+                    "-classpath", java.util.stream.Stream.concat(java.util.stream.Stream.of(support), java.util.Arrays.stream(more)).map(Path::toString)
+                            .collect(Collectors.joining(java.io.File.pathSeparator)), "-sourcepath", "", "-d", classes.toString());
             if (!compiler.getTask(null, files, null, options, null, files.getJavaFileObjectsFromPaths(sources)).call()) {
                 throw new IllegalArgumentException("javac rejected generated bindings or application sources");
             }

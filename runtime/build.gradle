@@ -7,6 +7,7 @@ plugins {
 def ffmSources = [
     'dev/rjc/runtime/bridge/NativeIntKernel.java',
     'dev/rjc/runtime/bridge/NativeSignature.java',
+    'dev/rjc/runtime/bridge/JavaCalls.java',
     'dev/rjc/runtime/bridge/NativeSlices.java',
     'dev/rjc/runtime/bridge/PackagedNative.java',
     'dev/rjc/runtime/RjcBuffer.java',

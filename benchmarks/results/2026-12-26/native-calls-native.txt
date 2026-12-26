@@ -1,0 +1,9 @@
+Calls from the native code of one JAR into that of another: benchmarks/current/demo/bench/pair, two JARs packaged apart for both boundaries (PairBench)
+Windows 11, rustc 1.94.1, best of 7 measurements of at least 40 ms, one run on each Java. Java 26 uses function pointers (FFM), the others JNI.
+
+                                Java 26   Java 21   Java 8
+direct, a long in and out           1.1       1.1      1.1 ns
+the same through a @Jvm method     25.5      92.1    115.4 ns
+direct, a slice of 16 ints          8.9       9.3      9.8 ns   (the callee adds them up)
+direct, a text of 20 in and out    34.6      32.9     41.2 ns
+the same through a @Jvm method    145.0     330.6    471.8 ns

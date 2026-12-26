@@ -36,17 +36,58 @@ For each such method, decided at startup:
 |---|---|
 | Shared arrays, storage by id | There (SHARED-STORAGE-PLAN.md) |
 | Native objects that Java holds | There for RJC's classes, and for types of Rust files (D-2026-12-26-07) |
-| Native code that calls Java | Missing: only calls from Java to native code exist (JAVA-NATIVE-INTEROP.md, "Java callbacks") |
+| Native code that calls Java | There for static `@Jvm` methods with primitives and Strings (D-2026-12-26-08): 24 ns on Java 26, 77 on Java 21, 98 on Java 8 |
+| Native code of one project calls native code of another | Through Java only, see below |
 
 **Proposed order:**
 
 1. [x] Rust types with private fields as Java objects (D-2026-12-26-07).
-2. [ ] Calls from native code to Java: exceptions, calls back into native code, the cost of one call.
+2. [x] Calls from native code to Java: exceptions, calls back into native code, the cost of one call (D-2026-12-26-08).
 3. [ ] A small application: one class with its fields in shared arrays, one subclass with an override, one real Mixin at the start of a method.
 4. [ ] Count which kinds of Mixin popular mods use, to know how often the hard limit is met.
 5. [ ] Then the plugin: annotations, discovery, report.
 
 Step 3 answers most of the questions in section 15.
+
+### When another project also uses RJC
+
+The owner's requirement, 2026-12-26: native code of two projects must be able to call each other.
+
+**Built** (D-2026-12-26-09): the build names the other JAR, and a call goes directly from one library into the other. 1.1 ns a call, against 26 ns (Java 26) to 115 ns (Java 8) through Java.
+
+1. B's JAR lists what other native code may call: class, method, types, and one fingerprint for each method.
+2. A is compiled against that list. Its generated Rust calls through a function pointer with the same C interface that B has for Java.
+3. When A is loaded, it asks B for the pointers and compares the fingerprints. **A difference is an error that names both JARs and the method.** It never goes through Java instead without saying so.
+
+| Question | Answer |
+|---|---|
+| What can cross | Now: primitives, Strings, slices and shared arrays of primitives. Later: records, when their layout is the same |
+| Native objects | Not yet. By address, but only B's functions may read, change or free them: each library has its own allocator |
+| Exceptions and panics | As if Java had called B: A returns them unchanged |
+| B calls Java during the call | Refused when A is built; go through a `@Jvm` method. Later: A holds its shared arrays alone, as in D-2026-12-26-08 |
+| Two versions of RJC in one program | Every JAR carries the runtime classes and the first on the class path wins. The interface number then stops the other JAR with an error. Better: the runtime as one JAR of its own, with a version |
+| Two class loaders | Primitives, texts and slices work, tested. `SharedArray` was not tried: Java sees two different classes |
+| B is missing | An error when A is loaded. Not built: A declares B optional and asks before the call |
+
+Next here: the runtime as a JAR of its own, B as an optional part, records.
+
+### When an object is not what the code expects
+
+A mod or a packet may give any object: another subclass, another type, or `null`. In Java the cast fails, and (from general knowledge, to be checked) Minecraft then ends the connection
+with "Network Protocol Error". Rules, so that it is never worse than in Java:
+
+1. **A Java object never enters native code.** Native code has numbers, texts and ids. So a wrong object cannot damage memory; at worst a value is wrong.
+2. **The type is checked once, in Java, where the object arrives.** A wrong one gives the exception that Java gives, before native code sees anything. Tried: an `Integer` or `StringBuilder`
+   for a `String` is a `ClassCastException`, `null` a `NullPointerException`, and both pass through the native code to the caller. So the handler that Java has for it still works.
+3. **A subclass is not an error.** The exact class decides: the known class is done by native code, any other subclass of it by a call into Java, so its overrides run.
+4. **An unknown type where any is allowed** stays in a table on the Java side; native code has its id and gives it back untouched.
+5. **Values are checked too:** native code keeps its index checks, and ids are looked up, not trusted.
+6. **Check first, then change.** A batch is converted completely before native code changes the world, so an error leaves nothing half done. RJC does not do that by itself: after an exception in the
+   middle, what was written stays written, as in Java.
+7. **The message says who.** Expected type, received type, the place and the JAR the object's class came from, instead of "Network Protocol Error". Whether to drop the packet, skip the
+   object or stop is the application's setting, never a guess of RJC.
+
+Rules 1, 2 and 5 hold in RJC today. Rules 3, 4, 6 and 7 are work for the plugin.
 
 ## The plan
 

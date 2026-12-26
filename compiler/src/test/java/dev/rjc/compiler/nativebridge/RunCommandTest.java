@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
+import dev.rjc.runtime.bridge.NativeTarget;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -67,6 +68,21 @@ class RunCommandTest {
     void javaBesideARustFile() throws Exception {
         needsRust();
         assertEquals(new Ran(2, "8 a|b c\n"), rjc("App.java", "sums.rs", "--", "a", "b c"));
+    }
+
+    @Test
+    void aProgramThatUsesAnotherNativeJar() throws Exception {
+        needsRust();
+        write("Lib.java", "package lib; public final class Lib { public static int half(int x) { return x / 2; } }\n");
+        write("Uses.java", "public final class Uses { public static int quarter(int x) { return lib.Lib.half(lib.Lib.half(x)); } }\n");
+        write("Start.java", "public final class Start { public static void main(String[] args) { System.out.println(Uses.quarter(40) + \" \" + lib.Lib.half(8)); } }\n");
+        var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
+        Path jar = NativeJarPackager.build(directory.resolve("Lib.java"), directory.resolve("library"), System.getProperty("rjc.rustc", ""), List.of(host), "", false,
+                List.of(), List.of());
+        assertEquals(new Ran(0, "10 4\n"), rjc("--native", "Uses.java", "Start.java", jar.toString()));
+        var missing = rjc("--native", "Uses.java", "Start.java", "no.jar");
+        assertEquals(2, missing.status());
+        assertTrue(missing.text().contains("there is no file"), missing.text());
     }
 
     @Test
@@ -159,7 +175,7 @@ class RunCommandTest {
             2 | no files                                       |
             2 | there is no file Missing.java                  | Missing.java sums.rs
             2 | no native code: name a .rs file                | App.java
-            2 | readme.txt is no .java or .rs file             | readme.txt
+            2 | readme.txt is no .java, .rs or .jar file             | readme.txt
             2 | --main needs a value                           | App.java sums.rs --main
             1 | sums.rs has no fn main to run                  | sums.rs
             1 | choose one with --main App or --main Other     | App.java Other.java sums.rs

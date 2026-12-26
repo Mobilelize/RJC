@@ -38,12 +38,18 @@ unsafe fn __rjc_jni_result(env: RjcJniEnv, result: RjcResult) -> i64 {
     }
     if result.status & 0xff == RJC_STATUS_THROWN && result.status & 0xfffe_0000 == 0 {
         if let Some(class) = RJC_THROWN_CLASSES.get((result.status >> 8 & 0xff) as usize) {
-            let message = if result.status >> 8 & 0xff == i64::from(RJC_KIND_PANIC) {
-                Some(__rjc_last_panic(|text| __rjc_jni_text(&text.encode_utf16().collect::<Vec<u16>>())))
-            } else if result.status & 0x1_0000 != 0 {
-                Some(RJC_THROWN.with(|slot| __rjc_jni_text(&slot.borrow())))
-            } else {
+            // Safety: the text of this address and length stays until the thread throws in native code again. It is read from there
+            // because it can be in another RJC library, whose fault this one gives on.
+            let length = (result.status >> 32) as usize;
+            let message = if result.status & 0x1_0000 == 0 {
                 None
+            } else if length == 0 {
+                Some(Vec::new())
+            } else if result.status >> 8 & 0xff == i64::from(RJC_KIND_PANIC) {
+                let text = String::from_utf8_lossy(unsafe { core::slice::from_raw_parts(result.value as *const u8, length) });
+                Some(__rjc_jni_text(&text.encode_utf16().collect::<Vec<u16>>()))
+            } else {
+                Some(__rjc_jni_text(unsafe { core::slice::from_raw_parts(result.value as *const u16, length) }))
             };
             unsafe { __rjc_jni_throw(env, class, message) };
             return 0;

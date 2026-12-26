@@ -562,7 +562,7 @@ final class RustRegionSource {
         return code.append("}\n").toString();
     }
 
-    private static String fromBits(Primitive type, String bits) {
+    static String fromBits(Primitive type, String bits) {
         return switch (type) {
             case BOOL -> bits + " != 0";
             case F32 -> "f32::from_bits(" + bits + " as u32)";
@@ -572,7 +572,7 @@ final class RustRegionSource {
         };
     }
 
-    private static String toBits(Primitive type, String value) {
+    static String toBits(Primitive type, String value) {
         return switch (type) {
             case F32, F64 -> value + ".to_bits() as i64";
             case I64 -> value;

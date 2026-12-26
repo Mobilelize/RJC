@@ -17,6 +17,10 @@ pub enum JavaFault {
     Panic,
     // A throw of the program: the position in dev.rjc.runtime.bridge.Thrown, and whether RJC_THROWN holds its message.
     Thrown(u8, bool),
+    // The fault of a function of another RJC library, given on as it came: value and status.
+    Other(i64, i64),
+    // A Java method that native code called threw; the JVM side holds the exception.
+    Java,
 }
 
 /** A part of the message of a throw, as Java's + appends it. */

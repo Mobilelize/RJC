@@ -150,7 +150,32 @@ public final class PackagedNative {
         return System.nanoTime();
     }
 
+    /** Whether another library has addresses of functions of a library loaded here. */
+    private static volatile boolean shared;
+
+    /** For another native JAR: the address of the index-th function that this library offers. */
+    public static long api(SymbolLookup symbols, long index) {
+        shared = true;
+        return ask(symbols, "rjc_api", index, 0);
+    }
+
+    /** Gives this library the address of a function of another one, before any native method of it runs. */
+    public static void give(SymbolLookup symbols, long index, long address) {
+        if (ask(symbols, "rjc_import", index, address) != index) throw new IllegalStateException("the RJC library has no import " + index);
+    }
+
+    private static long ask(SymbolLookup symbols, String export, long first, long second) {
+        try {
+            return (long) java.lang.foreign.Linker.nativeLinker().downcallHandle(symbols.find(export).orElseThrow(),
+                    java.lang.foreign.FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)).invokeExact(first, second);
+        } catch (Throwable failure) {
+            throw new IllegalStateException("could not call " + export + " of the RJC library", failure);
+        }
+    }
+
     private static void unload(Arena scope, Path library, Path directory) {
+        // A daemon thread may still be in this library through another one, which nothing here can see. The process ends anyway.
+        if (shared) return;
         NativeCleaner.stop();
         // A downcall racing with normal shutdown may still hold the library scope.
         long start = System.nanoTime();
@@ -190,13 +215,12 @@ public final class PackagedNative {
         long status = result.get(ValueLayout.JAVA_LONG, Long.BYTES);
         long value = result.get(ValueLayout.JAVA_LONG, 0);
         if (status == NativeSignature.STATUS_OK) return value;
-        var fault = fault(status, value);
-        if (fault instanceof Error error) throw error;
-        throw (RuntimeException) fault;
+        throw JavaCalls.unchecked(fault(status, value));
     }
 
     /** The exception class and message match what the JVM produces for the same Java operation. */
     static Throwable fault(long status, long value) {
+        if (status == NativeSignature.STATUS_JAVA) return JavaCalls.taken();
         if (status == NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE) return JvmFaults.negativeSize(value);
         if (status == NativeSignature.STATUS_OUT_OF_MEMORY) {
             return new OutOfMemoryError("RJC native allocation failed" + (value < 0 ? "" : " for " + value + " bytes"));
@@ -255,10 +279,8 @@ public final class PackagedNative {
         try (var arena = Arena.ofConfined()) {
             var result = (MemorySegment) handle.invokeExact((java.lang.foreign.SegmentAllocator) arena, size);
             return Math.toIntExact(result(result));
-        } catch (RuntimeException | Error failure) {
-            throw failure;
         } catch (Throwable failure) {
-            throw new IllegalStateException("RJC owned-array downcall failed", failure);
+            throw JavaCalls.unchecked(failure);
         } finally {
             NativeMemoryBudget.releaseArray(bytes);
         }

@@ -1,0 +1,13 @@
+Calls from native code into Java: benchmarks/current/demo/bench/calls, packaged for both boundaries (OutApp)
+Windows 11, rustc 1.94.1, best of 7 measurements of at least 40 ms, one run on each Java. Java 26 uses function pointers (FFM), the others JNI.
+
+                                Java 26   Java 21   Java 8
+Java calls native                   4.1       3.7      3.7 ns
+native calls Java                  24.4      76.8     98.1 ns
+Java, native, Java (loop of 1)     36.8      86.2    110.9 ns
+text of 20 in                      41.3     113.7    156.7 ns
+text of 20 in and out              92.3     197.1    242.9 ns
+exception through native code      49.7     803.5   1588.7 ns   (one exception object, made before)
+
+Two native JARs built apart, on one class path, Java 26: native code of the first calls its @Jvm method, that an interface method,
+and that native code of the second. Six runs of 3,000,000 calls; the last two: 56.6 and 49.0 ns a call.

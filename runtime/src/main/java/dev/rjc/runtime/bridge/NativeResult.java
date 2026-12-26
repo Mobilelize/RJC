@@ -4,8 +4,8 @@ package dev.rjc.runtime.bridge;
  * Memory of one thread into which native code writes the record that a native method returns: one
  * 64-bit slot for each primitive of the record, nested records included, in the order of their
  * components. The generated binding passes the address of the slots as a shared array of longs and
- * reads them right after the call. Native code does not call back into the JVM, so no other call
- * of the thread writes the slots in between.
+ * reads them right after the call. A call that may run Java code, which may call native code again, has
+ * the slots alone: {@link #take}.
  */
 public final class NativeResult {
     private static final ThreadLocal<NativeResult> THREADS = new ThreadLocal<>();
@@ -28,6 +28,17 @@ public final class NativeResult {
             THREADS.set(result);
         }
         return result;
+    }
+
+    /** The same for a call that may run Java code: until {@link #back} no other call of the thread gets these slots. */
+    public static NativeResult take(int slots) {
+        NativeResult result = of(slots);
+        THREADS.set(null);
+        return result;
+    }
+
+    public void back() {
+        THREADS.set(this);
     }
 
     public long address() {

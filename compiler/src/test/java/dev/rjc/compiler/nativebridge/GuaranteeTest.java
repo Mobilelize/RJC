@@ -92,6 +92,16 @@ class GuaranteeTest {
         assertTrue(failure.getMessage().contains(property + " is " + status + " for Kernel.run"), failure::getMessage);
     }
 
+    /** Java code may do anything, so nothing is proven about a method that calls it. */
+    @Test
+    void refusesEveryPropertyOfAMethodThatCallsJava() {
+        var failure = assertThrows(UnsupportedJava.class, () -> build(BODIES.formatted("@Guarantee({NO_ALLOCATION, NO_LOCKING, NO_IO, NO_EXCEPTIONS, NO_RECURSION})",
+                "return out(x);").replace("private static int loop", "@dev.rjc.runtime.Jvm static int out(int x) { return x; } private static int loop"), List.of(), STANDARD));
+        for (String property : List.of("NO_ALLOCATION", "NO_LOCKING", "NO_IO", "NO_EXCEPTIONS", "NO_RECURSION")) {
+            assertTrue(java.util.regex.Pattern.compile(property + " is (not proven|violated) for Kernel.run").matcher(failure.getMessage()).find(), failure::getMessage);
+        }
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "return loop(x);",

@@ -39,7 +39,7 @@ they differ. Decision D-2026-12-07-01 records the change.
 | Native code compiles to native or the build fails | Done (2026-12-07): build error with location, reason and fixes | Diagnostics with resolved symbol and missing guarantee per construct |
 | No JVM fallback, no per-call backend choice, no retry after native failure | Done (2026-12-07): all four mechanisms removed; native bodies replaced in packaged classes | — |
 | Missing library, ABI mismatch or unsupported platform fails initialization clearly | Done (2026-12-07): `PackagedNativeLoadTest`, `rjc_abi_version` | Derive the ABI version from the signatures |
-| Native-to-JVM calls through generated bridges | Only JVM-to-native downcalls exist | FFM upcalls or JNI, callbacks, exception translation (step 6) |
+| Native-to-JVM calls through generated bridges | Static `@Jvm` methods with primitives and Strings, exceptions included (D-2026-12-26-08) | Functions passed by Java, object handles (step 6) |
 | Native objects with Java facades and validated handles | Not present | Step 6 with ownership (step 4) |
 | `@NativeOnly`, NoAllocation, NoBlocking, allocation budgets | A 64 MiB admission budget and a narrow deterministic-memory gate | Transitive effect analysis (steps 1.3, 4) |
 | Library mappings keyed by resolved owner, descriptor and version | Vec prototype with three operations | Capability registry (step 5) |

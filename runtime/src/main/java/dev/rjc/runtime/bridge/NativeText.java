@@ -36,6 +36,12 @@ public final class NativeText {
         return true;
     }
 
+    /** The UTF-8 of what the method {@code method} returned to native code. */
+    public static byte[] given(String text, String method) {
+        if (text == null) throw new NullPointerException(method + " returned null to native code, which has no null");
+        return utf8(text, "the result of " + method).data;
+    }
+
     /** The UTF-8 of {@code text}, the argument {@code name} of a native method. */
     public static Utf8 utf8(String text, String name) {
         byte[] bytes = Objects.requireNonNull(text, name).getBytes(StandardCharsets.UTF_8);

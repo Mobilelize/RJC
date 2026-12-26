@@ -201,6 +201,6 @@ a build did not change measurably: 2.1 to 2.2 s for a small class either way.
 | 4 Use of proofs | Critical calls done, also inferred. Open: LLVM metadata, parallel execution. |
 | 5 Advanced verification | `OPTIMIZED` stage done (D-2026-12-22-06). Open: contracts for external code, transformed classes, a cache of findings. |
 
-Names of the brief that RJC already enforces for all native code, so that no
-annotation is needed: `NATIVE_ONLY`, `NO_FALLBACK`, `NO_CALLBACKS`,
+Names of the brief that RJC enforces for all native code except a method that calls a
+`@Jvm` method (D-2026-12-26-08; `@NativeOnly` excludes that): `NATIVE_ONLY`, `NO_FALLBACK`, `NO_CALLBACKS`,
 `NO_GC_ALLOCATION`, `NO_REFLECTION`, `NO_CLASS_LOADING`, `NO_NATIVE_TRANSITIONS`.

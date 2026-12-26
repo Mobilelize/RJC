@@ -3,10 +3,12 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-98 leads from 93 decisions.
+100 leads from 95 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-26-09 (Native code of one JAR calls native code of another) Limits: only the first native class of a JAR has a list, not its helper classes and Rust files. No native objects, records or arrays of records. A method that may call Java is not callable directly: the caller would have to hold its arrays alone. Two JARs that call each other cannot both be built first. Every JAR still carries the runtime classes, and in one class loader the first one's are used for both; another ABI version then stops the program.
+- [ ] L D-2026-12-26-08 (Native code calls Java) Limits: no methods of objects, no lambdas from Java (`impl Fn` in a Rust file is still refused), no calls from a Rust file, no arrays or records. The method must not be private. A constructor that calls Java takes primitives and Strings only. With function pointers the class of the JAR is never unloaded. The stack check on Linux and macOS is written but was not run.
 - [ ] L D-2026-12-26-07 (Rust types with private fields are objects that Java holds; aliases) Limits: an object is a parameter, a result, or in an `Option` or `Result`, not in a list, tuple or record; no borrowed object as a result; native Java code does not call functions with objects; no types with lifetimes or type parameters; one thread. An own `close` method is only in the file's class (`Bank.accountClose`).
 - [ ] L D-2026-12-26-06 (Enums with fields, methods, tuples, maps of Rust files) Limits: (some lifted by D-2026-12-26-07): no trait methods or generic types; `&mut S` only as `self`; no `self: Rc<Self>`.
 - [ ] L D-2026-12-26-05 (Rust sources of several files, enums, structs with texts) Limits: (some lifted by D-2026-12-26-06): no generic struct or `#[path]` for a type that Java has; private fields; `&mut` of a value with texts; native Java code does not call a function with enums or such values; no crates from crates.io. rustc's list of files is that of the computer that builds, also for another target.

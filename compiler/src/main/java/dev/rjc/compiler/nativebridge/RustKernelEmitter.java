@@ -104,7 +104,7 @@ public final class RustKernelEmitter {
      * dev.rjc.runtime.bridge.NativeResult {@code __rjc_out}, of which it reads slots; null for other results.
      */
     record Binding(String name, NativeSignature signature, List<String> arguments, int insertionOffset, int bodyEnd,
-                   int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner, String record, int slots) {
+                   int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner, String record, int slots, boolean callsJava) {
         /** A record result packed into the long the export returns ({@code __rjc_bits}), not written into slots. */
         static final int PACKED = -1;
         /** An array of records or of arrays, as bytes ({@code __rjc_bytes}); record holds the statements that make it and return it. */
@@ -113,6 +113,16 @@ public final class RustKernelEmitter {
         Binding(String name, NativeSignature signature, List<String> arguments, int insertionOffset, int bodyEnd,
                 int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner) {
             this(name, signature, arguments, insertionOffset, bodyEnd, elementBytes, scalar, javaTypes, role, owner, null, 0);
+        }
+
+        Binding(String name, NativeSignature signature, List<String> arguments, int insertionOffset, int bodyEnd,
+                int elementBytes, Signature scalar, List<String> javaTypes, String role, String owner, String record, int slots) {
+            this(name, signature, arguments, insertionOffset, bodyEnd, elementBytes, scalar, javaTypes, role, owner, record, slots, false);
+        }
+
+        /** The same for a method that may run a {@code @Jvm} method: what it is lent, it has alone, and no array of the Java heap is lent. */
+        Binding callingJava() {
+            return new Binding(name, signature, arguments, insertionOffset, bodyEnd, elementBytes, scalar, javaTypes, role, owner, record, slots, true);
         }
     }
     /** The braces of a native method that has no JVM binding. Its authored body must not run on the JVM. */
@@ -123,7 +133,7 @@ public final class RustKernelEmitter {
     record ObjectClass(String struct, String prefix, Map<Element, Local> members, boolean columnar) {}
     record Translation(String rust, String java, String packageName, String className, List<Binding> bindings,
                        List<NativeBody> nativeBodies, List<HelperUnit> helpers, List<SourceEdit> edits,
-                       List<GuaranteeCheck.Method> methods, List<SharedLayout> shared) {}
+                       List<GuaranteeCheck.Method> methods, List<SharedLayout> shared, List<JavaMethodCalls.Called> javaMethods, NativeApi api) {}
     /** The generated class that reads and writes one record in shared memory on the JVM. */
     record SharedLayout(String className, String java) {}
     /** A change to the primary source of a native object: its fields go, its handle comes. */
@@ -274,8 +284,10 @@ public final class RustKernelEmitter {
      * returns a fault of its own only where it says more than "run this and report its panic".
      */
     private static String fault(String text) {
+        if (text.contains("__rjc_java_")) return "a call of a @Jvm method";
         if (text.contains("return Err(__rjc_thrown(")) return "a throw statement";
         if (text.contains("JavaFault::")) return "a checked operation (a division or an array index)";
+        if (text.contains("__rjc_import_")) return "a call of native code of another JAR";
         var called = calledNames(text, 0);
         for (var method : JavaLibrary.values()) {
             if (method.fallible() && called.contains(method.rustName())) {
@@ -373,13 +385,23 @@ public final class RustKernelEmitter {
 
     /** The same; rustFiles are those whose generated classes are among the native sources, by the path of the class. */
     static Translation translate(Path source, boolean packaged, List<Path> helpers, List<Path> jvmSources, Map<Path, RustFile> rustFiles) throws IOException {
+        return translate(source, packaged, helpers, jvmSources, rustFiles, List.of());
+    }
+
+    /** The same, with other JARs on the class path: Java code uses their classes, and native code calls the native methods that they list. */
+    static Translation translate(Path source, boolean packaged, List<Path> helpers, List<Path> jvmSources, Map<Path, RustFile> rustFiles,
+                                 List<Path> jars) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         try (var files = compiler.getStandardFileManager(diagnostics, Locale.ROOT, StandardCharsets.UTF_8)) {
             try {
-                files.setLocationFromPaths(StandardLocation.CLASS_PATH, List.of(Path.of(
-                        dev.rjc.runtime.Jvm.class.getProtectionDomain().getCodeSource().getLocation().toURI())));
+                var classPath = new ArrayList<>(List.of(Path.of(dev.rjc.runtime.Jvm.class.getProtectionDomain().getCodeSource().getLocation().toURI())));
+                classPath.addAll(jars);
+                files.setLocationFromPaths(StandardLocation.CLASS_PATH, classPath);
+                // javac looks for plugins here, else on the class path, through a class loader that it never closes:
+                // the JARs would stay open, and a JAR of the class path could run code in the compiler.
+                files.setLocationFromPaths(StandardLocation.ANNOTATION_PROCESSOR_PATH, List.of());
             } catch (java.net.URISyntaxException failure) {
                 throw new IOException("could not locate the trusted RJC runtime", failure);
             }
@@ -413,7 +435,7 @@ public final class RustKernelEmitter {
                 if (types.get(index).getImplementsClause().isEmpty() && types.get(index).getKind() == Tree.Kind.CLASS && !columnar(types.get(index))) requireConstants(units.get(index), types.get(index), trees);
             }
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
-                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
+                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), packaged ? new JavaMethodCalls() : null, new NativeApi(jars));
             for (int index = 0; index < nativeUnits; index++) {
                 var file = rustFiles.get(sources.get(index));
                 if (file == null) continue;
@@ -601,6 +623,7 @@ public final class RustKernelEmitter {
             }
             for (int index = 0; index < pending.size(); index++) {
                 var symbol = pending.get(index);
+                if (packaged && emitter.onJvm().contains(symbol)) continue;
                 if (emitter.calls().putIfAbsent(symbol, new ArrayList<>()) != null) continue;
                 var path = emitter.trees().getPath(symbol);
                 var method = (MethodTree) path.getLeaf();
@@ -636,9 +659,29 @@ public final class RustKernelEmitter {
                 generated.append(RustRegionSource.FAULTS);
             }
             var methodsInRust = new ArrayList<GuaranteeCheck.Method>();
+            var callers = packaged ? emitter.onJvm().callers(emitter.calls()) : Set.<ExecutableElement>of();
+            for (var caller : callers) {
+                if (!annotated(caller, NATIVE_ONLY)) continue;
+                var path = emitter.trees().getPath(caller);
+                throw emitter.in(path.getCompilationUnit()).unsupported(path.getLeaf(), "@NativeOnly method " + caller.getSimpleName() + " calls a @Jvm method, itself or through another method");
+            }
             for (var kernel : kernels.values()) {
                 int start = generated.length();
+                int bound = bindings.size();
                 kernel.owner().emitMethod(generated, kernel, checkedNames, packaged, bindings);
+                if (callers.contains(kernel.symbol())) {
+                    for (int index = bound; index < bindings.size(); index++) {
+                        if (bindings.get(index).role().equals("new") && !kernel.symbol().getParameters().stream().allMatch(parameter -> parameter.asType().getKind().isPrimitive()
+                                || parameter.asType().toString().equals("java.lang.String"))) {
+                            throw kernel.owner().unsupported(kernel.method(), "a constructor that calls a @Jvm method takes primitives and Strings only");
+                        }
+                        bindings.set(index, bindings.get(index).callingJava());
+                    }
+                }
+                if (bindings.size() > bound && kernel.symbol().getEnclosingElement().equals(emitter.element(types.getFirst())) && kernel.symbol().getEnclosingElement().getModifiers().contains(Modifier.PUBLIC)
+                        && kernel.symbol().getModifiers().containsAll(Set.of(Modifier.PUBLIC, Modifier.STATIC))) {
+                    emitter.others().offer(bindings.getLast(), kernel.scalar() == null ? null : kernel.scalar().signature());
+                }
                 methodsInRust.add(kernel.owner().guaranteed(kernel, generated.substring(start), emitter.calls().get(kernel.symbol()),
                         checkedNames.contains(emitter.rustNames().get(kernel.symbol()))));
             }
@@ -711,7 +754,7 @@ public final class RustKernelEmitter {
                         + className + ". Remove the source from the native scope or remove @Jvm from a method");
             }
             if (packaged && (bindings.isEmpty()
-                    || !mixed && !unit.getImports().stream().allMatch(RustKernelEmitter::policyImport)
+                    || !mixed && !unit.getImports().stream().allMatch(imported -> policyImport(imported) || emitter.others().has(imported.getQualifiedIdentifier().toString()))
                     || !asciiIdentifier(className)
                     || !packageName.isEmpty() && !java.util.Arrays.stream(packageName.split("\\.")).allMatch(RustKernelEmitter::asciiIdentifier))) {
                 throw emitter.unsupported(type, "native JAR requires ASCII class and package names and public kernels; "
@@ -723,6 +766,7 @@ public final class RustKernelEmitter {
             if (generated.indexOf("__rjc_array_") >= 0) generated.append(RustRegionSource.ARRAYS);
             if (generated.indexOf("__rjc_text_put(") >= 0 || generated.indexOf("__rjc_array_put(") >= 0
                     || generated.indexOf("__rjc_rows_put(") >= 0 || generated.indexOf("__rjc_items_put(") >= 0) generated.append(RustRegionSource.TEXT);
+            if (packaged) generated.append(emitter.onJvm().rust()).append(emitter.others().rust());
             // Last: the user's names are not searched for the library functions that generated code calls.
             if (!rustFiles.isEmpty()) {
                 var recordNames = new java.util.HashMap<String, String>();
@@ -734,7 +778,7 @@ public final class RustKernelEmitter {
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
                     nativeBodies.getOrDefault(unit, List.of()), helperUnits, objectEdits, methodsInRust,
                     java.util.stream.Stream.concat(emitter.layouts().values().stream(), emitter.columnLayouts().values().stream()
-                            .map(ColumnLayout::accessors).filter(java.util.Objects::nonNull)).toList());
+                            .map(ColumnLayout::accessors).filter(java.util.Objects::nonNull)).toList(), packaged ? emitter.onJvm().all() : List.of(), emitter.others());
         }
     }
 
@@ -939,9 +983,9 @@ public final class RustKernelEmitter {
     private record Lowering(Trees trees, CompilationUnitTree unit, Map<Element, List<ExecutableElement>> calls,
                             Map<Element, String> rustNames, Map<Element, NativeRecord> records,
                             Map<Element, ObjectClass> objects, Map<Element, SharedLayout> layouts, Map<Element, Bundle> bundles,
-                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched, Map<Element, RustFile.Function> files) {
+                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched, Map<Element, RustFile.Function> files, JavaMethodCalls onJvm, NativeApi others) {
         Lowering in(CompilationUnitTree source) {
-            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched, files);
+            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched, files, onJvm, others);
         }
 
         /**
@@ -2167,7 +2211,7 @@ public final class RustKernelEmitter {
                     && kernel.scalar().signature().parameters().stream().allMatch(Primitive.class::isInstance);
             long start = trees.getSourcePositions().getStartPosition(unit, kernel.method());
             return new GuaranteeCheck.Method(name, unit.getSourceFile().getName() + ":" + unit.getLineMap().getLineNumber(start),
-                    root, primitives ? exported(text, rustName) : null, callees.stream().map(rustNames::get).distinct().toList(),
+                    root, primitives ? exported(text, rustName) : null, callees.stream().map(rustNames::get).filter(java.util.Objects::nonNull).distinct().toList(),
                     fault(text), requirement(symbol), kernel.entry() && text.contains("extern \"C\" fn ") ? exported(text, rustName) : null,
                     requirement(symbol).pure() ? pureMethod(kernel.method(), symbol) : null);
         }
@@ -3291,7 +3335,7 @@ public final class RustKernelEmitter {
             if (expression instanceof MethodInvocationTree call) {
                 if (element(call) instanceof ExecutableElement target && annotated(target, JVM)) {
                     throw unsupported(expression, "native code calls @Jvm method " + target.getSimpleName()
-                            + "; native-to-JVM bridges are not implemented, so this call cannot be compiled");
+                            + "; it can call static methods of the sources of a native JAR, not methods of an object");
                 }
                 throw unsupported(expression, "native call requires a static method in a selected native source");
             }
@@ -4176,9 +4220,99 @@ public final class RustKernelEmitter {
         /** A type parameter bound by Ord in the source of a library function; PartialOrd is not. */
         private static final java.util.regex.Pattern ORD_BOUND = java.util.regex.Pattern.compile("[:+] ?Ord\\b");
 
+        /**
+         * A call of a {@code @Jvm} static method of the sources: native code leaves for Java and comes back. Values are primitives and
+         * Strings, which are copied. An exception of the method ends the native code and reaches the Java code that called it.
+         */
+        private Expr javaCall(MethodInvocationTree call, ExecutableElement target, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            String name = target.getEnclosingElement().getSimpleName() + "." + target.getSimpleName();
+            var owner = (TypeElement) target.getEnclosingElement();
+            boolean near = trees.getPath(target).getCompilationUnit().getPackageName() == null ? unit.getPackageName() == null
+                    : trees.getPath(target).getCompilationUnit().getPackageName().toString().equals(String.valueOf(unit.getPackageName()));
+            boolean open = target.getModifiers().contains(Modifier.PUBLIC) && owner.getModifiers().contains(Modifier.PUBLIC);
+            if (target.getModifiers().contains(Modifier.PRIVATE) || owner.getModifiers().contains(Modifier.PRIVATE) || !near && !open) {
+                throw unsupported(call, "native code calls the @Jvm method " + name + " through a generated class of the package, which cannot see it: it must not be private"
+                        + (near ? "" : ", and in another package it is public in a public class"));
+            }
+            if (target.isVarArgs() || !target.getTypeParameters().isEmpty()) {
+                throw unsupported(call, "native code calls a @Jvm method without type parameters and without a variable number of arguments: " + name);
+            }
+            var arguments = new ArrayList<Expr>();
+            var types = new ArrayList<Primitive>();
+            for (int index = 0; index < target.getParameters().size(); index++) {
+                var declared = target.getParameters().get(index).asType();
+                var argument = call.getArguments().get(index);
+                var primitive = Primitive.from(declared.getKind());
+                if (primitive == null && !declared.toString().equals("java.lang.String")) throw unsupported(argument, JAVA_VALUES.formatted(name, declared));
+                var value = scalar(argument, names, callees);
+                if (primitive != null) value = PrimitiveSemantics.convert(value, primitive);
+                else if (!value.type().equals(NativeIr.Text.TYPE)) throw unsupported(argument, "native code gives a String (or RustString.asStr()) to " + name);
+                arguments.add(value);
+                types.add(primitive);
+            }
+            var returned = target.getReturnType();
+            boolean isVoid = returned.getKind() == TypeKind.VOID;
+            var result = Primitive.from(returned.getKind());
+            if (!isVoid && result == null && !returned.toString().equals("java.lang.String")) throw unsupported(call, JAVA_VALUES.formatted(name, returned));
+            // Two address words and up to two words for an argument: the JVM has 255 slots, of which a long takes two.
+            if (types.size() > 40) throw unsupported(call, "native code gives a @Jvm method at most 40 arguments");
+            callees.add(target);
+            var called = onJvm.add(target, owner.getQualifiedName().toString(), java.util.Collections.unmodifiableList(types), result, isVoid);
+            var made = new StaticCall(called.rustName(), new Signature(isVoid ? UNIT : result != null ? result : RustRegionSource.TEXT_RESULT,
+                    arguments.stream().map(Expr::type).toList()), arguments, true);
+            return called.textResult() ? RustRegionSource.textOf(made) : made;
+        }
+
+        /** A call of a native method of another JAR: its C function, through the address that its library gives when this one is loaded. */
+        private Expr otherCall(MethodInvocationTree call, ExecutableElement target, String type, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            String name = type + "." + target.getSimpleName();
+            var entry = others.entry(type, target.getSimpleName().toString());
+            if (entry == null) throw unsupported(call, name + " is no native method of its JAR. Call it from a @Jvm method");
+            if (entry.refusal() != null) throw unsupported(call, "native code of this JAR cannot call " + name + " directly: " + entry.refusal() + ". Call it from a @Jvm method");
+            var expected = target.getParameters().stream().map(parameter -> parameter.asType() instanceof DeclaredType && sharedElements(parameter.asType()) instanceof Slice slice
+                    ? slice : valueType(parameter.asType())).toList();
+            if (!expected.stream().map(NativeApi::token).toList().equals(entry.parameters())) {
+                throw unsupported(call, "the list of native methods and the class " + type + " in its JAR disagree about " + target.getSimpleName() + ": rebuild that JAR");
+            }
+            var arguments = new ArrayList<Expr>();
+            var lent = new java.util.HashMap<Local, Boolean>();           // -> whether only to read it
+            for (int index = 0; index < expected.size(); index++) {
+                var argument = call.getArguments().get(index);
+                var wanted = expected.get(index);
+                if (wanted instanceof Primitive primitive) {
+                    arguments.add(PrimitiveSemantics.convert(scalar(argument, names, callees), primitive));
+                    continue;
+                }
+                var local = argument instanceof IdentifierTree ? names.get(element(argument)) : null;
+                var value = local != null ? new Read(local) : scalar(argument, names, callees);
+                boolean writes = entry.parameters().get(index).contains("&mut ");
+                boolean matches = wanted instanceof Slice shared ? value.type() instanceof Slice given && given.element().equals(shared.element()) && (given.mutable() || !writes)
+                        : value.type().equals(wanted) || wanted instanceof RustValue reference && reference.sharedOf(value.type());
+                if (!matches) throw unsupported(argument, "the argument must have the parameter type of " + name);
+                Boolean before = local == null || wanted.equals(NativeIr.Text.TYPE) ? null : lent.put(local, !writes);
+                if (before != null && (writes || !before)) throw unsupported(argument, "one array is lent twice to a call that writes it: native code has one name for an array that changes");
+                arguments.add(value);
+            }
+            var called = others.use(type, target.getSimpleName().toString());
+            var result = called.text() ? RustRegionSource.TEXT_RESULT : valueType(target.getReturnType());
+            var made = new StaticCall(called.rustName(), new Signature(result, arguments.stream().map(Expr::type).toList()), arguments, called.fallible());
+            return called.text() ? RustRegionSource.textOf(made) : made;
+        }
+
+        private static final String JAVA_VALUES = "native code and the @Jvm method %s exchange primitives and Strings, not %s: "
+                + "pass what native code needs of it, or let the method look the object up from an id";
+
         private Expr helperCall(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             // A function of a Rust file is called itself, also through the form with Java arrays, which only JVM code runs.
             var file = expression instanceof MethodInvocationTree named ? files.get(element(named)) : null;
+            if (onJvm != null && file == null && expression instanceof MethodInvocationTree out && element(out) instanceof ExecutableElement method && annotated(method, JVM)
+                    && method.getModifiers().contains(Modifier.STATIC) && trees.getPath(method) != null) {
+                return javaCall(out, method, names, callees);
+            }
+            if (file == null && expression instanceof MethodInvocationTree out && element(out) instanceof ExecutableElement method && method.getModifiers().contains(Modifier.STATIC)
+                    && trees.getPath(method) == null && method.getEnclosingElement() instanceof TypeElement type && others.has(type.getQualifiedName().toString())) {
+                return otherCall(out, method, type.getQualifiedName().toString(), names, callees);
+            }
             if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
                     || file == null && !rustNames.containsKey(target) || !target.getModifiers().contains(Modifier.STATIC) || target.isVarArgs()
                     || ofObject(target) || file == null && arrayParameter(target) != null && target.getReturnType().getKind().isPrimitive()
@@ -4696,7 +4830,7 @@ public final class RustKernelEmitter {
                     throw kernel.owner().unsupported(kernel.method(), "stable native array required; copied JVM input can reach this helper");
                 }
                 for (var callee : calls.get(method)) {
-                    if (arrayParameter(callee) != null) pending.add(callee);
+                    if (arrayParameter(callee) != null && kernels.containsKey(callee)) pending.add(callee);
                 }
             }
         }
@@ -4719,7 +4853,7 @@ public final class RustKernelEmitter {
             var kernel = kernels.get(method);
             boolean checked = kernel.scalar() != null && kernel.scalar().mayFail()
                     || kernel.owned() != null && kernel.owned().mayFail();
-            for (var target : calls.get(method)) checked |= checkedEffect(target, kernels, visiting, effects, packaged);
+            for (var target : calls.get(method)) checked |= packaged && onJvm.contains(target) || checkedEffect(target, kernels, visiting, effects, packaged);
             if (checked && (copiedArrayEntry(kernel, packaged) || kernel.scalar() == null && kernel.owned() == null)) {
                 throw kernel.owner().unsupported(kernel.method(), "exceptional scalar calls are not modeled in this array region");
             }

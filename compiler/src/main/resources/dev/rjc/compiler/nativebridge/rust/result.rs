@@ -24,6 +24,8 @@ impl RjcResult {
             JavaFault::OutOfMemory(bytes) => RjcResult { value: bytes, status: RJC_STATUS_OUT_OF_MEMORY },
             JavaFault::Overflow(kind) => RjcResult { value: kind, status: RJC_STATUS_OVERFLOW },
             JavaFault::Panic => RjcResult { value: 0, status: RJC_STATUS_PANIC },
+            JavaFault::Other(value, status) => RjcResult { value, status },
+            JavaFault::Java => RjcResult { value: 0, status: RJC_STATUS_JAVA },
             JavaFault::StringIndexOutOfBounds(index, length, latin) => RjcResult {
                 value: (i64::from(latin) << 63) | (i64::from(length as u32) << 32) | i64::from(index as u32),
                 status: RJC_STATUS_STRING_INDEX_OUT_OF_BOUNDS,

@@ -333,6 +333,59 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-09 — Native code of one JAR calls native code of another
+
+- **What:** native code calls a public native method of a class in another RJC JAR as any Java method; the call goes from one library into the other without Java between them. The JAR is named when the
+  caller is built: `--jar=physics.jar` for the packager, `-PrjcJars=physics.jar` for Gradle, `physics.jar` for `rjc run`. Example `examples/native-jar/demo/nativejar/pair`. Java code of the
+  build can use any JAR named so, also one without native code.
+- **The list.** Every native JAR has `META-INF/rjc/api/<class>`: for each public static native method its C function, the types, and a fingerprint of these, the names and the ABI version. The library
+  gives the address of a line by its number (`rjc_api`), so its exported names stay its own matter. A line can also say why a method cannot be called.
+- **The call.** The C interface that the method has for Java, through a function pointer. Rust's own interface differs between compilers, so it is not used. The caller's binding class asks for the
+  addresses when it is loaded and gives them to its library (`rjc_import`) before any native method runs (`NativeImports`).
+- **Differences are errors.** Another fingerprint, a missing method or a missing JAR stops the program when the caller's class is loaded, and the message names both JARs and the method. There is no
+  second way through Java.
+- **Values:** primitives, Strings, slices and `SharedArray`/`SharedView` of primitives. A returned text is copied once. Two uses of one array in a call that writes it are refused when it is built.
+- **Exceptions and panics** go through as value and status (`JavaFault::Other`), so Java sees what the other JAR's method throws. The JNI side now reads a message at the address in the result and no longer
+  from its own library: the text can be in the other one.
+- **The other library stays loaded:** the caller holds its class, and a library that gave an address is not unloaded when the program ends, because a daemon thread may still be in it.
+- **Guarantees:** none of the ten properties is proven of a method that calls another JAR; the code there can be another version when the program runs. A call is indirect, so rustc cannot inline it.
+- **Found on the way:** javac looked for plugins on the class path of the sources, through a class loader that it never closed. It kept the JARs open, and a JAR could have run code in the
+  compiler. The search path is empty now.
+- **Measured** (one run, best of 7, [result](../benchmarks/results/2026-12-26/native-calls-native.txt)): 1.1 ns a call on Java 26, 21 and 8; through Java 26, 92 and 115 ns. A text of 20
+  characters in and out: 33 to 41 ns, through Java 145 to 472.
+- **Checked:** Java 8, 11, 17, 21, 22 and 26 against plain Java, with and without AVX2 libraries, `-Xcheck:jni`, each JAR in a class loader of its own, four threads, the end of the program while both
+  libraries run, a changed list, a list without the method, no JAR.
+- **Gate:** 908 tests, 3m 6s, with 8 test threads and the libraries kept. The run before it, with every library built again, took 4m 6s and failed in one test, whose program ended while it was
+  still loading a library.
+- **ABI version 6.** JARs built before have to be built again.
+- **Limits:** only the first native class of a JAR has a list, not its helper classes and Rust files. No native objects, records or arrays of records. A method that may call Java is not callable
+  directly: the caller would have to hold its arrays alone. Two JARs that call each other cannot both be built first. Every JAR still carries the runtime classes, and in one class loader the first
+  one's are used for both; another ABI version then stops the program.
+
+### D-2026-12-26-08 — Native code calls Java
+
+- **What:** native Java code calls a static `@Jvm` method of the same build. `game.say(text)` in native code runs on the JVM and comes back. Example `examples/native-jar/demo/nativejar/calls`.
+- **Values:** primitives, Strings (copied as UTF-8, checked) and `void`. An object, array or record is refused when the JAR is built, with what to do instead. Java's `null` for a String
+  is a `NullPointerException` that names the method.
+- **Exceptions:** the same Java object reaches the Java code that called the native method, also a checked one, with its cause. Native code stops at the call; what it wrote before stays, as in Java.
+- **Two ways, chosen by the binding class that was loaded.** Java 22 and later: a function pointer for each method (`Linker.upcallStub`), made when the class is loaded. Java 8 to 21: JNI,
+  with the method's id kept. An exception must not leave a function pointer (the JVM ends the process), so generated Java catches it, and native code returns the new status 10.
+- **Stack overflow:** the JVM would throw before the first line of the generated method, where nothing can catch it. Rust checks for 160 KiB of free stack before the call and ends with
+  `StackOverflowError`. The JVM's own zones are 48 KiB on Windows (`-XX:+PrintFlagsFinal`, Java 22 and 26). A thread with a 256 KiB stack can therefore hardly call Java.
+- **Calls inside calls.** Four mechanisms assumed that native code never calls Java, and were changed: the copy buffer (`NativeSlices`) hands out memory after what is in use;
+  a record's slots belong to one call (`NativeResult.take`); shared arrays and native objects have no owner while such a call uses them, so Java code inside it cannot read, write, close or
+  lend them (`lendAlone`, `useAlone`: an `IllegalStateException`); and Java arrays are always copied, never lent, because a lent array stops the JVM's safepoints and forbids JNI calls.
+  A shared view may still be read by both.
+- **Guarantees:** no property is proven of a method that calls Java, and `@NativeOnly` refuses it, also through other methods.
+- **ABI version 5.** The generated library and the runtime classes must agree on the new status.
+- **Measured** (one run, best of 7, [result](../benchmarks/results/2026-12-26/native-calls-java.txt)): 24 ns on Java 26, 77 on Java 21, 98 on Java 8; Java to native is 4 ns in the same program.
+  A text of 20 characters in and out: 92 ns on Java 26. So a loop with one call for each element belongs on the Java side, or the work in batches.
+- **Checked:** Java 8, 11, 17, 21 and 22 against plain Java, `-Xcheck:jni` on Java 21, the eight kinds of misuse on both boundaries.
+- **Gate:** 905 tests, 3m 54s, with every native library built again because of the ABI version. The compiler tests alone, libraries kept, one run each: 171 s with 6 test threads,
+  154 s with 8. The default is now 8 at most, and still at most half of the processors.
+- **Limits:** no methods of objects, no lambdas from Java (`impl Fn` in a Rust file is still refused), no calls from a Rust file, no arrays or records. The method must not be private. A constructor that
+  calls Java takes primitives and Strings only. With function pointers the class of the JAR is never unloaded. The stack check on Linux and macOS is written but was not run.
+
 ### D-2026-12-26-07 — Rust types with private fields are objects that Java holds; aliases
 
 - **Which types:** one that a record cannot show: a field is not `pub` for all, or has a type that Java cannot have, or there is no field. Before, these were refused (D-2026-12-26-04).
@@ -3057,8 +3110,8 @@ which has no bounds check and no panic path; the binding builds the record from 
 
 - **No new boundary path:** to FFM and JNI the call is a call with one more shared array and no
   result, so both boundaries, checked results and exceptions work unchanged.
-- **Safe across threads:** the slots belong to the thread, and native code does not call back into
-  the JVM, so nothing writes them between the call and the read.
+- **Safe across threads:** the slots belong to the thread, so nothing writes them between the call and the
+  read. A method that calls Java has slots of its own for that time (D-2026-12-26-08).
 - **Short calls stay short:** an export whose only array is the slots skips the vector-register
   clearing step (an atomic feature test), so the guarantee check may prove it a critical call.
   Measured before that: 10.4 ns (FFM) and 19.4 ns (JNI, Java 21); after: 7.5 ns on both.

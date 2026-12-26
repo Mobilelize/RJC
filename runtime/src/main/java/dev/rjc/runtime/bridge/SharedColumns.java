@@ -125,6 +125,18 @@ public final class SharedColumns<T> implements Lendable {
         return columns.rows.columnAddress(0, 0, fieldBytes);
     }
 
+    /** {@link #lend} for a call that may run Java code: {@link SharedArray#lendAlone}. */
+    public static long lendAlone(SharedColumns<?> columns, Class<?> type, int elementBytes, int fieldBytes) {
+        Objects.requireNonNull(columns, "shared columns argument");
+        SharedArray.lendAlone(columns.rows, type, elementBytes);
+        return columns.rows.columnAddress(0, 0, fieldBytes);
+    }
+
+    /** For generated code: a native call that had the columns alone is over. */
+    public static void returnedAlone(SharedColumns<?> columns) {
+        SharedArray.returnedAlone(columns.rows);
+    }
+
     /** For generated code: the address of a further column of columns that are lent. */
     public static long column(SharedColumns<?> columns, int index, int bytesBefore, int fieldBytes) {
         return columns.rows.columnAddress(index, bytesBefore, fieldBytes);
