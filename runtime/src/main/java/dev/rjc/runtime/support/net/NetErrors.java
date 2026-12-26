@@ -55,7 +55,8 @@ final class NetErrors {
     static IoError of(IOException thrown) {
         if (thrown instanceof Refused) return ((Refused) thrown).error;
         if (thrown instanceof UnknownHostException) {
-            return WINDOWS ? IoError.fromRawOsError(11001) : IoError.simple(ErrorKind.Uncategorized, "failed to lookup address information: Name or service not known");
+            return WINDOWS ? IoError.fromRawOsError(11001) : IoError.simple(ErrorKind.Uncategorized, "failed to lookup address information: "
+                    + (MAC ? "nodename nor servname provided, or not known" : "Name or service not known"));
         }
         if (thrown instanceof PortUnreachableException) return IoError.fromRawOsError(UNREACHABLE_PORT);
         if (thrown instanceof ClosedChannelException) return IoError.fromRawOsError(SHUT);

@@ -25,6 +25,14 @@ subprojects {
 
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
+        // Gradle shows a task's results when it ends; on a test machine each class says so, to see that the run goes on.
+        if (System.getenv('CI')) {
+            afterSuite { suite, result ->
+                if (suite.className) {
+                    println "${suite.className.tokenize('.').last()}: ${result.testCount} tests, ${result.failedTestCount} failed, ${(result.endTime - result.startTime).intdiv(1000)} s"
+                }
+            }
+        }
     }
 
     dependencies {

@@ -46,7 +46,8 @@ jobs:
           rustup toolchain install "$version" --profile minimal --component rust-src,clippy,rustfmt,llvm-tools
           rustup default "$version"
           rustc -Vv
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: values
         with:
           path: build/rjc-rustc-cache
           key: rust-values-${{ matrix.runner }}-${{ hashFiles('definitions/toolchain.json', 'tools/**/*.py') }}
@@ -59,15 +60,22 @@ jobs:
           mkdir -p build
           python3 tools/generate_families.py --rustc "$(rustup which rustc)" 2>&1 | tee build/values.log
           git diff --stat
+      - uses: actions/cache/save@v4
+        # Here and not at the end, so that a run whose tests fail keeps them too.
+        if: ${{ success() && steps.values.outputs.cache-hit != 'true' }}
+        with:
+          path: build/rjc-rustc-cache
+          key: ${{ steps.values.outputs.cache-primary-key }}
       - name: Run the gate
         if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -o pipefail
           mkdir -p build
+          # 3 test threads: the default is half of the processors, which is 1 on the Mac (3 processors) and 2 on Linux (4).
           homes=$(env | grep -E '^JAVA_HOME_[0-9]+_' | cut -d= -f2- | paste -sd, -)
           bash ./gradlew rjcVerifyLocal --continue --no-daemon "-Porg.gradle.java.installations.paths=$homes" \
-            "-PrjcRustc=$(rustup which rustc)" "-PrjcExpectedCpuLevel=${{ matrix.level }}" 2>&1 | tee build/gate.log
+            "-PrjcRustc=$(rustup which rustc)" "-PrjcExpectedCpuLevel=${{ matrix.level }}" -PrjcTestThreads=3 2>&1 | tee build/gate.log
       - name: Say what failed
         if: always()
         shell: bash

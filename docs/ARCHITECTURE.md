@@ -350,7 +350,10 @@ equivalent enough to support performance claims.
   Java 22 and in 99 of 150 on Java 26; in none of 150 with `-XX:-OmitStackTraceInFastThrow`. Native code always gives the text. `OtherJarTest` makes its expected output with that option now.
 - **Gate on Windows:** 911 tests, 1 failed (that one), 5m 35s. The test was corrected and passes alone; the gate was not run again.
 - **Checked on Windows:** the affected tests; every program of expected values compiles for Linux x86-64 and macOS ARM64.
-- **Limits:** the fixes have not run on Linux yet, and macOS has not run at all. Off Windows most cases of std::fs (439 of 453), std::path (879 of 898) and all 96 of std::process are passed over, because
+- **Second run:** 911 tests on each machine, 1 failed (`RustSocketTest`), 1 skipped (kept libraries, a mechanism of Windows only). Linux ARM64 10 minutes, Linux x86-64 12, macOS 16. The Mac ran the
+  compiler's tests one after another, because it has 3 processors and the default is half of them; the workflow asks for 3 threads now, and each finished test class prints a line. Two causes: macOS words an
+  unknown host differently (corrected), and the peer of a finished connection.
+- **Limits:** Rust's `TcpStream::peer_addr` fails on Linux and macOS when both ends have finished; Java keeps the address and RJC's class returns it. Off Windows most cases of std::fs (439 of 453), std::path (879 of 898) and all 96 of std::process are passed over, because
   they are marked Windows-only. These parts are therefore hardly tested on Linux and macOS. No Intel Mac and no Windows ARM64.
 
 ### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs
