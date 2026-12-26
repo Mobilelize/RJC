@@ -249,21 +249,25 @@ public final class NativeJarPackager {
         Path librarySource = check.optimized() ? checked : rust;
         var libraries = new LinkedHashMap<String, Path>();
         var digests = new LinkedHashMap<String, String>();
+        boolean windowsParts = false;
         for (NativeTarget target : targets) {
             Path targetDir = Files.createDirectory(work.resolve(target.triple()));
-            Path targetLibs = Path.of(asked(targetDir, "target-libdir", rustc,
+            var building = WindowsParts.of(target, asked(targetDir, "sysroot", rustc, "--print", "sysroot").strip(), RustToolchain.host(rustcVersion));
+            windowsParts |= building.used();
+            Path targetLibs = building.used() ? null : Path.of(asked(targetDir, "target-libdir", rustc,
                     "--print", "target-libdir", "--target", target.triple()).strip());
-            if (installRust && !hasTargetStd(targetLibs)) {
+            if (installRust && targetLibs != null && !hasTargetStd(targetLibs)) {
                 rustCommand(targetDir, "rustup-target", "rustup", "target", "add", "--toolchain", "stable", target.triple());
             }
-            if (!hasTargetStd(targetLibs)) {
+            if (targetLibs != null && !hasTargetStd(targetLibs)) {
                 throw new IllegalArgumentException("missing Rust std for " + target.triple()
                         + ". Install it with rustup target add --toolchain stable " + target.triple()
                         + " and provide that target's linker and SDK");
             }
             Path library = targetDir.resolve(target.libraryName());
             var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=cdylib", "--crate-name=rjc_kernel",
-                    "-O", "--target", target.triple(), "-o", library.toString(), librarySource.toString()));
+                    "-O", "--target", building.triple(), "-o", library.toString(), librarySource.toString()));
+            command.addAll(building.arguments());
             // A Rust panic is caught at the library call and reported as a fault; that needs unwinding.
             command.addAll(List.of("-C", "panic=unwind"));
             // Integer overflow in Rust's own operators (I32.add, an iterator's sum) panics in every
@@ -281,7 +285,7 @@ public final class NativeJarPackager {
             if (SmallBlocks.usedFor(target, toolchain)) {
                 Path allocatorSource = Files.writeString(targetDir.resolve("small_blocks.rs"), RustSources.text("small_blocks"));
                 Path allocator = targetDir.resolve("lib" + SmallBlocks.CRATE + ".rlib");
-                link(targetDir, "small-blocks", rustc, SmallBlocks.command(target, allocatorSource, allocator), Profile.NONE, allocator,
+                link(targetDir, "small-blocks", rustc, SmallBlocks.command(building, allocatorSource, allocator), Profile.NONE, allocator,
                         allocatorSource, rustcVersion);
                 command.addAll(SmallBlocks.arguments(allocator));
             }
@@ -313,6 +317,11 @@ public final class NativeJarPackager {
 
         Path generated = Files.createDirectory(work.resolve("generated-java"));
         Path classes = Files.createDirectory(work.resolve("classes"));
+        if (windowsParts) {
+            Path notice = classes.resolve(WindowsParts.NOTICE);
+            Files.createDirectories(notice.getParent());
+            Files.writeString(notice, WindowsParts.notice());
+        }
         Path support = stagedRuntime(jni);
         Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, binding));
         Path helper = Files.writeString(generated.resolve(binding + ".java"),

@@ -22,9 +22,11 @@ final class SmallBlocks {
         return target.triple().contains("-windows-") && RustToolchain.compare(toolchain.release(), SINCE) >= 0;
     }
 
-    static List<String> command(NativeTarget target, Path source, Path library) {
-        return List.of("--edition=2021", "--crate-type=rlib", "--crate-name=" + CRATE, "-O", "-C", "codegen-units=1",
-                "--target", target.triple(), "-o", library.toString(), source.toString());
+    static List<String> command(WindowsParts target, Path source, Path library) {
+        var command = new java.util.ArrayList<>(List.of("--edition=2021", "--crate-type=rlib", "--crate-name=" + CRATE, "-O", "-C", "codegen-units=1",
+                "--target", target.triple(), "-o", library.toString(), source.toString()));
+        command.addAll(target.arguments());
+        return command;
     }
 
     /** What a library that uses it adds to its own command. */

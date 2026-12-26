@@ -52,19 +52,14 @@ java -jar build/rjc/Physics.jar
 
 ## Open questions
 
-- **The linker on Windows: answered by a trial (2026-12-25).** The MSVC target needs Microsoft's linker, which Rust does not bring. The target
-  `x86_64-pc-windows-gnu` does not: Rust's own parts `rust-mingw` and `rust-std` hold a linker and the libraries. The library of `examples/rust-file`,
-  linked with only those and with no other tool on the path, loads in Java 25, returns values and catches panics, also on other threads. It needs
-  only DLLs that Windows has. Speed is about level with MSVC ([raw output](../benchmarks/results/2026-12-25/windows-gnu-target.txt), two noisy runs):
-  a tree map a tenth faster or more, splitting words up to a tenth slower, building a text of 1,000 letters a quarter slower.
-  The compiler's tests on this target (2026-12-26, D-2026-12-26-01): all examples pass on both boundaries, with the allocator for small blocks. C's
-  mathematics must come from `ucrtbase.dll`, or `sin` and `cos` are wrong. Open: no profile-guided builds, Windows on ARM, and the licenses: the
-  archives of Rust name MIT and Apache only, with no text for the MinGW and GCC parts in them.
-- **Size and consent.** The parts for Windows are 70 MB (rustc), 27 MB and 5 MB, compressed. RJC should ask once, and builds without a network need a way to name a toolchain.
+- **The linker on Windows: solved (D-2026-12-26-02).** The usual target needs Microsoft's linker, which Rust does not bring. With `--windows-parts` RJC
+  builds for `x86_64-pc-windows-gnullvm` with Rust's own linker and parts, and all tests of the compiler pass. Earlier trial of the target `-gnu`, whose C
+  library computes `sin` and `cos` wrongly for large arguments: D-2026-12-26-01, [speed](../benchmarks/results/2026-12-25/windows-gnu-target.txt).
+  Open: Windows on ARM, and the speed of the new target.
+- **Size and consent.** The parts for Windows are 70 MB (rustc), 27 MB and 0.6 MB, compressed. RJC should ask once, and builds without a network need a way to name a toolchain.
 - **`unsafe`** in a user's Rust file is the user's own, as in any Rust program. RJC's proofs and `@Guarantee` cover it only as far as they read compiled code.
 - **Structs with methods** could become native objects, as `NativeObject` classes are now. After step 2.
 
 ## Next
 
-Step 4: the GNU target as a target of RJC, with the mathematics of `ucrtbase.dll` and the comparison of values as a test; then the download, asked for once and
-checked by digest. Before it: read the licenses of the MinGW parts at their source.
+Step 4: RJC fetches rustc and the parts, asked for once and checked by digest, into a folder of its own, and uses them where no Rust is installed.

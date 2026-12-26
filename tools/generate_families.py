@@ -3301,15 +3301,27 @@ def usable(items, identifier):
     return item is not None and item["targets"] == "all" and item["stability"].startswith("stable")
 
 
+# By the id of a snapshot: the snapshot, which keeps that id its own, and its implementation rows, sorted, by the trait
+# without arguments. Every class asks for some.
+IMPLS = {}
+
+
 def impl_ids(items, rust_type, traits, required=()):
     """The snapshot's implementation rows of `traits` for the Rust type `rust_type` (a path, any
     generic arguments), for the @Rust tag of the Java class that provides them. Each trait in
     `required` must have a row: the Java class provides it, so Rust must too (catches drift)."""
+    if id(items) not in IMPLS:
+        by_trait = {}
+        IMPLS[id(items)] = items, by_trait
+        for identifier in sorted(items):
+            if items[identifier]["kind"] == "impl":
+                by_trait.setdefault(re.match(r"impl (.*?)(?:<| for )", identifier).group(1), []).append(identifier)
+    by_trait = IMPLS[id(items)][1]
     found = []
     for trait in traits:
-        rows = sorted(identifier for identifier in items if items[identifier]["kind"] == "impl"
-                      and (identifier.startswith(f"impl {trait} for ") or identifier.startswith(f"impl {trait}<"))
-                      and (identifier.endswith(f" for {rust_type}") or f" for {rust_type}<" in identifier))
+        rows = [identifier for identifier in by_trait.get(trait.split("<")[0], ())
+                if identifier.startswith((f"impl {trait} for ", f"impl {trait}<"))
+                and (identifier.endswith(f" for {rust_type}") or f" for {rust_type}<" in identifier)]
         if not rows and trait in required:
             raise ValueError(f"the Java class provides {trait} for {rust_type}, which Rust does not implement")
         found += rows

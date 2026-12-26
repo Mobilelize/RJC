@@ -572,6 +572,7 @@ need a distinct target selection and compatibility test.
 |---|---|---|---|
 | Windows x86-64 | `x86_64-pc-windows-msvc` | `.dll` | Built and executed on Windows with JDK 22 and 25 |
 | Windows ARM64 | `aarch64-pc-windows-msvc` | `.dll` | Configured. Missing Rust std verified locally; ARM64 execution pending |
+| Windows x86-64, no Microsoft linker (`-PrjcWindowsParts`) | `x86_64-pc-windows-gnullvm` | `.dll` | Built and executed on Windows, all compiler tests (D-2026-12-26-02) |
 | Linux x86-64 | `x86_64-unknown-linux-gnu` | `.so` | Configured. Native CI pending |
 | Linux ARM64 | `aarch64-unknown-linux-gnu` | `.so` | Configured. Native CI pending |
 | macOS Intel | `x86_64-apple-darwin` | `.dylib` | Configured. Native CI pending |

@@ -25,6 +25,7 @@ public final class RunCommand {
               --native Fast.java  a Java class that RJC compiles to native code; of several, JVM code calls the first
               --main demo.App     the class to run, when several have a main method
               --rustc path        the Rust compiler; otherwise rustup's stable one
+              --windows-parts dir build for Windows without Microsoft's linker (docs/RUST-FILES-PLAN.md)
             One Rust file alone runs its own fn main.""";
 
     private RunCommand() {}
@@ -41,11 +42,12 @@ public final class RunCommand {
                 program.addAll(arguments.subList(index + 1, arguments.size()));
                 break;
             }
-            if (List.of("--native", "--main", "--rustc").contains(argument)) {
+            if (List.of("--native", "--main", "--rustc", "--windows-parts").contains(argument)) {
                 if (++index == arguments.size()) return usage(err, argument + " needs a value");
                 String value = arguments.get(index);
                 if (argument.equals("--main")) main = value;
                 else if (argument.equals("--rustc")) rustc = value;
+                else if (argument.equals("--windows-parts")) System.setProperty(WindowsParts.PROPERTY, value);
                 else natives.add(Path.of(value));
             } else if (argument.endsWith(".rs")) {
                 natives.add(Path.of(argument));
@@ -106,7 +108,15 @@ public final class RunCommand {
             throw new IllegalArgumentException(source + " has no fn main to run. To call its functions, name a Java file too");
         }
         Path program = work.resolve(System.getProperty("os.name").startsWith("Windows") ? "program.exe" : "program");
-        said(List.of(rustc(rustc), "--edition=2021", "-O", "-o", program.toString(), source.toString()));
+        String compiler = rustc(rustc);
+        var command = new ArrayList<>(List.of(compiler, "--edition=2021", "-O", "-o", program.toString(), source.toString()));
+        var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"));
+        if (host.isPresent()) {
+            var building = WindowsParts.of(host.get(), said(List.of(compiler, "--print", "sysroot")).strip(), RustToolchain.host(said(List.of(compiler, "-Vv"))));
+            if (building.used()) command.addAll(List.of("--target", building.triple()));
+            command.addAll(building.arguments());
+        }
+        said(command);
         return program;
     }
 

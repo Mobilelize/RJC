@@ -14,6 +14,11 @@ final class RustToolchain {
 
     record Version(String release, String commit) {}
 
+    /** The target of the compiler itself, from {@code rustc -Vv}. */
+    static String host(String verbose) {
+        return verbose.lines().filter(line -> line.startsWith("host: ")).map(line -> line.substring("host: ".length()).strip()).findFirst().orElse("");
+    }
+
     /** Parses {@code rustc -Vv} and rejects pre-release channels and releases below the minimum. */
     static Version require(String verbose) {
         String release = null;

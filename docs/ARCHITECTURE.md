@@ -333,6 +333,27 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-02 — Windows libraries without Microsoft's linker: gnullvm
+
+- **Choice:** `x86_64-pc-windows-gnullvm`, not the `-gnu` of D-2026-12-26-01. It uses the C library that Windows has now, so its mathematics needs no
+  workaround: 34 functions gave MSVC's bits for 119,988 arguments each ([values](../benchmarks/results/2026-12-26/windows-gnullvm-math.txt)). Its
+  parts have no GCC in them, the link libraries are 0.6 MB instead of 5 MB (compressed; `rust-std` is 27 MB), there is a profiler, and Rust makes
+  the same parts for ARM.
+- **Use:** `-Drjc.windowsParts=<folder>`, `rjc run --windows-parts <folder>`, `-PrjcWindowsParts=<folder>`. The folder has the `lib` folders of Rust's archives
+  `rust-std` and `rust-mingw` for the target. Without it nothing changes. `WindowsParts` has the arguments; the linker is the `rust-lld` that is in
+  every Rust. `+crt-static` puts the unwinder into the library, which otherwise asks for a `libunwind.dll`.
+- **Place in the JAR:** that of the MSVC target, as a JVM on Windows loads either.
+- **Checked:** all 608 tests of the compiler with libraries of this target, without the library cache: none failed, none skipped. In the gate
+  `WindowsPartsTest` compares hashes of 24 functions between the targets, where `build/windows-parts` holds the parts; elsewhere it prints NOT RUN.
+- **Licenses, read at their source:** the parts come from llvm-mingw 20251104 (Rust 1.94.1, `src/ci/scripts/install-mingw.sh`). LLVM's libunwind:
+  Apache 2.0 with the LLVM exception, which lets a program contain it without a notice. The MinGW-w64 runtime (commit `287a0d4d`): permissive
+  licenses that ask for their notices beside a binary, so such a JAR has `META-INF/licenses/MinGW-w64-runtime.txt`. That text also names headers from
+  Wine under the LGPL; Rust's parts have libraries only, and RJC compiles no such header.
+- **Gate:** the cases on Java 8, 11 and 17 are a project of their own (`old-jvm`), since Gradle runs the tasks of one project one after another: they
+  waited for the tests of the compiler. `generate_families.py --check` took 44 s and takes 12: `impl_ids` read the whole snapshot for each trait
+  of each class, and has an index now. The generated files are the same.
+- **Limits:** Windows on ARM is not tried; the parts are not fetched by RJC yet; the parts and rustc must be of one version, which rustc checks.
+
 ### D-2026-12-26-01 — rjc run, and a Windows target without Microsoft's linker
 
 Step 3 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md), and the trial that step 4 waited for.
@@ -345,7 +366,7 @@ Step 3 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md), and the trial that step 4 waite
   libraries. All 606 compiler tests ran there, without the library cache: its key has no target of a wrapper. 601 passed at first.
 - **Wrong results, found by those tests:** that target takes C's mathematics from MinGW's static library, whose `sin` and `cos` are far off for large
   arguments (`sin(1e22)` was 0.46, right is -0.85) and whose `fma` is not rounded once. LLVM also joins a `sin` and a `cos` into `sincos`, which only
-  that library has. **RJC may not use this target without the fix:** import the mathematics from `ucrtbase.dll`, and define `sincos` from it. With it
+  that library has. **RJC may not use this target without the fix** (and does not use it: D-2026-12-26-02)**:** import the mathematics from `ucrtbase.dll`, and define `sincos` from it. With it
   34 functions gave MSVC's bits for 119,988 arguments each ([values](../benchmarks/results/2026-12-26/windows-gnu-math.txt),
   [source](../benchmarks/results/2026-12-26/windows-gnu-math.rs)), and the failed mathematics test passes.
 - **What remains there:** no profile-guided builds (`profiler_builtins` is not in the archive); the test of the optimization report expects paths of

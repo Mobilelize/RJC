@@ -36,7 +36,7 @@ Name them by number in notes (`definitions/map-notes.tsv`) and in memory. Marks:
 
 - K30 Targeted tests during a round; the full gate once, at the end: `./gradlew rjcVerifyLocal --console=plain --continue > build/gate.log 2>&1`, then `python build/fails.py`. Never `--rerun-tasks` or `--no-build-cache`.
 - K31 Before the gate: `python tools/rjc_dev.py generate`, `generate --check`, `cd tools && python -m unittest`.
-- K32 A new runtime test class goes in the lists of `rustCasesOnJava*` in compiler/build.gradle.
+- K32 A new runtime test class goes in the lists of `rustCasesOnJava*` in old-jvm/build.gradle.
 
 ## Traps
 

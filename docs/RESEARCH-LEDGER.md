@@ -3228,3 +3228,11 @@ overflow checks); LLVM reports "Cannot vectorize potentially faulting early exit
 `Iterator::max` over `slice::Iter` keeps a `&T`; LLVM reports "value that could not be identified as reduction" at `cmp.rs:2173`. A `fold` with
 `wrapping_add` and `copied().max()` are vector code. Standalone timings at 10,000 `i32`, x86-64-v3: 0.196 to 0.025 ns (`max`), 0.289 to 0.063
 (`filter`, `count`), 0.423 to 0.064 (`filter_map`, `count`). D-2026-12-24-01.
+
+## Rust's parts for Windows without MSVC (2026-12-26)
+
+rust-lang/rust at `e408947b` (1.94.1). Verified: `src/bootstrap/src/core/build_steps/dist.rs` `make_win_dist` packs gcc, ld and static MinGW libraries for
+`*-windows-gnu`; `make_win_llvm_dist` packs libraries only (libunwind, mingw32, mingwex, import libraries) for `*-windows-gnullvm`.
+`src/ci/scripts/install-mingw.sh`: the first from a MinGW build on msvcrt, the second from llvm-mingw 20251104 on UCRT. `src/ci/github-actions/jobs.yml`:
+`dist-x86_64-llvm-mingw` is built with `--enable-profiler`. MinGW-w64 commit `287a0d4d` from llvm-mingw's `build-mingw-w64.sh`; its
+`COPYING.MinGW-w64-runtime.txt` is copied to the compiler's resources. D-2026-12-26-02.

@@ -13,4 +13,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'rjc'
-include 'compiler', 'runtime', 'benchmarks', 'examples'
+include 'compiler', 'runtime', 'benchmarks', 'examples', 'old-jvm'

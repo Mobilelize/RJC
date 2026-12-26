@@ -110,6 +110,7 @@ final class OptimizationRemarks {
                 remark = new Remark(kind, message, origins[at], methods[at], loops[at], at, null);
             } else {
                 String library = path.replace('\\', '/');
+                if (library.startsWith("library/")) library = "/" + library;
                 int src = library.lastIndexOf("/library/");
                 remark = new Remark(kind, message, null, 0, 0, 0, (src >= 0 ? library.substring(src + "/library/".length()) : library) + ":" + at);
             }
