@@ -205,6 +205,7 @@ public final class NativeJarPackager {
             var beside = inputs.stream().filter(input -> !RustFile.is(input)).toList();
             Path made = Files.createTempDirectory(Files.createDirectories(output.toAbsolutePath()), "rust-file-");
             var classes = new LinkedHashMap<Path, Path>();
+            var records = new ArrayList<Path>();
             for (Path input : inputs) {
                 if (!RustFile.is(input) || classes.containsKey(input)) continue;
                 var file = RustFile.read(input, beside);
@@ -212,11 +213,17 @@ public final class NativeJarPackager {
                 if (Files.exists(java)) throw new IllegalArgumentException(input + ": another Rust file has the Java name " + file.className + " too");
                 classes.put(input, Files.writeString(java, file.java()));
                 files.put(java.toAbsolutePath().normalize(), file);
+                for (var record : file.records().entrySet()) {
+                    Path declared = made.resolve(record.getKey() + ".java");
+                    if (Files.exists(declared)) throw new IllegalArgumentException(input + ": two Rust files give Java the name " + record.getKey());
+                    records.add(Files.writeString(declared, record.getValue()));
+                }
             }
             source = classes.getOrDefault(source, source);
             var nativeSources = new ArrayList<Path>();
             for (Path helper : helpers) nativeSources.add(classes.getOrDefault(helper, helper));
             additional.stream().filter(RustFile::is).map(classes::get).forEach(nativeSources::add);
+            nativeSources.addAll(records);
             helpers = nativeSources;
             additional = additional.stream().filter(input -> !RustFile.is(input)).toList();
         }
@@ -268,6 +275,8 @@ public final class NativeJarPackager {
             var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=cdylib", "--crate-name=rjc_kernel",
                     "-O", "--target", building.triple(), "-o", library.toString(), librarySource.toString()));
             command.addAll(building.arguments());
+            // An error in the user's file is not to be sought among remarks on generated code.
+            if (!files.isEmpty()) command.addAll(List.of("-A", "warnings"));
             // A Rust panic is caught at the library call and reported as a fault; that needs unwinding.
             command.addAll(List.of("-C", "panic=unwind"));
             // Integer overflow in Rust's own operators (I32.add, an iterator's sum) panics in every
@@ -1146,7 +1155,7 @@ public final class NativeJarPackager {
         }
     }
 
-    private static String sha256(Path path) throws IOException { return sha256(Files.readAllBytes(path)); }
+    static String sha256(Path path) throws IOException { return sha256(Files.readAllBytes(path)); }
 
     private static String sourceDigest(String source) {
         return sha256(source.replace("\r\n", "\n").getBytes(StandardCharsets.UTF_8));

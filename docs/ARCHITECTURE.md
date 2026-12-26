@@ -333,6 +333,26 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-04 — Structs, unsigned numbers and `char` in Rust files; a program is built once
+
+- **Structs:** a `pub struct` with `pub` named fields that a `pub fn` names becomes a Java record of the same name, with the structs in its fields.
+  It crosses as `S`, `&S`, `&[S]`, `&mut [S]`, `Vec<S>` and `Option<S>` (result). Fields: numbers, `bool`, `char`, structs of the file.
+- **No layout is assumed.** The generated library converts field by field between RJC's `repr(C)` struct and the user's. For `&[S]` a constant that rustc
+  computes compares size, alignment and every field's offset: equal, and Java's shared memory is lent as it is; else, or with a `char` or `usize` in it, the
+  elements are copied. `&mut [S]` is never copied: with another layout rustc stops with "write #[repr(C)] before struct S".
+- **In Java:** `&[S]` takes a `SharedView<S>` and `&mut [S]` a `SharedArray<S>`, without a copy from Java. A second method takes `S[]`, copied to shared memory
+  and back; after a panic the elements that Rust had changed are changed, as in Rust.
+- **Unsigned numbers** have the bits of the signed Java type, as in the classes `U8` to `USize`: `u8` a `byte`, `u16` a `char`, `u32` an `int`, `u64` a `long`.
+  A `char` is its code point in an `int`; an `int` that is none is a `Panic`. Native Java code that lends a `byte[]` for `&[u8]` calls a second function.
+- **Found on the way:** the exports of functions in a second source file that return a record had the name of the first file's (`exportName`).
+- **`rjc run` keeps what it built** (`KeptPrograms`, the last 20 in `~/.rjc/runs`): named by the digest of sources, options, rustc, JDK and RJC. For a program
+  that is one Rust file, the files that rustc read (dep-info) are compared too, so a changed `mod` counts. A file with `env!` is always built. `--fresh` builds again.
+  Example with 3 files, second run: 3.3 s before, 0.5 s now; a lone Rust program 0.6 s and 0.3 s (Windows, one machine, one to three runs each).
+- **rustc's warnings** are off for a library with a Rust file: they were about generated code, and hid the user's error.
+- **Checked:** `RustFileTest` (both boundaries, a struct that Rust reorders, 14 more refusals), `RunCommandTest`.
+- **Limits:** no struct with a `String`, `Vec`, array, enum, tuple, lifetime or private field; no `&mut S`; no methods of structs; no `Vec<char>`, `Vec<bool>` or
+  `Option<bool>`; native Java code does not take an `Option<S>`. One file is one module when Java calls it. The speed of a call with a struct is not measured.
+
 ### D-2026-12-26-03 — A Rust of RJC's own
 
 Step 4 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md): a computer without Rust runs `rjc run App.java physics.rs`.
@@ -404,7 +424,7 @@ Step 2 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md), and what Rust files use everywh
 - **Option:** `dev.rjc.rust.core.option.Option` of a number or a text. Native code receives the Option itself. To the JVM it crosses as an array of no element or one, or as a text with a sign before it.
 - **Texts without a name:** `String s = Str.toUppercase(t).asStr();` failed in rustc, as nothing owned the String. It has a hidden local now (`RustRegionSource.unnamedText`), as an array without a name had.
 - **Checked:** `RustFileTest` (example `Garden`, and two files with one function name), `helpers_test.rs`.
-- **Limits:** no records, `char` or unsigned numbers; no `Option` of `bool`, or of a text in native code; no place of a panic in its message; native code cannot catch an `Err`; one file is one module without crates; an editor knows the Java class only after a build.
+- **Limits:** no `Option` of `bool`, or of a text in native code; no place of a panic in its message; native code cannot catch an `Err`; one file is one module without crates; an editor knows the Java class only after a build.
 
 ### D-2026-12-25-18 — A Rust file that Java calls
 

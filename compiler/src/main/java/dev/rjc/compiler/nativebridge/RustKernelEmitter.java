@@ -352,7 +352,7 @@ public final class RustKernelEmitter {
      * Each package-info.java beside a native source that names a guarantee. It belongs to the build
      * without being listed, because leaving it out would drop the requirement without a word.
      */
-    private static Set<Path> packagePolicies(List<Path> nativeSources) throws IOException {
+    static Set<Path> packagePolicies(List<Path> nativeSources) throws IOException {
         var result = new java.util.LinkedHashSet<Path>();
         for (Path source : nativeSources) {
             Path file = source.resolveSibling("package-info.java");
@@ -420,7 +420,7 @@ public final class RustKernelEmitter {
                     throw new UnsupportedJava(file.path + ": a Rust file belongs beside the primary native source, in the same package");
                 }
                 for (var method : methods.get(index)) {
-                    if (method.getReturnType() == null) continue;
+                    if (method.getReturnType() == null || method.getName().contentEquals(RustFile.COPIES)) continue;
                     emitter.files().put(emitter.in(units.get(index)).element(method), file.function(method.getName().toString()));
                 }
             }
@@ -723,7 +723,12 @@ public final class RustKernelEmitter {
             if (generated.indexOf("__rjc_text_put(") >= 0 || generated.indexOf("__rjc_array_put(") >= 0
                     || generated.indexOf("__rjc_rows_put(") >= 0 || generated.indexOf("__rjc_items_put(") >= 0) generated.append(RustRegionSource.TEXT);
             // Last: the user's names are not searched for the library functions that generated code calls.
-            for (var file : rustFiles.values()) generated.append(file.rust());
+            if (!rustFiles.isEmpty()) {
+                var recordNames = new java.util.HashMap<String, String>();
+                emitter.records().forEach((element, record) -> recordNames.put(element.getSimpleName().toString(), record.layout().name()));
+                generated.append(RustFile.support(rustFiles.values()));
+                for (var file : rustFiles.values()) generated.append(file.rust(recordNames));
+            }
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
                     nativeBodies.getOrDefault(unit, List.of()), helperUnits, objectEdits, methodsInRust,
@@ -2131,11 +2136,11 @@ public final class RustKernelEmitter {
                 } else if (kernel.entry() && region.signature().result() instanceof ValueRecord returned && RustRegionSource.packed(returned)) {
                     var packed = RustRegionSource.recordPacked(generated, rustName + "_packed", rustName, region.signature(), fallible, null);
                     generated.append(RustRegionSource.hasSlices(packed) || RustRegionSource.carriesParts(packed)
-                            ? RustRegionSource.sliceExport(abi, method.getName().toString(), rustName + "_packed", packed)
-                            : RustRegionSource.scalarExport(abi, method.getName().toString(), rustName + "_packed", packed));
+                            ? RustRegionSource.sliceExport(abi, exportName(symbol), rustName + "_packed", packed)
+                            : RustRegionSource.scalarExport(abi, exportName(symbol), rustName + "_packed", packed));
                 } else if (kernel.entry() && region.signature().result() instanceof ValueRecord) {
                     var out = RustRegionSource.recordOut(generated, rustName + "_out", rustName, region.signature(), fallible, null);
-                    generated.append(RustRegionSource.sliceExport(abi, method.getName().toString(), rustName + "_out", out));
+                    generated.append(RustRegionSource.sliceExport(abi, exportName(symbol), rustName + "_out", out));
                 } else if (kernel.entry() && !compact) {
                     generated.append(RustRegionSource.hasSlices(region.signature()) || RustRegionSource.carriesParts(region.signature())
                             ? RustRegionSource.sliceExport(abi, exportName(symbol), rustName, region.signature())
@@ -2487,7 +2492,7 @@ public final class RustKernelEmitter {
         Kernel fileMethod(MethodTree method, ExecutableElement symbol, RustFile.Function function) {
             var parameters = new ArrayList<Local>();
             for (var parameter : symbol.getParameters()) {
-                parameters.add(new Local("arg" + parameters.size(), valueType(parameter.asType())));
+                parameters.add(new Local("arg" + parameters.size(), carriedType(parameter.asType()) != null ? carriedType(parameter.asType()) : valueType(parameter.asType())));
             }
             if (parameters.size() > NativeSignature.MAX_SCALAR_PARAMETERS) throw unsupported(method, "too many native parameters");
             Type result = textResult(symbol) ? RustRegionSource.TEXT_RESULT
@@ -4184,6 +4189,9 @@ public final class RustKernelEmitter {
             if (file != null && file.part() != null && !file.direct()) {
                 throw unsupported(call, "native code does not take the Option of a text from a Rust file: give the text itself, or an empty one");
             }
+            if (result == null && file != null && file.part() != null) {
+                throw unsupported(call, "native code does not take the Option of a struct from a Rust file: give a Vec of none or one");
+            }
             if (result == null) throw unsupported(call, BORROWED_HELPER);
             var arguments = new ArrayList<Expr>();
             var parameters = new ArrayList<Type>();
@@ -4200,7 +4208,7 @@ public final class RustKernelEmitter {
                     }
                     continue;
                 }
-                if (declared instanceof ArrayType listed && (file != null ? new Slice(Primitive.from(listed.getComponentType().getKind()), true, file.writes(index))
+                if (declared instanceof ArrayType listed && (file != null ? new Slice(elementType(listed.getComponentType()), true, file.writes(index))
                         : parameterType(target.getParameters().get(index))) instanceof Slice wanted) {
                     var given = arrayArgument(argument, wanted, names, callees);
                     // The array of an entry that Java calls is a copy, which only reductions read.
@@ -4242,7 +4250,7 @@ public final class RustKernelEmitter {
                 parameters.add(shared ? expected : value.type());
             }
             if (file != null) {
-                var made = new StaticCall(file.target(), new Signature(result, parameters), arguments, true);
+                var made = new StaticCall(file.target(target.getParameters().stream().anyMatch(parameter -> parameter.asType() instanceof ArrayType)), new Signature(result, parameters), arguments, true);
                 return result != RustRegionSource.TEXT_RESULT ? made : RustRegionSource.textOf(made);
             }
             callees.add(target);

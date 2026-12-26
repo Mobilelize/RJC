@@ -35,6 +35,21 @@ Or as a JAR to keep:
 java -jar build/rjc/Physics.jar
 ```
 
+What the types are in Java:
+
+| Rust | Java |
+|---|---|
+| `i8` to `i64`, `f32`, `f64`, `bool` | `byte` to `long`, `float`, `double`, `boolean` |
+| `u8`, `u16`, `u32`, `u64` | `byte`, `char`, `int`, `long` with the same bits: `Integer.toUnsignedString(x)` prints a `u32` |
+| `usize`, `isize` | `long` |
+| `char` | `int`, the code point |
+| `&str`, `String` | `String` |
+| `&[T]`, `&mut [T]`, `Vec<T>` of numbers | an array, or a slice such as `SliceF64` |
+| `pub struct S { pub x: f32 }` | `record S(float x)`; for `&[S]` and `&mut [S]` an `S[]`, or a `SharedView<S>` and `SharedArray<S>` without a copy |
+| `Option<T>`, `Result<T, E>` | `Option<T>`; `T`, and an `Err` is a `RustException` |
+
+[Example](../examples/rust-file/demo/rustfile/shapes.rs)
+
 ## What exists already
 
 - The boundary for both JVM interfaces, Java 8 to 25: primitives, slices, Strings, records, arrays, faults and `throw`.
@@ -62,4 +77,5 @@ java -jar build/rjc/Physics.jar
 
 ## Next
 
-What a real file needs first: structs as records, unsigned numbers, `char`. Then a build that is skipped when nothing changed, and crates (step 5).
+Done since: structs as records, unsigned numbers, `char`, and no build when nothing changed (D-2026-12-26-04).
+What a real file still needs: several files (`mod other;`), enums, structs with texts or methods. Then crates (step 5).

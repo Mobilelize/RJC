@@ -26,6 +26,7 @@ public final class RunCommand {
               --main demo.App     the class to run, when several have a main method
               --rustc path        the Rust compiler; otherwise rustup's stable one, or that of rjc install-rust
               --own-rust          that of rjc install-rust, also where rustup has one
+              --fresh             builds again, also when nothing changed since the last run
               --windows-parts dir build for Windows without Microsoft's linker (docs/RUST-FILES-PLAN.md)
             One Rust file alone runs its own fn main.
             rjc install-rust [--yes]  fetches a Rust for RJC alone, for a computer without one""";
@@ -72,6 +73,7 @@ public final class RunCommand {
         var natives = new ArrayList<Path>();
         var program = new ArrayList<String>();
         String main = "", rustc = "";
+        boolean fresh = false;
         for (int index = 0; index < arguments.size(); index++) {
             String argument = arguments.get(index);
             if (argument.equals("--")) {
@@ -80,6 +82,8 @@ public final class RunCommand {
             }
             if (argument.equals("--own-rust")) {
                 rustc = OWN;
+            } else if (argument.equals("--fresh")) {
+                fresh = true;
             } else if (List.of("--native", "--main", "--rustc", "--windows-parts").contains(argument)) {
                 if (++index == arguments.size()) return usage(err, argument + " needs a value");
                 String value = arguments.get(index);
@@ -106,10 +110,10 @@ public final class RunCommand {
             work = Files.createTempDirectory("rjc-run-");
             List<String> command;
             if (jvm.isEmpty() && natives.size() == 1 && RustFile.is(natives.getFirst())) {
-                command = new ArrayList<>(List.of(program(natives.getFirst(), rustc, work).toString()));
+                command = new ArrayList<>(List.of(program(natives.getFirst(), rustc(rustc), work, fresh).toString()));
             } else {
                 if (main.isEmpty()) main = mainClass(jvm);
-                Path jar = build(natives, jvm, main, rustc, work);
+                Path jar = build(natives, jvm, main, rustc(rustc), work, fresh);
                 command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                         "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString()));
             }
@@ -126,36 +130,57 @@ public final class RunCommand {
         }
     }
 
-    private static Path build(List<Path> natives, List<Path> jvm, String main, String rustc, Path work) throws IOException, InterruptedException {
+    private static Path build(List<Path> natives, List<Path> jvm, String main, String rustc, Path work, boolean fresh) throws IOException, InterruptedException {
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"))
                 .orElseThrow(() -> new IllegalArgumentException("RJC has no native target for this processor and system"));
+        var sources = new ArrayList<>(natives);
+        sources.addAll(jvm);
+        sources.addAll(RustKernelEmitter.packagePolicies(natives));
+        // The order of the files is part of the key: the first native one is the class that JVM code calls.
+        var kept = KeptPrograms.of(RustInstall.home(), sources, List.of("jar", Integer.toString(natives.size()), main, rustc, said(List.of(rustc, "-Vv")),
+                System.getProperty(WindowsParts.PROPERTY, "")), "program.jar");
+        Path before = fresh ? null : kept.find();
+        if (before != null) return before;
         // What the packager says about its folders is of no use here; what it says when it fails is in the exception.
         var system = System.out;
         System.setOut(new PrintStream(new ByteArrayOutputStream(), false, StandardCharsets.UTF_8));
         try {
-            return NativeJarPackager.build(natives.getFirst(), work, rustc(rustc), List.of(host), main, false,
+            Path jar = NativeJarPackager.build(natives.getFirst(), work, rustc, List.of(host), main, false,
                     natives.subList(1, natives.size()), jvm);
+            // env!("X") puts a variable of this moment into the program.
+            for (Path file : natives) if (RustFile.is(file) && Files.readString(file).contains("env!")) return jar;
+            return kept.keep(jar, List.of());
         } finally {
             System.setOut(system);
         }
     }
 
     /** One Rust file as a program, built as cargo builds a release. */
-    private static Path program(Path source, String rustc, Path work) throws IOException, InterruptedException {
-        if (!Pattern.compile("(?m)^\\s*(pub\\s+)?fn\\s+main\\s*\\(").matcher(Files.readString(source)).find()) {
+    private static Path program(Path source, String compiler, Path work, boolean fresh) throws IOException, InterruptedException {
+        if (!Pattern.compile("\\bfn\\s+main\\s*\\(").matcher(Files.readString(source)).find()) {
             throw new IllegalArgumentException(source + " has no fn main to run. To call its functions, name a Java file too");
         }
-        Path program = work.resolve(System.getProperty("os.name").startsWith("Windows") ? "program.exe" : "program");
-        String compiler = rustc(rustc);
-        var command = new ArrayList<>(List.of(compiler, "--edition=2021", "-O", "-o", program.toString(), source.toString()));
+        String name = System.getProperty("os.name").startsWith("Windows") ? "program.exe" : "program", version = said(List.of(compiler, "-Vv"));
+        var kept = KeptPrograms.of(RustInstall.home(), List.of(source), List.of("program", compiler, version, System.getProperty(WindowsParts.PROPERTY, "")), name);
+        Path before = fresh ? null : kept.find();
+        if (before != null) return before;
+        Path program = work.resolve(name), read = work.resolve("program.d");
+        var command = new ArrayList<>(List.of(compiler, "--edition=2021", "-O", "--emit=link=" + program + ",dep-info=" + read, source.toString()));
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"));
         if (host.isPresent()) {
-            var building = WindowsParts.of(host.get(), said(List.of(compiler, "--print", "sysroot")).strip(), RustToolchain.host(said(List.of(compiler, "-Vv"))));
+            var building = WindowsParts.of(host.get(), said(List.of(compiler, "--print", "sysroot")).strip(), RustToolchain.host(version));
             if (building.used()) command.addAll(List.of("--target", building.triple()));
             command.addAll(building.arguments());
         }
         said(command);
-        return program;
+        var inputs = inputs(Files.readString(read));
+        return inputs == null ? program : kept.keep(program, inputs);
+    }
+
+    /** The files that rustc read, of its dep-info: each has a line with its name and a colon. Null when the program has a variable of the environment in it. */
+    static List<Path> inputs(String read) {
+        if (read.contains("# env-dep:")) return null;
+        return read.lines().filter(line -> line.endsWith(":")).map(line -> Path.of(line.substring(0, line.length() - 1).replace("\\ ", " "))).toList();
     }
 
     /** The compiler that was named, that of rustup's stable toolchain, or RJC's own, which is offered when there is none. */

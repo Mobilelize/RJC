@@ -45,6 +45,7 @@ class RunCommandTest {
 
     private Ran rjc(String... arguments) throws Exception {
         var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Djava.io.tmpdir=" + temporary,
+                "-Drjc.home=" + directory.resolve("home"),
                 "-cp", System.getProperty("java.class.path"), "dev.rjc.compiler.Rjc", "run"));
         if (!System.getProperty("rjc.rustc", "").isEmpty()) command.addAll(List.of("--rustc", System.getProperty("rjc.rustc")));
         command.addAll(List.of(arguments));
@@ -87,6 +88,58 @@ class RunCommandTest {
         assertEquals(1, ran.status());
         assertTrue(ran.text().contains("broken.rs:1:"), ran.text());
         assertFalse(ran.text().contains("\tat "), ran.text());
+    }
+
+    private List<Path> kept() throws Exception {
+        try (var all = Files.walk(directory.resolve("home"))) {
+            return all.filter(path -> path.getFileName().toString().startsWith("program")).sorted().toList();
+        }
+    }
+
+    /** Nothing is built when nothing changed; a changed file is built again. */
+    @Test
+    void anUnchangedProgramIsNotBuiltAgain() throws Exception {
+        needsRust();
+        assertEquals("8 \n", rjc("App.java", "sums.rs").text());
+        Path jar = kept().getFirst();
+        // A mark that a new build would not have: what is run is the kept file.
+        try (var zip = java.nio.file.FileSystems.newFileSystem(jar)) { Files.writeString(zip.getPath("mark"), "kept"); }
+        assertEquals("8 x\n", rjc("App.java", "sums.rs", "--", "x").text());
+        assertEquals(List.of(jar), kept());
+        rjc("App.java", "sums.rs", "--fresh");
+        assertEquals(List.of(jar), kept());
+        try (var zip = java.nio.file.FileSystems.newFileSystem(jar)) { assertFalse(Files.exists(zip.getPath("mark"))); }
+        write("sums.rs", "pub fn twice(x: i32) -> i32 { x * 2 + 100 }\n");
+        assertEquals("108 \n", rjc("App.java", "sums.rs").text());
+        assertEquals(2, kept().size());
+    }
+
+    /** rustc says which files it read: a module of the program counts. A variable of the environment is not known before. */
+    @Test
+    void aChangedModuleOfAProgramIsSeen() throws Exception {
+        needsRust();
+        write("parts.rs", "mod word; fn main() { println!(\"{}\", word::WORD); }\n");
+        write("word.rs", "pub const WORD: &str = \"one\";\n");
+        assertEquals("one\n", rjc("parts.rs").text());
+        assertEquals("one\n", rjc("parts.rs").text());
+        write("word.rs", "pub const WORD: &str = \"two\";\n");
+        assertEquals("two\n", rjc("parts.rs").text());
+        assertEquals(1, kept().size());
+        write("moment.rs", "fn main() { println!(\"{}\", option_env!(\"RJC_NO_SUCH\").is_none()); }\n");
+        assertEquals("true\n", rjc("moment.rs").text());
+        assertEquals(1, kept().size());
+    }
+
+    @Test
+    void theOldestProgramsGo() throws Exception {
+        Path built = Files.writeString(directory.resolve("built"), "x"), home = directory.resolve("home");
+        for (int index = 0; index < KeptPrograms.MOST + 3; index++) {
+            Path place = KeptPrograms.of(home, List.of(), List.of("" + index), "program").keep(built, List.of());
+            Files.setLastModifiedTime(place.getParent(), java.nio.file.attribute.FileTime.fromMillis(1_000_000_000L * (index + 1)));
+        }
+        assertEquals(KeptPrograms.MOST, kept().size());
+        assertEquals(null, KeptPrograms.of(home, List.of(), List.of("0"), "program").find());
+        assertTrue(KeptPrograms.of(home, List.of(), List.of("" + (KeptPrograms.MOST + 2)), "program").find() != null);
     }
 
     @ParameterizedTest

@@ -1,6 +1,7 @@
 package dev.rjc.compiler.nativebridge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
@@ -57,11 +58,11 @@ class RustFileTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', quoteCharacter = '~', value = {
-            "pub fn f(x: u32) {} | a parameter of f has the type u32",
+            "pub fn f(x: u128) {} | a parameter of f has the type u128",
             "pub fn f(x: &'static str) {} | has the type &'staticstr",
-            "pub fn f(x: &[u8]) {} | has the type &[u8]",
+            "pub fn f(x: &[char]) {} | has the type &[char]",
             "pub fn f() -> Option<Vec<i32>> { None } | f returns Option<Vec<i32>>",
-            "pub fn f() -> Result<u8, String> { Ok(1) } | f returns u8",
+            "pub fn f() -> Result<u128, String> { Ok(1) } | f returns u128",
             "pub fn f() -> (i32, i32) { (1, 2) } | f returns (i32,i32)",
             "pub fn f(x: impl Fn(i32) -> i32) {} | has the type",
             "pub fn f<T>(x: T) {} | f is generic",
@@ -75,10 +76,40 @@ class RustFileTest {
             "pub fn f() { include!(\"x.rs\") } | reads another file",
             "fn f() {} | no pub fn",
             "pub fn f() { | a bracket is not closed",
+            "pub struct S { pub a: i32 } pub fn f(x: &mut S) {} | has the type &mut S",
+            "struct S { pub a: i32 } pub fn f(x: S) {} | struct S is not pub",
+            "pub struct S { a: i32 } pub fn f(x: S) {} | the field a of S is not pub",
+            "pub struct S<T> { pub a: T } pub fn f(x: &[S]) {} | struct S is no Java record",
+            "pub struct S(pub i32); pub fn f() -> S { S(1) } | struct S is no Java record",
+            "pub struct S {} pub fn f(x: S) {} | struct S has no fields",
+            "pub struct S { pub a: String } pub fn f(x: S) {} | the field a of S has the type String",
+            "pub struct S { pub a: T } pub struct T { pub b: S } pub fn f(x: S) {} | the struct S holds itself",
+            "pub struct S { pub class: i32 } pub fn f(x: S) {} | class is taken in Java",
+            "pub struct S { pub a_b: i32, pub aB: i32 } pub fn f(x: S) {} | two fields of S would have the Java name aB",
+            "pub struct Integer { pub a: i32 } pub fn f(x: Integer) {} | Integer is taken in Java",
+            "pub struct SomeFile { pub a: i32 } pub fn f(x: SomeFile) {} | SomeFile is taken in Java",
+            "pub struct S { pub a: char } pub fn f(x: &mut [S]) {} | S has a char or usize in it",
+            "mod m { pub struct S { pub a: i32 } } pub fn f(x: S) {} | has the type S",
             "} pub fn f() {} | a bracket is closed that was not opened"})
     void whatJavaCannotCallIsRefusedWithAReason(String rust, String reason) {
         var refused = assertThrows(UnsupportedJava.class, () -> read(rust));
         assertTrue(refused.getMessage().contains(reason) && refused.getMessage().contains("some_file.rs"), refused.getMessage());
+    }
+
+    /** The records of the structs that functions name, and of those in their fields; other structs are Rust's own. */
+    @Test
+    void structsBecomeRecords() throws Exception {
+        var file = read("""
+                /// Text
+                #[derive(Clone)] #[repr(C)]
+                pub struct Deep { #[allow(unused)] pub first_one: u8, pub(crate) b: char }
+                pub struct Unused { x: std::collections::HashMap<String, i32> }
+                pub struct Outer { pub deep: Deep, pub size: usize, }
+                pub fn f(x: &[Outer]) -> Option<u16> { None }
+                """);
+        assertEquals(java.util.Set.of("Deep", "Outer"), file.records().keySet());
+        assertTrue(file.records().get("Deep").contains("public record Deep(byte firstOne, int b) {}"), file.records().get("Deep"));
+        assertTrue(file.records().get("Outer").contains("public record Outer(Deep deep, long size) {}"), file.records().get("Outer"));
     }
 
     @Test
@@ -98,6 +129,52 @@ class RustFileTest {
         Path rust = Files.writeString(directory.resolve("wrong.rs"), "pub fn f() -> i32 {\n    \"text\"\n}\n");
         var failed = assertThrows(IllegalStateException.class, () -> build(rust, "", List.of(), NativeJarPackager.FFM));
         assertTrue(failed.getMessage().contains("wrong.rs:2:5") && failed.getMessage().contains("mismatched types"), failed.getMessage());
+        assertFalse(failed.getMessage().contains("warning"), failed.getMessage());
+    }
+
+    /** Rust orders these fields by itself. A slice to read is copied then, one to change is refused, and #[repr(C)] helps. */
+    @Test
+    void elementsChangedInPlaceNeedTheLayoutOfJava() throws Exception {
+        String struct = "pub struct Mixed { pub a: u8, pub b: u64, pub c: u8 }\npub fn read(x: &[Mixed]) -> u64 { x[1].b + x[1].c as u64 }\n";
+        String change = "pub fn change(x: &mut [Mixed]) { x[1].b = 7; }\n";
+        Path rust = directory.resolve("mixed_up.rs");
+        Path app = Files.writeString(directory.resolve("App.java"), """
+                public final class App {
+                    public static void main(String[] args) {
+                        System.out.println(MixedUp.read(new Mixed[] {new Mixed((byte) 1, 2, (byte) 3), new Mixed((byte) 4, 5, (byte) 200)}));
+                    }
+                }
+                """);
+        Files.writeString(rust, struct);
+        assertEquals("205", run(build(rust, "App", List.of(app), NativeJarPackager.FFM)));
+        Files.writeString(rust, struct + change);
+        var failed = assertThrows(IllegalStateException.class, () -> build(rust, "App", List.of(app), NativeJarPackager.FFM));
+        assertTrue(failed.getMessage().contains("write #[repr(C)] before struct Mixed"), failed.getMessage());
+        Files.writeString(rust, "#[repr(C)]\n" + struct + change);
+        assertEquals("205", run(build(rust, "App", List.of(app), NativeJarPackager.FFM)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {NativeJarPackager.FFM, NativeJarPackager.JNI})
+    void structsUnsignedNumbersAndCharsCross(String boundary) throws Exception {
+        assertEquals("""
+                Shape[visible=true, centre=Point[x=1.0, y=2.0], mark=114, areaCovered=0.5, color=-16776961, parts=3] 4278190335
+                Shape { visible: true, centre: Point { x: 1.0, y: 2.0 }, mark: 'r', area_covered: 0.5, color: 4278190335, parts: 3 }
+                Shape { visible: false, centre: Point { x: -1.0, y: 0.5 }, mark: '\ud83c\udf31', area_covered: 2.0, color: 7, parts: 1 }
+                Some[value=Point[x=1.0, y=1.0]] None[]
+                [Point[x=1.0, y=1.0], Point[x=4.0, y=1.0], Point[x=1.0, y=4.0]]
+                out of the world 999.0 1002.0 1.0
+                Some[value=Point[x=10.0, y=20.0]]
+                1.0 r\ud83c\udf31
+                no shapes
+                the int is not a Unicode scalar value
+                200
+                [-2, 55, -101]
+                2147483647 9223372036854775807 -1
+                Some[value=98] None[] 65535
+                Point[x=10.0, y=10.0] 1.0
+                18.0 508 5.0""", run(build(EXAMPLE.resolve("Meadow.java"), "demo.rustfile.ShapesApp",
+                List.of(EXAMPLE.resolve("ShapesApp.java"), EXAMPLE.resolve("shapes.rs")), boundary)));
     }
 
     @ParameterizedTest

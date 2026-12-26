@@ -3,14 +3,15 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-94 leads from 89 decisions.
+95 leads from 90 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-26-04 (Structs, unsigned numbers and `char` in Rust files; a program is built once) Limits: no struct with a `String`, `Vec`, array, enum, tuple, lifetime or private field; no `&mut S`; no methods of structs; no `Vec<char>`, `Vec<bool>` or `Option<bool>`; native Java code does not take an `Option<S>`. One file is one module when Java calls it. The speed of a call with a struct is not measured.
 - [ ] L D-2026-12-26-03 (A Rust of RJC's own) Limits: Linux, macOS and Windows on ARM are in the table and not tried; the first two need a `cc` to link. The Gradle task `packageNativeJar` does not use this Rust by itself: name it with `-PrjcRustc` and `-PrjcWindowsParts`. The download is one connection.
 - [ ] L D-2026-12-26-02 (Windows libraries without Microsoft's linker: gnullvm) Limits: Windows on ARM is not tried; the parts and rustc must be of one version, which rustc checks.
 - [ ] L D-2026-12-26-01 (rjc run, and a Windows target without Microsoft's linker) Limits: the command needs a JDK 22 or newer and an installed Rust; every run compiles again; of several `--native` classes JVM code calls the first.
-- [ ] L D-2026-12-25-19 (Rust files: called from native code, panic messages, Result and Option) Limits: no records, `char` or unsigned numbers; no `Option` of `bool`, or of a text in native code; no place of a panic in its message; native code cannot catch an `Err`; one file is one module without crates; an editor knows the Java class only after a build.
+- [ ] L D-2026-12-25-19 (Rust files: called from native code, panic messages, Result and Option) Limits: no `Option` of `bool`, or of a text in native code; no place of a panic in its message; native code cannot catch an `Err`; one file is one module without crates; an editor knows the Java class only after a build.
 - [ ] L D-2026-12-25-18 (A Rust file that Java calls) Limits: those of D-2026-12-25-19; `unsafe` inside the file is the user's own.
 - [ ] L D-2026-12-25-16 (throw: a fault that carries its class and its message) Limits: no `try` and `catch` in native code; no exception classes of the program and no checked ones; no cause; no exception that a variable holds; no float or double in a message, whose text differs between Rust and Java; the stack trace starts in the binding, not at the line of the throw.
 - [ ] L D-2026-12-25-15 (switch: one IR statement that is Rust's match) Limits: no switch in the condition of a loop or in a lambda without a block; its value is a primitive, a String, a record or a library value that is copied, not an array or a collection; no patterns on library types (`Option.Some`); a pattern case written with a colon ends with `break`, `yield` or `return`.

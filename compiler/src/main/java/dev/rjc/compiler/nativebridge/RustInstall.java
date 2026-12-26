@@ -63,7 +63,7 @@ final class RustInstall {
             if (parts[0].equals("release")) release = parts[1];
             else if (parts[1].equals(host)) archives.add(new Archive(parts[0], parts[1], Long.parseLong(parts[2]), parts[3]));
         }
-        return new RustInstall(release, host, List.copyOf(archives), Path.of(System.getProperty(HOME, System.getProperty("user.home") + "/.rjc")),
+        return new RustInstall(release, host, List.copyOf(archives), home(),
                 System.getProperty(ADDRESS, "https://static.rust-lang.org/dist"));
     }
 
@@ -72,6 +72,9 @@ final class RustInstall {
             return new String(text.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
+
+    /** The folder of everything that RJC keeps for the user. */
+    static Path home() { return Path.of(System.getProperty(HOME, System.getProperty("user.home") + "/.rjc")); }
 
     Path folder() { return home.resolve("rust").resolve(release + "-" + host); }
 
