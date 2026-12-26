@@ -1,0 +1,50 @@
+"""Prints the test counts and failures of a gate run as annotations of a GitHub workflow, which can be read without its log.
+
+GitHub keeps 10 annotations of a kind for each step, so several failures share one.
+"""
+import glob
+import re
+import sys
+import xml.etree.ElementTree as ElementTree
+from pathlib import Path
+
+LINES, CHARACTERS, ANNOTATIONS = 25, 1500, 10
+
+
+def escaped(text):
+    return text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+
+
+def collect(root):
+    """The totals (tests, failed, skipped), and a text for each failure."""
+    totals, failures = [0, 0, 0], []
+    for path in sorted(glob.glob(str(Path(root) / "*/build/test-results/test/*.xml"))):
+        for case in ElementTree.parse(path).getroot().iter("testcase"):
+            totals[0] += 1
+            if case.find("skipped") is not None:
+                totals[2] += 1
+            for problem in case.findall("failure") + case.findall("error"):
+                totals[1] += 1
+                text = problem.text or problem.get("message") or ""
+                kept = [line for line in text.splitlines() if not re.match(r"\s+at (org\.junit|java\.base|jdk\.)", line)]
+                failures.append(f"{case.get('classname').split('.')[-1]} {case.get('name')}\n" + "\n".join(kept[:LINES])[:CHARACTERS])
+    return totals, failures
+
+
+def annotations(totals, failures, log):
+    lines = [f"::notice title=Tests::{totals[0]} tests, {totals[1]} failed, {totals[2]} skipped"]
+    # A build that fails before or beside the tests says so only in its log.
+    wrong = [index for index, line in enumerate(log) if line.startswith("* What went wrong:")]
+    if wrong:
+        lines.append("::error title=Build::" + escaped("\n".join(log[wrong[0]:wrong[0] + 60])[:6000]))
+    room = ANNOTATIONS - 1
+    size = -(-len(failures) // room) if failures else 1
+    for start in range(0, len(failures), size):
+        lines.append(f"::error title=Failures {start + 1} to {min(start + size, len(failures))} of {len(failures)}::"
+                     + escaped("\n\n".join(failures[start:start + size])[:20000]))
+    return lines
+
+
+if __name__ == "__main__":
+    log = Path(sys.argv[1])
+    print("\n".join(annotations(*collect("."), log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else [])))

@@ -10,6 +10,7 @@ Written by hand. Where RJC has run, and what is configured but never run. Marks:
 - [ ] F04 m Linux ARM64 (`aarch64-unknown-linux-gnu`): configured; CI never run.
 - [ ] F05 m macOS Intel (`x86_64-apple-darwin`): configured; CI never run.
 - [ ] F06 m macOS Apple Silicon (`aarch64-apple-darwin`): configured; CI never run.
+- [~] F03, F04, F06: `.github/workflows/full-tests.yml` runs the whole gate on Linux x86-64, Linux ARM64 and macOS Apple Silicon at each push to `guarantees`. Written 2026-12-26, not run yet.
 - [ ] F07 m The six-target combined JAR (`:compiler:assembleNativeJar`): tested with fixtures and a real Windows payload; never with six real libraries.
 - [?] F08 Linux musl: would need its own target and tests; not planned yet.
 
