@@ -4676,9 +4676,10 @@ USE_CACHE = True
 
 
 def wrapper_prelude():
-    """The prelude the compiler writes before the wrappers: its own prelude.rs (JavaFault, __rjc_catch, the reservations),
-    read from the compiler's resources, so that the check uses the same definitions and not a copy."""
-    text = (ROOT / "compiler/src/main/resources/dev/rjc/compiler/nativebridge/rust/prelude.rs").read_text(encoding="utf-8")
+    """The prelude the compiler writes before the wrappers: its own prelude.rs (JavaFault, __rjc_catch, the reservations)
+    and search.rs, read from the compiler's resources, so that the check uses the same definitions and not a copy."""
+    sources = ROOT / "compiler/src/main/resources/dev/rjc/compiler/nativebridge/rust"
+    text = "".join((sources / name).read_text(encoding="utf-8") for name in ("prelude.rs", "search.rs"))
     body = "".join(line for line in text.splitlines(keepends=True) if not line.startswith("//!"))
     return "#![allow(dead_code, unused_parens)]\n" + body
 

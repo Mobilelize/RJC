@@ -3,11 +3,14 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-88 leads from 83 decisions.
+91 leads from 86 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-25-15 (switch: one IR statement that is Rust's match) Limits: no `throw` in native code, so no `default -> throw ...`; no switch in the condition of a loop or in a lambda without a block; its value is a primitive, a String, a record or a library value that is copied, not an array or a collection; no patterns on library types (`Option.Some`); a pattern case written with a colon ends with `break`, `yield` or `return`.
+- [ ] L D-2026-12-25-19 (Rust files: called from native code, panic messages, Result and Option) Limits: no records, `char` or unsigned numbers; no `Option` of `bool`, or of a text in native code; no place of a panic in its message; native code cannot catch an `Err`; one file is one module without crates; an editor knows the Java class only after a build.
+- [ ] L D-2026-12-25-18 (A Rust file that Java calls) Limits: those of D-2026-12-25-19; `unsafe` inside the file is the user's own.
+- [ ] L D-2026-12-25-16 (throw: a fault that carries its class and its message) Limits: no `try` and `catch` in native code; no exception classes of the program and no checked ones; no cause; no exception that a variable holds; no float or double in a message, whose text differs between Rust and Java; the stack trace starts in the binding, not at the line of the throw.
+- [ ] L D-2026-12-25-15 (switch: one IR statement that is Rust's match) Limits: no switch in the condition of a loop or in a lambda without a block; its value is a primitive, a String, a record or a library value that is copied, not an array or a collection; no patterns on library types (`Option.Some`); a pattern case written with a colon ends with `break`, `yield` or `return`.
 - [ ] L D-2026-12-25-14 (Record patterns, == on library enums, arrays of library values) Limits: no pattern in the condition of a loop or in a lambda without a block; `equals` of records and library values has no native form; an array of library values has one local, made where it is declared: it is no field, parameter or result, and not cloned; elements need a first value (`new()` or `default()`), so arrays of iterators or native objects are written out.
 - [ ] L D-2026-12-25-13 (Arrays at the edges: object methods, late assignment, arrays of records and of arrays to Java) Limits: the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls still take arrays as slices (`SliceI32`) or shared arrays, not as `int[]`.
 - [ ] L D-2026-12-25-12 (Helpers take what they use: several arrays, arrays they write, one collection twice) Limits: `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up.

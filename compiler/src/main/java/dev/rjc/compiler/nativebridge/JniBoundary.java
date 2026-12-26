@@ -122,7 +122,7 @@ final class JniBoundary {
         var exports = exports(bindings);
         var code = new StringBuilder("\n" + RustSources.text("jni_env"));
         if (exports.stream().anyMatch(Export::checked)) {
-            code.append("\n" + RustSources.text("jni_result"));
+            code.append("\n" + RustSources.thrownClasses() + RustSources.text("jni_result"));
         }
         if (exports.stream().anyMatch(Export::hasSlices)) {
             code.append("\n" + RustSources.text("jni_pin"));

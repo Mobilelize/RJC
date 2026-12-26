@@ -333,6 +333,54 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-25-19 — Rust files: called from native code, panic messages, Result and Option
+
+Step 2 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md), and what Rust files use everywhere.
+
+- **Beside other sources:** a `.rs` file may stand anywhere in the list of sources, and there may be several, all in the package of the primary source. JVM code calls their functions through the boundary, native Java code calls them directly (`Lowering.helperCall`): both are in one library. A native array goes to a `&[T]` or `&mut [T]` as it is.
+- **Measured:** a small function called in a loop takes 1.0 to 1.4 ns from native Java code, as long as the same loop in Java (1.0 to 1.1), and 9 ns from the JVM (one process, Java 25).
+- **Panic messages:** `__rjc_guard` keeps the panic with its text, and the boundary reads it there, as the message of a `throw` (D-2026-12-25-16). A first form that copied the text kept LLVM from removing an allocation elsewhere in the library; a guarantee test found it. This holds for every native method. A panic without a text keeps the old message.
+- **Result:** the value, or a `dev.rjc.rust.RustException` with the text of the error. The error type needs `Display`; rustc checks that.
+- **Option:** `dev.rjc.rust.core.option.Option` of a number or a text. Native code receives the Option itself. To the JVM it crosses as an array of no element or one, or as a text with a sign before it.
+- **Texts without a name:** `String s = Str.toUppercase(t).asStr();` failed in rustc, as nothing owned the String. It has a hidden local now (`RustRegionSource.unnamedText`), as an array without a name had.
+- **Checked:** `RustFileTest` (example `Garden`, and two files with one function name), `helpers_test.rs`.
+- **Limits:** no records, `char` or unsigned numbers; no `Option` of `bool`, or of a text in native code; no place of a panic in its message; native code cannot catch an `Err`; one file is one module without crates; an editor knows the Java class only after a build.
+
+### D-2026-12-25-18 — A Rust file that Java calls
+
+Step 1 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md): the native source of a build may be a `.rs` file. `physics.rs` becomes the Java class `Physics`, in the package of the Java files beside it.
+
+- **Form:** `RustFile` reads the top-level `pub fn`s and writes a Java class with one native method for each; `kinetic_energy` is `kineticEnergy`. The body of each is one call of the user's function (`Lowering.fileMethod`). Everything else is that of every native method: both boundaries, Java 8 and later, faults, texts, lending of arrays. A panic arrives as `dev.rjc.rust.Panic`.
+- **The reading is checked:** only signatures are read, not Rust as a whole. The generated call has the types that were read, so rustc refuses a wrong reading. rustc compiles the user's file itself (`#[path]`), so its errors name the user's file and line.
+- **Types:** `bool`, `i8` to `i64`, `f32`, `f64`, `usize` as a `long` (a negative one panics), `&str` and `String`; `&[T]`, `&mut [T]` and `Vec<T>` of `i8` to `i64`, `f32` and `f64`. Arrays pass as Java arrays or as RJC's slices, which borrow a part. A `Vec` or `String` parameter is a copy, as the function owns it.
+- **Refused with a reason:** other types, generic, `unsafe`, `async` and `extern` functions, `mod other;` and `include!`. `pub(crate)` functions are left out. Never a silent omission.
+- **Checked:** `RustFileTest`, with the example `examples/rust-file` run on both boundaries.
+- **Limits:** those of D-2026-12-25-19; `unsafe` inside the file is the user's own.
+
+### D-2026-12-25-17 — Text: vector search, no copy of a returned text, a cheaper append
+
+S22, the owner's question: what makes Java faster, and can native code have it? For text, three of the causes were ours or std's.
+
+- **Search:** `str::find` has no vector code, Java's `indexOf` has. `__rjc_find` (`rust/search.rs`) compares the first and the last byte of the piece at 64 places at once, and the whole piece only where both fit. It is safe Rust: LLVM makes the vector code. Below 64 places, for one byte and for the empty piece it is std's `find`; after many false starts too, so that the time stays in proportion to the text. `Str.find` with a String uses it.
+- **`return text.asStr()`** copied a text that ended with the method. Its memory is given away now (`RustRegionSource.ownText`). A text of a field is copied as before.
+- **Append:** `String::try_reserve` before each append is a call into std. Whether there is room already is seen before that call (`__rjc_reserve_string`).
+- **Measured** ([BENCHMARK-RESULTS](BENCHMARK-RESULTS.md)): find takes half the time, building a text half, upper case and replacing up to 17% less. Building is as fast as Java at 1,000 letters and 1.5 times as fast at 100,000.
+- **Tried and not kept:** the same check for a `Vec`: small vectors 13% slower, since try_reserve is inlined there. The search in `replace`: slower than std where matches are close together. A first size for each line of `lines()` from the line before: slower from 40 letters on; `readLine` into one text is the fast form. Other checks of a Java text for surrogates: none faster than that of D-2026-12-24-04.
+- **Checked:** a Rust test compares 60,000 random texts of letters of one to four bytes with std. It found a mistake: where std's search takes over, the place could be inside a letter, which panics. Example `values/TextForms` has long texts and texts given away.
+- **Left:** a Java text must still be encoded and copied, about 0.13 ns for each letter and 27 ns for a short one, so a single find stays 2.3 to 2.7 times as slow as Java's from 1,000 letters on, and short texts stay slower.
+
+### D-2026-12-25-16 — throw: a fault that carries its class and its message
+
+C35. Native code refused `throw`, so also `default -> throw new ...`.
+
+- **`throw new X(message)`** is a new IR statement, `ScalarFlow.Throw`, written as `return Err(__rjc_thrown(kind, parts))`. It leaves helpers with `?` and lambdas by unwinding, as the faults of divisions and indexes do already (`JavaFault`). What was written before the throw stays written.
+- **The classes** have one definition, the enum `dev.rjc.runtime.bridge.Thrown`: 16 unchecked exceptions and errors of `java.lang` and `java.util`. The compiler writes their names into the JNI library, and the foreign-function binding calls their constructors.
+- **The message** is a String that native code can evaluate, or texts, integers, chars and booleans joined with `+`. It is built as UTF-16 units, so that half of a surrogate pair and the char 0 arrive as they were. The thread keeps it in native memory and the status carries its address and length; Java, or JNI, reads it before the thread runs native code again. No new export is needed. The ABI version is 4.
+- **`throws`** may name unchecked exceptions. A purely native source may import the classes of the list.
+- **Guarantees:** a throw violates `NO_EXCEPTIONS`. Making its message is not on the normal path, as with a panic, so `NO_ALLOCATION` still holds.
+- **Checked:** examples `values/Throws` and `values/Purse` (constructor and methods of a native object) against plain Java, on the foreign-function binding and on JNI with Java 8, 11, 17 and 21: class, message and absent cause. `NativeSemanticCoverageTest#aThrowIsAFaultWithItsMessage`, `NativeMemoryBudgetTest#aThrowHasItsClassAndMessage`, and a Rust test of the helpers. No speed was measured.
+- **Limits:** no `try` and `catch` in native code; no exception classes of the program and no checked ones; no cause; no exception that a variable holds; no float or double in a message, whose text differs between Rust and Java; the stack trace starts in the binding, not at the line of the throw.
+
 ### D-2026-12-25-15 — switch: one IR statement that is Rust's match
 
 C34. Native code had no `switch`.
@@ -343,7 +391,7 @@ C34. Native code had no `switch`.
 - **Record patterns with `when`** are a sequence of tests: a record always has its type (D-2026-12-25-14), so only the guards choose. A switch expression without `default` names every constant of its enum, so its last case needs no test.
 - **Also fixed:** the variables of a pattern in the initializer of a declaration (`boolean b = p instanceof P(int a, int c) && a > 3;`) were not known, so D-2026-12-25-14 refused them.
 - **Checked:** examples `values/Switches` and `arrays/Patterns` against plain Java, on FFM and on JNI with Java 8, 11 and 17; `NativeSemanticCoverageTest#aSwitchIsAMatchWhoseBodiesFallThroughByScopes`. No speed was measured.
-- **Limits:** no `throw` in native code, so no `default -> throw ...`; no switch in the condition of a loop or in a lambda without a block; its value is a primitive, a String, a record or a library value that is copied, not an array or a collection; no patterns on library types (`Option.Some`); a pattern case written with a colon ends with `break`, `yield` or `return`.
+- **Limits:** no switch in the condition of a loop or in a lambda without a block; its value is a primitive, a String, a record or a library value that is copied, not an array or a collection; no patterns on library types (`Option.Some`); a pattern case written with a colon ends with `break`, `yield` or `return`.
 - **Gate time:** the last gate took 4m 19s after 3m 44s. The example `RustIntegers` sets the length: 117 s in that gate beside the others, 67 s alone, of which translation is 4 to 5 s with none of the new code in its profile. Nothing was changed for it.
 
 ### D-2026-12-25-14 — Record patterns, == on library enums, arrays of library values

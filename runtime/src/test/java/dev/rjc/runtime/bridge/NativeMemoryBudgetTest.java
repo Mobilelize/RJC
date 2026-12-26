@@ -100,6 +100,31 @@ class NativeMemoryBudgetTest {
         }
     }
 
+    /** The thrown exceptions by their position, with a message, an empty one and none; a position past the list is no exception of it. */
+    @Test void aThrowHasItsClassAndMessage() {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            String text = "n\uD83D \u0000\u20ac";
+            var message = arena.allocateFrom(java.lang.foreign.ValueLayout.JAVA_CHAR, text.toCharArray());
+            for (var thrown : Thrown.values()) {
+                if (thrown == Thrown.PANIC) continue;
+                long status = (long) thrown.ordinal() << 8 | NativeSignature.STATUS_THROWN;
+                for (String expected : new String[] {null, "", text}) {
+                    var fault = PackagedNative.fault(expected == null ? status : status | 0x1_0000 | (long) expected.length() << 32, message.address());
+                    assertEquals(thrown.type(), fault.getClass());
+                    assertEquals(expected, fault.getMessage());
+                }
+            }
+            // The text of a panic is UTF-8, its length in bytes.
+            String panicked = "\u00e9 \uD83D\uDE00";
+            byte[] utf8 = panicked.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            var bytes = arena.allocateFrom(java.lang.foreign.ValueLayout.JAVA_BYTE, utf8);
+            var panic = PackagedNative.fault((long) utf8.length << 32 | 0x1_0000 | (long) Thrown.PANIC.ordinal() << 8 | NativeSignature.STATUS_THROWN, bytes.address());
+            assertEquals(dev.rjc.rust.Panic.class, panic.getClass());
+            assertEquals(panicked, panic.getMessage());
+            assertEquals(IllegalStateException.class, PackagedNative.fault(0xff00 | NativeSignature.STATUS_THROWN, 0).getClass());
+        }
+    }
+
     private static java.lang.foreign.MemorySegment report(java.lang.foreign.SegmentAllocator allocator, int size) {
         var result = allocator.allocate(NativeSignature.RESULT_LAYOUT);
         long[] encoded = switch (size) {

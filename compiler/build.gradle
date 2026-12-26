@@ -105,6 +105,7 @@ tasks.named('test') {
     systemProperty 'rjc.projectRoot', rootProject.projectDir.absolutePath
     // NativeExecutionTest compiles and runs the examples with rustc. A missing toolchain fails the gate.
     inputs.dir rootProject.file('examples/native-jar')
+    inputs.dir rootProject.file('examples/rust-file')
     inputs.file rootProject.file('definitions/toolchain.json')
     inputs.property 'rjcRustc', providers.gradleProperty('rjcRustc').getOrElse('')
     inputs.property 'rjcSkipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')

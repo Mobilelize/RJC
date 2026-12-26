@@ -32,6 +32,32 @@ public final class TextForms {
         return sum;
     }
 
+    /** Every place of a piece in a text, found one after the other in what is left. */
+    public static long places(String text, String piece) {
+        long sum = 0;
+        long from = 0;
+        for (Option<Long> at = Str.find(text, piece); at.isSome(); at = Str.find(Str.splitAt(text, from)._1(), piece)) {
+            sum = sum * 31 + at.unwrap() + 1;
+            from += at.unwrap() + Str.len(piece);
+        }
+        return sum;
+    }
+
+    /** Gives a text away from the middle of a loop, or after it; another text is read until then. */
+    public static String joined(String part, int most) {
+        RustString all = new RustString();
+        RustString last = new RustString();
+        for (int round = 0; round < 1000; round++) {
+            all.pushStr(part);
+            if (all.len() > most) return all.asStr();
+            last.clear();
+            last.pushStr(all.asStr());
+            if (Str.isEmpty(part)) break;
+        }
+        last.push('.');
+        return last.asStr();
+    }
+
     public static long words(String text, int least) {
         long longest = Str.splitWhitespace(text).map(word -> Str.len(word)).fold(0L, (most, length) -> length > most ? length : most);
         long many = Str.splitWhitespace(text).filter(word -> Str.len(word) >= least).count();

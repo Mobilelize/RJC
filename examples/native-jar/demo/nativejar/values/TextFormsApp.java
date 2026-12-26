@@ -6,6 +6,15 @@ public final class TextFormsApp {
 
     public static void main(String[] args) {
         String[] texts = {"", "a", "width = 12\r\n# note\n height=-4 \nbroken\nlast = x", "aabé,b😀 ,, aa", " ΟΣ 　 one\ttwo\n", "字,ßá"};
+        for (int length : new int[] {40, 63, 64, 65, 80, 127, 200, 1000, 5000}) {
+            StringBuilder made = new StringBuilder();
+            while (made.length() < length) made.append(texts[2 + made.length() % 4]).append("aab".charAt(made.length() % 3));
+            String text = made.toString();
+            for (String piece : new String[] {"a", "aa", "é,b", "😀 ,", "ßáa", "broken\nlast", "missing", "xa", text.substring(3, 30), text}) {
+                System.out.print(TextForms.places(text, piece) + " ");
+            }
+            System.out.println(TextForms.joined(text, 3000).hashCode() + " " + escaped(TextForms.joined("é", length % 7)) + " " + TextForms.joined("", 1));
+        }
         for (String text : texts) {
             System.out.println(TextForms.settings(text) + " " + TextForms.words(text, 3) + " " + TextForms.chars(text) + " " + TextForms.counted(text)
                     + " " + TextForms.patterns(text, ',') + " " + TextForms.patterns(text, 0xE9));

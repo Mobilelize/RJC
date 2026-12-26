@@ -163,6 +163,9 @@ Allocator overhead, other native allocations and process RSS are outside
 this counter. `NativeMemoryBudget.snapshot()` reports current and peak
 admission, admitted calls, and rejected calls.
 
+`rjcNativeSource` may be a Rust file: Java then calls its public functions as those of a class
+(see [RUST-FILES-PLAN](RUST-FILES-PLAN.md) and `examples/rust-file`).
+
 The build selects the JVM host's OS and architecture by default. Override with
 `-PrjcNativeTargets=<comma-separated-triples>`. Generated Rust, Java bindings,
 linker diagnostics, native libraries, and the final JAR live under `build/rjc/`.

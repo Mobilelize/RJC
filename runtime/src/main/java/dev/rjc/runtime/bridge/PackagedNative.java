@@ -216,7 +216,23 @@ public final class PackagedNative {
         if ((status & 0xff) == NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS && (status & 0xffff_fe00L) == 0) {
             return JvmFaults.stringRange((int) value, (int) (value >>> 32), (int) (status >>> 32), (status & 0x100) != 0);
         }
+        if ((status & 0xff) == NativeSignature.STATUS_THROWN && (status & 0xfffe_0000L) == 0
+                && (int) (status >>> 8 & 0xff) < THROWN.length) {
+            var kind = THROWN[(int) (status >>> 8 & 0xff)];
+            // The text of a panic is UTF-8, as Rust made it.
+            if (kind == Thrown.PANIC) return kind.create(new String(MemorySegment.ofAddress(value).reinterpret(status >>> 32).toArray(ValueLayout.JAVA_BYTE),
+                    java.nio.charset.StandardCharsets.UTF_8));
+            return kind.create((status & 0x1_0000) == 0 ? null : message(value, status >>> 32));
+        }
         return new IllegalStateException("unknown RJC native result status " + status);
+    }
+
+    private static final Thrown[] THROWN = Thrown.values();
+
+    /** The UTF-16 units at the address, as the text of an exception. */
+    private static String message(long address, long length) {
+        if (length == 0) return "";
+        return new String(MemorySegment.ofAddress(address).reinterpret(length * Character.BYTES).toArray(ValueLayout.JAVA_CHAR));
     }
 
     public static int invoke(MethodHandle handle, int left, int right) {

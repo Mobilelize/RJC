@@ -274,6 +274,7 @@ public final class RustKernelEmitter {
      * returns a fault of its own only where it says more than "run this and report its panic".
      */
     private static String fault(String text) {
+        if (text.contains("return Err(__rjc_thrown(")) return "a throw statement";
         if (text.contains("JavaFault::")) return "a checked operation (a division or an array index)";
         var called = calledNames(text, 0);
         for (var method : JavaLibrary.values()) {
@@ -367,6 +368,11 @@ public final class RustKernelEmitter {
      * are checked; they are never compiled to native code.
      */
     static Translation translate(Path source, boolean packaged, List<Path> helpers, List<Path> jvmSources) throws IOException {
+        return translate(source, packaged, helpers, jvmSources, Map.of());
+    }
+
+    /** The same; rustFiles are those whose generated classes are among the native sources, by the path of the class. */
+    static Translation translate(Path source, boolean packaged, List<Path> helpers, List<Path> jvmSources, Map<Path, RustFile> rustFiles) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
@@ -384,7 +390,7 @@ public final class RustKernelEmitter {
             if (new HashSet<>(sources).size() != sources.size()) {
                 throw new IllegalArgumentException("duplicate source in native packaging inputs");
             }
-            for (Path file : packagePolicies(sources.subList(0, nativeUnits))) if (!sources.contains(file)) sources.add(file);
+            for (Path policy : packagePolicies(sources.subList(0, nativeUnits))) if (!sources.contains(policy)) sources.add(policy);
             var task = (JavacTask) compiler.getTask(null, files, diagnostics,
                     List.of("--release", "22", "-proc:none", "-sourcepath", ""), null,
                     files.getJavaFileObjectsFromPaths(sources));
@@ -406,7 +412,18 @@ public final class RustKernelEmitter {
                 if (types.get(index).getImplementsClause().isEmpty() && types.get(index).getKind() == Tree.Kind.CLASS && !columnar(types.get(index))) requireConstants(units.get(index), types.get(index), trees);
             }
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
-                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
+                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
+            for (int index = 0; index < nativeUnits; index++) {
+                var file = rustFiles.get(sources.get(index));
+                if (file == null) continue;
+                if (!file.packageName.equals(java.util.Objects.toString(unit.getPackageName(), ""))) {
+                    throw new UnsupportedJava(file.path + ": a Rust file belongs beside the primary native source, in the same package");
+                }
+                for (var method : methods.get(index)) {
+                    if (method.getReturnType() == null) continue;
+                    emitter.files().put(emitter.in(units.get(index)).element(method), file.function(method.getName().toString()));
+                }
+            }
             var unitEdits = new ArrayList<List<SourceEdit>>();
             // Every object class is known before the fields of any are read: a field may hold another object.
             for (int index = 0; index < nativeUnits; index++) {
@@ -509,7 +526,7 @@ public final class RustKernelEmitter {
                     if (!names.add(name)) throw emitter.unsupported(method, "overloaded kernel names");
                     emitter.rustNames().put(symbol, "rjc_" + name);
                     nativeMethods.put(symbol, method);
-                    if (symbol.getModifiers().contains(Modifier.PUBLIC)) exports.add(symbol);
+                    if (symbol.getModifiers().contains(Modifier.PUBLIC) || emitter.files().containsKey(symbol)) exports.add(symbol);
                     pending.add(symbol);
                 }
             }
@@ -543,7 +560,8 @@ public final class RustKernelEmitter {
                         }
                         emitter.rustNames().put(symbol, "__rjc_helper_" + dependency++);
                         nativeMethods.put(symbol, method);
-                        // JVM code calls the public methods of a native object, in whichever source it is.
+                        // JVM code calls the functions of a Rust file, and the public methods of a native object, in whichever source they are.
+                        if (emitter.files().containsKey(symbol)) exports.add(symbol);
                         if (helperObject && symbol.getModifiers().contains(Modifier.PUBLIC)
                                 && !symbol.getModifiers().contains(Modifier.STATIC)) exports.add(symbol);
                         if (packaged) pending.add(symbol);
@@ -592,7 +610,8 @@ public final class RustKernelEmitter {
                         new CountedHandles(owner::element, owner::typeOf, owner::unsupported, type -> emitter.trees().getPath(type) != null, owner::reads, tracked)
                                 .check(method, entry && symbol.getModifiers().contains(Modifier.STATIC));
                     }
-                    kernels.put(symbol, owner.method(method, packaged, entry));
+                    var function = emitter.files().get(symbol);
+                    kernels.put(symbol, function != null ? owner.fileMethod(method, symbol, function) : owner.method(method, packaged, entry));
                 } catch (UnsupportedJava unsupported) {
                     // Native-designated code compiles to native code or the build fails. Nothing moves to the JVM silently.
                     throw new UnsupportedJava(unsupported.getMessage() + "\n  " + symbol.getEnclosingElement().getSimpleName()
@@ -698,10 +717,13 @@ public final class RustKernelEmitter {
                         + "imports in the primary source require a @Jvm method that uses them");
             }
             if (generated.indexOf("__rjc_clear_upper();") >= 0) generated.append(RustRegionSource.CLEAR_UPPER);
+            if (generated.indexOf("__rjc_find(") >= 0) generated.append(RustRegionSource.SEARCH);
             if (generated.indexOf("__rjc_view") >= 0) generated.append(RustRegionSource.VIEW);
             if (generated.indexOf("__rjc_array_") >= 0) generated.append(RustRegionSource.ARRAYS);
             if (generated.indexOf("__rjc_text_put(") >= 0 || generated.indexOf("__rjc_array_put(") >= 0
                     || generated.indexOf("__rjc_rows_put(") >= 0 || generated.indexOf("__rjc_items_put(") >= 0) generated.append(RustRegionSource.TEXT);
+            // Last: the user's names are not searched for the library functions that generated code calls.
+            for (var file : rustFiles.values()) generated.append(file.rust());
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
                     nativeBodies.getOrDefault(unit, List.of()), helperUnits, objectEdits, methodsInRust,
@@ -793,12 +815,13 @@ public final class RustKernelEmitter {
     }
 
     private static boolean policyImport(com.sun.source.tree.ImportTree imported) {
-        // Policy annotations and the generated Rust library classes, which are packaged with every JAR.
+        // Policy annotations, the generated Rust library classes, which are packaged with every JAR, and what native code throws.
         String name = imported.getQualifiedIdentifier().toString();
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
         if (imported.isStatic() && JavaLibrary.covers(name.substring(0, name.lastIndexOf('.')))) return true;
         return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, COLUMNAR, SAME_LENGTH, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, SHARED_COLUMNS_VIEW, SHARED_IDS, "dev.rjc.runtime.NativeObject").contains(name)
-                || RustIntrinsic.OWNERS.contains(name) || RustIntrinsic.TYPES.containsKey(name));
+                || RustIntrinsic.OWNERS.contains(name) || RustIntrinsic.TYPES.containsKey(name)
+                || java.util.Arrays.stream(dev.rjc.runtime.bridge.Thrown.values()).anyMatch(thrown -> thrown.type().getName().equals(name)));
     }
 
     /** Whether a method returns a java.lang.String: an entry of native code may, and returns its UTF-8. */
@@ -908,9 +931,9 @@ public final class RustKernelEmitter {
     private record Lowering(Trees trees, CompilationUnitTree unit, Map<Element, List<ExecutableElement>> calls,
                             Map<Element, String> rustNames, Map<Element, NativeRecord> records,
                             Map<Element, ObjectClass> objects, Map<Element, SharedLayout> layouts, Map<Element, Bundle> bundles,
-                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched) {
+                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched, Map<Element, RustFile.Function> files) {
         Lowering in(CompilationUnitTree source) {
-            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched);
+            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched, files);
         }
 
         /**
@@ -1867,13 +1890,22 @@ public final class RustKernelEmitter {
                     .append(") });\n    0\n}\n").toString();
         }
 
+        /** Whether a throws clause may name the type: an exception that Java lets any method throw. */
+        private static boolean unchecked(TypeMirror type) {
+            while (type instanceof DeclaredType declared && declared.asElement() instanceof TypeElement named) {
+                if (Set.of("java.lang.RuntimeException", "java.lang.Error").contains(named.getQualifiedName().toString())) return true;
+                type = named.getSuperclass();
+            }
+            return false;
+        }
+
         /** A constructor or an instance method of the native object: the fields are in scope as places. */
         private Kernel objectMethod(MethodTree method, ExecutableElement symbol, boolean exported) {
             boolean constructor = symbol.getKind() == javax.lang.model.element.ElementKind.CONSTRUCTOR;
             var returned = symbol.getReturnType();
             if (!Set.of(Modifier.PUBLIC, Modifier.PRIVATE, Modifier.FINAL).containsAll(symbol.getModifiers())
                     || !policyAnnotationsOnly(method.getModifiers()) || !method.getTypeParameters().isEmpty()
-                    || !method.getThrows().isEmpty() || method.getBody() == null || symbol.isVarArgs()
+                    || !symbol.getThrownTypes().stream().allMatch(Lowering::unchecked) || method.getBody() == null || symbol.isVarArgs()
                     || !constructor && !asciiIdentifier(method.getName().toString())
                     || !constructor && returned.getKind() != TypeKind.VOID && Primitive.from(returned.getKind()) == null
                             && recordResult(returned) == null && (exported ? !handedResult(symbol) : ownResult(returned) == null)
@@ -2106,8 +2138,8 @@ public final class RustKernelEmitter {
                     generated.append(RustRegionSource.sliceExport(abi, method.getName().toString(), rustName + "_out", out));
                 } else if (kernel.entry() && !compact) {
                     generated.append(RustRegionSource.hasSlices(region.signature()) || RustRegionSource.carriesParts(region.signature())
-                            ? RustRegionSource.sliceExport(abi, method.getName().toString(), rustName, region.signature())
-                            : RustRegionSource.scalarExport(abi, method.getName().toString(), rustName, region.signature()));
+                            ? RustRegionSource.sliceExport(abi, exportName(symbol), rustName, region.signature())
+                            : RustRegionSource.scalarExport(abi, exportName(symbol), rustName, region.signature()));
                 }
             }
             if (packaged && kernel.entry()) addBinding(kernel, abi, bindings);
@@ -2200,6 +2232,12 @@ public final class RustKernelEmitter {
             }.scan(source, null);
         }
 
+        /** The name of a method in the names of its export and its binding: of a Rust file beside another source, with its class. */
+        private String exportName(ExecutableElement method) {
+            String name = method.getSimpleName().toString();
+            return files.containsKey(method) && !rustNames.get(method).equals("rjc_" + name) ? method.getEnclosingElement().getSimpleName() + "_" + name : name;
+        }
+
         void addBinding(Kernel kernel, NativeSignature abi, List<Binding> bindings) {
             var method = kernel.method();
             var arguments = kernel.symbol().getParameters().stream().map(parameter -> parameter.getSimpleName().toString()).toList();
@@ -2243,7 +2281,7 @@ public final class RustKernelEmitter {
                 types = carriedTypes;
                 signature = new Signature(result, carried);
             }
-            bindings.add(new Binding(method.getName().toString(), abi, arguments, offset + 1, end, elementBytes, signature, types, "",
+            bindings.add(new Binding(exportName(kernel.symbol()), abi, arguments, offset + 1, end, elementBytes, signature, types, "",
                     kernel.symbol().getEnclosingElement().getSimpleName().toString(), encoded ? decoded(kernel.symbol().getReturnType()) : record, encoded ? Binding.ENCODED : slots));
         }
 
@@ -2445,6 +2483,21 @@ public final class RustKernelEmitter {
             return value == null ? null : value.layout();
         }
 
+        /** A method of the class made for a Rust file: a call of the file's function. */
+        Kernel fileMethod(MethodTree method, ExecutableElement symbol, RustFile.Function function) {
+            var parameters = new ArrayList<Local>();
+            for (var parameter : symbol.getParameters()) {
+                parameters.add(new Local("arg" + parameters.size(), valueType(parameter.asType())));
+            }
+            if (parameters.size() > NativeSignature.MAX_SCALAR_PARAMETERS) throw unsupported(method, "too many native parameters");
+            Type result = textResult(symbol) ? RustRegionSource.TEXT_RESULT
+                    : symbol.getReturnType().getKind() == TypeKind.VOID ? UNIT : symbol.getReturnType().getKind().isPrimitive()
+                    ? Primitive.from(symbol.getReturnType().getKind()) : helperType(symbol.getReturnType(), false);
+            var signature = new Signature(result, parameters.stream().map(Local::type).toList());
+            var call = new StaticCall(function.part() == null ? function.target() : function.partTarget(), signature, parameters.stream().<Expr>map(Read::new).toList(), true);
+            return new Kernel(this, method, symbol, true, null, new ScalarRegion(signature, parameters, List.of(), call));
+        }
+
         Kernel method(MethodTree method, boolean packaged, boolean exported) {
             if (element(method) instanceof ExecutableElement member && ofObject(member)) {
                 return objectMethod(method, member, exported);
@@ -2469,7 +2522,7 @@ public final class RustKernelEmitter {
                     || !symbol.getModifiers().contains(Modifier.STATIC)
                     || !Set.of(Modifier.PUBLIC, Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL).containsAll(symbol.getModifiers())
                     || !policyAnnotationsOnly(method.getModifiers()) || !method.getTypeParameters().isEmpty()
-                    || !method.getThrows().isEmpty() || method.getBody() == null || symbol.isVarArgs()
+                    || !symbol.getThrownTypes().stream().allMatch(Lowering::unchecked) || method.getBody() == null || symbol.isVarArgs()
                     || !asciiIdentifier(method.getName().toString())) {
                 throw unsupported(method, "expected a static primitive kernel with a supported signature");
             }
@@ -2694,6 +2747,13 @@ public final class RustKernelEmitter {
                     var array = new Local("array" + index, borrow.array().type());
                     locals.add(new Let(array, borrow.array()));
                     value = new Borrow(new Read(array), borrow.type());
+                }
+                var text = RustRegionSource.unnamedText(value);
+                if (text != null) {
+                    // The same for the text of a String without a name.
+                    var string = new Local("string" + index, text.type());
+                    locals.add(new Let(string, text));
+                    value = RustRegionSource.textOf(new Read(string));
                 }
                 // Java's type does not tell an iterator from a reborrow of one (byRef): the value does.
                 if (value instanceof StaticCall call && RustIntrinsic.chained(call.target())) throw unsupported(local, LENT_RECEIVER);
@@ -4109,16 +4169,21 @@ public final class RustKernelEmitter {
         private static final java.util.regex.Pattern ORD_BOUND = java.util.regex.Pattern.compile("[:+] ?Ord\\b");
 
         private Expr helperCall(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            // A function of a Rust file is called itself, also through the form with Java arrays, which only JVM code runs.
+            var file = expression instanceof MethodInvocationTree named ? files.get(element(named)) : null;
             if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
-                    || !rustNames.containsKey(target) || !target.getModifiers().contains(Modifier.STATIC) || target.isVarArgs()
-                    || ofObject(target) || arrayParameter(target) != null && target.getReturnType().getKind().isPrimitive()
+                    || file == null && !rustNames.containsKey(target) || !target.getModifiers().contains(Modifier.STATIC) || target.isVarArgs()
+                    || ofObject(target) || file == null && arrayParameter(target) != null && target.getReturnType().getKind().isPrimitive()
                     || !(call.getMethodSelect() instanceof IdentifierTree || call.getMethodSelect() instanceof MemberSelectTree select
                             && element(select.getExpression()) instanceof TypeElement)) return null;
             boolean valued = !target.getReturnType().getKind().isPrimitive() && target.getReturnType().getKind() != TypeKind.VOID;
-            if (!valued && target.getReturnType().getKind() != TypeKind.VOID && target.getParameters().stream().allMatch(parameter -> parameter.asType().getKind().isPrimitive()
+            if (file == null && !valued && target.getReturnType().getKind() != TypeKind.VOID && target.getParameters().stream().allMatch(parameter -> parameter.asType().getKind().isPrimitive()
                     || RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null)) return null;
-            Type result = valued ? helperType(target.getReturnType(), false)
+            Type result = file != null && textResult(target) ? RustRegionSource.TEXT_RESULT : valued ? helperType(target.getReturnType(), false)
                     : target.getReturnType().getKind() == TypeKind.VOID ? UNIT : Primitive.from(target.getReturnType().getKind());
+            if (file != null && file.part() != null && !file.direct()) {
+                throw unsupported(call, "native code does not take the Option of a text from a Rust file: give the text itself, or an empty one");
+            }
             if (result == null) throw unsupported(call, BORROWED_HELPER);
             var arguments = new ArrayList<Expr>();
             var parameters = new ArrayList<Type>();
@@ -4135,7 +4200,8 @@ public final class RustKernelEmitter {
                     }
                     continue;
                 }
-                if (declared instanceof ArrayType && parameterType(target.getParameters().get(index)) instanceof Slice wanted) {
+                if (declared instanceof ArrayType listed && (file != null ? new Slice(Primitive.from(listed.getComponentType().getKind()), true, file.writes(index))
+                        : parameterType(target.getParameters().get(index))) instanceof Slice wanted) {
                     var given = arrayArgument(argument, wanted, names, callees);
                     // The array of an entry that Java calls is a copy, which only reductions read.
                     if (given instanceof Read read && read.type() instanceof Slice slice && !slice.stableStorage()) {
@@ -4174,6 +4240,10 @@ public final class RustKernelEmitter {
                 if (!matches) throw unsupported(argument, "the argument must have the helper's parameter type");
                 arguments.add(value);
                 parameters.add(shared ? expected : value.type());
+            }
+            if (file != null) {
+                var made = new StaticCall(file.target(), new Signature(result, parameters), arguments, true);
+                return result != RustRegionSource.TEXT_RESULT ? made : RustRegionSource.textOf(made);
             }
             callees.add(target);
             return new StaticCall(rustNames.get(target), new Signature(result, parameters), arguments);
@@ -4559,6 +4629,8 @@ public final class RustKernelEmitter {
         }
 
         private boolean writesArray(VariableElement parameter, Set<Element> seen) {
+            var file = files.get(parameter.getEnclosingElement());
+            if (file != null) return file.writes(((ExecutableElement) parameter.getEnclosingElement()).getParameters().indexOf(parameter));
             if (!(parameter.getEnclosingElement() instanceof ExecutableElement method) || !rustNames.containsKey(method)
                     || trees.getPath(method) == null || !seen.add(parameter)) return false;
             var path = trees.getPath(method);

@@ -75,6 +75,7 @@ class GuaranteeTest {
             NO_FREE             | violated   | return grow(x);
             NO_EXCEPTIONS       | violated   | return divide(x);
             NO_EXCEPTIONS       | violated   | return grow(x);
+            NO_EXCEPTIONS       | violated   | if (x < 0) throw new IllegalStateException("x" + x); return x;
             NO_EXCEPTIONS       | violated   | return dev.rjc.rust.primitive.I32.strictAdd(x, 1);
             NO_UNBOUNDED_LOOPS  | not proven | int n = 0; for (int i = 0; i <= x; i++) n ^= i; return n;
             NO_UNBOUNDED_LOOPS  | not proven | int n = 0; for (int i = 0; i < x; i += 2) n ^= i; return n;
@@ -101,6 +102,13 @@ class GuaranteeTest {
     void provesLoopsWhoseStepsAreKnownWhenTheyStart(String body) throws Exception {
         String report = entry(build("@Guarantee(NO_UNBOUNDED_LOOPS)", body, STANDARD), "META-INF/rjc/guarantees.json");
         assertTrue(report.contains("\"NO_UNBOUNDED_LOOPS\": {\"status\": \"PROVEN\", \"stage\": \"loops\"}"), report);
+    }
+
+    /** A property is about the normal path: the message of a throw is made on the way out, as that of a panic is. */
+    @Test
+    void theMessageOfAThrowIsNoAllocationOfTheNormalPath() throws Exception {
+        String report = entry(build("@Guarantee(NO_ALLOCATION)", "if (x < 0) throw new IllegalStateException(\"x\" + x); return x;", STANDARD), "META-INF/rjc/guarantees.json");
+        assertTrue(report.contains("\"NO_ALLOCATION\": {\"status\": \"PROVEN\""), report);
     }
 
     private static final String OPTIMIZED = "@Guarantee(value = NO_ALLOCATION, stage = Guarantee.Stage.OPTIMIZED)";

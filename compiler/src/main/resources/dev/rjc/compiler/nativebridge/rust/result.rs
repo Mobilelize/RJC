@@ -28,11 +28,26 @@ impl RjcResult {
                 value: (i64::from(latin) << 63) | (i64::from(length as u32) << 32) | i64::from(index as u32),
                 status: RJC_STATUS_STRING_INDEX_OUT_OF_BOUNDS,
             },
-            // The one status with more in it: the length and the number of arguments (NativeSignature).
+            // More in the status: the length and the number of arguments (NativeSignature).
             JavaFault::StringRangeOutOfBounds(begin, end, length, tail) => RjcResult {
                 value: (i64::from(end as u32) << 32) | i64::from(begin as u32),
                 status: (i64::from(length as u32) << 32) | (i64::from(tail) << 8) | RJC_STATUS_STRING_RANGE_OUT_OF_BOUNDS,
             },
+            // The message is read before the thread runs native code again (NativeSignature.STATUS_THROWN).
+            JavaFault::Thrown(kind, said) => {
+                let (address, length) = if kind == RJC_KIND_PANIC {
+                    // UTF-8, as Rust has it.
+                    __rjc_last_panic(|text| (text.as_ptr() as i64, text.len()))
+                } else if said {
+                    RJC_THROWN.with(|slot| (slot.borrow().as_ptr() as i64, slot.borrow().len()))
+                } else {
+                    (0, 0)
+                };
+                RjcResult {
+                    value: address,
+                    status: ((length as i64) << 32) | (i64::from(said) << 16) | (i64::from(kind) << 8) | RJC_STATUS_THROWN,
+                }
+            }
         }
     }
 }

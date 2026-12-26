@@ -155,6 +155,8 @@ class NativeExecutionTest {
                 new Example("arrays/Shelves.java", "demo.nativejar.arrays.ShelvesApp",
                         List.of(), List.of("arrays/ShelvesApp.java"), false),
                 new Example("values/Switches.java", "demo.nativejar.values.SwitchesApp", List.of(), List.of("values/SwitchesApp.java"), false),
+                new Example("values/Throws.java", "demo.nativejar.values.ThrowsApp", List.of(), List.of("values/ThrowsApp.java"), false),
+                new Example("values/Purse.java", "demo.nativejar.values.PurseApp", List.of(), List.of("values/PurseApp.java"), false),
                 new Example(PATTERNS, "demo.nativejar.arrays.PatternsApp",
                         List.of("arrays/Step.java", "arrays/Mark.java"), List.of("arrays/PatternsApp.java"), false),
                 new Example("arrays/Handed.java", "demo.nativejar.arrays.HandedApp",
@@ -749,7 +751,7 @@ class NativeExecutionTest {
                 "public final class Nothing { public static long one(int x) { "
                 + "var values = new dev.rjc.rust.alloc.vec.VecI32(); values.push(x); return values.len(); } }");
         String made = RustKernelEmitter.translate(source, true).rust();
-        var rust = new StringBuilder(made);
+        var rust = new StringBuilder(made).append(RustRegionSource.SEARCH);
         var written = new java.util.HashSet<String>();
         for (var row : RustIntrinsic.values()) {
             // The translation already holds what its method calls, and the item trait once.
@@ -850,35 +852,40 @@ class NativeExecutionTest {
         });
     }
 
-    /**
-     * Copies the class files of a directory or JAR that are for Java 17 or lower; the runtime's
-     * classes over the foreign-function API are for Java 22 and are left out.
-     */
-    /** The runtime classes for each older JVM: copied, and rewritten below Java 17, once for all examples. */
+    /** The runtime classes for each older JVM in one JAR: rewritten below Java 17, once for all examples, the versions side by side. */
     private static final String PATH_SEPARATOR = java.io.File.pathSeparator;
     @TempDir
     static Path runtimes;
-    private static final java.util.Map<Integer, Path> RUNTIMES = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, java.util.concurrent.FutureTask<Path>> RUNTIMES = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static Path runtimeFor(int version, String runtime) throws IOException {
-        synchronized (RUNTIMES) {
-            Path made = RUNTIMES.get(version);
-            if (made == null) {
-                made = Files.createDirectory(runtimes.resolve("runtime" + version));
-                copyClasses(Path.of(runtime), made);
-                if (version < 17) NativeJarPackager.downgrade(version, List.of(made));
-                RUNTIMES.put(version, made);
-            }
-            return made;
-        }
+    private static Path runtimeFor(int version, String runtime) throws Exception {
+        var made = new java.util.concurrent.FutureTask<Path>(() -> {
+            var classes = classes(Path.of(runtime));
+            return NativeJarPackager.classJar(runtimes.resolve("runtime" + version + ".jar"), version < 17 ? NativeJarPackager.lowered(version, classes) : classes);
+        });
+        var first = RUNTIMES.putIfAbsent(version, made);
+        if (first == null) made.run();
+        return (first == null ? made : first).get();
     }
 
     private static void copyClasses(Path from, Path to) throws IOException {
+        for (var entry : classes(from).entrySet()) {
+            Path target = to.resolve(entry.getKey());
+            Files.createDirectories(target.getParent());
+            Files.write(target, entry.getValue());
+        }
+    }
+
+    /**
+     * The class files of a directory or JAR that are for Java 17 or lower, by JAR entry; the runtime's
+     * classes over the foreign-function API are for Java 22 and are left out.
+     */
+    private static java.util.Map<String, byte[]> classes(Path from) throws IOException {
         var classes = new java.util.LinkedHashMap<String, byte[]>();
         if (Files.isDirectory(from)) {
             try (var walk = Files.walk(from)) {
                 for (Path file : walk.filter(path -> path.toString().endsWith(".class")).toList()) {
-                    classes.put(from.relativize(file).toString(), Files.readAllBytes(file));
+                    classes.put(from.relativize(file).toString().replace('\\', '/'), Files.readAllBytes(file));
                 }
             }
         } else {
@@ -888,14 +895,8 @@ class NativeExecutionTest {
                 }
             }
         }
-        for (var entry : classes.entrySet()) {
-            byte[] bytes = entry.getValue();
-            int major = ((bytes[6] & 0xff) << 8) | (bytes[7] & 0xff);
-            if (major > 61) continue;
-            Path target = to.resolve(entry.getKey());
-            Files.createDirectories(target.getParent());
-            Files.write(target, bytes);
-        }
+        classes.values().removeIf(bytes -> (((bytes[6] & 0xff) << 8) | (bytes[7] & 0xff)) > 61);
+        return classes;
     }
 
     /** javac in this JVM, with the arguments after the tool's name: one process fewer to start. */

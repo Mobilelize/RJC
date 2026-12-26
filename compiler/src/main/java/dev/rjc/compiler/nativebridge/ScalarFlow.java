@@ -14,7 +14,7 @@ import static dev.rjc.compiler.nativebridge.NativeIr.*;
 final class ScalarFlow {
     private ScalarFlow() {}
 
-    sealed interface Statement permits Store, WriteElement, If, Switch, Loop, Scope, Break, Return {}
+    sealed interface Statement permits Store, WriteElement, If, Switch, Loop, Scope, Break, Return, Throw {}
 
     @IrOperation(kind = "statement",
             invariant = "Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local; "
@@ -144,6 +144,26 @@ final class ScalarFlow {
             "NativeSemanticCoverageTest#promotesPrimitivesAndPropagatesArithmeticFailureThroughTypedCalls"})
     record Return(Expr value) implements Statement {}
 
+    /** message: the parts of the text, joined as Java's + joins them; null for an exception without a message. */
+    @IrOperation(kind = "statement",
+            invariant = "Ends the method, and those that called it, with a fault that the boundary turns into this exception; "
+                    + "the parts of its message are texts, integers, chars and booleans, evaluated in order",
+            checks = {
+            "NativeSemanticCoverageTest#aThrowIsAFaultWithItsMessage"})
+    record Throw(dev.rjc.runtime.bridge.Thrown kind, List<Expr> message) implements Statement {
+        Throw {
+            message = message == null ? null : List.copyOf(message);
+            if (message != null && !message.stream().allMatch(part -> said(part.type()))) {
+                throw new InvalidIr("a part of a message requires a text, an integer, a char or a boolean");
+            }
+        }
+
+        /** Whether Rust writes a value of the type as Java does. A float or a double has another text in Java. */
+        static boolean said(Type type) {
+            return type.equals(NativeIr.Text.TYPE) || type instanceof Primitive && type != Primitive.F32 && type != Primitive.F64;
+        }
+    }
+
     record Graph(Signature signature, List<Local> parameters, List<Local> locals, List<Statement> body)
             implements ScalarBody {
         Graph {
@@ -222,6 +242,7 @@ final class ScalarFlow {
                 case Return output -> {
                     if (!output.value().type().equals(result)) throw new InvalidIr("return must match the scalar signature");
                 }
+                case Throw ignored -> { }
             }
         }
     }
@@ -246,6 +267,7 @@ final class ScalarFlow {
                 case Scope scope -> completes(scope.body()) || breaks(scope.body(), scope.label());
                 case Break ignored -> false;
                 case Return ignored -> false;
+                case Throw ignored -> false;
             };
             if (!completes) return false;
         }
@@ -272,6 +294,7 @@ final class ScalarFlow {
                 case Store ignored -> { }
                 case WriteElement ignored -> { }
                 case Return ignored -> { }
+                case Throw ignored -> { }
             }
         }
     }
@@ -290,6 +313,7 @@ final class ScalarFlow {
                 case Scope scope -> collectAssigned(scope.body(), assigned);
                 case Break ignored -> { }
                 case Return ignored -> { }
+                case Throw ignored -> { }
             }
         }
     }
@@ -304,6 +328,7 @@ final class ScalarFlow {
             case Loop loop -> mayFail(loop.body());
             case Scope scope -> mayFail(scope.body());
             case Break ignored -> false;
+            case Throw ignored -> true;
             case Return output -> ScalarRegion.mayFail(output.value());
         });
     }

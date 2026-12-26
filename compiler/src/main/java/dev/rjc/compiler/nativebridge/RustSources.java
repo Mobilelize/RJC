@@ -48,6 +48,12 @@ final class RustSources {
                 .collect(Collectors.joining());
     }
 
+    /** The classes of {@link dev.rjc.runtime.bridge.Thrown} by position, as JNI names them. */
+    static String thrownClasses() {
+        return Arrays.stream(dev.rjc.runtime.bridge.Thrown.values()).map(thrown -> "\"" + thrown.type().getName().replace('.', '/') + "\"")
+                .collect(Collectors.joining(", ", "const RJC_THROWN_CLASSES: [&str; " + dev.rjc.runtime.bridge.Thrown.values().length + "] = [", "];\n"));
+    }
+
     private static long value(Field field) {
         try {
             return field.getLong(null);

@@ -18,6 +18,9 @@ Written by hand. What has been measured, and which claims still wait for a measu
 - [x] S10 m Collections in native code vs Java collections, with handwritten Rust beside them (2026-12-21).
 - [x] S18 m What S10 showed: a hasher faster than SipHash for native maps (done, `FastState`, D-2026-12-21-02); a faster allocator for small blocks (done on Windows, D-2026-12-25-02);
   the boxed key of the JVM hash maps and sets (done, D-2026-12-25-04; `BTreeMap` D-2026-12-25-09; going through them D-2026-12-25-10). The VecDeque's gap to Rust is explained (D-2026-12-21-03): closed with `RJC_CODEGEN_UNITS=1`, open by default.
+- [~] S22 l Where Java is still faster (owner, 2026-12-25: take over what makes Java faster, where that is possible without new problems).
+  Text: search and building done (D-2026-12-25-17). Left: replacing 1.6 to 1.8 times Java's time; short texts, handed over in about 27 ns; `lines()`, tried without gain;
+  boxed keys of the JVM hash maps (S10, partly closed by D-2026-12-25-04); `Str` on the JVM (S20).
 - [x] S11 m Iterator chains in native code vs Java streams and loops (2026-12-24, D-2026-12-24-01).
 - [x] S19 m What S11 showed: the copy past 4,096 elements (done, D-2026-12-24-02 and -03); chains on the JVM up to 6 times as fast (done, D-2026-12-25-08), boxing remains.
 - [x] S12 m Strings and text (`str` functions, `format!`) vs Java String and String.format. Done 2026-12-24 (D-2026-12-24-04).

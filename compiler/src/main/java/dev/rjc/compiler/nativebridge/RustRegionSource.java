@@ -15,6 +15,7 @@ final class RustRegionSource {
 
     /** The slot of a String or array result and its take export; appended when a method returns one. */
     static final String TEXT = RustSources.text("text");
+    static final String SEARCH = RustSources.text("search");
 
     /**
      * A Java exception raised by native code, with the operands its message needs. The Java
@@ -151,11 +152,31 @@ final class RustRegionSource {
     /** The result of a native method that returns a java.lang.String: an owned Rust String. */
     static final RustValue TEXT_RESULT = new RustValue("String", "String::new()", RustValue.Access.OWNED);
 
+    /** The String that has no name, when the value is its text; else null. */
+    static Expr unnamedText(Expr value) {
+        return value instanceof NativeIr.StaticCall lent && lent.target().equals("__rjc_rust_string_as_str")
+                && !(lent.arguments().getFirst() instanceof NativeIr.Read) && lent.arguments().getFirst().type().equals(TEXT_RESULT)
+                ? lent.arguments().getFirst() : null;
+    }
+
+    /** The text of a String, as RustString.asStr. */
+    static Expr textOf(Expr string) {
+        return new NativeIr.StaticCall("__rjc_rust_string_as_str", new Signature(NativeIr.Text.TYPE, List.of(string.type())), List.of(string), true);
+    }
+
     /** The owned String of a returned str, or null when the value is no str. */
     static Expr ownText(Expr value) {
         // A RustString that a lambda yields is an owned String already.
         if (value.type().equals(TEXT_RESULT)) return value;
         if (!value.type().equals(NativeIr.Text.TYPE)) return null;
+        // return text.asStr(): a RustString that ends with the method gives its memory away instead of a copy.
+        if (value instanceof NativeIr.StaticCall lent && lent.target().equals("__rjc_rust_string_as_str")
+                && lent.arguments().getFirst() instanceof Expr text && text.type().equals(TEXT_RESULT)) {
+            if (!(text instanceof NativeIr.Read)) return text;
+            if (text instanceof NativeIr.Read read && read.place().projections().isEmpty() && !member(read.place().base())) {
+                return new NativeIr.StaticCall("core::convert::identity", new Signature(TEXT_RESULT, List.of(TEXT_RESULT)), List.of(text), false, NativeIr.StaticCall.Moves.ALL);
+            }
+        }
         return new NativeIr.StaticCall("String::from", new Signature(TEXT_RESULT, List.of(NativeIr.Text.TYPE)), List.of(value));
     }
 
@@ -1049,6 +1070,10 @@ final class RustRegionSource {
                     code.append(indent).append("}\n");
                 }
                 case ScalarFlow.Break exit -> code.append(indent).append("break 'l").append(exit.label()).append(";\n");
+                case ScalarFlow.Throw thrown -> code.append(indent).append("return Err(__rjc_thrown(").append(thrown.kind().ordinal()).append(", ")
+                        .append(thrown.message() == null ? "None" : thrown.message().stream()
+                                .map(part -> "&{ " + expression(part, checkedCalls) + " } as &dyn RjcSaid").collect(Collectors.joining(", ", "Some(&[", "])")))
+                        .append("));\n");
                 case ScalarFlow.Return ret -> {
                     var result = expression(ret.value(), checkedCalls);
                     code.append(indent).append("return ").append(checked ? "Ok(" + result + ")" : result).append(";\n");

@@ -683,7 +683,6 @@ class NativeSemanticCoverageTest {
         refused.put("int[] a = {1}; a[n / n] = switch (n) { case 1 -> 2; default -> 4; }; return a[0];", "a local variable of its own");
         refused.put("while (switch (n) { case 1 -> true; default -> false; }) n++; return n;", "not in a loop's condition");
         refused.put("int[] a = {1, 2}; int s = 0; for (int x : a) { switch (x) { case 1 -> a = new int[] {3, 4}; default -> { } } s += x; } return s;", "does not assign another array");
-        refused.put("switch (n) { case 1 -> throw new IllegalStateException(); default -> { return 1; } }", "throws no exception of its own");
         for (var test : refused.entrySet()) {
             var failure = assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + test.getKey() + " } }"), test.getKey());
             assertTrue(failure.getMessage().contains(test.getValue()), test.getKey() + "\n" + failure.getMessage());
@@ -691,6 +690,33 @@ class NativeSemanticCoverageTest {
         String fields = "private int total;", made = "public Holder(int n) { total = n; }", tick = " private int tick() { total++; return 1; }";
         var field = assertThrows(UnsupportedJava.class, () -> translateHolder(fields, made, "public void go(int n) { total += switch (n) { case 1 -> tick(); default -> 2; }; }" + tick));
         assertTrue(field.getMessage().contains("a local variable of its own"), field.getMessage());
+    }
+
+    @Test void aThrowIsAFaultWithItsMessage() throws Exception {
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        String rust = translateArrays("""
+                class Arrays {
+                    public static int run(int n) throws IllegalArgumentException { return n < 0 ? 1 : check(n); }
+                    private static int check(int n) { if (n > 5) throw new IllegalArgumentException("n" + 1 + 'c' + n + (n + 1L)); return switch (n) { case 1 -> 2; default -> throw new Error(); }; }
+                }
+                """).replaceAll("\\s+", " ");
+        int argument = dev.rjc.runtime.bridge.Thrown.ILLEGAL_ARGUMENT.ordinal(), error = dev.rjc.runtime.bridge.Thrown.ERROR.ordinal();
+        for (String expected : List.of("return Err(__rjc_thrown(" + argument + ", Some(&[&{ \"n1c\" } as &dyn RjcSaid, &{ arg0 } as &dyn RjcSaid, &{ ",
+                "_ => { return Err(__rjc_thrown(" + error + ", None)); }", "rjc_check(arg0)?")) {
+            assertTrue(rust.contains(expected), expected + "\n" + rust);
+        }
+        var refused = new java.util.LinkedHashMap<String, String>();
+        refused.put("throw new java.io.UncheckedIOException(null);", "cannot throw java.io.UncheckedIOException");
+        refused.put("throw new RuntimeException(\"x\", new Error());", "no cause");
+        refused.put("throw new RuntimeException(new Error());", "no cause");
+        refused.put("throw new AssertionError(n);", "no number");
+        refused.put("throw new Error(\"x\" + n * 0.5);", "in another form than Java");
+        refused.put("throw new Error(\"x\") { };", "in the same statement");
+        refused.put("throw n > 1 ? new Error() : new AssertionError();", "in the same statement");
+        for (var test : refused.entrySet()) {
+            var failure = assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + test.getKey() + " } }"), test.getKey());
+            assertTrue(failure.getMessage().contains(test.getValue()), test.getKey() + "\n" + failure.getMessage());
+        }
     }
 
     private String translateHolder(String fields, String constructor, String methods) throws Exception {

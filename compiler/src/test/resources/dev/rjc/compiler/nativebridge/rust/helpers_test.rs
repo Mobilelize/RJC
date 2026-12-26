@@ -34,7 +34,7 @@ mod tests {
     fn a_panic_becomes_a_fault_at_the_guard() {
         // __rjc_catch lets a panic unwind; __rjc_guard of the export stops it (and silences the panic hook).
         assert_eq!(__rjc_catch(|| 5), Ok(5));
-        assert_eq!(__rjc_guard(|| -> Result<i32, JavaFault> { panic!("no") }), Err(JavaFault::Panic));
+        assert_eq!(__rjc_guard(|| -> Result<i32, JavaFault> { panic!("no") }), Err(JavaFault::Thrown(RJC_KIND_PANIC, true)));
         assert_eq!(__rjc_guard(|| Ok(__rjc_raise::<i32>(Err(JavaFault::DivideByZero)))), Err(JavaFault::DivideByZero));
         assert_eq!(__rjc_guard(|| -> Result<i32, JavaFault> { __rjc_refuse(JavaFault::OutOfMemory(64)) }), Err(JavaFault::OutOfMemory(64)));
         assert_eq!(__rjc_guard(|| Ok(3)), Ok(3));
@@ -51,6 +51,69 @@ mod tests {
         assert_eq!((range.value as i32, (range.value >> 32) as i32), (3, -2));
         assert_eq!((range.status & 0xff, range.status & 0x100 != 0, range.status >> 32), (RJC_STATUS_STRING_RANGE_OUT_OF_BOUNDS, true, 4));
         assert_eq!(RjcResult::fault(JavaFault::Panic).status, RJC_STATUS_PANIC);
+    }
+
+    #[test]
+    fn a_throw_keeps_its_message_until_it_is_read() {
+        let thrown = __rjc_thrown(3, Some(&[&"n\u{1f600} ", &-7_i32, &0xd83d_u16, &true, &i64::MIN]));
+        assert_eq!(thrown, JavaFault::Thrown(3, true));
+        let result = RjcResult::fault(thrown);
+        let expected: Vec<u16> = "n\u{1f600} -7".encode_utf16().chain([0xd83d]).chain("true-9223372036854775808".encode_utf16()).collect();
+        assert_eq!((result.status & 0xff, result.status >> 8 & 0xff, result.status >> 16 & 1), (RJC_STATUS_THROWN, 3, 1));
+        assert_eq!(result.status >> 32, expected.len() as i64);
+        let read = unsafe { std::slice::from_raw_parts(result.value as *const u16, expected.len()) };
+        assert_eq!(read, expected);
+        let bare = RjcResult::fault(__rjc_thrown(0, None));
+        assert_eq!(bare, RjcResult { value: 0, status: RJC_STATUS_THROWN });
+    }
+
+    #[test]
+    fn a_piece_is_found_where_std_finds_it() {
+        let mut state = 7_u32;
+        let mut next = |below: usize| {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state as usize % below
+        };
+        let letters = ['a', 'b', '\u{e9}', '\u{1f600}'];
+        for round in 0..60_000 {
+            let (length, kinds) = (next(if round % 4 == 0 { 700 } else { 150 }), 1 + next(4));
+            let text: String = (0..length).map(|_| letters[next(kinds)]).collect();
+            // A part of the text, or letters that may not be in it.
+            let piece: String = if next(3) > 0 {
+                text.chars().skip(next(length + 1)).take(next(90)).collect()
+            } else {
+                (0..next(9)).map(|_| letters[next(4)]).collect()
+            };
+            let from = text.char_indices().map(|(at, _)| at).nth(next(length + 1)).unwrap_or(text.len());
+            assert_eq!(__rjc_find(&text, &piece, from), text[from..].find(&piece).map(|at| at + from), "{piece} in {text} from {from}");
+        }
+        // Every place of the one match, and a text whose every place may be a start: std's search ends it.
+        for at in 0..300 {
+            let text = format!("{}needle{}", "n".repeat(at), "e".repeat(300 - at));
+            assert_eq!(__rjc_find(&text, "needle", 0), Some(at));
+        }
+        // The same in letters of two bytes: the place where it takes over may be inside a letter.
+        let (text, piece) = ("\u{e9}".repeat(5_000), format!("{}b{}", "\u{e9}".repeat(40), "\u{e9}".repeat(40)));
+        assert_eq!(__rjc_find(&format!("{text}{piece}"), &piece, 0), Some(10_000));
+        let (text, piece) = ("a".repeat(100_000), format!("{}b{}", "a".repeat(500), "a".repeat(500)));
+        assert_eq!(__rjc_find(&text, &piece, 0), None);
+        assert_eq!(__rjc_find(&format!("{text}{piece}"), &piece, 3), Some(100_000));
+    }
+
+    #[test]
+    fn a_panic_keeps_the_text_rust_gave_it() {
+        let said = || __rjc_last_panic(|text| text.to_string());
+        assert_eq!(__rjc_guard::<()>(|| panic!("plain")), Err(JavaFault::Thrown(RJC_KIND_PANIC, true)));
+        assert_eq!(said(), "plain");
+        assert_eq!(__rjc_guard::<()>(|| panic!("{} \u{1f600}", 7)), Err(JavaFault::Thrown(RJC_KIND_PANIC, true)));
+        assert_eq!(said(), "7 \u{1f600}");
+        let result = RjcResult::fault(JavaFault::Thrown(RJC_KIND_PANIC, true));
+        assert_eq!((result.status >> 32, result.status & 0xff, result.status >> 8 & 0xff), (6, RJC_STATUS_THROWN, i64::from(RJC_KIND_PANIC)));
+        assert_eq!(__rjc_guard::<()>(|| std::panic::panic_any(5_i32)), Err(JavaFault::Panic));
+        assert_eq!(__rjc_guard::<()>(|| __rjc_raise(Err(JavaFault::DivideByZero))), Err(JavaFault::DivideByZero));
+        assert_eq!(__rjc_failed("no"), JavaFault::Thrown(RJC_KIND_ERR, true));
     }
 
     #[test]

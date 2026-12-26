@@ -32,7 +32,13 @@ class RustSourcesTest {
     /** The helpers, the statuses and the result as the compiler writes them, then helpers_test.rs, under rustc --test. */
     @Test void theHelpersPassTheirRustTests() throws Exception {
         rustTests("helpers", "#![allow(dead_code, non_camel_case_types)]\n" + RustRegionSource.FAULTS + RustRegionSource.TEXT + RustRegionSource.VIEW
-                + RustRegionSource.ARRAYS + RustRegionSource.CLEAR_UPPER + RustSources.text("format_count"));
+                + RustRegionSource.ARRAYS + RustRegionSource.CLEAR_UPPER + RustRegionSource.SEARCH + RustSources.text("format_count"));
+    }
+
+    /** prelude.rs names two positions of the list of exceptions. */
+    @Test void theKindsInRustAreThoseOfThrown() {
+        assertTrue(RustRegionSource.FAULTS.contains("const RJC_KIND_PANIC: u8 = " + dev.rjc.runtime.bridge.Thrown.PANIC.ordinal() + ";"));
+        assertTrue(RustRegionSource.FAULTS.contains("const RJC_KIND_ERR: u8 = " + dev.rjc.runtime.bridge.Thrown.ERR.ordinal() + ";"));
     }
 
     /** The allocator, which is also that of the test program; checked as a debug build. */
@@ -68,7 +74,7 @@ class RustSourcesTest {
         String clippy = tool("clippy-driver");
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.exists(Path.of(clippy)), "no clippy-driver beside rustc");
         String source = "#![allow(dead_code)]\n" + RustRegionSource.FAULTS + RustRegionSource.TEXT + RustRegionSource.VIEW + RustRegionSource.ARRAYS
-                + RustRegionSource.CLEAR_UPPER + RustSources.text("format_count") + RustSources.text("jni_env") + RustSources.text("jni_result")
+                + RustRegionSource.CLEAR_UPPER + RustRegionSource.SEARCH + RustSources.text("format_count") + RustSources.text("jni_env") + RustSources.thrownClasses() + RustSources.text("jni_result")
                 + RustSources.text("jni_pin") + RustSources.text("small_blocks");
         Path file = Files.writeString(directory.resolve("fixed.rs"), source);
         var linted = run(List.of(clippy, "--edition", "2021", "--crate-type", "lib", "--emit=metadata", "-D", "warnings",

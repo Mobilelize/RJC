@@ -595,6 +595,8 @@ def native_rows():
             else:
                 result = f"core::str::{PATTERNS[name][0].removeprefix('Str')}<'a, {held}>"
                 body = f"a0.{name}({'a1 as usize, ' if at == 2 else ''}{value})"
+            if java_name == "find":     # search.rs: std looks for a piece without vector code
+                body = "__rjc_find(a0, a1, 0).map(|at| at as i64)"
             function = rust_function(java_name)
             add("Str", java_name, len(inputs), False, True, function, families.wrapper(function, generics, inputs, result, body, True))
     # A helper stands after the functions that call it: it is added when the code so far names it.

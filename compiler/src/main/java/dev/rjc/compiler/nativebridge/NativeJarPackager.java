@@ -196,7 +196,31 @@ public final class NativeJarPackager {
         boolean both = boundary.equals(BOTH);
         // A JAR for both is a JNI JAR with one more binding class.
         boolean jni = both || boundary.equals(JNI);
-        var translation = RustKernelEmitter.translate(source, true, helpers, additional);
+        // A Rust file, wherever it is listed, is native code: the class made for it takes its place.
+        var files = new LinkedHashMap<Path, RustFile>();
+        var inputs = new ArrayList<>(List.of(source));
+        inputs.addAll(helpers);
+        inputs.addAll(additional);
+        if (inputs.stream().anyMatch(RustFile::is)) {
+            var beside = inputs.stream().filter(input -> !RustFile.is(input)).toList();
+            Path made = Files.createTempDirectory(Files.createDirectories(output.toAbsolutePath()), "rust-file-");
+            var classes = new LinkedHashMap<Path, Path>();
+            for (Path input : inputs) {
+                if (!RustFile.is(input) || classes.containsKey(input)) continue;
+                var file = RustFile.read(input, beside);
+                Path java = made.resolve(file.className + ".java");
+                if (Files.exists(java)) throw new IllegalArgumentException(input + ": another Rust file has the Java name " + file.className + " too");
+                classes.put(input, Files.writeString(java, file.java()));
+                files.put(java.toAbsolutePath().normalize(), file);
+            }
+            source = classes.getOrDefault(source, source);
+            var nativeSources = new ArrayList<Path>();
+            for (Path helper : helpers) nativeSources.add(classes.getOrDefault(helper, helper));
+            additional.stream().filter(RustFile::is).map(classes::get).forEach(nativeSources::add);
+            helpers = nativeSources;
+            additional = additional.stream().filter(input -> !RustFile.is(input)).toList();
+        }
+        var translation = RustKernelEmitter.translate(source, true, helpers, additional, files);
         String binding = "__RjcNative_" + translation.className();
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {
@@ -846,14 +870,14 @@ public final class NativeJarPackager {
                 dev.rjc.runtime.bridge.SharedStore.class, dev.rjc.runtime.bridge.ChunkResults.class, dev.rjc.runtime.bridge.Selection.class, dev.rjc.runtime.bridge.Groups.class, dev.rjc.runtime.bridge.SharedIds.class, dev.rjc.runtime.bridge.Id.class, dev.rjc.runtime.support.SliceRules.class, dev.rjc.runtime.bridge.NativeText.class, dev.rjc.runtime.support.Java8.class, dev.rjc.runtime.bridge.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class, dev.rjc.runtime.Columnar.class, dev.rjc.runtime.SameLength.class,
                 dev.rjc.runtime.Guarantee.class, dev.rjc.runtime.support.RustEq.class, dev.rjc.runtime.bridge.NativeResult.class,
                 // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
-                dev.rjc.runtime.Place.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,
+                dev.rjc.runtime.Place.class, dev.rjc.rust.RustException.class, dev.rjc.runtime.Try.class, dev.rjc.runtime.support.RustText.class, dev.rjc.runtime.support.Counted.class,
                 dev.rjc.runtime.support.LendMeter.class, dev.rjc.runtime.support.OsText.class, dev.rjc.runtime.support.PathParts.class, dev.rjc.runtime.support.AbsolutePath.class, dev.rjc.runtime.support.Streams.class,
                 dev.rjc.runtime.support.PipeBuffer.class, dev.rjc.runtime.support.DiskErrors.class, dev.rjc.runtime.support.OpenFile.class, dev.rjc.runtime.support.Disk.class,
                 dev.rjc.runtime.support.net.NetAddress.class, dev.rjc.runtime.support.net.OpenSocket.class,
                 dev.rjc.runtime.support.process.ChildEnd.class, dev.rjc.runtime.support.process.Launch.class, dev.rjc.runtime.support.process.Shown.class,
                 dev.rjc.runtime.support.process.StreamSource.class, dev.rjc.runtime.support.process.Variables.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.bridge.JniNative.class)
-                : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.bridge.NativeSlices.class));
+                : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.bridge.NativeSlices.class, dev.rjc.runtime.bridge.Thrown.class));
         for (Class<?> helper : helpers) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));
@@ -886,7 +910,7 @@ public final class NativeJarPackager {
         return classes;
     }
 
-    /** The runtime classes of each boundary on disk, for javac: written once in each JVM, and deleted when it ends. */
+    /** The runtime classes of each boundary for javac, one JAR: written once in each JVM, and deleted when it ends. */
     private static final Map<Boolean, Path> STAGED = new java.util.concurrent.ConcurrentHashMap<>();
     /** The runtime classes of a boundary for a release, by JAR entry: read, and rewritten for an older release, once. */
     private static final Map<String, Map<String, byte[]>> RUNTIME = new java.util.concurrent.ConcurrentHashMap<>();
@@ -895,14 +919,15 @@ public final class NativeJarPackager {
         try {
             return STAGED.computeIfAbsent(jni, key -> {
                 try {
-                    Path support = Files.createTempDirectory("rjc-runtime-" + (jni ? "jni" : "ffm") + "-");
-                    Runtime.getRuntime().addShutdownHook(new Thread(() -> deleteTree(support)));
-                    for (var entry : runtimeClasses(jni, FFM_RELEASE).entrySet()) {
-                        Path output = support.resolve(entry.getKey());
-                        Files.createDirectories(output.getParent());
-                        Files.write(output, entry.getValue());
-                    }
-                    return support;
+                    Path support = Files.createTempFile("rjc-runtime-" + (jni ? "jni" : "ffm") + "-", ".jar");
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        try {
+                            Files.deleteIfExists(support);
+                        } catch (IOException ignored) {
+                            // A file the system still holds stays in the temporary directory.
+                        }
+                    }));
+                    return classJar(support, runtimeClasses(jni, FFM_RELEASE));
                 } catch (IOException failure) {
                     throw new java.io.UncheckedIOException(failure);
                 }
@@ -925,11 +950,7 @@ public final class NativeJarPackager {
                         }
                     }
                     if (release >= JniBoundary.COMPILED_RELEASE) return Map.copyOf(classes);
-                    var named = new LinkedHashMap<String, byte[]>();
-                    classes.forEach((entry, bytes) -> named.put(entry.substring(0, entry.length() - ".class".length()), bytes));
-                    var lowered = new LinkedHashMap<String, byte[]>();
-                    checked(release, ClassDowngrade.apply(named, release)).forEach((name, bytes) -> lowered.put(name + ".class", bytes));
-                    return Map.copyOf(lowered);
+                    return Map.copyOf(lowered(release, classes));
                 } catch (IOException failure) {
                     throw new java.io.UncheckedIOException(failure);
                 }
@@ -939,12 +960,30 @@ public final class NativeJarPackager {
         }
     }
 
-    private static void deleteTree(Path root) {
-        try (var walk = Files.walk(root)) {
-            for (Path path : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
-        } catch (IOException ignored) {
-            // A file the system still holds stays in the temporary directory.
+    /** Class files as one JAR without compression: Windows takes seconds to make a thousand small files, and to read them again. */
+    static Path classJar(Path output, Map<String, byte[]> classes) throws IOException {
+        try (var jar = new java.util.zip.ZipOutputStream(new java.io.BufferedOutputStream(Files.newOutputStream(output), 1 << 16))) {
+            for (var entry : new java.util.TreeMap<>(classes).entrySet()) {
+                var stored = new java.util.zip.ZipEntry(entry.getKey());
+                var sum = new java.util.zip.CRC32();
+                sum.update(entry.getValue());
+                stored.setMethod(java.util.zip.ZipEntry.STORED);
+                stored.setSize(entry.getValue().length);
+                stored.setCrc(sum.getValue());
+                jar.putNextEntry(stored);
+                jar.write(entry.getValue());
+            }
         }
+        return output;
+    }
+
+    /** Class files by JAR entry, rewritten and checked for a Java release below 17 as {@link #downgrade} does it on disk. */
+    static Map<String, byte[]> lowered(int release, Map<String, byte[]> classes) throws IOException {
+        var named = new LinkedHashMap<String, byte[]>();
+        classes.forEach((entry, bytes) -> named.put(entry.substring(0, entry.length() - ".class".length()), bytes));
+        var lowered = new LinkedHashMap<String, byte[]>();
+        checked(release, ClassDowngrade.apply(named, release)).forEach((name, bytes) -> lowered.put(name + ".class", bytes));
+        return lowered;
     }
 
     /**

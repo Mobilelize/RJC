@@ -426,6 +426,33 @@ D-2026-12-24-05 and after it. ns for each letter, the median of three rounds, on
 
 Raw output: `text-jvm.txt` in [results](../benchmarks/results/2026-12-24/).
 
+## Text, search and building (2026-12-25)
+
+[`TextKernels`](../benchmarks/current/demo/bench/TextKernels.java) as in "Text" below, before and after D-2026-12-25-17. ns for each letter, the
+median of three processes, Java 25, one thread. The forms ran in turn and gave equal results.
+
+| Work | Letters | Java | Native before | Native now |
+|---|---:|---:|---:|---:|
+| find a missing piece | 30 | 0.171 | 2.38 | 2.38 |
+| find a missing piece | 1,000 | 0.075 | 0.317 | 0.169 |
+| find a missing piece | 100,000 | 0.071 | 0.369 | 0.183 |
+| build from small pieces | 30 | 0.809 | 2.44 | 2.16 |
+| build from small pieces | 1,000 | 0.404 | 0.832 | 0.404 |
+| build from small pieces | 100,000 | 0.547 | 0.755 | 0.349 |
+| to upper case | 30 | 0.718 | 2.68 | 2.51 |
+| to upper case | 1,000 | 0.547 | 0.409 | 0.338 |
+| to upper case | 100,000 | 0.777 | 0.330 | 0.322 |
+| replace a word | 30 | 0.884 | 5.03 | 4.59 |
+| replace a word | 1,000 | 0.527 | 1.08 | 0.915 |
+| replace a word | 100,000 | 0.470 | 0.875 | 0.835 |
+
+- **Negative results:** a short text stays 3 to 14 times as slow as in Java; a single find stays slower at every size, as the text has to be handed over first (0.13 to 0.15 ns for each letter).
+- **Negative result:** the check of room for a `Vec` too: 100 numbers 1.30 to 1.46 ns. Not kept.
+- **Negative result:** `lines()` with the size of the line before: lines of about 10 letters 23 to 20 ns, of about 40 letters 25 to 28, of about 200 letters 36 to 52. Not kept. One text for all lines takes 16, 17 and 28 (a program in Rust, `lines.exe` in the raw output).
+- Not measured: Java 21 and older, and texts with other letters than ASCII.
+
+Raw output: `text-search-build.txt` in [results](../benchmarks/results/2026-12-25/).
+
 ## Text (2026-12-24)
 
 [`TextKernels`](../benchmarks/current/demo/bench/TextKernels.java): one call takes a Java `String` of plain letters, or makes one, or both. ns for each

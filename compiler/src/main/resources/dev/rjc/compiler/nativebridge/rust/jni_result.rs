@@ -3,7 +3,7 @@
 
 // Safety: env is the JNI environment the JVM passed to the native method that is running.
 // Entries 6 and 14 of its table are FindClass and ThrowNew (JNI specification).
-unsafe fn __rjc_jni_throw(env: RjcJniEnv, class: &str, message: Option<String>) {
+unsafe fn __rjc_jni_throw(env: RjcJniEnv, class: &str, message: Option<Vec<u8>>) {
     let find: unsafe extern "system" fn(RjcJniEnv, *const core::ffi::c_char) -> *mut core::ffi::c_void =
         unsafe { core::mem::transmute((**env)[6]) };
     let throw: unsafe extern "system" fn(RjcJniEnv, *mut core::ffi::c_void, *const core::ffi::c_char) -> i32 =
@@ -18,10 +18,36 @@ unsafe fn __rjc_jni_throw(env: RjcJniEnv, class: &str, message: Option<String>) 
     }
 }
 
+/// A text as JNI takes it: each UTF-16 unit in one to three bytes, zero in two.
+fn __rjc_jni_text(units: &[u16]) -> Vec<u8> {
+    let mut bytes = Vec::with_capacity(units.len());
+    for &unit in units {
+        match unit {
+            1..=0x7f => bytes.push(unit as u8),
+            0 | 0x80..=0x7ff => bytes.extend([0xc0 | (unit >> 6) as u8, 0x80 | (unit & 0x3f) as u8]),
+            _ => bytes.extend([0xe0 | (unit >> 12) as u8, 0x80 | (unit >> 6 & 0x3f) as u8, 0x80 | (unit & 0x3f) as u8]),
+        }
+    }
+    bytes
+}
+
 // The exception class and message match what this JVM produces for the same Java operation.
 unsafe fn __rjc_jni_result(env: RjcJniEnv, result: RjcResult) -> i64 {
     if result.status == RJC_STATUS_OK {
         return result.value;
+    }
+    if result.status & 0xff == RJC_STATUS_THROWN && result.status & 0xfffe_0000 == 0 {
+        if let Some(class) = RJC_THROWN_CLASSES.get((result.status >> 8 & 0xff) as usize) {
+            let message = if result.status >> 8 & 0xff == i64::from(RJC_KIND_PANIC) {
+                Some(__rjc_last_panic(|text| __rjc_jni_text(&text.encode_utf16().collect::<Vec<u16>>())))
+            } else if result.status & 0x1_0000 != 0 {
+                Some(RJC_THROWN.with(|slot| __rjc_jni_text(&slot.borrow())))
+            } else {
+                None
+            };
+            unsafe { __rjc_jni_throw(env, class, message) };
+            return 0;
+        }
     }
     let style = RJC_JNI_STYLE.load(core::sync::atomic::Ordering::Relaxed);
     let (class, message) = match result.status {
@@ -69,7 +95,7 @@ unsafe fn __rjc_jni_result(env: RjcJniEnv, result: RjcResult) -> i64 {
                 }
             }),
         ),
-        // The one status with more in it (NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS).
+        // More in the status (NativeSignature.STATUS_STRING_RANGE_OUT_OF_BOUNDS).
         status if status & 0xff == RJC_STATUS_STRING_RANGE_OUT_OF_BOUNDS && status & 0xffff_fe00 == 0 => (
             "java/lang/StringIndexOutOfBoundsException",
             Some({
@@ -94,6 +120,6 @@ unsafe fn __rjc_jni_result(env: RjcJniEnv, result: RjcResult) -> i64 {
         ),
         other => ("java/lang/IllegalStateException", Some(format!("unknown RJC native result status {other}"))),
     };
-    unsafe { __rjc_jni_throw(env, class, message) };
+    unsafe { __rjc_jni_throw(env, class, message.map(String::into_bytes)) };
     0
 }

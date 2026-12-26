@@ -882,6 +882,7 @@ final class JavaScalarControlFlow {
             case ExpressionStatementTree operation -> operation.getExpression();
             case ReturnTree ret -> ret.getExpression();
             case IfTree branch -> branch.getCondition();
+            case com.sun.source.tree.ThrowTree thrown when message(thrown) != null -> message(thrown);
             default -> null;
         }, output);
         switch (statement) {
@@ -899,7 +900,7 @@ final class JavaScalarControlFlow {
             }
             case EmptyStatementTree ignored -> { }
             case com.sun.source.tree.SwitchTree choice -> choose(choice.getExpression(), choice.getCases(), null, null, output);
-            case com.sun.source.tree.ThrowTree ignored -> throw diagnostic.apply(statement, "native code throws no exception of its own: return a value that says so, and throw in a @Jvm method");
+            case com.sun.source.tree.ThrowTree thrown -> output.add(thrown(thrown));
             case com.sun.source.tree.YieldTree result -> yielded(result.getValue(), output);
             case VariableTree declaration when RustKernelEmitter.sharedArray(element.apply(declaration).asType()) -> {
                 if (declaration.getInitializer() == null) throw diagnostic.apply(statement, "a local shared array names one that the method received");
@@ -972,6 +973,63 @@ final class JavaScalarControlFlow {
             }
             default -> throw diagnostic.apply(statement, "unsupported primitive control-flow statement");
         }
+    }
+
+    private static final String THROWN = java.util.Arrays.stream(dev.rjc.runtime.bridge.Thrown.values()).filter(kind -> kind != dev.rjc.runtime.bridge.Thrown.PANIC).map(kind -> kind.type().getSimpleName())
+            .collect(java.util.stream.Collectors.joining(", "));
+
+    /** The message of {@code throw new X(message)}; null when there is none, or when the statement has another form. */
+    private static ExpressionTree message(com.sun.source.tree.ThrowTree statement) {
+        return bare(statement.getExpression()) instanceof com.sun.source.tree.NewClassTree made && made.getArguments().size() == 1
+                ? made.getArguments().getFirst() : null;
+    }
+
+    private static ExpressionTree bare(ExpressionTree expression) {
+        while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+        return expression;
+    }
+
+    private Statement thrown(com.sun.source.tree.ThrowTree statement) {
+        if (!(bare(statement.getExpression()) instanceof com.sun.source.tree.NewClassTree made) || made.getClassBody() != null) {
+            throw diagnostic.apply(statement, "native code throws an exception that it makes in the same statement: throw new IllegalStateException(\"...\");");
+        }
+        var type = types.apply(made).toString();
+        // A Panic is Rust's own: its message is the text that Rust gave it.
+        var kind = java.util.Arrays.stream(dev.rjc.runtime.bridge.Thrown.values()).filter(one -> one != dev.rjc.runtime.bridge.Thrown.PANIC && one.type().getName().equals(type)).findFirst()
+                .orElseThrow(() -> diagnostic.apply(statement, "native code cannot throw " + type + ": it throws " + THROWN + ". Throw another exception in a @Jvm method"));
+        if (made.getArguments().isEmpty()) return new Throw(kind, null);
+        if (made.getArguments().size() != 1 || !text(made.getArguments().getFirst())) {
+            throw diagnostic.apply(statement, "an exception of native code has a String as its message, or nothing: no cause and no number");
+        }
+        var parts = new ArrayList<Expr>();
+        said(made.getArguments().getFirst(), parts);
+        return new Throw(kind, parts);
+    }
+
+    private boolean text(ExpressionTree expression) {
+        return types.apply(expression) instanceof javax.lang.model.type.TypeMirror type && type.toString().equals("java.lang.String");
+    }
+
+    /** The parts of a text that + joins, from left to right; constants beside each other become one. */
+    private void said(ExpressionTree expression, List<Expr> parts) {
+        expression = bare(expression);
+        if (expression instanceof com.sun.source.tree.BinaryTree both && both.getKind() == Tree.Kind.PLUS && text(both)) {
+            said(both.getLeftOperand(), parts);
+            said(both.getRightOperand(), parts);
+            return;
+        }
+        var part = expression(expression);
+        if (part instanceof Constant || part instanceof Text) {
+            String constant = part instanceof Text own ? own.value() : String.valueOf(((Constant) part).value());
+            if (!parts.isEmpty() && parts.getLast() instanceof Text before) constant = parts.removeLast() instanceof Text ? before.value() + constant : constant;
+            parts.add(new Text(constant));
+            return;
+        }
+        if (!Throw.said(part.type())) {
+            throw diagnostic.apply(expression, "the message of an exception in native code is made of Strings, integers, chars and booleans"
+                    + (part.type() == Primitive.F32 || part.type() == Primitive.F64 ? ": Rust writes a float or a double in another form than Java" : ""));
+        }
+        parts.add(part);
     }
 
     /** An expression that is a statement: a call or an assignment. */
@@ -1289,8 +1347,13 @@ final class JavaScalarControlFlow {
         return local;
     }
 
-    /** A slice of an array without a name, as {@code SliceI32.of(a, b)}: the array gets a local, which outlives the slice's. */
+    /**
+     * A slice of an array without a name, as {@code SliceI32.of(a, b)}, or the text of a String without one, as
+     * {@code Str.toUppercase(s).asStr()}: the array or String gets a local, which outlives that of the slice or text.
+     */
     private Expr kept(Expr value, List<Statement> output) {
+        var text = RustRegionSource.unnamedText(value);
+        if (text != null) return RustRegionSource.textOf(new Read(keep(text, output)));
         return value instanceof Borrow borrow && !(borrow.array() instanceof Read)
                 ? new Borrow(new Read(keep(borrow.array(), output)), borrow.type()) : value;
     }

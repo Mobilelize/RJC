@@ -502,6 +502,12 @@ final class CountedHandles {
                     return null;
                 }
 
+                // As a return: the value is dropped with its block, and nothing of the method sees it any more.
+                @Override public Void visitThrow(com.sun.source.tree.ThrowTree exit, Integer inside) {
+                    found[0] |= lambdas > 0 || !ends || lasting(local.asType());
+                    return null;
+                }
+
                 @Override public Void visitYield(YieldTree exit, Integer inside) {
                     found[0] = true;
                     return null;

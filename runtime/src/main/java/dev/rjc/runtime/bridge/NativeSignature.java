@@ -29,7 +29,7 @@ public enum NativeSignature {
      * Version of the contract between generated bindings, this runtime and the generated library:
      * export names, signatures, the result structure and the status codes. Change it with any of them.
      */
-    public static final long ABI_VERSION = 3;
+    public static final long ABI_VERSION = 4;
     public static final String ABI_VERSION_EXPORT = "rjc_abi_version";
     /** Optional export of a baseline library: the processor level of the machine it runs on. */
     public static final String CPU_LEVEL_EXPORT = "rjc_cpu_level";
@@ -51,6 +51,13 @@ public enum NativeSignature {
      * argument, and the high 32 bits hold the length in UTF-16 units. Value: the begin in the low 32 bits, the end in the high 32.
      */
     public static final long STATUS_STRING_RANGE_OUT_OF_BOUNDS = 8;
+    /**
+     * A {@code throw} of the program. The low 8 bits of the status are 9, bits 8 to 15 the position of the exception in
+     * {@link Thrown}, bit 16 whether it has a message, the high 32 bits the length of the message in UTF-16 units. Value: the
+     * address of the message, which the thread keeps until its next throw in native code; the binding reads it at once. The
+     * message of {@link Thrown#PANIC} is UTF-8, and its length in bytes.
+     */
+    public static final long STATUS_THROWN = 9;
     public static final MemoryLayout RESULT_LAYOUT = MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
     // Each carrier uses two JVM slots. A checked downcall can also use two native address
     // carriers for the callee and the return buffer.

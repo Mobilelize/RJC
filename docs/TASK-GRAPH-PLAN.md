@@ -103,6 +103,10 @@ Ideas of the owner (2026-12-21) that are not planned yet: that the compiler itse
 - Done: work marked as one that may be left out (`skippable`, `live`, D-2026-12-21-13). A reserve of room that skippable work cannot use (D-2026-12-21-14).
   Must-work first in the queue (D-2026-12-21-15). A copy of only what is visible: slower on the frame, as in hand-written Rust (D-2026-12-21-16).
 - Done for waiting skippable work: `withdraw` (D-2026-12-21-17). Open: replacing a waiting task by a newer one of the same kind, and stopping a running one between parts. Never for work that must happen.
+- A picture made of parts that are late one by one (owner, 2026-12-25: "skippable frames"): the camera and the input always new, and for each other part
+  (terrain, shadows, animations) the last finished result until a new one is there. Most of that text exists here already: a frame that never waits, `skippable`,
+  `withdraw`, a bounded queue, versions. New in it are the replacing and stopping above, and a slot that holds the newest result of one part. Parts first, not whole
+  frames: a newer frame often waits for the same late part. To measure first: which parts make the slow frames of a real client.
 - Effects inferred by the compiler (after C22), then annotations, then a check of the graph when the program is built.
 - Separate limits for work the owner thread does with results, such as uploads: time, number, bytes.
 - Combining small tasks, taking work from other threads' queues, priorities.

@@ -15,6 +15,54 @@ pub enum JavaFault {
     OutOfMemory(i64),
     Overflow(i64),
     Panic,
+    // A throw of the program: the position in dev.rjc.runtime.bridge.Thrown, and whether RJC_THROWN holds its message.
+    Thrown(u8, bool),
+}
+
+/** A part of the message of a throw, as Java's + appends it. */
+#[allow(dead_code)]
+trait RjcSaid {
+    fn say(&self, message: &mut Vec<u16>);
+}
+macro_rules! rjc_said {
+    ($($number:ty),*) => {$(
+        impl RjcSaid for $number {
+            fn say(&self, message: &mut Vec<u16>) {
+                message.extend(self.to_string().encode_utf16());
+            }
+        }
+    )*};
+}
+rjc_said!(i8, i16, i32, i64, bool);
+/** A Java char, also one half of a surrogate pair. */
+impl RjcSaid for u16 {
+    fn say(&self, message: &mut Vec<u16>) {
+        message.push(*self);
+    }
+}
+impl RjcSaid for &str {
+    fn say(&self, message: &mut Vec<u16>) {
+        message.extend(self.encode_utf16());
+    }
+}
+thread_local! { static RJC_THROWN: std::cell::RefCell<Vec<u16>> = const { std::cell::RefCell::new(Vec::new()) }; }
+
+/**
+ * A throw of the program. The message, its UTF-16 units, stays with the thread until the boundary has read it
+ * (RJC_STATUS_THROWN). Out of line and cold: a loop that may throw keeps a compare and a jump.
+ */
+#[allow(dead_code)]
+#[cold]
+#[inline(never)]
+fn __rjc_thrown(kind: u8, message: Option<&[&dyn RjcSaid]>) -> JavaFault {
+    if let Some(parts) = message {
+        let mut text = Vec::new();
+        for part in parts {
+            part.say(&mut text);
+        }
+        RJC_THROWN.with(|slot| *slot.borrow_mut() = text);
+    }
+    JavaFault::Thrown(kind, message.is_some())
 }
 
 /** SharedIds.row: one load finds the generation and the row plus 1 of a slot; 0 is no element. */
@@ -170,7 +218,7 @@ fn __rjc_catch<T>(body: impl FnOnce() -> T) -> Result<T, JavaFault> {
 
 /**
  * The body of an exported function that may fail. A panic stops here and becomes a
- * fault, so it never unwinds into the JVM; the panic message is not carried. A fault
+ * fault with its message, so it never unwinds into the JVM. A fault
  * raised by a closure (__rjc_raise) arrives here too and is returned as it is.
  */
 #[allow(dead_code)]
@@ -181,8 +229,53 @@ fn __rjc_guard<T>(body: impl FnOnce() -> Result<T, JavaFault>) -> Result<T, Java
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)) {
         Ok(result) => result,
         Err(payload) if payload.is::<RjcRefused>() => Err(RJC_REFUSED.take().unwrap_or(JavaFault::Panic)),
-        Err(payload) => Err(payload.downcast::<JavaFault>().map_or(JavaFault::Panic, |fault| *fault)),
+        Err(payload) => Err(__rjc_panicked(payload)),
     }
+}
+
+/** The positions of Panic and RustException in dev.rjc.runtime.bridge.Thrown. */
+#[allow(dead_code)]
+const RJC_KIND_PANIC: u8 = 16;
+#[allow(dead_code)]
+const RJC_KIND_ERR: u8 = 17;
+
+/**
+ * The fault that __rjc_raise unwound with, or a panic with the text that Rust gave it. The text stays where Rust made it,
+ * until the boundary has read it or the thread panics again. Every library has this function: a copy of the text here kept
+ * LLVM from removing an allocation of the program's own code (GuaranteeTest).
+ */
+#[allow(dead_code)]
+#[cold]
+#[inline(never)]
+fn __rjc_panicked(payload: Box<dyn std::any::Any + Send>) -> JavaFault {
+    if let Some(fault) = payload.downcast_ref::<JavaFault>() {
+        return *fault;
+    }
+    if __rjc_panic_text(&*payload).is_none() {
+        return JavaFault::Panic;
+    }
+    RJC_PANICKED.with(|slot| *slot.borrow_mut() = Some(payload));
+    JavaFault::Thrown(RJC_KIND_PANIC, true)
+}
+thread_local! { static RJC_PANICKED: std::cell::RefCell<Option<Box<dyn std::any::Any + Send>>> = const { std::cell::RefCell::new(None) }; }
+
+#[allow(dead_code)]
+fn __rjc_panic_text(payload: &(dyn std::any::Any + Send)) -> Option<&str> {
+    payload.downcast_ref::<String>().map(String::as_str).or_else(|| payload.downcast_ref::<&str>().copied())
+}
+
+/** Reads the text of the thread's last panic that had one. */
+#[allow(dead_code)]
+fn __rjc_last_panic<T>(read: impl FnOnce(&str) -> T) -> T {
+    RJC_PANICKED.with(|slot| read(slot.borrow().as_deref().and_then(__rjc_panic_text).unwrap_or("")))
+}
+
+/** The Err of a function of a Rust file. Its Display may panic; the guard around the call catches that too. */
+#[allow(dead_code)]
+#[cold]
+#[inline(never)]
+fn __rjc_failed(error: impl std::fmt::Display) -> JavaFault {
+    __rjc_thrown(RJC_KIND_ERR, Some(&[&error.to_string().as_str()]))
 }
 
 /**
@@ -271,9 +364,23 @@ fn __rjc_range(range: (std::ops::Bound<usize>, std::ops::Bound<usize>), length: 
     }
 }
 
-/** The same for a String, whose bytes grow as a Vec<u8>. */
+/**
+ * The same for a String, whose bytes grow as a Vec<u8>. Room that is there already is seen here: for bytes try_reserve is a
+ * call into std, which made building a text from small pieces take twice as long. For a Vec of numbers it is inlined, and
+ * this check made it slower (docs/BENCHMARK-RESULTS.md).
+ */
 #[allow(dead_code)]
+#[inline(always)]
 fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
+    if additional <= string.capacity() - string.len() {
+        return Ok(());
+    }
+    __rjc_grow_string(string, additional, exact)
+}
+#[allow(dead_code)]
+#[cold]
+#[inline(never)]
+fn __rjc_grow_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
     let result = if exact { string.try_reserve_exact(additional) } else { string.try_reserve(additional) };
     result.map_err(|_| match string.len().checked_add(additional) {
         Some(bytes) if bytes <= isize::MAX as usize => JavaFault::OutOfMemory(bytes as i64),

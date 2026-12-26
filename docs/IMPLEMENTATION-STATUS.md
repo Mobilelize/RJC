@@ -4,6 +4,18 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Rust files (2026-12-25)
+
+A `.rs` file can be the native source of a build: Java calls its public functions. D-2026-12-25-18. Native Java code calls them directly; panic messages, `Result` and `Option` arrive in Java. D-2026-12-25-19; example `examples/rust-file`.
+
+### Text search and building (2026-12-25)
+
+`Str.find` uses vector code, a returned text is not copied, appending is cheaper: half the time for both. D-2026-12-25-17.
+
+### throw (2026-12-25)
+
+Native code throws 16 common unchecked exceptions, with a message made of texts, integers, chars and booleans. Examples `values/Throws` and `values/Purse`. The limits are in D-2026-12-25-16.
+
 ### switch (2026-12-25)
 
 `switch` statements and expressions compile to native code: on integers, chars, Strings, library enums and records with patterns, with fall through and `yield`. Examples `values/Switches` and `arrays/Patterns`. The limits are in D-2026-12-25-15.
