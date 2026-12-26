@@ -28,6 +28,15 @@ ordinary-Java strict subset example. It writes `build/rjc-verification.json`.
 The Rust comparisons accept any stable rustc from the minimum recorded in
 `definitions/toolchain.json`, which also records the last verified release.
 
+## Run Java and Rust files together
+
+Needs a JDK 22 or newer and Rust. `App.java` calls the public functions of `physics.rs` as `Physics.name(...)`:
+
+```powershell
+.\gradlew.bat :compiler:installRjc
+build\rjc-cli\bin\rjc run App.java physics.rs
+```
+
 ## Compile ordinary Java
 
 Compatibility mode is the default and sends standard Java source to javac. The

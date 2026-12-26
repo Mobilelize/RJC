@@ -333,6 +333,26 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-26-01 — rjc run, and a Windows target without Microsoft's linker
+
+Step 3 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md), and the trial that step 4 waited for.
+
+- **`rjc run App.java physics.rs`** (`RunCommand`): builds the JAR in a temporary folder, runs it, gives back the program's exit status and
+  deletes the folder. `--native Fast.java` compiles a Java class to native code, `--main` chooses among several main methods, arguments of the
+  program stand after `--`. One Rust file alone runs its own `fn main`. `gradlew :compiler:installRjc` puts the command into `build/rjc-cli/bin`.
+- **Order of the native sources:** Java classes go before Rust files, as JVM code calls the primary source and the Rust files only.
+- **Target `x86_64-pc-windows-gnu`, tried with a compiler wrapper; RJC's own code is unchanged.** Rust's parts `rust-std` and `rust-mingw` 1.94.1 link the
+  libraries. All 606 compiler tests ran there, without the library cache: its key has no target of a wrapper. 601 passed at first.
+- **Wrong results, found by those tests:** that target takes C's mathematics from MinGW's static library, whose `sin` and `cos` are far off for large
+  arguments (`sin(1e22)` was 0.46, right is -0.85) and whose `fma` is not rounded once. LLVM also joins a `sin` and a `cos` into `sincos`, which only
+  that library has. **RJC may not use this target without the fix:** import the mathematics from `ucrtbase.dll`, and define `sincos` from it. With it
+  34 functions gave MSVC's bits for 119,988 arguments each ([values](../benchmarks/results/2026-12-26/windows-gnu-math.txt),
+  [source](../benchmarks/results/2026-12-26/windows-gnu-math.rs)), and the failed mathematics test passes.
+- **What remains there:** no profile-guided builds (`profiler_builtins` is not in the archive); the test of the optimization report expects paths of
+  a toolchain with other folders. One example (`RustScalars`) was reported as skipped, without a reason, in the run before the fix, and passes with it.
+- **Gate:** the generated example `RustIntegers` with 3,040 functions is four now (`EXAMPLE_PARTS`), built beside each other.
+- **Limits:** the command needs a JDK 22 or newer and an installed Rust; every run compiles again; of several `--native` classes JVM code calls the first.
+
 ### D-2026-12-25-19 — Rust files: called from native code, panic messages, Result and Option
 
 Step 2 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md), and what Rust files use everywhere.

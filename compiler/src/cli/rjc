@@ -1,0 +1,5 @@
+#!/bin/sh
+# RJC on the command line. Needs a JDK 22 or newer as java.
+here=$(cd "$(dirname "$0")" && pwd)
+case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) here=$(cygpath -m "$here") ;; esac
+exec java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -cp "$here/../lib/*" dev.rjc.compiler.Rjc "$@"

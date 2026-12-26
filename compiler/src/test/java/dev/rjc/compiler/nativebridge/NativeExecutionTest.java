@@ -30,7 +30,11 @@ import org.junit.jupiter.params.provider.MethodSource;
 class NativeExecutionTest {
     private static final Path EXAMPLES = Path.of(System.getProperty("rjc.projectRoot"), "examples", "native-jar", "demo", "nativejar");
 
-    private static final String RUST_INTEGERS = "values/RustIntegers.java";
+    /** The generated examples, one native library each, so that these large ones build beside each other. */
+    private static Stream<Example> generated() {
+        return RustIntrinsic.EXAMPLE_FUNCTIONS.keySet().stream().sorted().map(name -> new Example("values/" + name + ".java",
+                "demo.nativejar.values." + name + "App", List.of(), List.of("values/" + name + "App.java"), false));
+    }
     private static final String RUST_SLICES = "slices/RustSlices.java";
     private static final String PARTICLES = "Particles.java";
     /** Its source needs Java 21, so it has no plain classes for an older JVM: the output of the plain run here is expected there. */
@@ -42,10 +46,8 @@ class NativeExecutionTest {
     }
 
     static Stream<Example> examples() {
-        return Stream.of(
-                // The longest first: the others run beside it.
-                new Example(RUST_INTEGERS, "demo.nativejar.values.RustIntegersApp", List.of(),
-                        List.of("values/RustIntegersApp.java"), false),
+        // The longest first: the others run beside them.
+        return Stream.concat(generated(), Stream.of(
                 new Example("PrimitiveFamily.java", "demo.nativejar.PrimitiveFamilyApp", List.of(),
                         List.of("PrimitiveFamilyApp.java"), true),
                 new Example("Arithmetic.java", "demo.nativejar.App", List.of("BatchMath.java", "Point.java", "TaggedPoint.java"),
@@ -165,7 +167,7 @@ class NativeExecutionTest {
                         List.of("ParticlesApp.java"), false))
                 // -PrjcExamples=Printing,MixedBoundary runs only the examples whose source names contain one of these words.
                 .filter(example -> System.getProperty("rjc.examples", "").isBlank()
-                        || java.util.Arrays.stream(System.getProperty("rjc.examples").split(",")).anyMatch(example.source()::contains));
+                        || java.util.Arrays.stream(System.getProperty("rjc.examples").split(",")).anyMatch(example.source()::contains)));
     }
 
     @ParameterizedTest
@@ -368,7 +370,7 @@ class NativeExecutionTest {
                         .contains("IllegalArgumentException: a native object is passed twice to one native call")));
             }
         }
-        if (example.source().equals(RUST_INTEGERS)) {
+        if (example.source().equals("values/RustScalars.java")) {
             // An int that is no Rust char is refused on the JVM, and in native code before the Rust
             // function runs, through either boundary.
             var refused = java.util.Collections.nCopies(4, "panic panic");
@@ -377,6 +379,8 @@ class NativeExecutionTest {
             checks.add(() -> assertEquals(refused, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
                     "nochar")).lines().toList()));
             checks.add(() -> assertEquals(refused, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nochar")).lines().toList()));
+        }
+        if (example.source().equals("values/RustIntegers.java")) {
             // A String with an unpaired surrogate is no Rust str: refused on the JVM, and by both
             // bindings before native code runs.
             var noStr = java.util.Collections.nCopies(4, "refused");
@@ -385,13 +389,16 @@ class NativeExecutionTest {
             checks.add(() -> assertEquals(noStr, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
                     "nostr")).lines().toList()));
             checks.add(() -> assertEquals(noStr, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nostr")).lines().toList()));
+        }
+        Integer probed = RustIntrinsic.EXAMPLE_FUNCTIONS.get(source.getFileName().toString().replace(".java", ""));
+        if (probed != null) {
             // The native run above printed the same lines, so this compares native code with rustc's own results.
             var printed = expected.lines().toList();
             var functions = printed.stream().map(line -> line.substring(0, line.indexOf('\t'))).collect(java.util.stream.Collectors.toSet());
             var rustc = Files.readAllLines(Path.of(System.getProperty("rjc.projectRoot"),
                             "runtime/src/test/resources/dev/rjc/rust/rust-families.tsv")).stream()
                     .filter(line -> functions.contains(line.substring(0, line.indexOf('\t')))).toList();
-            assertEquals(RustIntrinsic.EXAMPLE_FUNCTIONS, functions.size(), "every probed native Rust function must run");
+            assertEquals(probed, functions.size(), "every probed native Rust function must run");
             assertEquals(rustc, printed);
         }
         if (host.advancedResource() != null) {

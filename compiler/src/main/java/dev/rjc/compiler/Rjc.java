@@ -40,6 +40,9 @@ public final class Rjc {
     public static void main(String[] args) { System.exit(run(args, System.out, System.err)); }
 
     static int run(String[] args, java.io.PrintStream out, java.io.PrintStream err) {
+        if (args.length != 0 && args[0].equals("run")) {
+            return dev.rjc.compiler.nativebridge.RunCommand.run(List.of(args).subList(1, args.length), out, err);
+        }
         if (args.length == 0 || !List.of("audit", "check", "compile").contains(args[0])) {
             return usage(err);
         }
@@ -170,6 +173,7 @@ public final class Rjc {
 
     private static int usage(java.io.PrintStream err) {
         err.println("Usage: rjc <audit|check|compile> <source.java> [--safety compatibility|strict|auto] [--memory managed|deterministic] [--result-use off|require] [--optimization off|scalar-replace-int-arrays|scalar-replace-int-results] [--classpath paths] [--target N] [--out directory]");
+        err.println("       rjc run App.java physics.rs [-- arguments]   (rjc run alone tells more)");
         return 2;
     }
 

@@ -267,6 +267,14 @@ tasks.register('ownershipJavaUnit', JavaExec) {
     }
 }
 
+tasks.register('installRjc', Sync) {
+    group = 'build'
+    description = 'Puts the rjc command and what it needs into build/rjc-cli: build/rjc-cli/bin/rjc run App.java physics.rs.'
+    into rootProject.layout.buildDirectory.dir('rjc-cli')
+    into('bin') { from 'src/cli' }
+    into('lib') { from tasks.named('jar'), configurations.runtimeClasspath }
+}
+
 tasks.register('rjc', JavaExec) {
     group = 'build'
     description = 'Runs the javac-backed RJC audit, check, or compile command.'

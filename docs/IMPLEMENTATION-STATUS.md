@@ -6,7 +6,7 @@ Updated: 2026-12-20
 
 ### Rust files (2026-12-25)
 
-A `.rs` file can be the native source of a build: Java calls its public functions. D-2026-12-25-18. Native Java code calls them directly; panic messages, `Result` and `Option` arrive in Java. D-2026-12-25-19; example `examples/rust-file`.
+A `.rs` file can be the native source of a build: Java calls its public functions. D-2026-12-25-18. Native Java code calls them directly; panic messages, `Result` and `Option` arrive in Java. D-2026-12-25-19. `rjc run App.java physics.rs` builds and runs in one step. D-2026-12-26-01; example `examples/rust-file`.
 
 ### Text search and building (2026-12-25)
 
