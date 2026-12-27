@@ -4,6 +4,10 @@ Updated: 2026-12-27
 
 ## Current checkpoint
 
+### Projects held at an older Java or Gradle (2026-12-27)
+
+The plugin works on Gradle 8 and Java 17, and can download a Java for its compiler alone (D-2026-12-27-09).
+
 ### IDE support and license (2026-12-27)
 
 IDEs get native classes and Rust files as documented Java sources (`rjc sources`, source set `rjc`); RJC is MIT or Apache 2.0 (D-2026-12-27-08).

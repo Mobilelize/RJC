@@ -333,6 +333,15 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-27-09 — A project keeps its own Java and Gradle
+
+- **Why (owner):** the Java and the Gradle of a project, a mod for instance, are often held at a version. RJC's compiler needs Java 22 or later.
+- **Java:** the compiler always ran in a JVM of its own while building; now it no longer needs one that Gradle finds. `CompilerJava` takes the project's toolchain, Gradle's own Java, RJC's, or any toolchain of 25, 26, 24, 23, 22. With `rjc { installJava = true }` the plugin
+  downloads Eclipse Temurin 25 into `~/.rjc/java` (`JavaInstall`; address, size and SHA-256 in `java-archives.tsv`), as the compiler does with Rust. Without that permission it downloads nothing and says what to do; an IDE still loads the project.
+- **Gradle 8:** worked without the configuration cache. With it, Gradle 8 could not read two records of the plugin that were not public. `RjcPluginTest` tries the newest Gradle 8 that the computer has, with Java 17, the configuration cache, and no newer Java to be found, and skips that where there is none (GitHub).
+- **Tried by hand** on Windows: Gradle 8.8 on Java 17 with the sample; `JavaInstall` with a real archive of Temurin 25.0.3 from a server on the same computer (2 s to check and unpack), and a build with the result. The five addresses answer with the sizes in the table. The archives of the table themselves were not downloaded.
+- **Limits:** Gradle must run on Java 17 or later. No Java for Alpine Linux or for Windows on ARM. A newer Temurin comes with a newer plugin. The command `rjc` itself still needs a Java 22 that the user starts it with.
+
 ### D-2026-12-27-08 — Native code in an IDE, and the license
 
 - **License (owner):** MIT or Apache 2.0, as Rust. No code of Javelin (LGPL) is in RJC; the work of others is listed in `THIRD-PARTY.md`. The published JARs and their descriptions have the license.
@@ -355,7 +364,7 @@ equivalent enough to support performance claims.
 - **Tested** from outside projects that get the plugin from a Maven repository in a folder, offline: run, install, the JAR alone, nothing rebuilt when nothing changed, a changed module of a Rust file, the place of a mistake, one project using another's native code.
   The JAR of the sample runs on Java 8, 11, 17, 21 and 22+. By hand: Gradle on Java 21.
 - **Program starts in the tests:** the runs of the examples that only say what plain Java prints, and those without native memory, use the small collector and the first compiler. One start takes 219 ms of processor time instead of 391 (Java 22+, least of 5). The runs that test native code are unchanged.
-- **Limits:** not published: that needs an account of the owner at the Plugin Portal and a license. Tested with Gradle 9.9.3 only. One native source folder for each project, none for tests. Two native classes of a project need two simple names.
+- **Limits:** not published: that needs an account of the owner at the Plugin Portal and a license. One native source folder for each project, none for tests. Two native classes of a project need two simple names.
   No Kotlin or Android projects tried. JARs packed together by other plugins lose the manifest sections unless told otherwise.
 
 ### D-2026-12-27-06 — Sealed interfaces, methods of records and generic methods in native code

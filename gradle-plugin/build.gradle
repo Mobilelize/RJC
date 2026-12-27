@@ -27,6 +27,13 @@ def versionFile = tasks.register('writeVersion', WriteProperties) {
 }
 sourceSets.main.resources.srcDir(files(version) { builtBy versionFile })
 
+configurations {
+    compilerFiles
+}
+dependencies {
+    compilerFiles project(':compiler')
+}
+
 // The tests use the plugin as another project does: from a repository. This one is a folder.
 def repository = rootProject.layout.buildDirectory.dir('repository')
 rootProject.subprojects.findAll { it.name in ['compiler', 'runtime', 'gradle-plugin'] }.each { published ->
@@ -59,6 +66,17 @@ tasks.named('test') {
     systemProperty 'rjc.version', project.version.toString()
     systemProperty 'rjc.example', rootProject.file('examples/gradle-app').absolutePath
     systemProperty 'rjc.gradle', gradle.gradleHomeDir.absolutePath
+    // An older Gradle is tried where one is: gradlew of another project has put it there.
+    def found = (new File(gradle.gradleUserHomeDir, 'wrapper/dists').listFiles() ?: []).findAll { it.name.startsWith('gradle-8.') }
+            .collectMany { (it.listFiles() ?: []).findAll { it.directory } }.collectMany { (it.listFiles() ?: []).findAll { new File(it, 'bin/gradle').file } }.sort { it.name }
+    systemProperty 'rjc.oldGradle', found ? found.last().absolutePath : ''
+    def compilerFiles = configurations.compilerFiles
+    inputs.files(compilerFiles).withNormalizer(ClasspathNormalizer)
+    def java17 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    doFirst {
+        systemProperty 'rjc.compiler', compilerFiles.asPath
+        systemProperty 'rjc.java17Home', java17.get().metadata.installationPath.asFile.absolutePath
+    }
     // What this build has downloaded is there for the builds of the tests.
     systemProperty 'rjc.dependencyCache', new File(gradle.gradleUserHomeDir, 'caches').absolutePath
 }

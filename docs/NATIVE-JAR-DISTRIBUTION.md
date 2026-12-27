@@ -627,6 +627,7 @@ The plugin `dev.rjc` compiles the folder `src/main/rjc`. Nothing has to be set; 
 ```groovy
 rjc {
     javaRelease = 17                              // lowest Java version of the native JAR: 8, 11, 17, 21 or 22; else that of the project's classes
+    installJava = true                            // download a Java for the compiler alone when the computer has none of 22 or later
     installRust = true                            // download a Rust for RJC alone when the computer has none
     targets = ['x86_64-pc-windows-msvc']          // systems to build for; else the one that runs the build
     config = file('rjc.toml')                     // policy of the native code
@@ -644,7 +645,8 @@ dependencies {
 - The project's JAR gets the classes, the library, the runtime, and the digests in its manifest. A plugin that packs several JARs into one must keep those manifest sections, or the library is refused when it is loaded.
 - **IDE:** the folder is the source set `rjc`. The task `rjcSources` writes the Java classes of the Rust files into `build/generated/sources/rjc`, with their `///` comments as Javadoc; IntelliJ and Eclipse run it when they load the project. After a change of a Rust file's functions run it again or load the project again. `sourcesJar` has these sources too.
 - **A newer Rust:** `rustup update` is all; the next build uses it and builds again. Rust 1.91.0 is the oldest one.
-- Gradle 9 on Java 17 or later. The compiler itself runs on Java 22 or later, which is Gradle's own Java, the project's toolchain, or a Java 25 that Gradle finds.
+- **The project keeps its Java and its Gradle.** The compiler runs in a JVM of its own, only while it builds, on the first of these of Java 22 or later: the project's toolchain, the Java that runs Gradle, the one that RJC downloaded, or another that Gradle finds. Without any, the build says what to do; `installJava = true` lets RJC fetch one into `~/.rjc/java` (about 140 MB, once), which nothing else uses.
+- Gradle must run on Java 17 or later. Tested with Gradle 9.9.3 and 8.x. For an older one build the JAR with `rjc build` and use it as a file.
 
 ### Starting faster
 

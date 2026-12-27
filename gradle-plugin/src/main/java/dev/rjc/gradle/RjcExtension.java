@@ -22,6 +22,9 @@ public abstract class RjcExtension {
     /** Whether RJC downloads its own Rust when the computer has none. */
     public abstract Property<Boolean> getInstallRust();
 
+    /** Whether RJC downloads its own Java for its compiler when the computer has none of version 22 or later. The project does not use it. */
+    public abstract Property<Boolean> getInstallJava();
+
     /** The Rust compiler to use, instead of rustup's stable one or RJC's own. */
     public abstract Property<String> getRustc();
 }

@@ -2,7 +2,6 @@ package dev.rjc.gradle;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -35,7 +34,7 @@ import org.gradle.process.CommandLineArgumentProvider;
  */
 public final class RjcPlugin implements Plugin<Project> {
     /** The compiler reads newer class files and the foreign-function API. */
-    private static final int COMPILER_JAVA = 22;
+    static final int COMPILER_JAVA = 22;
     private static final List<Integer> RELEASES = List.of(8, 11, 17, 21, 22);
 
     @Override public void apply(Project project) {
@@ -45,6 +44,8 @@ public final class RjcPlugin implements Plugin<Project> {
         var settings = project.getExtensions().create("rjc", RjcExtension.class);
         settings.getSourceFolder().convention(layout.getProjectDirectory().dir("src/main/rjc"));
         settings.getInstallRust().convention(false);
+        settings.getInstallJava().convention(false);
+        var found = new CompilerJava(project, java);
         settings.getJavaRelease().convention(project.provider(() -> release(project)));
 
         var compiler = project.getConfigurations().create("rjcCompiler", made -> {
@@ -88,7 +89,8 @@ public final class RjcPlugin implements Plugin<Project> {
             task.getInstallRust().set(settings.getInstallRust());
             task.getRustc().set(settings.getRustc());
             task.getRustVersion().set(project.getProviders().of(RustVersion.class, source -> source.getParameters().getRustc().set(settings.getRustc())));
-            task.getJava().set(java(project, java));
+            task.getJava().set(project.provider(found::command));
+            task.getInstallJava().set(settings.getInstallJava());
             task.getClasses().set(layout.getBuildDirectory().dir("rjc/classes"));
             // Two projects of one program need two names: the generated class has that of the JAR.
             task.getJar().set(layout.getBuildDirectory().file("rjc/" + (project.getGroup() + "_" + project.getPath()).replaceAll("[^A-Za-z0-9]+", "_") + ".jar"));
@@ -103,14 +105,16 @@ public final class RjcPlugin implements Plugin<Project> {
             task.getSourceFolder().set(settings.getSourceFolder());
             task.getSources().from(settings.getSourceFolder().map(folder -> project.fileTree(folder)));
             task.getCompiler().from(compiler);
-            task.getJava().set(java(project, java));
+            task.getJava().set(project.provider(found::command));
+            task.getInstallJava().set(settings.getInstallJava());
             task.getJavaFiles().set(layout.getBuildDirectory().dir("generated/sources/rjc"));
         });
         written.getJava().setSrcDirs(List.of(settings.getSourceFolder(), sources.flatMap(RjcSources::getJavaFiles)));
         project.getTasks().named(written.getCompileJavaTaskName(), JavaCompile.class, task -> {
             task.getOptions().getRelease().set(COMPILER_JAVA);
-            task.getJavaCompiler().set(project.provider(() -> newEnough(java)).flatMap(fits -> project.getExtensions().getByType(JavaToolchainService.class)
-                    .compilerFor(wanted -> wanted.getLanguageVersion().set(fits ? java.getToolchain().getLanguageVersion().get() : JavaLanguageVersion.of(COMPILER_JAVA <= Runtime.version().feature() ? Runtime.version().feature() : 25)))));
+            // Without a toolchain that is new enough the task keeps that of the project: an IDE reads the settings, and builds do not run it.
+            int version = found.toolchain();
+            if (version != 0) task.getJavaCompiler().set(project.getExtensions().getByType(JavaToolchainService.class).compilerFor(wanted -> wanted.getLanguageVersion().set(JavaLanguageVersion.of(version))));
         });
 
         // IntelliJ makes a module of each source set and finds that a class path has the output of another: then completion, documentation
@@ -156,21 +160,6 @@ public final class RjcPlugin implements Plugin<Project> {
                 .orElseThrow(() -> new GradleException("RJC's native code needs Java 8 or later, and this project is compiled for Java " + own));
     }
 
-    /** The JVM of the project or of Gradle if it is new enough, else one that Gradle finds. */
-    private static Provider<String> java(Project project, JavaPluginExtension java) {
-        var service = project.getExtensions().getByType(JavaToolchainService.class);
-        return project.provider(() -> newEnough(java)).flatMap(fits -> {
-            if (fits) return service.launcherFor(java.getToolchain()).map(launcher -> launcher.getExecutablePath().getAsFile().getPath());
-            if (Runtime.version().feature() >= COMPILER_JAVA) return project.provider(() -> Path.of(System.getProperty("java.home"), "bin", "java").toString());
-            return service.launcherFor(wanted -> wanted.getLanguageVersion().set(JavaLanguageVersion.of(25))).map(launcher -> launcher.getExecutablePath().getAsFile().getPath());
-        });
-    }
-
-    private static boolean newEnough(JavaPluginExtension java) {
-        var own = java.getToolchain().getLanguageVersion();
-        return own.isPresent() && own.get().asInt() >= COMPILER_JAVA;
-    }
-
     private static String version() {
         var properties = new Properties();
         try (var input = RjcPlugin.class.getResourceAsStream("version.properties")) {
@@ -181,8 +170,8 @@ public final class RjcPlugin implements Plugin<Project> {
         return properties.getProperty("version");
     }
 
-    /** Java 22 and later warn when a program calls native code that nobody allowed. Older ones may not know the option. */
-    private record NativeAccess(Provider<JavaLauncher> launcher) implements CommandLineArgumentProvider {
+    /** Java 22 and later warn when a program calls native code that nobody allowed. Older ones may not know the option. Public for the configuration cache of Gradle 8. */
+    public record NativeAccess(Provider<JavaLauncher> launcher) implements CommandLineArgumentProvider {
         @Override public Iterable<String> asArguments() {
             int version = launcher.isPresent() ? launcher.get().getMetadata().getLanguageVersion().asInt() : Runtime.version().feature();
             return version >= COMPILER_JAVA ? List.of("--enable-native-access=ALL-UNNAMED") : List.of();

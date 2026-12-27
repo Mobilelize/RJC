@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import org.gradle.testkit.runner.BuildResult;
@@ -90,6 +91,42 @@ class RjcPluginTest {
         var failed = gradle("run").buildAndFail();
         assertEquals(TaskOutcome.FAILED, outcome(failed, ":rjcBuild"));
         assertTrue(failed.getOutput().contains("Prices.java:16: "), failed.getOutput());
+    }
+
+    /**
+     * A project that is held at Gradle 8 and Java 17, on a computer whose newer Java Gradle does not find: it must say what to do, and
+     * work once there is one. Only where such a Gradle was installed before: it is not downloaded.
+     */
+    @Test void aProjectOnGradle8AndJava17() throws Exception {
+        String old = System.getProperty("rjc.oldGradle", "");
+        org.junit.jupiter.api.Assumptions.assumeFalse(old.isEmpty(), "no Gradle 8 on this computer");
+        settings("rootProject.name = 'held'\n");
+        // The libraries of the compiler as files: this Gradle cannot read what the other one keeps of repositories.
+        write("build.gradle", "plugins { id 'application'; id 'dev.rjc' }\ndependencies { rjcCompiler files(" + Arrays.stream(System.getProperty("rjc.compiler").split(File.pathSeparator))
+                .map(file -> "'" + file.replace('\\', '/') + "'").collect(java.util.stream.Collectors.joining(", ")) + ") }\napplication { mainClass = 'held.Main' }\n");
+        write("src/main/rjc/held/Sums.java", "package held;\npublic final class Sums { public static long twice(long x) { return 2 * x; } }\n");
+        write("src/main/java/held/Main.java", "package held;\npublic final class Main { public static void main(String[] a) { System.out.println(Sums.twice(21) + \" on \" + Runtime.version().feature()); } }\n");
+        Path home = directory.resolve("rjc-home");
+        String[] arguments = {"run", "-Drjc.home=" + home, "-Porg.gradle.java.installations.auto-detect=false", "-Porg.gradle.java.installations.auto-download=false"};
+        var none = held(old, arguments).buildAndFail();
+        assertTrue(none.getOutput().contains("RJC's compiler needs Java 22 or later") && none.getOutput().contains("installJava = true"), none.getOutput());
+
+        // One that the user has installed beside the project's. JavaInstallTest has that of RJC.
+        arguments = Arrays.copyOf(arguments, arguments.length + 1);
+        arguments[arguments.length - 1] = "-Porg.gradle.java.installations.paths=" + System.getProperty("java.home");
+        for (int time = 0; time < 2; time++) {
+            var result = held(old, arguments).build();
+            assertTrue(result.getOutput().contains("42 on 17"), result.getOutput());
+            if (time == 1) assertEquals(TaskOutcome.UP_TO_DATE, outcome(result, ":rjcBuild"));
+        }
+    }
+
+    private GradleRunner held(String gradle, String... arguments) throws IOException {
+        var runner = gradle(arguments).withGradleInstallation(new File(gradle));
+        var environment = new HashMap<>(runner.getEnvironment());
+        environment.put("JAVA_HOME", System.getProperty("rjc.java17Home"));
+        write("gradle.properties", Files.readString(directory.resolve("gradle.properties")) + "org.gradle.java.home=" + System.getProperty("rjc.java17Home").replace('\\', '/') + "\n");
+        return runner.withEnvironment(environment);
     }
 
     /** What an IDE reads: the native sources as Java, with those of the Rust files, before anything is built. */
