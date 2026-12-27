@@ -196,7 +196,10 @@ public final class RunCommand {
             if (building.used() || crates.folder() != null) command.addAll(List.of("--target", building.triple()));
             command.addAll(building.arguments());
             command.addAll(crates.all());
+            command.addAll(PlaceNames.ofRust(compiler, version, building));
         }
+        command.addAll(PlaceNames.without(source.toAbsolutePath().normalize().getParent()));
+        command.set(command.indexOf(source.toString()), source.toAbsolutePath().normalize().toString());
         said(command);
         var inputs = RustCrate.Read.of(Files.readString(read));
         var files = new ArrayList<>(inputs.files());
@@ -237,7 +240,7 @@ public final class RunCommand {
         var process = new ProcessBuilder(command).redirectErrorStream(true).start();
         process.getOutputStream().close();
         String text = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        if (process.waitFor() != 0) throw new IllegalStateException(text.strip());
+        if (process.waitFor() != 0) throw new IllegalStateException(PlaceNames.whole(text.strip(), command));
         return text;
     }
 

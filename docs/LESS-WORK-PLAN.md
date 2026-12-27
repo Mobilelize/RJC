@@ -1,6 +1,6 @@
 # Doing less work: masks, compact storage and guarantees
 
-Three plans of the owner, 2026-12-27, kept as written in part 2. **Status: ideas. Nothing of them is built as RJC features; `Selection` and the items under "Already there" existed before.**
+Four plans of the owner, 2026-12-27, kept as written in part 2. **Status: ideas. Nothing of them is built as RJC features; `Selection` and the items under "Already there" existed before.**
 Part 1 is a review (Claude, same day): opinions, not findings from a trial. Where they differ, part 1 holds. Order: after the list of what must be done before the release.
 
 # Part 1: review
@@ -32,6 +32,7 @@ The owner's concern: a value may be changed from outside and hold something larg
 2. [ ] Visit only what changed: compare two sets of bits and walk the difference. First trial: the three forms of the Anti-Xray flags with the same edits.
 3. [ ] A special version of a loop for a fixed size, with one check at its start.
 4. [ ] Compact storage that can grow: a palette, or a base with small offsets.
+   Plan 4's `@Spatial`, `@BitPlane` and `@Bits` belong here: a dense block of flags with its position implied, Y contiguous. For few, scattered entries a sorted list of short positions is smaller than any plane.
 5. [ ] `@Range`, checked at the boundary, once one of the above needs it. The other annotations one at a time, each with a measured use.
 
 Only if the programmer asks for it: approximate mathematics. In the Minecraft plugin or the game, not in RJC's core: rays, meshes, render caches, culling.
@@ -40,6 +41,8 @@ Only if the programmer asks for it: approximate mathematics. In the Minecraft pl
 
 They are from C++ on a server processor, partly from an earlier discussion, and were not repeated here. `RJC-Mask-Test.cpp`, which the first plan names, is not in this repository. The first test only counts; a program
 that then does something with each match gains less in proportion. One pass there saves about 13 to 20 microseconds, and a frame at 60 per second has 16,667.
+Plan 4's factor of about 150 for bit planes is against a Java byte loop at 0.81 ns a position. Plan 1's C++ byte scan on the same processor model, of a similar condition, took about 0.05 ns (13.5 microseconds for 262,144) and its
+planes 0.004. So most of that factor seems to be the byte loop, not the storage: about 12 times is left against well compiled code. To be measured: the plain loop through RJC. `PackedTrial.java` is not in this repository.
 No speed is claimed for RJC until its own benchmark shows it, with the upkeep of the masks included.
 
 # Part 2: the owner's plans
@@ -415,3 +418,110 @@ For correctness, round-trip all 4,096 coordinates, compare every output with a s
 For timing, warm up the JVM, use optimized native builds, repeat independent runs and consume results. Record CPU, flags, data seed, memory, bytes allocated, median and p95/p99 latency, fallback counts and time spent maintaining metadata. Use hardware counters where available. Separate isolated kernel time from whole-frame time. Report regressions alongside wins.
 
 First prototype: build the three Anti-Xray flag variants from experiment 1 around the same edit trace. Compare scanning for all hidden positions with finding only changed positions as separate tasks. This distinguishes the benefit of compact storage from the benefit of asking a narrower question.
+
+## Plan 4: packed storage, measurements and compiler plan
+
+RJC packed storage | Measurements and compiler plan
+
+First implementation: generate a 16-bit local coordinate for lists and a Y-contiguous bit plane for dense column queries. Keep five-per-long packing optional. It saved about 20% of the short array payload but took 40% longer per random lookup. Separate planes and a single slab were close enough that allocation strategy should remain a separate choice.
+
+Results
+
+Lower is better. The last column compares each method with the first method in its group. For filters, separate planes also beat the arithmetic byte baseline by roughly 134× in this count-only workload. Confirm this unusually large ratio with independent JVM benchmarks and generated assembly before extrapolating.
+
+|Test            |Unit      |Median ns|Process median range, ns|Relative throughput|
+|----------------|----------|--------:|-----------------------:|------------------:|
+|filterByte      |position  |0.81057  |0.78334–0.82376         |1.00×              |
+|filterBranchless|position  |0.72160  |0.69588–0.73302         |1.12×              |
+|filterPlanes    |position  |0.00538  |0.00536–0.00540         |150.66×            |
+|filterSlab      |position  |0.00518  |0.00502–0.00538         |156.48×            |
+|topByte         |column    |8.56024  |8.31428–8.86801         |1.00×              |
+|topBits         |column    |0.56265  |0.55581–0.59856         |15.21×             |
+|readByte        |read      |1.10408  |1.10184–1.10544         |1.00×              |
+|readBits        |read      |0.68064  |0.67987–0.68360         |1.62×              |
+|flipByte        |flip      |0.73554  |0.71917–0.77914         |1.00×              |
+|flipBits        |flip      |0.64110  |0.63585–0.64191         |1.15×              |
+|xyzInt          |XYZ lookup|11.21486 |10.16046–11.88175       |1.00×              |
+|xyzShort        |XYZ lookup|5.94667  |5.75912–6.06992         |1.89×              |
+|xyzFive         |XYZ lookup|8.32076  |7.85574–8.59186         |1.35×              |
+
+What the measurements cover
+
+These are hand-written Java versions of code that RJC could generate. No compiler changes, Minecraft runtime, real chunk snapshots, native calls or plugin timings are included. The tests isolate storage and access. They cannot establish an FPS improvement or remove an upstream snapshot cost.
+
+The machine reported AMD EPYC 9V74 and OpenJDK 21.0.13.1. Run the following three times from the directory containing the source.
+
+java -Xbatch -Xms256m -Xmx256m PackedTrial.java
+
+The program prints test name, round and nanoseconds per unit. PackedTrial.csv adds a process number. Each fresh JVM uses seed 42, ten warmup rounds and eleven measured rounds in shuffled order. Each timing batches 16 passes, except the byte column scan uses four. Tables use the median of 33 samples per method. Process ranges show the smallest and largest of three process medians. This is an exploratory harness on a shared host. Repeat with JMH and production traces before setting defaults.
+
+• Filters count matches over 1,048,576 positions with five independent random flags per byte. Four flags participate in the predicate. The byte variants compare the low nibble with 9 or count zeros after XOR with 9 using arithmetic. The packed variants combine four words and count set bits across 64 positions. Per-position cost amortizes bulk work. It does not measure fetching an individual block or emitting a list of matches.
+• Columns find the highest set Y in 65,536 columns of height 16. The byte scan searches downward. The packed version extracts four columns per long and counts leading zeros. Empty columns return −1.
+• Random access uses the same 131,072 precomputed indices, including repeats. Flips are single-threaded read-modify-write operations. The byte baseline holds five properties together. The bit variant touches only one 128 KiB plane, so cache footprint differs.
+• XYZ uses 1,048,576 random local positions with one shared origin (29,999,984, −64, −24,000,000). Each random lookup reconstructs three world coordinates into a weighted checksum. This represents many records sharing one base. Real multi-section queries may require an additional base lookup.
+
+Payload accounting
+
+|Representation                      |Bytes for 4,096 entries|Useful when                                              |
+|------------------------------------|----------------------:|---------------------------------------------------------|
+|Three world-coordinate ints         |49,152                 |Arbitrary positions without shared locality              |
+|One local short                     |8,192                  |Random access to a sparse list inside a known section    |
+|Five 12-bit positions per long      |6,560                  |Compact lists with simple independent word loads         |
+|Continuous 12-bit stream            |6,144                  |Smallest of these lists, with some entries crossing words|
+|Dense implicit XYZ                  |0 coordinate bytes     |Each slot corresponds to a fixed location                |
+|Five flags in one byte per slot     |4,096                  |Read several properties for one object                   |
+|Five separate bit planes or one slab|2,560                  |Count or combine conditions over many slots              |
+
+Add 12 bytes for a shared three-int base when needed, plus headers, alignment, references and indexing structures. Five positions per long leave four unused bits per full word. The continuous stream is a size calculation only. Implicit coordinates require a known dense order and cannot encode an arbitrary list with duplicates.
+
+How the Anti-Xray layout fits
+
+The screenshots show a sparse index. ChunkKey combines signed chunk X and Z in one long. Inside a chunk, local X occupies bits 13–16, local Z bits 9–12 and Y relative to world minimum bits 0–8. HiddenChunk allocates a section array and individual primitive-key maps on demand. Section and cell masks summarize which containers exist. BlockData remains separate. This differs from a dense flag array.
+
+For a 384-high chunk with assumed 4 × 4 horizontal cells per section, each cell contains 4 × 4 × 16 positions. Section and cell already identify the high coordinate bits. The remaining local key fits in eight bits.
+
+int section = yOffset >>> 4;
+int cell = (x >>> 2) * 4 + (z >>> 2);
+int key = ((x & 3) << 6) | ((z & 3) << 4) | (yOffset & 15);
+
+The trial verifies uniqueness across all 98,304 positions with this assumed geometry. It also checks all 4,096 dense section indices, all 65,536 column patterns, packed position round trips, flag matches, checksums and flip results. It does not benchmark the plugin maps. A Java byte key needs unsigned conversion when indexing. Reject invalid coordinates before masking, since masking can silently alias another position.
+
+For sparse cells compare the original int map, a byte-key map and four occupancy words plus a compact value array. In the last layout, check membership first, then count set bits before the requested slot to obtain the value index. Insertion can shift the remaining values. Measure actual retained memory and update costs before selecting it. Clear parent masks when the last entry disappears if they promise nonempty contents.
+
+Compiler roadmap
+
+1. Declare the shape and prove the bounds
+
+Proposed Java syntax, subject to the RJC frontend design.
+
+@Spatial(dimensions = {16, 16, 16}, fastestAxis = Axis.Y)
+@ImplicitCoordinates
+@SharedStorage
+class SectionBlock {
+    @BitPlane boolean solid;
+    @BitPlane boolean liquid;
+    @BitPlane boolean transparent;
+    @BitPlane boolean modified;
+    @BitPlane boolean emittingLight;
+    @Bits(4) int light;
+}
+
+The example adds a light level beyond the five measured flags. Let one spatial annotation select defaults when field types suffice. Require explicit bounds for narrower integers. Keep the layout fixed at build time. In strict mode, report unproven bounds, escaped mutable references or incompatible identity requirements at the source location. Use checked adapters at public boundaries. Preserve Java overflow, signed coordinates and exception behavior. Fix base ownership for the lifetime of each batch.
+
+2. Generate indexing and field access
+
+• Dense Y-first order uses i = (x << 8) | (z << 4) | y. A column starts at bit 16 * ((x << 4) | z). Generate a word index and bit offset. Mask shift counts explicitly when lowering Java to Rust.
+• Generate one array per plane or a slab with constant offsets. Keep fields read together as bytes when appropriate. Derive world coordinates only when requested.
+• For arbitrary lists in one section, emit a short array first. Offer five-per-long via word index i / 5 and shift 12 * (i % 5). Cross-section movement must rebase or relocate records. Validate the last partial word.
+• Give writers disjoint words, merge local changes, or use atomic updates. Two tasks can race even when their logical blocks differ. Publish payloads and masks consistently.
+
+3. Recognize whole operations
+
+Lower pure counts to bitwise filters and population counts. Lower highest-Y searches to leading-zero counts with an empty sentinel. For enumerating matches, repeatedly extract and clear the lowest set bit. XOR snapshots only when all relevant dependencies are represented. Keep a scalar reference implementation for differential tests. Verify emitted native code and include Java/native transfer costs.
+
+4. Test in the client and plugin
+
+1. Profile snapshot acquisition, conversion, filtering, dispatch and allocation separately. Record p50, p95 and p99 and retained bytes. The reported snapshot bottleneck remains unverified here. If acquisition dominates, investigate a versioned cache with deltas, neighbor invalidation and a full refresh after missed events.
+2. Repeat at 0%, 1%, 10%, 50% and 100% occupancy, including clustered terrain, negative coordinates, section edges and random movement. Test hot and cold caches, growing sparse maps, concurrent writes and multiple base coordinates.
+3. Compare hand-written Java, generated JVM code and generated Rust with identical traces. Include packing and unpacking, dirty-mask maintenance, snapshot copying and real output consumption. Test every target CPU family.
+4. Enable a default only after exact differential checks and a repeatable end-to-end improvement within the memory budget. Keep density-dependent palette or sparse conversions opt-in at rebuild boundaries. Avoid a per-access runtime selector.

@@ -164,6 +164,30 @@ class RustFileTest {
         assertFalse(failed.getMessage().contains("warning"), failed.getMessage());
     }
 
+    /** A JAR goes to others: no library in it names a folder of the computer that built it, which has the name of its user. */
+    @Test
+    void aLibraryNamesNoFolderOfItsBuilder() throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        String body = "(values: &[i32], text: &str) -> String { let mut all: Vec<String> = values.iter().map(|v| (v / values[0]).to_string()).collect(); all.sort(); all.insert(1, text[1..].to_string()); all.join(\",\") }\n";
+        Path alone = Files.writeString(directory.resolve("alone.rs"), "pub fn f" + body);
+        Files.writeString(directory.resolve("deep.rs"), "pub fn g" + body);
+        Path several = Files.writeString(directory.resolve("several.rs"), "mod deep;\npub use deep::g;\n");
+        for (Path rust : List.of(alone, several)) {
+            try (var jar = new java.util.jar.JarFile(build(rust, "", List.of(), NativeJarPackager.JNI).toFile())) {
+                int libraries = 0;
+                for (var entry : jar.stream().filter(entry -> !entry.isDirectory() && entry.getName().startsWith("META-INF/rjc/native/")).toList()) {
+                    String bytes = new String(jar.getInputStream(entry).readAllBytes(), StandardCharsets.ISO_8859_1).replace('\\', '/');
+                    for (Path folder : List.of(Path.of(System.getProperty("user.home")), directory, Path.of(System.getProperty("java.io.tmpdir")))) {
+                        int at = bytes.indexOf(folder.toString().replace('\\', '/'));
+                        assertTrue(at < 0, () -> entry.getName() + " names " + bytes.substring(at, Math.min(bytes.length(), at + 200)));
+                    }
+                    if (bytes.contains(rust == alone ? "alone.rs" : "deep.rs")) libraries++;
+                }
+                assertTrue(libraries > 0, "the places are still there, by the names of the files");
+            }
+        }
+    }
+
     /** The user's crate is compiled from a copy; the message has the user's file. */
     @Test
     void anErrorInAModuleNamesItsFile() throws Exception {

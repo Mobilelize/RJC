@@ -127,7 +127,8 @@ final class RustCrates {
         String manifest = "[package]\nname = \"" + ROOT + "\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[lib]\npath = \"lib.rs\"\n\n[workspace]\n\n" + named;
         var options = new ArrayList<>(building.arguments());
         if (!cpu.isEmpty()) options.addAll(List.of("-C", "target-cpu=" + cpu));
-        String made = rustcVersion + "\n" + building.triple() + "\n" + String.join("\n", options) + "\n" + manifest + "\n";
+        var names = PlaceNames.ofRust(rustc, rustcVersion, building);
+        String made = "names left out\n" + rustcVersion + "\n" + building.triple() + "\n" + String.join("\n", options) + "\n" + manifest + "\n";
         Path lock = lock(source);
         String versions = Files.isRegularFile(lock) ? Files.readString(lock).replace("\r\n", "\n") : "";
         Path folder = home.resolve(key(made, versions));
@@ -151,7 +152,7 @@ final class RustCrates {
             folder = home.resolve(key(made, versions));
             if (!Files.isRegularFile(folder.resolve(DONE))) {
                 write(Files.createDirectories(folder), manifest, versions);
-                build(source, cargo, rustc, folder, metadata, oneForBoth ? "" : building.triple(), options);
+                build(source, cargo, rustc, folder, metadata, oneForBoth ? "" : building.triple(), options, names);
             }
         }
         Files.setLastModifiedTime(folder.resolve(DONE), FileTime.from(Instant.now()));
@@ -175,7 +176,7 @@ final class RustCrates {
         if (!versions.isEmpty()) Files.writeString(folder.resolve("Cargo.lock"), versions);
     }
 
-    private static void build(Path source, Path cargo, String rustc, Path folder, Object metadata, String triple, List<String> options) throws IOException, InterruptedException {
+    private static void build(Path source, Path cargo, String rustc, Path folder, Object metadata, String triple, List<String> options, List<String> names) throws IOException, InterruptedException {
         System.err.println("RJC builds the crates of " + source.getFileName() + (options.contains("target-cpu=" + NativeTarget.ADVANCED_LEVEL) ? " for newer processors too" : ", once for these versions"));
         Path target = folder.resolve("target");
         var command = new ArrayList<>(List.of(cargo.toString(), "build", "--release", "--locked", "--message-format=json-render-diagnostics",
@@ -183,6 +184,7 @@ final class RustCrates {
         if (!triple.isEmpty()) command.addAll(List.of("--target", triple));
         // Places in panic messages: not the folders of whoever builds.
         var flags = new ArrayList<>(options);
+        flags.addAll(names);
         flags.addAll(List.of("--remap-path-prefix", folder + "=/crates"));
         // The folders that hold the crates' own: one for a registry, so few.
         var places = new java.util.TreeSet<String>();

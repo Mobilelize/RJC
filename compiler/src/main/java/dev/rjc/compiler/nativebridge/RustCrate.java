@@ -75,8 +75,9 @@ final class RustCrate {
 
     static List<String> command(RustFile file, Copy copy, WindowsParts target, Path library, RustCrates.Built crates) {
         var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=rlib", "--crate-name=" + name(file.className), "-O", "--target", target.triple(),
-                "-o", library.toString(), copy.root().toString(), "-A", "warnings", "-C", "panic=unwind", "-C", "overflow-checks=on",
-                "--remap-path-prefix", copy.folder() + "=" + copy.original()));
+                "-o", library.toString(), copy.root().toString(), "-A", "warnings", "-C", "panic=unwind", "-C", "overflow-checks=on"));
+        // The first for messages: they are to name the user's file, not its copy.
+        command.addAll(PlaceNames.without(copy.original(), copy.folder()));
         command.addAll(target.arguments());
         command.addAll(crates.all());
         return command;

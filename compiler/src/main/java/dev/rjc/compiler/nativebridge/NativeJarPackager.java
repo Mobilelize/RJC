@@ -339,6 +339,12 @@ public final class NativeJarPackager {
             var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=cdylib", "--crate-name=rjc_kernel",
                     "-O", "--target", building.triple(), "-o", library.toString(), librarySource.toString()));
             command.addAll(building.arguments());
+            var names = PlaceNames.ofRust(rustc, rustcVersion, building);
+            command.addAll(names);
+            for (var file : files.values()) if (!file.isCrate()) command.addAll(PlaceNames.without(file.path.getParent()));
+            command.addAll(PlaceNames.without(work));
+            // A library of macOS has a name of its own in it, else the path that it was linked to.
+            if (building.triple().contains("-apple-")) command.addAll(List.of("-C", "link-arg=-Wl,-install_name,@rpath/" + target.libraryName()));
             // An error in the user's file is not to be sought among remarks on generated code.
             if (!files.isEmpty()) command.addAll(List.of("-A", "warnings"));
             // A Rust panic is caught at the library call and reported as a fault; that needs unwinding.
@@ -358,7 +364,10 @@ public final class NativeJarPackager {
             if (SmallBlocks.usedFor(target, toolchain)) {
                 Path allocatorSource = Files.writeString(targetDir.resolve("small_blocks.rs"), RustSources.text("small_blocks"));
                 Path allocator = targetDir.resolve("lib" + SmallBlocks.CRATE + ".rlib");
-                link(targetDir, "small-blocks", rustc, SmallBlocks.command(building, allocatorSource, allocator), Profile.NONE, allocator,
+                var allocatorCommand = SmallBlocks.command(building, allocatorSource, allocator);
+                allocatorCommand.addAll(names);
+                allocatorCommand.addAll(PlaceNames.without(work));
+                link(targetDir, "small-blocks", rustc, allocatorCommand, Profile.NONE, allocator,
                         allocatorSource, rustcVersion);
                 command.addAll(SmallBlocks.arguments(allocator));
             }
@@ -369,7 +378,9 @@ public final class NativeJarPackager {
                 if (used.folder() != null) licensed.add(used);
                 pairs(used.search(), search);
                 Path made = targetDir.resolve("lib" + RustCrate.name(user.getKey().className) + ".rlib");
-                link(targetDir, RustCrate.name(user.getKey().className), rustc, RustCrate.command(user.getKey(), user.getValue(), building, made, used), profile, made,
+                var forUser = RustCrate.command(user.getKey(), user.getValue(), building, made, used);
+                forUser.addAll(names);
+                link(targetDir, RustCrate.name(user.getKey().className), rustc, forUser, profile, made,
                         user.getValue().root(), rustcVersion);
                 libraryOf.put(user.getKey(), made);
                 command.addAll(RustCrate.arguments(user.getKey(), made));
@@ -395,6 +406,7 @@ public final class NativeJarPackager {
                     pairs(used.search(), advancedSearch);
                     Path made = advancedDir.resolve(libraryOf.get(user.getKey()).getFileName());
                     var forLevel = RustCrate.command(user.getKey(), user.getValue(), building, made, used);
+                    forLevel.addAll(names);
                     forLevel.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
                     link(advancedDir, RustCrate.name(user.getKey().className), rustc, forLevel, profile, made, user.getValue().root(), rustcVersion);
                     advancedCommand.set(advancedCommand.indexOf(RustCrate.arguments(user.getKey(), libraryOf.get(user.getKey())).getLast()),
@@ -1412,7 +1424,10 @@ public final class NativeJarPackager {
         String directory = System.getProperty("rjc.libraryCache", "");
         if (directory.isBlank()) return null;
         var key = new StringBuilder(rustcVersion).append('\n').append(Files.readString(content));
-        for (String argument : command) {
+        String before = "";
+        for (String whole : command) {
+            String argument = PlaceNames.key(before, whole);
+            before = whole;
             key.append('\n').append(argument.equals(output.toString()) ? "<library>"
                     : argument.equals(source.toString()) ? "<source>" : SmallBlocks.key(RustCrate.key(argument)));
         }
@@ -1643,7 +1658,7 @@ public final class NativeJarPackager {
         var process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         int status = process.waitFor();
         String text = Files.readString(log);
-        if (status != 0) throw new IllegalStateException("rustc " + name + " failed (" + log + "):\n" + text);
+        if (status != 0) throw new IllegalStateException("rustc " + name + " failed (" + log + "):\n" + PlaceNames.whole(text, List.of(arguments)));
         return text;
     }
 }

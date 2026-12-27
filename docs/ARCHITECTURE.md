@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-27-02 — Native libraries name no folder of the computer that built them
+
+- **Before:** every library had folder names in it, for example `C:\Users\<name>\.rustup\..` from the places of possible panics in Rust's library, RJC's temporary folder and that of the user's Rust file. Whoever got
+  the JAR could read the name of the Windows user. JARs built before 2026-12-27 still have them.
+- **Now:** rustc leaves them out with `--remap-path-prefix` (`PlaceNames`): Rust's own files are `/rustc/<commit>/library/..`, as in Rust's archives, others have the name without the folder. On macOS the library also
+  gets an install name (`@rpath/..`), else the path that it was linked to would be in it. The same for the crates and for a Rust program of `rjc run`.
+- **Errors of rustc** still name the whole path of the user's file: RJC puts it back into the message. (`--remap-path-scope`, which would do this in rustc, is not stable in 1.94.)
+- **Test:** a file alone and one with a module, both processor levels: no home folder, temporary folder or source folder in the library (`RustFileTest`).
+- **Limits:** what a program puts in itself, such as `env!`, stays. A profile-guided build was not looked at.
+- **Side effect:** the key of the library cache no longer has temporary folders, so user's crates are found there too.
+
 ### D-2026-12-27-01 — Crates of crates.io in Rust files
 
 - **What:** a user's Rust file names crates in a comment at its start (`//! ```cargo` with `[dependencies]`, or `// cargo-deps: regex="1"`), the form of rust-script (`src/manifest.rs`, commit `99d2c790`).
@@ -349,10 +360,10 @@ equivalent enough to support performance claims.
 - **Tried by hand** on Windows x86-64 with `regex`, `serde` (its macros), `serde_json` under another name, 15 crates in all: first run 19 s, after a change in the file 4.4 s, without a change 0.5 s. The very first
   use of cargo on that computer took 2 minutes more before anything was built; a repetition of that step took 1.4 s. The gate uses made-up crates and no network (`RustCratesTest`); the workflow on GitHub
   runs the real example.
+- **Also tried on Windows:** RJC's own Rust, without Microsoft's linker, with the same real crates (17 s the first time), and `--windows-parts`.
 - **Limits:** no crates of a folder, no other tables. Overflow checks in crates are those of cargo's release builds (off), in the user's file they are on. A crate of the C world may need a C compiler. Two
   Rust files that name the same crate with different features each keep their own (tried with `serde_json`). Two builds of one crate for one program are refused when it cannot be told which is meant (own Rust on Windows alone).
-- **Found on the way, to be done before a release:** every native library has folder names of the computer that built it, for example `C:\Users\<name>\.rustup\..` from places in Rust's library, and RJC's
-  temporary folder. Whoever gets the JAR can read the user's name in them. The crates add none.
+- **Found on the way:** native libraries named folders of the computer that built them: D-2026-12-27-02.
 
 ### D-2026-12-26-11 — The whole gate on Linux and macOS
 
@@ -393,6 +404,9 @@ equivalent enough to support performance claims.
   longest time limit, with which Rust 1.94.1 panics when it is read back.
 - **Sixth run:** 911 tests, none failed on any of the three machines (Linux ARM64 6 minutes, x86-64 11, macOS 16). One case failed on Java 8 on macOS: that Java reads the times of a file in whole seconds there
   (`UnixNativeDispatcher.c`, `prepAttributes`: the nanoseconds are read only with `_POSIX_C_SOURCE >= 200809L`). A limit of that Java, recorded at `Metadata`; the case uses whole seconds there now.
+- **Seventh run:** 917 tests, none failed on any of the three machines, and the example with real crates ran on all three. The case of file times passes on Java 8 on macOS. Another case failed there, by timing: Java 8
+  reads what has arrived after it connects a datagram socket (`DatagramChannelImpl.connect`), and gave the refusal of an earlier datagram as a failure of `connect`, though the socket was connected. Rust's `connect` succeeds;
+  RJC's does now too. Corrected from the source of jdk8u; not yet seen on a Mac.
 - **Limits of sockets on Unix:** Rust sets the options of version 4 also for a socket of version 6, and joins groups of version 4 with it; Java refuses both, and so does RJC's class.
 
 ### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs

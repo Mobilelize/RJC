@@ -486,7 +486,12 @@ public final class OpenSocket {
             InetSocketAddress target = destination(address);
             if (target.getPort() == 0) throw NetErrors.MAC ? new Refused(NetErrors.NOT_AVAILABLE) : new Refused(ErrorKind.Unsupported, "Java connects a UdpSocket to no port 0");
             if (socket.isConnected()) socket.disconnect();
-            socket.connect(target);
+            try {
+                socket.connect(target);
+            } catch (java.net.PortUnreachableException earlier) {
+                // Older versions of Java read what had arrived once the socket is connected, and may find the answer to a datagram sent before.
+                if (!socket.isConnected()) throw earlier;
+            }
             return Tuple0.UNIT;
         });
     }

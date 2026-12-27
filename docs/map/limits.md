@@ -3,11 +3,12 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-103 leads from 98 decisions.
+104 leads from 99 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-27-01 (Crates of crates.io in Rust files) Limits: no crates of a folder, no other tables. Overflow checks in crates are those of cargo's release builds (off), in the user's file they are on. A crate of the C world may need a C compiler. Two Rust files that name the same crate with different features were not tried. Two builds of one crate for one program are refused when it cannot be told which is meant (own Rust on Windows alone).
+- [ ] L D-2026-12-27-02 (Native libraries name no folder of the computer that built them) Limits: what a program puts in itself, such as `env!`, stays. A profile-guided build was not looked at.
+- [ ] L D-2026-12-27-01 (Crates of crates.io in Rust files) Limits: no crates of a folder, no other tables. Overflow checks in crates are those of cargo's release builds (off), in the user's file they are on. A crate of the C world may need a C compiler. Two Rust files that name the same crate with different features each keep their own (tried with `serde_json`). Two builds of one crate for one program are refused when it cannot be told which is meant (own Rust on Windows alone).
 - [ ] L D-2026-12-26-11 (The whole gate on Linux and macOS) Limits: Rust's `TcpStream::peer_addr` fails on Linux and macOS when both ends have finished; Java keeps the address and RJC's class returns it. Java does not tell a child's end by a signal from a code of 128 and more. No Intel Mac and no Windows ARM64.
 - [ ] L D-2026-12-26-10 (One runtime JAR for all native JARs of a program; optional JARs) Limits: the record does not cover the Rust library's Java classes (`dev.rjc.rust`): a method missing there is a `NoSuchMethodError` at its call. Whoever changes the runtime decides when ABI goes up; the test cannot know which versions are in use. In one class loader an older carried runtime before a newer one is an error and not repaired. No Maven artifact of rjc-runtime.jar yet.
 - [ ] L D-2026-12-26-09 (Native code of one JAR calls native code of another) Limits: only the first native class of a JAR has a list, not its helper classes and Rust files. No native objects, records or arrays of records. A method that may call Java is not callable directly: the caller would have to hold its arrays alone. Two JARs that call each other cannot both be built first. Runtimes of different versions: D-2026-12-26-10.
