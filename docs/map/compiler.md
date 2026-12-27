@@ -33,8 +33,9 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 - [x] C10 s `PeekMut.pop(heap.peekMut().unwrap()) + heap.len()` in one expression (D-2026-12-21-20).
 - [ ] C11 m Splice allocates for removed elements even when they are not used.
 - [x] C12 m A width or precision from a value in `Fmt.format` (`{:1$}`, `{:.*}`) (D-2026-12-21-20).
-- [ ] C13 l Interfaces and virtual calls between program classes in native code (static dispatch only today).
-- [ ] C14 l Generic program methods (monomorphized per use), beyond library generics.
+- [x] C13 l Sealed interfaces of records, and methods of records, in native code: D-2026-12-27-06.
+- [x] C14 l Generic static methods of the program, one copy for each list of types: D-2026-12-27-06.
+- [ ] C39 m What D-2026-12-27-06 leaves out: `when`, sealed interfaces inside others, native objects that implement interfaces, generic classes and records, `equals` and `hashCode` of records.
 - [x] C15 l Strings joined with `+` and `+=` (D-2026-12-27-03).
 - [ ] C37 m `StringBuilder`, `concat`, `repeat` and String fields in native objects.
 - [ ] C16 l Threads started by native code (native code starts no threads today: JVM-only rows in std::thread and std::sync::mpsc).
@@ -61,5 +62,4 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 
 ## Ideas
 
-- + C13 and C14 could start with sealed interfaces: a closed set of implementations becomes a Rust enum.
 - + C16 could reuse the JVM: start threads on the JVM side, run native bodies on them (see [jvm and native together] in memory).

@@ -1,8 +1,12 @@
 # RJC implementation status
 
-Updated: 2026-12-20
+Updated: 2026-12-27
 
 ## Current checkpoint
+
+### Interfaces and generic methods in native code (2026-12-27)
+
+Sealed interfaces of records, methods of records and generic static methods work in native code (`JavaForms`, example `shapes/`). What they cannot do yet is in D-2026-12-27-06.
 
 ### Exceptions and texts in native code (2026-12-27)
 

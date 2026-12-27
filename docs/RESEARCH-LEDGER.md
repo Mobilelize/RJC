@@ -3252,3 +3252,9 @@ rust-lang/rust at `e408947b` (1.94.1). Verified: `src/bootstrap/src/core/build_s
 rust-script `99d2c790b303c1d75de5cd90499800283e4b9681` (MIT OR Apache-2.0), `src/manifest.rs`: dependencies in a doc comment. Its form is read; no code is copied.
 Cargo 1.94.1 (`29ea6fb6a`): `cargo metadata --format-version 1` (`resolve.nodes[].deps[].name`) and `--message-format=json` (`compiler-artifact`, `build-script-executed`). D-2026-12-27-01.
 OpenJDK jdk8u-dev, `jdk/src/solaris/native/sun/nio/fs/UnixNativeDispatcher.c`, `prepAttributes`: nanoseconds of file times. D-2026-12-26-11.
+
+## Copies of generic methods, and patterns (2026-12-27)
+
+rust-lang/rust 1.94.1, `compiler/rustc_monomorphize/src/collector.rs`, `check_recursion_limit` (line 654): rustc makes one copy of a generic function for each use with other types and ends an endless chain with `RecursionLimit`. `JavaForms` does the same with
+limits of its own (types nested 20 deep, 2,000 copies). OpenJDK `jdk-25+36`, `comp/TransPatterns.java` (lines 437 to 458, 522): javac writes a pattern `switch` as a `switch` over the number that `typeSwitch` gives, which tests the classes in turn. The number that
+says the class in RJC's record needs no test. Both were read for their method; no code is copied. D-2026-12-27-06.

@@ -291,7 +291,15 @@ public final class NativeJarPackager {
             helpers = nativeSources;
             additional = java.util.stream.Stream.concat(additional.stream().filter(input -> !RustFile.is(input)), plain.stream()).toList();
         }
-        var translation = RustKernelEmitter.translate(source, true, helpers, additional, files, linked.jars(), linked.optional());
+        var forms = JavaForms.of(source, helpers, additional, jars, files.values(), output);
+        source = forms.source();
+        RustKernelEmitter.Translation translation;
+        try {
+            translation = RustKernelEmitter.translate(source, true, forms.helpers(), forms.additional(), files, linked.jars(), linked.optional());
+        } catch (UnsupportedJava unsupported) {
+            throw forms.lines().isEmpty() ? unsupported : new UnsupportedJava(forms.original(unsupported.getMessage()));
+        }
+        additional = forms.additional();
         String binding = "__RjcNative_" + translation.className();
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {

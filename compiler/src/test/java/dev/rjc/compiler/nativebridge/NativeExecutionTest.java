@@ -38,7 +38,9 @@ class NativeExecutionTest {
     private static final String RUST_SLICES = "slices/RustSlices.java";
     private static final String PARTICLES = "Particles.java";
     /** Its source needs Java 21, so it has no plain classes for an older JVM: the output of the plain run here is expected there. */
-    private static final String PATTERNS = "arrays/Patterns.java";
+    private static final String PATTERNS = "arrays/Patterns.java", SHAPES = "shapes/Shapes.java";
+    /** With patterns of Java 21, which javac does not compile as plain Java for 17. */
+    private static final java.util.Set<String> NEWER = java.util.Set.of(PATTERNS, SHAPES);
     private static final String CALLS = "calls/Calls.java";
     private static final String CHUNK_SUMS = "records/ChunkSums.java";
 
@@ -164,6 +166,10 @@ class NativeExecutionTest {
                 new Example("values/Throws.java", "demo.nativejar.values.ThrowsApp", List.of(), List.of("values/ThrowsApp.java"), false),
                 new Example("values/Catches.java", "demo.nativejar.values.CatchesApp", List.of("values/Throws.java"), List.of("values/CatchesApp.java"), false),
                 new Example("values/Guarded.java", "demo.nativejar.values.GuardedApp", List.of(), List.of("values/GuardedApp.java"), false),
+                new Example("shapes/Pile.java", "demo.nativejar.shapes.PileApp", List.of("shapes/Shape.java", "shapes/Circle.java", "shapes/Box.java", "shapes/Dot.java"),
+                        List.of("shapes/PileApp.java"), false),
+                new Example(SHAPES, "demo.nativejar.shapes.ShapesApp", List.of("shapes/Shape.java", "shapes/Circle.java", "shapes/Box.java", "shapes/Dot.java"),
+                        List.of("shapes/ShapesApp.java"), true),
                 new Example("values/Purse.java", "demo.nativejar.values.PurseApp", List.of(), List.of("values/PurseApp.java"), false),
                 new Example(PATTERNS, "demo.nativejar.arrays.PatternsApp",
                         List.of("arrays/Step.java", "arrays/Mark.java"), List.of("arrays/PatternsApp.java"), false),
@@ -266,7 +272,7 @@ class NativeExecutionTest {
                     "-d", plain17.toString(), source.toString()));
             helpers.forEach(path -> javac17.add(path.toString()));
             application.forEach(path -> javac17.add(path.toString()));
-            boolean newer = example.source().equals(PATTERNS);
+            boolean newer = NEWER.contains(example.source());
             if (!newer) compile(javac17);
             for (int version : List.of(8, 11, 17)) {
                 checks.add(() -> {

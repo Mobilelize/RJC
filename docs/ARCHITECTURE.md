@@ -333,6 +333,25 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-27-06 — Sealed interfaces, methods of records and generic methods in native code
+
+- **What works:** a sealed interface whose permitted classes are records: as a parameter, a result, a local, an element of an array; calls through it, default and private methods, `Shape.super.m()`; `instanceof` and `switch` with type and record
+  patterns. Methods of records, static ones too, and constants in records and interfaces. Generic static methods of the program's classes, with bounds, called with numbers, records, interfaces and library types. Also `f(x).a()` of a call that
+  returns a record. Example `shapes/`.
+- **The form:** `JavaForms` runs before the lowering and writes these forms as Java that has none of them. javac checks that Java again, so a place that the pass missed is meant to fail the build. A program without the forms is passed on
+  as it is. A generic method becomes one copy for each list of types, as rustc does; a box that a type parameter stands for becomes the primitive. An interface becomes a record of a number, which says the class, and of the components, where classes share
+  those of the same type. A call through it is a `switch`, so rustc can inline each method. Lines stay in place, and messages about a copy name the user's file and line.
+- **Why not a Rust enum or `dyn`:** records already cross to Java, live in arrays and are lowered. An enum needs a second path through each of these, `dyn` an address and an indirect call. The price is that a value is as large as all different components
+  together.
+- **Who runs what:** a method of a record that native code calls is native. When Java code calls the same method on its object, it runs on the JVM, from the same source.
+- **Measured** (Windows, 200,000 elements, best of 60 rounds, three runs): two calls through an interface with three classes take 0.68 ns for each element, in plain Java 4.8 to 5.0 ns. A generic `larger` over doubles takes 0.95 ns, in plain Java 0.96 to 1.06 ns:
+  no difference to speak of, since the JVM removes those boxes itself.
+- **Refused, because the result could differ from Java's:** `==` of two values of an interface or a type parameter; one of two values of different types in a generic method (Java keeps two boxes, primitives would be widened); a cast to a type parameter;
+  `null` for an interface.
+- **Limits:** the interface permits only records, each in a file of its own among the native sources, no other interface. An interface that is not sealed serves only as a bound. No generic classes, interfaces or methods of records; no generic instance methods.
+  A generic method cannot be called from JVM code. No `when`, no cast to a record of the interface, no pattern inside a pattern, no method reference to such a method. A pattern with names needs a variable that is assigned once, except in a `switch` statement.
+  Native objects implement no interface of the program, and their public methods take none. No `toString`, `equals` or `hashCode` of an interface or a record. A record keeps the accessors and the constructor that Java gives it.
+
 ### D-2026-12-27-05 — try, catch and finally in native code
 
 - **What works:** `try` with any number of `catch`es, `A | B`, `finally`, and all of them inside each other; `return`, `break` and `continue` out of each part, where that of a `finally` wins, as in Java; `throw e;` of a caught exception;
