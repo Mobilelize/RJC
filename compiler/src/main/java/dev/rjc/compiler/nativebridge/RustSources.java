@@ -54,6 +54,16 @@ final class RustSources {
                 .collect(Collectors.joining(", ", "const RJC_THROWN_CLASSES: [&str; " + dev.rjc.runtime.bridge.Thrown.values().length + "] = [", "];\n"));
     }
 
+    /** The number of the forms of messages, for a library that has none yet. */
+    static String style(CharSequence library) {
+        return library.toString().contains("static RJC_JNI_STYLE") ? "" : "\n" + text("jvm_style");
+    }
+
+    /** fault_text.rs with what it reads, for a library that has none yet. */
+    static String faultText(CharSequence library) {
+        return library.toString().contains("fn __rjc_fault_text(") ? "" : style(library) + "\n" + text("fault_text");
+    }
+
     private static long value(Field field) {
         try {
             return field.getLong(null);

@@ -710,9 +710,64 @@ class NativeSemanticCoverageTest {
         refused.put("throw new RuntimeException(\"x\", new Error());", "no cause");
         refused.put("throw new RuntimeException(new Error());", "no cause");
         refused.put("throw new AssertionError(n);", "no number");
-        refused.put("throw new Error(\"x\" + n * 0.5);", "in another form than Java");
+        refused.put("throw new Error(\"x\" + null);", "never null");
+        refused.put("throw new Error(\"x\" + new Object());", "not java.lang.Object");
         refused.put("throw new Error(\"x\") { };", "in the same statement");
         refused.put("throw n > 1 ? new Error() : new AssertionError();", "in the same statement");
+        for (var test : refused.entrySet()) {
+            var failure = assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + test.getKey() + " } }"), test.getKey());
+            assertTrue(failure.getMessage().contains(test.getValue()), test.getKey() + "\n" + failure.getMessage());
+        }
+    }
+
+    @Test void aTryIsAGuardedClosureWhoseExitsAreValues() throws Exception {
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        String rust = translateArrays("""
+                class Arrays {
+                    public static int run(int n) {
+                        for (int i = 0; i < n; i++) {
+                            try { if (i == 3) break; if (i == 4) return i; n /= i; } catch (ArithmeticException | Error e) { n--; } finally { n += 2; }
+                        }
+                        try { n++; if (n > 9) throw new IllegalStateException("n"); } catch (IllegalStateException e) { throw e; }
+                        return n;
+                    }
+                }
+                """).replaceAll("\\s+", " ");
+        for (String expected : List.of("let flow = __rjc_guard(|| -> Result<RjcFlow<_>, JavaFault> {", "return Ok(RjcFlow::Break(", "return Ok(RjcFlow::Return(", "Ok(RjcFlow::Next) => {}",
+                "let flow = flow.map_err(RjcCaught::of);", "Err(fault) => return Err(fault.again())", "Err(fault) if __rjc_fault_class(&fault) & 4 != 0 => {", ".again());")) {
+            assertTrue(rust.contains(expected), expected + "\n" + rust);
+        }
+        var refused = new java.util.LinkedHashMap<String, String>();
+        refused.put("try { n /= n; } catch (IllegalStateException e) { e.printStackTrace(); }", "read its getMessage(), nothing else");
+        refused.put("try { n /= n; } catch (java.io.UncheckedIOException e) { n = 1; }", "native code never throws java.io.UncheckedIOException");
+        refused.put("try (AutoCloseable a = null) { n /= n; } catch (Exception e) { n = 1; }", "try with resources");
+        for (var test : refused.entrySet()) {
+            var failure = assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + test.getKey() + " return n; } }"), test.getKey());
+            assertTrue(failure.getMessage().contains(test.getValue()), test.getKey() + "\n" + failure.getMessage());
+        }
+    }
+
+    @Test void aTextThatGrowsIsAStringAndOthersAreViews() throws Exception {
+        Files.writeString(directory.resolve("Pair.java"), "record Pair(int a, int b) {}\n");
+        String rust = translateArrays("""
+                class Arrays {
+                    public static int run(int n) {
+                        String all = "", old = "", label = "n" + n;
+                        for (int i = 0; i < n; i++) { old = all; all += i; all = all + label + 1.5; all += all; }
+                        String view = label;
+                        return all.length() + old.length() + view.length() + made(n).length();
+                    }
+                    private static String made(int n) { return n + "!"; }
+                }
+                """).replaceAll("\\s+", " ");
+        // all grows in place, except where it is a part of what is added; old keeps the text that all had.
+        for (String expected : List.of("__rjc_append_1(&mut local0, ", "__rjc_append_2(&mut local0, ", "local0 = __rjc_join_2(", "local1 = String::from(", "-> Result<String, JavaFault>")) {
+            assertTrue(rust.contains(expected), expected + "\n" + rust);
+        }
+        var refused = new java.util.LinkedHashMap<String, String>();
+        refused.put("return (\"x\" + null).length();", "never null");
+        refused.put("return (\"x\" + new Object()).length();", "not java.lang.Object");
+        refused.put("return dev.rjc.rust.core.option.Option.some(n).map(v -> \"x\" + v).isSome() ? 1 : 0;", "give a RustString");
         for (var test : refused.entrySet()) {
             var failure = assertThrows(UnsupportedJava.class, () -> translateArrays("class Arrays { public static int run(int n) { " + test.getKey() + " } }"), test.getKey());
             assertTrue(failure.getMessage().contains(test.getValue()), test.getKey() + "\n" + failure.getMessage());

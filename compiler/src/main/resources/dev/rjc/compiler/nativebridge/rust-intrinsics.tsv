@@ -3586,7 +3586,8 @@ dev.rjc.rust.core.num.IntErrorKind	NegOverflow	-1	false	false	NONE	__rjc_interro
 dev.rjc.rust.core.num.IntErrorKind	Zero	-1	false	false	NONE	__rjc_interrorkind_zero	#[inline]\nfn __rjc_interrorkind_zero() -> core::num::IntErrorKind {\n    core::num::IntErrorKind::Zero\n}\n
 dev.rjc.rust.core.num.IntErrorKind	variant	0	true	false	NONE	__rjc_interrorkind_variant	#[inline]\nfn __rjc_interrorkind_variant(a0: core::num::IntErrorKind) -> i32 {\n    match a0 { core::num::IntErrorKind::Empty => 0, core::num::IntErrorKind::InvalidDigit => 1, core::num::IntErrorKind::PosOverflow => 2, core::num::IntErrorKind::NegOverflow => 3, core::num::IntErrorKind::Zero => 4, #[allow(unreachable_patterns)] _ => -1 }\n}\n
 dev.rjc.rust.primitive.Tuple0	UNIT	-1	false	false	NONE	__rjc_tuple0_unit	#[inline]\nfn __rjc_tuple0_unit() -> () {\n    ()\n}\n
-java.lang.String	length	0	true	false	NONE	__rjc_string_length	#[inline]\nfn __rjc_string_length(a0: &str) -> i32 {\n    a0.chars().map(char::len_utf16).sum::<usize>() as i32\n}\n
+java.lang.String	length	0	true	false	NONE	__rjc_string_length	#[inline]\nfn __rjc_string_length(a0: &str) -> i32 {\n    a0.as_bytes().iter().map(|byte| i32::from(byte & 0xC0 != 0x80) + i32::from(*byte >= 0xF0)).sum()\n}\n
+java.lang.String	equals	1	true	false	NONE	__rjc_string_equals	#[inline]\nfn __rjc_string_equals(a0: &str, a1: &str) -> bool {\n    a0 == a1\n}\n
 java.lang.String	isEmpty	0	true	false	NONE	__rjc_string_is_empty	#[inline]\nfn __rjc_string_is_empty(a0: &str) -> bool {\n    a0.is_empty()\n}\n
 java.lang.String	startsWith	1	true	false	NONE	__rjc_string_starts_with	#[inline]\nfn __rjc_string_starts_with(a0: &str, a1: &str) -> bool {\n    a0.starts_with(a1)\n}\n
 java.lang.String	endsWith	1	true	false	NONE	__rjc_string_ends_with	#[inline]\nfn __rjc_string_ends_with(a0: &str, a1: &str) -> bool {\n    a0.ends_with(a1)\n}\n

@@ -101,6 +101,14 @@ final class JavaScalarControlFlow {
         return this;
     }
 
+    /** Which String variables are Rust Strings of their own, not views (TextJoins). */
+    JavaScalarControlFlow texts(java.util.function.Predicate<Element> ownsText) {
+        this.ownsText = ownsText;
+        return this;
+    }
+
+    private java.util.function.Predicate<Element> ownsText = ignored -> false;
+
     private java.util.Map<Tree, Expr> matched = new java.util.HashMap<>();
     private Function<Tree, javax.lang.model.type.TypeMirror> types;
 
@@ -505,6 +513,15 @@ final class JavaScalarControlFlow {
 
     Graph lower(List<? extends StatementTree> body) {
         var parameters = NativeIr.Bundle.flat(names.values());
+        // A String parameter that is assigned a new text is a copy, which the method owns.
+        var copies = new ArrayList<Statement>();
+        names.replaceAll((symbol, parameter) -> {
+            if (!parameter.type().equals(Text.TYPE) || !ownsText.test(symbol)) return parameter;
+            var own = new Local(prefix + "local" + locals.size(), RustRegionSource.TEXT_RESULT);
+            locals.add(own);
+            copies.add(new Store(own, RustRegionSource.copyText(new Read(parameter))));
+            return own;
+        });
         new TreeScanner<Void, Void>() {
             // A lambda's parameters are parameters of a Rust closure, not locals of this function.
             @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree lambda, Void ignored) {
@@ -534,6 +551,21 @@ final class JavaScalarControlFlow {
                 return super.visitEnhancedForLoop(repeat, ignored);
             }
 
+            @Override public Void visitTry(com.sun.source.tree.TryTree attempt, Void ignored) {
+                if (!attempt.getResources().isEmpty()) {
+                    throw diagnostic.apply(attempt, "a try with resources has no form in native code: Rust closes a value at the end of its block; for another order call drop in a finally");
+                }
+                return super.visitTry(attempt, ignored);
+            }
+
+            @Override public Void visitCatch(com.sun.source.tree.CatchTree handler, Void ignored) {
+                var caught = new Local(prefix + "caught" + locals.size(), RustRegionSource.CAUGHT);
+                locals.add(caught);
+                scoped.add(caught);         // The handler declares it.
+                names.put(element.apply(handler.getParameter()), caught);
+                return scan(handler.getBlock(), ignored);
+            }
+
             @Override public Void visitVariable(VariableTree declaration, Void ignored) {
                 // The variables of a pattern or of a case in the initializer.
                 scan(declaration.getInitializer(), ignored);
@@ -541,7 +573,7 @@ final class JavaScalarControlFlow {
                 var symbol = element.apply(declaration);
                 // A second name for a shared array: see the declaration statement.
                 if (RustKernelEmitter.sharedArray(symbol.asType())) return null;
-                var type = localType.apply(symbol.asType());
+                var type = ownsText.test(symbol) ? RustRegionSource.TEXT_RESULT : localType.apply(symbol.asType());
                 ExpressionTree given = declaration.getInitializer();
                 while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
                 if (type instanceof RustValue items && items.array() && given instanceof com.sun.source.tree.NewArrayTree) {
@@ -624,7 +656,7 @@ final class JavaScalarControlFlow {
                 return null;
             }
         }.scan(body, null);
-        var statements = new ArrayList<Statement>();
+        var statements = copies;
         sequence(body, statements);
         // A block that yields nothing may end without a return statement.
         if (unit() && ScalarFlow.completes(statements)) statements.add(new Return(nothing()));
@@ -714,6 +746,7 @@ final class JavaScalarControlFlow {
             return new StaticCall("core::convert::identity", new Signature(wanted, List.of(wanted)), List.of(new Read(source)), false, StaticCall.Moves.ALL);
         }
         var value = expression(expression);
+        if (wanted.equals(RustRegionSource.TEXT_RESULT) && value.type().equals(Text.TYPE)) return RustRegionSource.copyText(value);
         RustKernelEmitter.requireOwnName(value, wanted, expression, diagnostic);
         if (wanted instanceof RustValue array && array.array() && !value.type().equals(wanted)) {
             throw diagnostic.apply(expression, "an array of library values is made where its variable is declared: VecI32[] all = new VecI32[n];");
@@ -900,7 +933,9 @@ final class JavaScalarControlFlow {
             }
             case EmptyStatementTree ignored -> { }
             case com.sun.source.tree.SwitchTree choice -> choose(choice.getExpression(), choice.getCases(), null, null, output);
+            case com.sun.source.tree.ThrowTree again when named(bare(again.getExpression())) instanceof Local caught && caught(caught) -> output.add(new ScalarFlow.Rethrow(caught));
             case com.sun.source.tree.ThrowTree thrown -> output.add(thrown(thrown));
+            case com.sun.source.tree.TryTree attempt -> attempt(attempt, output);
             case com.sun.source.tree.YieldTree result -> yielded(result.getValue(), output);
             case VariableTree declaration when RustKernelEmitter.sharedArray(element.apply(declaration).asType()) -> {
                 if (declaration.getInitializer() == null) throw diagnostic.apply(statement, "a local shared array names one that the method received");
@@ -978,6 +1013,60 @@ final class JavaScalarControlFlow {
     private static final String THROWN = java.util.Arrays.stream(dev.rjc.runtime.bridge.Thrown.values()).filter(kind -> kind != dev.rjc.runtime.bridge.Thrown.PANIC).map(kind -> kind.type().getSimpleName())
             .collect(java.util.stream.Collectors.joining(", "));
 
+    static boolean caught(Local local) {
+        return local.type().equals(RustRegionSource.CAUGHT);
+    }
+
+    private static final int OUT_OF_MEMORY = 1 << 30;
+    private static final List<Class<?>> ABOVE = List.of(Throwable.class, Exception.class, Error.class, VirtualMachineError.class, LinkageError.class, OutOfMemoryError.class);
+
+    /** The classes that a catch takes, as __rjc_fault_class numbers them. */
+    private int classes(VariableTree parameter) {
+        var given = parameter.getType() instanceof com.sun.source.tree.UnionTypeTree union ? union.getTypeAlternatives() : List.of(parameter.getType());
+        int classes = 0;
+        for (var one : given) {
+            String name = String.valueOf(types.apply(one));
+            var type = java.util.stream.Stream.concat(ABOVE.stream(), java.util.Arrays.stream(dev.rjc.runtime.bridge.Thrown.values()).map(dev.rjc.runtime.bridge.Thrown::type))
+                    .filter(known -> known.getName().equals(name)).findFirst()
+                    .orElseThrow(() -> diagnostic.apply(one, "native code never throws " + name + ": it catches " + THROWN + ", OutOfMemoryError, dev.rjc.rust.Panic, dev.rjc.rust.RustException"
+                            + " and the classes above them"));
+            for (var kind : dev.rjc.runtime.bridge.Thrown.values()) if (type.isAssignableFrom(kind.type())) classes |= 1 << kind.ordinal();
+            if (type.isAssignableFrom(OutOfMemoryError.class)) classes |= OUT_OF_MEMORY;
+        }
+        return classes;
+    }
+
+    private void attempt(com.sun.source.tree.TryTree attempt, List<Statement> output) {
+        if (attempt.getFinallyBlock() == null) {
+            guarded(attempt, output);
+            return;
+        }
+        int before = locals.size();
+        var body = new ArrayList<Statement>();
+        if (attempt.getCatches().isEmpty()) simple(attempt.getBlock(), body);
+        else guarded(attempt, body);
+        var own = own(before);
+        output.add(new ScalarFlow.Try(own, body, List.of(), nested(attempt.getFinallyBlock())));
+    }
+
+    private void guarded(com.sun.source.tree.TryTree attempt, List<Statement> output) {
+        int before = locals.size();
+        var body = nested(attempt.getBlock());
+        var own = own(before);
+        var catches = new ArrayList<ScalarFlow.Try.Catch>();
+        for (var handler : attempt.getCatches()) {
+            catches.add(new ScalarFlow.Try.Catch(classes(handler.getParameter()), names.get(element.apply(handler.getParameter())), nested(handler.getBlock())));
+        }
+        output.add(new ScalarFlow.Try(own, body, catches, null));
+    }
+
+    /** The locals that the lowering of a body added and that no block of it declares: the closure declares them, since views of them end in it. */
+    private List<Local> own(int before) {
+        var own = locals.subList(before, locals.size()).stream().filter(local -> !scoped.contains(local)).toList();
+        scoped.addAll(own);
+        return own;
+    }
+
     /** The message of {@code throw new X(message)}; null when there is none, or when the statement has another form. */
     private static ExpressionTree message(com.sun.source.tree.ThrowTree statement) {
         return bare(statement.getExpression()) instanceof com.sun.source.tree.NewClassTree made && made.getArguments().size() == 1
@@ -1001,35 +1090,23 @@ final class JavaScalarControlFlow {
         if (made.getArguments().size() != 1 || !text(made.getArguments().getFirst())) {
             throw diagnostic.apply(statement, "an exception of native code has a String as its message, or nothing: no cause and no number");
         }
-        var parts = new ArrayList<Expr>();
-        said(made.getArguments().getFirst(), parts);
-        return new Throw(kind, parts);
+        // A float or a double becomes a text first: Rust writes it in another form than Java.
+        return new Throw(kind, parts(made.getArguments().getFirst()).stream().map(part -> Throw.said(part.type()) ? part : TextJoins.join(List.of(part))).toList());
     }
 
     private boolean text(ExpressionTree expression) {
         return types.apply(expression) instanceof javax.lang.model.type.TypeMirror type && type.toString().equals("java.lang.String");
     }
 
-    /** The parts of a text that + joins, from left to right; constants beside each other become one. */
-    private void said(ExpressionTree expression, List<Expr> parts) {
-        expression = bare(expression);
-        if (expression instanceof com.sun.source.tree.BinaryTree both && both.getKind() == Tree.Kind.PLUS && text(both)) {
-            said(both.getLeftOperand(), parts);
-            said(both.getRightOperand(), parts);
-            return;
-        }
-        var part = expression(expression);
-        if (part instanceof Constant || part instanceof Text) {
-            String constant = part instanceof Text own ? own.value() : String.valueOf(((Constant) part).value());
-            if (!parts.isEmpty() && parts.getLast() instanceof Text before) constant = parts.removeLast() instanceof Text ? before.value() + constant : constant;
-            parts.add(new Text(constant));
-            return;
-        }
-        if (!Throw.said(part.type())) {
-            throw diagnostic.apply(expression, "the message of an exception in native code is made of Strings, integers, chars and booleans"
-                    + (part.type() == Primitive.F32 || part.type() == Primitive.F64 ? ": Rust writes a float or a double in another form than Java" : ""));
-        }
-        parts.add(part);
+    static final String NEW_TEXT = "a lambda in native code gives back a String that something else holds, not a new one: give a RustString (RustString.from(...))";
+
+    /** The parts of a text that + joins. */
+    private List<Expr> parts(ExpressionTree expression) {
+        return TextJoins.parts(expression, this::expression, this::named, types, diagnostic);
+    }
+
+    private Local named(ExpressionTree expression) {
+        return expression instanceof IdentifierTree || thisField(expression) ? names.get(element.apply(expression)) : null;
     }
 
     /** An expression that is a statement: a call or an assignment. */
@@ -1109,6 +1186,7 @@ final class JavaScalarControlFlow {
             }
         } else {
             value = expression(expression);
+            if (resultType.equals(Text.TYPE) && RustRegionSource.unnamedText(value) != null) throw diagnostic.apply(expression, NEW_TEXT);
         }
         if (resultType instanceof Primitive primitive && value.type() instanceof Primitive) {
             value = PrimitiveSemantics.convert(value, primitive);
@@ -1335,6 +1413,7 @@ final class JavaScalarControlFlow {
             case ScalarFlow.Switch choice -> choice.bodies().stream().anyMatch(body -> replaces(body, local));
             case Loop loop -> replaces(loop.body(), local);
             case Scope scope -> replaces(scope.body(), local);
+            case ScalarFlow.Try attempt -> replaces(attempt.body(), local) || attempt.after().stream().anyMatch(body -> replaces(body, local));
             default -> false;
         });
     }
@@ -1358,6 +1437,12 @@ final class JavaScalarControlFlow {
                 ? new Borrow(new Read(keep(borrow.array(), output)), borrow.type()) : value;
     }
 
+    private Statement discarded(StaticCall call) {
+        var discarded = new Local(prefix + "discarded" + locals.size(), call.type());
+        locals.add(discarded);
+        return new Store(discarded, call);
+    }
+
     private void test(ExpressionTree condition, int exit, List<Statement> output) {
         if (condition == null) return;
         var value = expression(condition);
@@ -1373,7 +1458,25 @@ final class JavaScalarControlFlow {
             var place = destination(assignment.getVariable());
             if (place.type() instanceof OwnedArray) refuseInLambda(statement, place.base());
             requireSameArray(place, assignment.getVariable(), assignment.getExpression());
+            if (TextJoins.joins(TextJoins.bare(assignment.getExpression()), types) && place.type().equals(RustRegionSource.TEXT_RESULT)) {
+                // s = s + x: the String of s grows where it is.
+                var parts = parts(assignment.getExpression());
+                if (parts.getFirst().equals(RustRegionSource.textOf(new Read(place))) && TextJoins.append(place.base(), parts.subList(1, parts.size())) instanceof StaticCall append) {
+                    return discarded(append);
+                }
+            }
             return store(place, null, kept(given(assignment.getExpression(), place.type()), output));
+        }
+        if (statement instanceof CompoundAssignmentTree assignment && text(assignment)) {
+            var place = destination(assignment.getVariable());
+            if (!place.type().equals(RustRegionSource.TEXT_RESULT)) throw diagnostic.apply(statement, "native code joins a text to a String variable of the method");
+            var parts = parts(assignment.getExpression());
+            if (parts.isEmpty()) return discarded(new StaticCall("core::convert::identity", new Signature(TextJoins.NOTHING, List.of()), List.of()));
+            var append = TextJoins.append(place.base(), parts);
+            if (append != null) return discarded(append);
+            var all = new ArrayList<Expr>(List.of(RustRegionSource.textOf(new Read(place))));
+            all.addAll(parts);
+            return new Store(place.base(), RustRegionSource.copyText(TextJoins.join(all)));
         }
         if (statement instanceof CompoundAssignmentTree assignment) {
             requireSameArray(destination(assignment.getVariable()), assignment.getVariable(), assignment.getExpression());

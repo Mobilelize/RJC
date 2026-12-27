@@ -24,7 +24,8 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 - [x] C05 m `==` on library enums; record patterns; arrays of library values (X13): D-2026-12-25-14.
 - [x] C34 m `switch`, statement and expression, with record patterns: D-2026-12-25-15.
 - [x] C35 m `throw` in native code: D-2026-12-25-16.
-- [ ] C36 l `try` and `catch` in native code, and exception classes of the program.
+- [x] C36 l `try`, `catch` and `finally` in native code: D-2026-12-27-05.
+- [ ] C38 m Exception classes of the program in native code; `try` with resources; `try` around calls to the JVM.
 - [x] C06 s Static fields of native classes that are constants (D-2026-12-21-20); mutable statics stay refused.
 - [ ] C07 m Closures over `iterMut` items: filter, inspect, peek, max_by refused (the closure gets `&Item`).
 - [x] C08 s `forEach(e -> a.fetchAdd(..))`: a call with a result in an expression lambda (D-2026-12-21-20).
@@ -34,7 +35,8 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 - [x] C12 m A width or precision from a value in `Fmt.format` (`{:1$}`, `{:.*}`) (D-2026-12-21-20).
 - [ ] C13 l Interfaces and virtual calls between program classes in native code (static dispatch only today).
 - [ ] C14 l Generic program methods (monomorphized per use), beyond library generics.
-- [ ] C15 l Strings: a Java String is `&str` for a call; owned program strings are RustString only.
+- [x] C15 l Strings joined with `+` and `+=` (D-2026-12-27-03).
+- [ ] C37 m `StringBuilder`, `concat`, `repeat` and String fields in native objects.
 - [ ] C16 l Threads started by native code (native code starts no threads today: JVM-only rows in std::thread and std::sync::mpsc).
 - [x] C17 Maps whose values are not Copy (D-2026-12-19-03).
 - [x] C18 Iterators whose items are `&V` of a value that is not Copy (D-2026-12-19-04). Left: giving the lent value back from a lambda.

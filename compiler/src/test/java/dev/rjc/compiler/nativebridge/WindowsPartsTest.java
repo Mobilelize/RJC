@@ -15,7 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The Windows target without Microsoft's linker: its mathematics gives the bits of the usual target, and its JAR has the notice. */
 class WindowsPartsTest {
-    private static final Path PARTS = Path.of(System.getProperty("rjc.projectRoot"), "build", "windows-parts");
+    private static final Path PARTS = Path.of(System.getProperty("rjc.windowsPartsFolder"));
 
     @TempDir Path directory;
 

@@ -343,8 +343,9 @@ public final class NativeJarPackager {
             command.addAll(names);
             for (var file : files.values()) if (!file.isCrate()) command.addAll(PlaceNames.without(file.path.getParent()));
             command.addAll(PlaceNames.without(work));
-            // A library of macOS has a name of its own in it, else the path that it was linked to.
-            if (building.triple().contains("-apple-")) command.addAll(List.of("-C", "link-arg=-Wl,-install_name,@rpath/" + target.libraryName()));
+            // A library of macOS has a name of its own in it, else the path that it was linked to; and without -S a list for debuggers
+            // of the files that it was linked from, with their folders.
+            if (building.triple().contains("-apple-")) command.addAll(List.of("-C", "link-arg=-Wl,-install_name,@rpath/" + target.libraryName(), "-C", "link-arg=-Wl,-S"));
             // An error in the user's file is not to be sought among remarks on generated code.
             if (!files.isEmpty()) command.addAll(List.of("-A", "warnings"));
             // A Rust panic is caught at the library call and reported as a fault; that needs unwinding.

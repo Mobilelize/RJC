@@ -124,6 +124,8 @@ class NativeJarPackagingTest {
         cases.put("public static int compute(int x) { return x; }", "overloaded kernel names");
         // A native method calls a @Jvm method that the generated binding can see, with primitives and Strings, and none when it is @NativeOnly.
         cases.put("@Jvm private static int managed(int x) { return x; } public static int viaJvm(int x) { return managed(x); }", "it must not be private");
+        cases.put("@Jvm static int managed(int x) { return x; } private static int between(int x) { return managed(x); } "
+                + "public static int viaTry(int x) { try { return between(x); } catch (RuntimeException e) { return 0; } }", "viaTry has a try, and its code reaches a @Jvm method");
         cases.put("@Jvm static Object made(int x) { return x; } public static int viaJvm(int x) { made(x); return x; }",
                 "native code and the @Jvm method Mixed.made exchange primitives and Strings, not java.lang.Object");
         cases.put("@Jvm static int read(int[] x) { return x[0]; } public static int viaJvm(int x) { int[] own = new int[x]; return read(own); }",
@@ -455,11 +457,9 @@ class NativeJarPackagingTest {
                 "a method of a native object takes primitives, native objects, shared arrays");
         cases.put("private long total; public Box(int x) { total = x; } public VecI32 get() { return new VecI32(); }",
                 "a method of a native object takes primitives, native objects, shared arrays");
-        // A String or an array goes to Java, so native code has another way to it.
-        cases.put("private long total; public Box(int x) { total = x; } public String name() { return \"n\"; } public long get() { return name().length(); }",
-                "a method of a native object that returns a String or an array gives it to Java");
+        // An array goes to Java, so native code has another way to it.
         cases.put("private long total; public Box(int x) { total = x; } public long[] all() { return new long[3]; } public long get() { return all().length; }",
-                "a method of a native object that returns a String or an array gives it to Java");
+                "a method of a native object that returns an array gives it to Java");
         cases.put("private long total; public Box(int x) { total = x; } public String[] all() { return new String[3]; }",
                 "a method of a native object takes primitives, native objects, shared arrays");
         // Another object's fields are places behind the reference that holds it; a Vec in one is used through its methods.

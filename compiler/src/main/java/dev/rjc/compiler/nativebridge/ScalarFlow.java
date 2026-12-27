@@ -14,7 +14,7 @@ import static dev.rjc.compiler.nativebridge.NativeIr.*;
 final class ScalarFlow {
     private ScalarFlow() {}
 
-    sealed interface Statement permits Store, WriteElement, If, Switch, Loop, Scope, Break, Return, Throw {}
+    sealed interface Statement permits Store, WriteElement, If, Switch, Loop, Scope, Break, Return, Throw, Rethrow, Try {}
 
     @IrOperation(kind = "statement",
             invariant = "Stores a matching primitive, value record, Rust value or fresh fixed array in an attributed local; "
@@ -147,7 +147,7 @@ final class ScalarFlow {
     /** message: the parts of the text, joined as Java's + joins them; null for an exception without a message. */
     @IrOperation(kind = "statement",
             invariant = "Ends the method, and those that called it, with a fault that the boundary turns into this exception; "
-                    + "the parts of its message are texts, integers, chars and booleans, evaluated in order",
+                    + "the parts of its message are texts, numbers as texts, chars and booleans, evaluated in order",
             checks = {
             "NativeSemanticCoverageTest#aThrowIsAFaultWithItsMessage"})
     record Throw(dev.rjc.runtime.bridge.Thrown kind, List<Expr> message) implements Statement {
@@ -163,6 +163,107 @@ final class ScalarFlow {
             return type.equals(NativeIr.Text.TYPE) || type instanceof Primitive && type != Primitive.F32 && type != Primitive.F64;
         }
     }
+
+    /**
+     * Runs its body as a closure; what leaves it is a value (try_catch.rs). A try has either catches or a last part: Java's try with both is
+     * one inside another. The last part runs however the body ended, and an exit of its own wins, as in Java.
+     */
+    @IrOperation(kind = "statement",
+            invariant = "Runs the body, then the first catch whose classes hold the fault, or the last part whatever happened; a return, a break or another fault "
+                    + "of the body goes on after that",
+            checks = {
+            "NativeSemanticCoverageTest#aTryIsAGuardedClosureWhoseExitsAreValues"})
+    record Try(List<Local> locals, List<Statement> body, List<Catch> catches, List<Statement> last) implements Statement {
+        /** classes: the bits of __rjc_fault_class. */
+        record Catch(int classes, Local caught, List<Statement> body) {
+            Catch { body = List.copyOf(body); }
+        }
+
+        Try {
+            locals = List.copyOf(locals);
+            body = List.copyOf(body);
+            catches = List.copyOf(catches);
+            last = last == null ? null : List.copyOf(last);
+            if (catches.isEmpty() == (last == null)) throw new InvalidIr("a try has catches or a last part");
+        }
+
+        /** The statements that are not in the closure. */
+        List<List<Statement>> after() {
+            return last != null ? List.of(last) : catches.stream().map(Catch::body).toList();
+        }
+
+        /** The labels in the body that its breaks may name without leaving the closure. */
+        Set<Integer> inside() {
+            var labels = new HashSet<Integer>();
+            collectLabels(body, labels);
+            return labels;
+        }
+    }
+
+    private static void collectLabels(List<Statement> statements, Set<Integer> labels) {
+        for (var statement : statements) {
+            switch (statement) {
+                case If branch -> {
+                    collectLabels(branch.onTrue(), labels);
+                    collectLabels(branch.onFalse(), labels);
+                }
+                case Switch choice -> choice.bodies().forEach(body -> collectLabels(body, labels));
+                case Loop loop -> {
+                    labels.add(loop.label());
+                    collectLabels(loop.body(), labels);
+                }
+                case Scope scope -> {
+                    labels.add(scope.label());
+                    collectLabels(scope.body(), labels);
+                }
+                // A try inside: its closure is another one, but what goes on after it is here.
+                case Try inner -> {
+                    collectLabels(inner.body(), labels);
+                    inner.after().forEach(body -> collectLabels(body, labels));
+                }
+                default -> { }
+            }
+        }
+    }
+
+    /** Whether a return leaves the statements; the labels outside them that breaks name go to {@code leaves}. */
+    static boolean exits(List<Statement> statements, Set<Integer> inside, Set<Integer> leaves) {
+        var named = new HashSet<Integer>();
+        collectBreaks(statements, named);
+        named.stream().filter(label -> !inside.contains(label)).forEach(leaves::add);
+        return returns(statements);
+    }
+
+    /** Whether a try is anywhere in the statements; {@code last}: one with a last part. */
+    static boolean tries(List<Statement> statements, boolean last) {
+        return statements.stream().anyMatch(statement -> switch (statement) {
+            case Try attempt -> !last || attempt.last() != null || tries(attempt.body(), true) || attempt.after().stream().anyMatch(body -> tries(body, true));
+            case If branch -> tries(branch.onTrue(), last) || tries(branch.onFalse(), last);
+            case Switch choice -> choice.bodies().stream().anyMatch(body -> tries(body, last));
+            case Loop loop -> tries(loop.body(), last);
+            case Scope scope -> tries(scope.body(), last);
+            default -> false;
+        });
+    }
+
+    private static boolean returns(List<Statement> statements) {
+        return statements.stream().anyMatch(statement -> switch (statement) {
+            case Return ignored -> true;
+            case If branch -> returns(branch.onTrue()) || returns(branch.onFalse());
+            case Switch choice -> choice.bodies().stream().anyMatch(ScalarFlow::returns);
+            case Loop loop -> returns(loop.body());
+            case Scope scope -> returns(scope.body());
+            case Try inner -> returns(inner.body()) || inner.after().stream().anyMatch(ScalarFlow::returns);
+            default -> false;
+        });
+    }
+
+    /** Throws an exception that was caught again. */
+    @IrOperation(kind = "statement",
+            invariant = "Ends the method, as a throw does, with the fault that the local holds and its message",
+            checks = {
+            "NativeSemanticCoverageTest#aTryIsAGuardedClosureWhoseExitsAreValues"})
+    record Rethrow(Local caught) implements Statement {}
 
     record Graph(Signature signature, List<Local> parameters, List<Local> locals, List<Statement> body)
             implements ScalarBody {
@@ -243,6 +344,20 @@ final class ScalarFlow {
                     if (!output.value().type().equals(result)) throw new InvalidIr("return must match the scalar signature");
                 }
                 case Throw ignored -> { }
+                case Rethrow again -> {
+                    if (!known(again.caught(), known)) throw new InvalidIr("throws an unknown local");
+                }
+                case Try attempt -> {
+                    var inside = new HashSet<>(known);
+                    inside.addAll(attempt.locals());
+                    validate(attempt.body(), inside, result, enclosing, declared);
+                    for (var one : attempt.catches()) {
+                        var handler = new HashSet<>(known);
+                        handler.add(one.caught());
+                        validate(one.body(), handler, result, enclosing, declared);
+                    }
+                    if (attempt.last() != null) validate(attempt.last(), known, result, enclosing, declared);
+                }
             }
         }
     }
@@ -268,6 +383,9 @@ final class ScalarFlow {
                 case Break ignored -> false;
                 case Return ignored -> false;
                 case Throw ignored -> false;
+                case Rethrow ignored -> false;
+                case Try attempt when attempt.last() != null -> completes(attempt.last()) && completes(attempt.body());
+                case Try attempt -> completes(attempt.body()) || attempt.after().stream().anyMatch(ScalarFlow::completes);
             };
             if (!completes) return false;
         }
@@ -295,6 +413,11 @@ final class ScalarFlow {
                 case WriteElement ignored -> { }
                 case Return ignored -> { }
                 case Throw ignored -> { }
+                case Rethrow ignored -> { }
+                case Try attempt -> {
+                    collectBreaks(attempt.body(), targets);
+                    attempt.after().forEach(body -> collectBreaks(body, targets));
+                }
             }
         }
     }
@@ -314,6 +437,11 @@ final class ScalarFlow {
                 case Break ignored -> { }
                 case Return ignored -> { }
                 case Throw ignored -> { }
+                case Rethrow ignored -> { }
+                case Try attempt -> {
+                    collectAssigned(attempt.body(), assigned);
+                    attempt.after().forEach(body -> collectAssigned(body, assigned));
+                }
             }
         }
     }
@@ -329,6 +457,9 @@ final class ScalarFlow {
             case Scope scope -> mayFail(scope.body());
             case Break ignored -> false;
             case Throw ignored -> true;
+            case Rethrow ignored -> true;
+            // What it does not catch goes on.
+            case Try ignored -> true;
             case Return output -> ScalarRegion.mayFail(output.value());
         });
     }

@@ -103,6 +103,9 @@ final class NativeApi {
     private static Entry take() { return new Entry(TAKE, "rjc_text_take", "take", List.of(), "", null); }
 
     /** Whether one of the JARs has native methods of this class. */
+    /** Whether the code calls native methods of another JAR. */
+    boolean calls() { return !imports.isEmpty(); }
+
     boolean has(String type) { return !list(type).isEmpty(); }
 
     private Map<String, String> list(String type) {

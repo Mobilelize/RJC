@@ -138,12 +138,14 @@ tasks.named('test') {
     // build/windows-parts holds the parts.
     inputs.property 'rjcWindowsParts', providers.gradleProperty('rjcWindowsParts').getOrElse('')
     systemProperty 'rjc.windowsParts', providers.gradleProperty('rjcWindowsParts').map { rootProject.file(it).absolutePath }.getOrElse('')
+    systemProperty 'rjc.windowsPartsFolder', providers.gradleProperty('rjcWindowsPartsFolder').getOrElse(rootProject.file('build/windows-parts').absolutePath)
     systemProperty 'rjc.examples', providers.gradleProperty('rjcExamples').getOrElse('')
     systemProperty 'rjc.skipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
     // A library that rustc made from the same source, arguments and compiler is reused between test runs.
-    // -PrjcLibraryCache=off compiles every library again.
-    if (providers.gradleProperty('rjcLibraryCache').getOrElse('on') != 'off') {
-        def libraryCache = layout.buildDirectory.dir('rjc-library-cache').get().asFile
+    // -PrjcLibraryCache=off compiles every library again; a folder's name uses that one (tools/background_gate.py).
+    def keptLibraries = providers.gradleProperty('rjcLibraryCache').getOrElse('on')
+    if (keptLibraries != 'off') {
+        def libraryCache = keptLibraries == 'on' ? layout.buildDirectory.dir('rjc-library-cache').get().asFile : new File(keptLibraries)
         systemProperty 'rjc.libraryCache', libraryCache.absolutePath
         // A file is marked when it is used; one that no test run used for a week is deleted.
         doFirst {

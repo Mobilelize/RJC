@@ -333,6 +333,43 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-27-05 — try, catch and finally in native code
+
+- **What works:** `try` with any number of `catch`es, `A | B`, `finally`, and all of them inside each other; `return`, `break` and `continue` out of each part, where that of a `finally` wins, as in Java; `throw e;` of a caught exception;
+  `e.getMessage()`. In static methods, private helpers, native objects, their constructors, and lambdas. Examples `values/Catches`, `values/Guarded`.
+- **What can be caught:** all that native code throws: the exceptions of `Thrown`, those of Java's own checks (index, division, size, overflow, no memory), `Panic`, `RustException`, and the classes above them. Naming another class is an error.
+- **The form:** a new IR statement, `ScalarFlow.Try`. The body is a closure under `__rjc_guard`, which already turned panics into faults at the export. What leaves the closure is a value, `RjcFlow`: the end, a return, or a break with its
+  label; the statement after the closure acts on it (`try_catch.rs`). rustc checks every borrow over it. A returned text or array that a local holds is taken out of the local, or copied where the function has a `finally`, which may still read it.
+- **Messages** of Java's checks differ between Java versions. `fault_text.rs`, until now a part of the JNI boundary, writes them for `getMessage()` too, in the form that the JVM told the library. The foreign-function binding tells
+  nothing and needs nothing: it runs on Java 22 and later, whose forms are the first ones.
+- **Not around the JVM:** a method with a `try` whose code reaches a `@Jvm` method, or a native method of another JAR, is refused. Only the JVM knows the class of their exceptions, and letting them pass a `catch (RuntimeException e)`
+  unseen would be wrong.
+- **Guarantees:** the setup of the guard is not proven free of allocation or locks, so a method with a `try` gets no such guarantee. It never has `NO_EXCEPTIONS`, even with `catch (Throwable t)`.
+- **Measured** (Windows, Java 25, best of 25 rounds in one run): dividing over 100,000 ints takes 1.30 ns for each without a try, 1.29 with one around the loop, 1.31 with one inside it. An exception thrown and caught takes 31 ns, in plain Java 308 ns.
+- **Annotations:** a native method may carry `@SuppressWarnings` and `@Deprecated`.
+- **Limits:** no `try` with resources; no exception classes of the program and no checked ones; of a caught exception only `getMessage()` and `throw e;`, no cause, no stack trace, no other variable for it. `getMessage()` of an exception
+  without a message is a panic, as no String of native code is null. A `StackOverflowError` cannot be caught: native code has no recursion.
+
+### D-2026-12-27-04 — The slow tests run beside the work
+
+- **`tools/background_gate.py`** runs the whole gate on a copy of the project with half the test threads at low priority, so the files can be edited meanwhile. It shares the cache of built libraries, whose keys are contents. No test is left
+  out. `status` says when the result is for older files. First run: passed, 353 s with the machine in use, against 185 s in front.
+- **GitHub** keeps the built libraries, Gradle's JARs and the crates of the example between runs, by the content they come from. Whether that shortens a run was not measured yet.
+
+### D-2026-12-27-03 — Joining texts in native code
+
+- **What works:** `a + b` with Strings, `RustString`s, numbers, chars and booleans; `s += x`; `String.valueOf(x)` and `Integer.toString(x)` and the like for primitives; `equals` of two Strings; private helper methods and methods of
+  native objects that return a String; a `float` or `double` in the message of an exception. Example `values/Joins`, `TextJoins`, `text_join.rs`.
+- **The form:** one new Rust String for a whole chain of `+`. A Java String stays a view (`&str`). Only a variable that is assigned a new text later is a Rust String itself, so `s += x` and `s = s + x` add at its end instead of copying
+  it. Another name for such a text (`old = s`) is a copy, because Java's name keeps the old text. rustc checks every view: a missed copy would be a failed build, not a wrong result.
+- **Floats and doubles** are written as Java 19 and later write them, checked by comparing 9,078,207 values (all powers of two and their neighbours, 1 to 99 times each power of ten, random bits) with Java 25: no difference. Rust's
+  shortest digits differ from Java's only for a value exactly between two texts, where Java takes the even digit. **Java 8 to 18 write some values with more digits than needed** (JDK-4511638, fixed in 19); native code
+  gives the corrected text there too.
+- **Measured** (Windows, Java 25, median of 9, plain Java against native): a text grown 1,000 times 112 to 128 ns against 10 to 13 ns for each addition, grown 20,000 times about 3,000 ns against 13 to 16 ns. **Slower:** a new line of 7 parts
+  52 to 61 ns against 73 to 87 ns, a double 43 to 49 ns against 136 ns, a small text given back to Java 7 to 9 ns against 74 to 107 ns. Not looked into further; the allocation of a new String is the first suspect.
+- **Limits:** half of a surrogate pair as a part is a panic (`s += text.charAt(i)` over an emoji), since no Rust text holds it. A lambda gives no new String (a `RustString` instead). No `StringBuilder`, `concat`, `String.format` or `repeat` yet.
+  No String fields in native objects. Recursion stays refused.
+
 ### D-2026-12-27-02 — Native libraries name no folder of the computer that built them
 
 - **Before:** every library had folder names in it, for example `C:\Users\<name>\.rustup\..` from the places of possible panics in Rust's library, RJC's temporary folder and that of the user's Rust file. Whoever got
@@ -341,6 +378,7 @@ equivalent enough to support performance claims.
   gets an install name (`@rpath/..`), else the path that it was linked to would be in it. The same for the crates and for a Rust program of `rjc run`.
 - **Errors of rustc** still name the whole path of the user's file: RJC puts it back into the message. (`--remap-path-scope`, which would do this in rustc, is not stable in 1.94.)
 - **Test:** a file alone and one with a module, both processor levels: no home folder, temporary folder or source folder in the library (`RustFileTest`).
+- **Found by the test on macOS** (GitHub run of `a83d6d0`): Apple's linker also lists the files that it linked, with their folders, for debuggers (`N_OSO`). `-Wl,-S` leaves that list out. Not yet seen passing on a Mac.
 - **Limits:** what a program puts in itself, such as `env!`, stays. A profile-guided build was not looked at.
 - **Side effect:** the key of the library cache no longer has temporary folders, so user's crates are found there too.
 
@@ -406,7 +444,7 @@ equivalent enough to support performance claims.
   (`UnixNativeDispatcher.c`, `prepAttributes`: the nanoseconds are read only with `_POSIX_C_SOURCE >= 200809L`). A limit of that Java, recorded at `Metadata`; the case uses whole seconds there now.
 - **Seventh run:** 917 tests, none failed on any of the three machines, and the example with real crates ran on all three. The case of file times passes on Java 8 on macOS. Another case failed there, by timing: Java 8
   reads what has arrived after it connects a datagram socket (`DatagramChannelImpl.connect`), and gave the refusal of an earlier datagram as a failure of `connect`, though the socket was connected. Rust's `connect` succeeds;
-  RJC's does now too. Corrected from the source of jdk8u; not yet seen on a Mac.
+  RJC's does now too. Corrected from the source of jdk8u; the next run on a Mac did not fail there, which for a case of timing is no proof.
 - **Limits of sockets on Unix:** Rust sets the options of version 4 also for a socket of version 6, and joins groups of version 4 with it; Java refuses both, and so does RJC's class.
 
 ### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs
@@ -664,7 +702,7 @@ C35. Native code refused `throw`, so also `default -> throw new ...`.
 - **`throws`** may name unchecked exceptions. A purely native source may import the classes of the list.
 - **Guarantees:** a throw violates `NO_EXCEPTIONS`. Making its message is not on the normal path, as with a panic, so `NO_ALLOCATION` still holds.
 - **Checked:** examples `values/Throws` and `values/Purse` (constructor and methods of a native object) against plain Java, on the foreign-function binding and on JNI with Java 8, 11, 17 and 21: class, message and absent cause. `NativeSemanticCoverageTest#aThrowIsAFaultWithItsMessage`, `NativeMemoryBudgetTest#aThrowHasItsClassAndMessage`, and a Rust test of the helpers. No speed was measured.
-- **Limits:** no `try` and `catch` in native code; no exception classes of the program and no checked ones; no cause; no exception that a variable holds; no float or double in a message, whose text differs between Rust and Java; the stack trace starts in the binding, not at the line of the throw.
+- **Limits:** (`try` and `catch`: D-2026-12-27-05) no exception classes of the program and no checked ones; no cause; no exception that a variable holds; no float or double in a message, whose text differs between Rust and Java; the stack trace starts in the binding, not at the line of the throw.
 
 ### D-2026-12-25-15 — switch: one IR statement that is Rust's match
 

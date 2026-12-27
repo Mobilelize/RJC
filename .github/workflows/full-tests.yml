@@ -38,6 +38,8 @@ jobs:
             17
             21
             22
+          # The JARs that Gradle downloads, until a build file changes.
+          cache: gradle
       - name: Install Rust
         shell: bash
         run: |
@@ -66,16 +68,45 @@ jobs:
         with:
           path: build/rjc-rustc-cache
           key: ${{ steps.values.outputs.cache-primary-key }}
+      - uses: actions/cache/restore@v4
+        id: libraries
+        with:
+          # Named by what each was made of: one whose source, arguments and compiler are the same is used again, as on the owner's computer.
+          path: compiler/build/rjc-library-cache
+          key: libraries/${{ matrix.runner }}/${{ github.sha }}
+          restore-keys: libraries/${{ matrix.runner }}/
       - name: Run the gate
+        id: gate
         if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -o pipefail
           mkdir -p build
+          touch build/gate-started
           # 3 test threads: the default is half of the processors, which is 1 on the Mac (3 processors) and 2 on Linux (4).
           homes=$(env | grep -E '^JAVA_HOME_[0-9]+_' | cut -d= -f2- | paste -sd, -)
           bash ./gradlew rjcVerifyLocal --continue --no-daemon "-Porg.gradle.java.installations.paths=$homes" \
             "-PrjcRustc=$(rustup which rustc)" "-PrjcExpectedCpuLevel=${{ matrix.level }}" -PrjcTestThreads=3 2>&1 | tee build/gate.log
+      - name: Leave out libraries that no test used
+        id: kept
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          # Only a run that passed used all of them: after another one everything stays.
+          if [ -d compiler/build/rjc-library-cache ]; then
+            [ "${{ steps.gate.outcome }}" != success ] || find compiler/build/rjc-library-cache -type f ! -newer build/gate-started -delete
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.kept.outputs.any == 'true' && steps.libraries.outputs.cache-hit != 'true' }}
+        with:
+          path: compiler/build/rjc-library-cache
+          key: ${{ steps.libraries.outputs.cache-primary-key }}
+      - uses: actions/cache@v4
+        with:
+          # The crates of the next step, downloaded again when the code that does it or the versions change.
+          path: ~/.rjc/crates
+          key: crates/${{ matrix.runner }}/${{ hashFiles('definitions/toolchain.json', 'compiler/src/main/java/dev/rjc/compiler/nativebridge/RustCrate*.java', 'compiler/src/main/java/dev/rjc/compiler/nativebridge/PlaceNames.java', 'examples/rust-crates/**') }}
       - name: Run a program with crates of crates.io
         if: ${{ !cancelled() }}
         shell: bash
@@ -94,7 +125,6 @@ jobs:
         shell: bash
         run: |
           python3 tools/ci_failures.py build/gate.log build/values.log
-          # Whether keeping the built libraries from run to run would be worth it.
           echo "::notice title=Built libraries::$(du -sh compiler/build/rjc-library-cache | cut -f1)"
       - uses: actions/upload-artifact@v4
         if: always()

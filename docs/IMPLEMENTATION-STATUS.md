@@ -4,6 +4,10 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Exceptions and texts in native code (2026-12-27)
+
+`try`, `catch` and `finally` work in native code, with what they cannot catch in D-2026-12-27-05. Texts join with `+` and `+=` (D-2026-12-27-03).
+
 ### Crates of crates.io in Rust files (2026-12-27)
 
 A Rust file beside Java files names crates in a comment at its start; cargo builds them, and their licenses go into the JAR. Example `rust-crates/`. The limits are in D-2026-12-27-01.
@@ -27,7 +31,7 @@ A `.rs` file can be the native source of a build: Java calls its public function
 
 ### throw (2026-12-25)
 
-Native code throws 16 common unchecked exceptions, with a message made of texts, integers, chars and booleans. Examples `values/Throws` and `values/Purse`. The limits are in D-2026-12-25-16.
+Native code throws 16 common unchecked exceptions, with a message made of texts, numbers, chars and booleans. Examples `values/Throws` and `values/Purse`. The limits are in D-2026-12-25-16.
 
 ### switch (2026-12-25)
 

@@ -82,6 +82,8 @@ class GuaranteeTest {
             NO_UNBOUNDED_LOOPS  | not proven | long n = x; while (n != 1) n = (n & 1) == 0 ? n >> 1 : n * 3 + 1; return n;
             NO_UNBOUNDED_LOOPS  | not proven | int n = 0; for (int i = 0; i < 3; i++) { int k = x; while (k != i) k = k * 5 + 1; n ^= k; } return n;
             NO_INDIRECT_CALLS   | violated   | var map = new dev.rjc.rust.std.collections.hash_map.HashMapI32<Long>(); map.insert(x, 1L); return map.len();
+            NO_ALLOCATION       | not proven | try { return 7 / x; } catch (ArithmeticException e) { return 0; }
+            NO_EXCEPTIONS       | violated   | try { return 7 / x; } catch (ArithmeticException e) { return 0; }
             NO_LOCKING          | not proven | var map = new dev.rjc.rust.std.collections.hash_map.HashMapI32<Long>(); map.insert(x, 1L); return map.len();
             NO_BLOCKING         | not proven | var map = new dev.rjc.rust.std.collections.hash_map.HashMapI32<Long>(); map.insert(x, 1L); return map.len();
             NO_IO               | not proven | var map = new dev.rjc.rust.std.collections.hash_map.HashMapI32<Long>(); map.insert(x, 1L); return map.len();

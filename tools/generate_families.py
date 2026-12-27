@@ -3869,7 +3869,9 @@ public record Tuple{length}<{', '.join(letters)}>({components}) {{}}
 # indexes and the order count UTF-16 units, as Java does; the hash is Java's over those units. Only charAt can fail:
 # with Java's StringIndexOutOfBoundsException, as a JavaFault (ASCII up to the index is read directly).
 JAVA_STRING = (
-    ("length", 0, "i32", "a0.chars().map(char::len_utf16).sum::<usize>() as i32"),
+    # One unit for each byte that starts a character, and one more for a character of four bytes: a loop that LLVM vectorizes.
+    ("length", 0, "i32", "a0.as_bytes().iter().map(|byte| i32::from(byte & 0xC0 != 0x80) + i32::from(*byte >= 0xF0)).sum()"),
+    ("equals", 1, "bool", "a0 == a1"),
     ("isEmpty", 0, "bool", "a0.is_empty()"),
     ("startsWith", 1, "bool", "a0.starts_with(a1)"),
     ("endsWith", 1, "bool", "a0.ends_with(a1)"),

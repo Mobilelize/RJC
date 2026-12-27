@@ -1,6 +1,6 @@
 # Doing less work: masks, compact storage and guarantees
 
-Four plans of the owner, 2026-12-27, kept as written in part 2. **Status: ideas. Nothing of them is built as RJC features; `Selection` and the items under "Already there" existed before.**
+Five plans of the owner, 2026-12-27, kept as written in part 2. **Status: ideas. Nothing of them is built as RJC features; `Selection` and the items under "Already there" existed before.**
 Part 1 is a review (Claude, same day): opinions, not findings from a trial. Where they differ, part 1 holds. Order: after the list of what must be done before the release.
 
 # Part 1: review
@@ -44,6 +44,10 @@ that then does something with each match gains less in proportion. One pass ther
 Plan 4's factor of about 150 for bit planes is against a Java byte loop at 0.81 ns a position. Plan 1's C++ byte scan on the same processor model, of a similar condition, took about 0.05 ns (13.5 microseconds for 262,144) and its
 planes 0.004. So most of that factor seems to be the byte loop, not the storage: about 12 times is left against well compiled code. To be measured: the plain loop through RJC. `PackedTrial.java` is not in this repository.
 No speed is claimed for RJC until its own benchmark shows it, with the upkeep of the masks included.
+
+Plan 5 (masks of bits) names its sources and says that nothing was measured. Its formulas for faces, thresholds, packed fields and the break-even point were read through and hold. One number does not: the
+entity loop reads five masks (`active`, `visible`, `alive`, `inRange`, `occluded`), so 6,280 bytes, not 5,024. It fits steps 1 and 2 above, and its rule is the one to use: a kept mask pays when
+queries x (time saved for each) is more than building plus updating it. `@Packed`, `@BitSliced` and `@BitMask` wait for a measured use, as the other annotations. The mesher belongs in the Minecraft plugin.
 
 # Part 2: the owner's plans
 
@@ -260,6 +264,7 @@ Java reference layout
 
 Use X as the fastest changing coordinate, followed by Z and Y. All three local coordinates must be in 0–15. Validate at the boundary or prove the range before entering this code.
 
+```
 final class HiddenSection {
     private final long[] hidden = new long[64];
 
@@ -278,6 +283,7 @@ final class HiddenSection {
         else hidden[word] &= ~bit;
     }
 }
+```
 
 Decode with x = i & 15, z = (i >>> 4) & 15 and y = i >>> 8. For signed world X, x >> 4 gives the floor-divided section coordinate and x & 15 the local coordinate. At −1 the result is section −1, local 15. Java integer division by 16 would truncate toward zero.
 
@@ -525,3 +531,159 @@ Lower pure counts to bitwise filters and population counts. Lower highest-Y sear
 2. Repeat at 0%, 1%, 10%, 50% and 100% occupancy, including clustered terrain, negative coordinates, section edges and random movement. Test hot and cold caches, growing sparse maps, concurrent writes and multiple base coordinates.
 3. Compare hand-written Java, generated JVM code and generated Rust with identical traces. Include packing and unpacking, dirty-mask maintenance, snapshot copying and real output consumption. Test every target CPU family.
 4. Enable a default only after exact differential checks and a repeatable end-to-end improvement within the memory budget. Keep density-dependent palette or sparse conversions opt-in at rebuild boundaries. Avoid a per-access runtime selector.
+
+## Plan 5: bit-parallel optimization for RJC and Minecraft
+
+Bit-parallel optimization for RJC and Minecraft
+
+Research notes and proposed experiments · December 2026
+
+Start with a maintained occupancy mask for one 16 × 16 × 16 section. A single 512-byte mask can answer which blocks are opaque, which rows are empty and which full cubes border air. Measure how often those answers get reused before the next edit. That determines whether keeping the mask pays for itself.
+
+The timings below come from project authors. No RJC or Minecraft benchmarks were run for this document. The annotations and compiler behavior are proposals.
+
+1. When bits help
+
+A CPU already adds binary numbers in hardware. For one integer addition, keep a + b. A loop that uses XOR for the sum and shifts the carry repeatedly adds dependencies. The same XOR and AND become useful when each bit belongs to a different calculation.
+
+|Workload                               |Representation to try                                             |Main cost to measure            |
+|---------------------------------------|------------------------------------------------------------------|--------------------------------|
+|One ordinary number                    |Native integer arithmetic                                         |Dependencies between operations |
+|Many independent numeric values        |Contiguous arrays and SIMD                                        |Memory bandwidth and conversion |
+|Many yes/no decisions                  |One bit per item in a mask                                        |Keeping masks current           |
+|Small bounded values                   |Packed fields in a word, also called SWAR or broadword programming|Preventing carry between fields |
+|Repeated comparisons across many values|Bit slicing, one mask per bit position                            |Updating several masks per write|
+|Mostly empty regions                   |Hierarchical bitmaps with one summary bit per nonempty word       |Maintaining the summaries       |
+|Sequential storage or transfer         |Block compression with bit packing                                |Encode, decode and random access|
+
+A 64-bit word holds 64 flags or 16 four-bit fields. A 256-bit vector holds 256 flags or 64 four-bit fields. Those are capacities. Actual instruction counts depend on the operation, CPU and available vector instructions.
+
+2. Projects worth reading
+
+Binary greedy meshing in C++ and Rust
+
+The C++ implementation builds opaque occupancy masks, culls 64 potential faces together and merges compatible faces into larger quads. The Rust implementation adds transparent block support and exposes a path that accepts precomputed masks.
+
+|Author-reported case                       |Approximate time per chunk|
+|-------------------------------------------|-------------------------:|
+|Rust author’s comparison with block-mesh-rs|3,000 µs                  |
+|Rust mesh                                  |700 µs                    |
+|Rust fast_mesh with masks supplied         |100 µs                    |
+|C++ screenshot scene, single thread        |74 µs                     |
+
+The Rust benchmark used a Ryzen 5 5500 and 62³ interior voxels padded to 64³. The C++ example used a Ryzen 3800X. Geometry changes the result. The roughly 7× gap between the two Rust paths excludes the ongoing cost of maintaining masks on the fast path. The roughly 30× comparison uses a different baseline. Neither ratio predicts frame rate.
+
+Packed voxel lighting
+
+0 FPS — Voxel Lighting shows how to compare packed four-bit channels, select their component-wise maximum and decrement each channel with a floor of zero. The article packs lighting coefficients for a voxel. RJC could also test packing the same channel across adjacent voxels.
+
+A plain subtraction can borrow from the next field. For example, decrementing the two nibbles of 0x10 independently with saturation should yield 0x00. Subtracting 0x11 with eight-bit wraparound yields 0xFF. The article isolates alternating fields and uses guard bits to contain the borrow. Compare this approach with SIMD over unpacked bytes, including the cost of converting layouts.
+
+Bit-sliced queries in Java
+
+BitSliceIndex contains experiments with bitmap comparisons, thresholds and top-k queries. For a four-bit unsigned value, store bit 0 of 64 items in one long, bit 1 in another and so on. Here are two exact queries over the same four planes.
+
+long atLeastEight = active & bit3;
+long atLeastSix = active & (bit3 | (bit2 & bit1));
+
+Values 6 and 7 have both middle bits set. Values 8 through 15 have the top bit set. The active mask excludes unused slots. This works for the specified unsigned range. A wider value needs additional high planes. Use a genuinely bounded field such as a light level. Converting arbitrary modded health values to four bits would lose information.
+
+Two simulations using wide integers
+
+NetGOL stores 64 × 64 regions in bitsets and uses shifted neighbors and half-adders. lifegen explores computing a generation of Conway’s Game of Life with wide integer operations.
+
+long low = a ^ b;
+long high = a & b;
+
+At each position, the count of two Boolean inputs is the low bit plus twice the high bit. Keep both planes aligned so a carry never enters the neighboring cell. Combine more inputs in stages to count neighbors. For Minecraft, start with detecting blocks adjacent to a change. Preserve ordered callbacks, randomness and scheduled ticks when processing the resulting candidates.
+
+Fast integer compression
+
+FastPFOR combines integer compression with vectorized decoding. The project reports at least four billion integers decoded per second on many x64 systems. That measures decode throughput. A client also pays for locating blocks, allocating output and consuming it.
+
+Eight values in the range 0–7 need 24 payload bits instead of 256 bits in eight 32-bit integers. That saves 90.625% before headers and alignment. For an existing packed palette, compare against its actual width. The savings relative to an already packed three-bit stream could be zero.
+
+3. First implementation for Minecraft
+
+Section occupancy and face culling
+
+Use one bit per full opaque cube. Group four 16-block X rows into each Java long. For a section with 4,096 cells, this takes 64 longs. Keep material IDs separately. With bit positions increasing along X, the following computes faces toward positive X for the simple solid-versus-air case.
+
+// eastBoundary has one bit at position 15 of each row.
+// Each bit comes from x=0 of the adjacent section.
+long rowEnds = 0x8000800080008000L;
+long east = ((solid >>> 1) & ~rowEnds) | (eastBoundary & rowEnds);
+long facesEast = solid & ~east;
+
+Without the row-end mask, the first block of the next row would hide a face in the preceding row. Test all six directions and invalidate both affected sections after border changes. If a neighbor is unavailable, follow the client’s existing policy and rebuild when it arrives.
+
+For partial shapes, glass, fluids and modded models, route uncertain pairs through the existing visibility rules. Merge faces only when material, orientation, texture mapping, lighting and ambient occlusion remain equivalent. Validate by expanding quads back into covered unit faces and comparing attributes with a reference mesher.
+
+A second-level 64-bit summary can flag which of the 64 occupancy words contain blocks. Update the summary when a word crosses between empty and nonempty. An empty local word can still matter when testing a neighboring solid face.
+
+Filtering 10,000 entities
+
+Four masks of 157 longs each use 5,024 payload bytes. A scalar word loop visits 157 groups. The last group has only 16 valid slots. Keep an active mask that clears deleted slots and padding.
+
+for (int w = 0; w < active.length; w++) {
+    long bits = active[w] & visible[w] & alive[w]
+              & inRange[w] & ~occluded[w];
+    while (bits != 0) {
+        int slot = (w << 6) + Long.numberOfTrailingZeros(bits);
+        emitCandidate(slot);
+        bits &= bits - 1;
+    }
+}
+
+The loop still emits every survivor. It helps most when many entities fail or multiple passes reuse the same masks. A camera movement can invalidate range and occlusion results even when every entity stands still. Benchmark those updates separately. Preserve the original draw order when required, especially for translucent objects.
+
+4. Compression and ZIP files
+
+Try reversible transformations on the original data before compression. A transformation can expose patterns while leaving the number of bits unchanged.
+
+|Transformation                          |Good candidate                           |Information needed to reverse it |
+|----------------------------------------|-----------------------------------------|---------------------------------|
+|Store a shared prefix once              |Similar IDs                              |Prefix, width and count          |
+|XOR each value with its predecessor     |Slowly changing snapshots                |First value and traversal order  |
+|Bitshuffle, grouping equal bit positions|Fixed-width records with stable high bits|Width, count and tail layout     |
+|Run-length encoding                     |Long uniform voxel rows                  |Run lengths and values           |
+|Frame of reference                      |Coordinates near a common origin         |Base, offset width and exceptions|
+
+For a first experiment, divide data into independently decodable blocks. Compare raw storage, ordinary compression, XOR followed by compression and bitshuffle followed by compression. Include mode tags, offsets and padding when choosing the smallest result. Verify byte-for-byte reconstruction, including incomplete final blocks.
+
+An existing ZIP may contain little exploitable redundancy. Test it separately from its extracted contents. Repacking extracted files may change the archive bytes. If exact ZIP recovery matters, compare the reconstructed archive directly with the original. A custom transform also needs a decoder before ordinary ZIP software can interpret the original data.
+
+5. Proposed RJC compiler support
+
+// Illustrative syntax only
+@Packed @Range(min = 0, max = 15) int lightLevel;
+@BitSliced @Range(min = 0, max = 15) int priority;
+@BitMask boolean visible;
+
+1. Prove the range and access rules. Trace initialization, writes, aliases and external access. Reject unproven strict layouts with a diagnostic identifying the write or call. Never silently truncate.
+2. Choose a layout at build time. Prefer masks for flags, planes for repeated threshold scans and ordinary arrays for frequent independent writes. Record the chosen layout and reason in the compiler report.
+3. Preserve Java behavior. Batch only pure predicates whose evaluation can move safely. Short-circuiting may guard an exception or a mod callback. Keep the original evaluation order when it matters.
+4. Control ownership. Two threads changing distinct bits of one word can lose updates. Partition work by whole words or use synchronized updates. Publish related masks as one consistent snapshot. Check slot generations before consuming deferred work.
+5. Cross the Java–Rust boundary in batches. Pass whole sections or groups of words. Include copying, pinning and synchronization in the measurement. Avoid native calls per block.
+6. Expose diagnostics. Report bytes per section, mask rebuilds, changed words, survivors, skipped groups and time spent maintaining each derived field.
+
+6. Benchmark plan and decision criteria
+
+|Priority|Experiment      |Compare                                           |Stress cases                                         |
+|--------|----------------|--------------------------------------------------|-----------------------------------------------------|
+|1       |Face culling    |Scalar, rebuilt masks, maintained masks           |Empty, solid, caves, checkerboard, border edits      |
+|2       |Entity filtering|Scalar arrays, SIMD, masks, bit planes            |1%, 50%, 99% survivors and moving camera             |
+|3       |Lighting        |Scalar bytes, SIMD bytes, packed fields           |Zero, maximum, mixed lanes, cross-section propagation|
+|4       |Sparse traversal|Flat masks and summary masks                      |Sparse and dense sections, repeated edits            |
+|5       |Compression     |Existing format, packed blocks, transformed blocks|Real chunk data, random bytes and ZIP archives       |
+
+Find the break-even point. Over the same interval, let B be initial mask construction time, U total update time, S scalar time per query and M masked time per query. Maintaining the mask wins when queries × (S − M) > B + U. If S is no greater than M, reuse alone cannot repay construction.
+
+For example, if building and updating costs 120 µs and each query saves 15 µs, eight queries break even and the ninth produces a net saving. These numbers illustrate the calculation only.
+
+• Verify against a scalar reference first. Exhaust all 256 pairs of four-bit inputs and vary adjacent fields to catch cross-field interference. Test entity counts of 0, 1, 63, 64, 65 and 10,000.
+• Use identical recorded workloads for every variant. Warm up the JVM, run multiple fresh processes, consume outputs and record CPU, compiler flags, JVM version and enabled instruction sets.
+• Report median and p95 elapsed time, allocations, peak bytes, update cost and end-to-end frame time. Include both stationary scenes and rapid edits.
+• Adopt a transformation only after matching reference output and improving the target workload within the client’s memory and frame-time budgets.
+
+First deliverable for the RJC team: a Java reference mesher and a maintained-mask prototype for one section, driven by the same replay of edits and queries. Use the measured break-even point to decide whether the compiler should generalize the layout.

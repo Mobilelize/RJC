@@ -44,6 +44,9 @@ final class RustRegionSource {
 
     /** A Java array as a slice of the Rust type its elements carry: Java's byte[] holds the bits of u8. */
     static final String VIEW = RustSources.text("view");
+    /** The value of a caught exception. */
+    static final RustValue CAUGHT = new RustValue("RjcCaught", "<caught>", RustValue.Access.OWNED);
+    static final String TRY = "\n" + RustSources.text("try_catch");
 
     /** {@code [a, b]} of Rust values given by value: the varargs of a Rust library function. */
     static final String ARRAY_OF = "<array>";
@@ -154,9 +157,20 @@ final class RustRegionSource {
 
     /** The String that has no name, when the value is its text; else null. */
     static Expr unnamedText(Expr value) {
+        // A part of a new text, or a choice of one: a copy, made while the new text is still there.
+        if (viewsNewText(value) && !(value instanceof NativeIr.StaticCall own && own.target().equals("__rjc_rust_string_as_str"))) return copyText(value);
         return value instanceof NativeIr.StaticCall lent && lent.target().equals("__rjc_rust_string_as_str")
                 && !(lent.arguments().getFirst() instanceof NativeIr.Read) && lent.arguments().getFirst().type().equals(TEXT_RESULT)
                 ? lent.arguments().getFirst() : null;
+    }
+
+    /** Whether a text is, or may be a view of, a String that has no name. */
+    private static boolean viewsNewText(Expr value) {
+        if (!value.type().equals(NativeIr.Text.TYPE)) return false;
+        if (value instanceof NativeIr.Select choice) return viewsNewText(choice.onTrue()) || viewsNewText(choice.onFalse());
+        if (!(value instanceof NativeIr.StaticCall view)) return false;
+        return view.target().equals("__rjc_rust_string_as_str") ? view.arguments().getFirst().type().equals(TEXT_RESULT) && !(view.arguments().getFirst() instanceof NativeIr.Read)
+                : view.arguments().stream().anyMatch(RustRegionSource::viewsNewText);
     }
 
     /** The text of a String, as RustString.asStr. */
@@ -166,6 +180,15 @@ final class RustRegionSource {
 
     /** The owned String of a returned str, or null when the value is no str. */
     static Expr ownText(Expr value) {
+        return ownText(value, true);
+    }
+
+    /** An owned String with the same text; the one that a local holds stays there. */
+    static Expr copyText(Expr value) {
+        return ownText(value, false);
+    }
+
+    private static Expr ownText(Expr value, boolean move) {
         // A RustString that a lambda yields is an owned String already.
         if (value.type().equals(TEXT_RESULT)) return value;
         if (!value.type().equals(NativeIr.Text.TYPE)) return null;
@@ -173,9 +196,12 @@ final class RustRegionSource {
         if (value instanceof NativeIr.StaticCall lent && lent.target().equals("__rjc_rust_string_as_str")
                 && lent.arguments().getFirst() instanceof Expr text && text.type().equals(TEXT_RESULT)) {
             if (!(text instanceof NativeIr.Read)) return text;
-            if (text instanceof NativeIr.Read read && read.place().projections().isEmpty() && !member(read.place().base())) {
+            if (move && text instanceof NativeIr.Read read && read.place().projections().isEmpty() && !member(read.place().base())) {
                 return new NativeIr.StaticCall("core::convert::identity", new Signature(TEXT_RESULT, List.of(TEXT_RESULT)), List.of(text), false, NativeIr.StaticCall.Moves.ALL);
             }
+        }
+        if (value instanceof NativeIr.Select choice && viewsNewText(choice)) {
+            return new NativeIr.Select(choice.condition(), ownText(choice.onTrue(), move), ownText(choice.onFalse(), move));
         }
         return new NativeIr.StaticCall("String::from", new Signature(TEXT_RESULT, List.of(NativeIr.Text.TYPE)), List.of(value));
     }
@@ -690,7 +716,17 @@ final class RustRegionSource {
      * order, so that an argument which uses the same value does not overlap the borrow. Java
      * evaluates the receiver reference first, which has no effect, and then the arguments in order.
      */
+    /** Whether the value reads the local. */
+    static boolean reads(Expr value, Local local) {
+        return Pattern.compile("\\b" + Pattern.quote(local.name()) + "\\b").matcher(expression(value, Set.of())).find();
+    }
+
     private static String call(StaticCall call, Set<String> checkedCalls) {
+        if (TextJoins.is(call.target())) {
+            // The parts are values and views: a new String without a name lives to the end of the statement.
+            return call.target() + "(" + call.arguments().stream().map(part -> part.type().equals(TEXT_RESULT) ? argument(false, part, checkedCalls) : expression(part, checkedCalls))
+                    .collect(Collectors.joining(", ")) + ")?";
+        }
         String suffix = call.fallible() || checkedCalls != null && checkedCalls.contains(call.target()) ? "?" : "";
         var arguments = call.arguments();
         String store = STORES.containsKey(call.target()) ? ", &mut __rjc_slot<" + STORES.get(call.target()) + ">" : "";
@@ -705,7 +741,10 @@ final class RustRegionSource {
             var given = new java.util.ArrayList<String>(List.of(lentArgument(call, 0, checkedCalls)));
             for (int index = 1; index < arguments.size(); index++) {
                 String value = reader(call.target(), index, arguments.get(index)) + lentArgument(call, index, checkedCalls);
-                if (!(arguments.get(index) instanceof Closure)) {
+                if (unnamedText(arguments.get(index)) instanceof Expr text) {
+                    values.append("let text").append(index).append(" = ").append(expression(text, checkedCalls)).append("; ");
+                    value = "text" + index + ".as_str()";
+                } else if (!(arguments.get(index) instanceof Closure)) {
                     values.append("let argument").append(index).append(" = ").append(value).append("; ");
                     value = "argument" + index;
                 }
@@ -737,6 +776,10 @@ final class RustRegionSource {
                 var array = new Local("array" + index, borrow.array().type());
                 block.append("let mut ").append(array.name()).append(" = ").append(expression(borrow.array(), checkedCalls)).append("; ");
                 passed.add(expression(new Borrow(new Read(array), borrow.type()), checkedCalls));
+            } else if (unnamedText(arguments.get(index)) instanceof Expr text) {
+                // The same for a new String that the function reads.
+                block.append("let text").append(index).append(" = ").append(expression(text, checkedCalls)).append("; ");
+                passed.add("text" + index + ".as_str()");
             } else {
                 block.append("let argument").append(index).append(" = ").append(arguments.get(index).type() instanceof RustValue value && value.owned()
                         ? lentArgument(call, index, checkedCalls) : expression(arguments.get(index), checkedCalls)).append("; ");
@@ -979,7 +1022,7 @@ final class RustRegionSource {
      * is the same array, and a copy would lose what it wrote.
      */
     private static String flow(String declaration, ScalarFlow.Graph graph, List<Local> own, Set<String> checkedCalls, boolean checked) {
-        var assigned = graph.assigned();
+        var assigned = new Assigned(graph.assigned(), ScalarFlow.tries(graph.body(), false), ScalarFlow.tries(graph.body(), true));
         var code = new StringBuilder(declaration).append(" {\n");
         for (var parameter : own) {
             // A field of a native object is a place behind `this`, not a value the function owns.
@@ -989,7 +1032,7 @@ final class RustRegionSource {
             }
         }
         declare(code, graph.locals(), assigned, "    ");
-        statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked, assigned);
+        statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked, assigned, null);
         return stores(code.append("}\n").toString());
     }
 
@@ -1004,7 +1047,12 @@ final class RustRegionSource {
      */
     private static final Pattern ELEMENT = Pattern.compile("(std::(?:vec|collections::[a-z_]+)::[A-Z]\\w*<(?:'_, )?)(?:i8|i16|i32|i64)\\b");
 
-    private static void declare(StringBuilder code, List<Local> locals, Set<Local> assigned, String indent) {
+    /** The locals that a function assigns, and whether it has a try, and one with a last part. */
+    private record Assigned(Set<Local> locals, boolean tries, boolean lasts) {
+        boolean contains(Local local) { return locals.contains(local); }
+    }
+
+    private static void declare(StringBuilder code, List<Local> locals, Assigned assigned, String indent) {
         for (var local : locals) {
             code.append(indent).append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned() || local.type() instanceof OwnedArray
                             ? "let mut " : "let ").append(local.name())
@@ -1012,13 +1060,16 @@ final class RustRegionSource {
             // A type with a part rustc infers has no value to start with: rustc checks it is assigned before use.
             // An array and a row of one start without a value as well: javac and rustc both check that they are assigned before use.
             if (!(local.type() instanceof RustValue value && value.inferred()) && !(local.type() instanceof OwnedArray || local.type() instanceof Slice)) code.append(" = ").append(initial(local.type()));
+            // rustc does not see that the closure of a try has run, so an array that one may assign starts empty.
+            else if (assigned.tries() && local.type() instanceof OwnedArray array) code.append(array.fixed() ? " = std::array::from_fn(|_| " + initial(array.element()) + ")" : " = Vec::new()");
+            else if (assigned.tries() && local.type() instanceof Slice) code.append(" = &mut []");
             code.append(";\n");
         }
     }
 
     /** Java loops and exits keep their shape so that rustc and LLVM see ordinary structured loops. */
     private static void statements(StringBuilder code, List<ScalarFlow.Statement> statements, String indent,
-                                   Set<Integer> targets, Set<String> checkedCalls, boolean checked, Set<Local> assigned) {
+                                   Set<Integer> targets, Set<String> checkedCalls, boolean checked, Assigned assigned, Set<Integer> near) {
         String inner = indent + "    ";
         for (var statement : statements) {
             switch (statement) {
@@ -1033,10 +1084,10 @@ final class RustRegionSource {
                     boolean negate = branch.onTrue().isEmpty();
                     String condition = expression(branch.condition(), checkedCalls);
                     code.append(indent).append("if ").append(negate ? "!(" + condition + ")" : condition).append(" {\n");
-                    statements(code, negate ? branch.onFalse() : branch.onTrue(), inner, targets, checkedCalls, checked, assigned);
+                    statements(code, negate ? branch.onFalse() : branch.onTrue(), inner, targets, checkedCalls, checked, assigned, near);
                     if (!negate && !branch.onFalse().isEmpty()) {
                         code.append(indent).append("} else {\n");
-                        statements(code, branch.onFalse(), inner, targets, checkedCalls, checked, assigned);
+                        statements(code, branch.onFalse(), inner, targets, checkedCalls, checked, assigned, near);
                     }
                     code.append(indent).append("}\n");
                 }
@@ -1045,18 +1096,18 @@ final class RustRegionSource {
                     for (var one : choice.cases()) {
                         code.append(inner).append(one.values() == null ? "_ if " + expression(one.test(), checkedCalls)
                                 : one.values().stream().map(RustRegionSource::pattern).collect(Collectors.joining(" | "))).append(" => {\n");
-                        statements(code, one.body(), inner + "    ", targets, checkedCalls, checked, assigned);
+                        statements(code, one.body(), inner + "    ", targets, checkedCalls, checked, assigned, near);
                         code.append(inner).append("}\n");
                     }
                     code.append(inner).append("_ => {\n");
-                    statements(code, choice.otherwise(), inner + "    ", targets, checkedCalls, checked, assigned);
+                    statements(code, choice.otherwise(), inner + "    ", targets, checkedCalls, checked, assigned, near);
                     code.append(inner).append("}\n").append(indent).append("}\n");
                 }
                 case ScalarFlow.Loop loop -> {
                     // The Java line, for the optimization report (OptimizationRemarks): the loop ends at the first "}" of this indent.
                     if (loop.line() > 0) code.append(indent).append("// rjc-loop ").append(loop.line()).append('\n');
                     code.append(indent).append(label(loop.label(), targets)).append("loop {\n");
-                    statements(code, loop.body(), inner, targets, checkedCalls, checked, assigned);
+                    statements(code, loop.body(), inner, targets, checkedCalls, checked, assigned, near);
                     code.append(indent).append("}\n");
                 }
                 case ScalarFlow.Scope scope when scope.locals().size() == 1 && scope.body().size() == 1 && scope.body().getFirst() instanceof ScalarFlow.Store store
@@ -1066,20 +1117,80 @@ final class RustRegionSource {
                 case ScalarFlow.Scope scope -> {
                     code.append(indent).append(label(scope.label(), targets)).append("{\n");
                     declare(code, scope.locals(), assigned, inner);
-                    statements(code, scope.body(), inner, targets, checkedCalls, checked, assigned);
+                    statements(code, scope.body(), inner, targets, checkedCalls, checked, assigned, near);
                     code.append(indent).append("}\n");
                 }
+                case ScalarFlow.Break exit when near != null && !near.contains(exit.label()) -> code.append(indent).append("return Ok(RjcFlow::Break(").append(exit.label()).append("));\n");
                 case ScalarFlow.Break exit -> code.append(indent).append("break 'l").append(exit.label()).append(";\n");
                 case ScalarFlow.Throw thrown -> code.append(indent).append("return Err(__rjc_thrown(").append(thrown.kind().ordinal()).append(", ")
                         .append(thrown.message() == null ? "None" : thrown.message().stream()
                                 .map(part -> "&{ " + expression(part, checkedCalls) + " } as &dyn RjcSaid").collect(Collectors.joining(", ", "Some(&[", "])")))
                         .append("));\n");
+                case ScalarFlow.Rethrow again -> code.append(indent).append("return Err(").append(again.caught().name()).append(".again());\n");
+                case ScalarFlow.Try attempt -> attempt(code, attempt, indent, targets, checkedCalls, checked, assigned, near);
+                case ScalarFlow.Return ret when near != null -> code.append(indent).append("return Ok(RjcFlow::Return(").append(leaving(ret.value(), checkedCalls, assigned)).append("));\n");
                 case ScalarFlow.Return ret -> {
                     var result = expression(ret.value(), checkedCalls);
                     code.append(indent).append("return ").append(checked ? "Ok(" + result + ")" : result).append(";\n");
                 }
             }
         }
+    }
+
+    /**
+     * near: the labels of the closure that the statements are in, null for the function itself. A break to another label and a return
+     * leave a closure as a value.
+     */
+    private static void attempt(StringBuilder code, ScalarFlow.Try attempt, String indent, Set<Integer> targets, Set<String> checkedCalls, boolean checked,
+                                Assigned assigned, Set<Integer> near) {
+        String inner = indent + "    ";
+        var inside = attempt.inside();
+        var leaves = new java.util.TreeSet<Integer>();
+        boolean returns = ScalarFlow.exits(attempt.body(), inside, leaves);
+        boolean completes = ScalarFlow.completes(attempt.body());
+        code.append(indent).append("{\n").append(inner).append("let flow = __rjc_guard(|| -> Result<RjcFlow<").append(returns ? "_" : "()").append(">, JavaFault> {\n");
+        declare(code, attempt.locals(), assigned, inner + "    ");
+        statements(code, attempt.body(), inner + "    ", targets, checkedCalls, checked, assigned, inside);
+        if (completes) code.append(inner).append("    Ok(RjcFlow::Next)\n");
+        code.append(inner).append("});\n");
+        if (attempt.last() != null) {
+            code.append(inner).append("let flow = flow.map_err(RjcCaught::of);\n").append(inner).append("{\n");
+            statements(code, attempt.last(), inner + "    ", targets, checkedCalls, checked, assigned, near);
+            code.append(inner).append("}\n");
+            if (!ScalarFlow.completes(attempt.last())) {
+                code.append(indent).append("}\n");
+                return;
+            }
+        }
+        String arm = inner + "    ";
+        code.append(inner).append("match flow {\n").append(arm).append("Ok(RjcFlow::Next) => ").append(completes ? "{}" : "unreachable!()").append(",\n");
+        code.append(arm).append("Ok(RjcFlow::Return(").append(!returns ? "())) => unreachable!()" : near != null ? "value)) => return Ok(RjcFlow::Return(value))"
+                : checked ? "value)) => return Ok(value)" : "value)) => return value").append(",\n");
+        for (int label : leaves) {
+            code.append(arm).append("Ok(RjcFlow::Break(").append(label).append(")) => ").append(near != null && !near.contains(label) ? "return Ok(RjcFlow::Break(" + label + "))" : "break 'l" + label)
+                    .append(",\n");
+        }
+        code.append(arm).append("Ok(RjcFlow::Break(_)) => unreachable!(),\n");
+        for (var one : attempt.catches()) {
+            code.append(arm).append("Err(fault) if __rjc_fault_class(&fault) & ").append(one.classes()).append(" != 0 => {\n").append(arm).append("    let mut ").append(one.caught().name())
+                    .append(" = RjcCaught::of(fault);\n");
+            statements(code, one.body(), arm + "    ", targets, checkedCalls, checked, assigned, near);
+            code.append(arm).append("}\n");
+        }
+        code.append(arm).append("Err(fault) => return Err(").append(attempt.last() != null ? "fault.again()" : "fault").append("),\n");
+        code.append(inner).append("}\n").append(indent).append("}\n");
+    }
+
+    /**
+     * The value of a return in the closure of a try. A text or an array that a local holds is taken out of it, as the closure may not keep the
+     * local; where the function has a last part, which may still read the local, it is copied.
+     */
+    private static String leaving(Expr value, Set<String> checkedCalls, Assigned assigned) {
+        var held = value instanceof StaticCall same && same.target().equals("core::convert::identity") && same.arguments().size() == 1 ? same.arguments().getFirst() : value;
+        boolean text = held.type().equals(TEXT_RESULT);
+        if (!(held instanceof Read) || !text && !(held.type() instanceof OwnedArray array && !array.fixed() && array.element() instanceof Primitive)) return expression(value, checkedCalls);
+        String local = expression(held, checkedCalls).replaceFirst("^&mut ", "");
+        return !assigned.lasts() ? "core::mem::take(&mut " + local + ")" : text ? "String::from(" + local + ".as_str())" : "__rjc_clone_array(&" + local + ")?";
     }
 
     private static String pattern(Expr value) {

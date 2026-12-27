@@ -946,6 +946,11 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   with rustc and `-D warnings` before it writes the table.
 - After a change of a public member in `dev.rjc.runtime`: `./gradlew :compiler:rjcRuntimeApi`. It records the member in
   `definitions/runtime-api.txt`; `RuntimeVersion` says when ABI and OLDEST go up (D-2026-12-26-10).
+- `python tools/background_gate.py` runs `rjcVerifyLocal` on a copy of the project (`build/background/project`), so that work on the files goes
+  on meanwhile. All the same tests run. `status` says whether the files changed since. Run the tests of what was changed directly
+  (`--tests`), the whole gate this way, and read its result after the next part.
+- On GitHub the built libraries, Gradle's JARs and the crates of the example are kept between runs. Each is made or downloaded again when what
+  it was made from changes.
 - `rjcVerifyLocal` takes about 3 minutes. `-PrjcTestThreads=<n>` sets how many tests run side by
   side (default: half the processors, at most 6); `-PrjcLibraryCache=off` compiles every
   library and the code for the guarantee check again. Cache files unused for a week are deleted.

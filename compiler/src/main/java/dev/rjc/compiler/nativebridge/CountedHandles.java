@@ -121,6 +121,18 @@ final class CountedHandles {
         this.tracked = tracked;
     }
 
+    /** Whether a method has a try. */
+    static boolean tries(MethodTree method) {
+        boolean[] found = {false};
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitTry(com.sun.source.tree.TryTree attempt, Void ignored) {
+                found[0] = true;
+                return null;
+            }
+        }.scan(method, null);
+        return found[0];
+    }
+
     /** Whether a source may use the handles, the guards or the writers at all, by their packages and that of Box, which lends as they do. */
     static boolean uses(CharSequence source) {
         String text = source.toString();

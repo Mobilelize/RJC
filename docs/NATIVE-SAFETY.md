@@ -70,7 +70,9 @@ renderer has exhaustive switches over sealed operations and types.
 | IR statement | Scope | A uniquely labeled block that a break leaves early, declaring the locals of its Java block; Java continue targets the scope around a loop body |
 | IR statement | Break | Names an enclosing loop or scope |
 | IR statement | Return | The value matches the declared function result and uses the region's checked return when required |
-| IR statement | Throw | Ends the method, and those that called it, with a fault that the boundary turns into this exception; the parts of its message are texts, integers, chars and booleans, evaluated in order |
+| IR statement | Throw | Ends the method, and those that called it, with a fault that the boundary turns into this exception; the parts of its message are texts, numbers as texts, chars and booleans, evaluated in order |
+| IR statement | Try | Runs the body, then the first catch whose classes hold the fault, or the last part whatever happened; a return, a break or another fault of the body goes on after that |
+| IR statement | Rethrow | Ends the method, as a throw does, with the fault that the local holds and its message |
 | IR initialization | Zeroed | Default initialization is allowed for primitive elements |
 | IR initialization | FullFill | The frontend proves all indices are written and the IR checks the target place and element type |
 

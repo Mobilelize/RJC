@@ -126,9 +126,9 @@ final class JniBoundary {
         var bindings = translation.bindings();
         String packageName = translation.packageName();
         var callers = bindings.stream().filter(RustKernelEmitter.Binding::callsJava).map(RustKernelEmitter.Binding::name).collect(Collectors.toSet());
-        var code = new StringBuilder("\n" + RustSources.text("jni_env"));
+        var code = new StringBuilder("\n" + RustSources.text("jni_env")).append(RustSources.style(translation.rust()));
         if (exports.stream().anyMatch(Export::checked)) {
-            code.append("\n" + RustSources.thrownClasses() + RustSources.text("jni_result"));
+            code.append(RustSources.faultText(translation.rust() + code)).append("\n" + RustSources.thrownClasses() + RustSources.text("jni_result"));
         }
         if (exports.stream().anyMatch(Export::hasSlices)) {
             code.append("\n" + RustSources.text("jni_pin"));
