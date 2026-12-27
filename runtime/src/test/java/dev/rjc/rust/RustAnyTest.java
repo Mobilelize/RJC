@@ -197,7 +197,12 @@ class RustAnyTest {
                 RustAnyTest.class.getResourceAsStream("rust-any.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 String[] fields = line.split("\t", -1);
-                String found = run(fields[0] + "|" + fields[1]);
+                String found;
+                try {
+                    found = run(fields[0] + "|" + fields[1]);
+                } catch (RuntimeException | Error thrown) {
+                    found = "throws " + thrown + " at " + thrown.getStackTrace()[0];
+                }
                 if (!found.equals(fields[2])) wrong.append(fields[0] + " " + fields[1] + ": Rust " + fields[2] + ", Java " + found + "\n");
                 seen.add(fields[0]);
                 cases++;

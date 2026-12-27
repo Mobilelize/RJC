@@ -89,7 +89,8 @@ class Table:
     def __init__(self, test, vectors, cases, description, rust_prelude="", java_helpers="", parts=4, system=""):
         self.test, self.vectors, self.cases = test, vectors, list(cases)
         self.description, self.rust_prelude, self.java_helpers, self.parts = description, rust_prelude, java_helpers, parts
-        # A case whose label starts with this system's name is compared there alone; the vectors must be made there too.
+        # A case whose label starts with "Windows" or "Unix" is compared there alone, if this is set. The others give what Rust gives
+        # on the system where the expected values were made, so that the tests of another system need values of its own.
         self.system = system
         seen = set()
         for case in self.cases:
@@ -102,7 +103,7 @@ class Table:
 
     def left_out(self, case):
         """Whether the case is of another system than this one, where its Rust may not even compile."""
-        return bool(self.system) and case.label.startswith(self.system) and platform.system() != self.system
+        return bool(self.system) and case.label.startswith("Unix" if platform.system() == "Windows" else "Windows")
 
     def rust_programs(self):
         """The program in parts, each its own crate; the joined output lists every case once."""
@@ -115,7 +116,7 @@ class Table:
             for case in self.cases[start::parts]:
                 if self.left_out(case):
                     # The test passes over this line here too.
-                    code += f"    println!(\"{case.item}\\t{case.label}\\tonly on {self.system}\");\n"
+                    code += f"    println!(\"{case.item}\\t{case.label}\\tonly on {case.label.split()[0]}\");\n"
                     continue
                 code += (f"    {{\n        let out = catch_unwind(AssertUnwindSafe(|| {{ {case.rust} }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
                          f"        println!(\"{case.item}\\t{case.label}\\t{{}}\", out);\n    }}\n")
@@ -125,7 +126,7 @@ class Table:
     def test_class(self):
         name = self.test.stem
         arms = "".join(f'            case "{case.item}|{case.label}" -> guard(() -> {{ {case.java} }});\n' for case in self.cases)
-        skip = "" if not self.system else f"""                if (fields[1].startsWith("{self.system}") && !System.getProperty("os.name").startsWith("{self.system}")) {{
+        skip = "" if not self.system else f"""                if (fields[1].startsWith(System.getProperty("os.name").startsWith("Windows") ? "Unix" : "Windows")) {{
                     seen.add(fields[0]);
                     cases++;
                     continue;
@@ -161,7 +162,12 @@ class {name} {{
                 {name}.class.getResourceAsStream("{self.vectors.name}"), StandardCharsets.UTF_8))) {{
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
                 String[] fields = line.split("\\t", -1);
-{skip}                String found = run(fields[0] + "|" + fields[1]);
+{skip}                String found;
+                try {{
+                    found = run(fields[0] + "|" + fields[1]);
+                }} catch (RuntimeException | Error thrown) {{
+                    found = "throws " + thrown + " at " + thrown.getStackTrace()[0];
+                }}
                 if (!found.equals(fields[2])) wrong.append(fields[0] + " " + fields[1] + ": Rust " + fields[2] + ", Java " + found + "\\n");
                 seen.add(fields[0]);
                 cases++;

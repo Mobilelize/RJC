@@ -353,8 +353,11 @@ equivalent enough to support performance claims.
 - **Second run:** 911 tests on each machine, 1 failed (`RustSocketTest`), 1 skipped (kept libraries, a mechanism of Windows only). Linux ARM64 10 minutes, Linux x86-64 12, macOS 16. The Mac ran the
   compiler's tests one after another, because it has 3 processors and the default is half of them; the workflow asks for 3 threads now, and each finished test class prints a line. Two causes: macOS words an
   unknown host differently (corrected), and the peer of a finished connection.
-- **Limits:** Rust's `TcpStream::peer_addr` fails on Linux and macOS when both ends have finished; Java keeps the address and RJC's class returns it. Off Windows most cases of std::fs (439 of 453), std::path (879 of 898) and all 96 of std::process are passed over, because
-  they are marked Windows-only. These parts are therefore hardly tested on Linux and macOS. No Intel Mac and no Windows ARM64.
+- **Limits:** Rust's `TcpStream::peer_addr` fails on Linux and macOS when both ends have finished; Java keeps the address and RJC's class returns it. Java does not tell a child's end by a signal from a code of 128 and more. No Intel Mac and no Windows ARM64.
+- **Third run:** Linux ARM64 and x86-64: 911 tests, none failed, 1 skipped, 9 and 12 minutes. macOS got no machine again.
+- **Cases for every system:** 1,590 of the 2,494 cases of std::fs, path, process, env, time, net and io streams were marked Windows-only and passed over elsewhere. 151 are now; the others run
+  everywhere, against the answers of the Rust of that machine. std::process has 67 new cases for Unix, with sh and grep as children. The results on Windows are the same as before. Not run on Linux
+  or macOS yet, where they may show errors in branches of the runtime that no test has reached.
 
 ### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs
 

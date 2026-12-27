@@ -4677,7 +4677,7 @@ def run_rust(rustc, directory, name, text):
         raise ValueError(f"rustc rejected the {name} program:\n{build.stderr[-4000:]}")
     # A Rust program writes UTF-8 whatever the console's code page: decoded as the code page, a
     # non-ASCII test text became other characters on both sides and the cases still agreed.
-    run = subprocess.run([str(program)], capture_output=True, encoding="utf-8", check=False)
+    run = subprocess.run([str(program)], capture_output=True, encoding="utf-8", check=False, timeout=300)
     if run.returncode:
         raise ValueError(f"the {name} program failed:\n{run.stderr[-4000:]}")
     output = run.stdout.replace("\r\n", "\n")

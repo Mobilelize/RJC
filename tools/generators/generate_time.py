@@ -379,7 +379,7 @@ def cases():
     def add(item, label, rust, java):
         found.append(Case(item, label, rust, java))
 
-    for group, values in (("", SPANS), ("Windows ", FINE), ("Windows ", WIDE)):
+    for group, values in (("", SPANS), ("fine ", FINE), ("wide ", WIDE)):
         for secs, nanos in values:
             rust, java = spans(secs, nanos)
             label = f"{group}{secs} {nanos}"
@@ -395,7 +395,7 @@ def cases():
         label = f"SystemTime {left[0]} {left[1]} {right[0]} {right[1]}"
         add("core::cmp::Ord::cmp", label, f"let a = UNIX_EPOCH + {rust_a}; let b = UNIX_EPOCH - {rust_b}; let c = UNIX_EPOCH + {rust_b}; format!(\"{{:?}} {{:?}} {{:?}} {{}}\", a.cmp(&b), a.cmp(&c), b.cmp(&a), a == c)",
             f"var a = SystemTime.UNIX_EPOCH.add({java_a}); var b = SystemTime.UNIX_EPOCH.sub({java_b}); var c = SystemTime.UNIX_EPOCH.add({java_b}); return a.cmp(b) + \" \" + a.cmp(c) + \" \" + b.cmp(a) + \" \" + a.eq(c);")
-    add("impl core::fmt::Debug for std::time::SystemTime", "Windows text", "format!(\"{:?} {:?}\", UNIX_EPOCH, UNIX_EPOCH + Duration::new(5, 250))",
+    add("impl core::fmt::Debug for std::time::SystemTime", "text", "format!(\"{:?} {:?}\", UNIX_EPOCH, UNIX_EPOCH + Duration::new(5, 250))",
         "return SystemTime.UNIX_EPOCH + \" \" + SystemTime.UNIX_EPOCH.add(new Duration(5, 250));")
     add(f"{SYSTEM}::now", "is after 2020 and before 2200", "let s = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs(); (s > 1_577_000_000 && s < 7_258_000_000).to_string()",
         "long s = SystemTime.now().durationSince(SystemTime.UNIX_EPOCH).unwrap().asSecs(); return String.valueOf(s > 1_577_000_000L && s < 7_258_000_000L);")
@@ -406,19 +406,19 @@ def cases():
     show = 'format!("{} {}", d.as_secs(), d.subsec_nanos())'
     for secs, nanos in (*SPANS, *FINE, (10 ** 12, 999_999_999)):
         rust, java = spans(secs, nanos)
-        label = f"{'Windows ' if (secs, nanos) in FINE or (secs, nanos) == (0, 100) else ''}{secs} {nanos}"
+        label = f"{'fine ' if (secs, nanos) in FINE or (secs, nanos) == (0, 100) else ''}{secs} {nanos}"
         add(f"{INSTANT}::checked_add", label, f"let a = Instant::now(); some(a.checked_add({rust}), |b| {{ let d = b.duration_since(a); {show} + &format!(\" {{:?}} {{:?}} {{:?}}\", b.checked_sub({rust}) == Some(a), b.cmp(&a), a == b) }})",
             f"var a = Instant.now(); return some(a.checkedAdd({java}), b -> text(b.durationSince(a)) + \" \" + b.checkedSub({java}).unwrap().eq(a) + \" \" + b.cmp(a) + \" \" + a.eq(b));")
         add(f"{INSTANT}::checked_duration_since", label, f"let a = Instant::now(); let b = a + {rust}; some(a.checked_duration_since(b), |d| {show}) + \" \" + &some(b.checked_duration_since(a), |d| {show})",
             f"var a = Instant.now(); var b = a.add({java}); return some(a.checkedDurationSince(b), d -> text(d)) + \" \" + some(b.checkedDurationSince(a), d -> text(d));")
         add(f"{INSTANT}::saturating_duration_since", label, f"let a = Instant::now(); let b = a + {rust}; let d = a.saturating_duration_since(b); {show} + \" \" + &{{ let d = b - a; {show} }}",
             f"var a = Instant.now(); var b = a.add({java}); return text(a.saturatingDurationSince(b)) + \" \" + text(b.subInstant(a));")
-    for secs, label in ((2 ** 64 - 1, "the longest"), (2 ** 63 + 5, "Windows more than an i64")):
+    for secs, label in ((2 ** 64 - 1, "the longest"), (2 ** 63 + 5, "more than an i64")):
         rust, java = spans(secs, 0)
         add(f"{INSTANT}::checked_add", label, f"let a = Instant::now(); some(a.checked_add({rust}), |b| (b > a).to_string())",
             f"var a = Instant.now(); return some(a.checkedAdd({java}), b -> String.valueOf(b.compareTo(a) > 0));")
         add("core::ops::Add::add", f"{label} Instant", f"let _ = Instant::now() + {rust}; String::new()", f"Instant.now().add({java}); return \"\";")
-    for secs, label in ((2 ** 64 - 1, "the longest"), (10 ** 12, "Windows before the start")):
+    for secs, label in ((2 ** 64 - 1, "the longest"), (10 ** 12, "before the start")):
         rust, java = spans(secs, 0)
         add(f"{INSTANT}::checked_sub", label, f"let a = Instant::now(); some(a.checked_sub({rust}), |b| (b < a).to_string())",
             f"var a = Instant.now(); return some(a.checkedSub({java}), b -> String.valueOf(b.compareTo(a) < 0));")

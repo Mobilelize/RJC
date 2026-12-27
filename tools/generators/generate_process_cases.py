@@ -1,8 +1,10 @@
 """The test cases of std::process. tools/generators/generate_process.py uses them.
 
-The children are programs that every Windows has: the command prompt, whose echo prints the command line as it came, so that the
+On Unix they are sh and grep. On Windows the children are programs that every Windows has: the command prompt, whose echo prints the command line as it came, so that the
 quotes of each argument are compared, and findstr and sort, which read. Files are in a directory of the case's own.
 """
+
+import re
 
 from generate_cases import Case
 from generate_path_cases import java_text, rust_text
@@ -21,6 +23,8 @@ fn e<T: std::fmt::Debug>(result: io::Result<T>) -> String {
 fn o<T>(result: io::Result<T>) -> String { e(result.map(|_| ())) }
 
 fn cmd(line: &[&str]) -> Command { let mut c = Command::new("cmd"); c.arg("/d").arg("/c").args(line); c }
+
+fn sh(line: &[&str]) -> Command { let mut c = Command::new("sh"); c.arg("-c").args(line); c }
 
 fn text(output: io::Result<Output>) -> String { e(output) }
 
@@ -47,6 +51,12 @@ HELPERS = r"""
 
     private static Command cmd(String... line) {
         var c = new Command("cmd").arg("/d").arg("/c");
+        for (String one : line) c.arg(one);
+        return c;
+    }
+
+    private static Command sh(String... line) {
+        var c = new Command("sh").arg("-c");
         for (String one : line) c.arg(one);
         return c;
     }
@@ -90,11 +100,27 @@ ARGUMENTS = ("plain", "", " ", "a b", "a\tb", "\"", "a\"b", "\"a\"", "\"a b\"", 
 BATCH = ("plain", "", "a b", "a\\", "a\"b", "%PATH%", "100%", "a&b", "a|b", "a>b", "^", "a\"&echo x", "(x)", "!x!", "a,b", "$#*+-./:?@_", "a b\\")
 
 
+# The cases that start no child, and those whose child has a twin among the programs of Unix.
+EVERYWHERE = ("in order", "and the rest", "its Debug text", "Debug", "and others", "of each", "of this program")
+TWINS = ("both streams", "reads nothing", "writes and reads", "ends its input", "after a write", "to a child that has ended", "line by line", "a file for the output, twice",
+         "a file for the input, from its middle", "one child reads another", "both streams in one file", "takes everything")
+
+
+def unix(code):
+    """The case with grep for findstr and sh for the command prompt."""
+    return re.sub(r'cmd\((&\[)?"(.*?)"', lambda found: f'sh({found.group(1) or ""}"{found.group(2).replace("& ", "; ")}"', code).replace('"findstr"', '"grep"')
+
+
 def cases():
     found = []
 
     def add(item, label, rust, java):
-        found.append(Case(item, f"Windows {label}", rust, java))
+        found.append(Case(item, label if label in EVERYWHERE else f"Windows {label}", rust, java))
+        if label in TWINS:
+            found.append(Case(item, f"Unix {label}", unix(rust), unix(java)))
+
+    def alone(item, label, rust, java):
+        found.append(Case(item, f"Unix {label}", rust, java))
 
     # ---- arguments, as the command prompt prints them
     for index, text in enumerate(ARGUMENTS):
@@ -174,6 +200,35 @@ def cases():
         'var p = at("all"); var f = File.create(p.asPath()).unwrap(); var g = f.tryClone().unwrap(); var c = cmd("echo out").stdout(Stdio.from(f)).stderr(Stdio.from(g)); c.status().unwrap(); close(c); var n = Fs.read(p.asPath()).unwrap().len(); gone(); return String.valueOf(n);')
     add("std::process::Stdio::null", "takes everything", 'cmd(&["echo lost& echo lost>&2& exit 4"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().unwrap().to_string()', 'return cmd("echo lost& echo lost>&2& exit 4").stdin(Stdio.null_()).stdout(Stdio.null_()).stderr(Stdio.null_()).status().unwrap().toString();')
     add("std::process::Stdio::piped", "Debug", 'format!("{:?} {:?}", Stdio::piped(), Stdio::inherit())', 'return Stdio.piped() + " " + Stdio.inherit();')
+
+    # ---- the programs of Unix. Java does not tell a child's end by a signal from a code of 128 and more (ExitStatus says so): no case has one.
+    for index, text in enumerate((*ARGUMENTS, "a\nb", "$HOME", "caf\u00e9")):
+        alone(C + "arg", f"{index}", f"text(sh(&[\"printf '[%s]' \\\"$@\\\"\", \"sh\", {rust_text(text)}, \"end\"]).output())", f"return text(sh(\"printf '[%s]' \\\"$@\\\"\", \"sh\", {java_text(text)}, \"end\").output());".replace("\n", "\\n"))
+    for label, text in (("an argument", "sh(&[\"a\\0b\"])"), ("a program", "Command::new(\"a\\0b\")"), ("a directory", "sh(&[\"pwd\"]).current_dir(\"a\\0b\")"), ("a name", "sh(&[\"pwd\"]).env(\"a\\0b\", \"c\")"), ("a value", "sh(&[\"pwd\"]).env(\"a\", \"c\\0\")")):
+        java = text.replace("sh(&[", "sh(").replace("])", ")").replace("Command::new(", "new Command(").replace("current_dir", "currentDir")
+        alone(C + "output", f"a NUL in {label}", f"text({text}.output())", f"return text({java}.output());")
+    for text in ("no-such-program", "", "a/", ".", "/", "no/such", "/bin/sh", "sh", "/etc/hosts", "/etc/hosts/x"):
+        alone(C + "new", text.replace("/", "_") or "nothing", f'match Command::new("{text}").arg("-c").arg("exit 3").output() {{ Ok(x) => x.status.to_string(), Err(x) => o::<()>(Err(x)) }}',
+            f'var r = new Command("{text}").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r);')
+    alone(C + "new", "found by the PATH of the child", 'let d = at(""); let a = o(Command::new("sh").arg("-c").arg("exit 0").env("PATH", &d).output()); gone(); a + &o(Command::new("sh").arg("-c").arg("exit 0").env("PATH", "/no such:/bin").output())',
+        'var d = at(""); var a = o(new Command("sh").arg("-c").arg("exit 0").env("PATH", d.asPath()).output()); gone(); return a + o(new Command("sh").arg("-c").arg("exit 0").env("PATH", "/no such:/bin").output());')
+    show = "echo \\\"$RJC_A,$RJC_B,$RJC_C,$rjc_b\\\""
+    alone(C + "env", "set, changed and removed", f'text(sh(&["{show}"]).env("RJC_A", "x y").env("rjc_b", "1").env("RJC_B", "2").env("RJC_C", "3").env_remove("RJC_C").output())',
+        f'return text(sh("{show}").env("RJC_A", "x y").env("rjc_b", "1").env("RJC_B", "2").env("RJC_C", "3").envRemove("RJC_C").output());')
+    alone(C + "env", "a child without a variable of this program", 'text(sh(&["echo ${HOME-none}"]).env_remove("HOME").output())', 'return text(sh("echo ${HOME-none}").envRemove("HOME").output());')
+    alone(C + "env_clear", "nothing but one", f'text(sh(&["{show}; echo ${{HOME-none}}"]).env("RJC_A", "1").env_clear().env("RJC_B", "2").output())', f'return text(sh("{show}; echo ${{HOME-none}}").env("RJC_A", "1").envClear().env("RJC_B", "2").output());')
+    alone(C + "envs", "pairs", f'let v = vec![("RJC_A", "1"), ("RJC_B", "2")]; text(sh(&["{show}"]).envs(v).output())',
+        f'return text(sh("{show}").envs(Str.split("RJC_A=1,RJC_B=2", ",").map(pair -> new Tuple2<>(pair.substring(0, 5), pair.substring(6)))).output());')
+    alone(C + "current_dir", "another", 'text(sh(&["pwd"]).current_dir("/usr").output()) + &o(sh(&["pwd"]).current_dir("/no such").output()) + &o(sh(&["pwd"]).current_dir("").output()) + &o(sh(&["pwd"]).current_dir("/etc/hosts").output())',
+        'return text(sh("pwd").currentDir("/usr").output()) + o(sh("pwd").currentDir("/no such").output()) + o(sh("pwd").currentDir("").output()) + o(sh("pwd").currentDir("/etc/hosts").output());')
+    for code in ("0", "1", "3", "127", "255"):
+        alone(C + "status", f"code {code}", f'let s = sh(&["exit {code}"]).status().unwrap(); format!("{{s}} {{:?}} {{}} {{}}", s.code(), s.success(), s == ExitStatus::default())',
+            f'var s = sh("exit {code}").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_());')
+    alone(C + "output", "no text", 'text(sh(&["printf \'A\\\\310\\\\n\'"]).output())', 'return text(sh("printf \'A\\\\310\\\\n\'").output());')
+    much = "i=0; while [ $i -lt 3000 ]; do echo 0123456789012345678901234567890123456789; echo 01234567890123456789 >&2; i=$((i+1)); done"
+    alone(C + "output", "much of both", f'let x = sh(&["{much}"]).output().unwrap(); format!("{{}} {{}}", x.stdout.len(), x.stderr.len())', f'var x = sh("{much}").output().unwrap(); return x.intoStdout().len() + " " + x.intoStderr().len();')
+    alone(P + "try_wait", "then kill", f'let mut c = {unix(piped)}.spawn().unwrap(); let a = e(c.try_wait().map(|s| s.map(|s| s.code()))); let k = e(c.kill()); let s = c.wait().unwrap(); format!("{{a}} {{k}} {{}} {{}} {{}}", s.success(), e(c.kill()), c.try_wait().unwrap().is_some())',
+        f'var c = {unix(jpiped)}.spawn().unwrap(); var a = e(c.tryWait().map(s -> s.map(ExitStatus::code))); var k = e(c.kill()); var s = c.wait_().unwrap(); var out = a + " " + k + " " + s.success() + " " + e(c.kill()) + " " + c.tryWait().unwrap().isSome(); close(c); return out;')
 
     # ---- codes
     add("std::process::ExitCode::SUCCESS", "and others", 'format!("{:?} {:?} {:?} {}", ExitCode::SUCCESS, ExitCode::FAILURE, ExitCode::from(200), ExitCode::default() == ExitCode::SUCCESS)', 'return ExitCode.SUCCESS + " " + ExitCode.FAILURE + " " + ExitCode.from((byte) 200) + " " + ExitCode.default_().eq(ExitCode.SUCCESS);')

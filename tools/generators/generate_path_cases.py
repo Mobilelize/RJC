@@ -1,7 +1,7 @@
 """The test cases of std::path and of the names of std::ffi. tools/generators/generate_path.py uses them.
 
 Many of the paths are those of Rust's own tests (library/std/tests/path.rs). The rules of Windows and of Unix differ, so the
-cases that read a path hold for Windows alone; runtime's PathPartsTest has the results that Rust's tests expect on Unix.
+expected values are those of the system they were made on; runtime's PathPartsTest has the results that Rust's tests expect on Unix.
 """
 
 from generate_cases import Case
@@ -92,6 +92,10 @@ fn walk(path: &str) -> String {
 
 fn kept(path: PathBuf) -> String {
     format!("{} {}", path.display(), path.capacity())
+}
+
+fn seen(path: PathBuf) -> String {
+    path.display().to_string().replace(&std::env::current_dir().unwrap().display().to_string(), "<here>")
 }
 
 fn under(text: &str) -> String {
@@ -191,7 +195,7 @@ def cases():
         found.append(Case(item if "::" in item else f"{PATH}::{item}", label, rust, java))
 
     for index, text in enumerate(PATHS):
-        r, j, label = rust_text(text), java_text(text), f"Windows {index}"
+        r, j, label = rust_text(text), java_text(text), f"{index}"
         add("components", label, f"walk({r})", f"return walk({j});")
         add("iter", label, f"format!(\"{{}} {{}}\", Path::new({r}).iter().map(|p| format!(\"[{{}}]\", p.display())).collect::<String>(), o(Path::new({r}).iter().next_back()))",
             f"return list(new Path({j}).iter()) + \" \" + o(new Path({j}).iter().nextBack());")
@@ -203,7 +207,7 @@ def cases():
             f"var p = new Path({j}); return o(p.fileName()) + \" \" + o(p.fileStem()) + \" \" + o(p.filePrefix()) + \" \" + o(p.extension());")
         add(f"{BUF}::pop", label, f"let mut p = PathBuf::from({r}); format!(\"{{}} {{}}\", p.pop(), kept(p))", f"var p = PathBuf.from({j}); return p.pop() + \" \" + kept(p);")
     for index, (left, right) in enumerate(PAIRS):
-        a, b, ja, jb, label = rust_text(left), rust_text(right), java_text(left), java_text(right), f"Windows {index}"
+        a, b, ja, jb, label = rust_text(left), rust_text(right), java_text(left), java_text(right), f"{index}"
         add("join", label, f"kept(Path::new({a}).join({b}))", f"return kept(new Path({ja}).join({jb}));")
         add("strip_prefix", label, f"let p = Path::new({a}); format!(\"{{}} {{}} {{}}\", p.strip_prefix({b}).map_or_else(|e| e.to_string(), |p| format!(\"[{{}}]\", p.display())), p.starts_with({b}), p.ends_with({b}))",
             f"var p = new Path({ja}); var s = p.stripPrefix({jb}); return (s.isOk() ? \"[\" + s.unwrap() + \"]\" : s.unwrapErr()) + \" \" + p.startsWith({jb}) + \" \" + p.endsWith({jb});")
@@ -211,22 +215,22 @@ def cases():
             f"Path p = new Path({ja}), q = new Path({jb}); if (p.eq(q) && p.hashCode() != q.hashCode()) return \"hash\"; return p.cmp(q) + \" \" + q.cmp(p) + \" \" + p.eq(q) + \" \" + p.components().compared(q.components());")
     for index, (text, name) in enumerate(NAMES):
         r, n, j, m = rust_text(text), rust_text(name), java_text(text), java_text(name)
-        add("with_file_name", f"Windows {index}", f"kept(Path::new({r}).with_file_name({n}))", f"return kept(new Path({j}).withFileName({m}));")
-        add(f"{BUF}::set_file_name", f"Windows {index}", f"let mut p = PathBuf::from({r}); p.set_file_name({n}); kept(p)", f"var p = PathBuf.from({j}); p.setFileName({m}); return kept(p);")
+        add("with_file_name", f"{index}", f"kept(Path::new({r}).with_file_name({n}))", f"return kept(new Path({j}).withFileName({m}));")
+        add(f"{BUF}::set_file_name", f"{index}", f"let mut p = PathBuf::from({r}); p.set_file_name({n}); kept(p)", f"var p = PathBuf.from({j}); p.setFileName({m}); return kept(p);")
     for index, (text, name) in enumerate(EXTENSIONS):
         r, n, j, m = rust_text(text), rust_text(name), java_text(text), java_text(name)
-        add("with_extension", f"Windows {index}", f"kept(Path::new({r}).with_extension({n}))", f"return kept(new Path({j}).withExtension({m}));")
-        add("with_added_extension", f"Windows {index}", f"kept(Path::new({r}).with_added_extension({n}))", f"return kept(new Path({j}).withAddedExtension({m}));")
-        add(f"{BUF}::set_extension", f"Windows {index}", f"let mut p = PathBuf::from({r}); format!(\"{{}} {{}}\", p.set_extension({n}), kept(p))", f"var p = PathBuf.from({j}); return p.setExtension({m}) + \" \" + kept(p);")
-        add(f"{BUF}::add_extension", f"Windows {index}", f"let mut p = PathBuf::from({r}); format!(\"{{}} {{}}\", p.add_extension({n}), kept(p))", f"var p = PathBuf.from({j}); return p.addExtension({m}) + \" \" + kept(p);")
+        add("with_extension", f"{index}", f"kept(Path::new({r}).with_extension({n}))", f"return kept(new Path({j}).withExtension({m}));")
+        add("with_added_extension", f"{index}", f"kept(Path::new({r}).with_added_extension({n}))", f"return kept(new Path({j}).withAddedExtension({m}));")
+        add(f"{BUF}::set_extension", f"{index}", f"let mut p = PathBuf::from({r}); format!(\"{{}} {{}}\", p.set_extension({n}), kept(p))", f"var p = PathBuf.from({j}); return p.setExtension({m}) + \" \" + kept(p);")
+        add(f"{BUF}::add_extension", f"{index}", f"let mut p = PathBuf::from({r}); format!(\"{{}} {{}}\", p.add_extension({n}), kept(p))", f"var p = PathBuf.from({j}); return p.addExtension({m}) + \" \" + kept(p);")
     for index, text in enumerate(ABSOLUTE):
-        add("std::path::absolute", f"Windows {index}", f"match absolute({rust_text(text)}) {{ Ok(p) => p.display().to_string(), Err(e) => format!(\"{{e}} {{:?}} {{}}\", e.kind(), e.get_ref().is_none()) }}",
-            f"var p = Paths.absolute({java_text(text)}); if (p.isOk()) return p.unwrap().toString(); var e = p.unwrapErr(); return e + \" \" + e.kind().name() + \" \" + e.getRef().isNone();")
+        add("std::path::absolute", f"{index}", f"match absolute({rust_text(text)}) {{ Ok(p) => seen(p), Err(e) => format!(\"{{e}} {{:?}} {{}}\", e.kind(), e.get_ref().is_none()) }}",
+            f"var p = Paths.absolute({java_text(text)}); if (p.isOk()) return p.unwrap().toString().replace(System.getProperty(\"user.dir\"), \"<here>\"); var e = p.unwrapErr(); return e + \" \" + e.kind().name() + \" \" + e.getRef().isNone();")
     for index, text in enumerate(UNDER):
-        add("std::path::absolute", f"Windows here {index}", f"under({rust_text(text)})", f"return under({java_text(text)});")
-    add("std::path::is_separator", "Windows", "(0u32..300).filter_map(char::from_u32).filter(|c| std::path::is_separator(*c)).chain([std::path::MAIN_SEPARATOR]).collect::<String>() + std::path::MAIN_SEPARATOR_STR",
+        add("std::path::absolute", f"here {index}", f"under({rust_text(text)})", f"return under({java_text(text)});")
+    add("std::path::is_separator", "all", "(0u32..300).filter_map(char::from_u32).filter(|c| std::path::is_separator(*c)).chain([std::path::MAIN_SEPARATOR]).collect::<String>() + std::path::MAIN_SEPARATOR_STR",
         "var all = new StringBuilder(); for (int c = 0; c < 300; c++) if (Paths.isSeparator(c)) all.append((char) c); return all.append((char) Paths.MAIN_SEPARATOR) + Paths.MAIN_SEPARATOR_STR;")
-    add(f"{BUF}::new", "Windows grows", "let mut p = PathBuf::new(); let mut out = kept(p.clone()); for i in 0..6 { p.push(\"abcde\"); out += &format!(\" {}\", p.capacity()); } p.shrink_to(40); out += &format!(\" {}\", p.capacity()); p.shrink_to_fit(); "
+    add(f"{BUF}::new", "grows", "let mut p = PathBuf::new(); let mut out = kept(p.clone()); for i in 0..6 { p.push(\"abcde\"); out += &format!(\" {}\", p.capacity()); } p.shrink_to(40); out += &format!(\" {}\", p.capacity()); p.shrink_to_fit(); "
         "out += &format!(\" {}\", p.capacity()); p.clear(); out + &kept(p)",
         "var p = new PathBuf(); String out = kept(p.clone()); for (int i = 0; i < 6; i++) { p.push(\"abcde\"); out += \" \" + p.capacity(); } p.shrinkTo(40); out += \" \" + p.capacity(); p.shrinkToFit(); "
         "out += \" \" + p.capacity(); p.clear(); return out + kept(p);")

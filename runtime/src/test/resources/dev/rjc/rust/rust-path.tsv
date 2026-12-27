@@ -1,208 +1,208 @@
-std::path::Path::components	Windows 0	/ / 
-std::path::Path::ancestors	Windows 0	[]
-std::path::Path::iter	Windows 1	[a] Some(a)
-std::path::Path::file_name	Windows 1	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 2	true false true
-std::path::PathBuf::pop	Windows 2	false / 1
-std::path::Path::parent	Windows 3	None
-std::path::Path::components	Windows 4	[a]b [b] / [b]a [a] / [a][b] 
-std::path::Path::ancestors	Windows 4	[a/b][a][]
-std::path::Path::iter	Windows 5	[a][b] Some(b)
-std::path::Path::file_name	Windows 5	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 6	false false true
-std::path::PathBuf::pop	Windows 6	true a 5
-std::path::Path::parent	Windows 7	Some(a)
-std::path::Path::components	Windows 8	(.)a [a] / [a]. (.) / (.)[a] 
-std::path::Path::ancestors	Windows 8	[./a][.][]
-std::path::Path::iter	Windows 9	[.] Some(.)
-std::path::Path::file_name	Windows 9	None None None None
-std::path::Path::has_root	Windows 10	false false true
-std::path::PathBuf::pop	Windows 10	true  1
-std::path::Path::parent	Windows 11	Some()
-std::path::Path::components	Windows 12	(..)a [a] / [a].. (..) / (..)[a] 
-std::path::Path::ancestors	Windows 12	[../a][..][]
-std::path::Path::iter	Windows 13	[a][..] Some(..)
-std::path::Path::file_name	Windows 13	None None None None
-std::path::Path::has_root	Windows 14	false false true
-std::path::PathBuf::pop	Windows 14	true a/.. 6
-std::path::Path::parent	Windows 15	Some(/a)
-std::path::Path::components	Windows 16	<//a/b is UNC a b false> (\) / (\)//a/b <//a/b is UNC a b false>//a/b / <//a/b is UNC a b false>(\) 
-std::path::Path::ancestors	Windows 16	[//a/b]
-std::path::Path::iter	Windows 17	[\][a] Some(a)
-std::path::Path::file_name	Windows 17	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 18	true false true
-std::path::PathBuf::pop	Windows 18	false /. 2
-std::path::Path::parent	Windows 19	Some(/)
-std::path::Path::components	Windows 20	[a] / [a] / [a]
-std::path::Path::ancestors	Windows 20	[a/.][]
-std::path::Path::iter	Windows 21	[a][..a] Some(..a)
-std::path::Path::file_name	Windows 21	Some(..a) Some(.) Some(.) Some(a)
-std::path::Path::has_root	Windows 22	false false true
-std::path::PathBuf::pop	Windows 22	true  3
-std::path::Path::parent	Windows 23	Some()
-std::path::Path::components	Windows 24	[a]foo.tar.gz [foo.tar.gz] / [foo.tar.gz]a [a] / [a][foo.tar.gz] 
-std::path::Path::ancestors	Windows 24	[a/foo.tar.gz][a][]
-std::path::Path::iter	Windows 25	[.bashrc] Some(.bashrc)
-std::path::Path::file_name	Windows 25	Some(.bashrc) Some(.bashrc) Some(.bashrc) None
-std::path::Path::has_root	Windows 26	false false true
-std::path::PathBuf::pop	Windows 26	true a 14
-std::path::Path::parent	Windows 27	Some()
-std::path::Path::components	Windows 28	[foo..] / [foo..] / [foo..]
-std::path::Path::ancestors	Windows 28	[foo..][]
-std::path::Path::iter	Windows 29	[..foo] Some(..foo)
-std::path::Path::file_name	Windows 29	Some(..foo) Some(.) Some(.) Some(foo)
-std::path::Path::has_root	Windows 30	false false true
-std::path::PathBuf::pop	Windows 30	true  3
-std::path::Path::parent	Windows 31	Some(a b)
-std::path::Path::components	Windows 32	[café]😀.中 [😀.中] / [😀.中]café [café] / [café][😀.中] 
-std::path::Path::ancestors	Windows 32	[café/😀.中][café][]
-std::path::Path::iter	Windows 33	[a.b][c] Some(c)
-std::path::Path::file_name	Windows 33	Some(c) Some(c) Some(c) None
-std::path::Path::has_root	Windows 34	false false true
-std::path::PathBuf::pop	Windows 34	false C: 2
-std::path::Path::parent	Windows 35	Some(C:)
-std::path::Path::components	Windows 36	<C: is Disk 67 false>a\b [a]b [b] / [b]C:a [a]C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[b]a [a]
-std::path::Path::ancestors	Windows 36	[C:a\b][C:a][C:]
-std::path::Path::iter	Windows 37	[c:][\] Some(\)
-std::path::Path::file_name	Windows 37	None None None None
-std::path::Path::has_root	Windows 38	true true false
-std::path::PathBuf::pop	Windows 38	false C:\ 3
-std::path::Path::parent	Windows 39	None
-std::path::Path::components	Windows 40	<C: is Disk 67 false>\a\b.c (\)a\b.c [a]b.c [b.c] / [b.c]C:\a [a]C:\ (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[b.c]\a (\)[a] 
-std::path::Path::ancestors	Windows 40	[C:\a\b.c][C:\a][C:\]
-std::path::Path::iter	Windows 41	[C:][\][a][b] Some(b)
-std::path::Path::file_name	Windows 41	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 42	false false true
-std::path::PathBuf::pop	Windows 42	false C:. 3
-std::path::Path::parent	Windows 43	None
-std::path::Path::components	Windows 44	<C: is Disk 67 false>..\a (..)a [a] / [a]C:.. (..)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[a].. (..)
-std::path::Path::ancestors	Windows 44	[C:..\a][C:..][C:]
-std::path::Path::iter	Windows 45	[1:][a] Some(a)
-std::path::Path::file_name	Windows 45	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 46	false false true
-std::path::PathBuf::pop	Windows 46	true CC: 5
-std::path::Path::parent	Windows 47	None
-std::path::Path::components	Windows 48	<\\server\share is UNC server share false>\ (\) / (\)\\server\share <\\server\share is UNC server share false>\\server\share / <\\server\share is UNC server share false>(\) 
-std::path::Path::ancestors	Windows 48	[\\server\share\]
-std::path::Path::iter	Windows 49	[\\server\share][\][a][b] Some(b)
-std::path::Path::file_name	Windows 49	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 50	true true false
-std::path::PathBuf::pop	Windows 50	true //server/share/ 16
-std::path::Path::parent	Windows 51	Some(\)
-std::path::Path::components	Windows 52	(\)server [server] / [server]\ (\) / (\)[server] 
-std::path::Path::ancestors	Windows 52	[\\server\][\]
-std::path::Path::iter	Windows 53	[\\a\b][\][..][c] Some(c)
-std::path::Path::file_name	Windows 53	Some(c) Some(c) Some(c) None
-std::path::Path::has_root	Windows 54	true true false
-std::path::PathBuf::pop	Windows 54	true \\?\C:\a 10
-std::path::Path::parent	Windows 55	None
-std::path::Path::components	Windows 56	<\\?\C: is VerbatimDisk 67 true>/a (\)a [a] / [a]\\?\C:/ (\)\\?\C: <\\?\C: is VerbatimDisk 67 true>\\?\C: / <\\?\C: is VerbatimDisk 67 true>[a]/ (\)
-std::path::Path::ancestors	Windows 56	[\\?\C:/a][\\?\C:/]
-std::path::Path::iter	Windows 57	[\\?\C:a] Some(\\?\C:a)
-std::path::Path::file_name	Windows 57	None None None None
-std::path::Path::has_root	Windows 58	true true false
-std::path::PathBuf::pop	Windows 58	true \\?\UNC\server\share\ 22
-std::path::Path::parent	Windows 59	None
-std::path::Path::components	Windows 60	<\\?\UNC\ is VerbatimUNC   true> / <\\?\UNC\ is VerbatimUNC   true>\\?\UNC\ / <\\?\UNC\ is VerbatimUNC   true>
-std::path::Path::ancestors	Windows 60	[\\?\UNC\]
-std::path::Path::iter	Windows 61	[\\?\foo][\][bar] Some(bar)
-std::path::Path::file_name	Windows 61	Some(bar) Some(bar) Some(bar) None
-std::path::Path::has_root	Windows 62	true true false
-std::path::PathBuf::pop	Windows 62	true \\?\foo/bar\..\. 18
-std::path::Path::parent	Windows 63	None
-std::path::Path::components	Windows 64	<//?/C: is UNC ? C: false>\a (\)a [a] / [a]//?/C:\ (\)//?/C: <//?/C: is UNC ? C: false>//?/C: / <//?/C: is UNC ? C: false>[a]\ (\)
-std::path::Path::ancestors	Windows 64	[//?/C:\a][//?/C:\]
-std::path::Path::iter	Windows 65	[\\.\COM1][\] Some(\)
-std::path::Path::file_name	Windows 65	None None None None
-std::path::Path::has_root	Windows 66	true true false
-std::path::PathBuf::pop	Windows 66	true \\.\foo\ 11
-std::path::Path::parent	Windows 67	Some(\\./foo/)
-std::path::Path::components	Windows 68	(\)a\.\b [a]b [b] / [b]\a [a]\ (\) / (\)[b]a [a]
-std::path::Path::ancestors	Windows 68	[\a\.\b\][\a][\]
-std::path::Path::iter	Windows 69	[a] Some(a)
-std::path::Path::file_name	Windows 69	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 70	false false true
-std::path::PathBuf::pop	Windows 70	true a 5
-std::path::Path::join	Windows 1	foo\bar 8
-std::path::Path::strip_prefix	Windows 2	prefix not found false false
-core::cmp::Ord::cmp	Windows 3	Greater Less false Greater
-std::path::Path::join	Windows 5	foo\ 8
-std::path::Path::strip_prefix	Windows 6	prefix not found false false
-core::cmp::Ord::cmp	Windows 7	Greater Less false Greater
-std::path::Path::join	Windows 9	/baz 8
-std::path::Path::strip_prefix	Windows 10	prefix not found false false
-core::cmp::Ord::cmp	Windows 11	Less Greater false Less
-std::path::Path::join	Windows 13	c:windows 9
-std::path::Path::strip_prefix	Windows 14	prefix not found false false
-core::cmp::Ord::cmp	Windows 15	Greater Less false Greater
-std::path::Path::join	Windows 17	C:d 8
-std::path::Path::strip_prefix	Windows 18	prefix not found false false
-core::cmp::Ord::cmp	Windows 19	Less Greater false Less
-std::path::Path::join	Windows 21	\\server\share\foo\bar 36
-std::path::Path::strip_prefix	Windows 22	prefix not found false false
-core::cmp::Ord::cmp	Windows 23	Less Greater false Less
-std::path::Path::join	Windows 25	\\?\foo\bar\baz 16
-std::path::Path::strip_prefix	Windows 26	prefix not found false false
-core::cmp::Ord::cmp	Windows 27	Less Greater false Less
-std::path::Path::join	Windows 29	\\?\C:\foo 16
-std::path::Path::strip_prefix	Windows 30	prefix not found false false
-core::cmp::Ord::cmp	Windows 31	Less Greater false Less
-std::path::Path::join	Windows 33	\\?\A:\foo 16
-std::path::Path::strip_prefix	Windows 34	prefix not found false false
-core::cmp::Ord::cmp	Windows 35	Less Greater false Less
-std::path::Path::join	Windows 37	\\?\A:\x\y\c.d\e 16
-std::path::Path::strip_prefix	Windows 38	[c] true false
-core::cmp::Ord::cmp	Windows 39	Less Greater false Less
-std::path::Path::join	Windows 41	a/b\a//./b 16
-std::path::Path::strip_prefix	Windows 42	prefix not found false false
-core::cmp::Ord::cmp	Windows 43	Greater Less false Greater
-std::path::Path::join	Windows 45	c:\A 4
-std::path::Path::strip_prefix	Windows 46	[] true true
-core::cmp::Ord::cmp	Windows 47	Greater Less false Greater
-std::path::Path::join	Windows 49	\\server\share 16
-std::path::Path::strip_prefix	Windows 50	prefix not found false false
-core::cmp::Ord::cmp	Windows 51	Greater Less false Greater
-std::path::Path::join	Windows 53	a/b/../c\a/c 16
-std::path::Path::strip_prefix	Windows 54	prefix not found false false
-core::cmp::Ord::cmp	Windows 55	Less Greater false Less
-std::path::Path::join	Windows 57	/a\a 8
-std::path::Path::strip_prefix	Windows 58	prefix not found false false
-core::cmp::Ord::cmp	Windows 59	Less Greater false Less
-std::path::Path::with_file_name	Windows 0	a\d 5
-std::path::Path::with_file_name	Windows 2	a\d 6
-std::path::Path::with_file_name	Windows 4	d 8
-std::path::Path::with_file_name	Windows 6	C:\d 8
-std::path::Path::with_file_name	Windows 8	\\server\share\d 16
-std::path::Path::with_file_name	Windows 10	/d 8
-std::path::PathBuf::set_extension	Windows 0	true a/b.d 5
-std::path::PathBuf::set_extension	Windows 1	true a/b 5
-std::path::PathBuf::set_extension	Windows 2	true a/b.tar.gz 10
-std::path::PathBuf::set_extension	Windows 3	true a/b.d 5
-std::path::PathBuf::set_extension	Windows 4	true a/b.d 5
-std::path::PathBuf::set_extension	Windows 5	true a/b.d 5
-std::path::PathBuf::set_extension	Windows 6	true a/b.d 5
-std::path::PathBuf::set_extension	Windows 7	true a/.b.d 6
-std::path::PathBuf::set_extension	Windows 8	true a/b.d 5
-std::path::PathBuf::set_extension	Windows 9	true a/b..x 6
-std::path::PathBuf::set_extension	Windows 10	false a/.. 4
-std::path::PathBuf::set_extension	Windows 11	false / 1
-std::path::PathBuf::set_extension	Windows 12	false  0
-std::path::PathBuf::set_extension	Windows 13	true a/b.x 6
-std::path::PathBuf::set_extension	Windows 14	true C:a.c 5
-std::path::PathBuf::set_extension	Windows 15	true a/b.c.e 7
-std::path::PathBuf::set_extension	Windows 16	true café.😀 10
-std::path::PathBuf::set_extension	Windows 17	panic
-std::path::PathBuf::set_extension	Windows 18	panic
-std::path::PathBuf::set_extension	Windows 19	true a/b.. 5
-std::path::absolute	Windows 2	C:\path\to\file\
-std::path::absolute	Windows 6	C:\
-std::path::absolute	Windows 10	C:\a. \b
-std::path::absolute	Windows 14	\\server.\share.\to\file
-std::path::absolute	Windows 18	\\?\C:\path\to\file
-std::path::absolute	Windows 22	strings passed to WinAPI cannot contain NULs InvalidInput true
-std::path::absolute	Windows here 2	<here>
-std::path::absolute	Windows here 6	<here>\a
-std::path::absolute	Windows here 10	<disk>\a
+std::path::Path::components	0	/ / 
+std::path::Path::ancestors	0	[]
+std::path::Path::iter	1	[a] Some(a)
+std::path::Path::file_name	1	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	2	true false true
+std::path::PathBuf::pop	2	false / 1
+std::path::Path::parent	3	None
+std::path::Path::components	4	[a]b [b] / [b]a [a] / [a][b] 
+std::path::Path::ancestors	4	[a/b][a][]
+std::path::Path::iter	5	[a][b] Some(b)
+std::path::Path::file_name	5	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	6	false false true
+std::path::PathBuf::pop	6	true a 5
+std::path::Path::parent	7	Some(a)
+std::path::Path::components	8	(.)a [a] / [a]. (.) / (.)[a] 
+std::path::Path::ancestors	8	[./a][.][]
+std::path::Path::iter	9	[.] Some(.)
+std::path::Path::file_name	9	None None None None
+std::path::Path::has_root	10	false false true
+std::path::PathBuf::pop	10	true  1
+std::path::Path::parent	11	Some()
+std::path::Path::components	12	(..)a [a] / [a].. (..) / (..)[a] 
+std::path::Path::ancestors	12	[../a][..][]
+std::path::Path::iter	13	[a][..] Some(..)
+std::path::Path::file_name	13	None None None None
+std::path::Path::has_root	14	false false true
+std::path::PathBuf::pop	14	true a/.. 6
+std::path::Path::parent	15	Some(/a)
+std::path::Path::components	16	<//a/b is UNC a b false> (\) / (\)//a/b <//a/b is UNC a b false>//a/b / <//a/b is UNC a b false>(\) 
+std::path::Path::ancestors	16	[//a/b]
+std::path::Path::iter	17	[\][a] Some(a)
+std::path::Path::file_name	17	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	18	true false true
+std::path::PathBuf::pop	18	false /. 2
+std::path::Path::parent	19	Some(/)
+std::path::Path::components	20	[a] / [a] / [a]
+std::path::Path::ancestors	20	[a/.][]
+std::path::Path::iter	21	[a][..a] Some(..a)
+std::path::Path::file_name	21	Some(..a) Some(.) Some(.) Some(a)
+std::path::Path::has_root	22	false false true
+std::path::PathBuf::pop	22	true  3
+std::path::Path::parent	23	Some()
+std::path::Path::components	24	[a]foo.tar.gz [foo.tar.gz] / [foo.tar.gz]a [a] / [a][foo.tar.gz] 
+std::path::Path::ancestors	24	[a/foo.tar.gz][a][]
+std::path::Path::iter	25	[.bashrc] Some(.bashrc)
+std::path::Path::file_name	25	Some(.bashrc) Some(.bashrc) Some(.bashrc) None
+std::path::Path::has_root	26	false false true
+std::path::PathBuf::pop	26	true a 14
+std::path::Path::parent	27	Some()
+std::path::Path::components	28	[foo..] / [foo..] / [foo..]
+std::path::Path::ancestors	28	[foo..][]
+std::path::Path::iter	29	[..foo] Some(..foo)
+std::path::Path::file_name	29	Some(..foo) Some(.) Some(.) Some(foo)
+std::path::Path::has_root	30	false false true
+std::path::PathBuf::pop	30	true  3
+std::path::Path::parent	31	Some(a b)
+std::path::Path::components	32	[café]😀.中 [😀.中] / [😀.中]café [café] / [café][😀.中] 
+std::path::Path::ancestors	32	[café/😀.中][café][]
+std::path::Path::iter	33	[a.b][c] Some(c)
+std::path::Path::file_name	33	Some(c) Some(c) Some(c) None
+std::path::Path::has_root	34	false false true
+std::path::PathBuf::pop	34	false C: 2
+std::path::Path::parent	35	Some(C:)
+std::path::Path::components	36	<C: is Disk 67 false>a\b [a]b [b] / [b]C:a [a]C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[b]a [a]
+std::path::Path::ancestors	36	[C:a\b][C:a][C:]
+std::path::Path::iter	37	[c:][\] Some(\)
+std::path::Path::file_name	37	None None None None
+std::path::Path::has_root	38	true true false
+std::path::PathBuf::pop	38	false C:\ 3
+std::path::Path::parent	39	None
+std::path::Path::components	40	<C: is Disk 67 false>\a\b.c (\)a\b.c [a]b.c [b.c] / [b.c]C:\a [a]C:\ (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[b.c]\a (\)[a] 
+std::path::Path::ancestors	40	[C:\a\b.c][C:\a][C:\]
+std::path::Path::iter	41	[C:][\][a][b] Some(b)
+std::path::Path::file_name	41	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	42	false false true
+std::path::PathBuf::pop	42	false C:. 3
+std::path::Path::parent	43	None
+std::path::Path::components	44	<C: is Disk 67 false>..\a (..)a [a] / [a]C:.. (..)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[a].. (..)
+std::path::Path::ancestors	44	[C:..\a][C:..][C:]
+std::path::Path::iter	45	[1:][a] Some(a)
+std::path::Path::file_name	45	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	46	false false true
+std::path::PathBuf::pop	46	true CC: 5
+std::path::Path::parent	47	None
+std::path::Path::components	48	<\\server\share is UNC server share false>\ (\) / (\)\\server\share <\\server\share is UNC server share false>\\server\share / <\\server\share is UNC server share false>(\) 
+std::path::Path::ancestors	48	[\\server\share\]
+std::path::Path::iter	49	[\\server\share][\][a][b] Some(b)
+std::path::Path::file_name	49	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	50	true true false
+std::path::PathBuf::pop	50	true //server/share/ 16
+std::path::Path::parent	51	Some(\)
+std::path::Path::components	52	(\)server [server] / [server]\ (\) / (\)[server] 
+std::path::Path::ancestors	52	[\\server\][\]
+std::path::Path::iter	53	[\\a\b][\][..][c] Some(c)
+std::path::Path::file_name	53	Some(c) Some(c) Some(c) None
+std::path::Path::has_root	54	true true false
+std::path::PathBuf::pop	54	true \\?\C:\a 10
+std::path::Path::parent	55	None
+std::path::Path::components	56	<\\?\C: is VerbatimDisk 67 true>/a (\)a [a] / [a]\\?\C:/ (\)\\?\C: <\\?\C: is VerbatimDisk 67 true>\\?\C: / <\\?\C: is VerbatimDisk 67 true>[a]/ (\)
+std::path::Path::ancestors	56	[\\?\C:/a][\\?\C:/]
+std::path::Path::iter	57	[\\?\C:a] Some(\\?\C:a)
+std::path::Path::file_name	57	None None None None
+std::path::Path::has_root	58	true true false
+std::path::PathBuf::pop	58	true \\?\UNC\server\share\ 22
+std::path::Path::parent	59	None
+std::path::Path::components	60	<\\?\UNC\ is VerbatimUNC   true> / <\\?\UNC\ is VerbatimUNC   true>\\?\UNC\ / <\\?\UNC\ is VerbatimUNC   true>
+std::path::Path::ancestors	60	[\\?\UNC\]
+std::path::Path::iter	61	[\\?\foo][\][bar] Some(bar)
+std::path::Path::file_name	61	Some(bar) Some(bar) Some(bar) None
+std::path::Path::has_root	62	true true false
+std::path::PathBuf::pop	62	true \\?\foo/bar\..\. 18
+std::path::Path::parent	63	None
+std::path::Path::components	64	<//?/C: is UNC ? C: false>\a (\)a [a] / [a]//?/C:\ (\)//?/C: <//?/C: is UNC ? C: false>//?/C: / <//?/C: is UNC ? C: false>[a]\ (\)
+std::path::Path::ancestors	64	[//?/C:\a][//?/C:\]
+std::path::Path::iter	65	[\\.\COM1][\] Some(\)
+std::path::Path::file_name	65	None None None None
+std::path::Path::has_root	66	true true false
+std::path::PathBuf::pop	66	true \\.\foo\ 11
+std::path::Path::parent	67	Some(\\./foo/)
+std::path::Path::components	68	(\)a\.\b [a]b [b] / [b]\a [a]\ (\) / (\)[b]a [a]
+std::path::Path::ancestors	68	[\a\.\b\][\a][\]
+std::path::Path::iter	69	[a] Some(a)
+std::path::Path::file_name	69	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	70	false false true
+std::path::PathBuf::pop	70	true a 5
+std::path::Path::join	1	foo\bar 8
+std::path::Path::strip_prefix	2	prefix not found false false
+core::cmp::Ord::cmp	3	Greater Less false Greater
+std::path::Path::join	5	foo\ 8
+std::path::Path::strip_prefix	6	prefix not found false false
+core::cmp::Ord::cmp	7	Greater Less false Greater
+std::path::Path::join	9	/baz 8
+std::path::Path::strip_prefix	10	prefix not found false false
+core::cmp::Ord::cmp	11	Less Greater false Less
+std::path::Path::join	13	c:windows 9
+std::path::Path::strip_prefix	14	prefix not found false false
+core::cmp::Ord::cmp	15	Greater Less false Greater
+std::path::Path::join	17	C:d 8
+std::path::Path::strip_prefix	18	prefix not found false false
+core::cmp::Ord::cmp	19	Less Greater false Less
+std::path::Path::join	21	\\server\share\foo\bar 36
+std::path::Path::strip_prefix	22	prefix not found false false
+core::cmp::Ord::cmp	23	Less Greater false Less
+std::path::Path::join	25	\\?\foo\bar\baz 16
+std::path::Path::strip_prefix	26	prefix not found false false
+core::cmp::Ord::cmp	27	Less Greater false Less
+std::path::Path::join	29	\\?\C:\foo 16
+std::path::Path::strip_prefix	30	prefix not found false false
+core::cmp::Ord::cmp	31	Less Greater false Less
+std::path::Path::join	33	\\?\A:\foo 16
+std::path::Path::strip_prefix	34	prefix not found false false
+core::cmp::Ord::cmp	35	Less Greater false Less
+std::path::Path::join	37	\\?\A:\x\y\c.d\e 16
+std::path::Path::strip_prefix	38	[c] true false
+core::cmp::Ord::cmp	39	Less Greater false Less
+std::path::Path::join	41	a/b\a//./b 16
+std::path::Path::strip_prefix	42	prefix not found false false
+core::cmp::Ord::cmp	43	Greater Less false Greater
+std::path::Path::join	45	c:\A 4
+std::path::Path::strip_prefix	46	[] true true
+core::cmp::Ord::cmp	47	Greater Less false Greater
+std::path::Path::join	49	\\server\share 16
+std::path::Path::strip_prefix	50	prefix not found false false
+core::cmp::Ord::cmp	51	Greater Less false Greater
+std::path::Path::join	53	a/b/../c\a/c 16
+std::path::Path::strip_prefix	54	prefix not found false false
+core::cmp::Ord::cmp	55	Less Greater false Less
+std::path::Path::join	57	/a\a 8
+std::path::Path::strip_prefix	58	prefix not found false false
+core::cmp::Ord::cmp	59	Less Greater false Less
+std::path::Path::with_file_name	0	a\d 5
+std::path::Path::with_file_name	2	a\d 6
+std::path::Path::with_file_name	4	d 8
+std::path::Path::with_file_name	6	C:\d 8
+std::path::Path::with_file_name	8	\\server\share\d 16
+std::path::Path::with_file_name	10	/d 8
+std::path::PathBuf::set_extension	0	true a/b.d 5
+std::path::PathBuf::set_extension	1	true a/b 5
+std::path::PathBuf::set_extension	2	true a/b.tar.gz 10
+std::path::PathBuf::set_extension	3	true a/b.d 5
+std::path::PathBuf::set_extension	4	true a/b.d 5
+std::path::PathBuf::set_extension	5	true a/b.d 5
+std::path::PathBuf::set_extension	6	true a/b.d 5
+std::path::PathBuf::set_extension	7	true a/.b.d 6
+std::path::PathBuf::set_extension	8	true a/b.d 5
+std::path::PathBuf::set_extension	9	true a/b..x 6
+std::path::PathBuf::set_extension	10	false a/.. 4
+std::path::PathBuf::set_extension	11	false / 1
+std::path::PathBuf::set_extension	12	false  0
+std::path::PathBuf::set_extension	13	true a/b.x 6
+std::path::PathBuf::set_extension	14	true C:a.c 5
+std::path::PathBuf::set_extension	15	true a/b.c.e 7
+std::path::PathBuf::set_extension	16	true café.😀 10
+std::path::PathBuf::set_extension	17	panic
+std::path::PathBuf::set_extension	18	panic
+std::path::PathBuf::set_extension	19	true a/b.. 5
+std::path::absolute	2	C:\path\to\file\
+std::path::absolute	6	C:\
+std::path::absolute	10	C:\a. \b
+std::path::absolute	14	\\server.\share.\to\file
+std::path::absolute	18	\\?\C:\path\to\file
+std::path::absolute	22	strings passed to WinAPI cannot contain NULs InvalidInput true
+std::path::absolute	here 2	<here>
+std::path::absolute	here 6	<here>\a
+std::path::absolute	here 10	<disk>\a
 std::path::PathBuf::reserve	too much	panic
 std::ffi::OsStr::len	0	0 true true true []
 std::ffi::OsStr::len	2	7 false true true [65, 66, 67, 32, 120, 121, 122]
@@ -223,211 +223,211 @@ core::cmp::Ord::cmp	Windows names 4 7	Greater false 9 [237, 160, 189, 240, 159, 
 core::cmp::Ord::cmp	Windows names 5 1	Greater false 9 [122, 237, 175, 191, 97, 237, 176, 128, 98] true
 core::cmp::Ord::cmp	Windows names 5 5	Equal true 8 [122, 237, 175, 191, 122, 237, 175, 191] true
 std::ffi::OsString::into_string	capacity	abc 20 3
-std::path::Path::iter	Windows 0	 None
-std::path::Path::file_name	Windows 0	None None None None
-std::path::Path::has_root	Windows 1	false false true
-std::path::PathBuf::pop	Windows 1	true  1
-std::path::Path::parent	Windows 2	None
-std::path::Path::components	Windows 3	(\) / (\) / (\)
-std::path::Path::ancestors	Windows 3	[\]
-std::path::Path::iter	Windows 4	[a][b] Some(b)
-std::path::Path::file_name	Windows 4	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 5	false false true
-std::path::PathBuf::pop	Windows 5	true a 3
-std::path::Path::parent	Windows 6	Some(a)
-std::path::Path::components	Windows 7	[a]b [b] / [b]a [a] / [a][b] 
-std::path::Path::ancestors	Windows 7	[a/./b][a][]
-std::path::Path::iter	Windows 8	[.][a] Some(a)
-std::path::Path::file_name	Windows 8	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 9	false false true
-std::path::PathBuf::pop	Windows 9	true  2
-std::path::Path::parent	Windows 10	Some()
-std::path::Path::components	Windows 11	(..) / (..) / (..)
-std::path::Path::ancestors	Windows 11	[..][]
-std::path::Path::iter	Windows 12	[..][a] Some(a)
-std::path::Path::file_name	Windows 12	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 13	false false true
-std::path::PathBuf::pop	Windows 13	true a 4
-std::path::Path::parent	Windows 14	Some(a/..)
-std::path::Path::components	Windows 15	(\)a/b [a]b [b] / [b]/a [a]/ (\) / (\)[b]a [a]
-std::path::Path::ancestors	Windows 15	[/a/b][/a][/]
-std::path::Path::iter	Windows 16	[//a/b][\] Some(\)
-std::path::Path::file_name	Windows 16	None None None None
-std::path::Path::has_root	Windows 17	true false true
-std::path::PathBuf::pop	Windows 17	true / 4
-std::path::Path::parent	Windows 18	None
-std::path::Path::components	Windows 19	(\).. (..) / (..)/ (\) / (\)(..) 
-std::path::Path::ancestors	Windows 19	[/..][/]
-std::path::Path::iter	Windows 20	[a] Some(a)
-std::path::Path::file_name	Windows 20	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 21	false false true
-std::path::PathBuf::pop	Windows 21	true a 5
-std::path::Path::parent	Windows 22	Some()
-std::path::Path::components	Windows 23	[foo.txt] / [foo.txt] / [foo.txt]
-std::path::Path::ancestors	Windows 23	[foo.txt][]
-std::path::Path::iter	Windows 24	[a][foo.tar.gz] Some(foo.tar.gz)
-std::path::Path::file_name	Windows 24	Some(foo.tar.gz) Some(foo.tar) Some(foo) Some(gz)
-std::path::Path::has_root	Windows 25	false false true
-std::path::PathBuf::pop	Windows 25	true  7
-std::path::Path::parent	Windows 26	Some(a)
-std::path::Path::components	Windows 27	[foo.] / [foo.] / [foo.]
-std::path::Path::ancestors	Windows 27	[foo.][]
-std::path::Path::iter	Windows 28	[foo..] Some(foo..)
-std::path::Path::file_name	Windows 28	Some(foo..) Some(foo.) Some(foo) Some()
-std::path::Path::has_root	Windows 29	false false true
-std::path::PathBuf::pop	Windows 29	true  5
-std::path::Path::parent	Windows 30	Some()
-std::path::Path::components	Windows 31	[a b]c d.e f [c d.e f] / [c d.e f]a b [a b] / [a b][c d.e f] 
-std::path::Path::ancestors	Windows 31	[a b/c d.e f][a b][]
-std::path::Path::iter	Windows 32	[café][😀.中] Some(😀.中)
-std::path::Path::file_name	Windows 32	Some(😀.中) Some(😀) Some(😀) Some(中)
-std::path::Path::has_root	Windows 33	false false true
-std::path::PathBuf::pop	Windows 33	true a.b 5
-std::path::Path::parent	Windows 34	None
-std::path::Path::components	Windows 35	<C: is Disk 67 false>a [a] / [a]C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[a] 
-std::path::Path::ancestors	Windows 35	[C:a][C:]
-std::path::Path::iter	Windows 36	[C:][a][b] Some(b)
-std::path::Path::file_name	Windows 36	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 37	true true false
-std::path::PathBuf::pop	Windows 37	false c:\ 3
-std::path::Path::parent	Windows 38	None
-std::path::Path::components	Windows 39	<C: is Disk 67 false>/ (\) / (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>(\) 
-std::path::Path::ancestors	Windows 39	[C:/]
-std::path::Path::iter	Windows 40	[C:][\][a][b.c] Some(b.c)
-std::path::Path::file_name	Windows 40	Some(b.c) Some(b) Some(b) Some(c)
-std::path::Path::has_root	Windows 41	true true false
-std::path::PathBuf::pop	Windows 41	true C:/a 8
-std::path::Path::parent	Windows 42	None
-std::path::Path::components	Windows 43	<C: is Disk 67 false>\ (\) / (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>(\) 
-std::path::Path::ancestors	Windows 43	[C:\.]
-std::path::Path::iter	Windows 44	[C:][..][a] Some(a)
-std::path::Path::file_name	Windows 44	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 45	false false true
-std::path::PathBuf::pop	Windows 45	true 1: 4
-std::path::Path::parent	Windows 46	Some(CC:)
-std::path::Path::components	Windows 47	<\\server\share is UNC server share false> (\) / (\)\\server\share <\\server\share is UNC server share false>\\server\share / <\\server\share is UNC server share false>(\) 
-std::path::Path::ancestors	Windows 47	[\\server\share]
-std::path::Path::iter	Windows 48	[\\server\share][\] Some(\)
-std::path::Path::file_name	Windows 48	None None None None
-std::path::Path::has_root	Windows 49	true true false
-std::path::PathBuf::pop	Windows 49	true \\server\share\a 18
-std::path::Path::parent	Windows 50	Some(//server/share/)
-std::path::Path::components	Windows 51	(\)server [server] / [server]\ (\) / (\)[server] 
-std::path::Path::ancestors	Windows 51	[\\server][\]
-std::path::Path::iter	Windows 52	[\][server] Some(server)
-std::path::Path::file_name	Windows 52	Some(server) Some(server) Some(server) None
-std::path::Path::has_root	Windows 53	true true false
-std::path::PathBuf::pop	Windows 53	true \\a\b\.. 10
-std::path::Path::parent	Windows 54	Some(\\?\C:\a)
-std::path::Path::components	Windows 55	<\\?\C: is VerbatimDisk 67 true> / <\\?\C: is VerbatimDisk 67 true>\\?\C: / <\\?\C: is VerbatimDisk 67 true>
-std::path::Path::ancestors	Windows 55	[\\?\C:]
-std::path::Path::iter	Windows 56	[\\?\C:][\][a] Some(a)
-std::path::Path::file_name	Windows 56	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 57	true true false
-std::path::PathBuf::pop	Windows 57	false \\?\C:a 7
-std::path::Path::parent	Windows 58	Some(\\?\UNC\server\share\)
-std::path::Path::components	Windows 59	<\\?\UNC\server is VerbatimUNC server  true> / <\\?\UNC\server is VerbatimUNC server  true>\\?\UNC\server / <\\?\UNC\server is VerbatimUNC server  true>
-std::path::Path::ancestors	Windows 59	[\\?\UNC\server]
-std::path::Path::iter	Windows 60	[\\?\UNC\] Some(\\?\UNC\)
-std::path::Path::file_name	Windows 60	None None None None
-std::path::Path::has_root	Windows 61	true true false
-std::path::PathBuf::pop	Windows 61	true \\?\foo\ 11
-std::path::Path::parent	Windows 62	Some(\\?\foo/bar\..\.)
-std::path::Path::components	Windows 63	<\\?\ is Verbatim  true> / <\\?\ is Verbatim  true>\\?\ / <\\?\ is Verbatim  true>
-std::path::Path::ancestors	Windows 63	[\\?\]
-std::path::Path::iter	Windows 64	[//?/C:][\][a] Some(a)
-std::path::Path::file_name	Windows 64	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 65	true true false
-std::path::PathBuf::pop	Windows 65	false \\.\COM1 8
-std::path::Path::parent	Windows 66	Some(\\.\foo\)
-std::path::Path::components	Windows 67	<\\./foo is DeviceNS foo false>/bar (\)bar [bar] / [bar]\\./foo/ (\)\\./foo <\\./foo is DeviceNS foo false>\\./foo / <\\./foo is DeviceNS foo false>[bar]/ (\)
-std::path::Path::ancestors	Windows 67	[\\./foo/bar][\\./foo/]
-std::path::Path::iter	Windows 68	[\][a][b] Some(b)
-std::path::Path::file_name	Windows 68	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 69	false false true
-std::path::PathBuf::pop	Windows 69	true  6
-std::path::Path::parent	Windows 70	Some(a)
-std::path::Path::join	Windows 0	foo 8
-std::path::Path::strip_prefix	Windows 1	prefix not found false false
-core::cmp::Ord::cmp	Windows 2	Greater Less false Greater
-std::path::Path::join	Windows 4	foo/.\bar 10
-std::path::Path::strip_prefix	Windows 5	[foo] true true
-core::cmp::Ord::cmp	Windows 6	Greater Less false Greater
-std::path::Path::join	Windows 8	/ 3
-std::path::Path::strip_prefix	Windows 9	prefix not found false false
-core::cmp::Ord::cmp	Windows 10	Less Greater false Less
-std::path::Path::join	Windows 12	c:\windows 10
-std::path::Path::strip_prefix	Windows 13	prefix not found false false
-core::cmp::Ord::cmp	Windows 14	Greater Less false Greater
-std::path::Path::join	Windows 16	C:\a.txt 8
-std::path::Path::strip_prefix	Windows 17	prefix not found false false
-core::cmp::Ord::cmp	Windows 18	Less Greater false Less
-std::path::Path::join	Windows 20	C:/b 8
-std::path::Path::strip_prefix	Windows 21	prefix not found false false
-core::cmp::Ord::cmp	Windows 22	Less Greater false Less
-std::path::Path::join	Windows 24	C:c\d 10
-std::path::Path::strip_prefix	Windows 25	prefix not found false false
-core::cmp::Ord::cmp	Windows 26	Less Greater false Less
-std::path::Path::join	Windows 28	\\.\foo\..\bar 14
-std::path::Path::strip_prefix	Windows 29	prefix not found false false
-core::cmp::Ord::cmp	Windows 30	Less Greater false Less
-std::path::Path::join	Windows 32	\\?\C:\foo 16
-std::path::Path::strip_prefix	Windows 33	prefix not found false false
-core::cmp::Ord::cmp	Windows 34	Less Greater false Less
-std::path::Path::join	Windows 36	\\?\A:\x\y\ 20
-std::path::Path::strip_prefix	Windows 37	prefix not found false false
-core::cmp::Ord::cmp	Windows 38	Greater Less false Greater
-std::path::Path::join	Windows 40	a/b\a/b/ 8
-std::path::Path::strip_prefix	Windows 41	[] true true
-core::cmp::Ord::cmp	Windows 42	Less Greater false Less
-std::path::Path::join	Windows 44	a/foo\foo 10
-std::path::Path::strip_prefix	Windows 45	prefix not found false false
-core::cmp::Ord::cmp	Windows 46	Equal Equal true Equal
-std::path::Path::join	Windows 48	C:\a\b\a\b 12
-std::path::Path::strip_prefix	Windows 49	[a] true false
-core::cmp::Ord::cmp	Windows 50	Less Greater false Less
-std::path::Path::join	Windows 52	a/b\a-b 8
-std::path::Path::strip_prefix	Windows 53	prefix not found false false
-core::cmp::Ord::cmp	Windows 54	Greater Less false Greater
-std::path::Path::join	Windows 56	\a 2
-std::path::Path::strip_prefix	Windows 57	prefix not found false true
-core::cmp::Ord::cmp	Windows 58	Less Greater false Less
-std::path::Path::join	Windows 60	a/b.c\a/b.c.d 20
-std::path::PathBuf::set_file_name	Windows 0	a\d 5
-std::path::PathBuf::set_file_name	Windows 2	a\d 6
-std::path::PathBuf::set_file_name	Windows 4	d 8
-std::path::PathBuf::set_file_name	Windows 6	C:\d 8
-std::path::PathBuf::set_file_name	Windows 8	\\server\share\d 16
-std::path::PathBuf::set_file_name	Windows 10	/d 8
-std::path::PathBuf::add_extension	Windows 0	true a/b.c.d 7
-std::path::PathBuf::add_extension	Windows 1	true a/b.c 5
-std::path::PathBuf::add_extension	Windows 2	true a/b.c.tar.gz 12
-std::path::PathBuf::add_extension	Windows 3	true a/b.d 5
-std::path::PathBuf::add_extension	Windows 4	true a/b.d 5
-std::path::PathBuf::add_extension	Windows 5	true a/b.d 5
-std::path::PathBuf::add_extension	Windows 6	true a/b.d 5
-std::path::PathBuf::add_extension	Windows 7	true a/.b.d 6
-std::path::PathBuf::add_extension	Windows 8	true a/b..d 6
-std::path::PathBuf::add_extension	Windows 9	true a/b...x 7
-std::path::PathBuf::add_extension	Windows 10	false a/.. 4
-std::path::PathBuf::add_extension	Windows 11	false / 1
-std::path::PathBuf::add_extension	Windows 12	false  0
-std::path::PathBuf::add_extension	Windows 13	true a/b.c.x 7
-std::path::PathBuf::add_extension	Windows 14	true C:a.b.c 7
-std::path::PathBuf::add_extension	Windows 15	true a/b.c.d.e 9
-std::path::PathBuf::add_extension	Windows 16	true café.中.😀 14
-std::path::PathBuf::add_extension	Windows 17	panic
-std::path::PathBuf::add_extension	Windows 18	panic
-std::path::PathBuf::add_extension	Windows 19	true a/b.c.. 7
-std::path::absolute	Windows 3	C:\a\b
-std::path::absolute	Windows 7	C:\
-std::path::absolute	Windows 11	C:\a\
-std::path::absolute	Windows 15	\\server\share\a
-std::path::absolute	Windows 19	\\?\path.\to/file..
-std::path::absolute	Windows 23	strings passed to WinAPI cannot contain NULs InvalidInput true
-std::path::absolute	Windows here 3	<here>\a
-std::path::absolute	Windows here 7	<disk>\a\b
-std::path::is_separator	Windows	/\\\
+std::path::Path::iter	0	 None
+std::path::Path::file_name	0	None None None None
+std::path::Path::has_root	1	false false true
+std::path::PathBuf::pop	1	true  1
+std::path::Path::parent	2	None
+std::path::Path::components	3	(\) / (\) / (\)
+std::path::Path::ancestors	3	[\]
+std::path::Path::iter	4	[a][b] Some(b)
+std::path::Path::file_name	4	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	5	false false true
+std::path::PathBuf::pop	5	true a 3
+std::path::Path::parent	6	Some(a)
+std::path::Path::components	7	[a]b [b] / [b]a [a] / [a][b] 
+std::path::Path::ancestors	7	[a/./b][a][]
+std::path::Path::iter	8	[.][a] Some(a)
+std::path::Path::file_name	8	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	9	false false true
+std::path::PathBuf::pop	9	true  2
+std::path::Path::parent	10	Some()
+std::path::Path::components	11	(..) / (..) / (..)
+std::path::Path::ancestors	11	[..][]
+std::path::Path::iter	12	[..][a] Some(a)
+std::path::Path::file_name	12	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	13	false false true
+std::path::PathBuf::pop	13	true a 4
+std::path::Path::parent	14	Some(a/..)
+std::path::Path::components	15	(\)a/b [a]b [b] / [b]/a [a]/ (\) / (\)[b]a [a]
+std::path::Path::ancestors	15	[/a/b][/a][/]
+std::path::Path::iter	16	[//a/b][\] Some(\)
+std::path::Path::file_name	16	None None None None
+std::path::Path::has_root	17	true false true
+std::path::PathBuf::pop	17	true / 4
+std::path::Path::parent	18	None
+std::path::Path::components	19	(\).. (..) / (..)/ (\) / (\)(..) 
+std::path::Path::ancestors	19	[/..][/]
+std::path::Path::iter	20	[a] Some(a)
+std::path::Path::file_name	20	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	21	false false true
+std::path::PathBuf::pop	21	true a 5
+std::path::Path::parent	22	Some()
+std::path::Path::components	23	[foo.txt] / [foo.txt] / [foo.txt]
+std::path::Path::ancestors	23	[foo.txt][]
+std::path::Path::iter	24	[a][foo.tar.gz] Some(foo.tar.gz)
+std::path::Path::file_name	24	Some(foo.tar.gz) Some(foo.tar) Some(foo) Some(gz)
+std::path::Path::has_root	25	false false true
+std::path::PathBuf::pop	25	true  7
+std::path::Path::parent	26	Some(a)
+std::path::Path::components	27	[foo.] / [foo.] / [foo.]
+std::path::Path::ancestors	27	[foo.][]
+std::path::Path::iter	28	[foo..] Some(foo..)
+std::path::Path::file_name	28	Some(foo..) Some(foo.) Some(foo) Some()
+std::path::Path::has_root	29	false false true
+std::path::PathBuf::pop	29	true  5
+std::path::Path::parent	30	Some()
+std::path::Path::components	31	[a b]c d.e f [c d.e f] / [c d.e f]a b [a b] / [a b][c d.e f] 
+std::path::Path::ancestors	31	[a b/c d.e f][a b][]
+std::path::Path::iter	32	[café][😀.中] Some(😀.中)
+std::path::Path::file_name	32	Some(😀.中) Some(😀) Some(😀) Some(中)
+std::path::Path::has_root	33	false false true
+std::path::PathBuf::pop	33	true a.b 5
+std::path::Path::parent	34	None
+std::path::Path::components	35	<C: is Disk 67 false>a [a] / [a]C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[a] 
+std::path::Path::ancestors	35	[C:a][C:]
+std::path::Path::iter	36	[C:][a][b] Some(b)
+std::path::Path::file_name	36	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	37	true true false
+std::path::PathBuf::pop	37	false c:\ 3
+std::path::Path::parent	38	None
+std::path::Path::components	39	<C: is Disk 67 false>/ (\) / (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>(\) 
+std::path::Path::ancestors	39	[C:/]
+std::path::Path::iter	40	[C:][\][a][b.c] Some(b.c)
+std::path::Path::file_name	40	Some(b.c) Some(b) Some(b) Some(c)
+std::path::Path::has_root	41	true true false
+std::path::PathBuf::pop	41	true C:/a 8
+std::path::Path::parent	42	None
+std::path::Path::components	43	<C: is Disk 67 false>\ (\) / (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>(\) 
+std::path::Path::ancestors	43	[C:\.]
+std::path::Path::iter	44	[C:][..][a] Some(a)
+std::path::Path::file_name	44	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	45	false false true
+std::path::PathBuf::pop	45	true 1: 4
+std::path::Path::parent	46	Some(CC:)
+std::path::Path::components	47	<\\server\share is UNC server share false> (\) / (\)\\server\share <\\server\share is UNC server share false>\\server\share / <\\server\share is UNC server share false>(\) 
+std::path::Path::ancestors	47	[\\server\share]
+std::path::Path::iter	48	[\\server\share][\] Some(\)
+std::path::Path::file_name	48	None None None None
+std::path::Path::has_root	49	true true false
+std::path::PathBuf::pop	49	true \\server\share\a 18
+std::path::Path::parent	50	Some(//server/share/)
+std::path::Path::components	51	(\)server [server] / [server]\ (\) / (\)[server] 
+std::path::Path::ancestors	51	[\\server][\]
+std::path::Path::iter	52	[\][server] Some(server)
+std::path::Path::file_name	52	Some(server) Some(server) Some(server) None
+std::path::Path::has_root	53	true true false
+std::path::PathBuf::pop	53	true \\a\b\.. 10
+std::path::Path::parent	54	Some(\\?\C:\a)
+std::path::Path::components	55	<\\?\C: is VerbatimDisk 67 true> / <\\?\C: is VerbatimDisk 67 true>\\?\C: / <\\?\C: is VerbatimDisk 67 true>
+std::path::Path::ancestors	55	[\\?\C:]
+std::path::Path::iter	56	[\\?\C:][\][a] Some(a)
+std::path::Path::file_name	56	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	57	true true false
+std::path::PathBuf::pop	57	false \\?\C:a 7
+std::path::Path::parent	58	Some(\\?\UNC\server\share\)
+std::path::Path::components	59	<\\?\UNC\server is VerbatimUNC server  true> / <\\?\UNC\server is VerbatimUNC server  true>\\?\UNC\server / <\\?\UNC\server is VerbatimUNC server  true>
+std::path::Path::ancestors	59	[\\?\UNC\server]
+std::path::Path::iter	60	[\\?\UNC\] Some(\\?\UNC\)
+std::path::Path::file_name	60	None None None None
+std::path::Path::has_root	61	true true false
+std::path::PathBuf::pop	61	true \\?\foo\ 11
+std::path::Path::parent	62	Some(\\?\foo/bar\..\.)
+std::path::Path::components	63	<\\?\ is Verbatim  true> / <\\?\ is Verbatim  true>\\?\ / <\\?\ is Verbatim  true>
+std::path::Path::ancestors	63	[\\?\]
+std::path::Path::iter	64	[//?/C:][\][a] Some(a)
+std::path::Path::file_name	64	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	65	true true false
+std::path::PathBuf::pop	65	false \\.\COM1 8
+std::path::Path::parent	66	Some(\\.\foo\)
+std::path::Path::components	67	<\\./foo is DeviceNS foo false>/bar (\)bar [bar] / [bar]\\./foo/ (\)\\./foo <\\./foo is DeviceNS foo false>\\./foo / <\\./foo is DeviceNS foo false>[bar]/ (\)
+std::path::Path::ancestors	67	[\\./foo/bar][\\./foo/]
+std::path::Path::iter	68	[\][a][b] Some(b)
+std::path::Path::file_name	68	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	69	false false true
+std::path::PathBuf::pop	69	true  6
+std::path::Path::parent	70	Some(a)
+std::path::Path::join	0	foo 8
+std::path::Path::strip_prefix	1	prefix not found false false
+core::cmp::Ord::cmp	2	Greater Less false Greater
+std::path::Path::join	4	foo/.\bar 10
+std::path::Path::strip_prefix	5	[foo] true true
+core::cmp::Ord::cmp	6	Greater Less false Greater
+std::path::Path::join	8	/ 3
+std::path::Path::strip_prefix	9	prefix not found false false
+core::cmp::Ord::cmp	10	Less Greater false Less
+std::path::Path::join	12	c:\windows 10
+std::path::Path::strip_prefix	13	prefix not found false false
+core::cmp::Ord::cmp	14	Greater Less false Greater
+std::path::Path::join	16	C:\a.txt 8
+std::path::Path::strip_prefix	17	prefix not found false false
+core::cmp::Ord::cmp	18	Less Greater false Less
+std::path::Path::join	20	C:/b 8
+std::path::Path::strip_prefix	21	prefix not found false false
+core::cmp::Ord::cmp	22	Less Greater false Less
+std::path::Path::join	24	C:c\d 10
+std::path::Path::strip_prefix	25	prefix not found false false
+core::cmp::Ord::cmp	26	Less Greater false Less
+std::path::Path::join	28	\\.\foo\..\bar 14
+std::path::Path::strip_prefix	29	prefix not found false false
+core::cmp::Ord::cmp	30	Less Greater false Less
+std::path::Path::join	32	\\?\C:\foo 16
+std::path::Path::strip_prefix	33	prefix not found false false
+core::cmp::Ord::cmp	34	Less Greater false Less
+std::path::Path::join	36	\\?\A:\x\y\ 20
+std::path::Path::strip_prefix	37	prefix not found false false
+core::cmp::Ord::cmp	38	Greater Less false Greater
+std::path::Path::join	40	a/b\a/b/ 8
+std::path::Path::strip_prefix	41	[] true true
+core::cmp::Ord::cmp	42	Less Greater false Less
+std::path::Path::join	44	a/foo\foo 10
+std::path::Path::strip_prefix	45	prefix not found false false
+core::cmp::Ord::cmp	46	Equal Equal true Equal
+std::path::Path::join	48	C:\a\b\a\b 12
+std::path::Path::strip_prefix	49	[a] true false
+core::cmp::Ord::cmp	50	Less Greater false Less
+std::path::Path::join	52	a/b\a-b 8
+std::path::Path::strip_prefix	53	prefix not found false false
+core::cmp::Ord::cmp	54	Greater Less false Greater
+std::path::Path::join	56	\a 2
+std::path::Path::strip_prefix	57	prefix not found false true
+core::cmp::Ord::cmp	58	Less Greater false Less
+std::path::Path::join	60	a/b.c\a/b.c.d 20
+std::path::PathBuf::set_file_name	0	a\d 5
+std::path::PathBuf::set_file_name	2	a\d 6
+std::path::PathBuf::set_file_name	4	d 8
+std::path::PathBuf::set_file_name	6	C:\d 8
+std::path::PathBuf::set_file_name	8	\\server\share\d 16
+std::path::PathBuf::set_file_name	10	/d 8
+std::path::PathBuf::add_extension	0	true a/b.c.d 7
+std::path::PathBuf::add_extension	1	true a/b.c 5
+std::path::PathBuf::add_extension	2	true a/b.c.tar.gz 12
+std::path::PathBuf::add_extension	3	true a/b.d 5
+std::path::PathBuf::add_extension	4	true a/b.d 5
+std::path::PathBuf::add_extension	5	true a/b.d 5
+std::path::PathBuf::add_extension	6	true a/b.d 5
+std::path::PathBuf::add_extension	7	true a/.b.d 6
+std::path::PathBuf::add_extension	8	true a/b..d 6
+std::path::PathBuf::add_extension	9	true a/b...x 7
+std::path::PathBuf::add_extension	10	false a/.. 4
+std::path::PathBuf::add_extension	11	false / 1
+std::path::PathBuf::add_extension	12	false  0
+std::path::PathBuf::add_extension	13	true a/b.c.x 7
+std::path::PathBuf::add_extension	14	true C:a.b.c 7
+std::path::PathBuf::add_extension	15	true a/b.c.d.e 9
+std::path::PathBuf::add_extension	16	true café.中.😀 14
+std::path::PathBuf::add_extension	17	panic
+std::path::PathBuf::add_extension	18	panic
+std::path::PathBuf::add_extension	19	true a/b.c.. 7
+std::path::absolute	3	C:\a\b
+std::path::absolute	7	C:\
+std::path::absolute	11	C:\a\
+std::path::absolute	15	\\server\share\a
+std::path::absolute	19	\\?\path.\to/file..
+std::path::absolute	23	strings passed to WinAPI cannot contain NULs InvalidInput true
+std::path::absolute	here 3	<here>\a
+std::path::absolute	here 7	<disk>\a\b
+std::path::is_separator	all	/\\\
 core::iter::FromIterator::from_iter	ancestors	a/b/c/a/b/a/
 std::ffi::OsStr::to_ascii_uppercase	0	    true
 std::ffi::OsStr::to_ascii_uppercase	2	ABC XYZ abc xyz ABC XYZ abc xyz true
@@ -448,211 +448,211 @@ core::cmp::Ord::cmp	Windows names 4 8	Less false 11 [237, 160, 189, 240, 159, 15
 core::cmp::Ord::cmp	Windows names 5 2	Less false 8 [122, 237, 175, 191, 240, 159, 152, 128] true
 core::cmp::Ord::cmp	Windows names 5 6	Less false 7 [122, 237, 175, 191, 239, 191, 189] true
 std::ffi::OsString::push	grows	8 16 16 32 32 32 64 135
-std::path::Path::has_root	Windows 0	false false true
-std::path::PathBuf::pop	Windows 0	false  0
-std::path::Path::parent	Windows 1	Some()
-std::path::Path::components	Windows 2	(\) / (\) / (\)
-std::path::Path::ancestors	Windows 2	[/]
-std::path::Path::iter	Windows 3	[\] Some(\)
-std::path::Path::file_name	Windows 3	None None None None
-std::path::Path::has_root	Windows 4	false false true
-std::path::PathBuf::pop	Windows 4	true a 3
-std::path::Path::parent	Windows 5	Some(a)
-std::path::Path::components	Windows 6	[a]b [b] / [b]a [a] / [a][b] 
-std::path::Path::ancestors	Windows 6	[a//b/][a][]
-std::path::Path::iter	Windows 7	[a][b] Some(b)
-std::path::Path::file_name	Windows 7	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 8	false false true
-std::path::PathBuf::pop	Windows 8	true . 3
-std::path::Path::parent	Windows 9	Some()
-std::path::Path::components	Windows 10	(.) / (.) / (.)
-std::path::Path::ancestors	Windows 10	[.][]
-std::path::Path::iter	Windows 11	[..] Some(..)
-std::path::Path::file_name	Windows 11	None None None None
-std::path::Path::has_root	Windows 12	false false true
-std::path::PathBuf::pop	Windows 12	true .. 4
-std::path::Path::parent	Windows 13	Some(a)
-std::path::Path::components	Windows 14	[a]../b (..)b [b] / [b]a/.. (..)a [a] / [a][b].. (..)
-std::path::Path::ancestors	Windows 14	[a/../b][a/..][a][]
-std::path::Path::iter	Windows 15	[\][a][b] Some(b)
-std::path::Path::file_name	Windows 15	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 16	true true false
-std::path::PathBuf::pop	Windows 16	false //a/b 5
-std::path::Path::parent	Windows 17	Some(/)
-std::path::Path::components	Windows 18	(\) / (\) / (\)
-std::path::Path::ancestors	Windows 18	[/.]
-std::path::Path::iter	Windows 19	[\][..] Some(..)
-std::path::Path::file_name	Windows 19	None None None None
-std::path::Path::has_root	Windows 20	false false true
-std::path::PathBuf::pop	Windows 20	true  3
-std::path::Path::parent	Windows 21	Some(a)
-std::path::Path::components	Windows 22	(.) / (.) / (.)
-std::path::Path::ancestors	Windows 22	[./.][]
-std::path::Path::iter	Windows 23	[foo.txt] Some(foo.txt)
-std::path::Path::file_name	Windows 23	Some(foo.txt) Some(foo) Some(foo) Some(txt)
-std::path::Path::has_root	Windows 24	false false true
-std::path::PathBuf::pop	Windows 24	true a 12
-std::path::Path::parent	Windows 25	Some()
-std::path::Path::components	Windows 26	[a].config.toml [.config.toml] / [.config.toml]a [a] / [a][.config.toml] 
-std::path::Path::ancestors	Windows 26	[a/.config.toml][a][]
-std::path::Path::iter	Windows 27	[foo.] Some(foo.)
-std::path::Path::file_name	Windows 27	Some(foo.) Some(foo) Some(foo) Some()
-std::path::Path::has_root	Windows 28	false false true
-std::path::PathBuf::pop	Windows 28	true  5
-std::path::Path::parent	Windows 29	Some()
-std::path::Path::components	Windows 30	[...] / [...] / [...]
-std::path::Path::ancestors	Windows 30	[...][]
-std::path::Path::iter	Windows 31	[a b][c d.e f] Some(c d.e f)
-std::path::Path::file_name	Windows 31	Some(c d.e f) Some(c d) Some(c d) Some(e f)
-std::path::Path::has_root	Windows 32	false false true
-std::path::PathBuf::pop	Windows 32	true café 14
-std::path::Path::parent	Windows 33	Some(a.b)
-std::path::Path::components	Windows 34	<C: is Disk 67 false> / <C: is Disk 67 false>C: / <C: is Disk 67 false>
-std::path::Path::ancestors	Windows 34	[C:]
-std::path::Path::iter	Windows 35	[C:][a] Some(a)
-std::path::Path::file_name	Windows 35	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 36	false false true
-std::path::PathBuf::pop	Windows 36	true C:a 5
-std::path::Path::parent	Windows 37	None
-std::path::Path::components	Windows 38	<C: is Disk 67 false>\ (\) / (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>(\) 
-std::path::Path::ancestors	Windows 38	[C:\]
-std::path::Path::iter	Windows 39	[C:][\] Some(\)
-std::path::Path::file_name	Windows 39	None None None None
-std::path::Path::has_root	Windows 40	true true false
-std::path::PathBuf::pop	Windows 40	true C:\a 8
-std::path::Path::parent	Windows 41	Some(C:/a)
-std::path::Path::components	Windows 42	<C: is Disk 67 false>. / <C:. is Disk 67 false>C:. / <C: is Disk 67 false>
-std::path::Path::ancestors	Windows 42	[C:.]
-std::path::Path::iter	Windows 43	[C:][\] Some(\)
-std::path::Path::file_name	Windows 43	None None None None
-std::path::Path::has_root	Windows 44	false false true
-std::path::PathBuf::pop	Windows 44	true C:.. 6
-std::path::Path::parent	Windows 45	Some(1:)
-std::path::Path::components	Windows 46	[CC:]a [a] / [a]CC: [CC:] / [CC:][a] 
-std::path::Path::ancestors	Windows 46	[CC:\a][CC:][]
-std::path::Path::iter	Windows 47	[\\server\share][\] Some(\)
-std::path::Path::file_name	Windows 47	None None None None
-std::path::Path::has_root	Windows 48	true true false
-std::path::PathBuf::pop	Windows 48	false \\server\share\ 15
-std::path::Path::parent	Windows 49	Some(\\server\share\a)
-std::path::Path::components	Windows 50	<//server/share is UNC server share false>/a (\)a [a] / [a]//server/share/ (\)//server/share <//server/share is UNC server share false>//server/share / <//server/share is UNC server share false>[a]/ (\)
-std::path::Path::ancestors	Windows 50	[//server/share/a][//server/share/]
-std::path::Path::iter	Windows 51	[\][server] Some(server)
-std::path::Path::file_name	Windows 51	Some(server) Some(server) Some(server) None
-std::path::Path::has_root	Windows 52	true false true
-std::path::PathBuf::pop	Windows 52	true \ 9
-std::path::Path::parent	Windows 53	Some(\\a\b\..)
-std::path::Path::components	Windows 54	<\\?\C: is VerbatimDisk 67 true>\a\b (\)a\b [a]b [b] / [b]\\?\C:\a [a]\\?\C:\ (\)\\?\C: <\\?\C: is VerbatimDisk 67 true>\\?\C: / <\\?\C: is VerbatimDisk 67 true>[b]\a (\)[a] 
-std::path::Path::ancestors	Windows 54	[\\?\C:\a\b][\\?\C:\a][\\?\C:\]
-std::path::Path::iter	Windows 55	[\\?\C:] Some(\\?\C:)
-std::path::Path::file_name	Windows 55	None None None None
-std::path::Path::has_root	Windows 56	true true false
-std::path::PathBuf::pop	Windows 56	true \\?\C:/ 8
-std::path::Path::parent	Windows 57	None
-std::path::Path::components	Windows 58	<\\?\UNC\server\share is VerbatimUNC server share true>\a (\)a [a] / [a]\\?\UNC\server\share\ (\)\\?\UNC\server\share <\\?\UNC\server\share is VerbatimUNC server share true>\\?\UNC\server\share / <\\?\UNC\server\share is VerbatimUNC server share true>[a]\ (\)
-std::path::Path::ancestors	Windows 58	[\\?\UNC\server\share\a][\\?\UNC\server\share\]
-std::path::Path::iter	Windows 59	[\\?\UNC\server] Some(\\?\UNC\server)
-std::path::Path::file_name	Windows 59	None None None None
-std::path::Path::has_root	Windows 60	true true false
-std::path::PathBuf::pop	Windows 60	false \\?\UNC\ 8
-std::path::Path::parent	Windows 61	Some(\\?\foo\)
-std::path::Path::components	Windows 62	<\\?\foo/bar is Verbatim foo/bar true>\..\.\c (\)..\.\c (..).\c (.)c [c] / [c]\\?\foo/bar\..\. (.)\\?\foo/bar\.. (..)\\?\foo/bar\ (\)\\?\foo/bar <\\?\foo/bar is Verbatim foo/bar true>\\?\foo/bar / <\\?\foo/bar is Verbatim foo/bar true>[c]\..\. (\)(.).. (..)
-std::path::Path::ancestors	Windows 62	[\\?\foo/bar\..\.\c][\\?\foo/bar\..\.][\\?\foo/bar\..][\\?\foo/bar\]
-std::path::Path::iter	Windows 63	[\\?\] Some(\\?\)
-std::path::Path::file_name	Windows 63	None None None None
-std::path::Path::has_root	Windows 64	true true false
-std::path::PathBuf::pop	Windows 64	true //?/C:\ 8
-std::path::Path::parent	Windows 65	None
-std::path::Path::components	Windows 66	<\\.\foo is DeviceNS foo false>\bar (\)bar [bar] / [bar]\\.\foo\ (\)\\.\foo <\\.\foo is DeviceNS foo false>\\.\foo / <\\.\foo is DeviceNS foo false>[bar]\ (\)
-std::path::Path::ancestors	Windows 66	[\\.\foo\bar][\\.\foo\]
-std::path::Path::iter	Windows 67	[\\./foo][\][bar] Some(bar)
-std::path::Path::file_name	Windows 67	Some(bar) Some(bar) Some(bar) None
-std::path::Path::has_root	Windows 68	true false true
-std::path::PathBuf::pop	Windows 68	true \a 7
-std::path::Path::parent	Windows 69	Some()
-std::path::Path::components	Windows 70	[a]b [b] / [b]a [a] / [a][b] 
-std::path::Path::ancestors	Windows 70	[a/\/b][a][]
-std::path::Path::strip_prefix	Windows 0	prefix not found false false
-core::cmp::Ord::cmp	Windows 1	Greater Less false Greater
-std::path::Path::join	Windows 3	foo//bar 10
-std::path::Path::strip_prefix	Windows 4	prefix not found false false
-core::cmp::Ord::cmp	Windows 5	Greater Less false Greater
-std::path::Path::join	Windows 7	foo\.. 8
-std::path::Path::strip_prefix	Windows 8	prefix not found false false
-core::cmp::Ord::cmp	Windows 9	Greater Less false Greater
-std::path::Path::join	Windows 11	/foo/bar\.\baz 16
-std::path::Path::strip_prefix	Windows 12	prefix not found false false
-core::cmp::Ord::cmp	Windows 13	Less Greater false Less
-std::path::Path::join	Windows 15	C:a.txt 8
-std::path::Path::strip_prefix	Windows 16	prefix not found false false
-core::cmp::Ord::cmp	Windows 17	Less Greater false Less
-std::path::Path::join	Windows 19	C:\b 4
-std::path::Path::strip_prefix	Windows 20	prefix not found false false
-core::cmp::Ord::cmp	Windows 21	Less Greater false Less
-std::path::Path::join	Windows 23	\\server\share\bar 28
-std::path::Path::strip_prefix	Windows 24	prefix not found false false
-core::cmp::Ord::cmp	Windows 25	Less Greater false Less
-std::path::Path::join	Windows 27	\\?\UNC\server\foo 28
-std::path::Path::strip_prefix	Windows 28	prefix not found false false
-core::cmp::Ord::cmp	Windows 29	Less Greater false Less
-std::path::Path::join	Windows 31	\\?\C:\foo 16
-std::path::Path::strip_prefix	Windows 32	prefix not found false false
-core::cmp::Ord::cmp	Windows 33	Less Greater false Less
-std::path::Path::join	Windows 35	\\?\A:\x\y\foo 16
-std::path::Path::strip_prefix	Windows 36	[\\?\A:\x\y] true true
-core::cmp::Ord::cmp	Windows 37	Less Greater false Less
-std::path::Path::join	Windows 39	a/b/c\b/c 10
-std::path::Path::strip_prefix	Windows 40	[] true true
-core::cmp::Ord::cmp	Windows 41	Equal Equal true Equal
-std::path::Path::join	Windows 43	foo.txt\foo 14
-std::path::Path::strip_prefix	Windows 44	prefix not found false true
-core::cmp::Ord::cmp	Windows 45	Greater Less false Greater
-std::path::Path::join	Windows 47	C: 6
-std::path::Path::strip_prefix	Windows 48	prefix not found false true
-core::cmp::Ord::cmp	Windows 49	Greater Less false Greater
-std::path::Path::join	Windows 51	a/b-c\a/b/c 20
-std::path::Path::strip_prefix	Windows 52	prefix not found false false
-core::cmp::Ord::cmp	Windows 53	Less Greater false Less
-std::path::Path::join	Windows 55	./a\a 8
-std::path::Path::strip_prefix	Windows 56	[] true true
-core::cmp::Ord::cmp	Windows 57	Less Greater false Less
-std::path::Path::join	Windows 59	a\b 8
-std::path::Path::strip_prefix	Windows 60	prefix not found false false
-std::path::Path::with_file_name	Windows 1	a\d/e 5
-std::path::Path::with_file_name	Windows 3	/d 8
-std::path::Path::with_file_name	Windows 5	a/..\d 8
-std::path::Path::with_file_name	Windows 7	C:d 3
-std::path::Path::with_file_name	Windows 9	\\?\C:\d 8
-std::path::Path::with_extension	Windows 0	a/b.d 5
-std::path::Path::with_extension	Windows 1	a/b 4
-std::path::Path::with_extension	Windows 2	a/b.tar.gz 10
-std::path::Path::with_extension	Windows 3	a/b.d 5
-std::path::Path::with_extension	Windows 4	a/b.d 6
-std::path::Path::with_extension	Windows 5	a/b.d 7
-std::path::Path::with_extension	Windows 6	a/b.d 7
-std::path::Path::with_extension	Windows 7	a/.b.d 6
-std::path::Path::with_extension	Windows 8	a/b.d 5
-std::path::Path::with_extension	Windows 9	a/b..x 6
-std::path::Path::with_extension	Windows 10	a/.. 6
-std::path::Path::with_extension	Windows 11	/ 3
-std::path::Path::with_extension	Windows 12	 2
-std::path::Path::with_extension	Windows 13	a/b.x 6
-std::path::Path::with_extension	Windows 14	C:a.c 5
-std::path::Path::with_extension	Windows 15	a/b.c.e 7
-std::path::Path::with_extension	Windows 16	café.😀 10
-std::path::Path::with_extension	Windows 17	panic
-std::path::Path::with_extension	Windows 18	panic
-std::path::Path::with_extension	Windows 19	a/b.. 5
-std::path::absolute	Windows 0	cannot make an empty path absolute InvalidInput true
-std::path::absolute	Windows 4	c:\a\c
-std::path::absolute	Windows 8	C:\
-std::path::absolute	Windows 12	C:\a\b\
-std::path::absolute	Windows 16	\\.\PIPE\name
-std::path::absolute	Windows 20	\\.\COM1
-std::path::absolute	Windows here 0	<here>\a\b
-std::path::absolute	Windows here 4	<here>\b
-std::path::absolute	Windows here 8	<disk>\
-std::path::PathBuf::new	Windows grows	 0 8 16 32 32 32 64 40 35 35
+std::path::Path::has_root	0	false false true
+std::path::PathBuf::pop	0	false  0
+std::path::Path::parent	1	Some()
+std::path::Path::components	2	(\) / (\) / (\)
+std::path::Path::ancestors	2	[/]
+std::path::Path::iter	3	[\] Some(\)
+std::path::Path::file_name	3	None None None None
+std::path::Path::has_root	4	false false true
+std::path::PathBuf::pop	4	true a 3
+std::path::Path::parent	5	Some(a)
+std::path::Path::components	6	[a]b [b] / [b]a [a] / [a][b] 
+std::path::Path::ancestors	6	[a//b/][a][]
+std::path::Path::iter	7	[a][b] Some(b)
+std::path::Path::file_name	7	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	8	false false true
+std::path::PathBuf::pop	8	true . 3
+std::path::Path::parent	9	Some()
+std::path::Path::components	10	(.) / (.) / (.)
+std::path::Path::ancestors	10	[.][]
+std::path::Path::iter	11	[..] Some(..)
+std::path::Path::file_name	11	None None None None
+std::path::Path::has_root	12	false false true
+std::path::PathBuf::pop	12	true .. 4
+std::path::Path::parent	13	Some(a)
+std::path::Path::components	14	[a]../b (..)b [b] / [b]a/.. (..)a [a] / [a][b].. (..)
+std::path::Path::ancestors	14	[a/../b][a/..][a][]
+std::path::Path::iter	15	[\][a][b] Some(b)
+std::path::Path::file_name	15	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	16	true true false
+std::path::PathBuf::pop	16	false //a/b 5
+std::path::Path::parent	17	Some(/)
+std::path::Path::components	18	(\) / (\) / (\)
+std::path::Path::ancestors	18	[/.]
+std::path::Path::iter	19	[\][..] Some(..)
+std::path::Path::file_name	19	None None None None
+std::path::Path::has_root	20	false false true
+std::path::PathBuf::pop	20	true  3
+std::path::Path::parent	21	Some(a)
+std::path::Path::components	22	(.) / (.) / (.)
+std::path::Path::ancestors	22	[./.][]
+std::path::Path::iter	23	[foo.txt] Some(foo.txt)
+std::path::Path::file_name	23	Some(foo.txt) Some(foo) Some(foo) Some(txt)
+std::path::Path::has_root	24	false false true
+std::path::PathBuf::pop	24	true a 12
+std::path::Path::parent	25	Some()
+std::path::Path::components	26	[a].config.toml [.config.toml] / [.config.toml]a [a] / [a][.config.toml] 
+std::path::Path::ancestors	26	[a/.config.toml][a][]
+std::path::Path::iter	27	[foo.] Some(foo.)
+std::path::Path::file_name	27	Some(foo.) Some(foo) Some(foo) Some()
+std::path::Path::has_root	28	false false true
+std::path::PathBuf::pop	28	true  5
+std::path::Path::parent	29	Some()
+std::path::Path::components	30	[...] / [...] / [...]
+std::path::Path::ancestors	30	[...][]
+std::path::Path::iter	31	[a b][c d.e f] Some(c d.e f)
+std::path::Path::file_name	31	Some(c d.e f) Some(c d) Some(c d) Some(e f)
+std::path::Path::has_root	32	false false true
+std::path::PathBuf::pop	32	true café 14
+std::path::Path::parent	33	Some(a.b)
+std::path::Path::components	34	<C: is Disk 67 false> / <C: is Disk 67 false>C: / <C: is Disk 67 false>
+std::path::Path::ancestors	34	[C:]
+std::path::Path::iter	35	[C:][a] Some(a)
+std::path::Path::file_name	35	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	36	false false true
+std::path::PathBuf::pop	36	true C:a 5
+std::path::Path::parent	37	None
+std::path::Path::components	38	<C: is Disk 67 false>\ (\) / (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>(\) 
+std::path::Path::ancestors	38	[C:\]
+std::path::Path::iter	39	[C:][\] Some(\)
+std::path::Path::file_name	39	None None None None
+std::path::Path::has_root	40	true true false
+std::path::PathBuf::pop	40	true C:\a 8
+std::path::Path::parent	41	Some(C:/a)
+std::path::Path::components	42	<C: is Disk 67 false>. / <C:. is Disk 67 false>C:. / <C: is Disk 67 false>
+std::path::Path::ancestors	42	[C:.]
+std::path::Path::iter	43	[C:][\] Some(\)
+std::path::Path::file_name	43	None None None None
+std::path::Path::has_root	44	false false true
+std::path::PathBuf::pop	44	true C:.. 6
+std::path::Path::parent	45	Some(1:)
+std::path::Path::components	46	[CC:]a [a] / [a]CC: [CC:] / [CC:][a] 
+std::path::Path::ancestors	46	[CC:\a][CC:][]
+std::path::Path::iter	47	[\\server\share][\] Some(\)
+std::path::Path::file_name	47	None None None None
+std::path::Path::has_root	48	true true false
+std::path::PathBuf::pop	48	false \\server\share\ 15
+std::path::Path::parent	49	Some(\\server\share\a)
+std::path::Path::components	50	<//server/share is UNC server share false>/a (\)a [a] / [a]//server/share/ (\)//server/share <//server/share is UNC server share false>//server/share / <//server/share is UNC server share false>[a]/ (\)
+std::path::Path::ancestors	50	[//server/share/a][//server/share/]
+std::path::Path::iter	51	[\][server] Some(server)
+std::path::Path::file_name	51	Some(server) Some(server) Some(server) None
+std::path::Path::has_root	52	true false true
+std::path::PathBuf::pop	52	true \ 9
+std::path::Path::parent	53	Some(\\a\b\..)
+std::path::Path::components	54	<\\?\C: is VerbatimDisk 67 true>\a\b (\)a\b [a]b [b] / [b]\\?\C:\a [a]\\?\C:\ (\)\\?\C: <\\?\C: is VerbatimDisk 67 true>\\?\C: / <\\?\C: is VerbatimDisk 67 true>[b]\a (\)[a] 
+std::path::Path::ancestors	54	[\\?\C:\a\b][\\?\C:\a][\\?\C:\]
+std::path::Path::iter	55	[\\?\C:] Some(\\?\C:)
+std::path::Path::file_name	55	None None None None
+std::path::Path::has_root	56	true true false
+std::path::PathBuf::pop	56	true \\?\C:/ 8
+std::path::Path::parent	57	None
+std::path::Path::components	58	<\\?\UNC\server\share is VerbatimUNC server share true>\a (\)a [a] / [a]\\?\UNC\server\share\ (\)\\?\UNC\server\share <\\?\UNC\server\share is VerbatimUNC server share true>\\?\UNC\server\share / <\\?\UNC\server\share is VerbatimUNC server share true>[a]\ (\)
+std::path::Path::ancestors	58	[\\?\UNC\server\share\a][\\?\UNC\server\share\]
+std::path::Path::iter	59	[\\?\UNC\server] Some(\\?\UNC\server)
+std::path::Path::file_name	59	None None None None
+std::path::Path::has_root	60	true true false
+std::path::PathBuf::pop	60	false \\?\UNC\ 8
+std::path::Path::parent	61	Some(\\?\foo\)
+std::path::Path::components	62	<\\?\foo/bar is Verbatim foo/bar true>\..\.\c (\)..\.\c (..).\c (.)c [c] / [c]\\?\foo/bar\..\. (.)\\?\foo/bar\.. (..)\\?\foo/bar\ (\)\\?\foo/bar <\\?\foo/bar is Verbatim foo/bar true>\\?\foo/bar / <\\?\foo/bar is Verbatim foo/bar true>[c]\..\. (\)(.).. (..)
+std::path::Path::ancestors	62	[\\?\foo/bar\..\.\c][\\?\foo/bar\..\.][\\?\foo/bar\..][\\?\foo/bar\]
+std::path::Path::iter	63	[\\?\] Some(\\?\)
+std::path::Path::file_name	63	None None None None
+std::path::Path::has_root	64	true true false
+std::path::PathBuf::pop	64	true //?/C:\ 8
+std::path::Path::parent	65	None
+std::path::Path::components	66	<\\.\foo is DeviceNS foo false>\bar (\)bar [bar] / [bar]\\.\foo\ (\)\\.\foo <\\.\foo is DeviceNS foo false>\\.\foo / <\\.\foo is DeviceNS foo false>[bar]\ (\)
+std::path::Path::ancestors	66	[\\.\foo\bar][\\.\foo\]
+std::path::Path::iter	67	[\\./foo][\][bar] Some(bar)
+std::path::Path::file_name	67	Some(bar) Some(bar) Some(bar) None
+std::path::Path::has_root	68	true false true
+std::path::PathBuf::pop	68	true \a 7
+std::path::Path::parent	69	Some()
+std::path::Path::components	70	[a]b [b] / [b]a [a] / [a][b] 
+std::path::Path::ancestors	70	[a/\/b][a][]
+std::path::Path::strip_prefix	0	prefix not found false false
+core::cmp::Ord::cmp	1	Greater Less false Greater
+std::path::Path::join	3	foo//bar 10
+std::path::Path::strip_prefix	4	prefix not found false false
+core::cmp::Ord::cmp	5	Greater Less false Greater
+std::path::Path::join	7	foo\.. 8
+std::path::Path::strip_prefix	8	prefix not found false false
+core::cmp::Ord::cmp	9	Greater Less false Greater
+std::path::Path::join	11	/foo/bar\.\baz 16
+std::path::Path::strip_prefix	12	prefix not found false false
+core::cmp::Ord::cmp	13	Less Greater false Less
+std::path::Path::join	15	C:a.txt 8
+std::path::Path::strip_prefix	16	prefix not found false false
+core::cmp::Ord::cmp	17	Less Greater false Less
+std::path::Path::join	19	C:\b 4
+std::path::Path::strip_prefix	20	prefix not found false false
+core::cmp::Ord::cmp	21	Less Greater false Less
+std::path::Path::join	23	\\server\share\bar 28
+std::path::Path::strip_prefix	24	prefix not found false false
+core::cmp::Ord::cmp	25	Less Greater false Less
+std::path::Path::join	27	\\?\UNC\server\foo 28
+std::path::Path::strip_prefix	28	prefix not found false false
+core::cmp::Ord::cmp	29	Less Greater false Less
+std::path::Path::join	31	\\?\C:\foo 16
+std::path::Path::strip_prefix	32	prefix not found false false
+core::cmp::Ord::cmp	33	Less Greater false Less
+std::path::Path::join	35	\\?\A:\x\y\foo 16
+std::path::Path::strip_prefix	36	[\\?\A:\x\y] true true
+core::cmp::Ord::cmp	37	Less Greater false Less
+std::path::Path::join	39	a/b/c\b/c 10
+std::path::Path::strip_prefix	40	[] true true
+core::cmp::Ord::cmp	41	Equal Equal true Equal
+std::path::Path::join	43	foo.txt\foo 14
+std::path::Path::strip_prefix	44	prefix not found false true
+core::cmp::Ord::cmp	45	Greater Less false Greater
+std::path::Path::join	47	C: 6
+std::path::Path::strip_prefix	48	prefix not found false true
+core::cmp::Ord::cmp	49	Greater Less false Greater
+std::path::Path::join	51	a/b-c\a/b/c 20
+std::path::Path::strip_prefix	52	prefix not found false false
+core::cmp::Ord::cmp	53	Less Greater false Less
+std::path::Path::join	55	./a\a 8
+std::path::Path::strip_prefix	56	[] true true
+core::cmp::Ord::cmp	57	Less Greater false Less
+std::path::Path::join	59	a\b 8
+std::path::Path::strip_prefix	60	prefix not found false false
+std::path::Path::with_file_name	1	a\d/e 5
+std::path::Path::with_file_name	3	/d 8
+std::path::Path::with_file_name	5	a/..\d 8
+std::path::Path::with_file_name	7	C:d 3
+std::path::Path::with_file_name	9	\\?\C:\d 8
+std::path::Path::with_extension	0	a/b.d 5
+std::path::Path::with_extension	1	a/b 4
+std::path::Path::with_extension	2	a/b.tar.gz 10
+std::path::Path::with_extension	3	a/b.d 5
+std::path::Path::with_extension	4	a/b.d 6
+std::path::Path::with_extension	5	a/b.d 7
+std::path::Path::with_extension	6	a/b.d 7
+std::path::Path::with_extension	7	a/.b.d 6
+std::path::Path::with_extension	8	a/b.d 5
+std::path::Path::with_extension	9	a/b..x 6
+std::path::Path::with_extension	10	a/.. 6
+std::path::Path::with_extension	11	/ 3
+std::path::Path::with_extension	12	 2
+std::path::Path::with_extension	13	a/b.x 6
+std::path::Path::with_extension	14	C:a.c 5
+std::path::Path::with_extension	15	a/b.c.e 7
+std::path::Path::with_extension	16	café.😀 10
+std::path::Path::with_extension	17	panic
+std::path::Path::with_extension	18	panic
+std::path::Path::with_extension	19	a/b.. 5
+std::path::absolute	0	cannot make an empty path absolute InvalidInput true
+std::path::absolute	4	c:\a\c
+std::path::absolute	8	C:\
+std::path::absolute	12	C:\a\b\
+std::path::absolute	16	\\.\PIPE\name
+std::path::absolute	20	\\.\COM1
+std::path::absolute	here 0	<here>\a\b
+std::path::absolute	here 4	<here>\b
+std::path::absolute	here 8	<disk>\
+std::path::PathBuf::new	grows	 0 8 16 32 32 32 64 40 35 35
 core::iter::Extend::extend	ancestors	/
 std::ffi::OsStr::len	1	3 false true true [97, 98, 99]
 std::ffi::OsStr::len	3	8 false false true [99, 97, 102, 195, 169, 32, 195, 137]
@@ -672,210 +672,210 @@ core::cmp::Ord::cmp	Windows names 4 5	Greater false 12 [237, 160, 189, 240, 159,
 std::ffi::OsStr::to_string_lossy	Windows 5	z� 4 false false [122, 237, 175, 191] false
 core::cmp::Ord::cmp	Windows names 5 3	Less false 8 [122, 244, 143, 184, 128, 237, 160, 189] true
 core::cmp::Ord::cmp	Windows names 5 7	Greater false 5 [122, 237, 175, 191, 97] true
-std::path::Path::parent	Windows 0	None
-std::path::Path::components	Windows 1	[a] / [a] / [a]
-std::path::Path::ancestors	Windows 1	[a][]
-std::path::Path::iter	Windows 2	[\] Some(\)
-std::path::Path::file_name	Windows 2	None None None None
-std::path::Path::has_root	Windows 3	true false true
-std::path::PathBuf::pop	Windows 3	false \ 1
-std::path::Path::parent	Windows 4	Some(a)
-std::path::Path::components	Windows 5	[a]b [b] / [b]a [a] / [a][b] 
-std::path::Path::ancestors	Windows 5	[a\b][a][]
-std::path::Path::iter	Windows 6	[a][b] Some(b)
-std::path::Path::file_name	Windows 6	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 7	false false true
-std::path::PathBuf::pop	Windows 7	true a 5
-std::path::Path::parent	Windows 8	Some(.)
-std::path::Path::components	Windows 9	(.) / (.) / (.)
-std::path::Path::ancestors	Windows 9	[./][]
-std::path::Path::iter	Windows 10	[.] Some(.)
-std::path::Path::file_name	Windows 10	None None None None
-std::path::Path::has_root	Windows 11	false false true
-std::path::PathBuf::pop	Windows 11	true  2
-std::path::Path::parent	Windows 12	Some(..)
-std::path::Path::components	Windows 13	[a].. (..) / (..)a [a] / [a](..) 
-std::path::Path::ancestors	Windows 13	[a/..][a][]
-std::path::Path::iter	Windows 14	[a][..][b] Some(b)
-std::path::Path::file_name	Windows 14	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 15	true false true
-std::path::PathBuf::pop	Windows 15	true /a 4
-std::path::Path::parent	Windows 16	None
-std::path::Path::components	Windows 17	(\)a [a] / [a]/ (\) / (\)[a] 
-std::path::Path::ancestors	Windows 17	[///a][/]
-std::path::Path::iter	Windows 18	[\] Some(\)
-std::path::Path::file_name	Windows 18	None None None None
-std::path::Path::has_root	Windows 19	true false true
-std::path::PathBuf::pop	Windows 19	true / 3
-std::path::Path::parent	Windows 20	Some()
-std::path::Path::components	Windows 21	[a]..a [..a] / [..a]a [a] / [a][..a] 
-std::path::Path::ancestors	Windows 21	[a/..a][a][]
-std::path::Path::iter	Windows 22	[.] Some(.)
-std::path::Path::file_name	Windows 22	None None None None
-std::path::Path::has_root	Windows 23	false false true
-std::path::PathBuf::pop	Windows 23	true  7
-std::path::Path::parent	Windows 24	Some(a)
-std::path::Path::components	Windows 25	[.bashrc] / [.bashrc] / [.bashrc]
-std::path::Path::ancestors	Windows 25	[.bashrc][]
-std::path::Path::iter	Windows 26	[a][.config.toml] Some(.config.toml)
-std::path::Path::file_name	Windows 26	Some(.config.toml) Some(.config) Some(.config) Some(toml)
-std::path::Path::has_root	Windows 27	false false true
-std::path::PathBuf::pop	Windows 27	true  4
-std::path::Path::parent	Windows 28	Some()
-std::path::Path::components	Windows 29	[..foo] / [..foo] / [..foo]
-std::path::Path::ancestors	Windows 29	[..foo][]
-std::path::Path::iter	Windows 30	[...] Some(...)
-std::path::Path::file_name	Windows 30	Some(...) Some(..) Some(.) Some()
-std::path::Path::has_root	Windows 31	false false true
-std::path::PathBuf::pop	Windows 31	true a b 11
-std::path::Path::parent	Windows 32	Some(café)
-std::path::Path::components	Windows 33	[a.b]c [c] / [c]a.b [a.b] / [a.b][c] 
-std::path::Path::ancestors	Windows 33	[a.b/c][a.b][]
-std::path::Path::iter	Windows 34	[C:] Some(C:)
-std::path::Path::file_name	Windows 34	None None None None
-std::path::Path::has_root	Windows 35	false false true
-std::path::PathBuf::pop	Windows 35	true C: 3
-std::path::Path::parent	Windows 36	Some(C:a)
-std::path::Path::components	Windows 37	<c: is Disk 67 false>\ (\) / (\)c: <c: is Disk 67 false>c: / <c: is Disk 67 false>(\) 
-std::path::Path::ancestors	Windows 37	[c:\]
-std::path::Path::iter	Windows 38	[C:][\] Some(\)
-std::path::Path::file_name	Windows 38	None None None None
-std::path::Path::has_root	Windows 39	true true false
-std::path::PathBuf::pop	Windows 39	false C:/ 3
-std::path::Path::parent	Windows 40	Some(C:\a)
-std::path::Path::components	Windows 41	<C: is Disk 67 false>/a/./b (\)a/./b [a]b [b] / [b]C:/a [a]C:/ (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[b]/a (\)[a] 
-std::path::Path::ancestors	Windows 41	[C:/a/./b][C:/a][C:/]
-std::path::Path::iter	Windows 42	[C:] Some(C:.)
-std::path::Path::file_name	Windows 42	None None None None
-std::path::Path::has_root	Windows 43	true true false
-std::path::PathBuf::pop	Windows 43	false C:\. 4
-std::path::Path::parent	Windows 44	Some(C:..)
-std::path::Path::components	Windows 45	[1:]a [a] / [a]1: [1:] / [1:][a] 
-std::path::Path::ancestors	Windows 45	[1:\a][1:][]
-std::path::Path::iter	Windows 46	[CC:][a] Some(a)
-std::path::Path::file_name	Windows 46	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 47	true true false
-std::path::PathBuf::pop	Windows 47	false \\server\share 14
-std::path::Path::parent	Windows 48	None
-std::path::Path::components	Windows 49	<\\server\share is UNC server share false>\a\b (\)a\b [a]b [b] / [b]\\server\share\a [a]\\server\share\ (\)\\server\share <\\server\share is UNC server share false>\\server\share / <\\server\share is UNC server share false>[b]\a (\)[a] 
-std::path::Path::ancestors	Windows 49	[\\server\share\a\b][\\server\share\a][\\server\share\]
-std::path::Path::iter	Windows 50	[//server/share][\][a] Some(a)
-std::path::Path::file_name	Windows 50	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 51	true false true
-std::path::PathBuf::pop	Windows 51	true \ 8
-std::path::Path::parent	Windows 52	Some(\)
-std::path::Path::components	Windows 53	<\\a\b is UNC a b false>\..\c (\)..\c (..)c [c] / [c]\\a\b\.. (..)\\a\b\ (\)\\a\b <\\a\b is UNC a b false>\\a\b / <\\a\b is UNC a b false>[c]\.. (\)(..) 
-std::path::Path::ancestors	Windows 53	[\\a\b\..\c][\\a\b\..][\\a\b\]
-std::path::Path::iter	Windows 54	[\\?\C:][\][a][b] Some(b)
-std::path::Path::file_name	Windows 54	Some(b) Some(b) Some(b) None
-std::path::Path::has_root	Windows 55	true true false
-std::path::PathBuf::pop	Windows 55	false \\?\C: 6
-std::path::Path::parent	Windows 56	Some(\\?\C:/)
-std::path::Path::components	Windows 57	<\\?\C:a is Verbatim C:a true> / <\\?\C:a is Verbatim C:a true>\\?\C:a / <\\?\C:a is Verbatim C:a true>
-std::path::Path::ancestors	Windows 57	[\\?\C:a]
-std::path::Path::iter	Windows 58	[\\?\UNC\server\share][\][a] Some(a)
-std::path::Path::file_name	Windows 58	Some(a) Some(a) Some(a) None
-std::path::Path::has_root	Windows 59	true true false
-std::path::PathBuf::pop	Windows 59	false \\?\UNC\server 14
-std::path::Path::parent	Windows 60	None
-std::path::Path::components	Windows 61	<\\?\foo is Verbatim foo true>\bar (\)bar [bar] / [bar]\\?\foo\ (\)\\?\foo <\\?\foo is Verbatim foo true>\\?\foo / <\\?\foo is Verbatim foo true>[bar]\ (\)
-std::path::Path::ancestors	Windows 61	[\\?\foo\bar][\\?\foo\]
-std::path::Path::iter	Windows 62	[\\?\foo/bar][\][..][.][c] Some(c)
-std::path::Path::file_name	Windows 62	Some(c) Some(c) Some(c) None
-std::path::Path::has_root	Windows 63	true true false
-std::path::PathBuf::pop	Windows 63	false \\?\ 4
-std::path::Path::parent	Windows 64	Some(//?/C:\)
-std::path::Path::components	Windows 65	<\\.\COM1 is DeviceNS COM1 false> (\) / (\)\\.\COM1 <\\.\COM1 is DeviceNS COM1 false>\\.\COM1 / <\\.\COM1 is DeviceNS COM1 false>(\) 
-std::path::Path::ancestors	Windows 65	[\\.\COM1]
-std::path::Path::iter	Windows 66	[\\.\foo][\][bar] Some(bar)
-std::path::Path::file_name	Windows 66	Some(bar) Some(bar) Some(bar) None
-std::path::Path::has_root	Windows 67	true true false
-std::path::PathBuf::pop	Windows 67	true \\./foo/ 11
-std::path::Path::parent	Windows 68	Some(\a)
-std::path::Path::components	Windows 69	[a] / [a] / [a]
-std::path::Path::ancestors	Windows 69	[a\.\.\][]
-std::path::Path::iter	Windows 70	[a][b] Some(b)
-std::path::Path::file_name	Windows 70	Some(b) Some(b) Some(b) None
-core::cmp::Ord::cmp	Windows 0	Less Greater false Less
-std::path::Path::join	Windows 2	foo/bar 8
-std::path::Path::strip_prefix	Windows 3	prefix not found false false
-core::cmp::Ord::cmp	Windows 4	Greater Less false Greater
-std::path::Path::join	Windows 6	foo\. 8
-std::path::Path::strip_prefix	Windows 7	prefix not found false false
-core::cmp::Ord::cmp	Windows 8	Greater Less false Greater
-std::path::Path::join	Windows 10	/foo/bar\./baz 16
-std::path::Path::strip_prefix	Windows 11	prefix not found false false
-core::cmp::Ord::cmp	Windows 12	Less Greater false Less
-std::path::Path::join	Windows 14	\c\d 8
-std::path::Path::strip_prefix	Windows 15	prefix not found false false
-core::cmp::Ord::cmp	Windows 16	Greater Less false Greater
-std::path::Path::join	Windows 18	C:..\a 8
-std::path::Path::strip_prefix	Windows 19	prefix not found false false
-core::cmp::Ord::cmp	Windows 20	Less Greater false Less
-std::path::Path::join	Windows 22	\\server\share\bar 18
-std::path::Path::strip_prefix	Windows 23	prefix not found false false
-core::cmp::Ord::cmp	Windows 24	Less Greater false Less
-std::path::Path::join	Windows 26	\\?\UNC\server\share\foo\bar 40
-std::path::Path::strip_prefix	Windows 27	prefix not found false false
-core::cmp::Ord::cmp	Windows 28	Less Greater false Less
-std::path::Path::join	Windows 30	\\?\C:\foo 16
-std::path::Path::strip_prefix	Windows 31	prefix not found false false
-core::cmp::Ord::cmp	Windows 32	Less Greater false Less
-std::path::Path::join	Windows 34	\\?\A:\foo 16
-std::path::Path::strip_prefix	Windows 35	prefix not found false false
-core::cmp::Ord::cmp	Windows 36	Greater Less false Greater
-std::path::Path::join	Windows 38	a/b/c\a/b 10
-std::path::Path::strip_prefix	Windows 39	prefix not found false true
-core::cmp::Ord::cmp	Windows 40	Equal Equal true Equal
-std::path::Path::join	Windows 42	a/b\a/b/c 16
-std::path::Path::strip_prefix	Windows 43	prefix not found false false
-core::cmp::Ord::cmp	Windows 44	Less Greater false Less
-std::path::Path::join	Windows 46	c:/a 4
-std::path::Path::strip_prefix	Windows 47	[\a\b] true false
-core::cmp::Ord::cmp	Windows 48	Less Greater false Less
-std::path::Path::join	Windows 50	C:\a 8
-std::path::Path::strip_prefix	Windows 51	prefix not found false false
-core::cmp::Ord::cmp	Windows 52	Less Greater false Less
-std::path::Path::join	Windows 54	ab\a/b 8
-std::path::Path::strip_prefix	Windows 55	prefix not found false true
-core::cmp::Ord::cmp	Windows 56	Equal Equal true Equal
-std::path::Path::join	Windows 58	～\😀 8
-std::path::Path::strip_prefix	Windows 59	prefix not found false false
-core::cmp::Ord::cmp	Windows 60	Less Greater false Less
-std::path::PathBuf::set_file_name	Windows 1	a\d/e 5
-std::path::PathBuf::set_file_name	Windows 3	/d 8
-std::path::PathBuf::set_file_name	Windows 5	a/..\d 8
-std::path::PathBuf::set_file_name	Windows 7	C:d 3
-std::path::PathBuf::set_file_name	Windows 9	\\?\C:\d 8
-std::path::Path::with_added_extension	Windows 0	a/b.c.d 7
-std::path::Path::with_added_extension	Windows 1	a/b.c 5
-std::path::Path::with_added_extension	Windows 2	a/b.c.tar.gz 12
-std::path::Path::with_added_extension	Windows 3	a/b.d 5
-std::path::Path::with_added_extension	Windows 4	a/b.d 5
-std::path::Path::with_added_extension	Windows 5	a/b.d 5
-std::path::Path::with_added_extension	Windows 6	a/b.d 5
-std::path::Path::with_added_extension	Windows 7	a/.b.d 6
-std::path::Path::with_added_extension	Windows 8	a/b..d 6
-std::path::Path::with_added_extension	Windows 9	a/b...x 7
-std::path::Path::with_added_extension	Windows 10	a/.. 4
-std::path::Path::with_added_extension	Windows 11	/ 1
-std::path::Path::with_added_extension	Windows 12	 0
-std::path::Path::with_added_extension	Windows 13	a/b.c.x 7
-std::path::Path::with_added_extension	Windows 14	C:a.b.c 7
-std::path::Path::with_added_extension	Windows 15	a/b.c.d.e 9
-std::path::Path::with_added_extension	Windows 16	café.中.😀 14
-std::path::Path::with_added_extension	Windows 17	panic
-std::path::Path::with_added_extension	Windows 18	panic
-std::path::Path::with_added_extension	Windows 19	a/b.c.. 7
-std::path::absolute	Windows 1	C:\path\to\file
-std::path::absolute	Windows 5	C:\a
-std::path::absolute	Windows 9	C:\path..\to\file
-std::path::absolute	Windows 13	\\server\share\to\file
-std::path::absolute	Windows 17	\\.\C:\path\to\COM1
-std::path::absolute	Windows 21	\\.\nul
-std::path::absolute	Windows here 1	<here>\a\b\
-std::path::absolute	Windows here 5	<here>\a
-std::path::absolute	Windows here 9	<here>\con.txt
+std::path::Path::parent	0	None
+std::path::Path::components	1	[a] / [a] / [a]
+std::path::Path::ancestors	1	[a][]
+std::path::Path::iter	2	[\] Some(\)
+std::path::Path::file_name	2	None None None None
+std::path::Path::has_root	3	true false true
+std::path::PathBuf::pop	3	false \ 1
+std::path::Path::parent	4	Some(a)
+std::path::Path::components	5	[a]b [b] / [b]a [a] / [a][b] 
+std::path::Path::ancestors	5	[a\b][a][]
+std::path::Path::iter	6	[a][b] Some(b)
+std::path::Path::file_name	6	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	7	false false true
+std::path::PathBuf::pop	7	true a 5
+std::path::Path::parent	8	Some(.)
+std::path::Path::components	9	(.) / (.) / (.)
+std::path::Path::ancestors	9	[./][]
+std::path::Path::iter	10	[.] Some(.)
+std::path::Path::file_name	10	None None None None
+std::path::Path::has_root	11	false false true
+std::path::PathBuf::pop	11	true  2
+std::path::Path::parent	12	Some(..)
+std::path::Path::components	13	[a].. (..) / (..)a [a] / [a](..) 
+std::path::Path::ancestors	13	[a/..][a][]
+std::path::Path::iter	14	[a][..][b] Some(b)
+std::path::Path::file_name	14	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	15	true false true
+std::path::PathBuf::pop	15	true /a 4
+std::path::Path::parent	16	None
+std::path::Path::components	17	(\)a [a] / [a]/ (\) / (\)[a] 
+std::path::Path::ancestors	17	[///a][/]
+std::path::Path::iter	18	[\] Some(\)
+std::path::Path::file_name	18	None None None None
+std::path::Path::has_root	19	true false true
+std::path::PathBuf::pop	19	true / 3
+std::path::Path::parent	20	Some()
+std::path::Path::components	21	[a]..a [..a] / [..a]a [a] / [a][..a] 
+std::path::Path::ancestors	21	[a/..a][a][]
+std::path::Path::iter	22	[.] Some(.)
+std::path::Path::file_name	22	None None None None
+std::path::Path::has_root	23	false false true
+std::path::PathBuf::pop	23	true  7
+std::path::Path::parent	24	Some(a)
+std::path::Path::components	25	[.bashrc] / [.bashrc] / [.bashrc]
+std::path::Path::ancestors	25	[.bashrc][]
+std::path::Path::iter	26	[a][.config.toml] Some(.config.toml)
+std::path::Path::file_name	26	Some(.config.toml) Some(.config) Some(.config) Some(toml)
+std::path::Path::has_root	27	false false true
+std::path::PathBuf::pop	27	true  4
+std::path::Path::parent	28	Some()
+std::path::Path::components	29	[..foo] / [..foo] / [..foo]
+std::path::Path::ancestors	29	[..foo][]
+std::path::Path::iter	30	[...] Some(...)
+std::path::Path::file_name	30	Some(...) Some(..) Some(.) Some()
+std::path::Path::has_root	31	false false true
+std::path::PathBuf::pop	31	true a b 11
+std::path::Path::parent	32	Some(café)
+std::path::Path::components	33	[a.b]c [c] / [c]a.b [a.b] / [a.b][c] 
+std::path::Path::ancestors	33	[a.b/c][a.b][]
+std::path::Path::iter	34	[C:] Some(C:)
+std::path::Path::file_name	34	None None None None
+std::path::Path::has_root	35	false false true
+std::path::PathBuf::pop	35	true C: 3
+std::path::Path::parent	36	Some(C:a)
+std::path::Path::components	37	<c: is Disk 67 false>\ (\) / (\)c: <c: is Disk 67 false>c: / <c: is Disk 67 false>(\) 
+std::path::Path::ancestors	37	[c:\]
+std::path::Path::iter	38	[C:][\] Some(\)
+std::path::Path::file_name	38	None None None None
+std::path::Path::has_root	39	true true false
+std::path::PathBuf::pop	39	false C:/ 3
+std::path::Path::parent	40	Some(C:\a)
+std::path::Path::components	41	<C: is Disk 67 false>/a/./b (\)a/./b [a]b [b] / [b]C:/a [a]C:/ (\)C: <C: is Disk 67 false>C: / <C: is Disk 67 false>[b]/a (\)[a] 
+std::path::Path::ancestors	41	[C:/a/./b][C:/a][C:/]
+std::path::Path::iter	42	[C:] Some(C:.)
+std::path::Path::file_name	42	None None None None
+std::path::Path::has_root	43	true true false
+std::path::PathBuf::pop	43	false C:\. 4
+std::path::Path::parent	44	Some(C:..)
+std::path::Path::components	45	[1:]a [a] / [a]1: [1:] / [1:][a] 
+std::path::Path::ancestors	45	[1:\a][1:][]
+std::path::Path::iter	46	[CC:][a] Some(a)
+std::path::Path::file_name	46	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	47	true true false
+std::path::PathBuf::pop	47	false \\server\share 14
+std::path::Path::parent	48	None
+std::path::Path::components	49	<\\server\share is UNC server share false>\a\b (\)a\b [a]b [b] / [b]\\server\share\a [a]\\server\share\ (\)\\server\share <\\server\share is UNC server share false>\\server\share / <\\server\share is UNC server share false>[b]\a (\)[a] 
+std::path::Path::ancestors	49	[\\server\share\a\b][\\server\share\a][\\server\share\]
+std::path::Path::iter	50	[//server/share][\][a] Some(a)
+std::path::Path::file_name	50	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	51	true false true
+std::path::PathBuf::pop	51	true \ 8
+std::path::Path::parent	52	Some(\)
+std::path::Path::components	53	<\\a\b is UNC a b false>\..\c (\)..\c (..)c [c] / [c]\\a\b\.. (..)\\a\b\ (\)\\a\b <\\a\b is UNC a b false>\\a\b / <\\a\b is UNC a b false>[c]\.. (\)(..) 
+std::path::Path::ancestors	53	[\\a\b\..\c][\\a\b\..][\\a\b\]
+std::path::Path::iter	54	[\\?\C:][\][a][b] Some(b)
+std::path::Path::file_name	54	Some(b) Some(b) Some(b) None
+std::path::Path::has_root	55	true true false
+std::path::PathBuf::pop	55	false \\?\C: 6
+std::path::Path::parent	56	Some(\\?\C:/)
+std::path::Path::components	57	<\\?\C:a is Verbatim C:a true> / <\\?\C:a is Verbatim C:a true>\\?\C:a / <\\?\C:a is Verbatim C:a true>
+std::path::Path::ancestors	57	[\\?\C:a]
+std::path::Path::iter	58	[\\?\UNC\server\share][\][a] Some(a)
+std::path::Path::file_name	58	Some(a) Some(a) Some(a) None
+std::path::Path::has_root	59	true true false
+std::path::PathBuf::pop	59	false \\?\UNC\server 14
+std::path::Path::parent	60	None
+std::path::Path::components	61	<\\?\foo is Verbatim foo true>\bar (\)bar [bar] / [bar]\\?\foo\ (\)\\?\foo <\\?\foo is Verbatim foo true>\\?\foo / <\\?\foo is Verbatim foo true>[bar]\ (\)
+std::path::Path::ancestors	61	[\\?\foo\bar][\\?\foo\]
+std::path::Path::iter	62	[\\?\foo/bar][\][..][.][c] Some(c)
+std::path::Path::file_name	62	Some(c) Some(c) Some(c) None
+std::path::Path::has_root	63	true true false
+std::path::PathBuf::pop	63	false \\?\ 4
+std::path::Path::parent	64	Some(//?/C:\)
+std::path::Path::components	65	<\\.\COM1 is DeviceNS COM1 false> (\) / (\)\\.\COM1 <\\.\COM1 is DeviceNS COM1 false>\\.\COM1 / <\\.\COM1 is DeviceNS COM1 false>(\) 
+std::path::Path::ancestors	65	[\\.\COM1]
+std::path::Path::iter	66	[\\.\foo][\][bar] Some(bar)
+std::path::Path::file_name	66	Some(bar) Some(bar) Some(bar) None
+std::path::Path::has_root	67	true true false
+std::path::PathBuf::pop	67	true \\./foo/ 11
+std::path::Path::parent	68	Some(\a)
+std::path::Path::components	69	[a] / [a] / [a]
+std::path::Path::ancestors	69	[a\.\.\][]
+std::path::Path::iter	70	[a][b] Some(b)
+std::path::Path::file_name	70	Some(b) Some(b) Some(b) None
+core::cmp::Ord::cmp	0	Less Greater false Less
+std::path::Path::join	2	foo/bar 8
+std::path::Path::strip_prefix	3	prefix not found false false
+core::cmp::Ord::cmp	4	Greater Less false Greater
+std::path::Path::join	6	foo\. 8
+std::path::Path::strip_prefix	7	prefix not found false false
+core::cmp::Ord::cmp	8	Greater Less false Greater
+std::path::Path::join	10	/foo/bar\./baz 16
+std::path::Path::strip_prefix	11	prefix not found false false
+core::cmp::Ord::cmp	12	Less Greater false Less
+std::path::Path::join	14	\c\d 8
+std::path::Path::strip_prefix	15	prefix not found false false
+core::cmp::Ord::cmp	16	Greater Less false Greater
+std::path::Path::join	18	C:..\a 8
+std::path::Path::strip_prefix	19	prefix not found false false
+core::cmp::Ord::cmp	20	Less Greater false Less
+std::path::Path::join	22	\\server\share\bar 18
+std::path::Path::strip_prefix	23	prefix not found false false
+core::cmp::Ord::cmp	24	Less Greater false Less
+std::path::Path::join	26	\\?\UNC\server\share\foo\bar 40
+std::path::Path::strip_prefix	27	prefix not found false false
+core::cmp::Ord::cmp	28	Less Greater false Less
+std::path::Path::join	30	\\?\C:\foo 16
+std::path::Path::strip_prefix	31	prefix not found false false
+core::cmp::Ord::cmp	32	Less Greater false Less
+std::path::Path::join	34	\\?\A:\foo 16
+std::path::Path::strip_prefix	35	prefix not found false false
+core::cmp::Ord::cmp	36	Greater Less false Greater
+std::path::Path::join	38	a/b/c\a/b 10
+std::path::Path::strip_prefix	39	prefix not found false true
+core::cmp::Ord::cmp	40	Equal Equal true Equal
+std::path::Path::join	42	a/b\a/b/c 16
+std::path::Path::strip_prefix	43	prefix not found false false
+core::cmp::Ord::cmp	44	Less Greater false Less
+std::path::Path::join	46	c:/a 4
+std::path::Path::strip_prefix	47	[\a\b] true false
+core::cmp::Ord::cmp	48	Less Greater false Less
+std::path::Path::join	50	C:\a 8
+std::path::Path::strip_prefix	51	prefix not found false false
+core::cmp::Ord::cmp	52	Less Greater false Less
+std::path::Path::join	54	ab\a/b 8
+std::path::Path::strip_prefix	55	prefix not found false true
+core::cmp::Ord::cmp	56	Equal Equal true Equal
+std::path::Path::join	58	～\😀 8
+std::path::Path::strip_prefix	59	prefix not found false false
+core::cmp::Ord::cmp	60	Less Greater false Less
+std::path::PathBuf::set_file_name	1	a\d/e 5
+std::path::PathBuf::set_file_name	3	/d 8
+std::path::PathBuf::set_file_name	5	a/..\d 8
+std::path::PathBuf::set_file_name	7	C:d 3
+std::path::PathBuf::set_file_name	9	\\?\C:\d 8
+std::path::Path::with_added_extension	0	a/b.c.d 7
+std::path::Path::with_added_extension	1	a/b.c 5
+std::path::Path::with_added_extension	2	a/b.c.tar.gz 12
+std::path::Path::with_added_extension	3	a/b.d 5
+std::path::Path::with_added_extension	4	a/b.d 5
+std::path::Path::with_added_extension	5	a/b.d 5
+std::path::Path::with_added_extension	6	a/b.d 5
+std::path::Path::with_added_extension	7	a/.b.d 6
+std::path::Path::with_added_extension	8	a/b..d 6
+std::path::Path::with_added_extension	9	a/b...x 7
+std::path::Path::with_added_extension	10	a/.. 4
+std::path::Path::with_added_extension	11	/ 1
+std::path::Path::with_added_extension	12	 0
+std::path::Path::with_added_extension	13	a/b.c.x 7
+std::path::Path::with_added_extension	14	C:a.b.c 7
+std::path::Path::with_added_extension	15	a/b.c.d.e 9
+std::path::Path::with_added_extension	16	café.中.😀 14
+std::path::Path::with_added_extension	17	panic
+std::path::Path::with_added_extension	18	panic
+std::path::Path::with_added_extension	19	a/b.c.. 7
+std::path::absolute	1	C:\path\to\file
+std::path::absolute	5	C:\a
+std::path::absolute	9	C:\path..\to\file
+std::path::absolute	13	\\server\share\to\file
+std::path::absolute	17	\\.\C:\path\to\COM1
+std::path::absolute	21	\\.\nul
+std::path::absolute	here 1	<here>\a\b\
+std::path::absolute	here 5	<here>\a
+std::path::absolute	here 9	<here>\con.txt
 std::path::PathBuf::with_capacity	reserve	10 20 50 Err(TryReserveError { kind: CapacityOverflow }) true
 std::path::PathBuf::into_os_string	text	a/b! true
 std::ffi::OsStr::to_ascii_uppercase	1	ABC abc ABC abc true

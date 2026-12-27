@@ -308,7 +308,7 @@ def cases():
     for code in (0, 2, -1, 2147483647, -2147483648):
         add(f"{ERROR}::raw_os_error", str(code), f"let e = Error::from_raw_os_error({code}); format!(\"{{:?}} {{}}\", e.raw_os_error(), e.get_ref().is_none())",
             f"var e = IoError.fromRawOsError({code}); return d(e.rawOsError()) + \" \" + e.getRef().isNone();")
-    add(f"{ERROR}::kind", "Windows' codes", "(-20..70000).map(|c| (c, Error::from_raw_os_error(c).kind())).filter(|(_, k)| format!(\"{k:?}\") != \"Uncategorized\").map(|(c, k)| format!(\"{c}:{k:?}\")).collect::<Vec<_>>().join(\" \")",
+    add(f"{ERROR}::kind", "the codes of the system", "(-20..70000).map(|c| (c, Error::from_raw_os_error(c).kind())).filter(|(_, k)| format!(\"{k:?}\") != \"Uncategorized\").map(|(c, k)| format!(\"{c}:{k:?}\")).collect::<Vec<_>>().join(\" \")",
         "var all = new java.util.ArrayList<String>(); for (int c = -20; c < 70000; c++) { var k = IoError.fromRawOsError(c).kind(); if (k != ErrorKind.Uncategorized) all.add(c + \":\" + k.name()); } return String.join(\" \", all);")
     add(f"{ERROR}::kind", "an unknown code", "format!(\"{:?} {}\", Error::from_raw_os_error(-1).kind(), Error::from_raw_os_error(-1).kind())",
         "return IoError.fromRawOsError(-1).kind().name() + \" \" + IoError.fromRawOsError(-1).kind();")

@@ -26,66 +26,66 @@ std::time::SystemTime::checked_add	1700000000 123456700	1700000000 123456700
 core::ops::Add::add	SystemTime 1700000000 123456700	1700000000 123456700 -1700000000 123456700 second time provided was later than self 3700000000 723456700
 std::time::SystemTime::checked_sub	1700000000 123456700	-1700000000 123456700 second time provided was later than self
 core::ops::Sub::sub	SystemTime 1700000000 123456700	-1700000000 123456700 second time provided was later than self 1700000000 123456700 300000000 476543300
-std::time::SystemTime::checked_add	Windows 0 1	0 0
-core::ops::Add::add	Windows 0 1 SystemTime	0 0 0 0 2000000000 600000000
-std::time::SystemTime::checked_sub	Windows 0 1	0 0
-core::ops::Sub::sub	Windows 0 1 SystemTime	0 0 0 0 2000000000 600000000
-std::time::SystemTime::checked_add	Windows 0 99	0 0
-core::ops::Add::add	Windows 0 99 SystemTime	0 0 0 0 2000000000 600000000
-std::time::SystemTime::checked_sub	Windows 0 99	0 0
-core::ops::Sub::sub	Windows 0 99 SystemTime	0 0 0 0 2000000000 600000000
-std::time::SystemTime::checked_add	Windows 0 199	0 100
-core::ops::Add::add	Windows 0 199 SystemTime	0 100 -0 100 second time provided was later than self 2000000000 600000100
-std::time::SystemTime::checked_sub	Windows 0 199	-0 100 second time provided was later than self
-core::ops::Sub::sub	Windows 0 199 SystemTime	-0 100 second time provided was later than self 0 100 2000000000 599999900
-std::time::SystemTime::checked_add	Windows 1 999999999	1 999999900
-core::ops::Add::add	Windows 1 999999999 SystemTime	1 999999900 -1 999999900 second time provided was later than self 2000000002 599999900
-std::time::SystemTime::checked_sub	Windows 1 999999999	-1 999999900 second time provided was later than self
-core::ops::Sub::sub	Windows 1 999999999 SystemTime	-1 999999900 second time provided was later than self 1 999999900 1999999998 600000100
-std::time::SystemTime::checked_add	Windows 11644473600 0	11644473600 0
-core::ops::Add::add	Windows 11644473600 0 SystemTime	11644473600 0 -11644473600 0 second time provided was later than self 13644473600 600000000
-std::time::SystemTime::checked_sub	Windows 11644473600 0	-11644473600 0 second time provided was later than self
-core::ops::Sub::sub	Windows 11644473600 0 SystemTime	-11644473600 0 second time provided was later than self 11644473600 0 -9644473599 400000000 second time provided was later than self
-std::time::SystemTime::checked_add	Windows 11644473600 100	11644473600 100
-core::ops::Add::add	Windows 11644473600 100 SystemTime	11644473600 100 -11644473600 100 second time provided was later than self 13644473600 600000100
-std::time::SystemTime::checked_sub	Windows 11644473600 100	none
-core::ops::Sub::sub	Windows 11644473600 100 SystemTime	-11644473600 100 second time provided was later than self 11644473600 100 -9644473599 400000100 second time provided was later than self
-std::time::SystemTime::checked_add	Windows 11644473601 0	11644473601 0
-core::ops::Add::add	Windows 11644473601 0 SystemTime	11644473601 0 -11644473601 0 second time provided was later than self 13644473601 600000000
-std::time::SystemTime::checked_sub	Windows 11644473601 0	none
-core::ops::Sub::sub	Windows 11644473601 0 SystemTime	-11644473601 0 second time provided was later than self 11644473601 0 -9644473600 400000000 second time provided was later than self
-std::time::SystemTime::checked_add	Windows 910692730085 477580700	910692730085 477580700
-core::ops::Add::add	Windows 910692730085 477580700 SystemTime	panic
-std::time::SystemTime::checked_sub	Windows 910692730085 477580700	none
-core::ops::Sub::sub	Windows 910692730085 477580700 SystemTime	panic
-std::time::SystemTime::checked_add	Windows 910692730085 477580800	none
-core::ops::Add::add	Windows 910692730085 477580800 SystemTime	panic
-std::time::SystemTime::checked_sub	Windows 910692730085 477580800	none
-core::ops::Sub::sub	Windows 910692730085 477580800 SystemTime	panic
-std::time::SystemTime::checked_add	Windows 922337203685 477580700	none
-core::ops::Add::add	Windows 922337203685 477580700 SystemTime	panic
-std::time::SystemTime::checked_sub	Windows 922337203685 477580700	none
-core::ops::Sub::sub	Windows 922337203685 477580700 SystemTime	panic
-std::time::SystemTime::checked_add	Windows 922337203685 477580800	none
-core::ops::Add::add	Windows 922337203685 477580800 SystemTime	panic
-std::time::SystemTime::checked_sub	Windows 922337203685 477580800	none
-core::ops::Sub::sub	Windows 922337203685 477580800 SystemTime	panic
-std::time::SystemTime::checked_add	Windows 922337203686 0	none
-core::ops::Add::add	Windows 922337203686 0 SystemTime	panic
-std::time::SystemTime::checked_sub	Windows 922337203686 0	none
-core::ops::Sub::sub	Windows 922337203686 0 SystemTime	panic
-std::time::SystemTime::checked_add	Windows 9223372036854775807 999999999	none
-core::ops::Add::add	Windows 9223372036854775807 999999999 SystemTime	panic
-std::time::SystemTime::checked_sub	Windows 9223372036854775807 999999999	none
-core::ops::Sub::sub	Windows 9223372036854775807 999999999 SystemTime	panic
-std::time::SystemTime::checked_add	Windows 9223372036854775808 0	none
-core::ops::Add::add	Windows 9223372036854775808 0 SystemTime	panic
-std::time::SystemTime::checked_sub	Windows 9223372036854775808 0	none
-core::ops::Sub::sub	Windows 9223372036854775808 0 SystemTime	panic
-std::time::SystemTime::checked_add	Windows 18446744073709551615 999999999	none
-core::ops::Add::add	Windows 18446744073709551615 999999999 SystemTime	panic
-std::time::SystemTime::checked_sub	Windows 18446744073709551615 999999999	none
-core::ops::Sub::sub	Windows 18446744073709551615 999999999 SystemTime	panic
+std::time::SystemTime::checked_add	fine 0 1	0 0
+core::ops::Add::add	fine 0 1 SystemTime	0 0 0 0 2000000000 600000000
+std::time::SystemTime::checked_sub	fine 0 1	0 0
+core::ops::Sub::sub	fine 0 1 SystemTime	0 0 0 0 2000000000 600000000
+std::time::SystemTime::checked_add	fine 0 99	0 0
+core::ops::Add::add	fine 0 99 SystemTime	0 0 0 0 2000000000 600000000
+std::time::SystemTime::checked_sub	fine 0 99	0 0
+core::ops::Sub::sub	fine 0 99 SystemTime	0 0 0 0 2000000000 600000000
+std::time::SystemTime::checked_add	fine 0 199	0 100
+core::ops::Add::add	fine 0 199 SystemTime	0 100 -0 100 second time provided was later than self 2000000000 600000100
+std::time::SystemTime::checked_sub	fine 0 199	-0 100 second time provided was later than self
+core::ops::Sub::sub	fine 0 199 SystemTime	-0 100 second time provided was later than self 0 100 2000000000 599999900
+std::time::SystemTime::checked_add	fine 1 999999999	1 999999900
+core::ops::Add::add	fine 1 999999999 SystemTime	1 999999900 -1 999999900 second time provided was later than self 2000000002 599999900
+std::time::SystemTime::checked_sub	fine 1 999999999	-1 999999900 second time provided was later than self
+core::ops::Sub::sub	fine 1 999999999 SystemTime	-1 999999900 second time provided was later than self 1 999999900 1999999998 600000100
+std::time::SystemTime::checked_add	wide 11644473600 0	11644473600 0
+core::ops::Add::add	wide 11644473600 0 SystemTime	11644473600 0 -11644473600 0 second time provided was later than self 13644473600 600000000
+std::time::SystemTime::checked_sub	wide 11644473600 0	-11644473600 0 second time provided was later than self
+core::ops::Sub::sub	wide 11644473600 0 SystemTime	-11644473600 0 second time provided was later than self 11644473600 0 -9644473599 400000000 second time provided was later than self
+std::time::SystemTime::checked_add	wide 11644473600 100	11644473600 100
+core::ops::Add::add	wide 11644473600 100 SystemTime	11644473600 100 -11644473600 100 second time provided was later than self 13644473600 600000100
+std::time::SystemTime::checked_sub	wide 11644473600 100	none
+core::ops::Sub::sub	wide 11644473600 100 SystemTime	-11644473600 100 second time provided was later than self 11644473600 100 -9644473599 400000100 second time provided was later than self
+std::time::SystemTime::checked_add	wide 11644473601 0	11644473601 0
+core::ops::Add::add	wide 11644473601 0 SystemTime	11644473601 0 -11644473601 0 second time provided was later than self 13644473601 600000000
+std::time::SystemTime::checked_sub	wide 11644473601 0	none
+core::ops::Sub::sub	wide 11644473601 0 SystemTime	-11644473601 0 second time provided was later than self 11644473601 0 -9644473600 400000000 second time provided was later than self
+std::time::SystemTime::checked_add	wide 910692730085 477580700	910692730085 477580700
+core::ops::Add::add	wide 910692730085 477580700 SystemTime	panic
+std::time::SystemTime::checked_sub	wide 910692730085 477580700	none
+core::ops::Sub::sub	wide 910692730085 477580700 SystemTime	panic
+std::time::SystemTime::checked_add	wide 910692730085 477580800	none
+core::ops::Add::add	wide 910692730085 477580800 SystemTime	panic
+std::time::SystemTime::checked_sub	wide 910692730085 477580800	none
+core::ops::Sub::sub	wide 910692730085 477580800 SystemTime	panic
+std::time::SystemTime::checked_add	wide 922337203685 477580700	none
+core::ops::Add::add	wide 922337203685 477580700 SystemTime	panic
+std::time::SystemTime::checked_sub	wide 922337203685 477580700	none
+core::ops::Sub::sub	wide 922337203685 477580700 SystemTime	panic
+std::time::SystemTime::checked_add	wide 922337203685 477580800	none
+core::ops::Add::add	wide 922337203685 477580800 SystemTime	panic
+std::time::SystemTime::checked_sub	wide 922337203685 477580800	none
+core::ops::Sub::sub	wide 922337203685 477580800 SystemTime	panic
+std::time::SystemTime::checked_add	wide 922337203686 0	none
+core::ops::Add::add	wide 922337203686 0 SystemTime	panic
+std::time::SystemTime::checked_sub	wide 922337203686 0	none
+core::ops::Sub::sub	wide 922337203686 0 SystemTime	panic
+std::time::SystemTime::checked_add	wide 9223372036854775807 999999999	none
+core::ops::Add::add	wide 9223372036854775807 999999999 SystemTime	panic
+std::time::SystemTime::checked_sub	wide 9223372036854775807 999999999	none
+core::ops::Sub::sub	wide 9223372036854775807 999999999 SystemTime	panic
+std::time::SystemTime::checked_add	wide 9223372036854775808 0	none
+core::ops::Add::add	wide 9223372036854775808 0 SystemTime	panic
+std::time::SystemTime::checked_sub	wide 9223372036854775808 0	none
+core::ops::Sub::sub	wide 9223372036854775808 0 SystemTime	panic
+std::time::SystemTime::checked_add	wide 18446744073709551615 999999999	none
+core::ops::Add::add	wide 18446744073709551615 999999999 SystemTime	panic
+std::time::SystemTime::checked_sub	wide 18446744073709551615 999999999	none
+core::ops::Sub::sub	wide 18446744073709551615 999999999 SystemTime	panic
 core::cmp::Ord::cmp	SystemTime 0 0 0 0	Equal Equal Equal true
 core::cmp::Ord::cmp	SystemTime 0 0 1 0	Greater Less Less false
 core::cmp::Ord::cmp	SystemTime 0 0 59 500000000	Greater Less Less false
@@ -102,15 +102,15 @@ core::cmp::Ord::cmp	SystemTime 1700000000 123456700 0 0	Greater Greater Less fal
 core::cmp::Ord::cmp	SystemTime 1700000000 123456700 1 0	Greater Greater Less false
 core::cmp::Ord::cmp	SystemTime 1700000000 123456700 59 500000000	Greater Greater Less false
 core::cmp::Ord::cmp	SystemTime 1700000000 123456700 1700000000 123456700	Greater Equal Less true
-impl core::fmt::Debug for std::time::SystemTime	Windows text	SystemTime { intervals: 116444736000000000 } SystemTime { intervals: 116444736050000002 }
+impl core::fmt::Debug for std::time::SystemTime	text	SystemTime { intervals: 116444736000000000 } SystemTime { intervals: 116444736050000002 }
 std::time::SystemTime::now	is after 2020 and before 2200	true
 std::time::SystemTime::elapsed	past and future	true true
 std::time::Instant::checked_add	0 0	0 0 true Equal true
 std::time::Instant::checked_duration_since	0 0	0 0 0 0
 std::time::Instant::saturating_duration_since	0 0	0 0 0 0
-std::time::Instant::checked_add	Windows 0 100	0 100 true Greater false
-std::time::Instant::checked_duration_since	Windows 0 100	0 0 0 100
-std::time::Instant::saturating_duration_since	Windows 0 100	0 0 0 100
+std::time::Instant::checked_add	fine 0 100	0 100 true Greater false
+std::time::Instant::checked_duration_since	fine 0 100	0 0 0 100
+std::time::Instant::saturating_duration_since	fine 0 100	0 0 0 100
 std::time::Instant::checked_add	1 0	1 0 true Greater false
 std::time::Instant::checked_duration_since	1 0	none 1 0
 std::time::Instant::saturating_duration_since	1 0	0 0 1 0
@@ -126,28 +126,28 @@ std::time::Instant::saturating_duration_since	86400 1000	0 0 86400 1000
 std::time::Instant::checked_add	1700000000 123456700	1700000000 123456700 true Greater false
 std::time::Instant::checked_duration_since	1700000000 123456700	none 1700000000 123456700
 std::time::Instant::saturating_duration_since	1700000000 123456700	0 0 1700000000 123456700
-std::time::Instant::checked_add	Windows 0 1	0 1 true Greater false
-std::time::Instant::checked_duration_since	Windows 0 1	0 0 0 1
-std::time::Instant::saturating_duration_since	Windows 0 1	0 0 0 1
-std::time::Instant::checked_add	Windows 0 99	0 99 true Greater false
-std::time::Instant::checked_duration_since	Windows 0 99	0 0 0 99
-std::time::Instant::saturating_duration_since	Windows 0 99	0 0 0 99
-std::time::Instant::checked_add	Windows 0 199	0 199 true Greater false
-std::time::Instant::checked_duration_since	Windows 0 199	none 0 199
-std::time::Instant::saturating_duration_since	Windows 0 199	0 0 0 199
-std::time::Instant::checked_add	Windows 1 999999999	1 999999999 true Greater false
-std::time::Instant::checked_duration_since	Windows 1 999999999	none 1 999999999
-std::time::Instant::saturating_duration_since	Windows 1 999999999	0 0 1 999999999
+std::time::Instant::checked_add	fine 0 1	0 1 true Greater false
+std::time::Instant::checked_duration_since	fine 0 1	0 0 0 1
+std::time::Instant::saturating_duration_since	fine 0 1	0 0 0 1
+std::time::Instant::checked_add	fine 0 99	0 99 true Greater false
+std::time::Instant::checked_duration_since	fine 0 99	0 0 0 99
+std::time::Instant::saturating_duration_since	fine 0 99	0 0 0 99
+std::time::Instant::checked_add	fine 0 199	0 199 true Greater false
+std::time::Instant::checked_duration_since	fine 0 199	none 0 199
+std::time::Instant::saturating_duration_since	fine 0 199	0 0 0 199
+std::time::Instant::checked_add	fine 1 999999999	1 999999999 true Greater false
+std::time::Instant::checked_duration_since	fine 1 999999999	none 1 999999999
+std::time::Instant::saturating_duration_since	fine 1 999999999	0 0 1 999999999
 std::time::Instant::checked_add	1000000000000 999999999	1000000000000 999999999 true Greater false
 std::time::Instant::checked_duration_since	1000000000000 999999999	none 1000000000000 999999999
 std::time::Instant::saturating_duration_since	1000000000000 999999999	0 0 1000000000000 999999999
 std::time::Instant::checked_add	the longest	none
 core::ops::Add::add	the longest Instant	panic
-std::time::Instant::checked_add	Windows more than an i64	true
-core::ops::Add::add	Windows more than an i64 Instant	
+std::time::Instant::checked_add	more than an i64	true
+core::ops::Add::add	more than an i64 Instant	
 std::time::Instant::checked_sub	the longest	none
 core::ops::Sub::sub	the longest Instant	panic
-std::time::Instant::checked_sub	Windows before the start	none
-core::ops::Sub::sub	Windows before the start Instant	panic
+std::time::Instant::checked_sub	before the start	none
+core::ops::Sub::sub	before the start Instant	panic
 std::time::Instant::now	does not go back	true
 std::time::Instant::elapsed	a sleep	true

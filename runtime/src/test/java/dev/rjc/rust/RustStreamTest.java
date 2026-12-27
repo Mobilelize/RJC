@@ -47,12 +47,17 @@ class RustStreamTest {
                 RustStreamTest.class.getResourceAsStream("rust-stream.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 String[] fields = line.split("\t", -1);
-                if (fields[1].startsWith("Windows") && !System.getProperty("os.name").startsWith("Windows")) {
+                if (fields[1].startsWith(System.getProperty("os.name").startsWith("Windows") ? "Unix" : "Windows")) {
                     seen.add(fields[0]);
                     cases++;
                     continue;
                 }
-                String found = run(fields[0] + "|" + fields[1]);
+                String found;
+                try {
+                    found = run(fields[0] + "|" + fields[1]);
+                } catch (RuntimeException | Error thrown) {
+                    found = "throws " + thrown + " at " + thrown.getStackTrace()[0];
+                }
                 if (!found.equals(fields[2])) wrong.append(fields[0] + " " + fields[1] + ": Rust " + fields[2] + ", Java " + found + "\n");
                 seen.add(fields[0]);
                 cases++;
@@ -811,7 +816,7 @@ class RustStreamTest {
             case "std::io::empty|all" -> guard(() -> { var x = Io.empty(); var v = bytes("a"); return e(x.read(room(3))) + " " + e(x.readExact(room(1))) + " " + e(x.readToEnd(v)) + " " + e(x.seek(SeekFrom.end(-5))) + " " + e(x.write(lent("abc"))) + " " + e(x.writeAll(lent("abc"))) + " " + Io.sink(); });
             case "std::io::repeat|all" -> guard(() -> { var x = Io.repeat((byte) 7); var b = room(3); return e(x.read(b)) + " " + b + " " + e(x.readToEnd(new VecU8())) + " " + e(x.readToString(new RustString())) + " " + x; });
             case "std::io::sink|all" -> guard(() -> { var x = Io.sink(); return e(x.write(lent("abc"))) + " " + e(x.writeAll(lent("abc"))) + " " + e(x.flush()); });
-            case "std::io::pipe|Windows both ends" -> guard(() -> { var p = Io.pipe().unwrap(); var r = p._0(); var w = p._1(); w.writeAll(lent("abc")).unwrap(); var x = w.tryClone().unwrap(); dropped(w); x.writeAll(lent("de")).unwrap(); dropped(x); var s = Io.readToString(r).unwrap(); var b = e(r.read(room(3))); p = Io.pipe().unwrap(); r = p._0(); w = p._1(); dropped(r.tryClone().unwrap()); var c = e(w.write(lent("x"))); dropped(r); var y = w.write(lent("y")).unwrapErr(); return "\"" + s.asStr() + "\" " + b + " " + c + " " + y.kind().name() + " " + d(y.rawOsError()); });
+            case "std::io::pipe|both ends" -> guard(() -> { var p = Io.pipe().unwrap(); var r = p._0(); var w = p._1(); w.writeAll(lent("abc")).unwrap(); var x = w.tryClone().unwrap(); dropped(w); x.writeAll(lent("de")).unwrap(); dropped(x); var s = Io.readToString(r).unwrap(); var b = e(r.read(room(3))); p = Io.pipe().unwrap(); r = p._0(); w = p._1(); dropped(r.tryClone().unwrap()); var c = e(w.write(lent("x"))); dropped(r); var y = w.write(lent("y")).unwrapErr(); return "\"" + s.asStr() + "\" " + b + " " + c + " " + y.kind().name() + " " + d(y.rawOsError()); });
             case "std::io::pipe|two threads" -> guard(() -> { var p = Io.pipe().unwrap(); var t = new Thread(() -> { for (int i = 0; i < 200_000; i++) p._1().writeAll(SliceU8.of((byte) i)).unwrap(); dropped(p._1()); }); t.start(); var v = new VecU8(); p._0().readToEnd(v).unwrap(); boolean same = true; for (int i = 0; i < v.len(); i++) same &= v.asSlice().index(i) == (byte) i; return v.len() + " " + same; });
             case "std::io::Write::write|a Vec" -> guard(() -> { var v = bytes("a"); var a = e(v.write(lent("bc"))); var b = e(v.writeAll(lent("d"))); return a + " " + b + " " + e(v.flush()) + " " + v + " " + v.capacity(); });
             case "std::io::SeekFrom::Start|shown" -> guard(() -> { return SeekFrom.start(-1) + " " + SeekFrom.end(-1) + " " + SeekFrom.current(2) + " " + SeekFrom.end(1).eq(SeekFrom.current(1)) + " " + SeekFrom.end(1).eq(SeekFrom.end(1)); });

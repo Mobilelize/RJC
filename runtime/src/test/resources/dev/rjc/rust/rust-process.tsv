@@ -32,20 +32,54 @@ std::process::Command::new	Windows C:-Windows-System32-drivers-etc-hosts	<Uncate
 std::process::Command::env	Windows set, changed and removed	Output { status: ExitStatus(ExitStatus(0)), stdout: "x y 2 %RJC_C%\r\n", stderr: "" }
 std::process::Command::env_clear	Windows nothing but one	Output { status: ExitStatus(ExitStatus(0)), stdout: "%OS% %RJC_A% 2\r\n", stderr: "" }
 std::process::Command::current_dir	Windows another	Output { status: ExitStatus(ExitStatus(0)), stdout: "C:\\Windows\r\n", stderr: "" }<NotADirectory Some(267) ><InvalidFilename Some(123) >
-std::process::Command::get_args	Windows and the rest	1 b c true p q true x\y
+std::process::Command::get_args	and the rest	1 b c true p q true x\y
 std::process::Command::status	Windows code 0	exit code: 0 Some(0) true true
 std::process::Command::status	Windows code 255	exit code: 255 Some(255) false false
 std::process::Command::status	Windows code -1	exit code: 0xffffffff Some(-1) false false
 std::process::Command::status	Windows code 2147483647	exit code: 2147483647 Some(2147483647) false false
-std::process::Command::output	Windows no text	Output { status: ExitStatus(ExitStatus(0)), stdout: [65, 200, 10], stderr: "" }
-std::process::Command::output	Windows reads nothing	Output { status: ExitStatus(ExitStatus(1)), stdout: "", stderr: "" }
-std::process::Child::wait	Windows ends its input	exit code: 1 true exit code: 1
-std::process::Child::try_wait	Windows then kill	None () exit code: 1 () Some(Some(1)) true
+std::process::Command::output	Unix both streams	only on Unix
+std::process::Command::output	Windows much of both	126000 66000
+std::process::Command::output	Unix reads nothing	only on Unix
+std::process::Command::spawn	Unix writes and reads	only on Unix
+std::process::Child::wait	Unix ends its input	only on Unix
+std::process::Child::wait_with_output	Unix after a write	only on Unix
+std::io::Write::write	Windows to a child that has ended	<BrokenPipe Some(232) >
 std::io::Read::read	Windows line by line	a+b
+core::convert::From::from	Windows a file for the output, twice	start|out/out/end
 core::convert::From::from	Windows a file for the input, from its middle	Output { status: ExitStatus(ExitStatus(0)), stdout: "cb\nb\n", stderr: "" }
+core::convert::From::from	Windows one child reads another	Output { status: ExitStatus(ExitStatus(0)), stdout: "b1\r\nb2\r\n", stderr: "" }exit code: 0
 core::convert::From::from	Windows both streams in one file	5
-std::process::Stdio::piped	Windows Debug	Stdio { .. } Stdio { .. }
-std::process::Termination::report	Windows of each	ExitCode(ExitCode(0)) ExitCode(ExitCode(3)) ExitCode(ExitCode(0))
+std::process::Stdio::null	Windows takes everything	exit code: 4
+std::process::Stdio::piped	Debug	Stdio { .. } Stdio { .. }
+std::process::Command::arg	Unix 1	only on Unix
+std::process::Command::arg	Unix 3	only on Unix
+std::process::Command::arg	Unix 5	only on Unix
+std::process::Command::arg	Unix 7	only on Unix
+std::process::Command::arg	Unix 9	only on Unix
+std::process::Command::arg	Unix 11	only on Unix
+std::process::Command::arg	Unix 13	only on Unix
+std::process::Command::arg	Unix 15	only on Unix
+std::process::Command::arg	Unix 17	only on Unix
+std::process::Command::arg	Unix 19	only on Unix
+std::process::Command::arg	Unix 21	only on Unix
+std::process::Command::arg	Unix 23	only on Unix
+std::process::Command::arg	Unix 25	only on Unix
+std::process::Command::output	Unix a NUL in a program	only on Unix
+std::process::Command::output	Unix a NUL in a name	only on Unix
+std::process::Command::new	Unix no-such-program	only on Unix
+std::process::Command::new	Unix a_	only on Unix
+std::process::Command::new	Unix _	only on Unix
+std::process::Command::new	Unix _bin_sh	only on Unix
+std::process::Command::new	Unix _etc_hosts	only on Unix
+std::process::Command::new	Unix found by the PATH of the child	only on Unix
+std::process::Command::env	Unix a child without a variable of this program	only on Unix
+std::process::Command::envs	Unix pairs	only on Unix
+std::process::Command::status	Unix code 0	only on Unix
+std::process::Command::status	Unix code 3	only on Unix
+std::process::Command::status	Unix code 255	only on Unix
+std::process::Command::output	Unix much of both	only on Unix
+std::process::ExitCode::SUCCESS	and others	ExitCode(ExitCode(0)) ExitCode(ExitCode(1)) ExitCode(ExitCode(200)) true
+std::process::id	of this program	true
 std::process::Command::arg	Windows 1	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"\" end\r\n", stderr: "" }
 std::process::Command::arg	Windows 3	Output { status: ExitStatus(ExitStatus(0)), stdout: "\"a b\" end\r\n", stderr: "" }
 std::process::Command::arg	Windows 5	Output { status: ExitStatus(ExitStatus(0)), stdout: "\\\" end\r\n", stderr: "" }
@@ -79,18 +113,51 @@ std::process::Command::new	Windows C:-Windows-System32-where	exit code: 0
 std::process::Command::new	Windows found by the PATH of the child	Output { status: ExitStatus(ExitStatus(0)), stdout: "found\r\n", stderr: "" }<NotFound None program not found>
 std::process::Command::env	Windows a child without a variable of this program	Output { status: ExitStatus(ExitStatus(0)), stdout: "%OS% e\r\n", stderr: "" }
 std::process::Command::envs	Windows pairs	Output { status: ExitStatus(ExitStatus(0)), stdout: "12\r\n", stderr: "" }
-std::process::Command::get_envs	Windows in order	4 A=Some(1) b=Some(1) c=None _=Some(1) 0
-std::process::Command::new	Windows its Debug text	"a'b\\c" "d \"e\"" "\né\u{301}😀"
+std::process::Command::get_envs	in order	4 A=Some(1) b=Some(1) c=None _=Some(1) 0
+std::process::Command::new	its Debug text	"a'b\\c" "d \"e\"" "\né\u{301}😀"
 std::process::Command::status	Windows code 1	exit code: 1 Some(1) false false
 std::process::Command::status	Windows code 256	exit code: 256 Some(256) false false
 std::process::Command::status	Windows code -1073741510	exit code: 0xc000013a Some(-1073741510) false false
 std::process::Command::output	Windows both streams	Output { status: ExitStatus(ExitStatus(5)), stdout: "out\r\n", stderr: "err\r\n" } true 5
-std::process::Command::output	Windows much of both	126000 66000
+std::process::Command::output	Windows no text	Output { status: ExitStatus(ExitStatus(0)), stdout: [65, 200, 10], stderr: "" }
+std::process::Command::output	Windows reads nothing	Output { status: ExitStatus(ExitStatus(1)), stdout: "", stderr: "" }
 std::process::Command::spawn	Windows writes and reads	Child { stdin: Some(ChildStdin { .. }), stdout: Some(ChildStdout { .. }), stderr: None, .. } abc/b/ exit code: 0 Child { stdin: None, stdout: None, stderr: None, .. }
+std::process::Child::wait	Windows ends its input	exit code: 1 true exit code: 1
 std::process::Child::wait_with_output	Windows after a write	Output { status: ExitStatus(ExitStatus(0)), stdout: "abc\n", stderr: "" }
-std::io::Write::write	Windows to a child that has ended	<BrokenPipe Some(232) >
-core::convert::From::from	Windows a file for the output, twice	start|out/out/end
-core::convert::From::from	Windows one child reads another	Output { status: ExitStatus(ExitStatus(0)), stdout: "b1\r\nb2\r\n", stderr: "" }exit code: 0
-std::process::Stdio::null	Windows takes everything	exit code: 4
-std::process::ExitCode::SUCCESS	Windows and others	ExitCode(ExitCode(0)) ExitCode(ExitCode(1)) ExitCode(ExitCode(200)) true
-std::process::id	Windows of this program	true
+std::process::Child::try_wait	Windows then kill	None () exit code: 1 () Some(Some(1)) true
+std::io::Write::write	Unix to a child that has ended	only on Unix
+std::io::Read::read	Unix line by line	only on Unix
+core::convert::From::from	Unix a file for the output, twice	only on Unix
+core::convert::From::from	Unix a file for the input, from its middle	only on Unix
+core::convert::From::from	Unix one child reads another	only on Unix
+core::convert::From::from	Unix both streams in one file	only on Unix
+std::process::Stdio::null	Unix takes everything	only on Unix
+std::process::Command::arg	Unix 0	only on Unix
+std::process::Command::arg	Unix 2	only on Unix
+std::process::Command::arg	Unix 4	only on Unix
+std::process::Command::arg	Unix 6	only on Unix
+std::process::Command::arg	Unix 8	only on Unix
+std::process::Command::arg	Unix 10	only on Unix
+std::process::Command::arg	Unix 12	only on Unix
+std::process::Command::arg	Unix 14	only on Unix
+std::process::Command::arg	Unix 16	only on Unix
+std::process::Command::arg	Unix 18	only on Unix
+std::process::Command::arg	Unix 20	only on Unix
+std::process::Command::arg	Unix 22	only on Unix
+std::process::Command::arg	Unix 24	only on Unix
+std::process::Command::output	Unix a NUL in an argument	only on Unix
+std::process::Command::output	Unix a NUL in a directory	only on Unix
+std::process::Command::output	Unix a NUL in a value	only on Unix
+std::process::Command::new	Unix nothing	only on Unix
+std::process::Command::new	Unix .	only on Unix
+std::process::Command::new	Unix no_such	only on Unix
+std::process::Command::new	Unix sh	only on Unix
+std::process::Command::new	Unix _etc_hosts_x	only on Unix
+std::process::Command::env	Unix set, changed and removed	only on Unix
+std::process::Command::env_clear	Unix nothing but one	only on Unix
+std::process::Command::current_dir	Unix another	only on Unix
+std::process::Command::status	Unix code 1	only on Unix
+std::process::Command::status	Unix code 127	only on Unix
+std::process::Command::output	Unix no text	only on Unix
+std::process::Child::try_wait	Unix then kill	only on Unix
+std::process::Termination::report	of each	ExitCode(ExitCode(0)) ExitCode(ExitCode(3)) ExitCode(ExitCode(0))

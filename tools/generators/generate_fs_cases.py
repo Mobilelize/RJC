@@ -1,7 +1,7 @@
 """The test cases of std::fs. tools/generators/generate_fs.py uses them.
 
 Every case works in a new directory of its own below the temporary one, which `at(name)` names a file of and which is removed
-after it. The codes of the errors differ between the systems, so that the cases that print one hold for Windows alone.
+after it. The codes of the errors differ between the systems, so the expected values are those of the system they were made on.
 """
 
 from generate_cases import Case
@@ -142,9 +142,9 @@ def camel(name):
 def cases():
     found = []
 
-    def add(item, label, rust, java, windows=True):
+    def add(item, label, rust, java):
         item = item if "::" in item else FS + item
-        found.append(Case(item, f"Windows {label}" if windows else label, f"let p = place(); {rust}", f"try (var p = new Where()) {{ {java} }}"))
+        found.append(Case(item, label, f"let p = place(); {rust}", f"try (var p = new Where()) {{ {java} }}"))
 
     # Every way to open: a file that is there, one that is not and a directory.
     for bits in range(64):
@@ -185,7 +185,7 @@ def cases():
     for index, name in enumerate(("is_file", "is_dir", "is_symlink", "exists", "try_exists")):
         show = "e(x.try_exists())" if name == "try_exists" else f"x.{name}()"
         jshow = "e(x.tryExists())" if name == "try_exists" else f"x.{camel(name)}()"
-        add(PATH + name, "all", setup + f'for n in ["old", "dir", "none", "dir/in", "old/x"] {{ let x = &p.at(n); out += &format!("{{}} ", {show}); }} out', jsetup + f'for (String n : new String[] {{"old", "dir", "none", "dir/in", "old/x"}}) {{ var x = p.at(n); out += {jshow} + " "; }} return out;', windows=False)
+        add(PATH + name, "all", setup + f'for n in ["old", "dir", "none", "dir/in", "old/x"] {{ let x = &p.at(n); out += &format!("{{}} ", {show}); }} out', jsetup + f'for (String n : new String[] {{"old", "dir", "none", "dir/in", "old/x"}}) {{ var x = p.at(n); out += {jshow} + " "; }} return out;')
     add(PATH + "metadata", "all", setup + 'let x = &p.at("old"); format!("{} {} {} {} {}", x.metadata().unwrap().len(), x.symlink_metadata().unwrap().len(), o(x.canonicalize()), o(x.read_link()), p.at("dir").read_dir().unwrap().count())',
         jsetup + 'var x = p.at("old"); return x.metadata().unwrap().len() + " " + x.symlinkMetadata().unwrap().len() + " " + o(x.canonicalize()) + " " + o(x.readLink()) + " " + p.at("dir").readDir().unwrap().count();')
 
@@ -204,7 +204,7 @@ def cases():
     add(FILE + "try_clone", "shares the position", 'let mut f = File::options().read(true).write(true).create(true).open(p.at("a")).unwrap(); f.write_all(b"0123456789").unwrap(); let mut g = f.try_clone().unwrap(); g.seek(SeekFrom::Start(2)).unwrap(); let mut b = [0u8; 3]; '
         'f.read_exact(&mut b).unwrap(); drop(f); let c = format!("{b:?}"); format!("{c} {} {}", e(g.stream_position()), e(g.read(&mut b)))',
         'var f = File.options().read(true).write(true).create(true).open(p.at("a")).unwrap(); f.writeAll(lent("0123456789")).unwrap(); var g = f.tryClone().unwrap(); g.seek(SeekFrom.start(2)).unwrap(); var b = room(3); '
-        'f.readExact(b).unwrap(); close(f); var out = b + " " + e(g.streamPosition()) + " " + e(g.read(b)); close(g); return out;', windows=False)
+        'f.readExact(b).unwrap(); close(f); var out = b + " " + e(g.streamPosition()) + " " + e(g.read(b)); close(g); return out;')
     add(FILE + "open", "moves", 'p.file("a", "0123456789"); let mut f = File::open(p.at("a")).unwrap(); let mut out = String::new(); for s in [SeekFrom::End(-3), SeekFrom::Current(1), SeekFrom::Current(-20), SeekFrom::Start(50), SeekFrom::End(5), SeekFrom::Start(u64::MAX)] { '
         'out += &e(f.seek(s)); out += " "; } let mut v = Vec::new(); out += &e(f.read_to_end(&mut v)); f.seek(SeekFrom::Start(4)).unwrap(); out += &e(f.read_to_end(&mut v)); format!("{out} {v:?} {}", v.capacity())',
         'p.file("a", "0123456789"); var f = File.open(p.at("a")).unwrap(); String out = ""; for (var s : new SeekFrom[] {SeekFrom.end(-3), SeekFrom.current(1), SeekFrom.current(-20), SeekFrom.start(50), SeekFrom.end(5), SeekFrom.start(-1)}) '
@@ -212,7 +212,7 @@ def cases():
     add(FILE + "create", "buffers", f'{{ let mut w = BufWriter::with_capacity(16, File::create(p.at("a")).unwrap()); for i in 0..40 {{ w.write_all(format!("line {{i}}\\n").as_bytes()).unwrap(); }} }} let r = BufReader::with_capacity(7, File::open(p.at("a")).unwrap()); '
         'let v: Vec<usize> = r.lines().map(|l| l.unwrap().len()).collect(); format!("{} {} {}", v.len(), v.iter().sum::<usize>(), fs::read_to_string(p.at("a")).unwrap().len())',
         'var w = new BufWriter<>(16, File.create(p.at("a")).unwrap()); for (int i = 0; i < 40; i++) w.writeAll(lent("line " + i + "\\n")).unwrap(); close(w); var it = new BufReader<>(7, File.open(p.at("a")).unwrap()).lines(); int n = 0; long sum = 0; '
-        'for (var l = it.next(); l.isSome(); l = it.next()) { n++; sum += l.unwrap().unwrap().len(); } return n + " " + sum + " " + Fs.readToString(p.at("a")).unwrap().len();', windows=False)
+        'for (var l = it.next(); l.isSome(); l = it.next()) { n++; sum += l.unwrap().unwrap().len(); } return n + " " + sum + " " + Fs.readToString(p.at("a")).unwrap().len();')
     add(FILE + "set_len", "grows and shrinks", 'let mut f = File::create_new(p.at("a")).unwrap(); f.write_all(b"hello").unwrap(); let a = e(f.set_len(8)); let b = fs::read(p.at("a")).unwrap(); f.set_len(2).unwrap(); let c = f.metadata().unwrap().len(); f.write_all(b"X").unwrap(); '
         'format!("{a} {b:?} {c} {:?} {} {}", fs::read(p.at("a")).unwrap(), e(f.sync_data()), o(File::create_new(p.at("a"))))',
         'var f = File.createNew(p.at("a")).unwrap(); f.writeAll(lent("hello")).unwrap(); var a = e(f.setLen(8)); var b = Fs.read(p.at("a")).unwrap(); f.setLen(2).unwrap(); var c = f.metadata().unwrap().len(); f.writeAll(lent("X")).unwrap(); '
@@ -231,25 +231,25 @@ def cases():
     add(FILE + "try_lock", "among files", open2 + 'let a = l(f.try_lock()); let b = l(g.try_lock()); let c = l(g.try_lock_shared()); let d = e(f.unlock()); let x = e(f.unlock()); let i = l(g.try_lock_shared()); let j = l(h.try_lock_shared()); let k = l(f.try_lock()); drop(g); let m = l(f.try_lock()); '
         'h.unlock().unwrap(); let n = l(f.try_lock()); drop(f); format!("{a} {b} {c} {d} {x} {i} {j} {k} {m} {n} {}", l(h.try_lock()))',
         jopen2 + 'var a = l(f.tryLock()); var b = l(g.tryLock()); var c = l(g.tryLockShared()); var d = e(f.unlock()); var x = e(f.unlock()); var i = l(g.tryLockShared()); var j = l(h.tryLockShared()); var k = l(f.tryLock()); close(g); var m = l(f.tryLock()); '
-        'h.unlock().unwrap(); var n = l(f.tryLock()); close(f); var out = String.join(" ", a, b, c, d, x, i, j, k, m, n, l(h.tryLock())); close(h); return out;', windows=False)
+        'h.unlock().unwrap(); var n = l(f.tryLock()); close(f); var out = String.join(" ", a, b, c, d, x, i, j, k, m, n, l(h.tryLock())); close(h); return out;')
     add(FILE + "lock", "waits", open2 + 'f.lock().unwrap(); let t = std::thread::spawn(move || { let at = std::time::Instant::now(); g.lock_shared().unwrap(); at.elapsed() >= Duration::from_millis(20) }); std::thread::sleep(Duration::from_millis(60)); f.unlock().unwrap(); t.join().unwrap().to_string()',
         jopen2 + 'f.lock().unwrap(); boolean[] late = {false}; var t = new Thread(() -> { long at = System.nanoTime(); g.lockShared().unwrap(); late[0] = System.nanoTime() - at >= 20_000_000; }); t.start(); try { Thread.sleep(60); f.unlock().unwrap(); t.join(); } '
-        'catch (InterruptedException stopped) { throw new IllegalStateException(stopped); } for (File one : all) close(one); return String.valueOf(late[0]);', windows=False)
+        'catch (InterruptedException stopped) { throw new IllegalStateException(stopped); } for (File one : all) close(one); return String.valueOf(late[0]);')
     add("std::convert::From::from".replace("std", "core", 1), "TryLockError", open2 + 'f.lock().unwrap(); let x = g.try_lock().unwrap_err(); let x: io::Error = x.into(); e::<()>(Err(x))',
-        jopen2 + 'f.lock().unwrap(); var x = g.tryLock().unwrapErr().intoIoError(); for (File one : all) close(one); return e(Result.err(x));', windows=False)
+        jopen2 + 'f.lock().unwrap(); var x = g.tryLock().unwrapErr().intoIoError(); for (File one : all) close(one); return e(Result.err(x));')
     add(FILE + "unlock", "a clone has the lock", open2 + 'let c = f.try_clone().unwrap(); f.lock().unwrap(); drop(f); let a = l(g.try_lock()); c.unlock().unwrap(); format!("{a} {}", l(g.try_lock()))',
-        jopen2 + 'var c = f.tryClone().unwrap(); f.lock().unwrap(); close(f); var a = l(g.tryLock()); c.unlock().unwrap(); var out = a + " " + l(g.tryLock()); for (File one : new File[] {c, g, h}) close(one); return out;', windows=False)
+        jopen2 + 'var c = f.tryClone().unwrap(); f.lock().unwrap(); close(f); var a = l(g.tryLock()); c.unlock().unwrap(); var out = a + " " + l(g.tryLock()); for (File one : new File[] {c, g, h}) close(one); return out;')
     add("std::fs::DirBuilder::create", "both ways", 'let a = e(DirBuilder::new().create(p.at("a/b"))); let b = e(DirBuilder::new().recursive(true).create(p.at("a/b"))); let c = e(DirBuilder::new().create(p.at("a/b"))); let d = e(DirBuilder::new().recursive(true).create(p.at("a/b"))); format!("{a} {b} {c} {d} {}", p.all())',
         'var a = e(new DirBuilder().create(p.at("a/b"))); var b = e(new DirBuilder().recursive(true).create(p.at("a/b"))); var c = e(new DirBuilder().create(p.at("a/b"))); var d = e(new DirBuilder().recursive(true).create(p.at("a/b"))); return a + " " + b + " " + c + " " + d + " " + p.all();')
-    add("read_dir", "the paths", setup + 'for x in fs::read_dir(&p.0).unwrap() { let x = x.unwrap(); out += &format!("{} {} ", x.path().strip_prefix(&p.0).unwrap().display(), x.file_type().unwrap() == fs::metadata(p.at("old")).unwrap().file_type()); } out',
-        jsetup + 'var it = Fs.readDir(p.root.asPath()).unwrap(); for (var n = it.next(); n.isSome(); n = it.next()) { var x = n.unwrap().unwrap(); out += x.path().asPath().stripPrefix(p.root.asPath()).unwrap() + " " + x.fileType().unwrap().eq(Fs.metadata(p.at("old")).unwrap().fileType()) + " "; } return out;')
+    add("read_dir", "the paths", setup + 'let mut all: Vec<_> = fs::read_dir(&p.0).unwrap().map(|x| x.unwrap()).collect(); all.sort_by_key(|x| x.file_name()); for x in all { out += &format!("{} {} ", x.path().strip_prefix(&p.0).unwrap().display(), x.file_type().unwrap() == fs::metadata(p.at("old")).unwrap().file_type()); } out',
+        jsetup + 'var it = Fs.readDir(p.root.asPath()).unwrap(); var all = new java.util.ArrayList<dev.rjc.rust.std.fs.DirEntry>(); for (var n = it.next(); n.isSome(); n = it.next()) all.add(n.unwrap().unwrap()); all.sort((a, b) -> a.fileName().toString().compareTo(b.fileName().toString())); for (var x : all) { out += x.path().asPath().stripPrefix(p.root.asPath()).unwrap() + " " + x.fileType().unwrap().eq(Fs.metadata(p.at("old")).unwrap().fileType()) + " "; } return out;')
     add("read_to_string", "not UTF-8", 'fs::write(p.at("a"), [97u8, 255]).unwrap(); let mut s = String::from("s"); let a = e(File::open(p.at("a")).unwrap().read_to_string(&mut s)); format!("{} {a} {s}", e(fs::read_to_string(p.at("a"))))',
-        'Fs.write(p.at("a"), SliceU8.of((byte) 97, (byte) 255)).unwrap(); var s = Str.toOwned("s"); var f = File.open(p.at("a")).unwrap(); var a = e(f.readToString(s)); close(f); return e(Fs.readToString(p.at("a"))) + " " + a + " " + s.asStr();', windows=False)
+        'Fs.write(p.at("a"), SliceU8.of((byte) 97, (byte) 255)).unwrap(); var s = Str.toOwned("s"); var f = File.open(p.at("a")).unwrap(); var a = e(f.readToString(s)); close(f); return e(Fs.readToString(p.at("a"))) + " " + a + " " + s.asStr();')
     add("read", "large", 'let v: Vec<u8> = (0..3_000_000u32).map(|i| (i * 7 >> 3) as u8).collect(); fs::write(p.at("a"), &v).unwrap(); let w = fs::read(p.at("a")).unwrap(); let mut f = File::open(p.at("a")).unwrap(); let mut b = vec![0u8; 2_500_000]; let n = f.read(&mut b).unwrap(); '
         'let c = io::copy(&mut f, &mut File::create(p.at("b")).unwrap()).unwrap(); format!("{} {} {n} {c} {}", v == w, w.capacity(), fs::read(p.at("b")).unwrap() == v[2_500_000..])',
         'var data = new byte[3_000_000]; for (int i = 0; i < data.length; i++) data[i] = (byte) (i * 7 >>> 3); var v = SliceU8.of(data); Fs.write(p.at("a"), v).unwrap(); var w = Fs.read(p.at("a")).unwrap(); var f = File.open(p.at("a")).unwrap(); var b = room(2_500_000); long n = f.read(b).unwrap(); '
-        'var g = File.create(p.at("b")).unwrap(); long c = Io.copy(f, g).unwrap(); close(f); close(g); return v.eq(w.asSlice()) + " " + w.capacity() + " " + n + " " + c + " " + Fs.read(p.at("b")).unwrap().asSlice().eq(new SliceU8(data, 2_500_000, 500_000));', windows=False)
-    add("metadata", "the empty time", setup + 'let m = fs::metadata(p.at("old")).unwrap(); let n = m.clone(); format!("{} {}", n.len(), n.modified().unwrap() == m.modified().unwrap())', jsetup + 'var m = Fs.metadata(p.at("old")).unwrap(); var n = m.clone(); return n.len() + " " + n.modified().unwrap().eq(m.modified().unwrap());', windows=False)
+        'var g = File.create(p.at("b")).unwrap(); long c = Io.copy(f, g).unwrap(); close(f); close(g); return v.eq(w.asSlice()) + " " + w.capacity() + " " + n + " " + c + " " + Fs.read(p.at("b")).unwrap().asSlice().eq(new SliceU8(data, 2_500_000, 500_000));')
+    add("metadata", "the empty time", setup + 'let m = fs::metadata(p.at("old")).unwrap(); let n = m.clone(); format!("{} {}", n.len(), n.modified().unwrap() == m.modified().unwrap())', jsetup + 'var m = Fs.metadata(p.at("old")).unwrap(); var n = m.clone(); return n.len() + " " + n.modified().unwrap().eq(m.modified().unwrap());')
     add(OPTIONS + "new", "a clone", 'let mut a = OpenOptions::new(); a.write(true).create(true); let b = a.clone(); a.create(false); format!("{} {}", o(a.open(p.at("x"))), o(b.open(p.at("x"))))',
         'var a = new OpenOptions(); a.write(true).create(true); var b = a.clone(); a.create(false); var r = a.open(p.at("x")); var s = b.open(p.at("x")); var out = o(r) + " " + o(s); close(s); return out;')
     return found

@@ -50,12 +50,17 @@ class RustProcessTest {
                 RustProcessTest.class.getResourceAsStream("rust-process.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 String[] fields = line.split("\t", -1);
-                if (fields[1].startsWith("Windows") && !System.getProperty("os.name").startsWith("Windows")) {
+                if (fields[1].startsWith(System.getProperty("os.name").startsWith("Windows") ? "Unix" : "Windows")) {
                     seen.add(fields[0]);
                     cases++;
                     continue;
                 }
-                String found = run(fields[0] + "|" + fields[1]);
+                String found;
+                try {
+                    found = run(fields[0] + "|" + fields[1]);
+                } catch (RuntimeException | Error thrown) {
+                    found = "throws " + thrown + " at " + thrown.getStackTrace()[0];
+                }
                 if (!found.equals(fields[2])) wrong.append(fields[0] + " " + fields[1] + ": Rust " + fields[2] + ", Java " + found + "\n");
                 seen.add(fields[0]);
                 cases++;
@@ -63,7 +68,7 @@ class RustProcessTest {
         }
         assertEquals("", wrong.toString());
         assertEquals(FUNCTIONS, seen.size());
-        assertEquals(96, cases);
+        assertEquals(163, cases);
     }
 
     private static <T> Place<T> cell(T value) {
@@ -104,6 +109,12 @@ class RustProcessTest {
 
     private static Command cmd(String... line) {
         var c = new Command("cmd").arg("/d").arg("/c");
+        for (String one : line) c.arg(one);
+        return c;
+    }
+
+    private static Command sh(String... line) {
+        var c = new Command("sh").arg("-c");
         for (String one : line) c.arg(one);
         return c;
     }
@@ -209,9 +220,9 @@ class RustProcessTest {
             case "std::process::Command::env_clear|Windows nothing but one" -> guard(() -> { return text(cmd("echo", "%OS%", "%RJC_A%", "%RJC_B%").env("RJC_A", "1").envClear().env("RJC_B", "2").output()); });
             case "std::process::Command::envs|Windows pairs" -> guard(() -> { return text(cmd("echo", "%RJC_A%%RJC_B%").envs(Str.split("RJC_A=1,RJC_B=2", ",").map(pair -> new Tuple2<>(pair.substring(0, 5), pair.substring(6)))).output()); });
             case "std::process::Command::current_dir|Windows another" -> guard(() -> { return text(cmd("cd").currentDir("C:\\Windows").output()) + o(cmd("cd").currentDir("C:\\no such").output()) + o(cmd("cd").currentDir("").output()); });
-            case "std::process::Command::get_envs|Windows in order" -> guard(() -> { var c = cmd(); c.env("b", "1").env("A", "2").env("_", "3").env("B", "4").envRemove("c"); var all = c.getEnvs(); var s = "" + all.len(); for (var v = all.next(); v.isSome(); v = all.next()) s += " " + v.unwrap()._0() + "=" + d(v.unwrap()._1().map(OsStr::len)); c.envClear(); c.envRemove("x"); return s + " " + c.getEnvs().len(); });
-            case "std::process::Command::get_args|Windows and the rest" -> guard(() -> { var c = new Command("p q"); c.arg("a").arg("b c"); var i = c.getArgs(); i.next(); var s = i.len() + " " + i.next().unwrap() + " " + i.next().isNone(); var d = c.getCurrentDir().isNone(); c.currentDir("x\\y"); return s + " " + c.getProgram() + " " + d + " " + c.getCurrentDir().unwrap(); });
-            case "std::process::Command::new|Windows its Debug text" -> guard(() -> { return new Command("a'b\\c").arg("d \"e\"").arg("\n\u00e9\u0301\ud83d\ude00").env("x", "y").currentDir("z").toString(); });
+            case "std::process::Command::get_envs|in order" -> guard(() -> { var c = cmd(); c.env("b", "1").env("A", "2").env("_", "3").env("B", "4").envRemove("c"); var all = c.getEnvs(); var s = "" + all.len(); for (var v = all.next(); v.isSome(); v = all.next()) s += " " + v.unwrap()._0() + "=" + d(v.unwrap()._1().map(OsStr::len)); c.envClear(); c.envRemove("x"); return s + " " + c.getEnvs().len(); });
+            case "std::process::Command::get_args|and the rest" -> guard(() -> { var c = new Command("p q"); c.arg("a").arg("b c"); var i = c.getArgs(); i.next(); var s = i.len() + " " + i.next().unwrap() + " " + i.next().isNone(); var d = c.getCurrentDir().isNone(); c.currentDir("x\\y"); return s + " " + c.getProgram() + " " + d + " " + c.getCurrentDir().unwrap(); });
+            case "std::process::Command::new|its Debug text" -> guard(() -> { return new Command("a'b\\c").arg("d \"e\"").arg("\n\u00e9\u0301\ud83d\ude00").env("x", "y").currentDir("z").toString(); });
             case "std::process::Command::status|Windows code 0" -> guard(() -> { var s = cmd("exit", "0").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
             case "std::process::Command::status|Windows code 1" -> guard(() -> { var s = cmd("exit", "1").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
             case "std::process::Command::status|Windows code 255" -> guard(() -> { var s = cmd("exit", "255").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
@@ -220,24 +231,91 @@ class RustProcessTest {
             case "std::process::Command::status|Windows code -1073741510" -> guard(() -> { var s = cmd("exit", "-1073741510").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
             case "std::process::Command::status|Windows code 2147483647" -> guard(() -> { var s = cmd("exit", "2147483647").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
             case "std::process::Command::output|Windows both streams" -> guard(() -> { var x = cmd("echo out& echo err>&2& exit 5").output().unwrap(); return x + " " + x.eq(x.clone()) + " " + x.stdout().length; });
+            case "std::process::Command::output|Unix both streams" -> guard(() -> { var x = sh("echo out; echo err>&2; exit 5").output().unwrap(); return x + " " + x.eq(x.clone()) + " " + x.stdout().length; });
             case "std::process::Command::output|Windows no text" -> guard(() -> { var p = at("b"); Fs.write(p.asPath(), SliceU8.of((byte) 65, (byte) 200, (byte) 10)).unwrap(); var out = text(cmd("type").arg(p.asPath()).output()); gone(); return out; });
             case "std::process::Command::output|Windows much of both" -> guard(() -> { var x = cmd("for /l %i in (1,1,3000) do @(echo 0123456789012345678901234567890123456789& echo 01234567890123456789>&2)").output().unwrap(); return x.intoStdout().len() + " " + x.intoStderr().len(); });
             case "std::process::Command::output|Windows reads nothing" -> guard(() -> { return text(new Command("findstr").arg("x").output()); });
+            case "std::process::Command::output|Unix reads nothing" -> guard(() -> { return text(new Command("grep").arg("x").output()); });
             case "std::process::Command::spawn|Windows writes and reads" -> guard(() -> { var c = new Command("findstr").arg("b").stdin(Stdio.piped()).stdout(Stdio.piped()).stderr(Stdio.null_()).spawn().unwrap(); var s = c.toString(); var w = Option.take(c.stdin()).unwrap(); w.writeAll(lent("abc\nxyz\nb\n")).unwrap(); close(w); var x = new RustString(); var r = Option.take(c.stdout()).unwrap(); r.readToString(x).unwrap(); var t = c.wait_().unwrap(); close(r); return s + " " + x.asStr().replace("\r", "").replace("\n", "/") + " " + t + " " + c; });
+            case "std::process::Command::spawn|Unix writes and reads" -> guard(() -> { var c = new Command("grep").arg("b").stdin(Stdio.piped()).stdout(Stdio.piped()).stderr(Stdio.null_()).spawn().unwrap(); var s = c.toString(); var w = Option.take(c.stdin()).unwrap(); w.writeAll(lent("abc\nxyz\nb\n")).unwrap(); close(w); var x = new RustString(); var r = Option.take(c.stdout()).unwrap(); r.readToString(x).unwrap(); var t = c.wait_().unwrap(); close(r); return s + " " + x.asStr().replace("\r", "").replace("\n", "/") + " " + t + " " + c; });
             case "std::process::Child::wait|Windows ends its input" -> guard(() -> { var c = new Command("findstr").arg("b").stdin(Stdio.piped()).stdout(Stdio.piped()).stderr(Stdio.null_()).spawn().unwrap(); c.stdin().get().unwrap().writeAll(lent("q")).unwrap(); var s = c.wait_().unwrap(); var out = s + " " + c.stdin().get().isNone() + " " + c.wait_().unwrap(); close(c); return out; });
+            case "std::process::Child::wait|Unix ends its input" -> guard(() -> { var c = new Command("grep").arg("b").stdin(Stdio.piped()).stdout(Stdio.piped()).stderr(Stdio.null_()).spawn().unwrap(); c.stdin().get().unwrap().writeAll(lent("q")).unwrap(); var s = c.wait_().unwrap(); var out = s + " " + c.stdin().get().isNone() + " " + c.wait_().unwrap(); close(c); return out; });
             case "std::process::Child::wait_with_output|Windows after a write" -> guard(() -> { var c = new Command("findstr").arg("b").stdin(Stdio.piped()).stdout(Stdio.piped()).stderr(Stdio.null_()).spawn().unwrap(); c.stdin().get().unwrap().writeAll(lent("abc\n")).unwrap(); return text(c.waitWithOutput()); });
+            case "std::process::Child::wait_with_output|Unix after a write" -> guard(() -> { var c = new Command("grep").arg("b").stdin(Stdio.piped()).stdout(Stdio.piped()).stderr(Stdio.null_()).spawn().unwrap(); c.stdin().get().unwrap().writeAll(lent("abc\n")).unwrap(); return text(c.waitWithOutput()); });
             case "std::process::Child::try_wait|Windows then kill" -> guard(() -> { var c = new Command("findstr").arg("b").stdin(Stdio.piped()).stdout(Stdio.piped()).stderr(Stdio.null_()).spawn().unwrap(); var a = e(c.tryWait().map(s -> s.map(ExitStatus::code))); var k = e(c.kill()); var s = c.wait_().unwrap(); var out = a + " " + k + " " + s + " " + e(c.kill()) + " " + d(c.tryWait().unwrap().map(ExitStatus::code)) + " " + true; close(c); return out; });
             case "std::io::Write::write|Windows to a child that has ended" -> guard(() -> { var c = cmd("exit 0").stdin(Stdio.piped()).spawn().unwrap(); var w = Option.take(c.stdin()).unwrap(); c.wait_().unwrap(); var out = o(w.writeAll(SliceU8.of(new byte[100_000]))); close(w, c); return out; });
+            case "std::io::Write::write|Unix to a child that has ended" -> guard(() -> { var c = sh("exit 0").stdin(Stdio.piped()).spawn().unwrap(); var w = Option.take(c.stdin()).unwrap(); c.wait_().unwrap(); var out = o(w.writeAll(SliceU8.of(new byte[100_000]))); close(w, c); return out; });
             case "std::io::Read::read|Windows line by line" -> guard(() -> { var c = cmd("echo a& echo b").stdout(Stdio.piped()).spawn().unwrap(); var all = new BufReader<>(Option.take(c.stdout()).unwrap()).lines(); var n = new java.util.ArrayList<String>(); for (var l = all.next(); l.isSome(); l = all.next()) n.add(l.unwrap().unwrap().asStr()); c.wait_().unwrap(); close(all, c); return String.join("+", n); });
+            case "std::io::Read::read|Unix line by line" -> guard(() -> { var c = sh("echo a; echo b").stdout(Stdio.piped()).spawn().unwrap(); var all = new BufReader<>(Option.take(c.stdout()).unwrap()).lines(); var n = new java.util.ArrayList<String>(); for (var l = all.next(); l.isSome(); l = all.next()) n.add(l.unwrap().unwrap().asStr()); c.wait_().unwrap(); close(all, c); return String.join("+", n); });
             case "core::convert::From::from|Windows a file for the output, twice" -> guard(() -> { var p = at("log"); var f = File.create(p.asPath()).unwrap(); f.writeAll(lent("start\n")).unwrap(); var c = cmd("echo out& echo err>&2"); c.stdout(Stdio.from(f.tryClone().unwrap())).stderr(Stdio.null_()); c.status().unwrap(); c.status().unwrap(); close(c); f.writeAll(lent("end")).unwrap(); close(f); var s = Fs.readToString(p.asPath()).unwrap(); gone(); return s.asStr().replace("\r\n", "/").replace("\n", "|"); });
+            case "core::convert::From::from|Unix a file for the output, twice" -> guard(() -> { var p = at("log"); var f = File.create(p.asPath()).unwrap(); f.writeAll(lent("start\n")).unwrap(); var c = sh("echo out; echo err>&2"); c.stdout(Stdio.from(f.tryClone().unwrap())).stderr(Stdio.null_()); c.status().unwrap(); c.status().unwrap(); close(c); f.writeAll(lent("end")).unwrap(); close(f); var s = Fs.readToString(p.asPath()).unwrap(); gone(); return s.asStr().replace("\r\n", "/").replace("\n", "|"); });
             case "core::convert::From::from|Windows a file for the input, from its middle" -> guard(() -> { var p = at("in"); Fs.write(p.asPath(), lent("ab\ncb\nb\n")).unwrap(); var f = File.open(p.asPath()).unwrap(); f.readExact(SliceMutU8.of(new byte[3])).unwrap(); var c = new Command("findstr").arg("b").stdin(Stdio.from(f)); var out = text(c.output()); close(c); gone(); return out; });
+            case "core::convert::From::from|Unix a file for the input, from its middle" -> guard(() -> { var p = at("in"); Fs.write(p.asPath(), lent("ab\ncb\nb\n")).unwrap(); var f = File.open(p.asPath()).unwrap(); f.readExact(SliceMutU8.of(new byte[3])).unwrap(); var c = new Command("grep").arg("b").stdin(Stdio.from(f)); var out = text(c.output()); close(c); gone(); return out; });
             case "core::convert::From::from|Windows one child reads another" -> guard(() -> { var a = cmd("echo b1& echo c& echo b2").stdout(Stdio.piped()).spawn().unwrap(); var out = text(new Command("findstr").arg("b").stdin(Stdio.from(Option.take(a.stdout()).unwrap())).output()); out += a.wait_().unwrap(); close(a); return out; });
+            case "core::convert::From::from|Unix one child reads another" -> guard(() -> { var a = sh("echo b1; echo c; echo b2").stdout(Stdio.piped()).spawn().unwrap(); var out = text(new Command("grep").arg("b").stdin(Stdio.from(Option.take(a.stdout()).unwrap())).output()); out += a.wait_().unwrap(); close(a); return out; });
             case "core::convert::From::from|Windows both streams in one file" -> guard(() -> { var p = at("all"); var f = File.create(p.asPath()).unwrap(); var g = f.tryClone().unwrap(); var c = cmd("echo out").stdout(Stdio.from(f)).stderr(Stdio.from(g)); c.status().unwrap(); close(c); var n = Fs.read(p.asPath()).unwrap().len(); gone(); return String.valueOf(n); });
+            case "core::convert::From::from|Unix both streams in one file" -> guard(() -> { var p = at("all"); var f = File.create(p.asPath()).unwrap(); var g = f.tryClone().unwrap(); var c = sh("echo out").stdout(Stdio.from(f)).stderr(Stdio.from(g)); c.status().unwrap(); close(c); var n = Fs.read(p.asPath()).unwrap().len(); gone(); return String.valueOf(n); });
             case "std::process::Stdio::null|Windows takes everything" -> guard(() -> { return cmd("echo lost& echo lost>&2& exit 4").stdin(Stdio.null_()).stdout(Stdio.null_()).stderr(Stdio.null_()).status().unwrap().toString(); });
-            case "std::process::Stdio::piped|Windows Debug" -> guard(() -> { return Stdio.piped() + " " + Stdio.inherit(); });
-            case "std::process::ExitCode::SUCCESS|Windows and others" -> guard(() -> { return ExitCode.SUCCESS + " " + ExitCode.FAILURE + " " + ExitCode.from((byte) 200) + " " + ExitCode.default_().eq(ExitCode.SUCCESS); });
-            case "std::process::Termination::report|Windows of each" -> guard(() -> { return Termination.report(Tuple0.UNIT) + " " + Termination.report(ExitCode.from((byte) 3)) + " " + Termination.report(Result.<Tuple0, String>ok(Tuple0.UNIT)); });
-            case "std::process::id|Windows of this program" -> guard(() -> { return String.valueOf(Processes.id() == Processes.id() && Processes.id() > 0); });
+            case "std::process::Stdio::null|Unix takes everything" -> guard(() -> { return sh("echo lost; echo lost>&2; exit 4").stdin(Stdio.null_()).stdout(Stdio.null_()).stderr(Stdio.null_()).status().unwrap().toString(); });
+            case "std::process::Stdio::piped|Debug" -> guard(() -> { return Stdio.piped() + " " + Stdio.inherit(); });
+            case "std::process::Command::arg|Unix 0" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "plain", "end").output()); });
+            case "std::process::Command::arg|Unix 1" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "", "end").output()); });
+            case "std::process::Command::arg|Unix 2" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", " ", "end").output()); });
+            case "std::process::Command::arg|Unix 3" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a b", "end").output()); });
+            case "std::process::Command::arg|Unix 4" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a	b", "end").output()); });
+            case "std::process::Command::arg|Unix 5" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "\"", "end").output()); });
+            case "std::process::Command::arg|Unix 6" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a\"b", "end").output()); });
+            case "std::process::Command::arg|Unix 7" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "\"a\"", "end").output()); });
+            case "std::process::Command::arg|Unix 8" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "\"a b\"", "end").output()); });
+            case "std::process::Command::arg|Unix 9" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a b\"", "end").output()); });
+            case "std::process::Command::arg|Unix 10" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "\\", "end").output()); });
+            case "std::process::Command::arg|Unix 11" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a\\", "end").output()); });
+            case "std::process::Command::arg|Unix 12" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a\\\\b", "end").output()); });
+            case "std::process::Command::arg|Unix 13" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a\\\"b", "end").output()); });
+            case "std::process::Command::arg|Unix 14" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a b\\\"c", "end").output()); });
+            case "std::process::Command::arg|Unix 15" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "c:\\x y\\z", "end").output()); });
+            case "std::process::Command::arg|Unix 16" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "-x=\"1 2\"", "end").output()); });
+            case "std::process::Command::arg|Unix 17" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a'b", "end").output()); });
+            case "std::process::Command::arg|Unix 18" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "/?x", "end").output()); });
+            case "std::process::Command::arg|Unix 19" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a,b;c=d", "end").output()); });
+            case "std::process::Command::arg|Unix 20" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "*.txt", "end").output()); });
+            case "std::process::Command::arg|Unix 21" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "\\\\a\\b", "end").output()); });
+            case "std::process::Command::arg|Unix 22" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a\\\\\"", "end").output()); });
+            case "std::process::Command::arg|Unix 23" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "a\nb", "end").output()); });
+            case "std::process::Command::arg|Unix 24" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "$HOME", "end").output()); });
+            case "std::process::Command::arg|Unix 25" -> guard(() -> { return text(sh("printf '[%s]' \"$@\"", "sh", "caf\u00e9", "end").output()); });
+            case "std::process::Command::output|Unix a NUL in an argument" -> guard(() -> { return text(sh("a\0b").output()); });
+            case "std::process::Command::output|Unix a NUL in a program" -> guard(() -> { return text(new Command("a\0b").output()); });
+            case "std::process::Command::output|Unix a NUL in a directory" -> guard(() -> { return text(sh("pwd").currentDir("a\0b").output()); });
+            case "std::process::Command::output|Unix a NUL in a name" -> guard(() -> { return text(sh("pwd").env("a\0b", "c").output()); });
+            case "std::process::Command::output|Unix a NUL in a value" -> guard(() -> { return text(sh("pwd").env("a", "c\0").output()); });
+            case "std::process::Command::new|Unix no-such-program" -> guard(() -> { var r = new Command("no-such-program").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix nothing" -> guard(() -> { var r = new Command("").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix a_" -> guard(() -> { var r = new Command("a/").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix ." -> guard(() -> { var r = new Command(".").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix _" -> guard(() -> { var r = new Command("/").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix no_such" -> guard(() -> { var r = new Command("no/such").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix _bin_sh" -> guard(() -> { var r = new Command("/bin/sh").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix sh" -> guard(() -> { var r = new Command("sh").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix _etc_hosts" -> guard(() -> { var r = new Command("/etc/hosts").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix _etc_hosts_x" -> guard(() -> { var r = new Command("/etc/hosts/x").arg("-c").arg("exit 3").output(); return r.isOk() ? r.unwrap().status().toString() : o(r); });
+            case "std::process::Command::new|Unix found by the PATH of the child" -> guard(() -> { var d = at(""); var a = o(new Command("sh").arg("-c").arg("exit 0").env("PATH", d.asPath()).output()); gone(); return a + o(new Command("sh").arg("-c").arg("exit 0").env("PATH", "/no such:/bin").output()); });
+            case "std::process::Command::env|Unix set, changed and removed" -> guard(() -> { return text(sh("echo \"$RJC_A,$RJC_B,$RJC_C,$rjc_b\"").env("RJC_A", "x y").env("rjc_b", "1").env("RJC_B", "2").env("RJC_C", "3").envRemove("RJC_C").output()); });
+            case "std::process::Command::env|Unix a child without a variable of this program" -> guard(() -> { return text(sh("echo ${HOME-none}").envRemove("HOME").output()); });
+            case "std::process::Command::env_clear|Unix nothing but one" -> guard(() -> { return text(sh("echo \"$RJC_A,$RJC_B,$RJC_C,$rjc_b\"; echo ${HOME-none}").env("RJC_A", "1").envClear().env("RJC_B", "2").output()); });
+            case "std::process::Command::envs|Unix pairs" -> guard(() -> { return text(sh("echo \"$RJC_A,$RJC_B,$RJC_C,$rjc_b\"").envs(Str.split("RJC_A=1,RJC_B=2", ",").map(pair -> new Tuple2<>(pair.substring(0, 5), pair.substring(6)))).output()); });
+            case "std::process::Command::current_dir|Unix another" -> guard(() -> { return text(sh("pwd").currentDir("/usr").output()) + o(sh("pwd").currentDir("/no such").output()) + o(sh("pwd").currentDir("").output()) + o(sh("pwd").currentDir("/etc/hosts").output()); });
+            case "std::process::Command::status|Unix code 0" -> guard(() -> { var s = sh("exit 0").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
+            case "std::process::Command::status|Unix code 1" -> guard(() -> { var s = sh("exit 1").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
+            case "std::process::Command::status|Unix code 3" -> guard(() -> { var s = sh("exit 3").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
+            case "std::process::Command::status|Unix code 127" -> guard(() -> { var s = sh("exit 127").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
+            case "std::process::Command::status|Unix code 255" -> guard(() -> { var s = sh("exit 255").status().unwrap(); return s + " " + d(s.code()) + " " + s.success() + " " + s.eq(ExitStatus.default_()); });
+            case "std::process::Command::output|Unix no text" -> guard(() -> { return text(sh("printf 'A\\310\\n'").output()); });
+            case "std::process::Command::output|Unix much of both" -> guard(() -> { var x = sh("i=0; while [ $i -lt 3000 ]; do echo 0123456789012345678901234567890123456789; echo 01234567890123456789 >&2; i=$((i+1)); done").output().unwrap(); return x.intoStdout().len() + " " + x.intoStderr().len(); });
+            case "std::process::Child::try_wait|Unix then kill" -> guard(() -> { var c = new Command("grep").arg("b").stdin(Stdio.piped()).stdout(Stdio.piped()).stderr(Stdio.null_()).spawn().unwrap(); var a = e(c.tryWait().map(s -> s.map(ExitStatus::code))); var k = e(c.kill()); var s = c.wait_().unwrap(); var out = a + " " + k + " " + s.success() + " " + e(c.kill()) + " " + c.tryWait().unwrap().isSome(); close(c); return out; });
+            case "std::process::ExitCode::SUCCESS|and others" -> guard(() -> { return ExitCode.SUCCESS + " " + ExitCode.FAILURE + " " + ExitCode.from((byte) 200) + " " + ExitCode.default_().eq(ExitCode.SUCCESS); });
+            case "std::process::Termination::report|of each" -> guard(() -> { return Termination.report(Tuple0.UNIT) + " " + Termination.report(ExitCode.from((byte) 3)) + " " + Termination.report(Result.<Tuple0, String>ok(Tuple0.UNIT)); });
+            case "std::process::id|of this program" -> guard(() -> { return String.valueOf(Processes.id() == Processes.id() && Processes.id() > 0); });
             default -> throw new AssertionError("no generated case for " + key);
         };
     }

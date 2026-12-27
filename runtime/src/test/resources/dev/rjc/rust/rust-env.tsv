@@ -1,33 +1,33 @@
-std::env::split_paths	Windows 0	[]
-std::env::join_paths	Windows split 0	x true
-std::env::split_paths	Windows 1	[][]
-std::env::join_paths	Windows split 1	x;x true
-std::env::split_paths	Windows 2	[a]
-std::env::join_paths	Windows split 2	a\x true
-std::env::split_paths	Windows 3	[a][b]
-std::env::join_paths	Windows split 3	a\x;b\x true
-std::env::split_paths	Windows 4	[][a][][b][]
-std::env::join_paths	Windows split 4	x;a\x;x;b\x;x true
-std::env::split_paths	Windows 5	[a;b][c]
-std::env::join_paths	Windows split 5	"a;b\x";c\x true
-std::env::split_paths	Windows 6	[abc][d]
-std::env::join_paths	Windows split 6	abc\x;d\x true
-std::env::split_paths	Windows 7	[a]
-std::env::join_paths	Windows split 7	a\x true
-std::env::split_paths	Windows 8	[]
-std::env::join_paths	Windows split 8	x true
-std::env::split_paths	Windows 9	[C:\x y][D:/z][]
-std::env::join_paths	Windows split 9	C:\x y\x;D:/z\x;x true
-std::env::split_paths	Windows 10	[é][😀]
-std::env::join_paths	Windows split 10	é\x;😀\x true
-std::env::join_paths	Windows 0	[]
-std::env::join_paths	Windows 1	[a]
-std::env::join_paths	Windows 2	[a;b]
-std::env::join_paths	Windows 3	["a;b";c]
-std::env::join_paths	Windows 4	path segment contains `"`
-std::env::join_paths	Windows 5	[;]
-std::env::join_paths	Windows 6	[a;;C:\x y]
-std::env::join_paths	Windows 7	path segment contains `"`
+std::env::split_paths	0	[]
+std::env::join_paths	split 0	x true
+std::env::split_paths	1	[][]
+std::env::join_paths	split 1	x;x true
+std::env::split_paths	2	[a]
+std::env::join_paths	split 2	a\x true
+std::env::split_paths	3	[a][b]
+std::env::join_paths	split 3	a\x;b\x true
+std::env::split_paths	4	[][a][][b][]
+std::env::join_paths	split 4	x;a\x;x;b\x;x true
+std::env::split_paths	5	[a;b][c]
+std::env::join_paths	split 5	"a;b\x";c\x true
+std::env::split_paths	6	[abc][d]
+std::env::join_paths	split 6	abc\x;d\x true
+std::env::split_paths	7	[a]
+std::env::join_paths	split 7	a\x true
+std::env::split_paths	8	[]
+std::env::join_paths	split 8	x true
+std::env::split_paths	9	[C:\x y][D:/z][]
+std::env::join_paths	split 9	C:\x y\x;D:/z\x;x true
+std::env::split_paths	10	[é][😀]
+std::env::join_paths	split 10	é\x;😀\x true
+std::env::join_paths	0	[]
+std::env::join_paths	1	[a]
+std::env::join_paths	2	[a;b]
+std::env::join_paths	3	["a;b";c]
+std::env::join_paths	4	path segment contains `"`
+std::env::join_paths	5	[;]
+std::env::join_paths	6	[a;;C:\x y]
+std::env::join_paths	7	path segment contains `"`
 std::env::var	RJC_IS_NOT_SET	environment variable not found true
 std::env::var_os	RJC_IS_NOT_SET	true
 std::env::var	an empty name	environment variable not found true
@@ -41,6 +41,6 @@ std::env::vars	has PATH	1 true
 std::env::current_dir	a directory	true true
 std::env::home_dir	a directory	true true
 std::env::temp_dir	a directory	true true
-std::env::current_exe	Windows a program	true true true
-std::env::temp_dir	Windows the end	true
-std::env::var_os	Windows constants	windows windows  .dll dll .exe exe
+std::env::current_exe	a program	true true true
+std::env::temp_dir	the end	true
+std::env::var_os	constants	windows windows  .dll dll .exe exe

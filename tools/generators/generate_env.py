@@ -244,13 +244,13 @@ def cases():
         found.append(Case(item if "::" in item else f"std::env::{item}", label, rust, java))
 
     for index, text in enumerate(LISTS):
-        add("split_paths", f"Windows {index}", f"all(env::split_paths({rust_text(text)}))", f"return all(Env.splitPaths({java_text(text)}));")
-        add("join_paths", f"Windows split {index}", f"match env::join_paths(env::split_paths({rust_text(text)}).map(|p| p.join(\"x\"))) {{ Ok(s) => format!(\"{{}} {{}}\", s.display(), s.capacity() >= s.len()), Err(e) => e.to_string() }}",
+        add("split_paths", f"{index}", f"all(env::split_paths({rust_text(text)}))", f"return all(Env.splitPaths({java_text(text)}));")
+        add("join_paths", f"split {index}", f"match env::join_paths(env::split_paths({rust_text(text)}).map(|p| p.join(\"x\"))) {{ Ok(s) => format!(\"{{}} {{}}\", s.display(), s.capacity() >= s.len()), Err(e) => e.to_string() }}",
             f"var s = Env.joinPaths(Env.splitPaths({java_text(text)}).map(p -> p.asPath().join(\"x\"))); return s.isOk() ? s.unwrap() + \" \" + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString();")
     for index, parts in enumerate(JOINS):
         # A text without quotes splits at a byte that no case has.
         joined = "\u0001".join(parts)
-        add("join_paths", f"Windows {index}", f"match env::join_paths({rust_text(joined)}.split('\\u{{1}}')) {{ Ok(s) => format!(\"[{{}}]\", s.display()), Err(e) => e.to_string() }}",
+        add("join_paths", f"{index}", f"match env::join_paths({rust_text(joined)}.split('\\u{{1}}')) {{ Ok(s) => format!(\"[{{}}]\", s.display()), Err(e) => e.to_string() }}",
             f"var s = Env.joinPaths(Str.split({java_text(joined)}, \"\\u0001\")); return s.isOk() ? \"[\" + s.unwrap() + \"]\" : s.unwrapErr().toString();")
     for name in ("RJC_IS_NOT_SET", "", "a=b", "a\0b"):
         label = {"": "an empty name", "a\0b": "a NUL"}.get(name, name)
@@ -264,11 +264,11 @@ def cases():
     for name, rust, java in (("current_dir", "env::current_dir().unwrap()", "Env.currentDir().unwrap()"), ("home_dir", "env::home_dir().unwrap()", "Env.homeDir().unwrap()"), ("temp_dir", "env::temp_dir()", "Env.tempDir()")):
         add(name, "a directory", f"let d = {rust}; format!(\"{{}} {{}}\", d.is_absolute(), d.is_dir())", f"var d = {java}.asPath(); return d.isAbsolute() + \" \" + d.isDir();")
     # Rust's is this test's program, the JVM's java: both a file that ends in .exe. Java 8 does not tell it (an error, said in the class).
-    add("current_exe", "Windows a program", "let p = env::current_exe().unwrap(); format!(\"{} {} {}\", p.is_absolute(), p.is_file(), p.display().to_string().ends_with(\".exe\"))",
+    add("current_exe", "a program", "let p = env::current_exe().unwrap(); format!(\"{} {} {}\", p.is_absolute(), p.is_file(), p.display().to_string().ends_with(env::consts::EXE_SUFFIX))",
         "var r = Env.currentExe(); if (r.isErr() && System.getProperty(\"java.specification.version\").equals(\"1.8\")) return r.unwrapErr().kind() == ErrorKind.Unsupported ? \"true true true\" : \"not unsupported\"; "
-        "var p = r.unwrap().asPath(); return p.isAbsolute() + \" \" + p.isFile() + \" \" + p.toString().endsWith(\".exe\");")
-    add("temp_dir", "Windows the end", "env::temp_dir().display().to_string().ends_with('\\\\').to_string()", "return String.valueOf(Env.tempDir().toString().endsWith(\"\\\\\"));")
-    add("var_os", "Windows constants", "use env::consts::*; [FAMILY, OS, DLL_PREFIX, DLL_SUFFIX, DLL_EXTENSION, EXE_SUFFIX, EXE_EXTENSION].join(\" \")", "return String.join(\" \", Env.FAMILY, Env.OS, Env.DLL_PREFIX, Env.DLL_SUFFIX, Env.DLL_EXTENSION, Env.EXE_SUFFIX, Env.EXE_EXTENSION);")
+        "var p = r.unwrap().asPath(); return p.isAbsolute() + \" \" + p.isFile() + \" \" + p.toString().endsWith(Env.EXE_SUFFIX);")
+    add("temp_dir", "the end", "env::temp_dir().display().to_string().ends_with('\\\\').to_string()", "return String.valueOf(Env.tempDir().toString().endsWith(\"\\\\\"));")
+    add("var_os", "constants", "use env::consts::*; [FAMILY, OS, DLL_PREFIX, DLL_SUFFIX, DLL_EXTENSION, EXE_SUFFIX, EXE_EXTENSION].join(\" \")", "return String.join(\" \", Env.FAMILY, Env.OS, Env.DLL_PREFIX, Env.DLL_SUFFIX, Env.DLL_EXTENSION, Env.EXE_SUFFIX, Env.EXE_EXTENSION);")
     return found
 
 

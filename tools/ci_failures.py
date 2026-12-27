@@ -8,7 +8,7 @@ import sys
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
-LINES, CHARACTERS, ANNOTATIONS = 60, 5000, 9
+LINES, CHARACTERS, ANNOTATIONS = 200, 18000, 9
 
 
 def escaped(text):

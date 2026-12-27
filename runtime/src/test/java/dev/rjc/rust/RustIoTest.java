@@ -36,12 +36,17 @@ class RustIoTest {
                 RustIoTest.class.getResourceAsStream("rust-io.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 String[] fields = line.split("\t", -1);
-                if (fields[1].startsWith("Windows") && !System.getProperty("os.name").startsWith("Windows")) {
+                if (fields[1].startsWith(System.getProperty("os.name").startsWith("Windows") ? "Unix" : "Windows")) {
                     seen.add(fields[0]);
                     cases++;
                     continue;
                 }
-                String found = run(fields[0] + "|" + fields[1]);
+                String found;
+                try {
+                    found = run(fields[0] + "|" + fields[1]);
+                } catch (RuntimeException | Error thrown) {
+                    found = "throws " + thrown + " at " + thrown.getStackTrace()[0];
+                }
                 if (!found.equals(fields[2])) wrong.append(fields[0] + " " + fields[1] + ": Rust " + fields[2] + ", Java " + found + "\n");
                 seen.add(fields[0]);
                 cases++;
@@ -218,7 +223,7 @@ class RustIoTest {
             case "std::io::Error::raw_os_error|-1" -> guard(() -> { var e = IoError.fromRawOsError(-1); return d(e.rawOsError()) + " " + e.getRef().isNone(); });
             case "std::io::Error::raw_os_error|2147483647" -> guard(() -> { var e = IoError.fromRawOsError(2147483647); return d(e.rawOsError()) + " " + e.getRef().isNone(); });
             case "std::io::Error::raw_os_error|-2147483648" -> guard(() -> { var e = IoError.fromRawOsError(-2147483648); return d(e.rawOsError()) + " " + e.getRef().isNone(); });
-            case "std::io::Error::kind|Windows' codes" -> guard(() -> { var all = new java.util.ArrayList<String>(); for (int c = -20; c < 70000; c++) { var k = IoError.fromRawOsError(c).kind(); if (k != ErrorKind.Uncategorized) all.add(c + ":" + k.name()); } return String.join(" ", all); });
+            case "std::io::Error::kind|the codes of the system" -> guard(() -> { var all = new java.util.ArrayList<String>(); for (int c = -20; c < 70000; c++) { var k = IoError.fromRawOsError(c).kind(); if (k != ErrorKind.Uncategorized) all.add(c + ":" + k.name()); } return String.join(" ", all); });
             case "std::io::Error::kind|an unknown code" -> guard(() -> { return IoError.fromRawOsError(-1).kind().name() + " " + IoError.fromRawOsError(-1).kind(); });
             default -> throw new AssertionError("no generated case for " + key);
         };

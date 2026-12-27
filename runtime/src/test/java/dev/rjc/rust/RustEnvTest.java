@@ -35,12 +35,17 @@ class RustEnvTest {
                 RustEnvTest.class.getResourceAsStream("rust-env.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 String[] fields = line.split("\t", -1);
-                if (fields[1].startsWith("Windows") && !System.getProperty("os.name").startsWith("Windows")) {
+                if (fields[1].startsWith(System.getProperty("os.name").startsWith("Windows") ? "Unix" : "Windows")) {
                     seen.add(fields[0]);
                     cases++;
                     continue;
                 }
-                String found = run(fields[0] + "|" + fields[1]);
+                String found;
+                try {
+                    found = run(fields[0] + "|" + fields[1]);
+                } catch (RuntimeException | Error thrown) {
+                    found = "throws " + thrown + " at " + thrown.getStackTrace()[0];
+                }
                 if (!found.equals(fields[2])) wrong.append(fields[0] + " " + fields[1] + ": Rust " + fields[2] + ", Java " + found + "\n");
                 seen.add(fields[0]);
                 cases++;
@@ -85,36 +90,36 @@ class RustEnvTest {
 
     private static String run(String key) {
         return switch (key) {
-            case "std::env::split_paths|Windows 0" -> guard(() -> { return all(Env.splitPaths("")); });
-            case "std::env::join_paths|Windows split 0" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 1" -> guard(() -> { return all(Env.splitPaths(";")); });
-            case "std::env::join_paths|Windows split 1" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths(";").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 2" -> guard(() -> { return all(Env.splitPaths("a")); });
-            case "std::env::join_paths|Windows split 2" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("a").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 3" -> guard(() -> { return all(Env.splitPaths("a;b")); });
-            case "std::env::join_paths|Windows split 3" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("a;b").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 4" -> guard(() -> { return all(Env.splitPaths(";a;;b;")); });
-            case "std::env::join_paths|Windows split 4" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths(";a;;b;").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 5" -> guard(() -> { return all(Env.splitPaths("\"a;b\";c")); });
-            case "std::env::join_paths|Windows split 5" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("\"a;b\";c").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 6" -> guard(() -> { return all(Env.splitPaths("a\"b\"c;d")); });
-            case "std::env::join_paths|Windows split 6" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("a\"b\"c;d").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 7" -> guard(() -> { return all(Env.splitPaths("\"a")); });
-            case "std::env::join_paths|Windows split 7" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("\"a").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 8" -> guard(() -> { return all(Env.splitPaths("\"\"")); });
-            case "std::env::join_paths|Windows split 8" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("\"\"").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 9" -> guard(() -> { return all(Env.splitPaths("C:\\x y;D:/z;")); });
-            case "std::env::join_paths|Windows split 9" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("C:\\x y;D:/z;").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::split_paths|Windows 10" -> guard(() -> { return all(Env.splitPaths("\u00e9;\ud83d\ude00")); });
-            case "std::env::join_paths|Windows split 10" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("\u00e9;\ud83d\ude00").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
-            case "std::env::join_paths|Windows 0" -> guard(() -> { var s = Env.joinPaths(Str.split("", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
-            case "std::env::join_paths|Windows 1" -> guard(() -> { var s = Env.joinPaths(Str.split("a", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
-            case "std::env::join_paths|Windows 2" -> guard(() -> { var s = Env.joinPaths(Str.split("ab", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
-            case "std::env::join_paths|Windows 3" -> guard(() -> { var s = Env.joinPaths(Str.split("a;bc", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
-            case "std::env::join_paths|Windows 4" -> guard(() -> { var s = Env.joinPaths(Str.split("a\"b", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
-            case "std::env::join_paths|Windows 5" -> guard(() -> { var s = Env.joinPaths(Str.split("", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
-            case "std::env::join_paths|Windows 6" -> guard(() -> { var s = Env.joinPaths(Str.split("aC:\\x y", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
-            case "std::env::join_paths|Windows 7" -> guard(() -> { var s = Env.joinPaths(Str.split("ab\"c", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
+            case "std::env::split_paths|0" -> guard(() -> { return all(Env.splitPaths("")); });
+            case "std::env::join_paths|split 0" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|1" -> guard(() -> { return all(Env.splitPaths(";")); });
+            case "std::env::join_paths|split 1" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths(";").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|2" -> guard(() -> { return all(Env.splitPaths("a")); });
+            case "std::env::join_paths|split 2" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("a").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|3" -> guard(() -> { return all(Env.splitPaths("a;b")); });
+            case "std::env::join_paths|split 3" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("a;b").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|4" -> guard(() -> { return all(Env.splitPaths(";a;;b;")); });
+            case "std::env::join_paths|split 4" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths(";a;;b;").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|5" -> guard(() -> { return all(Env.splitPaths("\"a;b\";c")); });
+            case "std::env::join_paths|split 5" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("\"a;b\";c").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|6" -> guard(() -> { return all(Env.splitPaths("a\"b\"c;d")); });
+            case "std::env::join_paths|split 6" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("a\"b\"c;d").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|7" -> guard(() -> { return all(Env.splitPaths("\"a")); });
+            case "std::env::join_paths|split 7" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("\"a").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|8" -> guard(() -> { return all(Env.splitPaths("\"\"")); });
+            case "std::env::join_paths|split 8" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("\"\"").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|9" -> guard(() -> { return all(Env.splitPaths("C:\\x y;D:/z;")); });
+            case "std::env::join_paths|split 9" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("C:\\x y;D:/z;").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::split_paths|10" -> guard(() -> { return all(Env.splitPaths("\u00e9;\ud83d\ude00")); });
+            case "std::env::join_paths|split 10" -> guard(() -> { var s = Env.joinPaths(Env.splitPaths("\u00e9;\ud83d\ude00").map(p -> p.asPath().join("x"))); return s.isOk() ? s.unwrap() + " " + (s.unwrap().capacity() >= s.unwrap().asOsStr().len()) : s.unwrapErr().toString(); });
+            case "std::env::join_paths|0" -> guard(() -> { var s = Env.joinPaths(Str.split("", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
+            case "std::env::join_paths|1" -> guard(() -> { var s = Env.joinPaths(Str.split("a", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
+            case "std::env::join_paths|2" -> guard(() -> { var s = Env.joinPaths(Str.split("ab", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
+            case "std::env::join_paths|3" -> guard(() -> { var s = Env.joinPaths(Str.split("a;bc", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
+            case "std::env::join_paths|4" -> guard(() -> { var s = Env.joinPaths(Str.split("a\"b", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
+            case "std::env::join_paths|5" -> guard(() -> { var s = Env.joinPaths(Str.split("", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
+            case "std::env::join_paths|6" -> guard(() -> { var s = Env.joinPaths(Str.split("aC:\\x y", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
+            case "std::env::join_paths|7" -> guard(() -> { var s = Env.joinPaths(Str.split("ab\"c", "\u0001")); return s.isOk() ? "[" + s.unwrap() + "]" : s.unwrapErr().toString(); });
             case "std::env::var|RJC_IS_NOT_SET" -> guard(() -> { var e = Env.var("RJC_IS_NOT_SET").unwrapErr(); return e + " " + e.eq(VarError.NotPresent); });
             case "std::env::var_os|RJC_IS_NOT_SET" -> guard(() -> { return String.valueOf(Env.varOs("RJC_IS_NOT_SET").isNone()); });
             case "std::env::var|an empty name" -> guard(() -> { var e = Env.var("").unwrapErr(); return e + " " + e.eq(VarError.NotPresent); });
@@ -128,9 +133,9 @@ class RustEnvTest {
             case "std::env::current_dir|a directory" -> guard(() -> { var d = Env.currentDir().unwrap().asPath(); return d.isAbsolute() + " " + d.isDir(); });
             case "std::env::home_dir|a directory" -> guard(() -> { var d = Env.homeDir().unwrap().asPath(); return d.isAbsolute() + " " + d.isDir(); });
             case "std::env::temp_dir|a directory" -> guard(() -> { var d = Env.tempDir().asPath(); return d.isAbsolute() + " " + d.isDir(); });
-            case "std::env::current_exe|Windows a program" -> guard(() -> { var r = Env.currentExe(); if (r.isErr() && System.getProperty("java.specification.version").equals("1.8")) return r.unwrapErr().kind() == ErrorKind.Unsupported ? "true true true" : "not unsupported"; var p = r.unwrap().asPath(); return p.isAbsolute() + " " + p.isFile() + " " + p.toString().endsWith(".exe"); });
-            case "std::env::temp_dir|Windows the end" -> guard(() -> { return String.valueOf(Env.tempDir().toString().endsWith("\\")); });
-            case "std::env::var_os|Windows constants" -> guard(() -> { return String.join(" ", Env.FAMILY, Env.OS, Env.DLL_PREFIX, Env.DLL_SUFFIX, Env.DLL_EXTENSION, Env.EXE_SUFFIX, Env.EXE_EXTENSION); });
+            case "std::env::current_exe|a program" -> guard(() -> { var r = Env.currentExe(); if (r.isErr() && System.getProperty("java.specification.version").equals("1.8")) return r.unwrapErr().kind() == ErrorKind.Unsupported ? "true true true" : "not unsupported"; var p = r.unwrap().asPath(); return p.isAbsolute() + " " + p.isFile() + " " + p.toString().endsWith(Env.EXE_SUFFIX); });
+            case "std::env::temp_dir|the end" -> guard(() -> { return String.valueOf(Env.tempDir().toString().endsWith("\\")); });
+            case "std::env::var_os|constants" -> guard(() -> { return String.join(" ", Env.FAMILY, Env.OS, Env.DLL_PREFIX, Env.DLL_SUFFIX, Env.DLL_EXTENSION, Env.EXE_SUFFIX, Env.EXE_EXTENSION); });
             default -> throw new AssertionError("no generated case for " + key);
         };
     }
