@@ -1,0 +1,90 @@
+package dev.rjc.compiler.nativebridge;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+
+/** {@code rjc build}: folders in which every class is native and JVM code calls each. The Gradle plugin has tests of its own. */
+@Execution(ExecutionMode.CONCURRENT)
+class BuildCommandTest {
+    @TempDir Path directory;
+
+    private Path write(String name, String text) throws Exception {
+        Path file = directory.resolve(name);
+        Files.createDirectories(file.getParent());
+        return Files.writeString(file, text);
+    }
+
+    private String build(int status, String... arguments) {
+        var said = new ByteArrayOutputStream();
+        var all = new ArrayList<>(List.of(arguments));
+        String rustc = System.getProperty("rjc.rustc", "");
+        if (!rustc.isBlank()) all.addAll(List.of("--rustc", rustc));
+        int result = BuildCommand.run(all, new PrintStream(said, true, StandardCharsets.UTF_8), new PrintStream(said, true, StandardCharsets.UTF_8));
+        String text = said.toString(StandardCharsets.UTF_8);
+        assertEquals(status, result, text);
+        return text;
+    }
+
+    private static String run(String... command) throws Exception {
+        var process = new ProcessBuilder(command).redirectErrorStream(true).start();
+        String text = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).replace("\r", "").strip();
+        assertEquals(0, process.waitFor(), text);
+        return text;
+    }
+
+    @Test void everyClassOfAFolderIsCalledOnEveryJava() throws Exception {
+        Path example = Path.of(System.getProperty("rjc.projectRoot"), "examples", "gradle-app", "src", "main");
+        Path jar = directory.resolve("shop.jar"), classes = directory.resolve("classes");
+        build(0, "--java-release", "8", "--out", jar.toString(), example.resolve("rjc").toString());
+        String home = Path.of(System.getProperty("java.home"), "bin").toString() + File.separator, path = jar + File.pathSeparator + classes;
+        run(home + "javac", "-Xlint:-options", "--release", "8", "-cp", jar.toString(), "-d", classes.toString(), example.resolve("java/demo/shop/Shop.java").toString());
+        String expected = "Total: 24.75\nLine[price=250, count=3, total=750]\n1238 2375\ntrue false 2\n4 1";
+        assertEquals(expected, run(home + "java", "--enable-native-access=ALL-UNNAMED", "-Xverify:all", "-cp", path, "demo.shop.Shop"));
+        for (int version : List.of(8, 11, 17, 21)) {
+            String java = System.getProperty("rjc.java" + version, "");
+            if (!java.equals("skip")) assertEquals(expected, run(java, "-Xverify:all", "-cp", path, "demo.shop.Shop"), "Java " + version);
+        }
+    }
+
+    @Test void nativeCodeCallsEachClassOfAnotherJar() throws Exception {
+        write("one/a/First.java", "package a;\npublic final class First { public static int twice(int x) { return 2 * x; } public static String name(int x) { return \"n\" + x; } }\n");
+        write("one/b/Second.java", "package b;\npublic final class Second { public static long third(long x) { return x / 3; } public static String name(int x) { return \"m\" + x; } }\n");
+        write("two/c/Both.java", "package c;\nimport a.First;\nimport b.Second;\npublic final class Both { public static String run(int x) { return First.twice(x) + First.name(x) + Second.third(x) + Second.name(x); } }\n");
+        Path one = directory.resolve("one.jar"), two = directory.resolve("two.jar"), classes = directory.resolve("classes");
+        build(0, "--out", one.toString(), directory.resolve("one").toString());
+        build(0, "--out", two.toString(), "--jar", one.toString(), directory.resolve("two").toString());
+        Path main = write("Main.java", "public class Main { public static void main(String[] a) { System.out.println(c.Both.run(9)); } }\n");
+        String home = Path.of(System.getProperty("java.home"), "bin").toString() + File.separator, path = one + File.pathSeparator + two + File.pathSeparator + classes;
+        run(home + "javac", "--release", "21", "-cp", path, "-d", classes.toString(), main.toString());
+        assertEquals("18n93m9", run(home + "java", "--enable-native-access=ALL-UNNAMED", "-cp", path, "Main"));
+        assertEquals("18n93m9", run(System.getProperty("rjc.java21"), "-cp", path, "Main"));
+    }
+
+    @Test void refusesWhatOneBuildCannotHold() throws Exception {
+        String jar = directory.resolve("x.jar").toString();
+        write("same/a/Tool.java", "package a;\npublic final class Tool { public static int f(int x) { return x; } }\n");
+        write("same/b/Tool.java", "package b;\npublic final class Tool { public static int f(int x) { return x; } }\n");
+        assertTrue(build(1, "--out", jar, directory.resolve("same").toString()).contains("two native classes have the name Tool"));
+        write("apart/a/One.java", "package a;\nimport dev.rjc.runtime.NativeObject;\npublic final class One implements NativeObject { private int x; public One(int y) { x = y; } public int x() { return x; } }\n");
+        write("apart/b/two.rs", "pub fn two() -> i32 { 2 }\n");
+        assertTrue(build(1, "--out", jar, directory.resolve("apart").toString()).contains("in one package, not in a and b"));
+        write("over/a/Over.java", "package a;\npublic final class Over { public static int f(int x) { return x; } public static long f(long x) { return x; } }\n");
+        assertTrue(build(1, "--out", jar, directory.resolve("over").toString()).contains("overloaded kernel names"));
+        assertTrue(build(2, "--out", jar, "--java-release", "9", directory.toString()).contains("--java-release is 8, 11, 17, 21 or 22, not 9"));
+        assertTrue(build(2, directory.toString()).contains("--out names the JAR"));
+        assertTrue(build(2, "--out", jar, "--target", "sparc", directory.toString()).contains("unknown target sparc"));
+    }
+}

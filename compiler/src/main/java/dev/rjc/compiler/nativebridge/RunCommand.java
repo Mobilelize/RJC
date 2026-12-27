@@ -34,7 +34,7 @@ public final class RunCommand {
             rjc install-rust [--yes]  fetches a Rust for RJC alone, for a computer without one""";
 
     /** In the place of a path: the Rust of {@link RustInstall}. */
-    private static final String OWN = "--own-rust";
+    static final String OWN = "--own-rust";
 
     private RunCommand() {}
 
@@ -212,13 +212,24 @@ public final class RunCommand {
     }
 
     /** The compiler that was named, that of rustup's stable toolchain, or RJC's own, which is offered when there is none. */
-    private static String rustc(String named) throws IOException, InterruptedException {
+    static String rustc(String named) throws IOException, InterruptedException {
         if (named.equals(OWN)) return own();
         if (!named.isEmpty()) return named;
         try {
             return said(List.of("rustup", "which", "--toolchain", "stable", "rustc")).strip();
         } catch (IOException | IllegalStateException missing) {
             return own();
+        }
+    }
+
+    /** Downloads RJC's own Rust when neither rustup nor an earlier download gives one. The caller has the agreement for it. */
+    static void installMissing(PrintStream out) throws IOException, InterruptedException {
+        var install = RustInstall.here();
+        if (install.installed()) return;
+        try {
+            said(List.of("rustup", "which", "--toolchain", "stable", "rustc"));
+        } catch (IOException | IllegalStateException missing) {
+            install.install(out);
         }
     }
 

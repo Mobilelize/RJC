@@ -1,0 +1,158 @@
+package dev.rjc.gradle;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Properties;
+import org.gradle.api.GradleException;
+import org.gradle.api.JavaVersion;
+import org.gradle.api.Plugin;
+import org.gradle.api.Project;
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition;
+import org.gradle.api.attributes.Bundling;
+import org.gradle.api.attributes.Category;
+import org.gradle.api.attributes.LibraryElements;
+import org.gradle.api.attributes.Usage;
+import org.gradle.api.attributes.java.TargetJvmVersion;
+import org.gradle.api.plugins.JavaPlugin;
+import org.gradle.api.plugins.JavaPluginExtension;
+import org.gradle.api.provider.Provider;
+import org.gradle.api.tasks.JavaExec;
+import org.gradle.api.tasks.bundling.Jar;
+import org.gradle.api.tasks.compile.JavaCompile;
+import org.gradle.api.tasks.testing.Test;
+import org.gradle.jvm.toolchain.JavaLanguageVersion;
+import org.gradle.jvm.toolchain.JavaLauncher;
+import org.gradle.jvm.toolchain.JavaToolchainService;
+import org.gradle.process.CommandLineArgumentProvider;
+
+/**
+ * Native code of src/main/rjc for a Java project. Its classes are on the class paths of the project as its own are, and the
+ * project's JAR has them, the library and the runtime, so that who uses that JAR needs nothing else.
+ */
+public final class RjcPlugin implements Plugin<Project> {
+    /** The compiler reads newer class files and the foreign-function API. */
+    private static final int COMPILER_JAVA = 22;
+    private static final List<Integer> RELEASES = List.of(8, 11, 17, 21, 22);
+
+    @Override public void apply(Project project) {
+        project.getPluginManager().apply(JavaPlugin.class);
+        var layout = project.getLayout();
+        var java = project.getExtensions().getByType(JavaPluginExtension.class);
+        var settings = project.getExtensions().create("rjc", RjcExtension.class);
+        settings.getSourceFolder().convention(layout.getProjectDirectory().dir("src/main/rjc"));
+        settings.getInstallRust().convention(false);
+        settings.getJavaRelease().convention(project.provider(() -> release(project)));
+
+        var compiler = project.getConfigurations().create("rjcCompiler", made -> {
+            made.setDescription("The RJC compiler that builds the native code.");
+            made.setCanBeConsumed(false);
+            made.setCanBeResolved(true);
+            var objects = project.getObjects();
+            made.getAttributes().attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.class, Usage.JAVA_RUNTIME));
+            made.getAttributes().attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.class, Category.LIBRARY));
+            made.getAttributes().attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.class, LibraryElements.JAR));
+            made.getAttributes().attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.class, Bundling.EXTERNAL));
+            made.getAttributes().attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, COMPILER_JAVA);
+            made.defaultDependencies(all -> all.add(project.getDependencies().create("dev.rjc:compiler:" + version())));
+        });
+        // What native code uses, the Java code of the project uses too.
+        var declared = project.getConfigurations().create("rjcImplementation", made -> {
+            made.setDescription("What the native code uses: other projects with native code, and JARs.");
+            made.setCanBeConsumed(false);
+            made.setCanBeResolved(false);
+        });
+        var libraries = project.getConfigurations().create("rjcClasspath", made -> {
+            made.setDescription("The JARs of rjcImplementation.");
+            made.setCanBeConsumed(false);
+            made.setCanBeResolved(true);
+            made.extendsFrom(declared);
+            made.getAttributes().attribute(Usage.USAGE_ATTRIBUTE, project.getObjects().named(Usage.class, Usage.JAVA_RUNTIME));
+            made.getAttributes().attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, project.getObjects().named(LibraryElements.class, LibraryElements.JAR));
+        });
+        project.getConfigurations().named(JavaPlugin.IMPLEMENTATION_CONFIGURATION_NAME, made -> made.extendsFrom(declared));
+
+        var build = project.getTasks().register("rjcBuild", RjcBuild.class, task -> {
+            task.setGroup("build");
+            task.setDescription("Compiles src/main/rjc to native code.");
+            task.getSourceFolder().set(settings.getSourceFolder());
+            task.getSources().from(settings.getSourceFolder().map(folder -> project.fileTree(folder)));
+            task.getCompiler().from(compiler);
+            task.getLibraries().from(libraries);
+            task.getJavaRelease().set(settings.getJavaRelease());
+            task.getTargets().set(settings.getTargets());
+            task.getHost().set(System.getProperty("os.name").split(" ")[0] + " " + System.getProperty("os.arch"));
+            task.getConfig().set(settings.getConfig());
+            task.getInstallRust().set(settings.getInstallRust());
+            task.getRustc().set(settings.getRustc());
+            task.getJava().set(java(project, java));
+            task.getClasses().set(layout.getBuildDirectory().dir("rjc/classes"));
+            // Two projects of one program need two names: the generated class has that of the JAR.
+            task.getJar().set(layout.getBuildDirectory().file("rjc/" + (project.getGroup() + "_" + project.getPath()).replaceAll("[^A-Za-z0-9]+", "_") + ".jar"));
+        });
+        var jar = project.files(build.flatMap(RjcBuild::getJar)).builtBy(build);
+        var unpacked = build.flatMap(RjcBuild::getClasses);
+
+        java.getSourceSets().configureEach(set -> {
+            set.setCompileClasspath(set.getCompileClasspath().plus(jar));
+            set.setRuntimeClasspath(set.getRuntimeClasspath().plus(jar));
+        });
+        project.getTasks().named(JavaPlugin.JAR_TASK_NAME, Jar.class, task -> {
+            task.dependsOn(build);
+            task.from(unpacked, files -> files.exclude("META-INF/MANIFEST.MF"));
+            // The runtime finds the library and its digest through the manifest.
+            var manifest = unpacked.map(folder -> folder.file("META-INF/MANIFEST.MF").getAsFile());
+            task.doFirst("RJC manifest", new MergeManifest(manifest));
+            task.getInputs().files(manifest).withPropertyName("rjcManifest").withPathSensitivity(org.gradle.api.tasks.PathSensitivity.NONE).optional();
+        });
+        // Another project that compiles against this one gets folders of classes, not the JAR.
+        project.getConfigurations().named(JavaPlugin.API_ELEMENTS_CONFIGURATION_NAME, elements -> elements.getOutgoing().getVariants().matching(variant -> variant.getName().equals("classes"))
+                .configureEach(variant -> variant.artifact(unpacked, artifact -> {
+                    artifact.setType(ArtifactTypeDefinition.JVM_CLASS_DIRECTORY);
+                    artifact.builtBy(build);
+                })));
+        project.getTasks().withType(Jar.class).matching(task -> task.getName().equals("sourcesJar")).configureEach(task -> task.from(settings.getSourceFolder()));
+
+        project.getTasks().withType(JavaExec.class).configureEach(task -> task.getJvmArgumentProviders().add(new NativeAccess(task.getJavaLauncher())));
+        project.getTasks().withType(Test.class).configureEach(task -> task.getJvmArgumentProviders().add(new NativeAccess(task.getJavaLauncher())));
+    }
+
+    /** The version of the project's own classes, or the next lower one that a native JAR can have. */
+    private static int release(Project project) {
+        var compile = project.getTasks().named(JavaPlugin.COMPILE_JAVA_TASK_NAME, JavaCompile.class).get();
+        int own = compile.getOptions().getRelease().isPresent() ? compile.getOptions().getRelease().get()
+                : Integer.parseInt(JavaVersion.toVersion(compile.getTargetCompatibility()).getMajorVersion());
+        return RELEASES.stream().filter(release -> release <= own).reduce((lower, higher) -> higher)
+                .orElseThrow(() -> new GradleException("RJC's native code needs Java 8 or later, and this project is compiled for Java " + own));
+    }
+
+    /** The JVM of the project or of Gradle if it is new enough, else one that Gradle finds. */
+    private static Provider<String> java(Project project, JavaPluginExtension java) {
+        var service = project.getExtensions().getByType(JavaToolchainService.class);
+        var own = java.getToolchain().getLanguageVersion();
+        return project.provider(() -> own.isPresent() && own.get().asInt() >= COMPILER_JAVA).flatMap(fits -> {
+            if (fits) return service.launcherFor(java.getToolchain()).map(launcher -> launcher.getExecutablePath().getAsFile().getPath());
+            if (Runtime.version().feature() >= COMPILER_JAVA) return project.provider(() -> Path.of(System.getProperty("java.home"), "bin", "java").toString());
+            return service.launcherFor(wanted -> wanted.getLanguageVersion().set(JavaLanguageVersion.of(25))).map(launcher -> launcher.getExecutablePath().getAsFile().getPath());
+        });
+    }
+
+    private static String version() {
+        var properties = new Properties();
+        try (var input = RjcPlugin.class.getResourceAsStream("version.properties")) {
+            properties.load(input);
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+        return properties.getProperty("version");
+    }
+
+    /** Java 22 and later warn when a program calls native code that nobody allowed. Older ones may not know the option. */
+    private record NativeAccess(Provider<JavaLauncher> launcher) implements CommandLineArgumentProvider {
+        @Override public Iterable<String> asArguments() {
+            int version = launcher.isPresent() ? launcher.get().getMetadata().getLanguageVersion().asInt() : Runtime.version().feature();
+            return version >= COMPILER_JAVA ? List.of("--enable-native-access=ALL-UNNAMED") : List.of();
+        }
+    }
+}

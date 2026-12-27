@@ -397,6 +397,12 @@ public final class RustKernelEmitter {
     /** The same; the program may lack the optional JARs when it runs. */
     static Translation translate(Path source, boolean packaged, List<Path> helpers, List<Path> jvmSources, Map<Path, RustFile> rustFiles,
                                  List<Path> jars, List<Path> optional) throws IOException {
+        return translate(source, packaged, helpers, jvmSources, rustFiles, jars, optional, false);
+    }
+
+    /** everyClass: JVM code calls the public static methods of all native classes, not of the primary one alone. */
+    static Translation translate(Path source, boolean packaged, List<Path> helpers, List<Path> jvmSources, Map<Path, RustFile> rustFiles,
+                                 List<Path> jars, List<Path> optional, boolean everyClass) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
@@ -442,7 +448,7 @@ public final class RustKernelEmitter {
                 if (types.get(index).getImplementsClause().isEmpty() && types.get(index).getKind() == Tree.Kind.CLASS && !columnar(types.get(index))) requireConstants(units.get(index), types.get(index), trees);
             }
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
-                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), packaged ? new JavaMethodCalls() : null, new NativeApi(jars, optional), new TextJoins());
+                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), packaged ? new JavaMethodCalls() : null, new NativeApi(jars, optional), new TextJoins(), new HashSet<>());
             for (int index = 0; index < nativeUnits; index++) {
                 var file = rustFiles.get(sources.get(index));
                 if (file == null) continue;
@@ -452,6 +458,15 @@ public final class RustKernelEmitter {
                 for (var method : methods.get(index)) {
                     if (method.getReturnType() == null || method.getName().contentEquals(RustFile.COPIES)) continue;
                     emitter.files().put(emitter.in(units.get(index)).element(method), file.function(method.getName().toString()));
+                }
+            }
+            if (everyClass) {
+                // Bindings and files are found by the simple name of their class.
+                var simple = new HashSet<String>();
+                for (int index = 0; index < nativeUnits; index++) {
+                    if (!simple.add(types.get(index).getSimpleName().toString())) {
+                        throw emitter.in(units.get(index)).unsupported(types.get(index), "two native classes have the name " + types.get(index).getSimpleName() + ": the packages of one build do not tell them apart");
+                    }
                 }
             }
             var unitEdits = new ArrayList<List<SourceEdit>>();
@@ -592,6 +607,12 @@ public final class RustKernelEmitter {
                         nativeMethods.put(symbol, method);
                         // JVM code calls the functions of a Rust file, and the public methods of a native object, in whichever source they are.
                         if (emitter.files().containsKey(symbol)) exports.add(symbol);
+                        if (everyClass && !helperObject && !elements && !type.getSimpleName().contentEquals(JavaForms.FORMS)
+                                && symbol.getModifiers().containsAll(Set.of(Modifier.PUBLIC, Modifier.STATIC))) {
+                            if (!helperNames.add(method.getName().toString())) throw helper.unsupported(method, "overloaded kernel names");
+                            exports.add(symbol);
+                            emitter.entries().add(symbol);
+                        }
                         if (helperObject && symbol.getModifiers().contains(Modifier.PUBLIC)
                                 && !symbol.getModifiers().contains(Modifier.STATIC)) exports.add(symbol);
                         if (packaged) pending.add(symbol);
@@ -693,9 +714,9 @@ public final class RustKernelEmitter {
                         bindings.set(index, bindings.get(index).callingJava());
                     }
                 }
-                if (bindings.size() > bound && kernel.symbol().getEnclosingElement().equals(emitter.element(types.getFirst())) && kernel.symbol().getEnclosingElement().getModifiers().contains(Modifier.PUBLIC)
+                if (bindings.size() > bound && (emitter.entries().contains(kernel.symbol()) || kernel.symbol().getEnclosingElement().equals(emitter.element(types.getFirst()))) && kernel.symbol().getEnclosingElement().getModifiers().contains(Modifier.PUBLIC)
                         && kernel.symbol().getModifiers().containsAll(Set.of(Modifier.PUBLIC, Modifier.STATIC))) {
-                    emitter.others().offer(bindings.getLast(), kernel.scalar() == null ? null : kernel.scalar().signature());
+                    emitter.others().offer(((TypeElement) kernel.symbol().getEnclosingElement()).getQualifiedName().toString(), kernel.symbol().getSimpleName().toString(), bindings.getLast(), kernel.scalar() == null ? null : kernel.scalar().signature());
                 }
                 methodsInRust.add(kernel.owner().guaranteed(kernel, generated.substring(start), emitter.calls().get(kernel.symbol()),
                         checkedNames.contains(emitter.rustNames().get(kernel.symbol()))));
@@ -1006,9 +1027,9 @@ public final class RustKernelEmitter {
     private record Lowering(Trees trees, CompilationUnitTree unit, Map<Element, List<ExecutableElement>> calls,
                             Map<Element, String> rustNames, Map<Element, NativeRecord> records,
                             Map<Element, ObjectClass> objects, Map<Element, SharedLayout> layouts, Map<Element, Bundle> bundles,
-                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched, Map<Element, RustFile.Function> files, JavaMethodCalls onJvm, NativeApi others, TextJoins texts) {
+                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched, Map<Element, RustFile.Function> files, JavaMethodCalls onJvm, NativeApi others, TextJoins texts, Set<Element> entries) {
         Lowering in(CompilationUnitTree source) {
-            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched, files, onJvm, others, texts);
+            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched, files, onJvm, others, texts, entries);
         }
 
         /**
@@ -2311,7 +2332,7 @@ public final class RustKernelEmitter {
         /** The name of a method in the names of its export and its binding: of a Rust file beside another source, with its class. */
         private String exportName(ExecutableElement method) {
             String name = method.getSimpleName().toString();
-            return files.containsKey(method) && !rustNames.get(method).equals("rjc_" + name) ? method.getEnclosingElement().getSimpleName() + "_" + name : name;
+            return (files.containsKey(method) || entries.contains(method)) && !rustNames.get(method).equals("rjc_" + name) ? method.getEnclosingElement().getSimpleName() + "_" + name : name;
         }
 
         void addBinding(Kernel kernel, NativeSignature abi, List<Binding> bindings) {
@@ -4947,7 +4968,7 @@ public final class RustKernelEmitter {
                     if (target instanceof ExecutableElement method && nativeMethods.contains(method) && !bound.contains(method)) {
                         throw unsupported(use, "JVM code calls native method " + method.getEnclosingElement().getSimpleName()
                                 + "." + method.getSimpleName() + ", which has no JVM binding. Call a public method of the primary"
-                                + " native class, or mark the target @" + JVM);
+                                + " native class (of any native class with rjc build and the Gradle plugin), or mark the target @" + JVM);
                     }
                 }
             }.scan(jvmCode, null);

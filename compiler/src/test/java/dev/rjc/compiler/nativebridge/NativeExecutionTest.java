@@ -947,7 +947,20 @@ class NativeExecutionTest {
         return Path.of(System.getProperty("java.home"), "bin", name).toString();
     }
 
-    private static String run(Path directory, int status, List<String> command) throws IOException, InterruptedException {
+    /**
+     * The start of a JVM takes most of the processor time of these runs. Those of plain Java, which only say what is expected, and those that
+     * have no native memory take the small collector and the first compiler: 0.22 instead of 0.39 s each. All others run as a user's do.
+     */
+    private static List<String> quick(List<String> command) {
+        int path = command.indexOf("-cp");
+        if (!(path > 0 && command.get(path + 1).contains("plain")) && !command.contains("-Drjc.native.memoryBudgetBytes=0")) return command;
+        var quick = new ArrayList<>(command);
+        quick.addAll(1, List.of("-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1"));
+        return quick;
+    }
+
+    private static String run(Path directory, int status, List<String> given) throws IOException, InterruptedException {
+        var command = quick(given);
         Path log = Files.createTempFile(directory, "process-", ".txt");
         var process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         if (!process.waitFor(5, TimeUnit.MINUTES)) {

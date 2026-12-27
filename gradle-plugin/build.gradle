@@ -1,0 +1,64 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+
+// Gradle 9 runs on Java 17 and later, and loads this. The compiler runs in a JVM of its own, on Java 22 or later.
+tasks.named('compileJava', JavaCompile) {
+    options.release = 17
+}
+
+gradlePlugin {
+    plugins {
+        rjc {
+            id = 'dev.rjc'
+            implementationClass = 'dev.rjc.gradle.RjcPlugin'
+            displayName = 'RJC'
+            description = 'Compiles Java and Rust files of src/main/rjc to native code that ordinary Java calls.'
+        }
+    }
+}
+
+// The plugin asks for the compiler of its own version.
+def version = layout.buildDirectory.dir('generated-version')
+def versionFile = tasks.register('writeVersion', WriteProperties) {
+    destinationFile = version.map { it.file('dev/rjc/gradle/version.properties') }
+    property 'version', project.version.toString()
+}
+sourceSets.main.resources.srcDir(files(version) { builtBy versionFile })
+
+// The tests use the plugin as another project does: from a repository. This one is a folder.
+def repository = rootProject.layout.buildDirectory.dir('repository')
+rootProject.subprojects.findAll { it.name in ['compiler', 'runtime', 'gradle-plugin'] }.each { published ->
+    published.pluginManager.withPlugin('maven-publish') {
+        published.publishing.repositories.maven {
+            name = 'folder'
+            url = repository
+        }
+    }
+}
+// Each publication of a snapshot is a new file; the tests need the last one.
+def emptyRepository = tasks.register('emptyRepository', Delete) {
+    delete repository
+}
+rootProject.subprojects.each { published ->
+    published.tasks.withType(PublishToMavenRepository).configureEach { mustRunAfter emptyRepository }
+}
+def publishAll = tasks.register('publishToFolder') {
+    group = 'publishing'
+    description = 'Puts the plugin, the compiler and the runtime into the Maven repository build/repository.'
+    dependsOn emptyRepository, ':compiler:publishAllPublicationsToFolderRepository', ':runtime:publishAllPublicationsToFolderRepository', 'publishAllPublicationsToFolderRepository'
+}
+
+tasks.named('test') {
+    dependsOn publishAll
+    // Both start many processes.
+    mustRunAfter ':compiler:test'
+    inputs.dir(rootProject.file('examples/gradle-app')).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'rjc.repository', repository.get().asFile.absolutePath
+    systemProperty 'rjc.version', project.version.toString()
+    systemProperty 'rjc.example', rootProject.file('examples/gradle-app').absolutePath
+    systemProperty 'rjc.gradle', gradle.gradleHomeDir.absolutePath
+    // What this build has downloaded is there for the builds of the tests.
+    systemProperty 'rjc.dependencyCache', new File(gradle.gradleUserHomeDir, 'caches').absolutePath
+}

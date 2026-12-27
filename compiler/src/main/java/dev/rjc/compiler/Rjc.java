@@ -43,6 +43,9 @@ public final class Rjc {
         if (args.length != 0 && args[0].equals("run")) {
             return dev.rjc.compiler.nativebridge.RunCommand.run(List.of(args).subList(1, args.length), out, err);
         }
+        if (args.length != 0 && args[0].equals("build")) {
+            return dev.rjc.compiler.nativebridge.BuildCommand.run(List.of(args).subList(1, args.length), out, err);
+        }
         if (args.length != 0 && args[0].equals("install-rust")) {
             return dev.rjc.compiler.nativebridge.RunCommand.installRust(List.of(args).subList(1, args.length), out, err);
         }
@@ -176,7 +179,7 @@ public final class Rjc {
 
     private static int usage(java.io.PrintStream err) {
         err.println("Usage: rjc <audit|check|compile> <source.java> [--safety compatibility|strict|auto] [--memory managed|deterministic] [--result-use off|require] [--optimization off|scalar-replace-int-arrays|scalar-replace-int-results] [--classpath paths] [--target N] [--out directory]");
-        err.println("       rjc run App.java physics.rs [-- arguments]   (rjc run alone tells more)");
+        err.println("       rjc run App.java physics.rs [-- arguments]   (rjc run alone tells more)\n       rjc build --out native.jar src/main/rjc   (rjc build alone tells more)");
         return 2;
     }
 

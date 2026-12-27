@@ -1,0 +1,27 @@
+package dev.rjc.gradle;
+
+import org.gradle.api.file.DirectoryProperty;
+import org.gradle.api.file.RegularFileProperty;
+import org.gradle.api.provider.ListProperty;
+import org.gradle.api.provider.Property;
+
+/** The {@code rjc { }} block of a build script. Nothing in it is needed for a first native method. */
+public abstract class RjcExtension {
+    /** The folder of the native code; src/main/rjc. */
+    public abstract DirectoryProperty getSourceFolder();
+
+    /** The lowest Java version that runs the result: 8, 11, 17, 21 or 22. By default the highest of these that the project's own classes allow. */
+    public abstract Property<Integer> getJavaRelease();
+
+    /** The systems to build for, such as x86_64-pc-windows-msvc; the one that runs the build when empty. */
+    public abstract ListProperty<String> getTargets();
+
+    /** The policy of the native code, an rjc.toml. */
+    public abstract RegularFileProperty getConfig();
+
+    /** Whether RJC downloads its own Rust when the computer has none. */
+    public abstract Property<Boolean> getInstallRust();
+
+    /** The Rust compiler to use, instead of rustup's stable one or RJC's own. */
+    public abstract Property<String> getRustc();
+}

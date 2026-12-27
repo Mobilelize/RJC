@@ -55,7 +55,8 @@ final class NativeApi {
     private final java.util.Set<String> optionalTypes = new java.util.HashSet<>();
     private final Map<String, Map<String, String>> lists = new LinkedHashMap<>();
     private final Map<String, Import> imports = new LinkedHashMap<>();
-    final List<Entry> entries = new ArrayList<>();
+    /** The methods of each class, in the order of their positions in the library's table. */
+    private final Map<String, List<Entry>> offered = new LinkedHashMap<>();
 
     /** The program always has the JARs, and may lack the optional ones. */
     NativeApi(List<Path> jars, List<Path> optional) {
@@ -73,8 +74,9 @@ final class NativeApi {
         return slice == null ? null : slice.text() ? "str" : "&" + (slice.mutable() ? "mut " : "") + "[" + slice.element() + "]";
     }
 
-    void offer(RustKernelEmitter.Binding binding, NativeIr.Signature signature) {
-        String name = binding.name();
+    /** type and name: the method in Java; the binding has the name of the export. */
+    void offer(String type, String name, RustKernelEmitter.Binding binding, NativeIr.Signature signature) {
+        var entries = offered.computeIfAbsent(type, ignored -> new ArrayList<>());
         if (binding.callsJava()) {
             entries.add(Entry.refused(name, "it may call Java"));
             return;
@@ -87,25 +89,38 @@ final class NativeApi {
         if (kind == null || result == null || parameters.contains(null)) {
             entries.add(Entry.refused(name, "native code of two JARs exchanges primitives, Strings, slices and shared arrays of primitives"));
         } else {
-            entries.add(new Entry(name, binding.signature().symbol(name), kind, parameters, result, null));
+            entries.add(new Entry(name, binding.signature().symbol(binding.name()), kind, parameters, result, null));
         }
     }
 
-    /** The list as the JAR holds it: a line for each function whose address the library gives, by its position. */
-    List<String> lines(String type) {
-        var lines = new ArrayList<>(entries.stream().map(entry -> entry.line(type)).toList());
-        if (texts()) lines.add(take().line(type));
-        return lines;
+    /** The classes whose methods native code of other JARs can ask for. */
+    java.util.Set<String> types() { return offered.keySet(); }
+
+    /** The list as the JAR holds it: a line for each function whose address the library gives, by its position after {@link #first}. */
+    List<String> lines(String type) { return table(type).stream().map(entry -> entry.line(type)).toList(); }
+
+    private List<Entry> table(String type) {
+        var entries = new ArrayList<>(offered.get(type));
+        if (entries.stream().anyMatch(entry -> entry.result().equals("str"))) entries.add(take());
+        return entries;
     }
 
-    private boolean texts() { return entries.stream().anyMatch(entry -> entry.result().equals("str")); }
+    /** The position of the first function of the class in the table of the library. */
+    private int first(String type) {
+        int first = 0;
+        for (String before : offered.keySet()) {
+            if (before.equals(type)) return first;
+            first += table(before).size();
+        }
+        throw new IllegalArgumentException(type);
+    }
 
     private static Entry take() { return new Entry(TAKE, "rjc_text_take", "take", List.of(), "", null); }
 
-    /** Whether one of the JARs has native methods of this class. */
     /** Whether the code calls native methods of another JAR. */
     boolean calls() { return !imports.isEmpty(); }
 
+    /** Whether one of the JARs has native methods of this class. */
     boolean has(String type) { return !list(type).isEmpty(); }
 
     private Map<String, String> list(String type) {
@@ -152,9 +167,9 @@ final class NativeApi {
     /** The Rust functions that call the imports, and the two exports that give and take addresses. */
     String rust() {
         var code = new StringBuilder();
-        if (!entries.isEmpty()) {
-            var functions = new ArrayList<>(entries.stream().map(entry -> entry.refusal() != null ? "core::ptr::null()" : entry.symbol() + " as *const ()").toList());
-            if (texts()) functions.add("rjc_text_take as *const ()");
+        if (!offered.isEmpty()) {
+            var functions = offered.keySet().stream().flatMap(type -> table(type).stream())
+                    .map(entry -> entry.refusal() != null ? "core::ptr::null()" : entry.symbol() + " as *const ()").toList();
             code.append("\nstruct RjcApi([*const (); ").append(functions.size()).append("]);\n// Safety: addresses of functions, which never change.\nunsafe impl Sync for RjcApi {}\n")
                     .append("static RJC_API: RjcApi = RjcApi([\n    ").append(String.join(",\n    ", functions)).append(",\n]);\n")
                     .append("""
@@ -250,7 +265,7 @@ final class NativeApi {
     /** The members of a binding class: with a function pointer or JNI, the library is asked and told by {@code ask} and {@code give}. */
     String binding(String binding, String ask, String give) {
         var code = new StringBuilder();
-        if (!entries.isEmpty()) code.append("  static long api(long index) { return ").append(ask).append("; }\n");
+        if (!offered.isEmpty()) code.append("  static long api(long index) { return ").append(ask).append("; }\n");
         if (imports.isEmpty()) return code.toString();
         var types = imports.values().stream().collect(Collectors.groupingBy(Import::type, LinkedHashMap::new, Collectors.toList()));
         String runtime = NativeImports.class.getName();
@@ -273,8 +288,9 @@ final class NativeApi {
 
     /** The public class through which another JAR asks for addresses. */
     String source(String packageName, String className, String binding) {
+        String type = (packageName.isEmpty() ? "" : packageName + ".") + className;
         return (packageName.isEmpty() ? "" : "package " + packageName + ";\n") + "/** Generated: gives native code of another JAR the native methods of " + className + ". */\n"
                 + "public final class " + className + NativeImports.SUFFIX + " {\n  private " + className + NativeImports.SUFFIX + "() {}\n"
-                + "  public static long address(long index) { return " + binding + ".api(index); }\n}\n";
+                + "  public static long address(long index) { return " + binding + ".api(index" + (first(type) == 0 ? "" : " + " + first(type)) + "); }\n}\n";
     }
 }

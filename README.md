@@ -37,6 +37,23 @@ Needs a JDK 22 or newer. Without a Rust on the computer, `rjc install-rust` fetc
 build\rjc-cli\bin\rjc run App.java physics.rs
 ```
 
+## Native code in a Gradle project
+
+Put native code into `src/main/rjc`: Java classes, records and `.rs` files. Ordinary code of `src/main/java` calls the public methods as if they were its own.
+
+```groovy
+plugins {
+    id 'application'
+    id 'dev.rjc'
+}
+```
+
+`run`, `test` and `jar` then work as always; the project's JAR holds the native library and needs nothing else. The sample is
+[examples/gradle-app](examples/gradle-app): `gradlew -p examples/gradle-app run`. The plugin is not in the Gradle Plugin Portal yet; the sample takes it from this
+repository, and `gradlew :gradle-plugin:publishToFolder` puts it into the Maven repository `build/repository`. [All settings](docs/NATIVE-JAR-DISTRIBUTION.md#gradle-plugin)
+
+Without Gradle: `rjc build --out native.jar src/main/rjc`.
+
 ## Compile ordinary Java
 
 Compatibility mode is the default and sends standard Java source to javac. The

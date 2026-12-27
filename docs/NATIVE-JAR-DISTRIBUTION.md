@@ -617,8 +617,32 @@ separate copies.
 
 This checkpoint selects one entry class and an explicit list of native helper
 sources. Package/module policies, floating point,
-`Math.sqrt`, and a published Gradle plugin remain later work. The existing
+and `Math.sqrt` remain later work. The existing
 explicit array/native-region experiment remains available.
+
+### Gradle plugin
+
+The plugin `dev.rjc` compiles the folder `src/main/rjc`. Nothing has to be set; what can be:
+
+```groovy
+rjc {
+    javaRelease = 17                              // lowest Java version of the native JAR: 8, 11, 17, 21 or 22; else that of the project's classes
+    installRust = true                            // download a Rust for RJC alone when the computer has none
+    targets = ['x86_64-pc-windows-msvc']          // systems to build for; else the one that runs the build
+    config = file('rjc.toml')                     // policy of the native code
+    sourceFolder = file('native')
+    rustc = '/path/to/rustc'
+}
+
+dependencies {
+    rjcImplementation project(':physics')         // native code calls the native methods of that project directly
+}
+```
+
+- Every class of the folder is native, and JVM code calls the public static methods of all of them. Native objects, Rust files and sealed interfaces of one project are in one package; other classes may be in others.
+- The task `rjcBuild` makes the JAR and is skipped when nothing changed; the build cache and the configuration cache work. A mistake is reported with the file and line in `src/main/rjc`.
+- The project's JAR gets the classes, the library, the runtime, and the digests in its manifest. A plugin that packs several JARs into one must keep those manifest sections, or the library is refused when it is loaded.
+- Gradle 9 on Java 17 or later. The compiler itself runs on Java 22 or later, which is Gradle's own Java, the project's toolchain, or a Java 25 that Gradle finds.
 
 ### Starting faster
 

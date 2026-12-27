@@ -254,6 +254,11 @@ final class JavaForms {
                 sources.add(unit.path);
                 continue;
             }
+            if (!Objects.equals(Objects.toString(unit.tree.getPackageName()), Objects.toString(main.tree.getPackageName()))
+                    && java.util.stream.Stream.concat(edits.stream().map(Edit::text), added.stream().map(Chunk::text))
+                            .anyMatch(text -> text.contains(FORMS + ".") || choices.values().stream().anyMatch(choice -> text.contains(choice.name)))) {
+                throw unsupported(unit, unit.type, "sealed interfaces and methods of records of native code are used in one package only, here " + main.tree.getPackageName());
+            }
             int close = unit.text.lastIndexOf('}', end(unit, unit.type) - 1);
             String place = unit.path.toAbsolutePath().normalize().toString();
             String head = apply(unit.text.substring(0, close), 0, edits, true);

@@ -91,7 +91,7 @@ final class JniBoundary {
                 exports.add(new Export(close, NativeSignature.SCALAR.symbol(close), 1, false, "i64"));
             }
         }
-        if (!translation.api().entries.isEmpty()) exports.add(new Export("__rjc_api", "rjc_api", 2, false, "i64"));
+        if (!translation.api().types().isEmpty()) exports.add(new Export("__rjc_api", "rjc_api", 2, false, "i64"));
         if (!translation.api().imports().isEmpty()) exports.add(new Export("__rjc_import", "rjc_import", 2, false, "i64"));
         if (hasText(bindings)) {
             // rjc_text_take(dest, len) has the shape of a function with one writable u8 slice.
@@ -373,7 +373,7 @@ final class JniBoundary {
             }
         }
         code.append(JavaMethodCalls.jni(translation.javaMethods()));
-        if (!translation.api().entries.isEmpty()) code.append("  private static native long n___rjc_api(long a0, long a1);\n");
+        if (!translation.api().types().isEmpty()) code.append("  private static native long n___rjc_api(long a0, long a1);\n");
         if (!translation.api().imports().isEmpty()) code.append("  private static native long n___rjc_import(long a0, long a1);\n");
         code.append(translation.api().binding(name, "n___rjc_api(index, 0L)",
                 "if (n___rjc_import(%1$s, %2$s) != %1$s) throw new java.lang.IllegalStateException(\"the RJC library has no import %1$s\")"));

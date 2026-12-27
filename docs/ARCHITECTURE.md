@@ -327,11 +327,24 @@ Java path uses javac's public `JavacTask`, `Trees` and `JavaCompiler` APIs. Its
 compatibility policy delegates to javac; the strict policy currently accepts one
 small, fail-closed source subset and passes its ownership graph before delegating
 class-file generation back to javac. The CLI stages output in an empty destination.
-A dedicated RJC Gradle plugin and the proposed `rjc { strictOwnership ... }` DSL
-remain future work; no such plugin API exists yet. Benchmark fixtures are not
+The Gradle plugin `dev.rjc` builds native code (D-2026-12-27-07); the proposed `rjc { strictOwnership ... }` DSL
+for the strict policy remains future work. Benchmark fixtures are not
 equivalent enough to support performance claims.
 
 ## Decision log
+
+### D-2026-12-27-07 — The Gradle plugin, and builds in which every class is callable
+
+- **Use:** `id 'dev.rjc'`, native code in `src/main/rjc`. Ordinary Java calls it, native code never sees `src/main/java`, so there is no circle between the two compilers. Settings: [NATIVE-JAR-DISTRIBUTION](NATIVE-JAR-DISTRIBUTION.md#gradle-plugin). Example `examples/gradle-app`.
+- **`rjc build --out x.jar <folder>`** (`BuildCommand`) does the work, in a JVM of its own, because Gradle may run on a Java that is too old for the compiler. The plugin only calls it and has no compiler code.
+- **Every class is an entry.** Until now JVM code could call the static methods of one class per JAR. A build of folders hangs the library on a generated empty class, and binds the public static methods of all classes. `packageNativeJar` and `rjc run` keep the
+  old rule. Each class also has its own list for native code of other JARs (`NativeApi`), in one table of the library; the format of the lists did not change.
+- **In the project's JAR:** the native classes, the library and the runtime are packed into it, and the digests go into its manifest, where the loader looks for them. So a published project needs no second artifact.
+- **Tested** from outside projects that get the plugin from a Maven repository in a folder, offline: run, install, the JAR alone, nothing rebuilt when nothing changed, a changed module of a Rust file, the place of a mistake, one project using another's native code.
+  The JAR of the sample runs on Java 8, 11, 17, 21 and 22+. By hand: Gradle on Java 21.
+- **Program starts in the tests:** the runs of the examples that only say what plain Java prints, and those without native memory, use the small collector and the first compiler. One start takes 219 ms of processor time instead of 391 (Java 22+, least of 5). The runs that test native code are unchanged.
+- **Limits:** not published: that needs an account of the owner at the Plugin Portal and a license. Tested with Gradle 9.9.3 only. One native source folder for each project, none for tests. Two native classes of a project need two simple names.
+  No Kotlin or Android projects tried. JARs packed together by other plugins lose the manifest sections unless told otherwise. An IDE does not know the folder yet (C30). A newer Rust alone does not start a new build.
 
 ### D-2026-12-27-06 — Sealed interfaces, methods of records and generic methods in native code
 

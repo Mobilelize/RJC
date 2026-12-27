@@ -277,16 +277,19 @@ final class RustFile {
     }
 
     /** Reads a Rust file. Its Java class is in the package of the Java files beside it. */
-    static RustFile read(Path source, List<Path> javaSources) throws IOException {
+    static RustFile read(Path source, List<Path> javaSources) throws IOException { return read(source, javaSources, List.of()); }
+
+    /** roots: source folders. A file in one that has no Java file beside it is in the package that its folder names. */
+    static RustFile read(Path source, List<Path> javaSources, List<Path> roots) throws IOException {
         Path path = source.toAbsolutePath().normalize();
         String text = Files.readString(path);
         String file = path.getFileName().toString();
         String name = camel(file.substring(0, file.length() - 3), true);
         if (!javaName(name)) throw new UnsupportedJava(path + ": the file name gives the Java class its name, and " + name + " is not one");
-        return new RustFile(path, text, packageBeside(path, javaSources), name);
+        return new RustFile(path, text, packageBeside(path, javaSources, roots), name);
     }
 
-    private static String packageBeside(Path path, List<Path> javaSources) throws IOException {
+    private static String packageBeside(Path path, List<Path> javaSources, List<Path> roots) throws IOException {
         var found = new TreeSet<String>();
         for (Path beside : javaSources) {
             Path file = beside.toAbsolutePath().normalize();
@@ -295,7 +298,16 @@ final class RustFile {
             found.add(declared.find() ? declared.group(1) : "");
         }
         if (found.size() > 1) throw new UnsupportedJava(path + ": the Java files beside it are in different packages: " + found);
-        return found.isEmpty() ? "" : found.first();
+        if (!found.isEmpty()) return found.first();
+        for (Path root : roots) {
+            Path folder = root.toAbsolutePath().normalize();
+            if (path.startsWith(folder)) return packageOf(folder, path);
+        }
+        return "";
+    }
+
+    static String packageOf(Path root, Path file) {
+        return root.equals(file.getParent()) ? "" : root.relativize(file.getParent()).toString().replace('\\', '.').replace('/', '.');
     }
 
     Function function(String javaName) {

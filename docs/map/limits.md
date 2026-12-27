@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-107 leads from 102 decisions.
+108 leads from 103 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-27-07 (The Gradle plugin, and builds in which every class is callable) Limits: not published: that needs an account of the owner at the Plugin Portal and a license. Tested with Gradle 9.9.3 only. One native source folder for each project, none for tests. Two native classes of a project need two simple names. No Kotlin or Android projects tried. JARs packed together by other plugins lose the manifest sections unless told otherwise. An IDE does not know the folder yet (C30). A newer Rust alone does not start a new build.
 - [ ] L D-2026-12-27-06 (Sealed interfaces, methods of records and generic methods in native code) Limits: the interface permits only records, each in a file of its own among the native sources, no other interface. An interface that is not sealed serves only as a bound. No generic classes, interfaces or methods of records; no generic instance methods. A generic method cannot be called from JVM code. No `when`, no cast to a record of the interface, no pattern inside a pattern, no method reference to such a method. A pattern with names needs a variable that is assigned once, except in a `switch` statement. Native objects implement no interface of the program, and their public methods take none. No `toString`, `equals` or `hashCode` of an interface or a record. A record keeps the accessors and the constructor that Java gives it.
 - [ ] L D-2026-12-27-05 (try, catch and finally in native code) Limits: no `try` with resources; no exception classes of the program and no checked ones; of a caught exception only `getMessage()` and `throw e;`, no cause, no stack trace, no other variable for it. `getMessage()` of an exception without a message is a panic, as no String of native code is null. A `StackOverflowError` cannot be caught: native code has no recursion.
 - [ ] L D-2026-12-27-03 (Joining texts in native code) Limits: half of a surrogate pair as a part is a panic (`s += text.charAt(i)` over an emoji), since no Rust text holds it. A lambda gives no new String (a `RustString` instead). No `StringBuilder`, `concat`, `String.format` or `repeat` yet. No String fields in native objects. Recursion stays refused.

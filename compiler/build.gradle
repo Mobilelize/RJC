@@ -1,3 +1,15 @@
+plugins {
+    id 'maven-publish'
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}
+
 def pythonCommand = System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'
 
 tasks.register('emitRustKernel', JavaExec) {

@@ -215,8 +215,13 @@ public final class NativeJarPackager {
     /**
      * What the JAR has beside it. jars: always there. optional: the program may lack them; a call of their native code then throws
      * NoClassDefFoundError, as in Java. separateRuntime: the JAR does not carry the runtime classes, which are in {@link #RUNTIME_JAR} beside it.
+     * roots: the source folders of rjc build. JVM code then calls the public static methods of all native classes, not of the first one alone.
      */
-    record Linked(List<Path> jars, List<Path> optional, boolean separateRuntime) {
+    record Linked(List<Path> jars, List<Path> optional, boolean separateRuntime, List<Path> roots) {
+        Linked(List<Path> jars, List<Path> optional, boolean separateRuntime) { this(jars, optional, separateRuntime, List.of()); }
+
+        boolean everyClass() { return !roots.isEmpty(); }
+
         List<Path> all() { return java.util.stream.Stream.concat(jars.stream(), optional.stream()).toList(); }
     }
 
@@ -252,7 +257,7 @@ public final class NativeJarPackager {
             var plain = new ArrayList<Path>();
             for (Path input : inputs) {
                 if (!RustFile.is(input) || classes.containsKey(input)) continue;
-                var file = RustFile.read(input, beside);
+                var file = RustFile.read(input, beside, linked.roots());
                 if (file.isCrate()) {
                     if (installRust && !rustc.isBlank()) throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
                     if (compiler == null) compiler = rustc.isBlank() ? stable(made, installRust) : rustc;
@@ -295,12 +300,16 @@ public final class NativeJarPackager {
         source = forms.source();
         RustKernelEmitter.Translation translation;
         try {
-            translation = RustKernelEmitter.translate(source, true, forms.helpers(), forms.additional(), files, linked.jars(), linked.optional());
+            translation = RustKernelEmitter.translate(source, true, forms.helpers(), forms.additional(), files, linked.jars(), linked.optional(), linked.everyClass());
         } catch (UnsupportedJava unsupported) {
             throw forms.lines().isEmpty() ? unsupported : new UnsupportedJava(forms.original(unsupported.getMessage()));
         }
         additional = forms.additional();
         String binding = "__RjcNative_" + translation.className();
+        // Classes of other packages call it too when all native classes are entries.
+        boolean open = false;
+        if (linked.everyClass()) for (Path helper : forms.helpers()) open |= !packageOf(helper).equals(translation.packageName());
+        String called = open && !translation.packageName().isEmpty() ? translation.packageName() + "." + binding : binding;
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {
             throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
@@ -444,9 +453,9 @@ public final class NativeJarPackager {
             Files.writeString(notice, WindowsParts.notice());
         }
         Path support = stagedRuntime(jni);
-        Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, binding));
+        Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, called));
         Path helper = Files.writeString(generated.resolve(binding + ".java"),
-                jni ? JniBoundary.bindings(translation, binding) : bindings(translation, binding, check.criticalExports()));
+                opened(open, jni ? JniBoundary.bindings(translation, binding) : bindings(translation, binding, check.criticalExports())));
         // Helper sources are in the native scope. Their native method bodies must not exist as JVM code.
         var application = new ArrayList<Path>();
         Path helperSources = Files.createDirectory(generated.resolve("helpers"));
@@ -457,17 +466,19 @@ public final class NativeJarPackager {
                     // A native object in a helper source keeps its public methods, bound like the primary's.
                     replaceBodies(unit.java(), translation.bindings().stream()
                             .filter(method -> method.owner().equals(unit.className())).toList(),
-                            unit.nativeBodies(), binding, unit.edits())));
+                            unit.nativeBodies(), called, unit.edits())));
         }
         Path layouts = Files.createDirectory(generated.resolve("layouts"));
         for (var layout : translation.shared()) {
             application.add(Files.writeString(layouts.resolve(layout.className() + ".java"), layout.java()));
         }
         application.addAll(additional);
-        if (!translation.api().entries.isEmpty()) {
-            application.add(Files.writeString(generated.resolve(translation.className() + dev.rjc.runtime.bridge.NativeImports.SUFFIX + ".java"),
-                    translation.api().source(translation.packageName(), translation.className(), binding)));
-            String type = (translation.packageName().isEmpty() ? "" : translation.packageName() + ".") + translation.className();
+        int apis = 0;
+        for (String type : translation.api().types()) {
+            int dot = type.lastIndexOf('.');
+            Path folder = Files.createDirectories(generated.resolve("api").resolve(Integer.toString(apis++)));
+            application.add(Files.writeString(folder.resolve(type.substring(dot + 1) + dev.rjc.runtime.bridge.NativeImports.SUFFIX + ".java"),
+                    translation.api().source(dot < 0 ? "" : type.substring(0, dot), type.substring(dot + 1), called)));
             Path list = classes.resolve(dev.rjc.runtime.bridge.NativeImports.LIST + type);
             Files.createDirectories(list.getParent());
             Files.writeString(list, String.join("\n", translation.api().lines(type)) + "\n");
@@ -482,7 +493,7 @@ public final class NativeJarPackager {
             versioned = Files.createDirectory(work.resolve("classes-" + FFM_RELEASE));
             versionedSupport = stagedRuntime(false);
             Path ffmBinding = Files.writeString(Files.createDirectory(generated.resolve("ffm")).resolve(binding + ".java"),
-                    bindings(translation, binding, check.criticalExports()));
+                    opened(open, bindings(translation, binding, check.criticalExports())));
             // Native code calls methods of the classes that were just compiled.
             compileJava(List.of(ffmBinding), versioned, versionedSupport, FFM_RELEASE,
                     java.util.stream.Stream.concat(java.util.stream.Stream.of(classes), jars.stream()).toArray(Path[]::new));
@@ -541,6 +552,16 @@ public final class NativeJarPackager {
         return replaceBodies(translation.java(), translation.bindings().stream()
                 .filter(method -> method.owner().equals(translation.className())).toList(),
                 translation.nativeBodies(), binding, translation.edits());
+    }
+
+    /** The binding class with members that other packages may call. */
+    private static String opened(boolean open, String source) {
+        return open ? source.replaceFirst("(?m)^final class ", "public final class ").replaceAll("(?m)^  static (?!\\{)", "  public static ") : source;
+    }
+
+    static String packageOf(Path source) throws IOException {
+        var declared = java.util.regex.Pattern.compile("(?m)^\\s*package\\s+([\\w.]+)\\s*;").matcher(Files.readString(source));
+        return declared.find() ? declared.group(1) : "";
     }
 
     static String replaceBodies(String java, List<RustKernelEmitter.Binding> bindings,

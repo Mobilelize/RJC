@@ -4,6 +4,10 @@ Updated: 2026-12-27
 
 ## Current checkpoint
 
+### Gradle plugin (2026-12-27)
+
+`id 'dev.rjc'` compiles `src/main/rjc` and packs it into the project's JAR; `rjc build` does the same without Gradle (D-2026-12-27-07). Not published yet.
+
 ### Interfaces and generic methods in native code (2026-12-27)
 
 Sealed interfaces of records, methods of records and generic static methods work in native code (`JavaForms`, example `shapes/`). What they cannot do yet is in D-2026-12-27-06.
