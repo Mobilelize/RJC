@@ -113,6 +113,42 @@ public final class BuildCommand {
         }
     }
 
+    static final String SOURCES_USAGE = """
+            Usage: rjc sources --out folder folders or files...
+              writes the Java classes of the .rs files, as Java code sees them, for IDEs and source JARs; needs no Rust compiler""";
+
+    /** {@code rjc sources}. A Rust file that Java cannot have is left out with a message: an IDE shows the others while it is written. */
+    public static int sources(List<String> arguments, PrintStream err) {
+        var inputs = new ArrayList<Path>();
+        Path output = null;
+        for (int index = 0; index < arguments.size(); index++) {
+            if (arguments.get(index).equals("--out") && index + 1 < arguments.size()) output = Path.of(arguments.get(++index)).toAbsolutePath();
+            else inputs.add(Path.of(arguments.get(index)).toAbsolutePath().normalize());
+        }
+        if (output == null || inputs.isEmpty() || !inputs.stream().allMatch(Files::exists)) {
+            err.println(SOURCES_USAGE);
+            return 2;
+        }
+        try {
+            var sources = sources(inputs);
+            var java = sources.stream().filter(source -> !RustFile.is(source)).toList();
+            for (Path source : sources) {
+                if (!RustFile.is(source)) continue;
+                try {
+                    var file = RustFile.read(source, java, inputs.stream().filter(Files::isDirectory).toList());
+                    Path folder = Files.createDirectories(output.resolve(file.packageName.replace('.', '/')));
+                    for (var declared : file.declarations().entrySet()) Files.writeString(folder.resolve(declared.getKey() + ".java"), declared.getValue());
+                } catch (IllegalArgumentException failure) {
+                    err.println(failure.getMessage());
+                }
+            }
+            return 0;
+        } catch (IOException failure) {
+            err.println(failure.getMessage());
+            return 1;
+        }
+    }
+
     /** The native sources in the order of their names. A Rust file that another one names as its module is a part of that one. */
     static List<Path> sources(List<Path> inputs) throws IOException {
         var found = new TreeSet<Path>();

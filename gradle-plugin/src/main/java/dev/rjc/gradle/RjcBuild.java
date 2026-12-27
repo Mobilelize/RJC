@@ -57,6 +57,9 @@ public abstract class RjcBuild extends DefaultTask {
 
     @Input @Optional public abstract Property<String> getRustc();
 
+    /** What rustc says of itself: a newer Rust builds again. */
+    @Input public abstract Property<String> getRustVersion();
+
     /** The java command that runs the compiler: Java 22 or later. */
     @Internal public abstract Property<String> getJava();
 

@@ -3,6 +3,7 @@ package dev.rjc.gradle;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import org.gradle.api.GradleException;
@@ -25,6 +26,7 @@ import org.gradle.api.tasks.testing.Test;
 import org.gradle.jvm.toolchain.JavaLanguageVersion;
 import org.gradle.jvm.toolchain.JavaLauncher;
 import org.gradle.jvm.toolchain.JavaToolchainService;
+import org.gradle.plugins.ide.eclipse.model.EclipseModel;
 import org.gradle.process.CommandLineArgumentProvider;
 
 /**
@@ -57,12 +59,11 @@ public final class RjcPlugin implements Plugin<Project> {
             made.getAttributes().attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, COMPILER_JAVA);
             made.defaultDependencies(all -> all.add(project.getDependencies().create("dev.rjc:compiler:" + version())));
         });
+        // For IDEs: they complete and check native code as the Java that it is. Its class files are not used; those of rjcBuild are.
+        var written = java.getSourceSets().create("rjc");
+        project.getDependencies().addProvider(written.getCompileOnlyConfigurationName(), project.provider(() -> "dev.rjc:runtime:" + version()));
         // What native code uses, the Java code of the project uses too.
-        var declared = project.getConfigurations().create("rjcImplementation", made -> {
-            made.setDescription("What the native code uses: other projects with native code, and JARs.");
-            made.setCanBeConsumed(false);
-            made.setCanBeResolved(false);
-        });
+        var declared = project.getConfigurations().getByName(written.getImplementationConfigurationName());
         var libraries = project.getConfigurations().create("rjcClasspath", made -> {
             made.setDescription("The JARs of rjcImplementation.");
             made.setCanBeConsumed(false);
@@ -86,6 +87,7 @@ public final class RjcPlugin implements Plugin<Project> {
             task.getConfig().set(settings.getConfig());
             task.getInstallRust().set(settings.getInstallRust());
             task.getRustc().set(settings.getRustc());
+            task.getRustVersion().set(project.getProviders().of(RustVersion.class, source -> source.getParameters().getRustc().set(settings.getRustc())));
             task.getJava().set(java(project, java));
             task.getClasses().set(layout.getBuildDirectory().dir("rjc/classes"));
             // Two projects of one program need two names: the generated class has that of the JAR.
@@ -94,10 +96,37 @@ public final class RjcPlugin implements Plugin<Project> {
         var jar = project.files(build.flatMap(RjcBuild::getJar)).builtBy(build);
         var unpacked = build.flatMap(RjcBuild::getClasses);
 
-        java.getSourceSets().configureEach(set -> {
-            set.setCompileClasspath(set.getCompileClasspath().plus(jar));
+        // The Java classes of the Rust files.
+        var sources = project.getTasks().register("rjcSources", RjcSources.class, task -> {
+            task.setGroup("build");
+            task.setDescription("Writes the Java classes of the Rust files in src/main/rjc as sources, for the IDE.");
+            task.getSourceFolder().set(settings.getSourceFolder());
+            task.getSources().from(settings.getSourceFolder().map(folder -> project.fileTree(folder)));
+            task.getCompiler().from(compiler);
+            task.getJava().set(java(project, java));
+            task.getJavaFiles().set(layout.getBuildDirectory().dir("generated/sources/rjc"));
+        });
+        written.getJava().setSrcDirs(List.of(settings.getSourceFolder(), sources.flatMap(RjcSources::getJavaFiles)));
+        project.getTasks().named(written.getCompileJavaTaskName(), JavaCompile.class, task -> {
+            task.getOptions().getRelease().set(COMPILER_JAVA);
+            task.getJavaCompiler().set(project.provider(() -> newEnough(java)).flatMap(fits -> project.getExtensions().getByType(JavaToolchainService.class)
+                    .compilerFor(wanted -> wanted.getLanguageVersion().set(fits ? java.getToolchain().getLanguageVersion().get() : JavaLanguageVersion.of(COMPILER_JAVA <= Runtime.version().feature() ? Runtime.version().feature() : 25)))));
+        });
+
+        // IntelliJ makes a module of each source set and finds that a class path has the output of another: then completion, documentation
+        // and "go to declaration" lead to the user's native sources, also before the first build. Eclipse and VS Code see all source folders as one.
+        boolean ideaReads = project.getProviders().systemProperty("idea.sync.active").map(Boolean::parseBoolean).getOrElse(false);
+        java.getSourceSets().matching(set -> set != written).configureEach(set -> {
+            set.setCompileClasspath(set.getCompileClasspath().plus(ideaReads ? written.getOutput() : jar));
             set.setRuntimeClasspath(set.getRuntimeClasspath().plus(jar));
         });
+        if (ideaReads) {
+            var start = project.getGradle().getStartParameter();
+            var tasks = new ArrayList<>(start.getTaskNames());
+            tasks.add((project.getPath().equals(":") ? "" : project.getPath()) + ":rjcSources");
+            start.setTaskNames(tasks);
+        }
+        project.getPluginManager().withPlugin("eclipse", applied -> project.getExtensions().getByType(EclipseModel.class).synchronizationTasks(sources));
         project.getTasks().named(JavaPlugin.JAR_TASK_NAME, Jar.class, task -> {
             task.dependsOn(build);
             task.from(unpacked, files -> files.exclude("META-INF/MANIFEST.MF"));
@@ -112,7 +141,7 @@ public final class RjcPlugin implements Plugin<Project> {
                     artifact.setType(ArtifactTypeDefinition.JVM_CLASS_DIRECTORY);
                     artifact.builtBy(build);
                 })));
-        project.getTasks().withType(Jar.class).matching(task -> task.getName().equals("sourcesJar")).configureEach(task -> task.from(settings.getSourceFolder()));
+        project.getTasks().withType(Jar.class).matching(task -> task.getName().equals("sourcesJar")).configureEach(task -> task.from(settings.getSourceFolder(), sources));
 
         project.getTasks().withType(JavaExec.class).configureEach(task -> task.getJvmArgumentProviders().add(new NativeAccess(task.getJavaLauncher())));
         project.getTasks().withType(Test.class).configureEach(task -> task.getJvmArgumentProviders().add(new NativeAccess(task.getJavaLauncher())));
@@ -130,12 +159,16 @@ public final class RjcPlugin implements Plugin<Project> {
     /** The JVM of the project or of Gradle if it is new enough, else one that Gradle finds. */
     private static Provider<String> java(Project project, JavaPluginExtension java) {
         var service = project.getExtensions().getByType(JavaToolchainService.class);
-        var own = java.getToolchain().getLanguageVersion();
-        return project.provider(() -> own.isPresent() && own.get().asInt() >= COMPILER_JAVA).flatMap(fits -> {
+        return project.provider(() -> newEnough(java)).flatMap(fits -> {
             if (fits) return service.launcherFor(java.getToolchain()).map(launcher -> launcher.getExecutablePath().getAsFile().getPath());
             if (Runtime.version().feature() >= COMPILER_JAVA) return project.provider(() -> Path.of(System.getProperty("java.home"), "bin", "java").toString());
             return service.launcherFor(wanted -> wanted.getLanguageVersion().set(JavaLanguageVersion.of(25))).map(launcher -> launcher.getExecutablePath().getAsFile().getPath());
         });
+    }
+
+    private static boolean newEnough(JavaPluginExtension java) {
+        var own = java.getToolchain().getLanguageVersion();
+        return own.isPresent() && own.get().asInt() >= COMPILER_JAVA;
     }
 
     private static String version() {

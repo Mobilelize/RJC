@@ -23,6 +23,19 @@ subprojects {
         withSourcesJar()
     }
 
+    tasks.withType(Jar).configureEach {
+        from(rootProject.files('LICENSE-MIT', 'LICENSE-APACHE', 'THIRD-PARTY.md')) { into 'META-INF' }
+    }
+    // What a repository such as Maven Central shows of each part.
+    pluginManager.withPlugin('maven-publish') {
+        publishing.publications.withType(MavenPublication).configureEach {
+            pom.licenses {
+                license { name = 'MIT'; url = 'https://opensource.org/license/mit' }
+                license { name = 'Apache-2.0'; url = 'https://www.apache.org/licenses/LICENSE-2.0' }
+            }
+        }
+    }
+
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
         // Gradle shows a task's results when it ends; on a test machine each class says so, to see that the run goes on.

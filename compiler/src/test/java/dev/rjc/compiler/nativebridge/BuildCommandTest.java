@@ -51,6 +51,8 @@ class BuildCommandTest {
         build(0, "--java-release", "8", "--out", jar.toString(), example.resolve("rjc").toString());
         String home = Path.of(System.getProperty("java.home"), "bin").toString() + File.separator, path = jar + File.pathSeparator + classes;
         run(home + "javac", "-Xlint:-options", "--release", "8", "-cp", jar.toString(), "-d", classes.toString(), example.resolve("java/demo/shop/Shop.java").toString());
+        // Completion shows the names of parameters from the class files.
+        assertTrue(run(home + "javap", "-v", "-cp", jar.toString(), "demo.shop.Barcode").contains("MethodParameters:\n      Name                           Flags\n      code"));
         String expected = "Total: 24.75\nLine[price=250, count=3, total=750]\n1238 2375\ntrue false 2\n4 1";
         assertEquals(expected, run(home + "java", "--enable-native-access=ALL-UNNAMED", "-Xverify:all", "-cp", path, "demo.shop.Shop"));
         for (int version : List.of(8, 11, 17, 21)) {
@@ -71,6 +73,61 @@ class BuildCommandTest {
         run(home + "javac", "--release", "21", "-cp", path, "-d", classes.toString(), main.toString());
         assertEquals("18n93m9", run(home + "java", "--enable-native-access=ALL-UNNAMED", "-cp", path, "Main"));
         assertEquals("18n93m9", run(System.getProperty("rjc.java21"), "-cp", path, "Main"));
+    }
+
+    /** The comments of a Rust file, as an IDE shows them, and what must not end or break a Java comment. */
+    @Test void rustFilesBecomeDocumentedJavaSources() throws Exception {
+        write("in/tools/fall.rs", """
+                //! ```cargo
+                //! [dependencies]
+                //! ```
+                //! How things fall.
+
+                /// Adds & checks `a < b`, not */ or \\u12.
+                ///
+                /// # Panics
+                /// - {never} @all
+                ///
+                /// ```
+                /// # hidden
+                /// let x = add_all(1, 2);
+                /// ```
+                #[inline]
+                pub fn add_all(first: i32, second_one: i32) -> i32 { first + second_one }
+                /** A block
+                 * of text. */
+                pub fn far(spot: Spot) -> i32 { spot.x }
+                // No documentation.
+                pub fn none() -> i32 { 0 }
+                /// A place.
+                #[derive(Clone, Copy)]
+                pub struct Spot { pub x: i32 }
+                """);
+        write("in/tools/broken.rs", "pub fn broken(");
+        var said = new ByteArrayOutputStream();
+        Path out = directory.resolve("out"), classes = directory.resolve("classes");
+        assertEquals(0, BuildCommand.sources(List.of("--out", out.toString(), directory.resolve("in").toString()), new PrintStream(said, true, StandardCharsets.UTF_8)));
+        assertTrue(said.toString(StandardCharsets.UTF_8).contains("broken.rs"));
+        String java = Files.readString(out.resolve("tools/Fall.java"));
+        assertTrue(java.contains("/** How things fall. */\npublic final class Fall {"), java);
+        assertTrue(java.contains("""
+                    /**
+                     * Adds &amp; checks <code>a &lt; b</code>, not *&#47; or &#92;u12.
+                     * <p><b>Panics</b>
+                     * <ul>
+                     * <li>&#123;never} &#64;all
+                     * </ul>
+                     * <pre>
+                     * let x = add_all(1, 2);
+                     * </pre>
+                     */
+                    public static int addAll(int first, int secondOne) {
+                """), java);
+        assertTrue(java.contains("     * A block\n     * of text.\n     */\n    public static int far(Spot spot)"), java);
+        assertTrue(java.contains("    }\n\n    public static int none()"), java);
+        assertTrue(Files.readString(out.resolve("tools/Spot.java")).contains("/** A place. */\npublic record Spot(int x)"));
+        String home = Path.of(System.getProperty("java.home"), "bin").toString() + File.separator;
+        run(home + "javac", "-proc:none", "-cp", System.getProperty("java.class.path"), "-d", classes.toString(), out.resolve("tools/Fall.java").toString(), out.resolve("tools/Spot.java").toString());
     }
 
     @Test void refusesWhatOneBuildCannotHold() throws Exception {

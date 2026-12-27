@@ -642,6 +642,8 @@ dependencies {
 - Every class of the folder is native, and JVM code calls the public static methods of all of them. Native objects, Rust files and sealed interfaces of one project are in one package; other classes may be in others.
 - The task `rjcBuild` makes the JAR and is skipped when nothing changed; the build cache and the configuration cache work. A mistake is reported with the file and line in `src/main/rjc`.
 - The project's JAR gets the classes, the library, the runtime, and the digests in its manifest. A plugin that packs several JARs into one must keep those manifest sections, or the library is refused when it is loaded.
+- **IDE:** the folder is the source set `rjc`. The task `rjcSources` writes the Java classes of the Rust files into `build/generated/sources/rjc`, with their `///` comments as Javadoc; IntelliJ and Eclipse run it when they load the project. After a change of a Rust file's functions run it again or load the project again. `sourcesJar` has these sources too.
+- **A newer Rust:** `rustup update` is all; the next build uses it and builds again. Rust 1.91.0 is the oldest one.
 - Gradle 9 on Java 17 or later. The compiler itself runs on Java 22 or later, which is Gradle's own Java, the project's toolchain, or a Java 25 that Gradle finds.
 
 ### Starting faster

@@ -1276,8 +1276,8 @@ public final class NativeJarPackager {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         try (var files = compiler.getStandardFileManager(null, null, java.nio.charset.StandardCharsets.UTF_8)) {
-            // Concatenation without a bootstrap method of Java 9, so that the classes can be rewritten for Java 8.
-            var options = List.of("--release", Integer.toString(release), "-proc:none", "-XDstringConcat=inline",
+            // The names of parameters are for IDEs. Concatenation without a bootstrap method of Java 9, so that the classes can be rewritten for Java 8.
+            var options = List.of("--release", Integer.toString(release), "-proc:none", "-parameters", "-XDstringConcat=inline",
                     "-classpath", java.util.stream.Stream.concat(java.util.stream.Stream.of(support), java.util.Arrays.stream(more)).map(Path::toString)
                             .collect(Collectors.joining(java.io.File.pathSeparator)), "-sourcepath", "", "-d", classes.toString());
             if (!compiler.getTask(null, files, null, options, null, files.getJavaFileObjectsFromPaths(sources)).call()) {

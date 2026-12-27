@@ -92,6 +92,41 @@ class RjcPluginTest {
         assertTrue(failed.getOutput().contains("Prices.java:16: "), failed.getOutput());
     }
 
+    /** What an IDE reads: the native sources as Java, with those of the Rust files, before anything is built. */
+    @Test void anIdeSeesTheNativeCodeAsSources() throws Exception {
+        settings("rootProject.name = 'ide'\n");
+        write("build.gradle", """
+                plugins { id 'java-library'; id 'dev.rjc'; id 'eclipse' }
+                java { withSourcesJar() }
+                def path = sourceSets.main.compileClasspath
+                def output = sourceSets.rjc.output.classesDirs
+                def folders = sourceSets.rjc.java.sourceDirectories
+                tasks.register('shows') { doLast {
+                    println "module ${path.files.containsAll(output.files)}"
+                    println "folders ${folders.files*.name}"
+                } }
+                """);
+        write("src/main/rjc/tools/physics.rs", "/// The way of a fall.\npub fn fall(seconds: f64) -> f64 { 4.905 * seconds * seconds }\n");
+        write("src/main/rjc/tools/broken.rs", "pub fn broken(");
+        write("src/main/rjc/tools/Twice.java", "package tools;\npublic final class Twice { public static double fall(double s) { return 2 * Physics.fall(s); } }\n");
+        var read = gradle("shows", "-Didea.sync.active=true").build();
+        assertTrue(read.getOutput().contains("module true"), read.getOutput());
+        assertTrue(read.getOutput().contains("folders [rjc, rjc]"), read.getOutput());
+        assertTrue(read.getOutput().contains("broken.rs"), read.getOutput());
+        assertEquals(TaskOutcome.SUCCESS, outcome(read, ":rjcSources"));
+        assertEquals(null, read.task(":rjcBuild"));
+        String physics = Files.readString(directory.resolve("build/generated/sources/rjc/tools/Physics.java"));
+        assertTrue(physics.contains("    /** The way of a fall. */\n    public static double fall(double seconds) {"), physics);
+
+        Files.delete(directory.resolve("src/main/rjc/tools/broken.rs"));
+        var compiled = gradle("compileRjcJava", "sourcesJar", "eclipseClasspath", "shows").build();
+        assertTrue(compiled.getOutput().contains("module false"), compiled.getOutput());
+        assertTrue(Files.readString(directory.resolve(".classpath")).contains("src/main/rjc"));
+        try (var jar = new java.util.jar.JarFile(directory.resolve("build/libs/ide-sources.jar").toFile())) {
+            for (String name : List.of("tools/Physics.java", "tools/physics.rs", "tools/Twice.java")) assertTrue(jar.getEntry(name) != null, name);
+        }
+    }
+
     @Test void aProjectUsesTheNativeCodeOfAnother() throws Exception {
         settings("include 'maths', 'app', 'plain'\n");
         write("maths/build.gradle", "plugins { id 'java-library'; id 'dev.rjc' }\njava { toolchain { languageVersion = JavaLanguageVersion.of(22) } }\ntasks.compileJava { options.release = 17 }\n");

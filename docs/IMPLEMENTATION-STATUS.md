@@ -4,6 +4,10 @@ Updated: 2026-12-27
 
 ## Current checkpoint
 
+### IDE support and license (2026-12-27)
+
+IDEs get native classes and Rust files as documented Java sources (`rjc sources`, source set `rjc`); RJC is MIT or Apache 2.0 (D-2026-12-27-08).
+
 ### Gradle plugin (2026-12-27)
 
 `id 'dev.rjc'` compiles `src/main/rjc` and packs it into the project's JAR; `rjc build` does the same without Gradle (D-2026-12-27-07). Not published yet.

@@ -333,6 +333,18 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-27-08 — Native code in an IDE, and the license
+
+- **License (owner):** MIT or Apache 2.0, as Rust. No code of Javelin (LGPL) is in RJC; the work of others is listed in `THIRD-PARTY.md`. The published JARs and their descriptions have the license.
+- **`rjc sources --out <folder> <folders>`** writes the Java classes of Rust files, the same text that the packager compiles. It reads the files itself and needs no rustc: 0.4 s for the examples. A Rust file that cannot be read is left out with a message, so that a half-written one does not stop the IDE.
+- **Comments:** `///`, `/** */` and `//!` become Javadoc (`RustDocs`), with paragraphs, headings, lists and code. Characters that would end a Java comment or start a Unicode escape are written as entities.
+- **Names of parameters** are in the class files of native JARs (`-parameters`).
+- **Gradle:** the folder is a source set. When IntelliJ loads the project (`idea.sync.active`), the class path of `main` has the output of that source set instead of the native JAR, and `rjcSources` runs; for Eclipse it is a task of its synchronization. Builds are unchanged.
+- **A newer Rust builds again:** what `rustc -vV` says is an input of `rjcBuild` (0.07 s for each build).
+- **Tested:** what Gradle gives an IDE, not the IDEs themselves. IntelliJ must be new enough for Gradle 9.
+- **Limits:** `@param` text of Rust comments does not exist, so there is none. Fields and enum values have no comments yet. Completion inside `.rs` files needs rust-analyzer and a `rust-project.json`, which RJC does not write yet (C41). In an IDE a project does not see the native classes of another project's `rjc` folder as sources.
+  Native JARs do not carry RJC's own license text yet.
+
 ### D-2026-12-27-07 — The Gradle plugin, and builds in which every class is callable
 
 - **Use:** `id 'dev.rjc'`, native code in `src/main/rjc`. Ordinary Java calls it, native code never sees `src/main/java`, so there is no circle between the two compilers. Settings: [NATIVE-JAR-DISTRIBUTION](NATIVE-JAR-DISTRIBUTION.md#gradle-plugin). Example `examples/gradle-app`.
@@ -344,7 +356,7 @@ equivalent enough to support performance claims.
   The JAR of the sample runs on Java 8, 11, 17, 21 and 22+. By hand: Gradle on Java 21.
 - **Program starts in the tests:** the runs of the examples that only say what plain Java prints, and those without native memory, use the small collector and the first compiler. One start takes 219 ms of processor time instead of 391 (Java 22+, least of 5). The runs that test native code are unchanged.
 - **Limits:** not published: that needs an account of the owner at the Plugin Portal and a license. Tested with Gradle 9.9.3 only. One native source folder for each project, none for tests. Two native classes of a project need two simple names.
-  No Kotlin or Android projects tried. JARs packed together by other plugins lose the manifest sections unless told otherwise. An IDE does not know the folder yet (C30). A newer Rust alone does not start a new build.
+  No Kotlin or Android projects tried. JARs packed together by other plugins lose the manifest sections unless told otherwise.
 
 ### D-2026-12-27-06 — Sealed interfaces, methods of records and generic methods in native code
 

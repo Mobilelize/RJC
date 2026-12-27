@@ -52,6 +52,8 @@ plugins {
 [examples/gradle-app](examples/gradle-app): `gradlew -p examples/gradle-app run`. The plugin is not in the Gradle Plugin Portal yet; the sample takes it from this
 repository, and `gradlew :gradle-plugin:publishToFolder` puts it into the Maven repository `build/repository`. [All settings](docs/NATIVE-JAR-DISTRIBUTION.md#gradle-plugin)
 
+In an IDE, native classes and the public functions of Rust files complete like other Java, with their documentation; IntelliJ has them once the project is loaded, also before the first build.
+
 Without Gradle: `rjc build --out native.jar src/main/rjc`.
 
 ## Compile ordinary Java
@@ -105,3 +107,7 @@ are recorded in [the research ledger](docs/RESEARCH-LEDGER.md),
 [architecture decisions](docs/ARCHITECTURE.md),
 [Stage 2 coverage](docs/STAGE2-COVERAGE.md), and
 [implementation status](docs/IMPLEMENTATION-STATUS.md).
+
+## License
+
+MIT or Apache 2.0, at your option: [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE). Work of others: [THIRD-PARTY.md](THIRD-PARTY.md).
