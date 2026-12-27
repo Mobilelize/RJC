@@ -38,7 +38,7 @@ def annotations(totals, failures, log):
     if wrong:
         lines.append("::error title=Build::" + escaped("\n".join(log[wrong[0]:wrong[0] + 60])[:6000]))
     # Tests outside JUnit, and scripts.
-    other = [line for line in log if re.search(r"AssertionFailedError|Traceback|^\w*Error|^error|: Rust .*, Java ", line)]
+    other = [line for line in log if re.search(r"AssertionFailedError|Traceback|^\w*Error|^error|: Rust .*, Java |program (failed|waits)|no expected values|panicked", line)]
     if other:
         lines.append("::error title=Log::" + escaped("\n".join(line[:300] for line in other[:60])))
     room = ANNOTATIONS - 2

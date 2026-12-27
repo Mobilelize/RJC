@@ -4677,7 +4677,11 @@ def run_rust(rustc, directory, name, text):
         raise ValueError(f"rustc rejected the {name} program:\n{build.stderr[-4000:]}")
     # A Rust program writes UTF-8 whatever the console's code page: decoded as the code page, a
     # non-ASCII test text became other characters on both sides and the cases still agreed.
-    run = subprocess.run([str(program)], capture_output=True, encoding="utf-8", check=False, timeout=300)
+    try:
+        run = subprocess.run([str(program)], capture_output=True, encoding="utf-8", check=False, timeout=120)
+    except subprocess.TimeoutExpired as late:
+        printed = (late.stdout or b"").decode("utf-8", "replace").splitlines()
+        raise ValueError(f"the {name} program waits for ever after the case: {printed[-1] if printed else 'none'}") from late
     if run.returncode:
         raise ValueError(f"the {name} program failed:\n{run.stderr[-4000:]}")
     output = run.stdout.replace("\r\n", "\n")
@@ -4688,7 +4692,8 @@ def run_rust(rustc, directory, name, text):
 
 def run_all(rustc, programs):
     """Runs the programs {result path: (name, source or list of sources)} at once, each its own
-    rustc process. A list is one result in parts; their outputs are joined in order."""
+    rustc process. A list is one result in parts; their outputs are joined in order. A program that fails has no
+    result and is listed in the second value, so that the others are not lost."""
     jobs = []
     for path, (name, texts) in programs.items():
         texts = [texts] if isinstance(texts, str) else texts
@@ -4696,10 +4701,14 @@ def run_all(rustc, programs):
     with tempfile.TemporaryDirectory(prefix="rjc-families-") as directory:
         with ThreadPoolExecutor(max_workers=min(len(jobs), os.cpu_count() or 4)) as pool:
             futures = [(path, pool.submit(run_rust, rustc, directory, name, text)) for path, name, text in jobs]
-            results = {}
+            results, failures, failed = {}, [], set()
             for path, future in futures:
-                results[path] = results.get(path, "") + future.result()
-            return results
+                try:
+                    results[path] = results.get(path, "") + future.result()
+                except ValueError as failure:
+                    failures.append(str(failure))
+                    failed.add(path)
+            return {path: text for path, text in results.items() if path not in failed}, failures
 
 
 USE_CACHE = True
@@ -5102,7 +5111,7 @@ def main():
             expected[EXAMPLES / f"{part}App.java"] = example_app(part, members)
         if args.rustc:
             print("Using " + rust_toolchain.describe(args.rustc))
-            expected.update(run_all(args.rustc, {
+            computed, failures = run_all(args.rustc, {
                 VECTORS: ("families", rust_program(groups, items)),
                 generate_vec.VECTORS: ("vec", vec.rust_program()),
                 generate_vec_more.VECTORS: ("vecmore", vec.more.rust_program()),
@@ -5137,7 +5146,8 @@ def main():
                 generate_thread.VECTORS: ("thread", threads.rust_program()),
                 generate_panic.VECTORS: ("panic", panics.rust_program()),
                 **{family.vectors: (family.vectors.stem.replace("rust-", ""), family.rust_program()) for family in later},
-            }))
+            })
+            expected.update(computed)
             check_wrappers(args.rustc, rows)
         tag_implementations(expected, items)
         order_unsigned_ends(expected)
@@ -5160,6 +5170,8 @@ def main():
             for path in stale:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(expected[path], encoding="utf-8", newline="\n")
+        if args.rustc and failures:
+            raise ValueError("no expected values from " + str(len(failures)) + " programs, whose files are as before:\n" + "\n".join(failures))
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) + sum(len(rules) for rules in DURATION_TRAIT_RULES.values()) \
             + sum(len(wide_rules(wide)) + sum(len(rules) for rules in wide_trait_rules(wide).values()) for wide in WIDES) \

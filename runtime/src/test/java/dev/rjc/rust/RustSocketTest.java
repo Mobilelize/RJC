@@ -43,7 +43,7 @@ import org.junit.jupiter.api.Test;
 class RustSocketTest {
     static final int FUNCTIONS = 27;
 
-    @Test void everyCaseAgreesWithRust() throws Exception {
+    @Test @org.junit.jupiter.api.Timeout(value = 300, threadMode = org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD) void everyCaseAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
         int cases = 0;
         var wrong = new StringBuilder();
@@ -236,7 +236,7 @@ class RustSocketTest {
             case "std::net::UdpSocket::local_addr|127.0.0.1:0" -> guard(() -> { var a = UdpSocket.bind("127.0.0.1:0").unwrap(); var at = a.localAddr().unwrap(); close(a); return at.ip() + " " + (at.port() > 0); });
             case "std::net::UdpSocket::local_addr|[::1]:0" -> guard(() -> { var a = UdpSocket.bind("[::1]:0").unwrap(); var at = a.localAddr().unwrap(); close(a); return at.ip() + " " + (at.port() > 0); });
             case "std::net::UdpSocket::try_clone|the same address" -> guard(() -> { var a = UdpSocket.bind("127.0.0.1:0").unwrap(); var b = a.tryClone().unwrap(); var x = a.localAddr().unwrap(); close(a); var out = String.valueOf(b.localAddr().unwrap().eq(x)); close(b); return out; });
-            case "std::net::TcpListener::set_nonblocking|nobody there" -> guard(() -> { var l = TcpListener.bind("127.0.0.1:0").unwrap(); l.setNonblocking(true).unwrap(); var x = o(l.accept()); var s = TcpStream.connect(l.localAddr().unwrap()).unwrap(); nap(50); var t = l.accept().unwrap()._0(); var y = e(t.read(room(2))); close(s, t, l); return x + " " + y; });
+            case "std::net::TcpListener::set_nonblocking|nobody there" -> guard(() -> { var l = TcpListener.bind("127.0.0.1:0").unwrap(); l.setNonblocking(true).unwrap(); var x = o(l.accept()); var s = TcpStream.connect(l.localAddr().unwrap()).unwrap(); nap(50); var t = l.accept().unwrap()._0(); t.setReadTimeout(ms(200)).unwrap(); long at = System.nanoTime(); var y = e(t.read(room(2))); var late = System.nanoTime() - at > 100_000_000; close(s, t, l); return x + " " + y + " " + late; });
             case "std::net::TcpListener::incoming|three" -> guard(() -> { var l = TcpListener.bind("127.0.0.1:0").unwrap(); var at = l.localAddr().unwrap(); var t = spawn(() -> { for (int i = 0; i < 3; i++) { var s = TcpStream.connect(at).unwrap(); s.writeAll(SliceU8.of((byte) (i + 1))).unwrap(); close(s); } }); int n = 0; var all = l.incoming().take(3); for (var s = all.next(); s.isSome(); s = all.next()) { var b = room(1); s.unwrap().unwrap().readExact(b).unwrap(); n = n * 10 + b.data[0]; } join(t); close(l); return String.valueOf(n); });
             case "std::net::UdpSocket::send_to|and back" -> guard(() -> { var a = udp(); var b = udp(); var at = b.localAddr().unwrap(); var n = e(a.sendTo(lent("hello"), at)); var m = e(a.sendTo(lent(""), "127.0.0.1", at.port())); var x = room(8); var p = b.peekFrom(x).unwrap(); var q = b.recvFrom(x).unwrap(); var r = e(b.recv(x)); var out = n + " " + m + " " + p._0() + " " + q._0() + " " + r + " " + x + " " + (p._1().eq(q._1()) && q._1().eq(a.localAddr().unwrap())); close(a, b); return out; });
             case "std::net::UdpSocket::recv_from|too small" -> guard(() -> { var a = udp(); var b = udp(); a.sendTo(lent("hello"), b.localAddr().unwrap()).unwrap(); a.sendTo(lent("xy"), b.localAddr().unwrap()).unwrap(); var x = room(3); var p = o(b.peekFrom(x)); var q = o(b.recvFrom(x)); var c = x.toString(); var r = e(b.recv(x)); var out = p + " " + q + " " + c + " " + r + " " + x; close(a, b); return out; });

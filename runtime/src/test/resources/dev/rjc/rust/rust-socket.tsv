@@ -90,7 +90,7 @@ std::net::TcpStream::connect	lines through buffers	5000 43890
 std::net::TcpListener::bind	127.0.0.1	<InvalidInput None invalid socket address>
 std::net::TcpListener::bind	twice	<AddrInUse Some(10048) >
 std::net::UdpSocket::bind	twice	<AddrInUse Some(10048) >
-std::net::TcpListener::set_nonblocking	nobody there	<WouldBlock Some(10035) > <WouldBlock Some(10035) >
+std::net::TcpListener::set_nonblocking	nobody there	<WouldBlock Some(10035) > <WouldBlock Some(10035) > false
 std::net::UdpSocket::connect	to its peer	<NotConnected Some(10057) > <NotConnected Some(10057) > true 3 3 3 [0, 0, 0, 0]
 std::net::UdpSocket::send_to	to 127.0.0.1:0	1
 std::net::UdpSocket::send_to	127.0.0.1:0 to 127.0.0.1:0	1

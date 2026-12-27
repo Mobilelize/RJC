@@ -47,7 +47,7 @@ import org.junit.jupiter.api.Test;
 class RustFilesTest {
     static final int FUNCTIONS = 36;
 
-    @Test void everyCaseAgreesWithRust() throws Exception {
+    @Test @org.junit.jupiter.api.Timeout(value = 300, threadMode = org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD) void everyCaseAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
         int cases = 0;
         var wrong = new StringBuilder();

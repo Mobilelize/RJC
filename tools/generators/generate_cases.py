@@ -132,6 +132,8 @@ class Table:
                     continue;
                 }}
 """
+        # In a thread of its own, whose place is in the message when the time is over.
+        limit = "" if not self.system else " @org.junit.jupiter.api.Timeout(value = 300, threadMode = org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD)"
         return f"""{families.HEADER}package dev.rjc.rust;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -154,7 +156,7 @@ import org.junit.jupiter.api.Test;
 class {name} {{
     static final int FUNCTIONS = {len({case.item for case in self.cases})};
 
-    @Test void everyCaseAgreesWithRust() throws Exception {{
+    @Test{limit} void everyCaseAgreesWithRust() throws Exception {{
         var seen = new TreeSet<String>();
         int cases = 0;
         var wrong = new StringBuilder();

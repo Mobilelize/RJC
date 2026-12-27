@@ -356,8 +356,11 @@ equivalent enough to support performance claims.
 - **Limits:** Rust's `TcpStream::peer_addr` fails on Linux and macOS when both ends have finished; Java keeps the address and RJC's class returns it. Java does not tell a child's end by a signal from a code of 128 and more. No Intel Mac and no Windows ARM64.
 - **Third run:** Linux ARM64 and x86-64: 911 tests, none failed, 1 skipped, 9 and 12 minutes. macOS got no machine again.
 - **Cases for every system:** 1,590 of the 2,494 cases of std::fs, path, process, env, time, net and io streams were marked Windows-only and passed over elsewhere. 151 are now; the others run
-  everywhere, against the answers of the Rust of that machine. std::process has 67 new cases for Unix, with sh and grep as children. The results on Windows are the same as before. Not run on Linux
+  everywhere, against the answers of the Rust of that machine. std::process has 67 new cases for Unix, with sh and grep as children. The results on Windows are the same as before. Not compared on Linux
   or macOS yet, where they may show errors in branches of the runtime that no test has reached.
+- **Fourth run:** no result. A new case waited for ever on Linux, where a connection taken from a listener that does not wait does wait itself (`accept4` without `SOCK_NONBLOCK`; RJC's runtime does the
+  same). The case has a time limit now. A program of expected values that fails or takes more than 2 minutes no longer costs the values of the others, and the tests that depend on the system end after
+  5 minutes and say where they waited.
 
 ### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs
 
