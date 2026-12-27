@@ -70,27 +70,27 @@ public final class Metadata {
 
     /**
      * {@code std::fs::Metadata::modified}.
-     * <p>Java 11 and older cut the time of a file to microseconds on Windows.
+     * <p>Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS.
      */
-    @Rust(value = "std::fs::Metadata::modified", adapted = "Java 11 and older cut the time of a file to microseconds on Windows")
+    @Rust(value = "std::fs::Metadata::modified", adapted = "Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS")
     public Result<SystemTime, IoError> modified() {
         return Result.ok(SystemTime.of(found.modified));
     }
 
     /**
      * {@code std::fs::Metadata::accessed}.
-     * <p>Java 11 and older cut the time of a file to microseconds on Windows.
+     * <p>Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS.
      */
-    @Rust(value = "std::fs::Metadata::accessed", adapted = "Java 11 and older cut the time of a file to microseconds on Windows")
+    @Rust(value = "std::fs::Metadata::accessed", adapted = "Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS")
     public Result<SystemTime, IoError> accessed() {
         return Result.ok(SystemTime.of(found.accessed));
     }
 
     /**
      * {@code std::fs::Metadata::created}.
-     * <p>older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows.
+     * <p>older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS.
      */
-    @Rust(value = "std::fs::Metadata::created", adapted = "older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows")
+    @Rust(value = "std::fs::Metadata::created", adapted = "older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS")
     public Result<SystemTime, IoError> created() {
         if (found.created == null) return Result.err(IoError.simple(dev.rjc.rust.std.io.ErrorKind.Unsupported, "creation time is not available on this platform currently")); return Result.ok(SystemTime.of(found.created));
     }

@@ -131,7 +131,7 @@ def facts():
         add("Metadata", name, f"Result<SystemTime, IoError> {name}()", ("" if name != "created" else "if (found.created == null) return Result.err(IoError.simple(dev.rjc.rust.std.io.ErrorKind.Unsupported, \"creation time is not available on this platform currently\")); ")
             + f"return Result.ok(SystemTime.of(found.{name}));", ([data], result("std::time::SystemTime"), f"a0.{name}()"),
             adapted="; ".join((["older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change"] if name == "created" else [])
-                                 + ["Java 11 and older cut the time of a file to microseconds on Windows"]))
+                                 + ["Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS"]))
     add("Metadata", CLONE, "Metadata clone()", "return this;", ([data], "std::fs::Metadata", "a0.clone()"), fallible=False)
     add("Permissions", "readonly", "boolean readonly()", "return (mode & 0222) == 0;", ([f"a0: &{perm}"], "bool", "a0.readonly()"), fallible=False)
     add("Permissions", "set_readonly", "void setReadonly(boolean readonly)", "mode = readonly ? mode & ~0222 : mode | 0222;", ([f"a0: &mut {perm}", "a1: bool"], "()", "a0.set_readonly(a1)"), fallible=False)

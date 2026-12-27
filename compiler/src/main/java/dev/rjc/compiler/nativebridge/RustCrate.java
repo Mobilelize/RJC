@@ -33,11 +33,13 @@ final class RustCrate {
         return NAME + className;
     }
 
-    /** Asks rustc which files a source has. It reads and expands them only, which is short. */
-    static Read read(String rustc, Path source, Path folder) throws IOException, InterruptedException {
+    /** Asks rustc which files a source has. It reads and expands them only, which is short. crates: the arguments for the crates it uses, if any. */
+    static Read read(String rustc, Path source, Path folder, List<String> crates) throws IOException, InterruptedException {
         Path written = Files.createTempFile(folder, "files-", ".d");
-        var process = new ProcessBuilder(rustc, "--edition=2021", "--crate-type=rlib", "--crate-name=" + NAME, "-A", "warnings", "--emit=dep-info=" + written,
-                source.toAbsolutePath().normalize().toString()).redirectErrorStream(true).start();
+        var command = new ArrayList<>(List.of(rustc, "--edition=2021", "--crate-type=rlib", "--crate-name=" + NAME, "-A", "warnings", "--emit=dep-info=" + written,
+                source.toAbsolutePath().normalize().toString()));
+        command.addAll(crates);
+        var process = new ProcessBuilder(command).redirectErrorStream(true).start();
         process.getOutputStream().close();
         String said = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         if (process.waitFor() != 0) throw new IllegalStateException("rustc could not read " + source + ":\n" + said.strip());
@@ -71,12 +73,22 @@ final class RustCrate {
         return new Copy(root, folder, original);
     }
 
-    static List<String> command(RustFile file, Copy copy, WindowsParts target, Path library) {
+    static List<String> command(RustFile file, Copy copy, WindowsParts target, Path library, RustCrates.Built crates) {
         var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=rlib", "--crate-name=" + name(file.className), "-O", "--target", target.triple(),
                 "-o", library.toString(), copy.root().toString(), "-A", "warnings", "-C", "panic=unwind", "-C", "overflow-checks=on",
                 "--remap-path-prefix", copy.folder() + "=" + copy.original()));
         command.addAll(target.arguments());
+        command.addAll(crates.all());
         return command;
+    }
+
+    /** The arguments for {@link #read} of a file with crates: these are built for one target. */
+    static List<String> reading(WindowsParts target, RustCrates.Built crates) {
+        if (crates.externs().isEmpty()) return List.of();
+        var arguments = new ArrayList<>(List.of("--target", target.triple()));
+        arguments.addAll(target.arguments());
+        arguments.addAll(crates.all());
+        return arguments;
     }
 
     /** What a library that calls it adds to its own command. */

@@ -333,6 +333,27 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-27-01 — Crates of crates.io in Rust files
+
+- **What:** a user's Rust file names crates in a comment at its start (`//! ```cargo` with `[dependencies]`, or `// cargo-deps: regex="1"`), the form of rust-script (`src/manifest.rs`, commit `99d2c790`).
+  rustc sees a comment, so editors and plain rustc read the file as before. Cargo's own frontmatter (`---`) is not stable in Rust 1.94.
+- **How:** Cargo resolves, downloads and builds; nothing of it is written again. RJC makes an empty package with these dependencies, reads `cargo metadata` (the name of each crate in the code, and its
+  package) and the messages of `cargo build` (the library of each package, the folders of C libraries), and gives them as `--extern` and `-L` to the calls of rustc that it had already. The user's file is
+  then a crate of its own. `RustCrates`, `Json`.
+- **Versions:** in `<file>.lock` beside the source, written when cargo chooses something new. Builds are kept in `~/.rjc/crates` by the digest of rustc, target, options, dependencies and versions, the 20 used last;
+  what only cargo needs is deleted.
+- **Processor levels:** the crates are built for both. With RJC's own Rust on Windows only for the baseline: its linker needs arguments that cargo gives to build scripts only when no target is named, and then
+  the higher level would be theirs too.
+- **Licenses:** a list and the texts that the crates bring are in the JAR, `META-INF/licenses/crates`. RJC does not judge them.
+- **Own Rust:** `rjc install-rust` fetches cargo too, 8 to 11 MB more.
+- **Tried by hand** on Windows x86-64 with `regex`, `serde` (its macros), `serde_json` under another name, 15 crates in all: first run 19 s, after a change in the file 4.4 s, without a change 0.5 s. The very first
+  use of cargo on that computer took 2 minutes more before anything was built; a repetition of that step took 1.4 s. The gate uses made-up crates and no network (`RustCratesTest`); the workflow on GitHub
+  runs the real example.
+- **Limits:** no crates of a folder, no other tables. Overflow checks in crates are those of cargo's release builds (off), in the user's file they are on. A crate of the C world may need a C compiler. Two
+  Rust files that name the same crate with different features each keep their own (tried with `serde_json`). Two builds of one crate for one program are refused when it cannot be told which is meant (own Rust on Windows alone).
+- **Found on the way, to be done before a release:** every native library has folder names of the computer that built it, for example `C:\Users\<name>\.rustup\..` from places in Rust's library, and RJC's
+  temporary folder. Whoever gets the JAR can read the user's name in them. The crates add none.
+
 ### D-2026-12-26-11 — The whole gate on Linux and macOS
 
 - **What:** `.github/workflows/full-tests.yml` runs `rjcVerifyLocal` on Linux x86-64, Linux ARM64 and macOS Apple Silicon at each push to `guarantees` or `main`. `tools/ci_failures.py` writes the
@@ -370,6 +391,8 @@ equivalent enough to support performance claims.
 - **macOS, the same run:** 911 tests, 2 failed, 15 minutes with the values; std::fs, path, env and time agreed there too. Corrected for macOS: its codes for addresses and options of the wrong version, a datagram to
   port 0, a second shutdown of the same direction, and a file in the place of a directory when a program starts. Left as they are: Java sends datagrams of 65,507 bytes where Rust stops at 9,216; the
   longest time limit, with which Rust 1.94.1 panics when it is read back.
+- **Sixth run:** 911 tests, none failed on any of the three machines (Linux ARM64 6 minutes, x86-64 11, macOS 16). One case failed on Java 8 on macOS: that Java reads the times of a file in whole seconds there
+  (`UnixNativeDispatcher.c`, `prepAttributes`: the nanoseconds are read only with `_POSIX_C_SOURCE >= 200809L`). A limit of that Java, recorded at `Metadata`; the case uses whole seconds there now.
 - **Limits of sockets on Unix:** Rust sets the options of version 4 also for a socket of version 6, and joins groups of version 4 with it; Java refuses both, and so does RJC's class.
 
 ### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs

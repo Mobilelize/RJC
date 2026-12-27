@@ -125,6 +125,9 @@ HELPERS = r"""
         dev.rjc.rust.Mem.drop(value);
     }
 
+    /** Java 8 on macOS reads the time of a file in whole seconds (UnixNativeDispatcher.c, prepAttributes). */
+    private static final boolean SECONDS = System.getProperty("java.version").startsWith("1.8") && System.getProperty("os.name").startsWith("Mac");
+
     private static SystemTime time(long secs, int nanos) {
         return SystemTime.UNIX_EPOCH.checkedAdd(new Duration(secs, nanos)).unwrap();
     }
@@ -220,7 +223,7 @@ def cases():
     add(FILE + "set_times", "both", 'let x = &p.file("a", "x"); let f = OpenOptions::new().write(true).open(x).unwrap(); let t = UNIX_EPOCH + Duration::new(1_000_000_000, 123_456_000); let u = UNIX_EPOCH + Duration::new(1_100_000_000, 0); '
         'f.set_times(FileTimes::new().set_modified(t).set_accessed(u)).unwrap(); let m = fs::metadata(x).unwrap(); let a = m.modified().unwrap() == t && m.accessed().unwrap() == u; f.set_modified(u).unwrap(); format!("{a} {} {}", f.metadata().unwrap().modified().unwrap() == u, '
         'm.created().unwrap().elapsed().unwrap() < Duration::from_secs(600))',
-        'var x = p.file("a", "x"); var f = new OpenOptions().write(true).open(x).unwrap(); var t = time(1_000_000_000, 123_456_000); var u = time(1_100_000_000, 0); '
+        'var x = p.file("a", "x"); var f = new OpenOptions().write(true).open(x).unwrap(); var t = time(1_000_000_000, SECONDS ? 0 : 123_456_000); var u = time(1_100_000_000, 0); '
         'f.setTimes(new FileTimes().setModified(t).setAccessed(u)).unwrap(); var m = Fs.metadata(x).unwrap(); var a = m.modified().unwrap().eq(t) && m.accessed().unwrap().eq(u); f.setModified(u).unwrap(); var out = a + " " + f.metadata().unwrap().modified().unwrap().eq(u); close(f); '
         # The clock of Java 8 counts milliseconds: the time of a new file may lie after it.
         'return out + " " + (m.created().isErr() ? m.created().unwrapErr().kind() == dev.rjc.rust.std.io.ErrorKind.Unsupported : m.created().unwrap().elapsed().unwrapOr(new Duration(0, 0)).cmp(new Duration(600, 0)) == dev.rjc.rust.Ordering.Less);')

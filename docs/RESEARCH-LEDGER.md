@@ -3246,3 +3246,9 @@ rust-lang/rust at `e408947b` (1.94.1). Verified: `src/bootstrap/src/core/build_s
 `src/ci/scripts/install-mingw.sh`: the first from a MinGW build on msvcrt, the second from llvm-mingw 20251104 on UCRT. `src/ci/github-actions/jobs.yml`:
 `dist-x86_64-llvm-mingw` is built with `--enable-profiler`. MinGW-w64 commit `287a0d4d` from llvm-mingw's `build-mingw-w64.sh`; its
 `COPYING.MinGW-w64-runtime.txt` is copied to the compiler's resources. D-2026-12-26-02.
+
+## Crates in Rust files (2026-12-27)
+
+rust-script `99d2c790b303c1d75de5cd90499800283e4b9681` (MIT OR Apache-2.0), `src/manifest.rs`: dependencies in a doc comment. Its form is read; no code is copied.
+Cargo 1.94.1 (`29ea6fb6a`): `cargo metadata --format-version 1` (`resolve.nodes[].deps[].name`) and `--message-format=json` (`compiler-artifact`, `build-script-executed`). D-2026-12-27-01.
+OpenJDK jdk8u-dev, `jdk/src/solaris/native/sun/nio/fs/UnixNativeDispatcher.c`, `prepAttributes`: nanoseconds of file times. D-2026-12-26-11.

@@ -214,6 +214,8 @@ final class RustFile {
     private Struct self;
     /** Whether the source is compiled as a crate of its own (RustCrate). */
     private final boolean crate;
+    /** Whether it names crates of others (RustCrates). */
+    final boolean usesCrates;
 
     private RustFile(Path path, String text, String packageName, String className) {
         this.path = path;
@@ -224,7 +226,8 @@ final class RustFile {
         this.pack = new RustPack(this);
         this.functions = functions();
         for (var function : functions) if (packs(function)) packed.put(function.javaName(), packed(function));
-        this.crate = root.needsCrate() || structs.values().stream().anyMatch(struct -> struct.item.module() != root);
+        this.usesCrates = !RustCrates.named(path, text).isEmpty();
+        this.crate = usesCrates || root.needsCrate() || structs.values().stream().anyMatch(struct -> struct.item.module() != root);
         for (var struct : structs.values()) {
             for (var value : struct.fields) {
                 if (packageName.isEmpty() && struct.isChoice() && structs.containsKey(value.java())) {

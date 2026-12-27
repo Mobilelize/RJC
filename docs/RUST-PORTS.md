@@ -15463,14 +15463,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::fs::FileType::is_file` | `dev.rjc.rust.std.fs.FileType.isFile` |  |
 | `std::fs::FileType::is_symlink` | `dev.rjc.rust.std.fs.FileType.isSymlink` |  |
 | `std::fs::Metadata` | `dev.rjc.rust.std.fs.Metadata` |  |
-| `std::fs::Metadata::accessed` | `dev.rjc.rust.std.fs.Metadata.accessed` | adapted: Java 11 and older cut the time of a file to microseconds on Windows |
-| `std::fs::Metadata::created` | `dev.rjc.rust.std.fs.Metadata.created` | adapted: older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows |
+| `std::fs::Metadata::accessed` | `dev.rjc.rust.std.fs.Metadata.accessed` | adapted: Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS |
+| `std::fs::Metadata::created` | `dev.rjc.rust.std.fs.Metadata.created` | adapted: older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS |
 | `std::fs::Metadata::file_type` | `dev.rjc.rust.std.fs.Metadata.fileType` |  |
 | `std::fs::Metadata::is_dir` | `dev.rjc.rust.std.fs.Metadata.isDir` |  |
 | `std::fs::Metadata::is_file` | `dev.rjc.rust.std.fs.Metadata.isFile` |  |
 | `std::fs::Metadata::is_symlink` | `dev.rjc.rust.std.fs.Metadata.isSymlink` |  |
 | `std::fs::Metadata::len` | `dev.rjc.rust.std.fs.Metadata.len` |  |
-| `std::fs::Metadata::modified` | `dev.rjc.rust.std.fs.Metadata.modified` | adapted: Java 11 and older cut the time of a file to microseconds on Windows |
+| `std::fs::Metadata::modified` | `dev.rjc.rust.std.fs.Metadata.modified` | adapted: Java 11 and older cut the time of a file to microseconds on Windows, and Java 8 to seconds on macOS |
 | `std::fs::Metadata::permissions` | `dev.rjc.rust.std.fs.Metadata.permissions` |  |
 | `std::fs::OpenOptions` | `dev.rjc.rust.std.fs.OpenOptions` |  |
 | `std::fs::OpenOptions::append` | `dev.rjc.rust.std.fs.OpenOptions.append` |  |

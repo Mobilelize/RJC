@@ -256,7 +256,15 @@ public final class NativeJarPackager {
                 if (file.isCrate()) {
                     if (installRust && !rustc.isBlank()) throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
                     if (compiler == null) compiler = rustc.isBlank() ? stable(made, installRust) : rustc;
-                    var read = RustCrate.read(compiler, input, made);
+                    List<String> crateArguments = List.of();
+                    if (file.usesCrates) {
+                        if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
+                        String version = asked(made, "rustc-version", compiler, "-Vv");
+                        RustToolchain.require(version);
+                        var building = WindowsParts.of(targets.getFirst(), asked(made, "sysroot", compiler, "--print", "sysroot").strip(), RustToolchain.host(version));
+                        crateArguments = RustCrate.reading(building, RustCrates.of(file.path, compiler, version, building, ""));
+                    }
+                    var read = RustCrate.read(compiler, input, made, crateArguments);
                     file.digest(RustCrate.digest(file.path, read));
                     crates.put(file, RustCrate.copy(file, read, made.resolve("crate-" + file.className)));
                 }
@@ -312,6 +320,7 @@ public final class NativeJarPackager {
         var libraries = new LinkedHashMap<String, Path>();
         var digests = new LinkedHashMap<String, String>();
         boolean windowsParts = false;
+        var licensed = new java.util.LinkedHashSet<RustCrates.Built>();
         for (NativeTarget target : targets) {
             Path targetDir = Files.createDirectory(work.resolve(target.triple()));
             var building = WindowsParts.of(target, asked(targetDir, "sysroot", rustc, "--print", "sysroot").strip(), RustToolchain.host(rustcVersion));
@@ -354,13 +363,18 @@ public final class NativeJarPackager {
                 command.addAll(SmallBlocks.arguments(allocator));
             }
             var libraryOf = new LinkedHashMap<RustFile, Path>();
+            var search = new java.util.LinkedHashSet<List<String>>();
             for (var user : crates.entrySet()) {
+                var used = RustCrates.of(user.getKey().path, rustc, rustcVersion, building, "");
+                if (used.folder() != null) licensed.add(used);
+                pairs(used.search(), search);
                 Path made = targetDir.resolve("lib" + RustCrate.name(user.getKey().className) + ".rlib");
-                link(targetDir, RustCrate.name(user.getKey().className), rustc, RustCrate.command(user.getKey(), user.getValue(), building, made), profile, made,
+                link(targetDir, RustCrate.name(user.getKey().className), rustc, RustCrate.command(user.getKey(), user.getValue(), building, made, used), profile, made,
                         user.getValue().root(), rustcVersion);
                 libraryOf.put(user.getKey(), made);
                 command.addAll(RustCrate.arguments(user.getKey(), made));
             }
+            search.forEach(command::addAll);
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
             var builds = new ArrayList<>(List.of(new LibraryBuild(target.triple(), targetDir, command, library, profile)));
@@ -374,14 +388,19 @@ public final class NativeJarPackager {
                 var advancedCommand = new ArrayList<>(command);
                 advancedCommand.set(advancedCommand.indexOf(library.toString()), advanced.toString());
                 advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
+                for (var pair : search) advancedCommand.subList(java.util.Collections.indexOfSubList(advancedCommand, pair), java.util.Collections.indexOfSubList(advancedCommand, pair) + 2).clear();
+                var advancedSearch = new java.util.LinkedHashSet<List<String>>();
                 for (var user : crates.entrySet()) {
+                    var used = RustCrates.of(user.getKey().path, rustc, rustcVersion, building, NativeTarget.ADVANCED_LEVEL);
+                    pairs(used.search(), advancedSearch);
                     Path made = advancedDir.resolve(libraryOf.get(user.getKey()).getFileName());
-                    var forLevel = RustCrate.command(user.getKey(), user.getValue(), building, made);
+                    var forLevel = RustCrate.command(user.getKey(), user.getValue(), building, made, used);
                     forLevel.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
                     link(advancedDir, RustCrate.name(user.getKey().className), rustc, forLevel, profile, made, user.getValue().root(), rustcVersion);
                     advancedCommand.set(advancedCommand.indexOf(RustCrate.arguments(user.getKey(), libraryOf.get(user.getKey())).getLast()),
                             RustCrate.arguments(user.getKey(), made).getLast());
                 }
+                advancedSearch.forEach(advancedCommand::addAll);
                 builds.add(new LibraryBuild(target.triple() + " " + NativeTarget.ADVANCED_LEVEL, advancedDir, advancedCommand, advanced, profile));
             }
             checkAndLink(check, builds, rustc, librarySource, checked, rustcVersion);
@@ -397,6 +416,7 @@ public final class NativeJarPackager {
 
         Path generated = Files.createDirectory(work.resolve("generated-java"));
         Path classes = Files.createDirectory(work.resolve("classes"));
+        for (var used : licensed) RustCrates.license(used, classes);
         if (windowsParts) {
             Path notice = classes.resolve(WindowsParts.NOTICE);
             Files.createDirectories(notice.getParent());
@@ -1172,6 +1192,11 @@ public final class NativeJarPackager {
             }
         }
         return lowered;
+    }
+
+    /** Adds a list of options with one value each to a set, where each is once. */
+    private static void pairs(List<String> options, java.util.Set<List<String>> to) {
+        for (int index = 0; index < options.size(); index += 2) to.add(List.copyOf(options.subList(index, index + 2)));
     }
 
     /** What rustc answers that does not depend on the program, asked once in each JVM. */

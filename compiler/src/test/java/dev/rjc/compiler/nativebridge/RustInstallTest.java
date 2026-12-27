@@ -185,7 +185,7 @@ class RustInstallTest {
         assertTrue(definition.contains("\"release\": \"" + release + "\",\n") || definition.contains("\"release\": \"" + release + "\",\r\n"), release);
         for (NativeTarget target : NativeTarget.values()) {
             String host = target.triple().replace("-msvc", "-gnullvm");
-            assertEquals(host.contains("-windows-") ? List.of("rustc", "rust-std", "rust-mingw") : List.of("rustc", "rust-std"),
+            assertEquals(host.contains("-windows-") ? List.of("rustc", "rust-std", "cargo", "rust-mingw") : List.of("rustc", "rust-std", "cargo"),
                     table.lines().map(line -> line.split("\t")).filter(line -> line.length == 4 && line[1].equals(host) && line[3].matches("[0-9a-f]{64}"))
                             .map(line -> line[0]).toList(), host);
         }

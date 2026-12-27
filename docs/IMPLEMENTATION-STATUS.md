@@ -4,6 +4,11 @@ Updated: 2026-12-20
 
 ## Current checkpoint
 
+### Crates of crates.io in Rust files (2026-12-27)
+
+A Rust file beside Java files names crates in a comment at its start; cargo builds them, and their licenses go into the JAR. Example `rust-crates/`. The limits are in D-2026-12-27-01.
+The gate passes on Linux x86-64, Linux ARM64 and macOS Apple Silicon, except one case of Java 8 on macOS, corrected since and not run there again (D-2026-12-26-11).
+
 ### Native code calls Java (2026-12-26)
 
 Native code of one RJC JAR calls public native methods of another directly, 1.1 ns a call: primitives, Strings, slices and shared arrays of primitives. Another version of that JAR is an error when the

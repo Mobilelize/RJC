@@ -76,6 +76,19 @@ jobs:
           homes=$(env | grep -E '^JAVA_HOME_[0-9]+_' | cut -d= -f2- | paste -sd, -)
           bash ./gradlew rjcVerifyLocal --continue --no-daemon "-Porg.gradle.java.installations.paths=$homes" \
             "-PrjcRustc=$(rustup which rustc)" "-PrjcExpectedCpuLevel=${{ matrix.level }}" -PrjcTestThreads=3 2>&1 | tee build/gate.log
+      - name: Run a program with crates of crates.io
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          # The gate uses no network, so its crates are made up. These are real ones, built from the versions in notes.lock.
+          bash ./gradlew :compiler:installRjc --no-daemon -q
+          cd examples/rust-crates/demo/notes
+          bash "$GITHUB_WORKSPACE/build/rjc-cli/bin/rjc" run --rustc "$(rustup which rustc)" NotesApp.java notes.rs 2>&1 | tee "$GITHUB_WORKSPACE/build/crates.log"
+          if ! grep -qF '{"title":"shopping","stars":3,"tags":["milk","bread"]}' "$GITHUB_WORKSPACE/build/crates.log"; then
+            echo "::error title=Crates::$(tail -c 1500 "$GITHUB_WORKSPACE/build/crates.log" | tr '\n' ' ')"
+            exit 1
+          fi
       - name: Say what failed
         if: always()
         shell: bash

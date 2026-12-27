@@ -54,7 +54,7 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 
 - [ ] C30 l IDE integration: diagnostics, completion and inspection from the same compiler queries (NATIVE-STRICT-REQUIREMENTS step 6).
 - [ ] C31 m Published Gradle plugin; package and module policies (NATIVE-JAR-DISTRIBUTION).
-- [ ] C32 l Cargo dependencies for native code (Rust crates beside std).
+- [x] C32 l Cargo dependencies for native code: in Rust files (D-2026-12-27-01).
 - [ ] C33 m Rust diagnostics mapped back to Java lines (`rjc-origin` comments exist; mapping is by hand).
 
 ## Ideas

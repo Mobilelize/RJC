@@ -30,6 +30,7 @@ public final class RunCommand {
               --fresh             builds again, also when nothing changed since the last run
               --windows-parts dir build for Windows without Microsoft's linker (docs/RUST-FILES-PLAN.md)
             One Rust file alone runs its own fn main.
+            A Rust file may name crates of crates.io in its first line: // cargo-deps: regex="1"
             rjc install-rust [--yes]  fetches a Rust for RJC alone, for a computer without one""";
 
     /** In the place of a path: the Rust of {@link RustInstall}. */
@@ -162,7 +163,10 @@ public final class RunCommand {
             var inputs = new ArrayList<Path>();
             for (Path file : natives) {
                 if (!RustFile.is(file)) continue;
-                var read = RustCrate.read(rustc, file, work);
+                var building = building(rustc, host);
+                var crates = RustCrates.of(file, rustc, said(List.of(rustc, "-Vv")), building, "");
+                var read = RustCrate.read(rustc, file, work, RustCrate.reading(building, crates));
+                if (crates.folder() != null) inputs.add(RustCrates.lock(file));
                 // env!("X") puts a variable of this moment into the program.
                 if (!read.variables().isEmpty()) return jar;
                 inputs.addAll(read.files());
@@ -185,14 +189,23 @@ public final class RunCommand {
         Path program = work.resolve(name), read = work.resolve("program.d");
         var command = new ArrayList<>(List.of(compiler, "--edition=2021", "-O", "--emit=link=" + program + ",dep-info=" + read, source.toString()));
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"));
+        var crates = RustCrates.Built.NONE;
         if (host.isPresent()) {
-            var building = WindowsParts.of(host.get(), said(List.of(compiler, "--print", "sysroot")).strip(), RustToolchain.host(version));
-            if (building.used()) command.addAll(List.of("--target", building.triple()));
+            var building = building(compiler, host.get());
+            crates = RustCrates.of(source, compiler, version, building, "");
+            if (building.used() || crates.folder() != null) command.addAll(List.of("--target", building.triple()));
             command.addAll(building.arguments());
+            command.addAll(crates.all());
         }
         said(command);
         var inputs = RustCrate.Read.of(Files.readString(read));
-        return inputs.variables().isEmpty() ? kept.keep(program, inputs.files()) : program;
+        var files = new ArrayList<>(inputs.files());
+        if (crates.folder() != null) files.add(RustCrates.lock(source));
+        return inputs.variables().isEmpty() ? kept.keep(program, files) : program;
+    }
+
+    private static WindowsParts building(String rustc, NativeTarget target) throws IOException, InterruptedException {
+        return WindowsParts.of(target, said(List.of(rustc, "--print", "sysroot")).strip(), RustToolchain.host(said(List.of(rustc, "-Vv"))));
     }
 
     /** The compiler that was named, that of rustup's stable toolchain, or RJC's own, which is offered when there is none. */
