@@ -38,13 +38,33 @@ public final class Disk {
     private static final boolean WINDOWS = DiskErrors.WINDOWS;
     private static final LinkOption[] FOLLOW = {}, LINK = {LinkOption.NOFOLLOW_LINKS};
 
+    /**
+     * Whether Java tells when a file was made. Older ones do not on Linux and give the time of the last change instead; then the
+     * two times are one for every file, also for those that were changed long after they were made.
+     */
+    private static final boolean BIRTHS = WINDOWS || DiskErrors.MAC || births();
+
+    private static boolean births() {
+        for (String path : new String[] {System.getProperty("java.home"), "/", System.getProperty("java.io.tmpdir"), "/etc"}) {
+            try {
+                BasicFileAttributes found = Files.readAttributes(Paths.get(path), BasicFileAttributes.class);
+                if (!found.creationTime().equals(found.lastModifiedTime())) return true;
+            } catch (IOException | RuntimeException unknown) {
+                // The next one tells.
+            }
+        }
+        return false;
+    }
+
     private Disk() {}
 
     /** What the system knows about a file; the mode is that of Unix, of which Windows has the bit for writing alone. */
     public static final class Attributes {
         public final int kind, mode;
         public final long length;
-        public final FileTime modified, accessed, created;
+        public final FileTime modified, accessed;
+        /** Null where Java does not tell it. */
+        public final FileTime created;
 
         private Attributes(int kind, int mode, BasicFileAttributes from) {
             this.kind = kind;
@@ -52,7 +72,7 @@ public final class Disk {
             this.length = kind == DIRECTORY && WINDOWS ? 0 : from.size();
             modified = from.lastModifiedTime();
             accessed = from.lastAccessTime();
-            created = from.creationTime();
+            created = BIRTHS ? from.creationTime() : null;
         }
     }
 

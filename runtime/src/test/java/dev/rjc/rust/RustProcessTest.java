@@ -50,7 +50,7 @@ class RustProcessTest {
                 RustProcessTest.class.getResourceAsStream("rust-process.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 String[] fields = line.split("\t", -1);
-                if (fields[1].startsWith(System.getProperty("os.name").startsWith("Windows") ? "Unix" : "Windows")) {
+                if (elsewhere(fields[1].split(" ")[0])) {
                     seen.add(fields[0]);
                     cases++;
                     continue;
@@ -69,6 +69,18 @@ class RustProcessTest {
         assertEquals("", wrong.toString());
         assertEquals(FUNCTIONS, seen.size());
         assertEquals(163, cases);
+    }
+
+    /** Whether a case is of another system, by the first word of its label. */
+    private static boolean elsewhere(String system) {
+        String here = System.getProperty("os.name");
+        return switch (system) {
+            case "Windows" -> !here.startsWith("Windows");
+            case "Unix" -> here.startsWith("Windows");
+            case "Linux" -> !here.startsWith("Linux");
+            case "Mac" -> !here.startsWith("Mac");
+            default -> false;
+        };
     }
 
     private static <T> Place<T> cell(T value) {

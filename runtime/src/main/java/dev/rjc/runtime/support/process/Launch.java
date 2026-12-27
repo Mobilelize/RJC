@@ -111,6 +111,8 @@ public final class Launch {
             var code = CODE.matcher(String.valueOf(thrown.getMessage()));
             if (!code.find()) return Result.err(IoError.other(String.valueOf(thrown.getMessage())));
             int number = Integer.parseInt(code.group(1));
+            // For a file where a directory should be, Rust's way to start a program on macOS (posix_spawn) gives the code of a missing one.
+            if (number == 20 && System.getProperty("os.name", "").startsWith("Mac")) number = 2;
             // Java lets Windows search for the program, which then does not tell that its directory is missing.
             File parent = new File(found.unwrap()).getParentFile();
             return Result.err(IoError.fromRawOsError(PathParts.WINDOWS && number == 2 && parent != null && !parent.isDirectory() ? 3 : number));

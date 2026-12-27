@@ -89,7 +89,7 @@ class Table:
     def __init__(self, test, vectors, cases, description, rust_prelude="", java_helpers="", parts=4, system=""):
         self.test, self.vectors, self.cases = test, vectors, list(cases)
         self.description, self.rust_prelude, self.java_helpers, self.parts = description, rust_prelude, java_helpers, parts
-        # A case whose label starts with "Windows" or "Unix" is compared there alone, if this is set. The others give what Rust gives
+        # A case whose label starts with "Windows", "Unix", "Linux" or "Mac" is compared there alone, if this is set. The others give what Rust gives
         # on the system where the expected values were made, so that the tests of another system need values of its own.
         self.system = system
         seen = set()
@@ -103,7 +103,9 @@ class Table:
 
     def left_out(self, case):
         """Whether the case is of another system than this one, where its Rust may not even compile."""
-        return bool(self.system) and case.label.startswith("Unix" if platform.system() == "Windows" else "Windows")
+        here = {"Windows": ("Windows",), "Darwin": ("Unix", "Mac")}.get(platform.system(), ("Unix", "Linux"))
+        first = case.label.split(" ")[0]
+        return bool(self.system) and first in ("Windows", "Unix", "Linux", "Mac") and first not in here
 
     def rust_programs(self):
         """The program in parts, each its own crate; the joined output lists every case once."""
@@ -126,11 +128,24 @@ class Table:
     def test_class(self):
         name = self.test.stem
         arms = "".join(f'            case "{case.item}|{case.label}" -> guard(() -> {{ {case.java} }});\n' for case in self.cases)
-        skip = "" if not self.system else f"""                if (fields[1].startsWith(System.getProperty("os.name").startsWith("Windows") ? "Unix" : "Windows")) {{
+        skip = "" if not self.system else f"""                if (elsewhere(fields[1].split(" ")[0])) {{
                     seen.add(fields[0]);
                     cases++;
                     continue;
                 }}
+"""
+        elsewhere = "" if not self.system else """
+    /** Whether a case is of another system, by the first word of its label. */
+    private static boolean elsewhere(String system) {
+        String here = System.getProperty("os.name");
+        return switch (system) {
+            case "Windows" -> !here.startsWith("Windows");
+            case "Unix" -> here.startsWith("Windows");
+            case "Linux" -> !here.startsWith("Linux");
+            case "Mac" -> !here.startsWith("Mac");
+            default -> false;
+        };
+    }
 """
         # In a thread of its own, whose place is in the message when the time is over.
         limit = "" if not self.system else " @org.junit.jupiter.api.Timeout(value = 300, threadMode = org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD)"
@@ -179,7 +194,7 @@ class {name} {{
         assertEquals(FUNCTIONS, seen.size());
         assertEquals({len(self.cases)}, cases);
     }}
-{JAVA_HELPERS}{self.java_helpers}
+{elsewhere}{JAVA_HELPERS}{self.java_helpers}
     private static String run(String key) {{
         return switch (key) {{
 {arms}            default -> throw new AssertionError("no generated case for " + key);

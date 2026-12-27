@@ -21,6 +21,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import os
+import platform
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
@@ -4638,12 +4639,12 @@ _TOOLCHAINS = {}
 def cache_key(rustc, kind, flags, text):
     """The key of a rustc result: the toolchain's release and commit, the flags and the source.
 
-    The same source compiled by the same rustc with the same flags prints the same output (the
-    programs read no input, time or randomness), so a cached result is the result."""
+    The same source compiled by the same rustc with the same flags prints the same output on the same kind of
+    machine (the programs read no input, time or randomness), so a cached result is the result."""
     if rustc not in _TOOLCHAINS:
         _TOOLCHAINS[rustc] = "/".join(rust_toolchain.check(rustc))
     digest = hashlib.sha256()
-    for part in (_TOOLCHAINS[rustc], kind, " ".join(flags), text):
+    for part in (_TOOLCHAINS[rustc], platform.system(), platform.machine(), kind, " ".join(flags), text):
         digest.update(part.encode("utf-8"))
         digest.update(b"\0")
     return digest.hexdigest()

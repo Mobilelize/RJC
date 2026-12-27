@@ -27,6 +27,21 @@ public final class Shown {
         return shown.append('"').toString();
     }
 
+    /** A text that Rust keeps as a CString, which Unix wants for a program, its arguments and its directory: ASCII is escaped byte by byte (ByteStr, core/src/bstr/mod.rs). */
+    private static String kept(String text) {
+        if (PathParts.WINDOWS) return debug(text);
+        var shown = new StringBuilder("\"");
+        text.codePoints().forEach(point -> {
+            if (point > 0 && point < 0x80 && point != '\t' && point != '\n' && point != '\r' && (point < ' ' || point == 0x7f)) {
+                shown.append("\\x").append(Character.forDigit(point >> 4, 16)).append(Character.forDigit(point & 15, 16));
+                return;
+            }
+            var units = Char.escapeDebug(point);
+            for (Option<Integer> unit = units.next(); unit.isSome(); unit = units.next()) shown.appendCodePoint(unit.unwrap());
+        });
+        return shown.append('"').toString();
+    }
+
     /** The bytes of an output: a text if they are UTF-8, else numbers. */
     public static String debug(VecU8 bytes) {
         int length = (int) bytes.len();
@@ -37,7 +52,7 @@ public final class Shown {
     public static String command(String program, List<String> arguments, Variables variables, String directory) {
         var shown = new StringBuilder();
         if (!PathParts.WINDOWS) {
-            if (directory != null) shown.append("cd ").append(debug(directory)).append(" && ");
+            if (directory != null) shown.append("cd ").append(kept(directory)).append(" && ");
             if (variables.cleared()) shown.append("env -i ");
             boolean first = !variables.cleared();
             for (Map.Entry<String, String> change : variables.changes().entrySet()) {
@@ -49,8 +64,8 @@ public final class Shown {
                 if (change.getValue() != null) shown.append(change.getKey()).append('=').append(debug(change.getValue())).append(' ');
             }
         }
-        shown.append(debug(program));
-        for (String argument : arguments) shown.append(' ').append(debug(argument));
+        shown.append(kept(program));
+        for (String argument : arguments) shown.append(' ').append(kept(argument));
         return shown.toString();
     }
 }

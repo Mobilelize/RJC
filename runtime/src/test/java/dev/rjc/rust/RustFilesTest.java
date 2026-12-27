@@ -21,6 +21,7 @@ import dev.rjc.rust.std.fs.OpenOptions;
 import dev.rjc.rust.std.fs.Permissions;
 import dev.rjc.rust.std.io.BufReader;
 import dev.rjc.rust.std.io.BufWriter;
+import dev.rjc.rust.std.io.ErrorKind;
 import dev.rjc.rust.std.io.Io;
 import dev.rjc.rust.std.io.IoError;
 import dev.rjc.rust.std.io.SeekFrom;
@@ -55,7 +56,7 @@ class RustFilesTest {
                 RustFilesTest.class.getResourceAsStream("rust-files.tsv"), StandardCharsets.UTF_8))) {
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 String[] fields = line.split("\t", -1);
-                if (fields[1].startsWith(System.getProperty("os.name").startsWith("Windows") ? "Unix" : "Windows")) {
+                if (elsewhere(fields[1].split(" ")[0])) {
                     seen.add(fields[0]);
                     cases++;
                     continue;
@@ -74,6 +75,18 @@ class RustFilesTest {
         assertEquals("", wrong.toString());
         assertEquals(FUNCTIONS, seen.size());
         assertEquals(453, cases);
+    }
+
+    /** Whether a case is of another system, by the first word of its label. */
+    private static boolean elsewhere(String system) {
+        String here = System.getProperty("os.name");
+        return switch (system) {
+            case "Windows" -> !here.startsWith("Windows");
+            case "Unix" -> here.startsWith("Windows");
+            case "Linux" -> !here.startsWith("Linux");
+            case "Mac" -> !here.startsWith("Mac");
+            default -> false;
+        };
     }
 
     private static <T> Place<T> cell(T value) {
@@ -628,7 +641,7 @@ class RustFilesTest {
             case "std::fs::File::open|moves" -> guard(() -> { try (var p = new Where()) { p.file("a", "0123456789"); var f = File.open(p.at("a")).unwrap(); String out = ""; for (var s : new SeekFrom[] {SeekFrom.end(-3), SeekFrom.current(1), SeekFrom.current(-20), SeekFrom.start(50), SeekFrom.end(5), SeekFrom.start(-1)}) out += e(f.seek(s)) + " "; var v = new VecU8(); out += e(f.readToEnd(v)); f.seek(SeekFrom.start(4)).unwrap(); out += e(f.readToEnd(v)); close(f); return out + " " + v + " " + v.capacity(); } });
             case "std::fs::File::create|buffers" -> guard(() -> { try (var p = new Where()) { var w = new BufWriter<>(16, File.create(p.at("a")).unwrap()); for (int i = 0; i < 40; i++) w.writeAll(lent("line " + i + "\n")).unwrap(); close(w); var it = new BufReader<>(7, File.open(p.at("a")).unwrap()).lines(); int n = 0; long sum = 0; for (var l = it.next(); l.isSome(); l = it.next()) { n++; sum += l.unwrap().unwrap().len(); } return n + " " + sum + " " + Fs.readToString(p.at("a")).unwrap().len(); } });
             case "std::fs::File::set_len|grows and shrinks" -> guard(() -> { try (var p = new Where()) { var f = File.createNew(p.at("a")).unwrap(); f.writeAll(lent("hello")).unwrap(); var a = e(f.setLen(8)); var b = Fs.read(p.at("a")).unwrap(); f.setLen(2).unwrap(); var c = f.metadata().unwrap().len(); f.writeAll(lent("X")).unwrap(); var out = a + " " + b + " " + c + " " + Fs.read(p.at("a")).unwrap() + " " + e(f.syncData()) + " " + o(File.createNew(p.at("a"))); close(f); return out; } });
-            case "std::fs::File::set_times|both" -> guard(() -> { try (var p = new Where()) { var x = p.file("a", "x"); var f = new OpenOptions().write(true).open(x).unwrap(); var t = time(1_000_000_000, 123_456_000); var u = time(1_100_000_000, 0); f.setTimes(new FileTimes().setModified(t).setAccessed(u)).unwrap(); var m = Fs.metadata(x).unwrap(); var a = m.modified().unwrap().eq(t) && m.accessed().unwrap().eq(u); f.setModified(u).unwrap(); var out = a + " " + f.metadata().unwrap().modified().unwrap().eq(u); close(f); return out + " " + (m.created().unwrap().elapsed().unwrapOr(new Duration(0, 0)).cmp(new Duration(600, 0)) == dev.rjc.rust.core.cmp.Ordering.Less); } });
+            case "std::fs::File::set_times|both" -> guard(() -> { try (var p = new Where()) { var x = p.file("a", "x"); var f = new OpenOptions().write(true).open(x).unwrap(); var t = time(1_000_000_000, 123_456_000); var u = time(1_100_000_000, 0); f.setTimes(new FileTimes().setModified(t).setAccessed(u)).unwrap(); var m = Fs.metadata(x).unwrap(); var a = m.modified().unwrap().eq(t) && m.accessed().unwrap().eq(u); f.setModified(u).unwrap(); var out = a + " " + f.metadata().unwrap().modified().unwrap().eq(u); close(f); return out + " " + (m.created().isErr() ? m.created().unwrapErr().kind() == dev.rjc.rust.std.io.ErrorKind.Unsupported : m.created().unwrap().elapsed().unwrapOr(new Duration(0, 0)).cmp(new Duration(600, 0)) == dev.rjc.rust.core.cmp.Ordering.Less); } });
             case "std::fs::File::set_times|zero" -> guard(() -> { try (var p = new Where()) { var x = p.file("a", "x"); var f = new OpenOptions().write(true).open(x).unwrap(); var z = SystemTime.UNIX_EPOCH.checkedSub(new Duration(11_644_473_600L, 0)).unwrap(); var out = e(f.setModified(z)) + " " + e(f.setTimes(new FileTimes())); close(f); return out; } });
             case "std::fs::File::try_lock|among files" -> guard(() -> { try (var p = new Where()) { p.file("a", "x"); var all = new File[3]; for (int i = 0; i < 3; i++) all[i] = new OpenOptions().read(true).write(true).open(p.at("a")).unwrap(); File f = all[0], g = all[1], h = all[2]; var a = l(f.tryLock()); var b = l(g.tryLock()); var c = l(g.tryLockShared()); var d = e(f.unlock()); var x = e(f.unlock()); var i = l(g.tryLockShared()); var j = l(h.tryLockShared()); var k = l(f.tryLock()); close(g); var m = l(f.tryLock()); h.unlock().unwrap(); var n = l(f.tryLock()); close(f); var out = String.join(" ", a, b, c, d, x, i, j, k, m, n, l(h.tryLock())); close(h); return out; } });
             case "std::fs::File::lock|waits" -> guard(() -> { try (var p = new Where()) { p.file("a", "x"); var all = new File[3]; for (int i = 0; i < 3; i++) all[i] = new OpenOptions().read(true).write(true).open(p.at("a")).unwrap(); File f = all[0], g = all[1], h = all[2]; f.lock().unwrap(); boolean[] late = {false}; var t = new Thread(() -> { long at = System.nanoTime(); g.lockShared().unwrap(); late[0] = System.nanoTime() - at >= 20_000_000; }); t.start(); try { Thread.sleep(60); f.unlock().unwrap(); t.join(); } catch (InterruptedException stopped) { throw new IllegalStateException(stopped); } for (File one : all) close(one); return String.valueOf(late[0]); } });

@@ -4,25 +4,27 @@ std::net::ToSocketAddrs::to_socket_addrs	nothing	<InvalidInput None invalid sock
 std::net::ToSocketAddrs::to_socket_addrs	no port	<InvalidInput None invalid socket address>
 std::net::ToSocketAddrs::to_socket_addrs	aNULb:1	<InvalidInput None file name contained an unexpected NUL byte>
 std::net::ToSocketAddrs::to_socket_addrs	::1 and a port	[::1]:7 
-std::net::TcpStream::connect	an echo, the peer asked after the end	5 olleh true true
+std::net::TcpStream::connect	Windows an echo, the peer asked after the end	5 olleh true true
 std::net::TcpStream::connect	to 0.0.0.0:80	<AddrNotAvailable Some(10049) >
 std::net::TcpStream::connect_timeout	zero and late	InvalidInput cannot set a 0 duration timeout true
 std::net::UdpSocket::set_write_timeout	zero	<InvalidInput None cannot set a 0 duration timeout> <InvalidInput None cannot set a 0 duration timeout> None None
 std::net::UdpSocket::set_write_timeout	1500001 us	() () Some(1501) Some(1501)
-std::net::UdpSocket::set_write_timeout	the most	() () Some(4294967295) Some(4294967295)
-std::net::TcpStream::nodelay	both ways	false true false ()
-std::net::TcpStream::shutdown	of the other side ends a wait	0
-std::io::Read::read	nothing asked	0 ()
-std::net::UdpSocket::bind	127.0.0.1	<InvalidInput None invalid socket address>
-std::net::TcpListener::local_addr	127.0.0.1:0	127.0.0.1 true
-std::net::UdpSocket::local_addr	127.0.0.1:0	127.0.0.1 true
-std::net::TcpListener::incoming	three	123
-std::net::UdpSocket::connect	hears its peer alone	3 4
+std::net::UdpSocket::set_write_timeout	Windows the most	() () Some(4294967295) Some(4294967295)
+std::net::UdpSocket::set_write_timeout	none	() () None None
+std::net::TcpStream::shutdown	Write	() <Uncategorized Some(10058) >  0 ()
+std::net::TcpStream::try_clone	reads while it writes	374995128 3000000
+std::net::UdpSocket::bind	1.2.3.4:0	<AddrNotAvailable Some(10049) >
+std::net::UdpSocket::bind	192.0.2.1:8080	<AddrNotAvailable Some(10049) >
+std::net::TcpListener::try_clone	the same address	true
+std::net::UdpSocket::try_clone	the same address	true
+std::net::UdpSocket::recv_from	too small	<Uncategorized Some(10040) > <Uncategorized Some(10040) > [104, 101, 108] 2 [120, 121, 108]
+std::net::UdpSocket::send_to	too long	<Uncategorized Some(10040) >
 std::net::UdpSocket::send_to	to 0.0.0.0:9	<AddrNotAvailable Some(10049) >
 std::net::UdpSocket::connect	127.0.0.1:0 to 127.0.0.1:9	1 () ()
 std::net::UdpSocket::connect	127.0.0.1:0 to [::]:9	<Uncategorized Some(10047) > <Uncategorized Some(10047) > <NotConnected Some(10057) >
 std::net::UdpSocket::connect	[::1]:0 to [::1]:9	1 () ()
-std::net::UdpSocket::set_nonblocking	nothing there	<WouldBlock Some(10035) > <TimedOut Some(10060) >
+std::net::UdpSocket::join_multicast_v6	Windows in and out, a group of version 4 too	<AddrNotAvailable Some(10049) >()<InvalidInput Some(10022) >()<AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) ><InvalidInput Some(10022) ><InvalidInput Some(10022) ><AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) >
+std::net::UdpSocket::broadcast	Windows the options of [::1]:0	false true true 1 () <InvalidInput Some(10022) > () <InvalidInput Some(10022) > <InvalidInput Some(10022) > true false false 1
 std::net::ToSocketAddrs::to_socket_addrs	[::1]:80	[::1]:80 
 std::net::ToSocketAddrs::to_socket_addrs	1.2.3.4:65536	<InvalidInput None invalid port value>
 std::net::ToSocketAddrs::to_socket_addrs	:	<InvalidInput None invalid port value>
@@ -34,20 +36,22 @@ std::net::TcpStream::connect	to [::]:80	<AddrNotAvailable Some(10049) >
 std::net::TcpStream::peek	then read	2 4 2 6 6 [97, 98] [97, 98, 99, 100] [99, 100, 101, 102, 103, 104, 0, 0, 0] 0 0
 std::net::TcpStream::set_write_timeout	1 ns	() () Some(1) Some(1)
 std::net::TcpStream::set_write_timeout	a year	() () Some(4294967295) Some(4294967295)
-std::net::TcpStream::set_write_timeout	none	() () None None
-std::net::TcpStream::shutdown	Read	() 1 0  ()
-std::net::TcpStream::try_clone	keeps it open	[97, 98]
-std::net::TcpListener::bind	1.2.3.4:0	<AddrNotAvailable Some(10049) >
-std::net::TcpListener::bind	192.0.2.1:80	<AddrNotAvailable Some(10049) >
-std::net::TcpListener::local_addr	[::1]:0	::1 true
-std::net::UdpSocket::local_addr	[::1]:0	::1 true
-std::net::UdpSocket::send_to	and back	5 0 5 5 0 [104, 101, 108, 108, 111, 0, 0, 0] true
-std::net::UdpSocket::connect	nobody there	<ConnectionReset Some(10054) >
+std::net::TcpStream::set_write_timeout	Linux the most	only on Linux
+std::net::TcpStream::set_nonblocking	nothing there	<WouldBlock Some(10035) > <WouldBlock Some(10035) > 3 1
+std::net::TcpStream::shutdown	Both	() <Uncategorized Some(10058) > 0 0 ()
+std::net::TcpStream::connect	lines through buffers	5000 43890
+std::net::TcpListener::bind	127.0.0.1	<InvalidInput None invalid socket address>
+std::net::TcpListener::bind	twice	<AddrInUse Some(10048) >
+std::net::UdpSocket::bind	twice	<AddrInUse Some(10048) >
+std::net::TcpListener::set_nonblocking	nobody there	<WouldBlock Some(10035) > <WouldBlock Some(10035) > false
+std::net::UdpSocket::connect	to its peer	<NotConnected Some(10057) > <NotConnected Some(10057) > true 3 3 3 [0, 0, 0, 0]
+std::net::UdpSocket::send_to	Windows the longest	<Uncategorized Some(10040) > 65507
 std::net::UdpSocket::send_to	to nothing	<InvalidInput None invalid socket address>
 std::net::UdpSocket::connect	127.0.0.1:0 to [::1]:0	<Uncategorized Some(10047) > <Uncategorized Some(10047) > <NotConnected Some(10057) >
 std::net::UdpSocket::connect	[::1]:0 to 127.0.0.1:0	<Uncategorized Some(10014) > <Uncategorized Some(10014) > <NotConnected Some(10057) >
 std::net::UdpSocket::connect	[::1]:0 to 0.0.0.0:9	<Uncategorized Some(10014) > <Uncategorized Some(10014) > <NotConnected Some(10057) >
-std::net::UdpSocket::broadcast	the options of 127.0.0.1:0	false true true 1 () () () () <InvalidInput Some(10022) > true false false 7
+std::net::UdpSocket::multicast_loop_v6	of version 6	falsetrue()()truefalse
+std::net::UdpSocket::join_multicast_v4	in and out	<AddrNotAvailable Some(10049) >()<InvalidInput Some(10022) >()<AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) >
 std::net::ToSocketAddrs::to_socket_addrs	[fe80::1%3]:9	[fe80::1%3]:9 
 std::net::ToSocketAddrs::to_socket_addrs	1.2.3.4	<InvalidInput None invalid socket address>
 std::net::ToSocketAddrs::to_socket_addrs	1.2.3.4:+7	1.2.3.4:7 
@@ -59,20 +63,21 @@ std::net::TcpStream::connect	to 1.2.3.4	<InvalidInput None invalid socket addres
 std::net::TcpStream::set_read_timeout	is over	None <TimedOut Some(10060) > <TimedOut Some(10060) > true 1 Some(30) None
 std::net::UdpSocket::set_write_timeout	1 ns	() () Some(1) Some(1)
 std::net::UdpSocket::set_write_timeout	a year	() () Some(4294967295) Some(4294967295)
-std::net::UdpSocket::set_write_timeout	none	() () None None
-std::net::TcpStream::shutdown	Write	() <Uncategorized Some(10058) >  0 ()
-std::net::TcpStream::try_clone	reads while it writes	374995128 3000000
-std::net::UdpSocket::bind	1.2.3.4:0	<AddrNotAvailable Some(10049) >
-std::net::UdpSocket::bind	192.0.2.1:80	<AddrNotAvailable Some(10049) >
-std::net::TcpListener::try_clone	the same address	true
-std::net::UdpSocket::try_clone	the same address	true
-std::net::UdpSocket::recv_from	too small	<Uncategorized Some(10040) > <Uncategorized Some(10040) > [104, 101, 108] 2 [120, 121, 108]
-std::net::UdpSocket::send_to	too long	<Uncategorized Some(10040) > 65507
+std::net::UdpSocket::set_write_timeout	Linux the most	only on Linux
+std::net::TcpStream::nodelay	both ways	false true false ()
+std::net::TcpStream::shutdown	of the other side ends a wait	0
+std::io::Read::read	nothing asked	0 ()
+std::net::UdpSocket::bind	127.0.0.1	<InvalidInput None invalid socket address>
+std::net::TcpListener::local_addr	127.0.0.1:0	127.0.0.1 true
+std::net::UdpSocket::local_addr	127.0.0.1:0	127.0.0.1 true
+std::net::TcpListener::incoming	three	123
+std::net::UdpSocket::connect	hears its peer alone	3 4
+std::net::UdpSocket::send_to	Linux the longest	only on Linux
 std::net::UdpSocket::send_to	to [::1]:9	<Uncategorized Some(10047) >
 std::net::UdpSocket::connect	127.0.0.1:0 to [::1]:9	<Uncategorized Some(10047) > <Uncategorized Some(10047) > <NotConnected Some(10057) >
 std::net::UdpSocket::connect	[::1]:0 to 127.0.0.1:9	<Uncategorized Some(10014) > <Uncategorized Some(10014) > <NotConnected Some(10057) >
 std::net::UdpSocket::connect	[::1]:0 to [::]:9	<AddrNotAvailable Some(10049) > <AddrNotAvailable Some(10049) > <NotConnected Some(10057) >
-std::net::UdpSocket::broadcast	the options of [::1]:0	false true true 1 () <InvalidInput Some(10022) > () <InvalidInput Some(10022) > <InvalidInput Some(10022) > true false false 1
+std::net::UdpSocket::set_nonblocking	nothing there	<WouldBlock Some(10035) > <TimedOut Some(10060) >
 std::net::ToSocketAddrs::to_socket_addrs	[::ffff:1.2.3.4]:1	[::ffff:1.2.3.4]:1 
 std::net::ToSocketAddrs::to_socket_addrs	1.2.3.4:	<InvalidInput None invalid port value>
 std::net::ToSocketAddrs::to_socket_addrs	1.2.3.4:-7	<InvalidInput None invalid port value>
@@ -83,18 +88,19 @@ std::net::TcpStream::connect	to 127.0.0.1:0	<AddrNotAvailable Some(10049) >
 std::net::TcpStream::connect	to no such host.invalid:80	<Uncategorized Some(11001) >
 std::net::TcpStream::set_write_timeout	zero	<InvalidInput None cannot set a 0 duration timeout> <InvalidInput None cannot set a 0 duration timeout> None None
 std::net::TcpStream::set_write_timeout	1500001 us	() () Some(1501) Some(1501)
-std::net::TcpStream::set_write_timeout	the most	() () Some(4294967295) Some(4294967295)
-std::net::TcpStream::set_nonblocking	nothing there	<WouldBlock Some(10035) > <WouldBlock Some(10035) > 3 1
-std::net::TcpStream::shutdown	Both	() <Uncategorized Some(10058) > 0 0 ()
-std::net::TcpStream::connect	lines through buffers	5000 43890
-std::net::TcpListener::bind	127.0.0.1	<InvalidInput None invalid socket address>
-std::net::TcpListener::bind	twice	<AddrInUse Some(10048) >
-std::net::UdpSocket::bind	twice	<AddrInUse Some(10048) >
-std::net::TcpListener::set_nonblocking	nobody there	<WouldBlock Some(10035) > <WouldBlock Some(10035) > false
-std::net::UdpSocket::connect	to its peer	<NotConnected Some(10057) > <NotConnected Some(10057) > true 3 3 3 [0, 0, 0, 0]
+std::net::TcpStream::set_write_timeout	Windows the most	() () Some(4294967295) Some(4294967295)
+std::net::TcpStream::set_write_timeout	none	() () None None
+std::net::TcpStream::shutdown	Read	() 1 0  ()
+std::net::TcpStream::try_clone	keeps it open	[97, 98]
+std::net::TcpListener::bind	1.2.3.4:0	<AddrNotAvailable Some(10049) >
+std::net::TcpListener::bind	192.0.2.1:8080	<AddrNotAvailable Some(10049) >
+std::net::TcpListener::local_addr	[::1]:0	::1 true
+std::net::UdpSocket::local_addr	[::1]:0	::1 true
+std::net::UdpSocket::send_to	and back	5 0 5 5 0 [104, 101, 108, 108, 111, 0, 0, 0] true
+std::net::UdpSocket::connect	nobody there	<ConnectionReset Some(10054) >
 std::net::UdpSocket::send_to	to 127.0.0.1:0	1
 std::net::UdpSocket::send_to	127.0.0.1:0 to 127.0.0.1:0	1
 std::net::UdpSocket::connect	127.0.0.1:0 to 0.0.0.0:9	<AddrNotAvailable Some(10049) > <AddrNotAvailable Some(10049) > <NotConnected Some(10057) >
 std::net::UdpSocket::send_to	[::1]:0 to [::1]:0	1
-std::net::UdpSocket::join_multicast_v6	in and out	<AddrNotAvailable Some(10049) >()<InvalidInput Some(10022) >()<AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) ><InvalidInput Some(10022) ><InvalidInput Some(10022) ><AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) >
-std::net::UdpSocket::join_multicast_v4	in and out	<AddrNotAvailable Some(10049) >()<InvalidInput Some(10022) >()<AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) >
+std::net::UdpSocket::join_multicast_v6	in and out	<AddrNotAvailable Some(10049) >()<InvalidInput Some(10022) >()<AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) ><AddrNotAvailable Some(10049) >
+std::net::UdpSocket::broadcast	the options of 127.0.0.1:0	false true true 1 () () () () <InvalidInput Some(10022) > true false false 7

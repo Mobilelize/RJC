@@ -2,6 +2,7 @@
 package dev.rjc.rust.std.fs;
 
 import dev.rjc.rust.core.slice.Windows;
+import dev.rjc.rust.std.io.ErrorKind;
 import dev.rjc.rust.std.io.IoError;
 import dev.rjc.rust.std.time.SystemTime;
 import dev.rjc.rust.core.result.Result;
@@ -87,11 +88,11 @@ public final class Metadata {
 
     /**
      * {@code std::fs::Metadata::created}.
-     * <p>where the system keeps no time of creation Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows.
+     * <p>older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows.
      */
-    @Rust(value = "std::fs::Metadata::created", adapted = "where the system keeps no time of creation Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows")
+    @Rust(value = "std::fs::Metadata::created", adapted = "older versions of Java do not tell it on Linux, which is an error of the kind Unsupported; where only the disk keeps no such time Rust gives an error and Java the time of the last change; Java 11 and older cut the time of a file to microseconds on Windows")
     public Result<SystemTime, IoError> created() {
-        return Result.ok(SystemTime.of(found.created));
+        if (found.created == null) return Result.err(IoError.simple(dev.rjc.rust.std.io.ErrorKind.Unsupported, "creation time is not available on this platform currently")); return Result.ok(SystemTime.of(found.created));
     }
 
     /**

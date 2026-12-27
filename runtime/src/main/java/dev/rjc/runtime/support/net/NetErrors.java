@@ -16,10 +16,10 @@ import java.nio.channels.ClosedChannelException;
  * comes from the system or from Java, then by the class. Not a Rust item.
  */
 final class NetErrors {
-    static final boolean WINDOWS = PathParts.WINDOWS, MAC = System.getProperty("os.name", "").startsWith("Mac");
+    static final boolean WINDOWS = PathParts.WINDOWS, MAC = System.getProperty("os.name", "").startsWith("Mac"), LINUX = !WINDOWS && !MAC;
     static final int WOULD_BLOCK = code(10035, 11, 35), TIMED_OUT = code(10060, 11, 35), SHUT = code(10058, 32, 32), NOT_CONNECTED = code(10057, 107, 57),
             NO_DESTINATION = code(10057, 89, 39), INVALID = code(10022, 22, 22), NOT_AVAILABLE = code(10049, 99, 49), TOO_LONG = code(10040, 90, 40),
-            UNREACHABLE_PORT = code(10054, 111, 61), WRONG_OPTION = code(10042, 92, 42);
+            UNREACHABLE_PORT = code(10054, 111, 61), WRONG_OPTION = code(10042, 92, 22);
     private static final Object[] TEXTS = {"refused", code(10061, 111, 61), "reset", code(10054, 104, 54), "forcibly closed", code(10054, 104, 54), "aborted", code(10053, 103, 53),
             "already in use", code(10048, 98, 48), "Only one usage of each socket address", code(10048, 98, 48), "assign requested address", code(10049, 99, 49),
             "not valid in its context", code(10049, 99, 49), "Permission denied", code(10013, 13, 13), "forbidden by its access", code(10013, 13, 13),

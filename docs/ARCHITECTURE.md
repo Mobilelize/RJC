@@ -356,11 +356,21 @@ equivalent enough to support performance claims.
 - **Limits:** Rust's `TcpStream::peer_addr` fails on Linux and macOS when both ends have finished; Java keeps the address and RJC's class returns it. Java does not tell a child's end by a signal from a code of 128 and more. No Intel Mac and no Windows ARM64.
 - **Third run:** Linux ARM64 and x86-64: 911 tests, none failed, 1 skipped, 9 and 12 minutes. macOS got no machine again.
 - **Cases for every system:** 1,590 of the 2,494 cases of std::fs, path, process, env, time, net and io streams were marked Windows-only and passed over elsewhere. 151 are now; the others run
-  everywhere, against the answers of the Rust of that machine. std::process has 67 new cases for Unix, with sh and grep as children. The results on Windows are the same as before. Not compared on Linux
-  or macOS yet, where they may show errors in branches of the runtime that no test has reached.
+  everywhere, against the answers of the Rust of that machine. std::process has 67 new cases for Unix, with sh and grep as children. The results on Windows are the same as before. 
 - **Fourth run:** no result. A new case waited for ever on Linux, where a connection taken from a listener that does not wait does wait itself (`accept4` without `SOCK_NONBLOCK`; RJC's runtime does the
   same). The case has a time limit now. A program of expected values that fails or takes more than 2 minutes no longer costs the values of the others, and the tests that depend on the system end after
   5 minutes and say where they waited.
+- **Fifth run, the first with Linux's own answers:** 911 tests; 2 failed on ARM64, 4 on x86-64. All cases of std::fs, path, env and time agreed on Java 22. Corrected in the runtime for Linux:
+  - Older versions of Java give the time of the last change as the time of creation. `Metadata::created` is an error of the kind Unsupported there.
+  - Time limits of sockets are rounded up to 1 ms, and one that is too long is none, as the kernel does (a kernel with 250 ticks a second rounds to 4 ms; RJC does not).
+  - A socket bound to an address of version 6 refuses one of version 4 with Rust's codes, and an option of version 6 on a socket of version 4 gives 95.
+  - The Debug text of a command escapes `'` in the program, the arguments and the directory.
+- **Two failures were the workflow's:** the x86-64 machine loaded the values of the ARM64 one, because the name of one cache was the start of the other's. The names differ now, and the key of each
+  value holds the system and the processor.
+- **macOS, the same run:** 911 tests, 2 failed, 15 minutes with the values; std::fs, path, env and time agreed there too. Corrected for macOS: its codes for addresses and options of the wrong version, a datagram to
+  port 0, a second shutdown of the same direction, and a file in the place of a directory when a program starts. Left as they are: Java sends datagrams of 65,507 bytes where Rust stops at 9,216; the
+  longest time limit, with which Rust 1.94.1 panics when it is read back.
+- **Limits of sockets on Unix:** Rust sets the options of version 4 also for a socket of version 6, and joins groups of version 4 with it; Java refuses both, and so does RJC's class.
 
 ### D-2026-12-26-10 — One runtime JAR for all native JARs of a program; optional JARs
 

@@ -50,8 +50,8 @@ jobs:
         id: values
         with:
           path: build/rjc-rustc-cache
-          key: rust-values-${{ matrix.runner }}-${{ hashFiles('definitions/toolchain.json', 'tools/**/*.py') }}
-          restore-keys: rust-values-${{ matrix.runner }}-
+          key: rust-values/${{ matrix.runner }}/${{ hashFiles('definitions/toolchain.json', 'tools/**/*.py') }}
+          restore-keys: rust-values/${{ matrix.runner }}/
       - name: Compute the expected values with Rust on this machine
         # The files in the repository were made on Windows x86-64. Rust answers differently elsewhere: errors of the system, sizes of hash tables.
         shell: bash
@@ -79,7 +79,10 @@ jobs:
       - name: Say what failed
         if: always()
         shell: bash
-        run: python3 tools/ci_failures.py build/gate.log build/values.log
+        run: |
+          python3 tools/ci_failures.py build/gate.log build/values.log
+          # Whether keeping the built libraries from run to run would be worth it.
+          echo "::notice title=Built libraries::$(du -sh compiler/build/rjc-library-cache | cut -f1)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

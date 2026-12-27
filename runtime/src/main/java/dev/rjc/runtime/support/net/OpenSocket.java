@@ -236,11 +236,17 @@ public final class OpenSocket {
         return NetAddress.java(address);
     }
 
+    /** Whether the socket has an address of version 6 that is not the one for all, which makes it one of version 6 alone on Linux (inet6_bind). */
+    private boolean sixAlone() throws IOException {
+        return six && !((InetSocketAddress) ((NetworkChannel) channel).getLocalAddress()).getAddress().isAnyLocalAddress();
+    }
+
     /** The address for a datagram, refused as the system refuses one of the other version. */
     private InetSocketAddress destination(SocketAddr address) throws IOException {
-        if (address.isIpv6() && !six) throw new Refused(NetErrors.code(10047, 97, 47));
+        if (!NetErrors.WINDOWS && address.isIpv4() && sixAlone()) throw new Refused(NetErrors.code(0, 101, 22));
+        if (address.isIpv6() && !six) throw new Refused(NetErrors.code(10047, 97, 65));
         if (NetErrors.WINDOWS && address.isIpv4() && six) throw new Refused(10014);
-        if (NetErrors.WINDOWS && address.ip().isUnspecified() || !NetErrors.WINDOWS && address.port() == 0) throw new Refused(NetErrors.code(10049, 22, 49));
+        if (NetErrors.WINDOWS && address.ip().isUnspecified() || address.port() == 0 && (NetErrors.LINUX || NetErrors.MAC && address.isIpv6())) throw new Refused(NetErrors.code(10049, 22, 49));
         return NetAddress.java(address);
     }
 
@@ -407,6 +413,8 @@ public final class OpenSocket {
     public Result<Tuple0, IoError> shutdown(boolean input, boolean output) {
         return use(() -> {
             SocketChannel stream = (SocketChannel) channel;
+            // macOS alone tells that nothing was open any more.
+            if (NetErrors.MAC && (!input || inputShut) && (!output || outputShut)) throw new Refused(NetErrors.NOT_CONNECTED);
             if (input) {
                 inputShut = true;
                 stream.shutdownInput();
@@ -456,7 +464,7 @@ public final class OpenSocket {
             if (target != null && connected != null && !target.equals(connected)) {
                 throw new Refused(ErrorKind.Unsupported, "Java sends from a connected UdpSocket to its peer alone");
             }
-            // Windows sends such a datagram, which nobody can get; Java refuses to.
+            // Windows and macOS send such a datagram, which nobody can get; Java refuses to.
             if (target != null && target.getPort() == 0) return (long) from.length;
             ByteBuffer bytes = ByteBuffer.wrap(from.data, from.offset, from.length);
             Duration timeout = writeTimeout;
@@ -473,8 +481,10 @@ public final class OpenSocket {
     public Result<Tuple0, IoError> connect(SocketAddr address) {
         return use(() -> {
             DatagramChannel socket = (DatagramChannel) channel;
+            if (NetErrors.LINUX && address.isIpv4() && sixAlone()) throw new Refused(97);
+            if (NetErrors.MAC && address.isIpv6() && !six) throw new Refused(22);
             InetSocketAddress target = destination(address);
-            if (target.getPort() == 0) throw new Refused(ErrorKind.Unsupported, "Java connects a UdpSocket to no port 0");
+            if (target.getPort() == 0) throw NetErrors.MAC ? new Refused(NetErrors.NOT_AVAILABLE) : new Refused(ErrorKind.Unsupported, "Java connects a UdpSocket to no port 0");
             if (socket.isConnected()) socket.disconnect();
             socket.connect(target);
             return Tuple0.UNIT;
@@ -493,7 +503,7 @@ public final class OpenSocket {
     /** {@code join_multicast_v6} and {@code leave_multicast_v6}; the interface 0 is the choice of the system. */
     public Result<Tuple0, IoError> group(Ipv6Addr group, int from, boolean join) {
         return use(() -> {
-            if (!six) throw new Refused(NetErrors.code(10049, 92, 42));
+            if (!six) throw new Refused(NetErrors.code(10049, 92, 22));
             InetAddress all = NetAddress.ip(group);
             return group(all, !all.isMulticastAddress() ? null : from == 0 ? route(all) : NetworkInterface.getByIndex(from), join);
         });
@@ -552,6 +562,11 @@ public final class OpenSocket {
                 if (NetErrors.WINDOWS) {
                     long secs = given.asSecs(), millis = secs < 0 || secs > 4_294_967 ? 0xFFFF_FFFFL : Math.min(secs * 1000 + (given.subsecNanos() + 999_999) / 1_000_000, 0xFFFF_FFFFL);
                     rounded = new Duration(millis / 1000, (int) (millis % 1000) * 1_000_000);
+                } else if (NetErrors.LINUX) {
+                    // Linux counts in ticks and rounds up; a tick is taken as 1 ms, as it is in newer distributions. More than it can count is none.
+                    long secs = given.asSecs(), millis = Math.max(1, (given.subsecNanos() / 1000 + 999) / 1000);
+                    if (secs > 0 && given.subsecNanos() < 1000) millis = 0;
+                    if (secs >= 0 && secs < Long.MAX_VALUE / 1000 - 1) rounded = new Duration(secs + millis / 1000, (int) (millis % 1000) * 1_000_000);
                 } else {
                     int micros = given.subsecNanos() / 1000;
                     rounded = new Duration(given.asSecs(), (given.asSecs() == 0 && micros == 0 ? 1 : micros) * 1000);
@@ -592,7 +607,7 @@ public final class OpenSocket {
     }
 
     public <T> Result<T, IoError> get(boolean ofSix, SocketOption<T> option) {
-        return ofSix == six || NetErrors.WINDOWS ? get(option) : Result.err(IoError.fromRawOsError(NetErrors.WRONG_OPTION));
+        return ofSix == six || NetErrors.WINDOWS ? get(option) : Result.err(IoError.fromRawOsError(NetErrors.LINUX && ofSix ? 95 : NetErrors.WRONG_OPTION));
     }
 
     /** IP_TTL, which Java's sockets do not have. */
