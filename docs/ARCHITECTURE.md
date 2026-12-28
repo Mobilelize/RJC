@@ -343,7 +343,8 @@ equivalent enough to support performance claims.
 - **Commands:** `rjc build --target all`, `--install-targets`, `rjc install-rust --target all`. The download is about 27 MB for a system, 120 MB on disk, once for a release of Rust, in `~/.rjc/rust`.
 - **Gradle:** `rjcBuild` is for this computer, for running and testing; `rjcBuildTargets` is for the project's JAR and builds for all systems unless `targets` says otherwise.
 - **Measured** (mod of D-2026-12-27-10, Windows x86-64, one run each): `rjc build` 3.3 s for the host, 6.5 s for all six; native JAR 2.6 and 4.1 MB before the ARM Windows library was stripped.
-- **Shown so far:** all libraries link, and their headers name the right system and processor. The Windows x86-64 one runs. The others run in the workflow `every-system.yml`, whose first run is still to come.
+- **Shown** (`every-system.yml`, 7f5defb): the JAR that Windows built runs on Windows, Linux and macOS, x86-64 and ARM64 each, on Java 8 (21 on ARM Windows) and 25, and on CentOS 7 (glibc 2.17). It uses files, threads, sockets, mathematics and panics.
+- **Corrected after that run:** the first list for macOS was read from the source of the crate `libc`, which has declarations of other systems in the same files; 162 names were not on a Mac. No library used them, but one that did would have linked and then failed to load. The list is now what the crate declares when it is compiled for macOS; `SystemPartsTest` asks a Mac for each name.
 - **Limits:** a crate that compiles C code or needs a framework of Apple needs that system, or a linker named by `RJC_LINKER_<TARGET>`. Another Gradle project of the same build is used through its JAR, so running a program of several projects builds the others for all systems, once.
 
 ### D-2026-12-27-10 — First use in a mod

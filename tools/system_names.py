@@ -8,8 +8,9 @@ A linker needs the names in a system's libraries, and for Linux their versions, 
   asks for. Nothing comes from an SDK of Apple, whose license keeps it on Apple's computers.
 
 Run by hand when a pin changes:  python tools/system_names.py --glibc <folder> --libc <crate folder> --need <folder>
---glibc holds <arch>-<library>.abilist of sysdeps/unix/sysv/linux/<x86_64/64|aarch64> at the tag GLIBC; --libc is the crate at version
-LIBC, that of the pinned std; --need holds <triple>.need, the names that std's rlibs leave undefined (llvm-nm).
+--glibc holds <arch>-<library>.abilist of sysdeps/unix/sysv/linux/<x86_64/64|aarch64> at the tag GLIBC; --libc holds <triple>.rs, what the crate at
+version LIBC, that of the pinned std, declares on that system (RUSTC_BOOTSTRAP=1 rustc --edition=2021 --crate-type=lib --crate-name=libc
+--target <triple> -Zunpretty=expanded src/lib.rs: the source itself has the declarations of all systems); --need holds <triple>.need, the names that std's rlibs leave undefined (llvm-nm).
 """
 import argparse
 import re
@@ -52,23 +53,25 @@ def linux(folder):
 
 
 def mac(crate, need):
-    apple = crate / "src/unix/bsd/apple"
-    declared = set()
-    for file in [crate / "src/unix/mod.rs", crate / "src/unix/bsd/mod.rs", apple / "mod.rs", *sorted((apple / "b64").rglob("*.rs"))]:
-        text = file.read_text(encoding="utf-8")
-        declared |= set(re.findall(r"^\s*pub fn (\w+)\(", text, re.M)) | set(re.findall(r'link_name = "([^"]+)"', text))
-    declared |= set(IMPLICIT) | set(MATHS) | {name + "f" for name in MATHS}
     on = {}
     for arch in ARCHES:
-        names = {"_" + name for name in declared if "$" not in name or arch == "x86_64" and re.fullmatch(r"\w+\$INODE64", name)}
+        text = (crate / f"{arch}-apple-darwin.rs").read_text(encoding="utf-8")
+        names = set()
+        for block in re.findall(r'^( *)extern "C" \{\n(.*?)^\1\}', text, re.M | re.S):
+            # A name for the linker stands before the declaration that has it.
+            for named, name in re.findall(r'(?:#\[link_name\s*=\s*"([^"]+)"\]\s*(?:#\[[^\]]*\]\s*)*)?pub (?:safe )?fn (\w+)\s*\(', block[1]):
+                names.add("_" + (named or name))
+        assert len(names) > 500, "the crate is written in another way"
+        names |= {"_" + name for name in [*IMPLICIT, *MATHS, *(name + "f" for name in MATHS)]}
         names |= {name for name in (need / f"{arch}-apple-darwin.need").read_text().split() if "llvm" not in name}
-        for name in names - MISSING:
+        for name in names - ELSEWHERE:
             on.setdefault(name, set()).add(arch)
     return "".join(f"{name}\t{'both' if len(on[name]) == 2 else next(iter(on[name]))}\n" for name in sorted(on))
 
 
-# Declared by the crate, and not in libSystem: found by the test of the names on a Mac (SystemPartsTest).
-MISSING = set()
+# In libiconv and libresolv, in no library, or newer than the macOS that Rust's std supports. SystemPartsTest finds such names on a Mac.
+ELSEWHERE = {"_iconv", "_iconv_close", "_iconv_open", "_res_9_init", "_lgamma_rf", "_os_sync_wait_on_address",
+             "_os_sync_wait_on_address_with_deadline", "_os_sync_wait_on_address_with_timeout", "_os_sync_wake_by_address_all", "_os_sync_wake_by_address_any"}
 
 if __name__ == "__main__":
     options = argparse.ArgumentParser()

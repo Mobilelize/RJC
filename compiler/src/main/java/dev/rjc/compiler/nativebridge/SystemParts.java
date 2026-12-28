@@ -24,8 +24,8 @@ import java.util.TreeMap;
  * <p>A name that is not in the lists is an error of the build, not of the program that loads the library.
  */
 final class SystemParts {
-    /** Changes when the files that are made here do. */
-    private static final int EDITION = 1;
+    /** Changes when the files that are made here do; they are made again then, without another download. */
+    private static final int EDITION = 2;
     /** Set for a JAR for all systems: then a library for Linux is not linked to the newer glibc of the computer that builds. */
     static final String EVERYWHERE = "rjc.everywhere";
     private static final Map<String, String> SONAMES = Map.of("libc", "libc.so.6", "libpthread", "libpthread.so.0", "libm", "libm.so.6",
@@ -49,7 +49,7 @@ final class SystemParts {
     static TargetParts of(NativeTarget target, String release, String sysroot, String host) {
         String triple = triple(target);
         Path parts = folder(triple, release);
-        if (!Files.isRegularFile(parts.resolve(DONE))) {
+        if (!done(parts, triple, release)) {
             throw new IllegalArgumentException("Rust's parts for " + triple + " are not on this computer. Download them with  rjc install-rust --target " + target.triple());
         }
         if (triple.contains("-windows-")) {
@@ -76,7 +76,17 @@ final class SystemParts {
     private static final String DONE = "parts.txt";
 
     private static Path folder(String triple, String release) {
-        return RustInstall.home().toAbsolutePath().normalize().resolve("rust").resolve("parts-" + release + "-" + triple + "-" + EDITION);
+        return RustInstall.home().toAbsolutePath().normalize().resolve("rust").resolve("parts-" + release + "-" + triple);
+    }
+
+    private static String made(String triple, String release) { return release + " " + triple + " " + EDITION + "\n"; }
+
+    private static boolean done(Path folder, String triple, String release) {
+        try {
+            return Files.readString(folder.resolve(DONE)).equals(made(triple, release));
+        } catch (IOException missing) {
+            return false;
+        }
     }
 
     /** Rust asks xcrun for Apple's SDK where a linker may need it; here the names are in its place. */
@@ -93,18 +103,25 @@ final class SystemParts {
             if (!usedFor(target, host)) continue;
             String triple = triple(target);
             Path folder = folder(triple, release);
-            if (Files.isRegularFile(folder.resolve(DONE))) continue;
+            if (done(folder, triple, release)) continue;
+            // The folder appears only when its download is whole.
+            boolean downloaded = Files.isDirectory(folder);
             String address = RustInstall.address();
             var archives = new ArrayList<RustInstall.Archive>();
-            for (String component : triple.contains("-windows-") ? List.of("rust-std", "rust-mingw") : List.of("rust-std")) archives.add(archive(component, triple, release, address));
+            if (!downloaded) for (String component : triple.contains("-windows-") ? List.of("rust-std", "rust-mingw") : List.of("rust-std")) archives.add(archive(component, triple, release, address));
             Path linker = TargetParts.linker(sysroot, host);
             missing.add(new RustInstall(release, triple, archives, RustInstall.home(), address) {
                 @Override Path folder() { return folder; }
-                @Override boolean installed() { return Files.isRegularFile(folder.resolve(DONE)); }
+                @Override boolean installed() { return done(folder, triple, release); }
+                @Override String offer() { return downloaded ? null : super.offer(); }
+                @Override void install(PrintStream out) throws IOException {
+                    if (downloaded) finish(folder);
+                    else super.install(out);
+                }
                 @Override void finish(Path staged) throws IOException {
                     if (triple.contains("-linux-")) linux(staged, triple, rustc, linker);
                     if (triple.contains("-apple-")) mac(staged, triple);
-                    Files.writeString(staged.resolve(DONE), release + " " + triple + "\n");
+                    Files.writeString(staged.resolve(DONE), made(triple, release));
                 }
             });
         }
@@ -218,7 +235,7 @@ final class SystemParts {
 
     static void install(List<RustInstall> missing, PrintStream out) throws IOException {
         for (RustInstall one : missing) {
-            out.println("RJC downloads " + one.offer());
+            if (one.offer() != null) out.println("RJC downloads " + one.offer());
             one.install(out);
         }
     }

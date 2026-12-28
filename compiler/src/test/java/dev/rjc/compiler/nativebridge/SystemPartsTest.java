@@ -1,6 +1,5 @@
 package dev.rjc.compiler.nativebridge;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -117,6 +116,6 @@ class SystemPartsTest {
         var system = java.lang.foreign.Linker.nativeLinker().defaultLookup();
         // Part of the program's own start, and not found by name.
         var unnamed = List.of("__tlv_bootstrap");
-        assertArrayEquals(new String[0], SystemParts.macNames(processor).stream().filter(name -> !unnamed.contains(name) && system.find(name.substring(1)).isEmpty()).toArray());
+        assertEquals(List.of(), SystemParts.macNames(processor).stream().filter(name -> !unnamed.contains(name) && system.find(name.substring(1)).isEmpty()).toList());
     }
 }
