@@ -73,7 +73,7 @@ final class RustCrate {
         return new Copy(root, folder, original);
     }
 
-    static List<String> command(RustFile file, Copy copy, WindowsParts target, Path library, RustCrates.Built crates) {
+    static List<String> command(RustFile file, Copy copy, TargetParts target, Path library, RustCrates.Built crates) {
         var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=rlib", "--crate-name=" + name(file.className), "-O", "--target", target.triple(),
                 "-o", library.toString(), copy.root().toString(), "-A", "warnings", "-C", "panic=unwind", "-C", "overflow-checks=on"));
         // The first for messages: they are to name the user's file, not its copy.
@@ -84,7 +84,7 @@ final class RustCrate {
     }
 
     /** The arguments for {@link #read} of a file with crates: these are built for one target. */
-    static List<String> reading(WindowsParts target, RustCrates.Built crates) {
+    static List<String> reading(TargetParts target, RustCrates.Built crates) {
         if (crates.externs().isEmpty()) return List.of();
         var arguments = new ArrayList<>(List.of("--target", target.triple()));
         arguments.addAll(target.arguments());

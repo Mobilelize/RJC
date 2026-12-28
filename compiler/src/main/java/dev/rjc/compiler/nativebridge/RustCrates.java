@@ -116,12 +116,12 @@ final class RustCrates {
      * Builds the crates of a file, or finds what an earlier build made of the same. cpu is empty or a processor level for rustc. host is
      * the target of rustc itself.
      */
-    static Built of(Path source, String rustc, String rustcVersion, WindowsParts building, String cpu) throws IOException, InterruptedException {
+    static Built of(Path source, String rustc, String rustcVersion, TargetParts building, String cpu) throws IOException, InterruptedException {
         String named = named(source, Files.readString(source));
         if (named.isEmpty()) return Built.NONE;
         // Build scripts and macros run on this computer. Without Microsoft's linker they need the same arguments as the program, and cargo
         // gives both the same only when no target is named. Then the higher level would be theirs too, which this processor may not have.
-        boolean oneForBoth = building.used() && building.triple().equals(RustToolchain.host(rustcVersion));
+        boolean oneForBoth = building.minGW() && building.triple().equals(RustToolchain.host(rustcVersion));
         if (oneForBoth) cpu = "";
         Path home = Files.createDirectories(RustInstall.home().resolve("crates").toAbsolutePath().normalize());
         String manifest = "[package]\nname = \"" + ROOT + "\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[lib]\npath = \"lib.rs\"\n\n[workspace]\n\n" + named;
@@ -301,6 +301,7 @@ final class RustCrates {
             environment.put("CARGO_TERM_COLOR", "never");
             environment.remove("RUSTFLAGS");
             environment.put("CARGO_ENCODED_RUSTFLAGS", String.join("\u001f", flags));
+            SystemParts.environment(environment, flags);
             var process = builder.start();
             process.getOutputStream().close();
             String printed = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

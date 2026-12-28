@@ -1,0 +1,94 @@
+name: One JAR for every system
+
+# One computer builds the libraries of all systems, as "rjc build --target all" and the Gradle plugin do; each system then runs them.
+on:
+  workflow_dispatch:
+  push:
+    branches: [guarantees, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: every-system-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, ubuntu-24.04]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 22
+          cache: gradle
+      - name: Build
+        run: |
+          version=$(python -c "import json; print(json.load(open('definitions/toolchain.json'))['rust']['verified']['release'])")
+          rustup toolchain install "$version" --profile minimal
+          bash ./gradlew :compiler:installRjc --no-daemon -q
+          mkdir -p build/every
+          bash build/rjc-cli/bin/rjc build --target all --install-targets --rustc "$(rustup which --toolchain "$version" rustc)" \
+            --java-release 8 --out build/every/native.jar examples/every-system/native
+          javac --release 8 -cp build/every/native.jar -d build/every examples/every-system/java/EverySystem.java
+      - uses: actions/upload-artifact@v4
+        with:
+          name: every-${{ matrix.runner }}
+          path: build/every
+
+  run:
+    name: Run ${{ matrix.from }} on ${{ matrix.runner }}
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        from: [windows-2025, ubuntu-24.04]
+        runner: [windows-2025, windows-11-arm, ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+        # The usual linkers of these two are tested by the gate; an ARM Windows runs what Windows built.
+        exclude:
+          - { from: ubuntu-24.04, runner: macos-15-intel }
+          - { from: ubuntu-24.04, runner: windows-11-arm }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          # Java 8 calls through JNI, 25 through the foreign-function API. Zulu has no Java 8 for Windows on ARM.
+          java-version: |
+            ${{ matrix.runner == 'windows-11-arm' && '21' || '8' }}
+            25
+      - uses: actions/download-artifact@v4
+        with:
+          name: every-${{ matrix.from }}
+          path: every
+      - name: Run
+        run: |
+          cd every
+          separator=$([ "$RUNNER_OS" = Windows ] && echo ';' || echo ':')
+          count=0
+          for home in $(env | grep -E '^JAVA_HOME_(8|21|25)_' | cut -d= -f2- | tr '\\' '/'); do
+            "$home/bin/java" -cp "native.jar${separator}." EverySystem
+            count=$((count + 1))
+          done
+          [ "$count" -ge 2 ]
+      - name: Run on a Linux of 2014
+        # Its glibc is 2.17, the oldest that Rust's own std supports.
+        if: ${{ matrix.runner == 'ubuntu-24.04' }}
+        run: |
+          home=$(env | grep -E '^JAVA_HOME_8_' | cut -d= -f2-)
+          docker run --rm -v "$home:/java:ro" -v "$PWD/every:/every:ro" -w /every centos:7 /java/bin/java -cp native.jar:. EverySystem

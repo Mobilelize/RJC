@@ -43,6 +43,7 @@ public final class RjcPlugin implements Plugin<Project> {
         var java = project.getExtensions().getByType(JavaPluginExtension.class);
         var settings = project.getExtensions().create("rjc", RjcExtension.class);
         settings.getSourceFolder().convention(layout.getProjectDirectory().dir("src/main/rjc"));
+        settings.getTargets().convention(List.of("all"));
         settings.getInstallRust().convention(false);
         settings.getInstallJava().convention(false);
         var found = new CompilerJava(project, java);
@@ -75,15 +76,15 @@ public final class RjcPlugin implements Plugin<Project> {
         });
         project.getConfigurations().named(JavaPlugin.IMPLEMENTATION_CONFIGURATION_NAME, made -> made.extendsFrom(declared));
 
-        var build = project.getTasks().register("rjcBuild", RjcBuild.class, task -> {
+        // Two projects of one program need two names: the generated class has that of the JAR.
+        String name = (project.getGroup() + "_" + project.getPath()).replaceAll("[^A-Za-z0-9]+", "_") + ".jar";
+        project.getTasks().withType(RjcBuild.class).configureEach(task -> {
             task.setGroup("build");
-            task.setDescription("Compiles src/main/rjc to native code.");
             task.getSourceFolder().set(settings.getSourceFolder());
             task.getSources().from(settings.getSourceFolder().map(folder -> project.fileTree(folder)));
             task.getCompiler().from(compiler);
             task.getLibraries().from(libraries);
             task.getJavaRelease().set(settings.getJavaRelease());
-            task.getTargets().set(settings.getTargets());
             task.getHost().set(System.getProperty("os.name").split(" ")[0] + " " + System.getProperty("os.arch"));
             task.getConfig().set(settings.getConfig());
             task.getInstallRust().set(settings.getInstallRust());
@@ -91,10 +92,22 @@ public final class RjcPlugin implements Plugin<Project> {
             task.getRustVersion().set(project.getProviders().of(RustVersion.class, source -> source.getParameters().getRustc().set(settings.getRustc())));
             task.getJava().set(project.provider(found::command));
             task.getInstallJava().set(settings.getInstallJava());
-            task.getClasses().set(layout.getBuildDirectory().dir("rjc/classes"));
-            // Two projects of one program need two names: the generated class has that of the JAR.
-            task.getJar().set(layout.getBuildDirectory().file("rjc/" + (project.getGroup() + "_" + project.getPath()).replaceAll("[^A-Za-z0-9]+", "_") + ".jar"));
+            task.getOffline().set(project.getGradle().getStartParameter().isOffline());
         });
+        var build = project.getTasks().register("rjcBuild", RjcBuild.class, task -> {
+            task.setDescription("Compiles src/main/rjc to native code for this computer, to run and test the project.");
+            task.getTargets().set(List.of("host"));
+            task.getClasses().set(layout.getBuildDirectory().dir("rjc/classes"));
+            task.getJar().set(layout.getBuildDirectory().file("rjc/" + name));
+        });
+        var release = project.getTasks().register("rjcBuildTargets", RjcBuild.class, task -> {
+            task.setDescription("Compiles src/main/rjc to native code for all systems that the project's JAR is for.");
+            task.getTargets().set(settings.getTargets());
+            task.getClasses().set(layout.getBuildDirectory().dir("rjc/targets/classes"));
+            task.getJar().set(layout.getBuildDirectory().file("rjc/targets/" + name));
+        });
+        // Nothing twice for a JAR that is for this computer only.
+        var packed = settings.getTargets().flatMap(targets -> (targets.equals(List.of("host")) ? build : release).flatMap(RjcBuild::getClasses));
         var jar = project.files(build.flatMap(RjcBuild::getJar)).builtBy(build);
         var unpacked = build.flatMap(RjcBuild::getClasses);
 
@@ -123,6 +136,8 @@ public final class RjcPlugin implements Plugin<Project> {
         java.getSourceSets().matching(set -> set != written).configureEach(set -> {
             set.setCompileClasspath(set.getCompileClasspath().plus(ideaReads ? written.getOutput() : jar));
             set.setRuntimeClasspath(set.getRuntimeClasspath().plus(jar));
+            // Native objects and slices are types of the runtime. The native JAR has it inside, the output of the source set has not.
+            if (ideaReads) project.getDependencies().addProvider(set.getCompileOnlyConfigurationName(), project.provider(() -> "dev.rjc:runtime:" + version()));
         });
         if (ideaReads) {
             var start = project.getGradle().getStartParameter();
@@ -132,10 +147,9 @@ public final class RjcPlugin implements Plugin<Project> {
         }
         project.getPluginManager().withPlugin("eclipse", applied -> project.getExtensions().getByType(EclipseModel.class).synchronizationTasks(sources));
         project.getTasks().named(JavaPlugin.JAR_TASK_NAME, Jar.class, task -> {
-            task.dependsOn(build);
-            task.from(unpacked, files -> files.exclude("META-INF/MANIFEST.MF"));
+            task.from(packed, files -> files.exclude("META-INF/MANIFEST.MF"));
             // The runtime finds the library and its digest through the manifest.
-            var manifest = unpacked.map(folder -> folder.file("META-INF/MANIFEST.MF").getAsFile());
+            var manifest = packed.map(folder -> folder.file("META-INF/MANIFEST.MF").getAsFile());
             task.doFirst("RJC manifest", new MergeManifest(manifest));
             task.getInputs().files(manifest).withPropertyName("rjcManifest").withPathSensitivity(org.gradle.api.tasks.PathSensitivity.NONE).optional();
         });

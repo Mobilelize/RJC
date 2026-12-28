@@ -266,7 +266,7 @@ public final class NativeJarPackager {
                         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
                         String version = asked(made, "rustc-version", compiler, "-Vv");
                         RustToolchain.require(version);
-                        var building = WindowsParts.of(targets.getFirst(), asked(made, "sysroot", compiler, "--print", "sysroot").strip(), RustToolchain.host(version));
+                        var building = TargetParts.of(targets.getFirst(), asked(made, "sysroot", compiler, "--print", "sysroot").strip(), version);
                         crateArguments = RustCrate.reading(building, RustCrates.of(file.path, compiler, version, building, ""));
                     }
                     var read = RustCrate.read(compiler, input, made, crateArguments);
@@ -340,8 +340,8 @@ public final class NativeJarPackager {
         var licensed = new java.util.LinkedHashSet<RustCrates.Built>();
         for (NativeTarget target : targets) {
             Path targetDir = Files.createDirectory(work.resolve(target.triple()));
-            var building = WindowsParts.of(target, asked(targetDir, "sysroot", rustc, "--print", "sysroot").strip(), RustToolchain.host(rustcVersion));
-            windowsParts |= building.used();
+            var building = TargetParts.of(target, asked(targetDir, "sysroot", rustc, "--print", "sysroot").strip(), rustcVersion);
+            windowsParts |= building.minGW();
             Path targetLibs = building.used() ? null : Path.of(asked(targetDir, "target-libdir", rustc,
                     "--print", "target-libdir", "--target", target.triple()).strip());
             if (installRust && targetLibs != null && !hasTargetStd(targetLibs)) {
@@ -362,7 +362,10 @@ public final class NativeJarPackager {
             command.addAll(PlaceNames.without(work));
             // A library of macOS has a name of its own in it, else the path that it was linked to; and without -S a list for debuggers
             // of the files that it was linked from, with their folders.
-            if (building.triple().contains("-apple-")) command.addAll(List.of("-C", "link-arg=-Wl,-install_name,@rpath/" + target.libraryName(), "-C", "link-arg=-Wl,-S"));
+            if (building.triple().contains("-apple-")) {
+                if (building.used()) command.addAll(building.link("-install_name", "@rpath/" + target.libraryName(), "-S"));
+                else command.addAll(building.link("-install_name,@rpath/" + target.libraryName(), "-S"));
+            }
             // An error in the user's file is not to be sought among remarks on generated code.
             if (!files.isEmpty()) command.addAll(List.of("-A", "warnings"));
             // A Rust panic is caught at the library call and reported as a fault; that needs unwinding.
@@ -404,8 +407,8 @@ public final class NativeJarPackager {
                 command.addAll(RustCrate.arguments(user.getKey(), made));
             }
             search.forEach(command::addAll);
-            String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
-            if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
+            String linker = SystemParts.linker(target);
+            if (linker != null) command.addAll(List.of("-C", "linker=" + linker));
             var builds = new ArrayList<>(List.of(new LibraryBuild(target.triple(), targetDir, command, library, profile)));
             // The JIT uses what the processor has; the baseline library uses SSE2 only. A second
             // library for x86-64-v3 is loaded where the processor has those features (measured:
@@ -448,9 +451,9 @@ public final class NativeJarPackager {
         Path classes = Files.createDirectory(work.resolve("classes"));
         for (var used : licensed) RustCrates.license(used, classes);
         if (windowsParts) {
-            Path notice = classes.resolve(WindowsParts.NOTICE);
+            Path notice = classes.resolve(TargetParts.NOTICE);
             Files.createDirectories(notice.getParent());
-            Files.writeString(notice, WindowsParts.notice());
+            Files.writeString(notice, TargetParts.notice());
         }
         Path support = stagedRuntime(jni);
         Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, called));
@@ -1685,7 +1688,9 @@ public final class NativeJarPackager {
         var command = new ArrayList<>(List.of(executable));
         command.addAll(List.of(arguments));
         Path log = logs.resolve(name + ".txt");
-        var process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        var builder = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile());
+        SystemParts.environment(builder.environment(), command);
+        var process = builder.start();
         int status = process.waitFor();
         String text = Files.readString(log);
         if (status != 0) throw new IllegalStateException("rustc " + name + " failed (" + log + "):\n" + PlaceNames.whole(text, List.of(arguments)));

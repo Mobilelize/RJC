@@ -23,14 +23,28 @@ public final class BuildCommand {
               every .java and .rs file is native code; JVM code calls the public static methods of all classes
               --java-release n    the lowest Java version that runs the JAR: 8, 11, 17, 21 (default) or 22
               --jar other.jar     a JAR that the native code uses; native methods of another RJC JAR are called directly
-              --target triple     a system to build for, instead of this one; may be repeated
+              --target system     a system to build for, instead of this one: a name such as x86_64-unknown-linux-gnu,
+                                  host or all; may be repeated
               --config rjc.toml   the policy of the native code
               --rustc path        the Rust compiler; otherwise rustup's stable one, or that of rjc install-rust
               --own-rust          that of rjc install-rust, also where rustup has one
               --install-rust      downloads it when there is no Rust, without a question
+              --install-targets   downloads what Rust needs for the other systems, without a question
               --windows-parts dir build for Windows without Microsoft's linker""";
 
     private BuildCommand() {}
+
+    /** The systems that a word names; none when it is unknown. */
+    static List<NativeTarget> targets(String word) {
+        if (word.equals("all")) return List.of(NativeTarget.values());
+        if (word.equals("host")) {
+            return List.of(NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"))
+                    .orElseThrow(() -> new IllegalArgumentException("RJC has no native target for this processor and system")));
+        }
+        return java.util.Arrays.stream(NativeTarget.values()).filter(target -> target.triple().equals(word)).toList();
+    }
+
+    static List<String> triples() { return java.util.Arrays.stream(NativeTarget.values()).map(NativeTarget::triple).toList(); }
 
     /** Runs the command without its first word. The result is the exit status: 2 for wrong arguments, 1 for a failed build. */
     public static int run(List<String> arguments, PrintStream out, PrintStream err) {
@@ -39,12 +53,13 @@ public final class BuildCommand {
         var targets = new ArrayList<NativeTarget>();
         String rustc = "", release = "21";
         Path output = null, config = null;
-        boolean install = false;
+        boolean install = false, installTargets = false;
         for (int index = 0; index < arguments.size(); index++) {
             String argument = arguments.get(index);
             switch (argument) {
                 case "--own-rust" -> rustc = RunCommand.OWN;
                 case "--install-rust" -> install = true;
+                case "--install-targets" -> installTargets = true;
                 case "--out", "--java-release", "--jar", "--target", "--config", "--rustc", "--windows-parts" -> {
                     if (++index == arguments.size()) return usage(err, argument + " needs a value");
                     String value = arguments.get(index);
@@ -54,11 +69,12 @@ public final class BuildCommand {
                         case "--jar" -> jars.add(Path.of(value).toAbsolutePath());
                         case "--config" -> config = Path.of(value);
                         case "--rustc" -> rustc = value;
-                        case "--windows-parts" -> System.setProperty(WindowsParts.PROPERTY, value);
+                        case "--windows-parts" -> System.setProperty(TargetParts.PROPERTY, value);
                         default -> {
-                            var target = java.util.Arrays.stream(NativeTarget.values()).filter(one -> one.triple().equals(value)).findFirst();
-                            if (target.isEmpty()) return usage(err, "unknown target " + value + ": use one of " + java.util.Arrays.stream(NativeTarget.values()).map(NativeTarget::triple).toList());
-                            targets.add(target.get());
+                            var named = targets(value);
+                            if (named.isEmpty()) return usage(err, "unknown target " + value + ": use host, all or one of " + triples());
+                            named.stream().filter(target -> !targets.contains(target)).forEach(targets::add);
+                            if (value.equals("all")) System.setProperty(SystemParts.EVERYWHERE, "true");
                         }
                     }
                 }
@@ -78,12 +94,12 @@ public final class BuildCommand {
             var sources = sources(inputs);
             if (sources.isEmpty()) return usage(err, "no .java or .rs file in " + inputs);
             if (targets.isEmpty()) {
-                targets.add(NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"))
-                        .orElseThrow(() -> new IllegalArgumentException("RJC has no native target for this processor and system")));
+                targets.addAll(targets("host"));
             }
             var policy = config == null ? ScopeConfig.standard() : ScopeConfig.read(config);
             if (install) RunCommand.installMissing(out);
             String compiler = RunCommand.rustc(rustc);
+            if (installTargets) RunCommand.installTargets(targets, compiler, out);
             work = Files.createTempDirectory("rjc-build-");
             Path module = module(sources, roots, output, work);
             int number = Integer.parseInt(release);

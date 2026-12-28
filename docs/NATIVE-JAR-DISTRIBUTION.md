@@ -629,7 +629,7 @@ rjc {
     javaRelease = 17                              // lowest Java version of the native JAR: 8, 11, 17, 21 or 22; else that of the project's classes
     installJava = true                            // download a Java for the compiler alone when the computer has none of 22 or later
     installRust = true                            // download a Rust for RJC alone when the computer has none
-    targets = ['x86_64-pc-windows-msvc']          // systems to build for; else the one that runs the build
+    targets = ['host']                            // systems of the project's JAR: 'all' (default), 'host' or names such as 'x86_64-unknown-linux-gnu'
     config = file('rjc.toml')                     // policy of the native code
     sourceFolder = file('native')
     rustc = '/path/to/rustc'
@@ -641,12 +641,13 @@ dependencies {
 ```
 
 - Every class of the folder is native, and JVM code calls the public static methods of all of them. Native objects, Rust files and sealed interfaces of one project are in one package; other classes may be in others.
-- The task `rjcBuild` makes the JAR and is skipped when nothing changed; the build cache and the configuration cache work. A mistake is reported with the file and line in `src/main/rjc`.
+- **Systems:** the project's JAR runs on Windows, Linux (glibc 2.17 of 2012 and later) and macOS (10.12, on ARM 11, and later), on x86-64 and ARM64, whichever system builds it. The first such build downloads Rust's parts for the other systems, about 140 MB together, into `~/.rjc/rust`. Running and testing the project builds for this computer only. Crates with C code or with frameworks of Apple cannot be built for another system this way.
+- The task `rjcBuild` makes the native code for this computer, `rjcBuildTargets` that of the project's JAR; both are skipped when nothing changed; the build cache and the configuration cache work. A mistake is reported with the file and line in `src/main/rjc`.
 - The project's JAR gets the classes, the library, the runtime, and the digests in its manifest. A plugin that packs several JARs into one must keep those manifest sections, or the library is refused when it is loaded.
 - **IDE:** the folder is the source set `rjc`. The task `rjcSources` writes the Java classes of the Rust files into `build/generated/sources/rjc`, with their `///` comments as Javadoc; IntelliJ and Eclipse run it when they load the project. After a change of a Rust file's functions run it again or load the project again. `sourcesJar` has these sources too.
 - **A newer Rust:** `rustup update` is all; the next build uses it and builds again. Rust 1.91.0 is the oldest one.
 - **The project keeps its Java and its Gradle.** The compiler runs in a JVM of its own, only while it builds, on the first of these of Java 22 or later: the project's toolchain, the Java that runs Gradle, the one that RJC downloaded, or another that Gradle finds. Without any, the build says what to do; `installJava = true` lets RJC fetch one into `~/.rjc/java` (about 140 MB, once), which nothing else uses.
-- Gradle must run on Java 17 or later. Tested with Gradle 9.9.3 and 8.x. For an older one build the JAR with `rjc build` and use it as a file.
+- Gradle must run on Java 17 or later. Tested with Gradle 9.9.3 and 8.x, and by hand with 7.6.6. For an older one build the JAR with `rjc build` and use it as a file.
 
 ### Starting faster
 

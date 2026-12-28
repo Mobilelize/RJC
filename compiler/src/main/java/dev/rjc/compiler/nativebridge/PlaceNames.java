@@ -24,7 +24,7 @@ final class PlaceNames {
     private PlaceNames() {}
 
     /** The arguments for Rust's own files. They are on the computer when the toolchain has the component rust-src. */
-    static List<String> ofRust(String rustc, String rustcVersion, WindowsParts building) throws IOException, InterruptedException {
+    static List<String> ofRust(String rustc, String rustcVersion, TargetParts building) throws IOException, InterruptedException {
         String name = "=/rustc/" + RustToolchain.require(rustcVersion).commit();
         var arguments = new ArrayList<>(List.of(OPTION, sources(sysroot(rustc)) + name));
         int parts = building.arguments().indexOf("--sysroot");

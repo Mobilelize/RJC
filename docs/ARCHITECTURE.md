@@ -333,6 +333,29 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-27-11 — One JAR for every system
+
+- **Decided (owner):** a normal build makes a JAR that runs on Windows, Linux and macOS, on x86-64 and ARM64, whichever system builds it, with nothing to set up.
+- **How:** `SystemParts`. Rust's own std for the target (`rust-std` from static.rust-lang.org), the `rust-lld` that every Rust has, and lists of names in place of the system's libraries. For Linux these are shared objects without contents that have glibc's names and symbol versions up to 2.17; for macOS a text file with the names of libSystem. A name that is not listed fails the build.
+- **Where the names are from:** glibc's ABI lists (2.33), the crate `libc` 0.2.178, and what std leaves undefined; `tools/system_names.py`. **Nothing is from an SDK of Apple:** sections 2.2, 2.5 and 2.7 of its license keep that on Apple's computers. ARM Windows is Rust's `gnullvm` target, as in D-2026-12-26-02.
+- **Not Zig:** it would be one more download, and Rust's linker does the same.
+- **Digests:** those of Rust 1.94.1 are in `rust-archives.tsv`. For another release RJC takes the `.sha256` beside the archive, over https: this finds a broken download, not a false server.
+- **Commands:** `rjc build --target all`, `--install-targets`, `rjc install-rust --target all`. The download is about 27 MB for a system, 120 MB on disk, once for a release of Rust, in `~/.rjc/rust`.
+- **Gradle:** `rjcBuild` is for this computer, for running and testing; `rjcBuildTargets` is for the project's JAR and builds for all systems unless `targets` says otherwise.
+- **Measured** (mod of D-2026-12-27-10, Windows x86-64, one run each): `rjc build` 3.3 s for the host, 6.5 s for all six; native JAR 2.6 and 4.1 MB before the ARM Windows library was stripped.
+- **Shown so far:** all libraries link, and their headers name the right system and processor. The Windows x86-64 one runs. The others run in the workflow `every-system.yml`, whose first run is still to come.
+- **Limits:** a crate that compiles C code or needs a framework of Apple needs that system, or a linker named by `RJC_LINKER_<TARGET>`. Another Gradle project of the same build is used through its JAR, so running a program of several projects builds the others for all systems, once.
+
+### D-2026-12-27-10 — First use in a mod
+
+- **What was tried:** the plugin in a Fabric mod of the owner, outside this repository (Loom 1.15.5, Gradle 9.2.1, Minecraft 26.3, Java 25 and 26, Windows). Static methods, a sealed interface, records, a native object and a Rust file work from the project (`runClient`); the manifest sections of the libraries are in the mod's JAR after Loom's packing.
+- **Not tried:** the mod's JAR in an installed game, a version of Minecraft whose classes Loom renames, other loaders, other systems.
+- **Fixed:** in an IDE, code outside the native folder could not resolve `NativeObject` ("Cannot access dev.rjc.runtime.NativeObject"). When IntelliJ loads the project, each source set now has the runtime too.
+- **Clearer:** where a Rust function takes a slice, its Java class has two methods. The documentation of the one with `SliceI32` says that ordinary Java calls the one with arrays.
+- **Open:** the game sometimes ends with an access violation on that computer while it loads. It did so in one try without RJC as well; the cause is not known, and how often it happens with and without RJC has not been compared.
+- **Size:** the native JAR adds about 2.5 MB to a mod, nearly all of it the runtime.
+- **Gradle 7.6.6** on Java 17 builds and runs the sample, with the configuration cache (by hand).
+
 ### D-2026-12-27-09 — A project keeps its own Java and Gradle
 
 - **Why (owner):** the Java and the Gradle of a project, a mod for instance, are often held at a version. RJC's compiler needs Java 22 or later.

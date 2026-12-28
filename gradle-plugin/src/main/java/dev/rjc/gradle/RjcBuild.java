@@ -49,6 +49,9 @@ public abstract class RjcBuild extends CompilerTask {
 
     @Internal public abstract Property<Boolean> getInstallRust();
 
+    /** Whether nothing may be downloaded: Gradle's --offline. */
+    @Internal public abstract Property<Boolean> getOffline();
+
     @Input @Optional public abstract Property<String> getRustc();
 
     /** What rustc says of itself: a newer Rust builds again. */
@@ -72,10 +75,15 @@ public abstract class RjcBuild extends CompilerTask {
         if (getConfig().isPresent()) arguments.addAll(List.of("--config", getConfig().get().getAsFile().getPath()));
         if (getRustc().isPresent()) arguments.addAll(List.of("--rustc", getRustc().get()));
         if (getInstallRust().get()) arguments.add("--install-rust");
+        boolean others = getTargets().get().stream().anyMatch(target -> !target.equals("host"));
+        if (others && !getOffline().get()) arguments.add("--install-targets");
         arguments.add(getSourceFolder().get().getAsFile().getPath());
         var said = run(java, arguments);
         String text = said.text();
         if (said.status() != 0) {
+            if (text.contains("rjc install-rust --target")) {
+                throw new GradleException(text + "\nA build without --offline downloads them once. For a JAR for this computer's system only:  rjc { targets = ['host'] }");
+            }
             throw new GradleException(text.contains("rjc install-rust")
                     ? "RJC needs a Rust compiler. Let it download its own with  rjc { installRust = true }  in build.gradle, or install Rust from https://rustup.rs" : text);
         }

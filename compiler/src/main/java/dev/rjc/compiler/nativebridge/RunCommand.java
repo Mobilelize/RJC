@@ -31,7 +31,8 @@ public final class RunCommand {
               --windows-parts dir build for Windows without Microsoft's linker (docs/RUST-FILES-PLAN.md)
             One Rust file alone runs its own fn main.
             A Rust file may name crates of crates.io in its first line: // cargo-deps: regex="1"
-            rjc install-rust [--yes]  fetches a Rust for RJC alone, for a computer without one""";
+            rjc install-rust [--yes]  fetches a Rust for RJC alone, for a computer without one
+            rjc install-rust --target all  fetches what Rust needs to build for the other systems, or for a named one""";
 
     /** In the place of a path: the Rust of {@link RustInstall}. */
     static final String OWN = "--own-rust";
@@ -40,7 +41,22 @@ public final class RunCommand {
 
     /** {@code rjc install-rust}: asks, unless {@code --yes} says that somebody was asked. */
     public static int installRust(List<String> arguments, PrintStream out, PrintStream err) {
-        if (!arguments.isEmpty() && !arguments.equals(List.of("--yes"))) return usage(err, "rjc install-rust takes only --yes");
+        if (arguments.size() == 2 && arguments.getFirst().equals("--target")) {
+            try {
+                var targets = BuildCommand.targets(arguments.getLast());
+                if (targets.isEmpty()) return usage(err, "unknown target " + arguments.getLast() + ": use all or one of " + BuildCommand.triples());
+                installTargets(targets, rustc(""), out);
+                out.println("The parts for " + targets.stream().map(NativeTarget::triple).toList() + " are there");
+                return 0;
+            } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
+                err.println(failure.getMessage());
+                return 1;
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return 1;
+            }
+        }
+        if (!arguments.isEmpty() && !arguments.equals(List.of("--yes"))) return usage(err, "rjc install-rust takes only --yes or --target system");
         try {
             var install = RustInstall.here();
             if (install.installed()) {
@@ -92,7 +108,7 @@ public final class RunCommand {
                 String value = arguments.get(index);
                 if (argument.equals("--main")) main = value;
                 else if (argument.equals("--rustc")) rustc = value;
-                else if (argument.equals("--windows-parts")) System.setProperty(WindowsParts.PROPERTY, value);
+                else if (argument.equals("--windows-parts")) System.setProperty(TargetParts.PROPERTY, value);
                 else natives.add(Path.of(value));
             } else if (argument.endsWith(".rs")) {
                 natives.add(Path.of(argument));
@@ -151,7 +167,7 @@ public final class RunCommand {
         sources.addAll(RustKernelEmitter.packagePolicies(natives));
         // The order of the files is part of the key: the first native one is the class that JVM code calls.
         var kept = KeptPrograms.of(RustInstall.home(), sources, List.of("jar", Integer.toString(natives.size()), main, rustc, said(List.of(rustc, "-Vv")),
-                System.getProperty(WindowsParts.PROPERTY, "")), "program.jar");
+                System.getProperty(TargetParts.PROPERTY, "")), "program.jar");
         Path before = fresh ? null : kept.find();
         if (before != null) return before;
         // What the packager says about its folders is of no use here; what it says when it fails is in the exception.
@@ -183,7 +199,7 @@ public final class RunCommand {
             throw new IllegalArgumentException(source + " has no fn main to run. To call its functions, name a Java file too");
         }
         String name = System.getProperty("os.name").startsWith("Windows") ? "program.exe" : "program", version = said(List.of(compiler, "-Vv"));
-        var kept = KeptPrograms.of(RustInstall.home(), List.of(source), List.of("program", compiler, version, System.getProperty(WindowsParts.PROPERTY, "")), name);
+        var kept = KeptPrograms.of(RustInstall.home(), List.of(source), List.of("program", compiler, version, System.getProperty(TargetParts.PROPERTY, "")), name);
         Path before = fresh ? null : kept.find();
         if (before != null) return before;
         Path program = work.resolve(name), read = work.resolve("program.d");
@@ -207,8 +223,8 @@ public final class RunCommand {
         return inputs.variables().isEmpty() ? kept.keep(program, files) : program;
     }
 
-    private static WindowsParts building(String rustc, NativeTarget target) throws IOException, InterruptedException {
-        return WindowsParts.of(target, said(List.of(rustc, "--print", "sysroot")).strip(), RustToolchain.host(said(List.of(rustc, "-Vv"))));
+    private static TargetParts building(String rustc, NativeTarget target) throws IOException, InterruptedException {
+        return TargetParts.of(target, said(List.of(rustc, "--print", "sysroot")).strip(), said(List.of(rustc, "-Vv")));
     }
 
     /** The compiler that was named, that of rustup's stable toolchain, or RJC's own, which is offered when there is none. */
@@ -233,6 +249,11 @@ public final class RunCommand {
         }
     }
 
+    /** Downloads what the build for other systems needs. The caller has the agreement for it. */
+    static void installTargets(List<NativeTarget> targets, String rustc, PrintStream out) throws IOException, InterruptedException {
+        SystemParts.install(SystemParts.missing(targets, rustc, said(List.of(rustc, "-Vv")), said(List.of(rustc, "--print", "sysroot")).strip()), out);
+    }
+
     private static String own() throws IOException {
         var install = RustInstall.here();
         if (!install.installed()) {
@@ -242,12 +263,12 @@ public final class RunCommand {
             }
             install.install(System.err);
         }
-        if (install.host.contains("-windows-")) System.setProperty(WindowsParts.PROPERTY, install.folder().toString());
+        if (install.host.contains("-windows-")) System.setProperty(TargetParts.PROPERTY, install.folder().toString());
         return install.rustc().toString();
     }
 
     /** What a tool printed; its text is the message when it fails. */
-    private static String said(List<String> command) throws IOException, InterruptedException {
+    static String said(List<String> command) throws IOException, InterruptedException {
         var process = new ProcessBuilder(command).redirectErrorStream(true).start();
         process.getOutputStream().close();
         String text = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

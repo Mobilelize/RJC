@@ -13,7 +13,10 @@ public abstract class RjcExtension {
     /** The lowest Java version that runs the result: 8, 11, 17, 21 or 22. By default the highest of these that the project's own classes allow. */
     public abstract Property<Integer> getJavaRelease();
 
-    /** The systems to build for, such as x86_64-pc-windows-msvc; the one that runs the build when empty. */
+    /**
+     * The systems that the project's JAR is for: "all", "host" for the one that runs the build, or names such as x86_64-pc-windows-msvc.
+     * All of them unless this is set. Running and testing the project builds for this computer only.
+     */
     public abstract ListProperty<String> getTargets();
 
     /** The policy of the native code, an rjc.toml. */

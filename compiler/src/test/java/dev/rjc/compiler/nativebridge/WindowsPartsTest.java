@@ -89,8 +89,8 @@ class WindowsPartsTest {
     @Test
     void otherTargetsAreRusts() {
         for (NativeTarget target : NativeTarget.values()) {
-            if (target.triple().contains("-windows-") && !System.getProperty(WindowsParts.PROPERTY, "").isEmpty()) continue;
-            assertEquals(new WindowsParts(target.triple(), List.of(), false), WindowsParts.of(target, "", ""));
+            if (target.triple().contains("-windows-") && !System.getProperty(TargetParts.PROPERTY, "").isEmpty()) continue;
+            assertEquals(new TargetParts(target.triple(), List.of(), false), TargetParts.of(target, "", ""));
         }
     }
 }

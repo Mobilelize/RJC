@@ -362,6 +362,14 @@ final class RustFile {
         for (var function : functions) {
             String declared = function.parameters().stream().map(parameter -> parameter.edge().java() + " " + parameter.name()).collect(Collectors.joining(", "));
             String doc = RustDocs.javadoc(function.doc(), "    ", "");
+            String arrayDoc = doc;
+            if (function.parameters().stream().anyMatch(parameter -> parameter.edge().array() != null)) {
+                // Two methods of one name: say which one is meant for whom.
+                var text = new ArrayList<>(function.doc());
+                if (!text.isEmpty()) text.add("");
+                text.add("This one is for native code. Ordinary Java calls the method of the same name that takes arrays.");
+                doc = RustDocs.javadoc(text, "    ", "");
+            }
             var part = function.part();
             if (part == null) {
                 code.append('\n').append(doc).append("    public static ").append(function.result().java()).append(' ').append(function.javaName()).append('(').append(declared)
@@ -383,7 +391,7 @@ final class RustFile {
             java.util.function.Function<Parameter, String> pass = parameter -> parameter.edge().array() == null
                     ? bytes == null ? parameter.name() : parameter.edge().pass().formatted(parameter.name())
                     : parameter.edge().shared() ? "rjc_" + parameter.name() : parameter.edge().java() + ".of(" + parameter.name() + ")";
-            code.append('\n').append(doc).append("    @dev.rjc.runtime.Jvm\n    public static ").append(function.result().java()).append(' ').append(function.javaName())
+            code.append('\n').append(arrayDoc).append("    @dev.rjc.runtime.Jvm\n    public static ").append(function.result().java()).append(' ').append(function.javaName())
                     .append('(').append(function.parameters().stream().map(parameter -> (parameter.edge().array() == null
                             ? parameter.edge().java() : parameter.edge().array()) + " " + parameter.name()).collect(Collectors.joining(", ")))
                     .append(") {\n        ");

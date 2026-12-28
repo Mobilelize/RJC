@@ -58,6 +58,8 @@ Marks: see [INDEX](INDEX.md#marks). Codes here: `C..` (compiler gap).
 - [ ] C30 l IDE integration: diagnostics, completion and inspection from the same compiler queries (NATIVE-STRICT-REQUIREMENTS step 6).
 - [x] C31 m Gradle plugin and `rjc build`: D-2026-12-27-07.
 - [ ] C40 s Publish the plugin, compiler and runtime: needs the owner's account; the license is there (D-2026-12-27-08).
+- [ ] C43 m Go through docs/LIMITS-AND-POLISH-PLAN.md; first its three small changes (license in JARs, docs of Rust fields, packageNativeJar with the configured Rust).
+- [ ] C42 m Put only the runtime classes that a program can reach into its JAR; now about 2.5 MB for any.
 - [ ] C41 s Completion inside `.rs` files: write `rust-project.json` for rust-analyzer, with the crates.
 - [x] C32 l Cargo dependencies for native code: in Rust files (D-2026-12-27-01).
 - [ ] C33 m Rust diagnostics mapped back to Java lines (`rjc-origin` comments exist; mapping is by hand).

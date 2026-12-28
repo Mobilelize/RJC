@@ -25,9 +25,9 @@ import org.tukaani.xz.XZInputStream;
  * A Rust of RJC's own, for a computer without one: Rust's archives, of which this compiler knows size and SHA-256
  * ({@code rust-archives.tsv}), unpacked into {@code ~/.rjc/rust/<release>-<host>}. Nothing outside {@code ~/.rjc} changes, and
  * nothing in the archives is run. The folder appears only when all of it is there. On Windows it is the target of
- * {@link WindowsParts}, which needs nothing of Microsoft; elsewhere the system's {@code cc} links.
+ * {@link TargetParts}, which needs nothing of Microsoft; elsewhere the system's {@code cc} links.
  */
-final class RustInstall {
+class RustInstall {
     /** The place of the folder {@code .rjc}, and another address with the same archives, for a mirror. */
     static final String HOME = "rjc.home", ADDRESS = "rjc.rustArchives";
     private static final int TRIES = 5;
@@ -63,9 +63,10 @@ final class RustInstall {
             if (parts[0].equals("release")) release = parts[1];
             else if (parts[1].equals(host)) archives.add(new Archive(parts[0], parts[1], Long.parseLong(parts[2]), parts[3]));
         }
-        return new RustInstall(release, host, List.copyOf(archives), home(),
-                System.getProperty(ADDRESS, "https://static.rust-lang.org/dist"));
+        return new RustInstall(release, host, List.copyOf(archives), home(), address());
     }
+
+    static String address() { return System.getProperty(ADDRESS, "https://static.rust-lang.org/dist"); }
 
     static String table() throws IOException {
         try (var text = RustInstall.class.getResourceAsStream("rust-archives.tsv")) {
@@ -81,6 +82,9 @@ final class RustInstall {
     Path rustc() { return folder().resolve("bin").resolve(host.contains("-windows-") ? "rustc.exe" : "rustc"); }
 
     boolean installed() { return Files.isRegularFile(rustc()); }
+
+    /** What is made beside the unpacked files, before the folder appears. */
+    void finish(Path staged) throws IOException {}
 
     /** What a person agrees to. */
     String offer() {
@@ -107,6 +111,7 @@ final class RustInstall {
                     unpack(input, staged, archives.get(index).component());
                 }
             }
+            finish(staged);
             try {
                 Files.move(staged, folder(), StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException failure) {
@@ -119,11 +124,15 @@ final class RustInstall {
         for (Path file : files) Files.deleteIfExists(file);
     }
 
-    private void download(Archive archive, Path file, PrintStream out) throws IOException {
-        URI from = URI.create(address + "/" + archive.file(release));
+    static void requireSafe(URI from) {
         if (!from.getScheme().equals("https") && !List.of("localhost", "127.0.0.1").contains(from.getHost())) {
             throw new IllegalArgumentException("RJC fetches Rust over https only, not from " + from);
         }
+    }
+
+    private void download(Archive archive, Path file, PrintStream out) throws IOException {
+        URI from = URI.create(address + "/" + archive.file(release));
+        requireSafe(from);
         long have = Files.exists(file) ? Files.size(file) : 0;
         int failures = 0;
         while (have < archive.bytes()) {

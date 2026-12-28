@@ -28,6 +28,8 @@ class RjcPluginTest {
             true false 2
             4 1""";
 
+    private static final String HOST = "\nrjc { targets = ['host'] }\n";
+
     @TempDir Path directory;
 
     private Path write(String name, String text) throws IOException {
@@ -69,6 +71,12 @@ class RjcPluginTest {
             }
         }
         settings("rootProject.name = 'shop'\n");
+        // The JAR is for all systems unless the project says otherwise, and running it builds for this computer only.
+        String packing = gradle("jar", "--dry-run").build().getOutput(), running = gradle("run", "--dry-run").build().getOutput();
+        assertTrue(packing.contains(":rjcBuildTargets SKIPPED"), packing);
+        assertTrue(running.contains(":rjcBuild SKIPPED") && !running.contains("rjcBuildTargets"), running);
+        // Building for the others needs a download, which the gate does not do.
+        Files.writeString(directory.resolve("build.gradle"), Files.readString(directory.resolve("build.gradle")) + HOST);
         var first = gradle("run", "installDist", "-q").build();
         assertEquals(RECEIPT, first.getOutput().replace("\r", "").strip());
 
@@ -103,7 +111,7 @@ class RjcPluginTest {
         settings("rootProject.name = 'held'\n");
         // The libraries of the compiler as files: this Gradle cannot read what the other one keeps of repositories.
         write("build.gradle", "plugins { id 'application'; id 'dev.rjc' }\ndependencies { rjcCompiler files(" + Arrays.stream(System.getProperty("rjc.compiler").split(File.pathSeparator))
-                .map(file -> "'" + file.replace('\\', '/') + "'").collect(java.util.stream.Collectors.joining(", ")) + ") }\napplication { mainClass = 'held.Main' }\n");
+                .map(file -> "'" + file.replace('\\', '/') + "'").collect(java.util.stream.Collectors.joining(", ")) + ") }\napplication { mainClass = 'held.Main' }\n" + HOST);
         write("src/main/rjc/held/Sums.java", "package held;\npublic final class Sums { public static long twice(long x) { return 2 * x; } }\n");
         write("src/main/java/held/Main.java", "package held;\npublic final class Main { public static void main(String[] a) { System.out.println(Sums.twice(21) + \" on \" + Runtime.version().feature()); } }\n");
         Path home = directory.resolve("rjc-home");
@@ -140,6 +148,7 @@ class RjcPluginTest {
                 def folders = sourceSets.rjc.java.sourceDirectories
                 tasks.register('shows') { doLast {
                     println "module ${path.files.containsAll(output.files)}"
+                    println "runtime ${path.files.any { it.name.startsWith('runtime-') }}"
                     println "folders ${folders.files*.name}"
                 } }
                 """);
@@ -148,6 +157,8 @@ class RjcPluginTest {
         write("src/main/rjc/tools/Twice.java", "package tools;\npublic final class Twice { public static double fall(double s) { return 2 * Physics.fall(s); } }\n");
         var read = gradle("shows", "-Didea.sync.active=true").build();
         assertTrue(read.getOutput().contains("module true"), read.getOutput());
+        // Without it an IDE cannot resolve NativeObject in ordinary code that uses a native object.
+        assertTrue(read.getOutput().contains("runtime true"), read.getOutput());
         assertTrue(read.getOutput().contains("folders [rjc, rjc]"), read.getOutput());
         assertTrue(read.getOutput().contains("broken.rs"), read.getOutput());
         assertEquals(TaskOutcome.SUCCESS, outcome(read, ":rjcSources"));
@@ -166,13 +177,13 @@ class RjcPluginTest {
 
     @Test void aProjectUsesTheNativeCodeOfAnother() throws Exception {
         settings("include 'maths', 'app', 'plain'\n");
-        write("maths/build.gradle", "plugins { id 'java-library'; id 'dev.rjc' }\njava { toolchain { languageVersion = JavaLanguageVersion.of(22) } }\ntasks.compileJava { options.release = 17 }\n");
+        write("maths/build.gradle", "plugins { id 'java-library'; id 'dev.rjc' }\njava { toolchain { languageVersion = JavaLanguageVersion.of(22) } }\ntasks.compileJava { options.release = 17 }\n" + HOST);
         write("maths/src/main/rjc/maths/Powers.java", "package maths;\npublic final class Powers { public static long square(long x) { return x * x; } }\n");
-        write("app/build.gradle", "plugins { id 'application'; id 'dev.rjc' }\ndependencies { rjcImplementation project(':maths') }\napplication { mainClass = 'app.Main' }\n");
+        write("app/build.gradle", "plugins { id 'application'; id 'dev.rjc' }\ndependencies { rjcImplementation project(':maths') }\napplication { mainClass = 'app.Main' }\n" + HOST);
         write("app/src/main/rjc/app/Sums.java", "package app;\nimport maths.Powers;\npublic final class Sums {\n  public static long squares(int n) { long sum = 0; for (int i = 1; i <= n; i++) sum += Powers.square(i); return sum; }\n}\n");
         write("app/src/main/java/app/Main.java", "package app;\npublic final class Main { public static void main(String[] a) { System.out.println(Sums.squares(10) + \" \" + maths.Powers.square(9)); } }\n");
         // No native code of its own: the plugin does nothing.
-        write("plain/build.gradle", "plugins { id 'java-library'; id 'dev.rjc' }\ndependencies { implementation project(':maths') }\n");
+        write("plain/build.gradle", "plugins { id 'java-library'; id 'dev.rjc' }\ndependencies { implementation project(':maths') }\n" + HOST);
         write("plain/src/main/java/plain/Plain.java", "package plain;\npublic final class Plain { public static long nine() { return maths.Powers.square(3); } }\n");
         var result = gradle(":app:run", ":plain:jar").build();
         assertTrue(result.getOutput().contains("385 81"), result.getOutput());
