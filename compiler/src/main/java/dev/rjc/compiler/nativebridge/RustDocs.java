@@ -6,25 +6,62 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** The documentation comments of a Rust file as Javadoc, so that an IDE shows them where Java calls the function. */
 final class RustDocs {
     private RustDocs() {}
 
-    /** The comment lines before the declaration on this line (from 1), without their slashes; empty when it has none. */
-    static List<String> before(Path file, int line) {
-        var lines = lines(file);
+    /**
+     * The comment lines of the declaration that this token belongs to, without their slashes; empty when it has none, also when other code
+     * stands before it on its line: the comment above is that one's.
+     */
+    static List<String> before(RustModule module, int index) {
+        var tokens = module.tokens;
+        int line = tokens.get(index).line(), depth = 0;
+        for (int at = index - 1; at >= 0 && tokens.get(at).line() == line; at--) {
+            String text = tokens.get(at).text();
+            if (text.equals(")") || text.equals("]")) depth++;
+            else if (depth > 0 && (text.equals("(") || text.equals("["))) depth--;
+            else if (depth == 0 && List.of("(", "{", "}", ",", ";").contains(text)) return List.of();
+        }
+        return before(lines(module.file), line);
+    }
+
+    /** As Rust does: empty lines, attributes and other comments may stand between a comment and its declaration. */
+    private static List<String> before(List<String> lines, int line) {
         var found = new ArrayList<String>();
-        int at = Math.min(line, lines.size() + 1) - 2;
-        for (; at >= 0; at--) {
+        for (int at = Math.min(line, lines.size() + 1) - 2; at >= 0; at--) {
             String text = lines.get(at).strip();
-            // Attributes stand between a comment and its item.
-            if (text.startsWith("#[") && text.endsWith("]")) continue;
-            if (text.endsWith("*/") && found.isEmpty()) return block(lines, at);
-            if (!text.startsWith("///") || text.startsWith("////")) break;
-            found.addFirst(unindented(text.substring(3)));
+            if (text.isEmpty() || text.startsWith("//") && !text.startsWith("//!") && (!text.startsWith("///") || text.startsWith("////"))) continue;
+            if (text.startsWith("///")) {
+                found.addFirst(unindented(text.substring(3)));
+            } else if (text.endsWith("*/")) {
+                int first = at;
+                while (first > 0 && !lines.get(first).contains("/*")) first--;
+                // Code before it, or the comment of a module.
+                if (!lines.get(first).strip().startsWith("/*") || lines.get(first).strip().startsWith("/*!")) break;
+                found.addAll(0, block(lines, first, at));
+                at = first;
+            } else {
+                int first = attribute(lines, at);
+                if (first < 0) break;
+                at = first;
+            }
         }
         return found;
+    }
+
+    /** The first line of the attribute that ends on this line, or -1 when none does. */
+    private static int attribute(List<String> lines, int last) {
+        int open = 0;
+        for (int at = last; at >= 0; at--) {
+            String text = lines.get(at).strip();
+            if (at == last && !text.endsWith("]")) return -1;
+            for (char next : text.toCharArray()) open += next == ']' ? 1 : next == '[' ? -1 : 0;
+            if (open <= 0) return open == 0 && text.startsWith("#[") ? at : -1;
+        }
+        return -1;
     }
 
     /** The comment of the file itself, without the part that names its crates. */
@@ -50,8 +87,20 @@ final class RustDocs {
     }
 
     /** Javadoc with this text; otherwise is used when there is none, and may be empty for no comment at all. */
-    static String javadoc(List<String> markdown, String indent, String otherwise) {
-        var text = markdown.stream().allMatch(String::isBlank) ? otherwise.isEmpty() ? List.<String>of() : List.of(otherwise) : html(markdown);
+    static String javadoc(List<String> markdown, String indent, String otherwise) { return javadoc(markdown, indent, otherwise, Map.of()); }
+
+    /** With a text for each component of a record that has one, by its name. */
+    static String javadoc(List<String> markdown, String indent, String otherwise, Map<String, List<String>> components) {
+        var text = new ArrayList<>(markdown.stream().allMatch(String::isBlank) ? otherwise.isEmpty() ? List.<String>of() : List.of(otherwise) : html(markdown));
+        boolean first = !text.isEmpty();
+        for (var component : components.entrySet()) {
+            if (component.getValue().stream().allMatch(String::isBlank)) continue;
+            if (first) text.add("");
+            first = false;
+            var lines = html(component.getValue());
+            text.add("@param " + component.getKey() + " " + lines.getFirst());
+            lines.subList(1, lines.size()).forEach(line -> text.add("    " + line));
+        }
         if (text.isEmpty()) return "";
         if (text.size() == 1) return indent + "/** " + text.getFirst() + " */\n";
         var result = new StringBuilder(indent).append("/**\n");
@@ -110,9 +159,7 @@ final class RustDocs {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("@", "&#64;").replace("\\", "&#92;").replace("*/", "*&#47;").replace("{", "&#123;");
     }
 
-    private static List<String> block(List<String> lines, int last) {
-        int first = last;
-        while (first > 0 && !lines.get(first).contains("/*")) first--;
+    private static List<String> block(List<String> lines, int first, int last) {
         String text = String.join("\n", lines.subList(first, last + 1)).strip();
         if (!text.startsWith("/**") || text.startsWith("/***") || text.length() < 5) return List.of();
         return text.substring(3, text.length() - 2).lines().map(line -> line.strip().startsWith("*") ? line.strip().substring(1) : line).map(RustDocs::unindented)

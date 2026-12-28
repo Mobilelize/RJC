@@ -30,7 +30,7 @@ This is a proposed backlog. The [limits map](https://github.com/Mobilelize/RJC/b
 | Order | Work | Acceptance test |
 |---|---|---|
 | 1, done (D-2026-12-27-12) | Include RJC’s own license in native JARs. D-2026-12-27-08 | Inspect individual and combined JARs. Compare the packaged text with the repository license and verify third-party notices survive merging. |
-| 2 | Extend RustDocs to fields and enum variants. D-2026-12-27-08 | Generate IDE sources before a native build. Check comments across attributes, blank lines and undocumented neighbors. Compile the generated Java and ensure comments attach to the right member. |
+| 2, done (D-2026-12-28-01) | Extend RustDocs to fields and enum variants. D-2026-12-27-08 | Generate IDE sources before a native build. Check comments across attributes, blank lines and undocumented neighbors. Compile the generated Java and ensure comments attach to the right member. |
 | 3 | Share Rust toolchain selection with packageNativeJar. D-2026-12-26-03 | Build without Rust on PATH using RJC’s configured toolchain. Verify explicit overrides win and missing linker errors identify the target and remedy. |
 
 ## 3. Developer workflow

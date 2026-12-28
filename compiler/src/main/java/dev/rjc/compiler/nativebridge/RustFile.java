@@ -90,11 +90,7 @@ final class RustFile {
     }
 
     /** A field of a struct, or a value of an enum, which has no type but may have fields: parts is null when it is only a name. */
-    record Field(String rust, String java, Type type, List<Field> parts) {
-        Field(String rust, String java, Type type) {
-            this(rust, java, type, null);
-        }
-    }
+    record Field(String rust, String java, Type type, List<Field> parts, List<String> doc) {}
 
     /** A public struct or enum that a public function names: a Java record or enum of the same name. */
     static final class Struct {
@@ -425,14 +421,16 @@ final class RustFile {
         for (var struct : structs.values()) {
             if (struct.flat() != flat) continue;
             String methods = methods(struct), body = methods.isEmpty() ? "}\n" : "\n" + methods + "}\n";
-            result.put(struct.name, head() + RustDocs.javadoc(RustDocs.before(struct.item.module().file, struct.item.module().tokens.get(struct.item.index()).line()), "",
-                    "The " + struct.item.kind() + " {@code " + struct.name + "} of " + struct.item.module().file.getFileName() + ".") + "public "
+            result.put(struct.name, head() + RustDocs.javadoc(RustDocs.before(struct.item.module(), struct.item.index()), "",
+                    "The " + struct.item.kind() + " {@code " + struct.name + "} of " + struct.item.module().file.getFileName() + ".", struct.isObject() || !struct.item.kind().equals("struct") ? Map.of() : docs(struct.fields)) + "public "
                     + (struct.isObject() ? "final class " + struct.name + " implements AutoCloseable {\n    final " + HANDLE + " rjc;\n\n    private " + struct.name + "(" + HANDLE + " rjc) {\n        this.rjc = rjc;\n    }\n\n"
                     + "    /** For the generated classes. The value is freed by its own thread, or by another one when Rust allows that. */\n    static " + struct.name + " rjc_open(long address) {\n"
                     + "        Thread owner = Thread.currentThread();\n        return new " + struct.name + "(" + HANDLE + ".open(address, freed -> " + className + "." + free(struct) + "(freed, Thread.currentThread() == owner)));\n    }\n\n"
                     + "    /** Frees the Rust value. A second call does nothing, and every other one fails then. */\n    @Override\n    public void close() {\n        rjc.close();\n    }\n" + methods + "}\n"
-                    : struct.isEnum() ? "enum " + struct.name + " { " + struct.fields.stream().map(Field::java).collect(Collectors.joining(", ")) + (methods.isEmpty() ? " " : ";") + body
-                    : struct.isChoice() ? "sealed interface " + struct.name + " {\n" + struct.fields.stream().map(value -> "    record " + value.java()
+                    : struct.isEnum() ? "enum " + struct.name + (struct.fields.stream().allMatch(value -> value.doc().isEmpty())
+                            ? " { " + struct.fields.stream().map(Field::java).collect(Collectors.joining(", ")) + (methods.isEmpty() ? " " : ";")
+                            : " {\n" + struct.fields.stream().map(value -> RustDocs.javadoc(value.doc(), "    ", "") + "    " + value.java()).collect(Collectors.joining(",\n")) + (methods.isEmpty() ? "\n" : ";\n")) + body
+                    : struct.isChoice() ? "sealed interface " + struct.name + " {\n" + struct.fields.stream().map(value -> RustDocs.javadoc(value.doc(), "    ", "", value.parts() == null ? Map.of() : docs(value.parts())) + "    record " + value.java()
                             + (value.parts() == null ? "()" : components(struct, value.parts())) + " implements " + struct.name + " {}\n").collect(Collectors.joining()) + methods + "}\n"
                     : "record " + struct.name + components(struct, struct.fields) + " {" + body));
         }
@@ -445,6 +443,13 @@ final class RustFile {
         result.putAll(records(true));
         result.putAll(records(false));
         if (packing() != null) result.put(packing().getKey(), packing().getValue());
+        return result;
+    }
+
+    /** The comments of the fields that have one, by the names in Java. */
+    private static Map<String, List<String>> docs(List<Field> fields) {
+        var result = new LinkedHashMap<String, List<String>>();
+        for (var field : fields) if (!field.doc().isEmpty()) result.put(field.java(), field.doc());
         return result;
     }
 
@@ -873,7 +878,7 @@ final class RustFile {
         }
         if (part == null && parameters.stream().anyMatch(parameter -> parameter.edge().wire() != null)) part = returned;
         return new Function(CALL + className + "_" + (owner == null ? "" : owner.name + "__") + exported, exported, java, place.line(), List.copyOf(parameters), returned, part, fails, owner,
-                changes && nothing ? CHANGES : taken, RustDocs.before(module.file, place.line()));
+                changes && nothing ? CHANGES : taken, RustDocs.before(module, fn));
     }
 
     private static UnsupportedJava refused(RustModule module, RustModule.Token place, String reason) {
@@ -1201,7 +1206,7 @@ final class RustFile {
                 var start = tokens.get(position++);
                 starts.add(start);
                 boolean held = Set.of("(", "{").contains(RustModule.at(tokens, position));
-                struct.fields.add(new Field(start.text(), start.text(), null, held ? fields(struct, position, start.text()) : null));
+                struct.fields.add(new Field(start.text(), start.text(), null, held ? fields(struct, position, start.text()) : null, RustDocs.before(item.module(), position - 1)));
                 // Its number, if it has one, stays in Rust.
                 while (!Set.of(",", "}").contains(RustModule.at(tokens, position))) {
                     position = Set.of("(", "[", "{").contains(RustModule.at(tokens, position)) ? RustModule.group(item.module().file, tokens, position) + 1 : position + 1;
@@ -1215,7 +1220,7 @@ final class RustFile {
                 if (!(records ? javaName(java) && !java.equals(name) : java.matches("[A-Z][A-Z0-9_]*")) || !used.add(java)) {
                     throw refused(item.module(), starts.get(at), "the value " + value + " of " + name + " has no Java name of its own: " + java);
                 }
-                struct.fields.set(at, new Field(value, java, null, struct.fields.get(at).parts()));
+                struct.fields.set(at, new Field(value, java, null, struct.fields.get(at).parts(), struct.fields.get(at).doc()));
             }
         } else if (bracket.equals(";") || RustModule.group(item.module().file, tokens, index + 2) == index + 3) {
             struct.object = item.module().file + ":" + line.line() + ": " + name + " has no fields";
@@ -1250,6 +1255,7 @@ final class RustFile {
         while (position < close) {
             while (RustModule.at(tokens, position).equals("#")) position = RustModule.group(module.file, tokens, position + 1) + 1;
             var start = tokens.get(position);
+            var doc = RustDocs.before(module, position);
             boolean shown = start.text().equals("pub");
             if (shown) position++;
             if (value == null && (!shown || RustModule.at(tokens, position).equals("(") && Set.of("crate", "super", "self", "in").contains(RustModule.at(tokens, position + 1)))) {
@@ -1276,10 +1282,10 @@ final class RustFile {
                 struct.object = refused(module, start, reason).getMessage();
                 return List.of();
             }
-            result.add(new Field(field, java, read));
+            result.add(new Field(field, java, read, null, doc));
             position = RustModule.at(tokens, end).equals(",") ? end + 1 : end;
         }
-        return named || result.size() != 1 ? result : List.of(new Field("0", "value", result.getFirst().type()));
+        return named || result.size() != 1 ? result : List.of(new Field("0", "value", result.getFirst().type(), null, result.getFirst().doc()));
     }
 
     /** The place after the type of a field: its comma, or the brace of the struct. */

@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-112 leads from 107 decisions.
+113 leads from 108 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-28-01 (Comments of Rust fields in the IDE) Limit: a comment on the same line as its item, `/** Up. */ pub height: f64`, is not shown.
 - [ ] L D-2026-12-27-11 (One JAR for every system) Limits: a crate that compiles C code or needs a framework of Apple needs that system, or a linker named by `RJC_LINKER_<TARGET>`. Another Gradle project of the same build is used through its JAR, so running a program of several projects builds the others for all systems, once.
 - [ ] L D-2026-12-27-10 (First use in a mod) Open: the game sometimes ends with an access violation on that computer while it loads. It did so in one try without RJC as well; the cause is not known, and how often it happens with and without RJC has not been compared.
 - [ ] L D-2026-12-27-09 (A project keeps its own Java and Gradle) Limits: Gradle must run on Java 17 or later. No Java for Alpine Linux or for Windows on ARM. A newer Temurin comes with a newer plugin. The command `rjc` itself still needs a Java 22 that the user starts it with.

@@ -61,6 +61,106 @@ class BuildCommandTest {
         }
     }
 
+    /** The comments of fields and of an enum's values, each at its own member, and Java that javac takes. */
+    @Test void theCommentsOfFieldsAreShownToo() throws Exception {
+        write("in/tools/places.rs", """
+                /// A place.
+
+                // Not for Java.
+                #[derive(Clone, Copy)]
+                #[cfg_attr(
+                    any(),
+                    allow(unused)
+                )]
+                pub struct Spot {
+                    /// Blocks to the east,
+                    /// or to the *west* when < 0.
+                    #[allow(dead_code)]
+                    pub x: i32,
+                    pub plain: i32,
+                    //// No documentation.
+                    pub commented: i32, // nor this
+                    /** Up. */
+
+                    pub height: f64,
+                }
+                /// Two on one line.
+                pub struct Pair { pub left: i32, pub right: i32 }
+                pub struct Length(
+                    /// In blocks.
+                    pub f64,
+                );
+                pub enum Side {
+                    /// Where the sun rises.
+                    EastSide,
+                    West,
+                    /// - cold
+                    North,
+                }
+                /// What to do.
+                pub enum Order {
+                    /// Goes there.
+                    Go {
+                        /// The place.
+                        to: i32,
+                        fast: bool,
+                    },
+                    Wait(i32),
+                    /// Nothing more.
+                    Stop,
+                }
+                pub fn far(spot: Spot, pair: Pair, length: Length) -> f64 { (spot.x + pair.left) as f64 + length.0 }
+                pub fn turn(side: Side, order: Order) -> i32 { side as i32 + matches!(order, Order::Stop) as i32 }
+                """);
+        var said = new ByteArrayOutputStream();
+        Path out = directory.resolve("out"), classes = directory.resolve("classes");
+        assertEquals(0, BuildCommand.sources(List.of("--out", out.toString(), directory.resolve("in").toString()), new PrintStream(said, true, StandardCharsets.UTF_8)), said.toString(StandardCharsets.UTF_8));
+        String spot = Files.readString(out.resolve("tools/Spot.java")), side = Files.readString(out.resolve("tools/Side.java")), order = Files.readString(out.resolve("tools/Order.java"));
+        assertTrue(spot.contains("""
+                /**
+                 * A place.
+                 *
+                 * @param x Blocks to the east,
+                 *     or to the *west* when &lt; 0.
+                 * @param height Up.
+                 */
+                public record Spot(int x, int plain, int commented, double height)"""), spot);
+        String pair = Files.readString(out.resolve("tools/Pair.java")), length = Files.readString(out.resolve("tools/Length.java"));
+        assertTrue(pair.contains("/** Two on one line. */\npublic record Pair("), pair);
+        assertTrue(length.contains(" * @param value In blocks.\n"), length);
+        assertTrue(side.contains("""
+                public enum Side {
+                    /** Where the sun rises. */
+                    EAST_SIDE,
+                    WEST,
+                    /**
+                     * <ul>
+                     * <li>cold
+                     * </ul>
+                     */
+                    NORTH
+                }"""), side);
+        assertTrue(order.contains("""
+                /** What to do. */
+                public sealed interface Order {
+                    /**
+                     * Goes there.
+                     *
+                     * @param to The place.
+                     */
+                    record Go(int to, boolean fast) implements Order {}
+                    record Wait(int value) implements Order {}
+                    /** Nothing more. */
+                    record Stop() implements Order {}
+                """), order);
+        String home = Path.of(System.getProperty("java.home"), "bin").toString() + File.separator;
+        var javac = new ArrayList<>(List.of(home + "javac", "-proc:none", "-Xdoclint:syntax,html,reference", "-cp", System.getProperty("java.class.path"), "-d", classes.toString()));
+        try (var files = Files.walk(out)) {
+            files.filter(file -> file.toString().endsWith(".java")).map(Path::toString).forEach(javac::add);
+        }
+        run(javac.toArray(String[]::new));
+    }
+
     /** Who passes a native JAR on needs the notices of the code in it. */
     @Test void aNativeJarHasTheLicensesOfRjcAndOfRust() throws Exception {
         write("in/Twice.java", "public final class Twice { public static int of(int x) { return 2 * x; } }\n");

@@ -333,6 +333,12 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-28-01 — Comments of Rust fields in the IDE
+
+- The comments of a struct's fields are `@param` texts of the Java record, where IDEs show those of its components; those of an enum's values stand before the constants, or before the records of a sealed interface.
+- **Corrected:** as in Rust, empty lines, other comments and attributes of several lines may stand between a comment and its item. An item with other code before it on its line has no comment; before, it got that of the item around it.
+- **Limit:** a comment on the same line as its item, `/** Up. */ pub height: f64`, is not shown.
+
 ### D-2026-12-27-12 — Notices in every native JAR
 
 - `META-INF/licenses/RJC.txt` has RJC's MIT text (one of the two licenses is enough) and the notice of the `expm1` from FreeBSD; `Rust-std.txt` has those of Rust's standard library and of the crates and Unicode tables in it. Both say that they are not about the program. Together 8 KB.
