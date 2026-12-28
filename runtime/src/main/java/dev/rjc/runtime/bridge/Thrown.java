@@ -30,7 +30,9 @@ public enum Thrown {
     /** The Err of a function of a Rust file (prelude.rs, RJC_KIND_ERR). */
     ERR(dev.rjc.rust.RustException.class, dev.rjc.rust.RustException::new),
     /** Also what a call of native code of an optional JAR ends with when that JAR is missing (NativeApi). New ones stand last: the position is part of the ABI. */
-    NO_CLASS_DEF_FOUND(NoClassDefFoundError.class, NoClassDefFoundError::new);
+    NO_CLASS_DEF_FOUND(NoClassDefFoundError.class, NoClassDefFoundError::new),
+    /** A native method that calls itself too often (stack.rs, RJC_KIND_STACK_OVERFLOW). */
+    STACK_OVERFLOW(StackOverflowError.class, StackOverflowError::new);
 
     private final Class<? extends Throwable> type;
     private final Function<String, Throwable> maker;

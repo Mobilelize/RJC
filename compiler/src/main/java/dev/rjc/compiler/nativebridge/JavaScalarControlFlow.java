@@ -109,6 +109,14 @@ final class JavaScalarControlFlow {
 
     private java.util.function.Predicate<Element> ownsText = ignored -> false;
 
+    /** What the elements of a Java collection are in native code. */
+    JavaScalarControlFlow elements(Function<javax.lang.model.type.TypeMirror, Type> elements) {
+        this.elements = elements;
+        return this;
+    }
+
+    private Function<javax.lang.model.type.TypeMirror, Type> elements = ignored -> null;
+
     private java.util.Map<Tree, Expr> matched = new java.util.HashMap<>();
     private Function<Tree, javax.lang.model.type.TypeMirror> types;
 
@@ -494,7 +502,7 @@ final class JavaScalarControlFlow {
                           java.util.function.Function<javax.lang.model.type.TypeMirror, Type> localType, String prefix) {
         this.prefix = prefix;
         this.localType = localType;
-        names = new LinkedHashMap<>(parameters);
+        names = ConstantTables.copy(parameters);
         this.element = element;
         this.scalar = scalar;
         this.diagnostic = diagnostic;
@@ -661,7 +669,7 @@ final class JavaScalarControlFlow {
         // A block that yields nothing may end without a return statement.
         if (unit() && ScalarFlow.completes(statements)) statements.add(new Return(nothing()));
         return new Graph(new Signature(resultType, parameters.stream().map(Local::type).toList()),
-                parameters, locals.stream().filter(local -> !scoped.contains(local)).toList(), statements);
+                parameters, locals.stream().filter(local -> !scoped.contains(local)).toList(), statements, written);
     }
 
     /** The lambda of {@code array.each(x -> ...)} or {@code array.pair(i, j, (x, y) -> ...)}; null for any other call. */
@@ -1240,6 +1248,14 @@ final class JavaScalarControlFlow {
             var value = expression(source);
             if (value.type() instanceof OwnedArray || value.type() instanceof Slice && value instanceof Borrow) array = keep(value, output);
         }
+        if (!named && array == null) {
+            var value = expression(source);
+            if (JavaCollections.list(value.type())) array = keep(value, output);
+        }
+        if (array != null && JavaCollections.list(array.type())) {
+            list(label, repeat, array, named, output);
+            return;
+        }
         boolean references = array != null && array.type() instanceof RustValue held && (held.array()
                 || named && element.apply(source).asType().getKind() == javax.lang.model.type.TypeKind.ARRAY);
         if (array == null || !(references || array.type() instanceof OwnedArray || array.type() instanceof Slice slice && slice.stableStorage())) {
@@ -1268,6 +1284,34 @@ final class JavaScalarControlFlow {
         if (target.continued) iteration.add(new Scope(target.next, statements));
         else iteration.addAll(statements);
         iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
+        output.add(new Loop(target.exit, iteration, line(repeat)));
+    }
+
+    /**
+     * {@code for (T item : list)} over a Java list, as its iterator does it: the loop ends where the index is the size, and a
+     * list that the body changed ends it with a ConcurrentModificationException.
+     */
+    private void list(Name label, EnhancedForLoopTree repeat, Local list, boolean named, List<Statement> output) {
+        var changes = keep(JavaCollections.call("RjcList::changes", Primitive.I32, List.of(new Read(list)), false, StaticCall.Moves.NONE), output);
+        var index = keep(new Constant(0), output);
+        var target = new Target(label, labels++, labels++, true);
+        targets.add(target);
+        var statements = nested(repeat.getStatement());
+        targets.removeLast();
+        if (named && replaces(statements, list)) {
+            throw diagnostic.apply(repeat, "the body of a native for-each loop does not assign another list to the one it goes over");
+        }
+        var iteration = new ArrayList<Statement>();
+        iteration.add(new If(new Binary(PrimitiveOperator.EQUAL, new Read(index),
+                JavaCollections.call("RjcList::size", Primitive.I32, List.of(new Read(list)), false, StaticCall.Moves.NONE)), List.of(new Break(target.exit)), List.of()));
+        var item = names.get(element.apply(repeat.getVariable()));
+        var held = elements.apply(types.apply(repeat.getExpression()));
+        Expr value = JavaCollections.call("RjcList::step", held, List.of(new Read(list), new Read(index), new Read(changes)), true, StaticCall.Moves.NONE);
+        if (item.type() instanceof Primitive primitive) value = PrimitiveSemantics.convert(value, primitive);
+        iteration.add(new Store(item, value));
+        iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
+        if (target.continued) iteration.add(new Scope(target.next, statements));
+        else iteration.addAll(statements);
         output.add(new Loop(target.exit, iteration, line(repeat)));
     }
 
@@ -1553,7 +1597,93 @@ final class JavaScalarControlFlow {
         throw diagnostic.apply(expression, "a shared array is used through the parameter that received it");
     }
 
-    private Expr expression(ExpressionTree expression) { return scalar.apply(expression, names); }
+    private Expr expression(ExpressionTree expression) {
+        effects(expression);
+        return scalar.apply(expression, names);
+    }
+
+    /** The locals that an expression stores to. */
+    private final Set<Local> written = new java.util.LinkedHashSet<>();
+
+    /** Assignments and steps that are a value: each stands for its stores and its value where the expression has it. */
+    private void effects(ExpressionTree whole) {
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitAssignment(AssignmentTree tree, Void ignored) { return effect(tree); }
+
+            @Override public Void visitCompoundAssignment(CompoundAssignmentTree tree, Void ignored) { return effect(tree); }
+
+            @Override public Void visitUnary(UnaryTree tree, Void ignored) { return assigns(tree) ? effect(tree) : super.visitUnary(tree, ignored); }
+
+            // The values in it are lowered where it assigns them.
+            private Void effect(ExpressionTree tree) {
+                if (!matched.containsKey(tree)) matched.put(tree, effectOf(tree));
+                return null;
+            }
+
+            @Override public Void visitSwitchExpression(com.sun.source.tree.SwitchExpressionTree choice, Void ignored) { return null; }
+            @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree lambda, Void ignored) { return null; }
+        }.scan(whole, null);
+    }
+
+    static boolean assigns(ExpressionTree tree) {
+        return tree instanceof AssignmentTree || tree instanceof CompoundAssignmentTree || tree instanceof UnaryTree
+                && Set.of(Tree.Kind.PREFIX_INCREMENT, Tree.Kind.PREFIX_DECREMENT, Tree.Kind.POSTFIX_INCREMENT, Tree.Kind.POSTFIX_DECREMENT).contains(tree.getKind());
+    }
+
+    private Expr effectOf(ExpressionTree tree) {
+        ExpressionTree target = switch (tree) {
+            case AssignmentTree assignment -> assignment.getVariable();
+            case CompoundAssignmentTree assignment -> assignment.getVariable();
+            default -> ((UnaryTree) tree).getExpression();
+        };
+        var stores = new ArrayList<Statement>();
+        var place = destination(target);
+        if (!(place.type() instanceof Primitive || place.type() instanceof ValueRecord || place.type() instanceof RustValue value && value.access() == RustValue.Access.COPY)) {
+            throw diagnostic.apply(tree, "the value of this assignment has one owner in native code: assign it in a statement of its own, and use the variable after it");
+        }
+        boolean after = tree.getKind() == Tree.Kind.POSTFIX_INCREMENT || tree.getKind() == Tree.Kind.POSTFIX_DECREMENT;
+        written.add(place.base());
+        if (place.projections().isEmpty()) {
+            Local previous = null;
+            if (after) stores.add(new Store(previous = temporary(place.type()), new Read(place)));
+            stores.add(assignment(tree, stores));
+            return new NativeIr.Effect(stores, new Read(previous != null ? new Place(previous) : place));
+        }
+        requireSameArray(place, target, tree instanceof UnaryTree ? target : tree instanceof AssignmentTree assignment ? assignment.getExpression() : ((CompoundAssignmentTree) tree).getExpression());
+        // The array, its index, the value, the check of the index: Java's order. The index is evaluated once.
+        if (place.projections().size() != 1 || !(place.projections().getFirst() instanceof Index index)) {
+            throw diagnostic.apply(tree, "native code assigns an element of an array of arrays in a statement of its own");
+        }
+        var at = temporary(Primitive.I32);
+        stores.add(new Store(at, index.index()));
+        var element = new Place(place.base()).project(new Index(new Read(at)));
+        Expr value = tree instanceof AssignmentTree assignment ? given(assignment.getExpression(), element.type()) : null;
+        if (value == null) {
+            if (!(element.type() instanceof Primitive primitive)) throw diagnostic.apply(tree, "expected a primitive local assignment or increment");
+            var operator = tree instanceof CompoundAssignmentTree ? PrimitiveOperator.fromAssignment(tree.getKind())
+                    : tree.getKind() == Tree.Kind.PREFIX_INCREMENT || tree.getKind() == Tree.Kind.POSTFIX_INCREMENT ? PrimitiveOperator.ADD : PrimitiveOperator.SUBTRACT;
+            Expr before = new Read(element);
+            if (after) {
+                var previous = temporary(primitive);
+                stores.add(new Store(previous, before));
+                stores.add(new WriteElement(element, null, PrimitiveSemantics.convert(PrimitiveSemantics.binary(operator, new Read(previous), new Constant(1)), primitive)));
+                return new NativeIr.Effect(stores, new Read(previous));
+            }
+            value = PrimitiveSemantics.binary(operator, before, tree instanceof CompoundAssignmentTree update ? expression(update.getExpression()) : new Constant(1));
+        }
+        if (element.type() instanceof Primitive primitive) value = PrimitiveSemantics.convert(value, primitive);
+        var result = temporary(element.type());
+        stores.add(new Store(result, value));
+        stores.add(new WriteElement(element, null, new Read(result)));
+        return new NativeIr.Effect(stores, new Read(result));
+    }
+
+    private Local temporary(Type type) {
+        var local = new Local(prefix + "local" + locals.size(), type);
+        locals.add(local);
+        written.add(local);
+        return local;
+    }
 
     private Statement update(Place place, PrimitiveOperator operator, Expr rhs) {
         var previous = place.ownedPrimitiveElement() ? new Local("previous", place.type()) : null;

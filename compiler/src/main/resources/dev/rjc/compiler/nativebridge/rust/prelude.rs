@@ -237,11 +237,13 @@ fn __rjc_guard<T>(body: impl FnOnce() -> Result<T, JavaFault>) -> Result<T, Java
     }
 }
 
-/** The positions of Panic and RustException in dev.rjc.runtime.bridge.Thrown. */
+/** The positions of Panic, RustException and StackOverflowError in dev.rjc.runtime.bridge.Thrown. */
 #[allow(dead_code)]
 const RJC_KIND_PANIC: u8 = 16;
 #[allow(dead_code)]
 const RJC_KIND_ERR: u8 = 17;
+#[allow(dead_code)]
+const RJC_KIND_STACK_OVERFLOW: u8 = 19;
 
 /**
  * The fault that __rjc_raise unwound with, or a panic with the text that Rust gave it. The text stays where Rust made it,

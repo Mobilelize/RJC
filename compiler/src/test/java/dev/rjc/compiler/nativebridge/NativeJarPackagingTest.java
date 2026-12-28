@@ -160,8 +160,11 @@ class NativeJarPackagingTest {
                 "native operators require primitive operands");
         cases.put("public static int nulled(int x, int y) { return dev.rjc.rust.primitive.I32.checkedAdd(x, y) == null ? 0 : 1; }",
                 "a value in native code is never null");
-        cases.put("public static int boxed(int x, int y) { Integer sum = dev.rjc.rust.primitive.I32.checkedAdd(x, y).unwrap(); if (sum > 0) { return sum; } return 0; }",
-                "locals require unannotated primitive or Rust library value types");
+        // A box is its number in native code; == on two of them asks in Java whether they are one object.
+        cases.put("public static int boxed(int x, int y) { Integer one = x; Integer two = y; if (one == two) { return 1; } return 0; }",
+                "native operators require primitive operands");
+        cases.put("public static int unset(int x, int y) { Integer one = null; if (x > 0) { one = y; } return one; }",
+                "native expression requires a primitive type without boxing");
         cases.put("public static dev.rjc.rust.core.cmp.Ordering exported(int x, int y) { return dev.rjc.rust.primitive.I32.cmp(x, y); }",
                 "only a private helper method returns another value");
         // A Java null is no Rust str.
@@ -831,7 +834,7 @@ class NativeJarPackagingTest {
         assertFalse(translation.rust().contains("__rjc_helper_2"));
     }
 
-    @Test void rejectsObservableCrossClassInitializationAndCycles() throws Exception {
+    @Test void rejectsObservableCrossClassInitializationAndGuardsCycles() throws Exception {
         Path entry = Files.writeString(dir.resolve("Batch.java"),
                 "class Batch { public static int run(int a,int b) { return Helper.run(a,b); } }");
         Path helper = Files.writeString(dir.resolve("Helper.java"),
@@ -841,9 +844,8 @@ class NativeJarPackagingTest {
         assertTrue(init.getMessage().contains("initializers"));
 
         Files.writeString(helper, "class Helper { static int run(int a,int b) { return Batch.run(a,b); } }");
-        var cycle = assertThrows(IllegalArgumentException.class,
-                () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
-        assertTrue(cycle.getMessage().contains("recursive native calls"));
+        String cycle = RustKernelEmitter.translate(entry, true, List.of(helper)).rust();
+        assertTrue(cycle.contains("__rjc_deeper_or_unwind();"), "each round asks how much stack is left");
     }
 
     @Test void rejectsMissingDeclaredLibraryWithoutReplacingOutput() throws Exception {

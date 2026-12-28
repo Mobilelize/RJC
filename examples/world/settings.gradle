@@ -1,0 +1,13 @@
+// The plugin of this repository. In a project elsewhere, "id 'dev.rjc' version '...'" in build.gradle is enough once it is published.
+pluginManagement {
+    includeBuild '../..'
+}
+includeBuild '../..'
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'world'

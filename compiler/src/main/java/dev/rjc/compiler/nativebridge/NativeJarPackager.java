@@ -299,13 +299,19 @@ public final class NativeJarPackager {
             helpers = nativeSources;
             additional = java.util.stream.Stream.concat(additional.stream().filter(input -> !RustFile.is(input)), plain.stream()).toList();
         }
-        var forms = JavaForms.of(source, helpers, additional, jars, files.values(), output);
+        var nested = NestedTypes.of(source, helpers, additional, output);
+        JavaForms.Result forms;
+        try {
+            forms = JavaForms.of(nested.source(), nested.helpers(), nested.additional(), jars, files.values(), output);
+        } catch (UnsupportedJava unsupported) {
+            throw nested.lines().isEmpty() ? unsupported : new UnsupportedJava(nested.original(unsupported.getMessage()));
+        }
         source = forms.source();
         RustKernelEmitter.Translation translation;
         try {
             translation = RustKernelEmitter.translate(source, true, forms.helpers(), forms.additional(), files, linked.jars(), linked.optional(), linked.everyClass());
         } catch (UnsupportedJava unsupported) {
-            throw forms.lines().isEmpty() ? unsupported : new UnsupportedJava(forms.original(unsupported.getMessage()));
+            throw forms.lines().isEmpty() && nested.lines().isEmpty() ? unsupported : new UnsupportedJava(nested.original(forms.original(unsupported.getMessage())));
         }
         additional = forms.additional();
         String binding = "__RjcNative_" + translation.className();
@@ -492,6 +498,7 @@ public final class NativeJarPackager {
         }
         var path = jars.toArray(Path[]::new);
         compileJava(primary, helper, application, classes, support, jni ? Math.max(release, JniBoundary.COMPILED_RELEASE) : FFM_RELEASE, path);
+        NestedTypes.nest(NestedTypes.names(nested), classes);
         Path versioned = null;
         Path versionedSupport = null;
         if (both) {

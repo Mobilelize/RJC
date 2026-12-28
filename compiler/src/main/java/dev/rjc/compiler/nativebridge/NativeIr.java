@@ -261,7 +261,7 @@ final class NativeIr {
         Local { Objects.requireNonNull(type); }
     }
 
-    sealed interface Expr permits Constant, Text, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, ArrayValue, Borrow, Closure {
+    sealed interface Expr permits Constant, Text, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, ArrayValue, Borrow, Closure, Effect {
         Type type();
     }
 
@@ -583,6 +583,8 @@ final class NativeIr {
             // An array parameter is a shared slice already, which is passed on as another view of it.
             boolean lent = array instanceof Read && (array.type() instanceof OwnedArray
                     || array.type() instanceof Slice elements && elements.stableStorage() && type instanceof RustValue);
+            // f(g()): the array that a call makes lives until the end of the statement.
+            lent |= array instanceof StaticCall && array.type() instanceof OwnedArray && type instanceof Slice;
             if (!fixed && !lent) throw new InvalidIr("borrow requires an owned array");
             var element = element(array.type());
             var slice = RustRegionSource.SliceParameter.of(type);
@@ -607,6 +609,25 @@ final class NativeIr {
             var slice = RustRegionSource.SliceParameter.of(type);
             return slice == null || slice.element().equals(RustRegionSource.type(element())) ? null : slice.element();
         }
+    }
+    @IrOperation(kind = "expression",
+            invariant = "Stores to locals and array elements, and then a value that is copied: an assignment, a compound assignment or a step used as a value. "
+                    + "A Rust block in the place of the expression, so that it runs where Java evaluates it",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "JavaCollectionsTest#theBasicsOfJavaGiveTheResultsOfJava"})
+    record Effect(List<ScalarFlow.Statement> stores, Expr value) implements Expr {
+        Effect {
+            stores = List.copyOf(stores);
+            if (stores.isEmpty() || !stores.stream().allMatch(store -> store instanceof ScalarFlow.Store || store instanceof ScalarFlow.WriteElement)) {
+                throw new InvalidIr("an expression with an effect has stores only");
+            }
+            if (!(value.type() instanceof Primitive || value.type() instanceof ValueRecord || value.type() instanceof RustValue copied && copied.access() == RustValue.Access.COPY)) {
+                throw new InvalidIr("the value of an assignment is copied");
+            }
+        }
+
+        @Override public Type type() { return value.type(); }
     }
     @IrOperation(kind = "expression",
             invariant = "A Rust closure from a Java lambda or method reference: typed parameters and one expression "
@@ -670,6 +691,7 @@ final class NativeIr {
                 case ArrayValue array -> array.values().stream().anyMatch(ScalarRegion::mayFail);
                 case Borrow borrow -> mayFail(borrow.array());
                 case Closure ignored -> false;
+                case Effect effect -> ScalarFlow.mayFail(effect.stores()) || mayFail(effect.value());
                 case Constant ignored -> false;
                 case Text ignored -> false;
                 case ArrayLength length -> !length.array().projections().isEmpty();

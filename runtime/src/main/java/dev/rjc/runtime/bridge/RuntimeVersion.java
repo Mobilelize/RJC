@@ -14,7 +14,7 @@ public final class RuntimeVersion {
      * Version of the contract between generated bindings, this runtime and the generated library: the runtime's public members, export
      * names, signatures, the result structure and the status codes. Change it with any of them.
      */
-    public static final long ABI = 7;
+    public static final long ABI = 8;
     /** The oldest contract that this runtime still fulfils. Native code of two JARs calls each other when both are built for the same one. */
     public static final long OLDEST = 6;
 

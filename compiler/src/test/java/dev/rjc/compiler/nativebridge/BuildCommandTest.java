@@ -320,7 +320,7 @@ class BuildCommandTest {
         write("apart/b/two.rs", "pub fn two() -> i32 { 2 }\n");
         assertTrue(build(1, "--out", jar, directory.resolve("apart").toString()).contains("in one package, not in a and b"));
         write("over/a/Over.java", "package a;\npublic final class Over { public static int f(int x) { return x; } public static long f(long x) { return x; } }\n");
-        assertTrue(build(1, "--out", jar, directory.resolve("over").toString()).contains("overloaded kernel names"));
+        build(0, "--out", jar, directory.resolve("over").toString());
         assertTrue(build(2, "--out", jar, "--java-release", "9", directory.toString()).contains("--java-release is 8, 11, 17, 21 or 22, not 9"));
         assertTrue(build(2, directory.toString()).contains("--out names the JAR"));
         assertTrue(build(2, "--out", jar, "--target", "sparc", directory.toString()).contains("unknown target sparc"));

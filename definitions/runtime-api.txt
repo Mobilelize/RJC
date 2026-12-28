@@ -449,6 +449,7 @@
 6	bridge.Thrown.NUMBER_FORMAT Ldev/rjc/runtime/bridge/Thrown; = 9
 6	bridge.Thrown.PANIC Ldev/rjc/runtime/bridge/Thrown; = 16
 6	bridge.Thrown.RUNTIME Ldev/rjc/runtime/bridge/Thrown; = 0
+8	bridge.Thrown.STACK_OVERFLOW Ldev/rjc/runtime/bridge/Thrown; = 19
 6	bridge.Thrown.STRING_INDEX_OUT_OF_BOUNDS Ldev/rjc/runtime/bridge/Thrown; = 6
 6	bridge.Thrown.UNSUPPORTED_OPERATION Ldev/rjc/runtime/bridge/Thrown; = 3
 6	bridge.Thrown.create(Ljava/lang/String;)Ljava/lang/Throwable;

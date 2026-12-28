@@ -265,9 +265,15 @@ final class ScalarFlow {
             "NativeSemanticCoverageTest#aTryIsAGuardedClosureWhoseExitsAreValues"})
     record Rethrow(Local caught) implements Statement {}
 
-    record Graph(Signature signature, List<Local> parameters, List<Local> locals, List<Statement> body)
+    /** written: the locals that expressions in the body store to (NativeIr.Effect). */
+    record Graph(Signature signature, List<Local> parameters, List<Local> locals, List<Statement> body, Set<Local> written)
             implements ScalarBody {
+        Graph(Signature signature, List<Local> parameters, List<Local> locals, List<Statement> body) {
+            this(signature, parameters, locals, body, Set.of());
+        }
+
         Graph {
+            written = Set.copyOf(written);
             parameters = List.copyOf(parameters);
             locals = List.copyOf(locals);
             body = List.copyOf(body);
@@ -288,6 +294,7 @@ final class ScalarFlow {
         Set<Local> assigned() {
             var result = new LinkedHashSet<Local>();
             collectAssigned(body, result);
+            result.addAll(written);
             return result;
         }
 

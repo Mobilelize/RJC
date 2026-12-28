@@ -609,10 +609,10 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("could not be compiled to native code"), failure::getMessage);
     }
 
-    /** A method reference to a method that is neither of the program nor of the Rust library has no native form. */
+    /** A method reference to a method that is neither of the program nor of a library with native forms has none. */
     @org.junit.jupiter.api.Test
     void aMethodReferenceToAJdkMethodFailsTheBuild(@TempDir Path directory) {
-        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().map(Math::abs).count();");
+        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().map(java.util.Objects::hashCode).count();");
         assertTrue(failure.getMessage().contains("names a static method of the program or a Rust library function"), failure::getMessage);
     }
 

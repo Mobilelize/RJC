@@ -333,6 +333,36 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-28-07 — Ordinary Java in native code: enums, constant arrays, overloads, recursion
+
+- **Enums** are an `int` in native code: 0 is `null`, a constant is its ordinal + 1. Fields, methods, constants with bodies, `values`, `valueOf`, `switch`, `==` and texts work. Java code still sees the enum; public methods convert at the edge (`JavaForms`). A record that holds an enum has a second record of numbers for native code.
+- **Public nested types** are allowed: the class files get the `InnerClasses` entries that javac would write, so Java code and reflection find `World.Step`.
+- **Constant arrays** (`static final int[] T = {1, 2}`, also of two dimensions) are tables in the native library (`ConstantTables`). Native code only reads them. Java code that writes such an array or gives it away is refused, since it would change another array.
+- **Overloads and varargs:** native methods of one name get different names inside; Java code calls them as written.
+- **Assignments and steps as values** (`a[i++] = b = c`) are the operation `Effect`: its stores run where Java evaluates the expression.
+- **Fields of a native object** may have first values, which run at the start of the constructor, and the class may have constants.
+- **Recursion:** each round of a method that can call itself compares the stack with its limit and ends with Java's `StackOverflowError` before the process would crash. A static method with no other exception returns a plain value, and the error unwinds to the entry or to a `try`; the others return a `Result`. The address of a local is taken and hidden from LLVM: with a plain register read LLVM made a loop of endless recursion, which never ended.
+- **Speed of recursion** (one machine, Java 25, best of the rounds): `fib(32)` 11.3 ms native against 7.7 ms Java, so still 1.5 times slower; it was 15.8 ms with a `Result`. A quicksort of 200,000 numbers takes 15.9 against 17.8 ms. Not helpful: an error type without data, or with its data kept elsewhere (within the noise of the measurement).
+- **Runtime:** ABI 8, for `Thrown.STACK_OVERFLOW`.
+- **Checked:** `JavaCollectionsTest`: five programs give the same lines as plain Java, with stack overflows on stacks of 256 KB to 8 MB; a Java class in another package uses the nested types; nine refusals. 47 of the 102 cases in `everyday-java.txt` are taken, up from 37.
+- **Limits:** an enum is used in one package only and has no `hashCode`, changing fields, or initializer block. No tables that code computes (`static final int[] T = make();`, `static {}`). A static method that is not public cannot take a native object. A String that is assigned inside an expression is refused.
+
+### D-2026-12-28-06 — Ordinary Java in native code: Java's own lists
+
+- **Decision (owner):** native code takes ordinary Java classes as they are and compiles them to Rust; a class that is supported gets all its methods. It is an option: the Rust collections (`VecI32`, `BTreeMapI32`, ...) and Rust files stay beside it, and a program may use both. Nothing is switched on: the type that the code names decides.
+- **First class:** `ArrayList` and `List` with `Iterator`, `ListIterator`, `List.of`, `List.copyOf` and 15 methods of `Collections`. Elements are the boxes of all primitives and records of the program.
+- **How:** `JavaCollections` is the one table from Java method to Rust function, or to the reason why there is none. The Rust (`rust/java_list.rs`) is a `Vec` with Java's rules: the same exceptions with the same messages, `modCount`, unchangeable lists, Java's `equals`, `hashCode` and order of floating point numbers. `for (T x : list)` is an index with the check of the iterator.
+- **Checked:** `JavaCollectionsTest`: every public method of the classes in the JDK that runs the test has a row or a reason; programs in `resources/collections` give the same lines as plain Java and as native code, with 26 kinds of failure at three values each.
+- **Also new for all native code:** `Integer::compare`, `Math::max` and the other static methods of `java.lang` as functions, a lambda that is an assignment, `UnaryOperator` and `BinaryOperator`, locals of type `Integer`.
+- **Speed** (one machine, one Java, best of 7; add, sort, removeIf, ten loops): 2.3 against 8.2 us for 100 elements, 269 against 1,435 us for 10,000, 34.8 against 322 ms for a million.
+- **Limits:** a list has one owner: a second name for it is an error of rustc (`List b = a`), and so is any use of a list while its iterator lives. No `null` elements, no lists of Strings or of lists, no `subList`, `reversed`, streams, `toArray` or `toString`, no list between Java and native code, no natural order of records. `ensureCapacity` does not count as a change in a loop. `everyday-java.txt` lists 102 things that ordinary Java code uses, with those that native code takes: 37, up from 25.
+
+### D-2026-12-28-05 — Types written inside a class of native code
+
+- **Records, sealed interfaces, enums and static classes inside a class** become files of their own before anything else reads the sources (`NestedTypes`): `record Step` in `World` is the class `World$Step`, the name that javac gives its class file, so that it meets no other class. Messages keep the user's file and line.
+- **Limits:** a type inside sees no private constants or methods of the class around it. Public ones and enums are taken since D-2026-12-28-07.
+- **Checked:** `JavaCollectionsTest#nestedTypesAndListsOfRecordsGiveTheResultsOfJava`, `#anErrorInANestedTypeNamesItsPlace`.
+
 ### D-2026-12-28-04 — Native code for tests: src/test/rjc
 
 - **Tests of native code** are ordinary tests in `src/test/java`: they always had the project's native classes on their class path. New is `src/test/rjc`, native code that only the tests have, such as a loop that calls a native method a million times, a slow way to compare with, or a Rust file that makes samples.
@@ -468,7 +498,7 @@ equivalent enough to support performance claims.
 - **Measured** (Windows, Java 25, best of 25 rounds in one run): dividing over 100,000 ints takes 1.30 ns for each without a try, 1.29 with one around the loop, 1.31 with one inside it. An exception thrown and caught takes 31 ns, in plain Java 308 ns.
 - **Annotations:** a native method may carry `@SuppressWarnings` and `@Deprecated`.
 - **Limits:** no `try` with resources; no exception classes of the program and no checked ones; of a caught exception only `getMessage()` and `throw e;`, no cause, no stack trace, no other variable for it. `getMessage()` of an exception
-  without a message is a panic, as no String of native code is null. A `StackOverflowError` cannot be caught: native code has no recursion.
+  without a message is a panic, as no String of native code is null. A `StackOverflowError` can be caught since D-2026-12-28-07.
 
 ### D-2026-12-27-04 — The slow tests run beside the work
 

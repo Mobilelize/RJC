@@ -56,7 +56,7 @@ final class JavaMethodCalls {
     /** The Rust functions, after the code they share. */
     String rust() {
         if (isEmpty()) return "";
-        var code = new StringBuilder("\n").append(RustSources.text("java_call"));
+        var code = new StringBuilder("\n").append(RustSources.text("stack")).append('\n').append(RustSources.text("java_call"));
         code.append("\nstatic RJC_JAVA_POINTERS: [core::sync::atomic::AtomicPtr<core::ffi::c_void>; ").append(methods.size())
                 .append("] =\n    [const { core::sync::atomic::AtomicPtr::new(core::ptr::null_mut()) }; ").append(methods.size()).append("];\n")
                 .append("""

@@ -642,6 +642,11 @@ final class RustRegionSource {
                             + type(borrow.type()) + ")";
             case Borrow borrow -> (borrow.mutable() ? "&mut " : "&") + expression(borrow.array(), checkedCalls);
             case Closure closure -> closure(closure, checkedCalls);
+            case NativeIr.Effect effect -> {
+                var stores = new StringBuilder();
+                statements(stores, effect.stores(), "", Set.of(), checkedCalls, true, null, Set.of());
+                yield "({ " + stores.toString().replace('\n', ' ') + expression(effect.value(), checkedCalls) + " })";
+            }
             case Binary binary -> binary(binary, checkedCalls);
             case Unary unary -> unary(unary, checkedCalls);
             case Convert cast -> cast(cast, checkedCalls);

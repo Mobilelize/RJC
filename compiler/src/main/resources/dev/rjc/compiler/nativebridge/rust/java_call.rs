@@ -16,8 +16,6 @@ const RJC_NO_JNI: RjcJavaCaller = RjcJavaCaller { env: core::ptr::null_mut(), cl
 
 thread_local! {
     static RJC_JAVA: core::cell::Cell<RjcJavaCaller> = const { core::cell::Cell::new(RJC_NO_JNI) };
-    // The lowest address of the stack of this thread, and 0 where it is not known; asked once.
-    static RJC_STACK: core::cell::OnceCell<usize> = const { core::cell::OnceCell::new() };
 }
 
 /// An argument that is no primitive has two forms: JNI takes a Java byte[], a function pointer an address and a length.
@@ -172,54 +170,4 @@ fn __rjc_java_pointer(function: &core::sync::atomic::AtomicPtr<core::ffi::c_void
         return Err(JavaFault::Panic);
     }
     Ok(function)
-}
-
-#[cfg(windows)]
-fn __rjc_stack_end() -> usize {
-    extern "system" {
-        fn GetCurrentThreadStackLimits(low: *mut usize, high: *mut usize);
-    }
-    let (mut low, mut high) = (0, 0);
-    // Safety: writes the two addresses, Windows 8 and later.
-    unsafe { GetCurrentThreadStackLimits(&mut low, &mut high) };
-    low
-}
-
-#[cfg(target_os = "linux")]
-fn __rjc_stack_end() -> usize {
-    use core::ffi::c_void;
-    extern "C" {
-        fn pthread_self() -> usize;
-        fn pthread_getattr_np(thread: usize, attributes: *mut c_void) -> i32;
-        fn pthread_attr_getstack(attributes: *const c_void, low: *mut *mut c_void, size: *mut usize) -> i32;
-        fn pthread_attr_destroy(attributes: *mut c_void) -> i32;
-    }
-    // pthread_attr_t has at most 64 bytes on the 64-bit targets.
-    let mut attributes = [0u64; 16];
-    let attributes = attributes.as_mut_ptr().cast::<c_void>();
-    let (mut low, mut size) = (core::ptr::null_mut(), 0);
-    // Safety: the attributes are initialized by the first call, read by the second and given up by the third.
-    unsafe {
-        if pthread_getattr_np(pthread_self(), attributes) == 0 {
-            pthread_attr_getstack(attributes, &mut low, &mut size);
-            pthread_attr_destroy(attributes);
-        }
-    }
-    low as usize
-}
-
-#[cfg(target_os = "macos")]
-fn __rjc_stack_end() -> usize {
-    extern "C" {
-        fn pthread_self() -> usize;
-        fn pthread_get_stackaddr_np(thread: usize) -> usize;
-        fn pthread_get_stacksize_np(thread: usize) -> usize;
-    }
-    // Safety: both read what the system knows of the running thread; the address is the highest one.
-    unsafe { pthread_get_stackaddr_np(pthread_self()) - pthread_get_stacksize_np(pthread_self()) }
-}
-
-#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
-fn __rjc_stack_end() -> usize {
-    0
 }

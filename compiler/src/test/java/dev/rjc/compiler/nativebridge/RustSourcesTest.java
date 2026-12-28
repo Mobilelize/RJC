@@ -75,7 +75,7 @@ class RustSourcesTest {
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.exists(Path.of(clippy)), "no clippy-driver beside rustc");
         String source = "#![allow(dead_code)]\n" + RustRegionSource.FAULTS + RustRegionSource.TEXT + RustRegionSource.VIEW + RustRegionSource.ARRAYS
                 + RustRegionSource.CLEAR_UPPER + RustRegionSource.SEARCH + RustSources.text("format_count") + RustRegionSource.TRY + RustSources.text("text_join") + RustSources.text("jni_env") + RustSources.faultText("") + RustSources.thrownClasses() + RustSources.text("jni_result")
-                + RustSources.text("jni_pin") + RustSources.text("java_call") + RustSources.text("small_blocks");
+                + RustSources.text("jni_pin") + RustSources.text("stack") + RustSources.text("java_call") + RustSources.text("small_blocks");
         Path file = Files.writeString(directory.resolve("fixed.rs"), source);
         var linted = run(List.of(clippy, "--edition", "2021", "--crate-type", "lib", "--emit=metadata", "-D", "warnings",
                 "-o", directory.resolve("fixed.rmeta").toString(), file.toString()));

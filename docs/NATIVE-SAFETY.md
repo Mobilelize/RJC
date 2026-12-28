@@ -58,6 +58,7 @@ renderer has exhaustive switches over sealed operations and types.
 | IR expression | Construct | Every field receives a value of the required type |
 | IR expression | ArrayValue | A fresh fixed array of primitives: one value per element, or all zero, within the inline limit |
 | IR expression | Borrow | A Rust-owned array provides a scoped shared slice, or a mutable one for a row, a fixed array or a helper that writes it; rustc checks overlapping borrows, and the call graph checks the stable origin |
+| IR expression | Effect | Stores to locals and array elements, and then a value that is copied: an assignment, a compound assignment or a step used as a value. A Rust block in the place of the expression, so that it runs where Java evaluates it |
 | IR expression | Closure | A Rust closure from a Java lambda or method reference: typed parameters and one expression or a block of checked statements; rustc checks what it borrows from the enclosing function. A fault in the body unwinds to the fallible call that took the closure, which returns it |
 | IR projection | Field | Projection follows a validated value-record field |
 | IR projection | Index | An int index identifies an array element and uses a bounds check or a proven full-fill range |

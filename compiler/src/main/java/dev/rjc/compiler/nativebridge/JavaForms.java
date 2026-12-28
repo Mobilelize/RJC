@@ -85,6 +85,8 @@ import javax.tools.ToolProvider;
  * <li>A method of a record becomes a static method with the record as its first parameter. The record keeps its own for JVM code.
  * <li>A sealed interface whose classes are records becomes a record of a number, which says the class, and of the components: classes
  * share a component of the same type. A call through the interface is a switch over that number.
+ * <li>An enum becomes an int: 0 is null, the first constant is 1. Its fields and methods become static methods with a switch over
+ * that number. A record that holds an enum has a twin that holds the number.
  * </ul>
  *
  * Lines stay where they are; {@link Result#original} finds the line that a line of a copy came from.
@@ -131,6 +133,8 @@ final class JavaForms {
     private final Map<Element, Choice> choices = new LinkedHashMap<>();
     /** Public methods with an interface in their signature: the JVM calls a form that converts. */
     private final Set<Element> converted = new HashSet<>();
+    /** What native code calls a method whose name is that of another one, or of the form that Java calls. */
+    private final Map<Element, String> renamed = new HashMap<>();
     private final Map<String, String> copies = new LinkedHashMap<>();
     private final Set<String> names = new HashSet<>();
     private final ArrayDeque<Runnable> waiting = new ArrayDeque<>();
@@ -151,7 +155,7 @@ final class JavaForms {
         all.addAll(helpers);
         int count = all.size();
         boolean may = false;
-        for (Path path : all) may |= !Files.isRegularFile(path) || FORM.matcher(Files.readString(path)).find();
+        for (Path path : all) may |= !Files.isRegularFile(path) || FORM.matcher(Files.readString(path)).find() || twice(Files.readString(path)) || Files.readString(path).contains("NativeObject");
         if (!may || !all.stream().allMatch(Files::isRegularFile)) return unchanged;
         all.addAll(additional);
         var compiler = ToolProvider.getSystemJavaCompiler();
@@ -192,13 +196,38 @@ final class JavaForms {
     }
 
     /** A first look without a parser; most sources have none of the forms. */
-    private static final Pattern FORM = Pattern.compile("\\b(interface|record)\\b|\\bstatic\\b[^;{}(]*<[^;{}()]*>[^;{}(]*\\(");
+    private static final Pattern FORM = Pattern.compile("\\b(interface|record|enum)\\b|\\bstatic\\b[^;{}(]*<[^;{}()]*>[^;{}(]*\\(|\\bstatic\\b[^;{}(]*\\[\\s*][^;{}(]*=|\\.\\.\\.");
 
     private static boolean form(ClassTree type) {
-        if (type.getKind() == Tree.Kind.INTERFACE) return true;
+        if (type.getKind() == Tree.Kind.INTERFACE || type.getKind() == Tree.Kind.ENUM) return true;
         boolean record = type.getKind() == Tree.Kind.RECORD;
-        return record && !type.getImplementsClause().isEmpty() || type.getMembers().stream().anyMatch(member -> member instanceof MethodTree method
+        return record && !type.getImplementsClause().isEmpty() || again(type) || type.getMembers().stream().anyMatch(member -> started(type, member)) || type.getMembers().stream().anyMatch(member -> ConstantTables.field(member) || member instanceof MethodTree many && !jvm(many) && variable(many) || member instanceof MethodTree method
                 && !jvm(method) && method.getReturnType() != null && (record || !method.getTypeParameters().isEmpty()));
+    }
+
+    /** {@code int n = 1;} in a native object. */
+    private static boolean started(ClassTree type, Tree member) {
+        return type.getKind() == Tree.Kind.CLASS && !type.getImplementsClause().isEmpty() && member instanceof VariableTree field && field.getInitializer() != null
+                && !field.getModifiers().getFlags().contains(Modifier.STATIC);
+    }
+
+    /** Whether two native methods have one name. */
+    private static boolean again(ClassTree type) {
+        var names = new HashSet<String>();
+        return type.getMembers().stream().anyMatch(member -> member instanceof MethodTree method && !jvm(method) && method.getReturnType() != null && !names.add(method.getName().toString()));
+    }
+
+    /** int f(int... values) */
+    private static boolean variable(MethodTree method) {
+        return !method.getParameters().isEmpty() && method.getParameters().getLast().toString().contains("...");
+    }
+
+    private static final Pattern DECLARED = Pattern.compile("\\b(\\w+)\\s*\\([^()]*\\)\\s*(?:throws[^{;]*)?\\{");
+
+    /** Whether the text may hold two methods of one name; a loop looks like a method here. */
+    private static boolean twice(String text) {
+        var names = new HashSet<String>(Set.of());
+        return DECLARED.matcher(text).results().map(found -> found.group(1)).filter(name -> !Set.of("if", "for", "while", "switch", "catch", "synchronized", "try").contains(name)).anyMatch(name -> !names.add(name));
     }
 
     private static boolean jvm(MethodTree method) {
@@ -207,23 +236,37 @@ final class JavaForms {
 
     private Result run(List<Path> additional, List<CompilationUnitTree> jvmUnits, Path output) throws IOException {
         var main = natives.getFirst();
-        for (var unit : natives) if (unit.type.getKind() == Tree.Kind.INTERFACE) declare(unit);
+        for (var unit : natives) {
+            if (unit.type.getKind() == Tree.Kind.INTERFACE) declare(unit);
+            if (unit.type.getKind() == Tree.Kind.ENUM) enumeration(unit);
+        }
         for (var unit : natives) {
             if (unit.type.getKind() != Tree.Kind.RECORD && unit.type.getKind() != Tree.Kind.CLASS) continue;
             for (var method : unit.authored) {
                 var symbol = symbol(unit, method);
                 if (!jvm(method) && symbol.getModifiers().contains(Modifier.PUBLIC) && unit.type.getKind() == Tree.Kind.CLASS && method.getTypeParameters().isEmpty()
-                        && (choice(symbol.getReturnType()) != null || symbol.getParameters().stream().anyMatch(parameter -> choice(parameter.asType()) != null))) {
-                    if (!unit.type.getImplementsClause().isEmpty() || !symbol.getModifiers().contains(Modifier.STATIC)) {
-                        throw unsupported(unit, method, "a public method or constructor of a native object takes and returns no interface: use a private method, or a static method of the primary source");
+                        && (crosses(symbol.getReturnType()) || symbol.getParameters().stream().anyMatch(parameter -> crosses(parameter.asType())))) {
+                    boolean interfaces = choice(symbol.getReturnType()) != null || symbol.getParameters().stream().anyMatch(parameter -> choice(parameter.asType()) != null);
+                    if (method.getReturnType() == null || interfaces && (!unit.type.getImplementsClause().isEmpty() || !symbol.getModifiers().contains(Modifier.STATIC))) {
+                        throw unsupported(unit, method, "a public method or constructor of a native object takes and returns no interface, and a constructor no enum: use a private method, or a static method of the primary source");
                     }
                     converted.add(symbol);
                 }
             }
+            if (unit.type.getKind() != Tree.Kind.CLASS) continue;
+            var numbers = new HashMap<String, Integer>();
+            for (var method : unit.authored) {
+                if (jvm(method) || method.getReturnType() == null || !method.getTypeParameters().isEmpty()) continue;
+                var symbol = symbol(unit, method);
+                int number = numbers.merge(method.getName().toString(), 1, Integer::sum);
+                if (symbol.getModifiers().contains(Modifier.PUBLIC) && (number > 1 || symbol.isVarArgs())) converted.add(symbol);
+                String last = (converted.contains(symbol) ? ENTRY : number > 1 ? "__" : "") + (number > 1 ? number : "");
+                if (!last.isEmpty()) renamed.put(symbol, method.getName() + last);
+            }
         }
         var rewritten = new LinkedHashMap<Unit, List<Edit>>();
         for (var unit : natives) {
-            if (unit.type.getKind() == Tree.Kind.INTERFACE) continue;
+            if (forJava(unit)) continue;
             var edits = new ArrayList<Edit>();
             if (unit.type.getKind() == Tree.Kind.RECORD) record(unit, edits);
             else if (unit.type.getKind() == Tree.Kind.CLASS) body(unit, edits);
@@ -238,6 +281,8 @@ final class JavaForms {
                 }
             }
         }
+        for (var unit : jvmUnits) tablesInJvm(unit, unit, null);
+        for (var unit : natives) for (var method : unit.authored) if (jvm(method)) tablesInJvm(unit.tree, method, unit.symbol);
         for (var unit : jvmUnits) fromJvm(unit, unit);
         for (var unit : natives) for (var method : unit.authored) if (jvm(method)) fromJvm(unit.tree, method);
 
@@ -274,12 +319,17 @@ final class JavaForms {
             Files.writeString(made.resolve(choice.name + ".java"), header + flat(choice));
             sources.add(made.resolve(choice.name + ".java"));
         }
+        for (var unit : natives) {
+            if (!twin(unit.symbol) || !names.contains(twinName(unit.symbol))) continue;
+            Files.writeString(made.resolve(twinName(unit.symbol) + ".java"), header + twinText(unit));
+            sources.add(made.resolve(twinName(unit.symbol) + ".java"));
+        }
         if (!forms.isEmpty()) {
             sources.add(write(made.resolve(FORMS + ".java"), header + "/** Generated: methods of records and interfaces for native code. */ final class " + FORMS
                     + " { private " + FORMS + "() {} ", forms, "}\n", new ArrayList<>(List.of(place(main, main.type))), lines));
         }
         var others = new ArrayList<>(additional);
-        natives.stream().filter(unit -> unit.type.getKind() == Tree.Kind.INTERFACE).map(Unit::path).forEach(others::add);
+        natives.stream().filter(this::forJava).map(Unit::path).forEach(others::add);
         return new Result(sources.getFirst(), sources.subList(1, sources.size()), others, lines);
     }
 
@@ -402,13 +452,13 @@ final class JavaForms {
     private String wrap(Choice choice, TypeElement record) {
         names.add(choice.name);
         return FORMS + "." + form("of " + choice.name + record, choice.type.getSimpleName() + "_of_" + record.getSimpleName(), name -> () -> generated(choice.type,
-                "static " + choice.name + " " + name + "(" + record.getQualifiedName() + " given) { return " + made(choice, record, "given") + "; }"));
+                "static " + choice.name + " " + name + "(" + name(record.asType(), false) + " given) { return " + made(choice, record, "given") + "; }"));
     }
 
     private String unwrap(Choice choice, TypeElement record) {
         names.add(choice.name);
         return FORMS + "." + form("as " + choice.name + record, choice.type.getSimpleName() + "_as_" + record.getSimpleName(), name -> () -> generated(choice.type,
-                "static " + record.getQualifiedName() + " " + name + "(" + choice.name + " given) { return " + taken(choice, record, "given") + "; }"));
+                "static " + name(record.asType(), false) + " " + name + "(" + choice.name + " given) { return " + taken(choice, record, "given") + "; }"));
     }
 
     private void generated(TypeElement origin, String text) {
@@ -450,6 +500,8 @@ final class JavaForms {
         String known = copies.get(key);
         if (known != null) return known;
         if (copies.size() >= MOST_COPIES) throw new UnsupportedJava(place(natives.getFirst(), natives.getFirst().type) + ": more than " + MOST_COPIES + " copies of generic methods and methods of records");
+        // A nested type is Outer$Nested (NestedTypes); the name of a native method has no such sign.
+        wanted = wanted.replace('$', '_');
         String name = wanted;
         for (int number = 2; !names.add("() " + name); number++) name = wanted + "_" + number;
         copies.put(key, name);
@@ -490,7 +542,7 @@ final class JavaForms {
             for (var parameter : tree.getParameters()) copy.scan(new TreePath(path, parameter), null);
             copy.scan(new TreePath(path, tree.getBody()), null);
             String parameters = tree.getParameters().isEmpty() ? "" : flatten(copy.text(start(unit, tree.getParameters().getFirst()), end(unit, tree.getParameters().getLast())));
-            String self = record == null ? "" : record.getQualifiedName() + " " + SELF + (parameters.isEmpty() ? "" : ", ");
+            String self = record == null ? "" : name(record.asType(), false) + " " + SELF + (parameters.isEmpty() ? "" : ", ");
             String annotations = tree.getModifiers().getAnnotations().stream().map(Object::toString).filter(annotation -> !annotation.contains("Override")).map(annotation -> annotation + " ")
                     .collect(Collectors.joining());
             String text = annotations + "static " + flatten(copy.text(start(unit, tree.getReturnType()), end(unit, tree.getReturnType()))) + " " + name + "(" + self + parameters + ") "
@@ -519,6 +571,19 @@ final class JavaForms {
 
     private void body(Unit unit, List<Edit> edits) {
         var type = TreePath.getPath(unit.tree, unit.type);
+        // Java gives the fields their first values at the start of the constructor, in the order of the source.
+        var first = new StringBuilder();
+        for (var member : unit.type.getMembers()) {
+            if (!started(unit.type, member)) continue;
+            var field = (VariableTree) member;
+            var path = new TreePath(type, member);
+            var copy = new Copy(unit, Map.of(), null, false, trees.getElement(path));
+            copy.giveAt(path, field.getInitializer(), trees.getElement(path).asType());
+            first.append(" this.").append(field.getName()).append(" = ");
+            if (field.getInitializer() instanceof NewArrayTree values && values.getType() == null) first.append("new ").append(name(trees.getElement(path).asType(), false)).append(' ');
+            first.append(flatten(copy.text(start(unit, field.getInitializer()), end(unit, field.getInitializer())))).append(';');
+        }
+        boolean constructed = false;
         for (var member : unit.type.getMembers()) {
             if (member instanceof MethodTree method) {
                 if (!unit.authored.contains(method) || jvm(method)) continue;
@@ -529,24 +594,61 @@ final class JavaForms {
                 }
             }
             var copy = new Copy(unit, Map.of(), null, false, trees.getElement(new TreePath(type, member)));
+            if (ConstantTables.field(member)) {
+                // Java's array is another one than that of native code, so no other Java code may write it.
+                var modifiers = ((VariableTree) member).getModifiers();
+                if (!modifiers.getFlags().contains(Modifier.PRIVATE)) {
+                    var word = Pattern.compile("\\b(public|protected)\\b").matcher(unit.text).region(start(unit, member), end(unit, modifiers));
+                    var hidden = word.find() ? new Edit(word.start(), word.end(), "private") : new Edit(start(unit, member), start(unit, member), "private ");
+                    // int[] a = ..., b = ...: one modifier for both.
+                    if (!edits.contains(hidden)) edits.add(hidden);
+                }
+            }
+            if (!first.isEmpty() && member instanceof MethodTree method && unit.authored.contains(method) && method.getReturnType() == null) {
+                constructed = true;
+                int open = start(unit, method.getBody()) + 1;
+                edits.add(new Edit(open, open, first.toString()));
+            }
             copy.scan(new TreePath(type, member), null);
+            if (started(unit.type, member)) {
+                // The value is in the constructor, and what the declaration had for it is gone.
+                var value = ((VariableTree) member).getInitializer();
+                int from = unit.text.lastIndexOf('=', start(unit, value));
+                copy.edits.removeIf(edit -> edit.start >= from && edit.end <= end(unit, value));
+                copy.edits.add(new Edit(from, end(unit, value), ""));
+            }
             edits.addAll(copy.edits);
-            if (member instanceof MethodTree method && converted.contains(symbol(unit, method))) convert(unit, method, edits);
+            if (!(member instanceof MethodTree method) || !unit.authored.contains(method)) continue;
+            if (converted.contains(symbol(unit, method))) {
+                convert(unit, method, edits);
+            } else if (renamed.containsKey(symbol(unit, method))) {
+                int name = named(unit, method);
+                edits.add(new Edit(name, name + method.getName().length(), renamed.get(symbol(unit, method))));
+            }
+            if (symbol(unit, method).isVarArgs()) {
+                int dots = unit.text.indexOf("...", start(unit, method.getParameters().getLast()));
+                edits.add(new Edit(dots, dots + 3, "[]"));
+            }
+        }
+        if (!first.isEmpty() && !constructed) {
+            int close = unit.text.lastIndexOf('}', end(unit, unit.type) - 1);
+            edits.add(new Edit(close, close, (unit.symbol.getModifiers().contains(Modifier.PUBLIC) ? "public " : "") + unit.symbol.getSimpleName() + "() {" + first + " } "));
         }
     }
+
+    // ---- Conversions ----
 
     /** {@code public static R f(Shape s)}: Java calls it as it is, and it calls the native method, which has the record that stands for a Shape. */
     private void convert(Unit unit, MethodTree method, List<Edit> edits) {
         var symbol = symbol(unit, method);
-        String call = method.getName() + ENTRY + symbol.getParameters().stream().map(parameter -> choice(parameter.asType()) instanceof Choice given
-                ? given.name + ".of(" + parameter.getSimpleName() + ")" : parameter.getSimpleName().toString()).collect(Collectors.joining(", ", "(", ")"));
-        var result = choice(symbol.getReturnType());
-        String text = "@" + JVM + " public static " + symbol.getReturnType() + " " + method.getName() + symbol.getParameters().stream()
-                .map(parameter -> parameter.asType() + " " + parameter.getSimpleName()).collect(Collectors.joining(", ", "(", ")"))
-                + " { " + (symbol.getReturnType().getKind() == TypeKind.VOID ? "" : "return ") + (result == null ? call : result.name + ".value(" + call + ")") + "; } ";
+        String call = renamed.get(symbol) + symbol.getParameters().stream().map(parameter -> toNative(parameter.asType(), parameter.getSimpleName().toString())).collect(Collectors.joining(", ", "(", ")"));
+        String text = "@" + JVM + (symbol.getModifiers().contains(Modifier.STATIC) ? " public static " : " public ") + symbol.getReturnType() + " " + method.getName() + symbol.getParameters().stream()
+                .map(parameter -> (symbol.isVarArgs() && parameter.equals(symbol.getParameters().getLast()) ? ((ArrayType) parameter.asType()).getComponentType() + "..." : parameter.asType()) + " " + parameter.getSimpleName()).collect(Collectors.joining(", ", "(", ")"))
+                + " { " + (enumOf(symbol.getReturnType()) != null ? "int given__ = " + call + "; return " + toJava(symbol.getReturnType(), "given__")
+                        : (symbol.getReturnType().getKind() == TypeKind.VOID ? "" : "return ") + toJava(symbol.getReturnType(), call)) + "; } ";
         edits.add(new Edit(start(unit, method), start(unit, method), text));
         int name = named(unit, method);
-        edits.add(new Edit(name, name + method.getName().length(), method.getName() + ENTRY));
+        edits.add(new Edit(name, name + method.getName().length(), renamed.get(symbol)));
     }
 
     private int named(Unit unit, MethodTree method) {
@@ -612,11 +714,305 @@ final class JavaForms {
         }
     }
 
+    // ---- Constant arrays ----
+
+    private boolean table(Element element) {
+        return element instanceof VariableElement field && field.getKind() == ElementKind.FIELD && owners.containsKey(field.getEnclosingElement())
+                && ConstantTables.field(trees.getTree(field));
+    }
+
+    /** The constant array of another class, for the class that this text goes to: nothing writes one, so a second one with its values is the same. */
+    private String tableHere(VariableElement field, Unit to) {
+        var owner = (TypeElement) field.getEnclosingElement();
+        String key = "table " + owner + "." + field + " in " + (to == null ? FORMS : to.symbol);
+        String known = copies.get(key);
+        if (known != null) return known;
+        String name = owner.getSimpleName().toString().replace('$', '_') + "__" + field.getSimpleName();
+        copies.put(key, name);
+        waiting.add(() -> {
+            var unit = owners.get(owner);
+            var path = trees.getPath(field);
+            var values = ((VariableTree) path.getLeaf()).getInitializer();
+            var copy = new Copy(unit, Map.of(), null, true, field);
+            copy.scan(new TreePath(path, values), null);
+            var chunk = new Chunk("private static final " + name(field.asType(), false) + " " + name + " = " + copy.text(start(unit, values), end(unit, values)) + ";", places(unit, values));
+            if (to == null) forms.add(chunk);
+            else appended.computeIfAbsent(to, ignored -> new ArrayList<>()).add(chunk);
+        });
+        return name;
+    }
+
+    /** JVM code reads the array of its own class, and nothing else: native code has another array, which would not change with it. */
+    private void tablesInJvm(CompilationUnitTree unit, Tree code, TypeElement own) {
+        new TreePathScanner<Void, Void>() {
+            @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
+                check();
+                return null;
+            }
+
+            @Override public Void visitMemberSelect(MemberSelectTree select, Void ignored) {
+                check();
+                return super.visitMemberSelect(select, ignored);
+            }
+
+            private void check() {
+                var path = getCurrentPath();
+                if (!(trees.getElement(path) instanceof VariableElement field) || !table(field)) return;
+                var above = path.getParentPath();
+                boolean read = above.getLeaf() instanceof MemberSelectTree
+                        || above.getLeaf() instanceof com.sun.source.tree.EnhancedForLoopTree
+                        || above.getLeaf() instanceof com.sun.source.tree.ArrayAccessTree access && access.getExpression() == path.getLeaf()
+                                && trees.getTypeMirror(above).getKind().isPrimitive() && switch (above.getParentPath().getLeaf()) {
+                            case AssignmentTree write -> write.getVariable() != access;
+                            case CompoundAssignmentTree write -> write.getVariable() != access;
+                            case UnaryTree update -> !Set.of(Tree.Kind.PREFIX_INCREMENT, Tree.Kind.PREFIX_DECREMENT, Tree.Kind.POSTFIX_INCREMENT, Tree.Kind.POSTFIX_DECREMENT).contains(update.getKind());
+                            default -> true;
+                        };
+                if (read && field.getEnclosingElement().equals(own)) return;
+                throw new UnsupportedJava(Path.of(unit.getSourceFile().toUri()).toAbsolutePath().normalize() + ":" + unit.getLineMap().getLineNumber(positions.getStartPosition(unit, path.getLeaf()))
+                        + ": the constant array " + field.getSimpleName() + " belongs to native code, and Java's array of that name is another one: Java code reads its elements in the class itself, or calls a native method for them");
+            }
+        }.scan(code instanceof CompilationUnitTree ? new TreePath(unit) : TreePath.getPath(unit, code), null);
+    }
+
+    // ---- Enums ----
+
+    /** The enum among the native sources, or null. */
+    private TypeElement enumOf(TypeMirror type) {
+        return type instanceof DeclaredType declared && declared.asElement() instanceof TypeElement element && element.getKind() == ElementKind.ENUM && owners.containsKey(element) ? element : null;
+    }
+
+    private static List<Element> constants(TypeElement type) {
+        return type.getEnclosedElements().stream().filter(member -> member.getKind() == ElementKind.ENUM_CONSTANT).collect(Collectors.toList());
+    }
+
+    private static int number(Element constant) {
+        return constants((TypeElement) constant.getEnclosingElement()).indexOf(constant) + 1;
+    }
+
+    /** Where the constants, fields and constructors of the enums are declared. */
+    private final Map<Element, TreePath> declared = new HashMap<>();
+
+    /** What an enum has to be for native code: its state is what its constants are made with. */
+    private void enumeration(Unit unit) {
+        for (var member : unit.type.getMembers()) {
+            var path = new TreePath(TreePath.getPath(unit.tree, unit.type), member);
+            if (trees.getElement(path) instanceof Element symbol) declared.put(symbol, path);
+            if (member instanceof BlockTree) throw unsupported(unit, member, "an enum of native code has no initializer block");
+            if (member instanceof VariableTree field && trees.getElement(path) instanceof VariableElement variable) {
+                if (variable.getKind() == ElementKind.ENUM_CONSTANT) {
+                    if (field.getInitializer() instanceof NewClassTree creation && creation.getClassBody() != null) {
+                        var body = new TreePath(new TreePath(path, creation), creation.getClassBody());
+                        owners.put(trees.getElement(body), unit);
+                        for (var own : creation.getClassBody().getMembers()) {
+                            if (own instanceof MethodTree method && method.getReturnType() != null) authored.put(trees.getElement(new TreePath(body, own)), method);
+                            else if (!(own instanceof MethodTree)) throw unsupported(unit, own, "a constant of an enum has methods of its own in native code, no fields");
+                        }
+                    }
+                } else if (!variable.getModifiers().contains(Modifier.FINAL)) {
+                    throw unsupported(unit, field, "the field " + field.getName() + " of an enum can change, and all code would see it: native code has no such state. Make it final");
+                }
+            }
+        }
+    }
+
+    private String checked(TypeElement type, String value) {
+        if (value.matches("\\d+") || value.equals(SELF)) return value;
+        return checkedName(type) + "(" + value + ")";
+    }
+
+    /** The function that gives its value back, or Java's exception for null. */
+    private String checkedName(TypeElement type) {
+        return FORMS + "." + form("checked " + type, type.getSimpleName() + "_given", name -> () -> generated(type,
+                "static int " + name + "(int given) { if (given == 0) { throw new NullPointerException(); } return given; }"));
+    }
+
+    private String numbered(TypeElement type, java.util.function.Function<Element, String> value, String otherwise) {
+        return "switch (given) { " + constants(type).stream().map(constant -> "case " + number(constant) + ": " + value.apply(constant) + " ").collect(Collectors.joining()) + "default: " + otherwise + " }";
+    }
+
+    private static final String NULL = "throw new NullPointerException();";
+
+    private String nameOf(TypeElement type) {
+        return FORMS + "." + form("name " + type, type.getSimpleName() + "_name", name -> () -> generated(type, "static String " + name + "(int given) { "
+                + numbered(type, constant -> "return \"" + constant.getSimpleName() + "\";", NULL) + " }"));
+    }
+
+    /** What Java's + and String.valueOf write for it. */
+    private String textOf(TypeElement type) {
+        return FORMS + "." + form("text " + type, type.getSimpleName() + "_text", name -> () -> {
+            var own = elements.getAllMembers(type).stream().filter(ExecutableElement.class::isInstance).map(ExecutableElement.class::cast)
+                    .filter(method -> method.getSimpleName().contentEquals("toString") && method.getParameters().isEmpty()).findFirst().orElseThrow();
+            generated(type, "static String " + name + "(int given) { if (given == 0) { return \"null\"; } return " + member(type, own) + "(given); }");
+        });
+    }
+
+    private String valuesOf(TypeElement type) {
+        return FORMS + "." + form("values " + type, type.getSimpleName() + "_values", name -> () -> generated(type, "static int[] " + name + "() { return new int[] {"
+                + constants(type).stream().map(constant -> String.valueOf(number(constant))).collect(Collectors.joining(", ")) + "}; }"));
+    }
+
+    private String valueOf(TypeElement type) {
+        // A nested type is Outer$Nested here, and Java's message has its canonical name.
+        String canonical = type.getQualifiedName().toString().replace('$', '.');
+        return FORMS + "." + form("valueOf " + type, type.getSimpleName() + "_valueOf", name -> () -> generated(type, "static int " + name + "(String given) { switch (given) { "
+                + constants(type).stream().map(constant -> "case \"" + constant.getSimpleName() + "\": return " + number(constant) + "; ").collect(Collectors.joining())
+                + "default: throw new IllegalArgumentException(\"No enum constant " + canonical + ".\" + given); } }"));
+    }
+
+    /** The static form of a method that an enum has: its own, one of each constant, or a default method of an interface. */
+    private String member(TypeElement type, ExecutableElement target) {
+        if (target.getEnclosingElement().toString().equals("java.lang.Enum")) {
+            if (target.getSimpleName().contentEquals("toString")) return special(type, target) ? perConstant(type, target) : nameOf(type);
+            return null;
+        }
+        if (special(type, target)) return perConstant(type, target);
+        var own = implementation(type, target);
+        return own == null ? null : method(type, own);
+    }
+
+    private ExecutableElement ofConstant(Element constant, ExecutableElement target) {
+        var unit = owners.get(constant.getEnclosingElement());
+        var path = declared.get(constant);
+        if (!(path.getLeaf() instanceof VariableTree field) || !(field.getInitializer() instanceof NewClassTree creation) || creation.getClassBody() == null) return null;
+        var body = (TypeElement) trees.getElement(new TreePath(new TreePath(path, creation), creation.getClassBody()));
+        return body.getEnclosedElements().stream().filter(ExecutableElement.class::isInstance).map(ExecutableElement.class::cast)
+                .filter(method -> method.getSimpleName().equals(target.getSimpleName()) && elements.overrides(method, target, body)).findFirst().orElse(null);
+    }
+
+    private boolean special(TypeElement type, ExecutableElement target) {
+        return constants(type).stream().anyMatch(constant -> ofConstant(constant, target) != null);
+    }
+
+    private String perConstant(TypeElement type, ExecutableElement target) {
+        return FORMS + "." + form("constants " + type + target + target.getEnclosingElement(), type.getSimpleName() + "_" + target.getSimpleName(), name -> () -> {
+            String parameters = target.getParameters().stream().map(parameter -> ", " + name(parameter.asType(), false) + " " + parameter.getSimpleName()).collect(Collectors.joining());
+            String arguments = target.getParameters().stream().map(parameter -> ", " + parameter.getSimpleName()).collect(Collectors.joining());
+            boolean gives = target.getReturnType().getKind() != TypeKind.VOID, inherited = target.getEnclosingElement().toString().equals("java.lang.Enum");
+            generated(type, "static " + name(target.getReturnType(), false) + " " + name + "(int given" + parameters + ") { " + numbered(type, constant -> {
+                var own = ofConstant(constant, target);
+                var shared = own != null || inherited ? null : implementation(type, target);
+                if (own == null && shared == null && !inherited) throw new UnsupportedJava(place(owners.get(type), owners.get(type).type) + ": " + type.getSimpleName() + "." + target.getSimpleName() + " is no native method");
+                String call = (own == null && inherited ? nameOf(type) : method(type, own != null ? own : shared)) + "(given" + arguments + ")";
+                return gives ? "return " + call + ";" : call + "; return;";
+            }, NULL) + " }");
+        });
+    }
+
+    /** The static form of a field: what the constructor gives it, for each constant. */
+    private String field(TypeElement type, VariableElement field) {
+        var unit = owners.get(type);
+        return FORMS + "." + form("field " + type + field, type.getSimpleName() + "_" + field.getSimpleName(), name -> () -> {
+            var place = declared.get(field);
+            if (field.asType() instanceof ArrayType || field.asType() instanceof DeclaredType given && enumOf(given) == null && recordOf(given) == null && unboxed(given) == null && !given.toString().equals("java.lang.String")) {
+                throw unsupported(unit, place.getLeaf(), "a field of an enum in native code is a primitive, a String, an enum or a record: all code would share any other object");
+            }
+            var makers = new HashMap<Element, String>();
+            String result = name(field.asType(), false);
+            generated(type, "static " + result + " " + name + "(int given) { " + numbered(type, constant -> {
+                var path = declared.get(constant);
+                var creation = (NewClassTree) ((VariableTree) path.getLeaf()).getInitializer();
+                var made = new TreePath(path, creation);
+                var constructor = (ExecutableElement) trees.getElement(made);
+                // The constructor that a constant with a body calls is that of the enum, behind the one javac writes.
+                if (!constructor.getEnclosingElement().equals(type)) {
+                    constructor = type.getEnclosedElements().stream().filter(member -> member.getKind() == ElementKind.CONSTRUCTOR).map(ExecutableElement.class::cast).toList() instanceof List<ExecutableElement> all && all.size() == 1
+                            ? all.getFirst() : null;
+                    if (constructor == null) throw unsupported(unit, path.getLeaf(), "an enum with several constructors and a constant that has a body: native code does not know which one it calls");
+                }
+                if (constructor.isVarArgs()) throw unsupported(unit, path.getLeaf(), "a constructor of an enum with a variable number of arguments has no native form");
+                var chosen = constructor;
+                String maker = makers.computeIfAbsent(chosen, one -> maker(unit, type, field, chosen, result));
+                var copy = new Copy(unit, Map.of(), null, true, constant);
+                var arguments = new ArrayList<String>();
+                for (int index = 0; index < creation.getArguments().size(); index++) {
+                    var argument = creation.getArguments().get(index);
+                    copy.giveAt(made, argument, chosen.getParameters().get(index).asType());
+                    arguments.add(flatten(copy.text(start(unit, argument), end(unit, argument))));
+                }
+                return "return " + maker + "(" + String.join(", ", arguments) + ");";
+            }, NULL) + " }");
+        });
+    }
+
+    /** The function from the arguments of a constructor to the value of one field. */
+    private String maker(Unit unit, TypeElement type, VariableElement field, ExecutableElement constructor, String result) {
+        return form("maker " + type + field + constructor, type.getSimpleName() + "_make_" + field.getSimpleName(), name -> () -> {
+            var tree = authored.get(constructor);
+            TreePath value = null;
+            var place = declared.get(field);
+            if (((VariableTree) place.getLeaf()).getInitializer() instanceof ExpressionTree given) value = new TreePath(place, given);
+            if (tree != null) {
+                var body = new TreePath(declared.get(constructor), tree.getBody());
+                for (var statement : tree.getBody().getStatements()) {
+                    if (statement.toString().replaceAll("[;\\s]", "").equals("super()")) continue;
+                    if (!(statement instanceof com.sun.source.tree.ExpressionStatementTree one) || !(one.getExpression() instanceof AssignmentTree write)) {
+                        throw unsupported(unit, statement, "a constructor of an enum in native code only gives the fields their values");
+                    }
+                    var path = new TreePath(new TreePath(body, statement), write);
+                    if (field.equals(trees.getElement(new TreePath(path, write.getVariable())))) value = new TreePath(path, write.getExpression());
+                }
+            }
+            if (value == null) throw unsupported(unit, place.getLeaf(), "no constructor gives this field its value in a way that native code reads");
+            var copy = new Copy(unit, Map.of(), null, true, constructor);
+            copy.giveAt(value.getParentPath(), value.getLeaf(), field.asType());
+            String parameters = constructor.getParameters().stream().map(parameter -> name(parameter.asType(), false) + " " + parameter.getSimpleName()).collect(Collectors.joining(", "));
+            generated(type, "static " + result + " " + name + "(" + parameters + ") { return " + flatten(copy.text(start(unit, value.getLeaf()), end(unit, value.getLeaf()))) + "; }");
+        });
+    }
+
+    // ---- Records that hold an enum ----
+
+    /** Whether the record has a twin for native code: one of its components is an enum, or a record with a twin. */
+    private boolean twin(TypeElement record) {
+        return record != null && record.getKind() == ElementKind.RECORD && owners.containsKey(record) && record.getRecordComponents().stream()
+                .anyMatch(component -> enumOf(component.asType()) != null || recordOf(component.asType()) instanceof TypeElement inner && !inner.equals(record) && twin(inner));
+    }
+
+    private static String twinName(TypeElement record) { return "Rjc" + record.getSimpleName(); }
+
+    private String twinText(Unit unit) {
+        var record = unit.symbol;
+        for (var method : unit.authored) if (method.getReturnType() == null) throw unsupported(unit, method, "a record that holds an enum has no constructor of its own in native code");
+        var components = record.getRecordComponents();
+        String open = record.getModifiers().contains(Modifier.PUBLIC) ? "public " : "", type = record.getQualifiedName().toString(), name = twinName(record);
+        return "/** Generated: a value of " + record.getSimpleName() + " in native code. */ " + open + "record " + name + "(" + components.stream()
+                .map(component -> name(component.asType(), false) + " " + component.getSimpleName()).collect(Collectors.joining(", ")) + ") {\n  @" + JVM + " static " + name + " of(" + type
+                + " given) { return new " + name + "(" + components.stream().map(component -> toNative(component.asType(), "given." + component.getSimpleName() + "()")).collect(Collectors.joining(", "))
+                + "); }\n  @" + JVM + " static " + type + " value(" + name + " given) { return new " + type + "(" + components.stream()
+                .map(component -> toJava(component.asType(), "given." + component.getSimpleName() + "()")).collect(Collectors.joining(", ")) + "); }\n}\n";
+    }
+
+    /** Whether a value of the type has another form in Java than in native code. */
+    private boolean crosses(TypeMirror type) { return choice(type) != null || enumOf(type) != null || twin(recordOf(type)); }
+
+    /** Sources that native code has another form of: Java keeps them as they are. */
+    private boolean forJava(Unit unit) {
+        return unit.type.getKind() == Tree.Kind.INTERFACE || unit.type.getKind() == Tree.Kind.ENUM || twin(unit.symbol);
+    }
+
+    private String toNative(TypeMirror type, String value) {
+        if (choice(type) instanceof Choice choice) return choice.name + ".of(" + value + ")";
+        if (twin(recordOf(type))) return name(type, false) + ".of(" + value + ")";
+        return enumOf(type) == null ? value : "(" + value + " == null ? 0 : " + value + ".ordinal() + 1)";
+    }
+
+    private String toJava(TypeMirror type, String value) {
+        if (choice(type) instanceof Choice choice) return choice.name + ".value(" + value + ")";
+        if (twin(recordOf(type))) return name(type, false) + ".value(" + value + ")";
+        return enumOf(type) == null ? value : "(" + value + " == 0 ? null : " + type + ".values()[" + value + " - 1])";
+    }
+
     /** The type as native code has it; argument: as the argument of another type, where a primitive is its box. */
     private String name(TypeMirror type, boolean argument) {
         if (choice(type) instanceof Choice choice) {
             names.add(choice.name);
             return choice.name;
+        }
+        if (enumOf(type) != null) return argument ? "java.lang.Integer" : "int";
+        if (twin(recordOf(type))) {
+            names.add(twinName(recordOf(type)));
+            return twinName(recordOf(type));
         }
         if (!argument && type instanceof DeclaredType && unboxed(type) instanceof TypeMirror primitive) return primitive.toString();
         return switch (type) {
@@ -658,8 +1054,12 @@ final class JavaForms {
         ordered.sort(java.util.Comparator.comparingInt(Edit::start));
         var out = new StringBuilder();
         int at = offset;
+        Edit last = null;
         for (var edit : ordered) {
-            if (edit.start < at) throw new IllegalStateException("two changes of one place: " + edit);
+            // Side a = ..., b = ...: javac gives both variables the one type.
+            if (edit.equals(last)) continue;
+            if (edit.end > edit.start) last = edit;
+            if (edit.start < at) throw new IllegalStateException("two changes of one place: " + edit + " in " + text.substring(Math.max(0, edit.start - offset - 40), Math.min(text.length(), edit.end - offset + 40)));
             out.append(text, at - offset, edit.start - offset).append(edit.text);
             long lost = text.substring(edit.start - offset, edit.end - offset).chars().filter(c -> c == '\n').count() - edit.text.chars().filter(c -> c == '\n').count();
             out.append("\n".repeat((int) Math.max(0, lost)));
@@ -713,6 +1113,13 @@ final class JavaForms {
         /** Scans a value that goes to a place of the type: a record that goes to a place of its interface is wrapped. */
         private void give(Tree value, TypeMirror target) {
             var choice = choice(substitute(target, bound));
+            if (value != null && enumOf(substitute(target, bound)) != null) {
+                if (value.getKind() == Tree.Kind.NULL_LITERAL) {
+                    replace(value, "0");
+                    return;
+                }
+                if (value instanceof ParenthesizedTree || value instanceof ConditionalExpressionTree || value instanceof SwitchExpressionTree) wanted.put(value, target);
+            }
             if (choice == null || value == null) {
                 scan(value, null);
                 return;
@@ -736,6 +1143,13 @@ final class JavaForms {
         }
 
         private final Map<Tree, TypeMirror> wanted = new HashMap<>();
+
+        /** give for a value below another tree than the current one. */
+        private void giveAt(TreePath above, Tree value, TypeMirror target) {
+            wanted.put(value, target);
+            if (value.getKind() == Tree.Kind.NULL_LITERAL && enumOf(target) != null) replace(value, "0");
+            else scan(new TreePath(above, value), null);
+        }
 
         @Override public Void visitParenthesized(ParenthesizedTree grouped, Void ignored) {
             give(grouped.getExpression(), wanted.get(grouped));
@@ -828,7 +1242,27 @@ final class JavaForms {
         }
 
         @Override public Void visitBinary(BinaryTree binary, Void ignored) {
-            if (binary.getKind() == Tree.Kind.EQUAL_TO || binary.getKind() == Tree.Kind.NOT_EQUAL_TO) {
+            var sides = List.of(binary.getLeftOperand(), binary.getRightOperand());
+            boolean equality = binary.getKind() == Tree.Kind.EQUAL_TO || binary.getKind() == Tree.Kind.NOT_EQUAL_TO;
+            if (equality && sides.stream().anyMatch(side -> enumOf(type(side)) != null)) {
+                for (var side : sides) {
+                    ExpressionTree inner = side;
+                    while (inner instanceof ParenthesizedTree grouped) inner = grouped.getExpression();
+                    if (inner.getKind() == Tree.Kind.NULL_LITERAL) {
+                        replace(side, "0");
+                    } else {
+                        // An element of a list is a box here: == compares the numbers.
+                        if (inner instanceof MethodInvocationTree) insert(start(unit, side), "(int) ");
+                        scan(side, null);
+                    }
+                }
+                return null;
+            }
+            if (binary.getKind() == Tree.Kind.PLUS && String.valueOf(trees.getTypeMirror(getCurrentPath())).equals("java.lang.String")) {
+                sides.forEach(this::written);
+                return null;
+            }
+            if (equality) {
                 for (var side : List.of(binary.getLeftOperand(), binary.getRightOperand())) {
                     var declared = trees.getTypeMirror(new TreePath(getCurrentPath(), side));
                     if (declared instanceof TypeVariable || choice(declared) != null) {
@@ -839,11 +1273,32 @@ final class JavaForms {
             return super.visitBinary(binary, ignored);
         }
 
+        /** A part of a text: an enum gives its toString. */
+        private void written(ExpressionTree part) {
+            var type = enumOf(type(part));
+            if (type != null) insert(start(unit, part), textOf(type) + "(");
+            scan(part, null);
+            if (type != null) insert(end(unit, part), ")");
+        }
+
+        @Override public Void visitCompoundAssignment(CompoundAssignmentTree assignment, Void ignored) {
+            scan(assignment.getVariable(), null);
+            written(assignment.getExpression());
+            return null;
+        }
+
         @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
             var element = trees.getElement(getCurrentPath());
             if (element == null) return null;
             if (patterns.get(element) instanceof Bound pattern) {
                 replace(name, value(pattern));
+            } else if (element.getKind() == ElementKind.ENUM_CONSTANT && owners.containsKey(element.getEnclosingElement())) {
+                replace(name, String.valueOf(number(element)));
+            } else if (element instanceof TypeElement type && (enumOf(type.asType()) != null || twin(recordOf(type.asType())))) {
+                replace(name, name(type.asType(), getCurrentPath().getParentPath().getLeaf() instanceof ParameterizedTypeTree));
+            } else if (self != null && self.getKind() == ElementKind.ENUM && declared.containsKey(element) && element instanceof VariableElement field
+                    && !field.getModifiers().contains(Modifier.STATIC)) {
+                replace(name, field(self, field) + "(" + SELF + ")");
             } else if (bound.containsKey(element)) {
                 var above = getCurrentPath().getParentPath().getLeaf();
                 replace(name, name(bound.get(element), above instanceof ParameterizedTypeTree));
@@ -851,6 +1306,8 @@ final class JavaForms {
                 replace(name, name(element.asType(), false));
             } else if (self != null && name.getName().contentEquals("this")) {
                 replace(name, SELF);
+            } else if (table(element) && (moved || !element.getEnclosingElement().equals(unit.symbol))) {
+                replace(name, tableHere((VariableElement) element, moved ? null : unit));
             } else if (moved && element.getKind() == ElementKind.FIELD) {
                 var field = (VariableElement) element;
                 if (field.getConstantValue() != null) replace(name, elements.getConstantExpression(field.getConstantValue()));
@@ -872,12 +1329,28 @@ final class JavaForms {
 
         @Override public Void visitMemberSelect(MemberSelectTree select, Void ignored) {
             var element = trees.getElement(getCurrentPath());
-            if (choices.containsKey(element)) {
-                replace(select, name(element.asType(), false));
+            if (choices.containsKey(element) || element instanceof TypeElement named && (enumOf(named.asType()) != null || twin(recordOf(named.asType())))) {
+                replace(select, name(element.asType(), getCurrentPath().getParentPath().getLeaf() instanceof ParameterizedTypeTree));
+                return null;
+            }
+            if (element != null && element.getKind() == ElementKind.ENUM_CONSTANT && owners.containsKey(element.getEnclosingElement())) {
+                replace(select, String.valueOf(number(element)));
+                return null;
+            }
+            if (element instanceof VariableElement field && field.getKind() == ElementKind.FIELD && !field.getModifiers().contains(Modifier.STATIC)
+                    && field.getEnclosingElement() instanceof TypeElement type && enumOf(type.asType()) != null) {
+                insert(start(unit, select), field(type, field) + "(");
+                scan(select.getExpression(), null);
+                edits.add(new Edit(end(unit, select.getExpression()), end(unit, select), ")"));
                 return null;
             }
             if (element instanceof TypeElement type) {
                 if (moved) replace(select, type.getQualifiedName().toString());
+                return null;
+            }
+            if (table(element)) {
+                boolean here = !moved && element.getEnclosingElement().equals(unit.symbol);
+                replace(select, here ? element.getSimpleName().toString() : tableHere((VariableElement) element, moved ? null : unit));
                 return null;
             }
             if (element instanceof VariableElement field && field.getKind() == ElementKind.FIELD) {
@@ -901,9 +1374,10 @@ final class JavaForms {
 
         @Override public Void visitMemberReference(MemberReferenceTree reference, Void ignored) {
             if (trees.getElement(getCurrentPath()) instanceof ExecutableElement target && authored.containsKey(target) && !jvm(authored.get(target))
-                    && (!target.getTypeParameters().isEmpty() || owners.get(target.getEnclosingElement()).type.getKind() != Tree.Kind.CLASS || converted.contains(target))) {
+                    && (!target.getTypeParameters().isEmpty() || owners.get(target.getEnclosingElement()).type.getKind() != Tree.Kind.CLASS || target.isVarArgs())) {
                 throw refused(reference, "native code calls " + target.getSimpleName() + " in a lambda, not through a method reference: x -> ...");
             }
+            if (renamed.get(trees.getElement(getCurrentPath())) instanceof String name) edits.add(new Edit(end(unit, reference) - reference.getName().length(), end(unit, reference), name));
             return super.visitMemberReference(reference, ignored);
         }
 
@@ -913,12 +1387,23 @@ final class JavaForms {
             var tree = authored.get(target);
             var receiver = chosen instanceof MemberSelectTree select ? select.getExpression() : null;
             if (target.getModifiers().contains(Modifier.STATIC)) {
+                if (tree == null && enumOf(target.getEnclosingElement().asType()) instanceof TypeElement type) {
+                    replace(chosen, target.getSimpleName().contentEquals("values") ? valuesOf(type) : valueOf(type));
+                    arguments(call, target);
+                    return null;
+                }
+                if (tree == null && target.getSimpleName().contentEquals("valueOf") && target.getEnclosingElement().toString().equals("java.lang.String")
+                        && enumOf(type(call.getArguments().getFirst())) instanceof TypeElement type) {
+                    replace(chosen, textOf(type));
+                    scan(call.getArguments(), null);
+                    return null;
+                }
                 if (tree != null && !jvm(tree)) {
                     var owner = (TypeElement) target.getEnclosingElement();
                     String prefix = moved || !owner.equals(unit.symbol) ? owner.getQualifiedName() + "." : "";
                     if (!target.getTypeParameters().isEmpty() && owners.get(owner).type.getKind() == Tree.Kind.CLASS) replace(chosen, prefix + copy(target, inferred(call, target)));
                     else if (owners.get(owner).type.getKind() != Tree.Kind.CLASS) replace(chosen, method(null, target));
-                    else if (converted.contains(target)) replace(chosen, prefix + target.getSimpleName() + ENTRY);
+                    else if (renamed.containsKey(target)) replace(chosen, prefix + renamed.get(target));
                     else if (moved) replace(chosen, prefix + target.getSimpleName());
                     else scan(chosen, null);
                 } else if (moved && receiver == null) {
@@ -926,6 +1411,13 @@ final class JavaForms {
                 } else {
                     scan(chosen, null);
                 }
+                arguments(call, target);
+                return null;
+            }
+            if (renamed.get(target) instanceof String name) {
+                // A method of a native object.
+                if (receiver != null) scan(receiver(chosen), null);
+                edits.add(new Edit(end(unit, chosen) - target.getSimpleName().length(), end(unit, chosen), name));
                 arguments(call, target);
                 return null;
             }
@@ -938,6 +1430,10 @@ final class JavaForms {
             var type = receiver == null || receiver instanceof IdentifierTree name && name.getName().contentEquals("this") && self != null ? self.asType() : substitute(declared, bound);
             if (declared instanceof TypeVariable && unboxed(type) instanceof TypeMirror primitive) {
                 box(call, target, receiver, type, primitive);
+                return null;
+            }
+            if (enumOf(type) instanceof TypeElement enumeration) {
+                enumCall(call, target, receiver, enumeration);
                 return null;
             }
             var record = recordOf(type);
@@ -992,6 +1488,46 @@ final class JavaForms {
             return null;
         }
 
+        private void enumCall(MethodInvocationTree call, ExecutableElement target, ExpressionTree receiver, TypeElement type) {
+            String called = member(type, target), name = target.getSimpleName().toString();
+            if (called == null) {
+                if (!target.getEnclosingElement().toString().equals("java.lang.Enum")) throw refused(call, type.getSimpleName() + "." + name + " is no native method: write it in the enum, without @" + JVM);
+                String given = checked(type, receiver == null ? SELF : textBelow(call.getMethodSelect(), receiver));
+                String other = call.getArguments().size() == 1 ? text(call.getArguments().getFirst()) : "";
+                switch (name) {
+                    case "name" -> replace(call, nameOf(type) + "(" + given + ")");
+                    case "ordinal" -> replace(call, "(" + given + " - 1)");
+                    case "compareTo" -> replace(call, "(" + given + " - " + checked(type, other) + ")");
+                    case "equals" -> {
+                        boolean none = call.getArguments().getFirst().getKind() == Tree.Kind.NULL_LITERAL;
+                        if (!none && enumOf(type(call.getArguments().getFirst())) != type) throw refused(call, "equals of two different types");
+                        replace(call, "(" + given + " == " + (none ? "0" : "(int) " + other) + ")");
+                    }
+                    default -> throw refused(call, "native code has no " + name + " of an enum" + (name.equals("hashCode") ? ": in Java it is another number in every run" : ""));
+                }
+                return;
+            }
+            boolean none = call.getArguments().isEmpty();
+            if (receiver == null) {
+                replace(call.getMethodSelect(), called);
+                insert(unit.text.indexOf('(', end(unit, call.getMethodSelect())) + 1, SELF + (none ? "" : ", "));
+            } else {
+                // Java's exception for null, also where the method does not look at its enum.
+                boolean known = element(call.getMethodSelect(), receiver) instanceof VariableElement constant && constant.getKind() == ElementKind.ENUM_CONSTANT;
+                insert(start(unit, call), called + "(" + (known ? "" : checkedName(type) + "("));
+                scan(receiver(call.getMethodSelect()), null);
+                edits.add(new Edit(end(unit, receiver), none ? end(unit, call) : start(unit, call.getArguments().getFirst()), (known ? "" : ")") + (none ? ")" : ", ")));
+            }
+            arguments(call, target);
+        }
+
+        private String textBelow(Tree above, ExpressionTree tested) {
+            var inner = new Copy(unit, bound, self, moved, member);
+            inner.patterns.putAll(patterns);
+            inner.scan(new TreePath(new TreePath(getCurrentPath(), above), tested), null);
+            return inner.text(start(unit, tested), end(unit, tested));
+        }
+
         /** The receiver under its select, so that the paths of its parts are right. */
         private Tree receiver(ExpressionTree chosen) {
             return ((MemberSelectTree) chosen).getExpression();
@@ -1004,8 +1540,33 @@ final class JavaForms {
         /** javac's types of the parameters at this call. */
         private void arguments(MethodInvocationTree call, ExecutableElement target) {
             var at = trees.getTypeMirror(new TreePath(getCurrentPath(), call.getMethodSelect())) instanceof ExecutableType method ? method.getParameterTypes() : List.<TypeMirror>of();
+            boolean own = authored.containsKey(target);
+            int last = target.getParameters().size() - 1;
+            if (own && !jvm(authored.get(target)) && target.isVarArgs() && target.getParameters().get(last).asType() instanceof ArrayType many
+                    && !(call.getArguments().size() == last + 1 && types.isAssignable(type(call.getArguments().get(last)), many))) {
+                for (int index = 0; index < last; index++) give(call.getArguments().get(index), at.get(index));
+                boolean none = call.getArguments().size() == last;
+                String made = "new " + name(many.getComponentType(), false) + "[] {";
+                if (none) {
+                    insert(end(unit, call) - 1, (last > 0 ? ", " : "") + made + "}");
+                    return;
+                }
+                insert(start(unit, call.getArguments().get(last)), made);
+                for (var value : call.getArguments().subList(last, call.getArguments().size())) give(value, many.getComponentType());
+                insert(end(unit, call.getArguments().getLast()), "}");
+                return;
+            }
             for (int index = 0; index < call.getArguments().size(); index++) {
-                give(call.getArguments().get(index), !target.isVarArgs() && index < at.size() ? at.get(index) : null);
+                var argument = call.getArguments().get(index);
+                if (!own && enumOf(type(argument)) instanceof TypeElement type && target.getSimpleName().contentEquals("of")) {
+                    // List.of takes no null.
+                    insert(start(unit, argument), checkedName(type) + "(");
+                    scan(argument, null);
+                    insert(end(unit, argument), ")");
+                    continue;
+                }
+                if (!own && argument.getKind() == Tree.Kind.NULL_LITERAL) continue;
+                give(argument, !target.isVarArgs() && index < at.size() ? at.get(index) : null);
             }
         }
 
@@ -1201,10 +1762,19 @@ final class JavaForms {
                 }
                 replace(tested, operand + ".kind()");
                 ended = cases.stream().anyMatch(one -> one.getLabels().stream().anyMatch(label -> label instanceof com.sun.source.tree.DefaultCaseLabelTree));
+            } else if (enumOf(type(selector)) instanceof TypeElement type) {
+                insert(start(unit, tested), checkedName(type) + "(");
+                scan(selector, null);
+                insert(end(unit, tested), ")");
             } else {
                 scan(selector, null);
             }
+            // Java checked that the cases of the expression cover the enum: the last one needs no test.
+            boolean covered = choice == null && enumOf(type(selector)) != null && getCurrentPath().getLeaf() instanceof SwitchExpressionTree
+                    && cases.stream().noneMatch(one -> one.getLabels().stream().anyMatch(label -> label instanceof com.sun.source.tree.DefaultCaseLabelTree));
             for (var one : cases) {
+                if (choice == null && enumOf(type(selector)) != null && one.getLabels().stream().anyMatch(label -> label instanceof com.sun.source.tree.ConstantCaseLabelTree given
+                        && given.getConstantExpression().getKind() == Tree.Kind.NULL_LITERAL)) throw refused(one, "native code has no case null: test for null before the switch");
                 var path = new TreePath(getCurrentPath(), one);
                 if (choice != null) {
                     if (one.getGuard() != null) throw refused(one, "native code tests a when after the case: write it as an if in the case");
@@ -1227,7 +1797,8 @@ final class JavaForms {
                 if (one.getBody() instanceof ExpressionTree value) give(value, target);
                 else if (one.getBody() != null) scan(one.getBody(), null);
                 else scan(one.getStatements(), null);
-                if (choice == null) scan(one.getLabels(), null);
+                if (covered && one == cases.getLast()) edits.add(new Edit(start(unit, one), end(unit, one.getLabels().getLast()), "default"));
+                else if (choice == null) scan(one.getLabels(), null);
             }
         }
     }

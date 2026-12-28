@@ -72,7 +72,7 @@ class RustKernelEmitterTest {
                 """));
     }
 
-    @Test void lowersAcyclicSameClassCallsAndRejectsRecursiveGraphs() throws Exception {
+    @Test void lowersSameClassCallsAndGuardsTheStackOfRecursiveOnes() throws Exception {
         String rust = emit("""
                 class Kernels {
                     public static int first(int a, int b) { return second(a, a+b); }
@@ -81,13 +81,14 @@ class RustKernelEmitterTest {
                 """);
         assertTrue(rust.contains("rjc_second(arg0, arg0.wrapping_add(arg1))"), rust);
         assertTrue(rust.contains("\nfn rjc_second("), rust);
-        var failure = assertThrows(IllegalArgumentException.class, () -> emit("""
+        assertFalse(rust.contains("__rjc_deeper"), rust);
+        String circle = emit("""
                 class Kernels {
-                    static int a(int x, int y) { return b(y, x); }
-                    static int b(int x, int y) { return a(y, x); }
+                    public static int a(int x, int y) { return b(y, x); }
+                    private static int b(int x, int y) { return a(y, x); }
                 }
-                """));
-        assertTrue(failure.getMessage().contains("recursive native calls"));
+                """);
+        assertEquals(2, circle.split("    __rjc_deeper_or_unwind\\(\\);\n", -1).length - 1, circle);
     }
 
     @Test void lowersAVecToActualRustVecAndKeepsItInOneLocal() throws Exception {
